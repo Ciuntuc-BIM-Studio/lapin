@@ -174,6 +174,9 @@ public sealed record PenPath(IReadOnlyList<Vec2> Pts, IReadOnlyList<double> Bulg
 /// </summary>
 public sealed record PenDimension(string Id, Vec2 P1, Vec2 P2, Vec2 OnLine, Vec2 Dir, Vec2 TextAt, string Text, IReadOnlyList<(Vec2 A, Vec2 B)> Strokes)
 {
+    /// <summary>Whether its value's superscript digits are raised millimetres (forum topic 625): DXF writes them with MTEXT's superscript stack.</summary>
+    public bool Raised { get; init; }
+
     /// <summary>Through an affine map (a sheet's placing, a turn, the page's flip).</summary>
     public PenDimension Map(Func<Vec2, Vec2> f)
     {
@@ -272,6 +275,8 @@ public sealed record PenImage(string ImageId, Vec2[] Corners, double Opacity = 1
     {
         var o = new JsonObject { ["id"] = ImageId, ["corners"] = new JsonArray(Corners.SelectMany(p => new[] { p.X, p.Y }).Select(v => (JsonNode)Math.Round(v, 5)).ToArray()), ["opacity"] = Opacity };
         if (Data != null) { o["data"] = Convert.ToBase64String(Data); o["mime"] = Mime ?? "image/png"; }
+        // A JPEG on a sheet printing grey (forum topic 611): the screen greys it as it draws it, as the PDF does.
+        if (Export.PrintColours.GreyAsDrawn(this)) o["grey"] = true;
         return o;
     }
 }
@@ -452,6 +457,12 @@ public static class Pens
     public static readonly (double Cut, double Seen, double Hidden, double Hatch, double Membrane) Default = (0.5, 0.25, 0.18, 0.13, 0.5);
     /// <summary>The line between two bands of one element (its layers' separation): two pens under the contour (0.5 → 0.25).</summary>
     public const double Separation = 0.25;
+    /// <summary>
+    /// A window's cut lines (its frame, mullions and sashes) when nothing styles them (Akani, forum chat 18.12.2026): the ISO pen
+    /// under the walls' (0.35 against 0.5), as architectural plans draw joinery, so a frame 60 mm wide reads as a frame and not
+    /// as a black bar beside the wall it stands in. Object styles (Windows, cut) or the category's line weight still set it.
+    /// </summary>
+    public const double WindowCut = 0.35;
     /// <summary>The ISO 128 pen series (mm) a category's lines can take.</summary>
     public static readonly double[] IsoWeights = [0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0];
     static readonly Dictionary<string, double> Named = new() { ["heavy"] = 0.7, ["medium"] = 0.5, ["light"] = 0.25, ["hairline"] = 0.13 };
@@ -609,10 +620,12 @@ public static class Pens
             }
             if (pattern.Solid)
             {
-                // A solid pattern is the band's fill: in its fill colour (the category's, else the material's), else in ink (forum topic 88);
-                // a hatch colour the material gives over all of them (decision 678).
-                var solid = look?.HatchColor != null || bg?.HatchColor != null ? color : ((look?.KeepsFill == true ? null : Cat(h.Class)?.FillColor) ?? h.Fill ?? category);
-                if (look != null && look.HatchColor == null && bg?.HatchColor == null) solid = ResolvedMaterial.Ink(solid, look.Halftone, look.HatchOpacity);
+                // A solid pattern is the band's fill: in its fill colour, else in ink (forum topic 88). A fill the view gives (the
+                // category's in Visibility / Graphics, else a subcategory's, a filter's or an element override's, which keep theirs)
+                // over a hatch colour the material gives (forum topic 581, decision 4304), and that over the material's fill
+                // (decision 678); a hatch colour the view gives over all of them (ResolvedMaterial.SolidInk).
+                var viewFill = look?.KeepsFill == true ? (look.ViewFill ? h.Fill : null) : Cat(h.Class)?.FillColor;
+                var solid = ResolvedMaterial.SolidInk(look, viewFill, h.Fill, category, h.Background);
                 var sp = Of($"{(h.Background ? "solidbg" : "solid")}:" + solid, h.Element, h.Class, () => new Pen(PenLayer.Hatch, null, 0, solid, null), h.Component, h.Material);
                 sp.Loops.AddRange(h.Loops);
                 if (o.NativeHatches) Native(sp, null, h.Loops);
@@ -690,7 +703,7 @@ public static class Pens
                     var cut = l.Role == LineRole.Cut;
                     var c = color ?? (o.Diagram is { } dl ? (cut ? dl.CutColor : dl.SeenColor) : "#000000");
                     var w = styled?.WidthMm ?? (WeightMm(g?.LineWeight) is { } mm ? (separation ? SeenWeight(mm) : cut ? mm : SeenWeight(mm))
-                        : o.Diagram is { } dw ? (cut && !separation ? dw.CutWidth : dw.SeenWidth) : separation ? Separation : cut ? Default.Cut : Default.Seen);
+                        : o.Diagram is { } dw ? (cut && !separation ? dw.CutWidth : dw.SeenWidth) : separation ? Separation : cut ? (LineStyles.CategoryOf(l.Class ?? "") == "windows" ? WindowCut : Default.Cut) : Default.Seen);
                     var dash = styled?.Dash is { Length: > 0 } sd ? sd : null;
                     pen = Of(Key($"{(cut ? "cut" : "seen")}:{c}:{w}:{DashKey(dash)}"), l.Element, l.Class, () => new Pen(cut ? PenLayer.Cut : PenLayer.Seen, c, w, null, Dash(dash)));
                     break;

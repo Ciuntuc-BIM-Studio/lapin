@@ -185,6 +185,18 @@ public sealed class ScriptHostTests(ITestOutputHelper log) : IDisposable
     }
 
     [Fact]
+    public async Task A_script_saved_again_is_replaced_whole_with_nothing_left_beside_it()
+    {
+        // Audit E18: written beside it and moved over it, so a failed write never leaves it cut short.
+        var h = Host();
+        await h.Handle("script.save", Args(("name", "walls.py"), ("code", "print('first')\n")));
+        await h.Handle("script.save", Args(("name", "walls.py"), ("code", "print('second')\n")));
+        var dir = Path.Combine(_dir, "scripts");
+        Assert.Equal("print('second')\n", File.ReadAllText(Path.Combine(dir, "walls.py")));
+        Assert.Equal(["walls.py"], Directory.GetFiles(dir).Select(Path.GetFileName));
+    }
+
+    [Fact]
     public async Task My_scripts_are_files_in_the_users_folder_by_name_only()
     {
         var h = Host();

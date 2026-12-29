@@ -259,7 +259,7 @@ public sealed partial class AnalysisRun
         return (sr, sets);
     }
 
-    /// <summary>What a result is asked of: a case (its id or code), a combination (its key) or an envelope (uls, sls); one bar's element or piece, or all.</summary>
+    /// <summary>What a result is asked of: a case (its id or code), a combination (its key) or an envelope (uls, sls, equ); one bar's element or piece, or all.</summary>
     public sealed record Ask(string? Case, string? Combination, string? Envelope, string? ElementId = null, string? ShellId = null);
 
     /// <summary>A combination's factors on the solution's cases (by their index); its nonlinear result's when it has one (not its imperfection variants': <see cref="SetsOf"/>).</summary>
@@ -312,7 +312,8 @@ public sealed partial class AnalysisRun
             {
                 "uls" => Combinations.Where(c => UserCombinations.Ultimate(c.Kind) && !Failed(c.Key)).ToList(),
                 "sls" => Combinations.Where(c => c.Kind.StartsWith("sls") && !Failed(c.Key)).ToList(),
-                _ => throw new CommandException("An envelope is „uls”, „sls” or „seismic”."),
+                "equ" => Combinations.Where(c => c.Kind == UserCombinations.Equilibrium && !Failed(c.Key)).ToList(),
+                _ => throw new CommandException("An envelope is „uls”, „sls”, „equ” or „seismic”."),
             };
             if (list.Count == 0) throw new CommandException($"There are no {env.ToUpperInvariant()} combinations.");
             var all = list.SelectMany(SetsOf).ToList();
@@ -322,9 +323,9 @@ public sealed partial class AnalysisRun
                 all.AddRange(ssets);
                 return new Selection("envelope", env, "ULS envelope", all) { Seismic = srun };
             }
-            return new Selection("envelope", env, env == "uls" ? "ULS envelope" : "SLS envelope", all);
+            return new Selection("envelope", env, env == "uls" ? "ULS envelope" : env == "equ" ? "EQU envelope" : "SLS envelope", all);
         }
-        throw new CommandException("Say a case, a combination or an envelope (uls, sls).");
+        throw new CommandException("Say a case, a combination or an envelope (uls, sls, equ).");
     }
 
     sealed class State

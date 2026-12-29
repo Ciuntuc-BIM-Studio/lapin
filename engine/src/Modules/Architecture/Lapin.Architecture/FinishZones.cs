@@ -276,7 +276,8 @@ public static class FinishZones
         var n1 = n.Xy.Normalized();
         Vec2? best = null;
         var bestD = 2e-3;
-        foreach (var other in m.OfClass(IfcClass.Wall))
+        // The walls near the corner only (audit E14): a side through it, within a metre past the wall's ends.
+        foreach (var other in WallsNear.Along(m, [(c, c)], WallsNear.Reach + 1))
         {
             if (other.Id == host.Id || PathCurve.Of(other).IsArc || Walls.Frame(other, m) is not { } jw) continue;
             var length = (jw.End - jw.Start).Length;
@@ -456,7 +457,10 @@ public static class FinishZones
         var radius = (f.At(new Vec2(arc.U(c.Length / 2), 0)).Xy - centre).Length;
         var z0 = arc.Base;
         var z1 = z0 + (f.V1 - f.V0);
-        foreach (var other in m.OfClass(IfcClass.Wall))
+        // The walls near the curved face only (audit E14): its axis in eight chords, their sag (under a twentieth of the length up to a
+        // half circle) and the face's offset from the axis added.
+        var chords = Enumerable.Range(0, 8).Select(k => (c.PointAt(c.Length * k / 8), c.PointAt(c.Length * (k + 1) / 8)));
+        foreach (var other in WallsNear.Along(m, chords, WallsNear.Reach + Math.Abs(arc.Offset) + c.Length * 0.05))
         {
             if (other.Id == hostId || PathCurve.Of(other).IsArc || Walls.Frame(other, m) is not { } of) continue;
             var oz0 = Spatial.Base(m, other);
@@ -503,7 +507,8 @@ public static class FinishZones
         // axis's end, then has its tip a little out of the face without reaching out of it; only one out by half its thickness does.
         var tapered = m.Get(hostId) is { } host && Walls.Frame(host, m) is { Tapered: true };
 
-        foreach (var other in m.OfClass(IfcClass.Wall))
+        // The walls near the face only (audit E14): one crossing or abutting it has its body on the face's line.
+        foreach (var other in WallsNear.Along(m, [(a2, b2)]))
         {
             if (other.Id == hostId || PathCurve.Of(other).IsArc || Walls.Frame(other, m) is not { } of) continue;
             var oz0 = Spatial.Base(m, other);

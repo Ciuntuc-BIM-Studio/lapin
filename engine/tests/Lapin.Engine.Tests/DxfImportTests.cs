@@ -617,7 +617,8 @@ public class DxfImportTests
         Assert.True((bool)info["map"]!["likely"]!);
         Assert.False((bool)info["map"]!["georeferenced"]!);
         // The project not yet tied to the map: the drawing ties it, on its lower-left corner.
-        f.Run("drafting.importDxf", Args(plan, Dxf(line, units: 0), a => a["map"] = true));
+        // Its system confirmed first (forum topic 645: a DXF names none).
+        f.Run("drafting.importDxf", Args(plan, Dxf(line, units: 0), a => { a["map"] = true; a["confirm"] = true; }));
         Assert.Equal((587010.0, 326020.0), GeoRef.ToMap(f.Model, new Vec2(0, 0)));
         Assert.Equal("EPSG:3844", Location.Crs(f.Model));
         // Tied, with the project turned 90° from true north: the line runs along the plan's y.
@@ -626,7 +627,7 @@ public class DxfImportTests
         g.Run("project.location", new JsonObject { ["crs"] = "EPSG:3844", ["base"] = new JsonObject { ["x"] = 0, ["y"] = 0, ["elevation"] = 0, ["northAngle"] = 90 }, ["survey"] = new JsonObject { ["x"] = 0, ["y"] = 0, ["easting"] = 587000, ["northing"] = 326000 } });
         var a0 = GeoRef.ToPlan(g.Model, 587010, 326020);
         var a1 = GeoRef.ToPlan(g.Model, 587030, 326020);
-        g.Run("drafting.importDxf", Args(plan2, Dxf(line, units: 0), a => { a["map"] = true; a["at"] = new JsonArray(99, 99); a["rotation"] = 45; }));
+        g.Run("drafting.importDxf", Args(plan2, Dxf(line, units: 0), a => { a["map"] = true; a["confirm"] = true; a["at"] = new JsonArray(99, 99); a["rotation"] = 45; }));
         var drawn = Views.Render(g.Session.Reader, g.Model.Get(plan2)!).Marks.SelectMany(m => m.Lines).Where(l => l.Layer != "PICK").ToList();
         Assert.Contains(drawn, l => (l.A - a0).Length < 1e-6 && (l.B - a1).Length < 1e-6 || (l.A - a1).Length < 1e-6 && (l.B - a0).Length < 1e-6);
         Assert.Equal(20, (a1 - a0).Length, 6);

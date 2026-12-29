@@ -7,7 +7,7 @@ namespace Lapin.Platform;
 /// its category (null: its material's), whether a wall's layer extends down and up into the floors' layers ranked under it, its own graphics over its material's (decision 758),
 /// its declared thermal resistance in m²K/W (null: d/λ; <see cref="MaterialLayer"/>).</summary>
 public sealed record LayerSpec(string Material, double Thickness, bool Core = false, string? Color = null, string? Name = null, double? From = null, double? To = null, IReadOnlyList<LayerPartSpec>? Parts = null, int? Priority = null, string? Note = null,
-    string? Category = null, bool ExtendDown = false, bool ExtendUp = false, JsonObject? Graphics = null, LayerBridgeSpec? Bridge = null, double? ThermalResistance = null, double? DeclaredSd = null);
+    string? Category = null, bool ExtendDown = false, bool ExtendUp = false, JsonObject? Graphics = null, LayerBridgeSpec? Bridge = null, double? ThermalResistance = null, double? DeclaredSd = null, bool Wraps = false);
 
 /// <summary>The studs bridging a layer as a command gives them (forum topic 412): their material by name, width and spacing (m), or the fraction (0–1) as a fallback.</summary>
 public sealed record LayerBridgeSpec(string Material, double? Width = null, double? Spacing = null, double? Fraction = null, string? Color = null);
@@ -23,7 +23,7 @@ public sealed record LayerPartSpec(string Material, double Height, string? Name 
 /// </summary>
 /// <summary>One layer of an element's layer set as a band across its axis: from, to, its material, its name, its place in the set, whether it is the core; its own graphics (decision 758, <see cref="MaterialLayer.Graphics"/>).</summary>
 public readonly record struct LayerBand(double From, double To, string Material, string Name, int Index, bool Core, double? Z0 = null, double? Z1 = null, IReadOnlyList<LayerPart>? Parts = null, int Rank = 0,
-    string? Category = null, bool ExtendDown = false, bool ExtendUp = false, JsonObject? Graphics = null);
+    string? Category = null, bool ExtendDown = false, bool ExtendUp = false, JsonObject? Graphics = null, bool Wraps = false);
 
 public static class LayerSets
 {
@@ -120,7 +120,7 @@ public static class LayerSets
                 declaredSd = sn;
             }
             o.Add(new LayerSpec(material, thickness.Value, l["core"] is JsonValue c && c.TryGetValue<bool>(out var core) && core, (string?)l["color"], (string?)l["name"], from, to, ParseParts(l["parts"]), priority, note,
-                category, True(l["extendDown"]), True(l["extendUp"]), graphics, ParseBridge(l["bridge"]), declared, declaredSd));
+                category, True(l["extendDown"]), True(l["extendUp"]), graphics, ParseBridge(l["bridge"]), declared, declaredSd, True(l["wraps"])));
         }
         Validate(o, what);
         return o;
@@ -184,14 +184,14 @@ public static class LayerSets
         layers.Select((l, i) => new MaterialLayer(Materials.Ensure(edit, l.Material, l.Color).Id, l.Thickness, l.Core, l.Name, l.From, l.To,
             l.Parts is { Count: > 0 } ps ? ps.Select(p => new LayerPart(Materials.Ensure(edit, p.Material, p.Color).Id, p.Height, p.Name)).ToList() : null, l.Priority, l.Note,
             l.Category, l.ExtendDown ? true : null, l.ExtendUp ? true : null, DraftingResources.CheckLayerGraphics(edit.Model, l.Graphics, $"Layer {i + 1}'s graphics"),
-            l.Bridge is { } b ? new LayerBridge(Materials.Ensure(edit, b.Material, b.Color).Id, b.Width, b.Spacing, b.Fraction) : null, l.ThermalResistance, l.DeclaredSd)).ToList();
+            l.Bridge is { } b ? new LayerBridge(Materials.Ensure(edit, b.Material, b.Color).Id, b.Width, b.Spacing, b.Fraction) : null, l.ThermalResistance, l.DeclaredSd, l.Wraps ? true : null)).ToList();
 
     /// <summary>A stored layer as a command would give it again (materials by name), its pieces in height with it.</summary>
     public static LayerSpec SpecOf(IModelView m, MaterialLayer l) =>
         new(m.Get(l.Material)?.Name ?? "Material", l.Thickness, l.Core, Name: l.Name, From: l.From, To: l.To,
             Parts: l.Parts?.Select(p => new LayerPartSpec(m.Get(p.Material)?.Name ?? "Material", p.Height, p.Name)).ToList(), Priority: l.Priority, Note: l.Note,
             Category: l.Category, ExtendDown: l.ExtendDown == true, ExtendUp: l.ExtendUp == true, Graphics: l.Graphics?.DeepClone() as JsonObject,
-            Bridge: l.Bridge is { } b ? new LayerBridgeSpec(m.Get(b.Material)?.Name ?? "Material", b.Width, b.Spacing, b.Fraction) : null, ThermalResistance: l.ThermalResistance, DeclaredSd: l.DeclaredSd);
+            Bridge: l.Bridge is { } b ? new LayerBridgeSpec(m.Get(b.Material)?.Name ?? "Material", b.Width, b.Spacing, b.Fraction) : null, ThermalResistance: l.ThermalResistance, DeclaredSd: l.DeclaredSd, Wraps: l.Wraps == true);
 
     /// <summary>A new layer set, associated with the type.</summary>
     public static Entity Attach(IEdit edit, Entity type, IReadOnlyList<LayerSpec> layers)
@@ -219,12 +219,62 @@ public static class LayerSets
     public static void LayOut(IEdit edit, Entity occurrence, Entity type, string direction, Func<IReadOnlyList<MaterialLayer>, bool, double> offset, bool? negativeWhenNew = null)
     {
         var set = Of(edit.Model, type.Id);
-        var usage = UsageOf(edit.Model, occurrence.Id);
         if (set == null)
         {
-            if (usage != null) edit.Remove(usage.Id);
+            if (UsageOf(edit.Model, occurrence.Id) is { } usage) edit.Remove(usage.Id);
             return;
         }
+        Point(edit, occurrence, set, direction, offset, negativeWhenNew);
+    }
+
+    /// <summary>The layer set the occurrence's usage points at, whoever's it is (its type's, or its own), if it has one.</summary>
+    public static Entity? UsedSetOf(IModelView m, string occurrenceId) =>
+        UsageOf(m, occurrenceId) is { } u && Layers.ReadUsage(u) is { } lu && m.Get(lu.ForLayerSet) is { Class: IfcClass.MaterialLayerSet } set ? set : null;
+
+    /// <summary>The layers of the set the occurrence's usage points at (its type's, or its own); none when it has no usage.</summary>
+    public static IReadOnlyList<MaterialLayer> UsedLayersOf(IModelView m, string occurrenceId) =>
+        UsedSetOf(m, occurrenceId) is { } set ? Layers.Read(set) : [];
+
+    /// <summary>How many usages point at each layer set: what tells a set an element has to itself from one it shares with a copy of it.</summary>
+    public static Dictionary<string, int> Users(IModelView m)
+    {
+        var o = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var u in m.OfClass(IfcClass.MaterialLayerSetUsage))
+            if (Layers.ReadUsage(u) is { } lu) o[lu.ForLayerSet] = o.GetValueOrDefault(lu.ForLayerSet) + 1;
+        return o;
+    }
+
+    /// <summary>Whether the layer set is a type's (associated with one), not an element's own.</summary>
+    public static bool IsTypes(IModelView m, string setId) =>
+        m.RelationsOf(setId, IfcClass.RelAssociatesMaterial).Any(r => r.Relating == setId);
+
+    /// <summary>
+    /// An element of no type (forum chat, Akani 18.12.2026: "No type"): its usage points at a layer set of its own, holding
+    /// <paramref name="layers"/>; the set it already uses rewritten when it is its alone (no type's, no other usage pointing
+    /// at it: <paramref name="users"/>, <see cref="Users"/>, asked once per command), else a new one made for it, so a copy
+    /// that shares its set is never changed with it. Its offset as <see cref="LayOut"/> gives it.
+    /// </summary>
+    public static Entity LayOutOwn(IEdit edit, Entity occurrence, IReadOnlyList<MaterialLayer> layers, string direction, Func<IReadOnlyList<MaterialLayer>, bool, double> offset,
+        bool? negativeWhenNew = null, IReadOnlyDictionary<string, int>? users = null)
+    {
+        if (layers.Count == 0 || !layers.Any(l => l.Thickness > 0)) throw new CommandException("An element of no type needs a layer with a thickness.");
+        var current = UsedSetOf(edit.Model, occurrence.Id);
+        Entity set;
+        if (current != null && !IsTypes(edit.Model, current.Id) && (users ?? Users(edit.Model)).GetValueOrDefault(current.Id) <= 1)
+            edit.Replace(set = current.With(attrs: Layers.Write(layers, current.CloneAttrs())));
+        else
+        {
+            set = new Entity(edit.NewId(), IfcClass.MaterialLayerSet, occurrence.Name, Layers.Write(layers));
+            edit.Add(set);
+        }
+        Point(edit, occurrence, set, direction, offset, negativeWhenNew);
+        return set;
+    }
+
+    /// <summary>The occurrence's usage (made when it has none) pointed at <paramref name="set"/>, its offset given by <paramref name="offset"/>.</summary>
+    static void Point(IEdit edit, Entity occurrence, Entity set, string direction, Func<IReadOnlyList<MaterialLayer>, bool, double> offset, bool? negativeWhenNew)
+    {
+        var usage = UsageOf(edit.Model, occurrence.Id);
         var layers = Layers.Read(set);
         var negative = usage != null ? Layers.ReadUsage(usage) is { Negative: true } : negativeWhenNew ?? false;
         var attrs = Layers.WriteUsage(new LayerUsage(set.Id, negative, offset(layers, negative)));
@@ -248,7 +298,7 @@ public static class LayerSets
         var core = Layers.CoreIndex(layers);
         var table = CutOrder.MaterialsOf(m);
         return layers.Select((l, i) => new LayerBand(bands[i].From, bands[i].To, l.Material, l.Name ?? m.Get(l.Material)?.Name ?? $"Layer {i + 1}", i, i == core, l.From, l.To, l.Parts,
-            Layers.Rank(l.Priority, table != null && Json.Number(table[l.Material]) is { } n ? (int)n : null, i == core), l.Category, l.ExtendDown == true, l.ExtendUp == true, l.Graphics)).ToList();
+            Layers.Rank(l.Priority, table != null && Json.Number(table[l.Material]) is { } n ? (int)n : null, i == core), l.Category, l.ExtendDown == true, l.ExtendUp == true, l.Graphics, l.Wraps == true)).ToList();
     }
 
     /// <summary>

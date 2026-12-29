@@ -36,9 +36,10 @@ public sealed record Winder(Vec2[] Outline, double Z, int Riser);
 /// tread, the landing), each null for "as the type and the rules say".
 /// </summary>
 /// <para>A U or L turned by winders (report #109) may change its corners on the instance too: <see cref="Winders"/> at the first
-/// corner, <see cref="WindersEnd"/> at a U's second, <see cref="Between"/> straight treads between a U's corners.</para>
+/// corner, <see cref="WindersEnd"/> at a U's second, <see cref="Between"/> straight treads between a U's corners; a four-flight
+/// stair's (a user's question, 24.12.2026) <see cref="Winders"/>, <see cref="WindersMid"/> and <see cref="WindersEnd"/> at its three.</para>
 public sealed record StairInputs(double? Width = null, int? Risers = null, double? RiserHeight = null, double? Tread = null, double? Landing = null, double? Sweep = null,
-    int? Winders = null, int? WindersEnd = null, int? Between = null, double? LandingWidth = null, int? LandingRiser = null);
+    int? Winders = null, int? WindersEnd = null, int? Between = null, double? LandingWidth = null, int? LandingRiser = null, int? WindersMid = null);
 
 /// <summary>
 /// A stair worked out: the risers n, the riser h and the tread b, the flights,
@@ -129,6 +130,7 @@ public static class StairSolver
             : Math.Clamp(Math.Round(r.TreadFor(h) / 0.005) * 0.005, r.TreadMin, r.TreadMax);
 
         if (spec.Round) return ResolveRound(spec, height, n, h, b, width, inputs.Sweep ?? spec.Sweep, turnLeft);
+        if (spec.Shape == "square") return ResolveSquare(spec, height, n, h, b, width, inputs, turnLeft);
 
         // The flights: the risers split by the shape; winders take theirs from the middle.
         var winding = spec.Turns_ && spec.Turn == "winders";
@@ -330,6 +332,84 @@ public static class StairSolver
         var checks = Checks(r, h, b, Math.Min(width, side), split);
         checks.Add(new("landing", "Landing", landing, side, null, landing >= side - 1e-6));
         return new Resolved(spec, height, n, h, b, width, landing, [first, a, c], [deck], [], checks);
+    }
+
+    /// <summary>
+    /// A four-flight stair round a square well (a user's question, 24.12.2026: "the library stops at three"): four straight
+    /// flights, each a quarter turn from the last, round a well on four sides; its three corners each a square as wide as the
+    /// flights, a landing (<see cref="StairSpec.Turn"/> "landing") or winders (<c>"winders"</c>: <see cref="StairSpec.Winders"/>,
+    /// <see cref="StairSpec.WindersMid"/> and <see cref="StairSpec.WindersEnd"/> at the first, second and third, each fanning from
+    /// the well's corner as an L's do). The risers in the flights are split evenly, the first flights taking what does not divide,
+    /// or the first flight's as <see cref="StairSpec.LandingRiser"/> says and the rest evenly. The well is as long on each side as
+    /// the flights along it, and at least <see cref="StairSpec.Gap"/>: a flight shorter than its side starts that much past its
+    /// corner, the corner's landing longer by it (or, after winders, a landing of its own between them and the flight), so the
+    /// well is a rectangle and the last flight arrives on the line of the first one's inner side, beside its foot.
+    /// </summary>
+    static Resolved ResolveSquare(StairSpec spec, double height, int n, double h, double b, double w, StairInputs inputs, bool turnLeft)
+    {
+        var r = spec.Rules;
+        var winding = spec.Turn == "winders";
+        var w1 = Math.Clamp(inputs.Winders ?? spec.Winders, 1, 6);
+        int[] cs = winding ? [w1, Math.Clamp(inputs.WindersMid ?? spec.WindersMid ?? w1, 1, 6), Math.Clamp(inputs.WindersEnd ?? spec.WindersEnd ?? w1, 1, 6)] : [1, 1, 1];
+        // Each corner's winders add one riser fewer than their count; the flights keep one riser each at least, the winders giving way.
+        var inFlights = n - cs.Sum(c => c - 1);
+        while (inFlights < 4 && cs.Any(c => c > 1))
+        {
+            var most = Array.IndexOf(cs, cs.Max());
+            cs[most]--;
+            inFlights++;
+        }
+        // Too few risers for four flights: a straight flight.
+        if (inFlights < 4) return Resolve(spec with { Shape = "straight" }, height, inputs with { Risers = n, RiserHeight = null, Tread = b }, turnLeft);
+        var split = new int[4];
+        var rest = 0;
+        if ((inputs.LandingRiser ?? spec.LandingRiser) is { } lr)
+        {
+            split[0] = Math.Clamp(lr, 1, inFlights - 3);
+            rest = 1;
+        }
+        var left4 = inFlights - split.Take(rest).Sum();
+        for (var k = rest; k < 4; k++) split[k] = left4 / (4 - rest) + (k - rest < left4 % (4 - rest) ? 1 : 0);
+
+        var side = turnLeft ? 1.0 : -1.0;
+        var d0 = new Vec2(1, 0);
+        var l0 = d0.Perp * side;
+        Vec2[] dirs = [d0, l0, d0 * -1, l0 * -1];
+        var runs = split.Select(s => (s - 1) * b).ToArray();
+        // The well's sides: along the first and third flights, along the second and fourth.
+        var wellX = Math.Max(spec.Gap, Math.Max(runs[0], runs[2]));
+        var wellY = Math.Max(spec.Gap, Math.Max(runs[1], runs[3]));
+        double[] sides = [wellX, wellY, wellX, wellY];
+
+        var flights = new List<Flight>();
+        var landings = new List<Landing>();
+        var winderSteps = new List<Winder>();
+        var pos = new Vec2(0, 0);
+        var z = 0.0;
+        var riser = 0;
+        for (var k = 0; k < 4; k++)
+        {
+            flights.Add(new Flight(split[k], pos, dirs[k], z));
+            z += split[k] * h;
+            riser += split[k];
+            pos += dirs[k] * runs[k];
+            if (k == 3) break;
+            var (d, nx) = (dirs[k], dirs[k + 1]);
+            var ext = Math.Max(0, sides[k + 1] - runs[k + 1]);
+            if (winding)
+            {
+                // As an L's: from the well's corner round the square's outer corner; then, when the next flight is short of its side, level to it.
+                Vec2[] outer = [pos - nx * (w / 2), pos + d * w - nx * (w / 2), pos + d * w + nx * (w / 2)];
+                winderSteps.AddRange(Fan(pos + nx * (w / 2), outer, cs[k], z, h, riser));
+                z += (cs[k] - 1) * h;
+                riser += cs[k] - 1;
+                if (ext > 1e-9) landings.Add(new Landing([pos + nx * (w / 2), pos + d * w + nx * (w / 2), pos + d * w + nx * (w / 2 + ext), pos + nx * (w / 2 + ext)], z));
+            }
+            else landings.Add(new Landing([pos - nx * (w / 2), pos + d * w - nx * (w / 2), pos + d * w + nx * (w / 2 + ext), pos + nx * (w / 2 + ext)], z));
+            pos += d * (w / 2) + nx * (w / 2 + ext);
+        }
+        var checks = Checks(r, h, b, w, split);
+        return new Resolved(spec, height, n, h, b, w, w, flights, landings, winderSteps, checks, null, winding ? cs : null);
     }
 
     /// <summary>Winders fanning from a pivot: the outer path split into equal parts, each step the wedge from the pivot to its part (with the corner it passes).</summary>

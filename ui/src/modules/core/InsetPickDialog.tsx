@@ -23,7 +23,7 @@ export function InsetPickDialog() {
       <div className="dialog narrow">
         <header className="dialog-head">
           <span className="panel-title">Inset view</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <p className="muted small">The view drawn where you clicked, live, at its own scale: what you draw over it goes on that view, so it fits.</p>

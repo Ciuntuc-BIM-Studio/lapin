@@ -43,7 +43,7 @@ public static class PackageBases
         if (!info.Exists) return null;
         lock (Sync)
             if (Known.TryGetValue(full, out var k) && k.Length == info.Length && k.Written == info.LastWriteTimeUtc) return k.Sha;
-        var sha = HashFile(full);
+        var sha = HashFile(full, full);
         lock (Sync)
             Known[full] = Known.TryGetValue(full, out var k) && k.Sha == sha ? k with { Length = info.Length, Written = info.LastWriteTimeUtc } : (info.Length, info.LastWriteTimeUtc, sha, null);
         return sha;
@@ -55,13 +55,19 @@ public static class PackageBases
         var full = Path.GetFullPath(path);
         var info = new FileInfo(full);
         if (!info.Exists) return null;
+        string? known = null;
         lock (Sync)
         {
             if (!_swept) { _swept = true; SweepLocked(null); }
-            if (Known.TryGetValue(full, out var k) && k.Length == info.Length && k.Written == info.LastWriteTimeUtc && k.Copy != null && File.Exists(k.Copy))
+            if (Known.TryGetValue(full, out var k) && k.Length == info.Length && k.Written == info.LastWriteTimeUtc)
             {
-                Touch(k.Copy);
-                return new Base(k.Sha, k.Copy);
+                if (k.Copy != null && File.Exists(k.Copy))
+                {
+                    Touch(k.Copy);
+                    return new Base(k.Sha, k.Copy);
+                }
+                // Hashed already (a save's recovery journal starts from it, Hash): the copy is named by that hash, not hashed again (audit E17).
+                known = k.Sha;
             }
         }
         string? copy = null;
@@ -73,8 +79,11 @@ public static class PackageBases
             {
                 Directory.CreateDirectory(Dir);
                 File.Copy(full, temp);
-                // The copy's hash is what it holds: a file changed while it was copied names the copy by what was copied.
-                sha = HashFile(temp);
+                // The copy's hash is what it holds: a file changed while it was copied names the copy by what was copied. A file
+                // the same after the copy as when it was hashed holds what its known hash says.
+                var after = new FileInfo(full);
+                sha = known != null && after.Exists && after.Length == info.Length && after.LastWriteTimeUtc == info.LastWriteTimeUtc
+                    ? known : HashFile(temp, full);
                 copy = Path.Combine(Dir, $"{sha}.{Environment.ProcessId}.lapin");
                 lock (Sync)
                 {
@@ -86,10 +95,10 @@ public static class PackageBases
             {
                 try { if (File.Exists(temp)) File.Delete(temp); } catch (IOException) { }
                 copy = null;
-                sha = HashFile(full);
+                sha = known ?? HashFile(full, full);
             }
         }
-        else sha = HashFile(full);
+        else sha = known ?? HashFile(full, full);
         lock (Sync) Known[full] = (info.Length, info.LastWriteTimeUtc, sha, copy);
         return new Base(sha, copy);
     }
@@ -168,8 +177,14 @@ public static class PackageBases
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
-    static string HashFile(string path)
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> hashed = new(StringComparer.Ordinal);
+
+    /// <summary>How many times the file at <paramref name="path"/>, or a copy of it, was read whole to be hashed (tests, diagnostics).</summary>
+    public static int HashesOf(string path) => hashed.TryGetValue(Path.GetFullPath(path), out var n) ? n : 0;
+
+    static string HashFile(string path, string of)
     {
+        hashed.AddOrUpdate(of, 1, (_, n) => n + 1);
         using var s = File.OpenRead(path);
         return Hashes.Sha256Hex(s);
     }

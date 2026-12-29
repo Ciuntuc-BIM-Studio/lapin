@@ -10,7 +10,7 @@
  * closed, reopened or deleted.
  */
 
-import { backdropClose } from '../../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../../shell/Dialog';
 import { useState } from 'react';
 import { FileSearch, FolderSearch, X } from 'lucide-react';
 import { notify, useUi } from '../../../../app/store';
@@ -63,7 +63,7 @@ export function RemarksDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Remarks" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Remarks on sheets</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Remarks on sheets</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body cde remarks-dialog">
           <p className="muted small">What a reviewer marked on an issued PDF — notes, text, highlights, pen, shapes, clouds, stamps — read back onto the sheet, at its place, with who and when. Reading the same file again updates its remarks. They show over the sheet on screen only; a sheet prints without them.</p>
           <div className="row">
@@ -138,7 +138,7 @@ export function RemarksDialog() {
             ))}
           </div>
         </div>
-        <footer className="dialog-foot"><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} />
       </div>
     </div>
   );

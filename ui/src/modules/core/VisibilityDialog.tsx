@@ -10,9 +10,12 @@
 
 import { NumberField } from '../../shell/cells';
 import { confirmAction, promptText } from '../../shell/prompts';
-import { backdropClose } from '../../shell/Dialog';
+import { InPanel, PinButton } from '../../shell/PinButton';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
+import { DialogFrame, FrameRow } from '../../shell/DialogFrame';
+import { useDialogFrames } from '../../shell/dialogFrameState';
 import { ColourField } from '../../shell/ColourField';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useContext, useEffect, useMemo, useState } from 'react';
 import { useLineTypes } from './lineTypes/lineTypes';
 import { patternChoices } from './lineTypes/lineTypeModel';
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Plus, Trash2, X } from 'lucide-react';
@@ -169,6 +172,9 @@ export function VisibilityDialog() {
   // The shared-set notice, answered for this view and set: keep editing the set.
   const [keepShared, setKeepShared] = useState<string | null>(null);
   const close = () => useUi.setState({ dialog: null });
+  const frameOn = useDialogFrames((st) => st.newFrame);
+  // Pinned as a panel it is a region of the dock, not a dialog: the keys stay the model's (shell/Dialog.tsx, dialogRole).
+  const inPanel = useContext(InPanel);
 
   useEffect(() => { void frontView().then((id) => { if (!id) { notify('Open a plan, a section, an elevation or the 3D first.'); close(); } else setTarget(id); }); }, []);
   useEffect(() => {
@@ -267,7 +273,7 @@ export function VisibilityDialog() {
                 {link && v.categories.some((x) => v.subcategories?.[x]?.length) && <td colSpan={7} />}
                 {!link && (
                   <>
-                    <td><ColourField value={r.lineColor ?? '#000000'} onChange={(v) => setCategory(c, { lineColor: v })} />{r.lineColor && <button type="button" className="icon mini" title="As the object styles" onClick={() => setCategory(c, { lineColor: '' })}><X size={10} /></button>}</td>
+                    <td><ColourField value={r.lineColor ?? '#000000'} onChange={(v) => setCategory(c, { lineColor: v })} />{r.lineColor && <button type="button" className="icon mini" title="As the object styles" aria-label="As the object styles" onClick={() => setCategory(c, { lineColor: '' })}><X size={10} /></button>}</td>
                     <td><select value={r.lineWeight ?? ''} onChange={(e) => setCategory(c, { lineWeight: e.target.value })}>{(r.lineWeight && !WEIGHTS.includes(r.lineWeight) ? [...WEIGHTS, r.lineWeight] : WEIGHTS).map((w) => <option key={w} value={w}>{w === '' ? 'as styled' : LEGACY[w] ? `${w} (${LEGACY[w]} mm)` : `${w} mm`}</option>)}</select></td>
                     <td><select aria-label="Pattern" value={r.lines?.projection?.pattern ?? r.lines?.cut?.pattern ?? ''} onChange={(e) => setCategory(c, { lines: withPattern(r.lines, e.target.value) })}>{patternChoices(PATTERNS, ownLines).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
                     <td className="os-cell" data-layer-lines={c}>
@@ -276,9 +282,9 @@ export function VisibilityDialog() {
                       </select>
                       <select aria-label="Layer lines: line type" title="Layer lines: line type" value={r.lines?.separation?.pattern ?? ''} onChange={(e) => setCategory(c, { lines: withLayerLines(r.lines, { pattern: e.target.value || undefined }) })}>{patternChoices(PATTERNS, ownLines).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
                       <ColourField title="Layer lines: colour" value={r.lines?.separation?.color ?? '#000000'} onChange={(v) => setCategory(c, { lines: withLayerLines(r.lines, { color: v }) })} />
-                      {r.lines?.separation && <button type="button" className="icon mini" title="As the cut lines" onClick={() => setCategory(c, { lines: withLayerLines(r.lines, { pen: undefined, pattern: undefined, color: undefined }) })}><X size={10} /></button>}
+                      {r.lines?.separation && <button type="button" className="icon mini" title="As the cut lines" aria-label="As the cut lines" onClick={() => setCategory(c, { lines: withLayerLines(r.lines, { pen: undefined, pattern: undefined, color: undefined }) })}><X size={10} /></button>}
                     </td>
-                    <td><ColourField value={r.fillColor ?? '#ffffff'} onChange={(v) => setCategory(c, { fillColor: v })} />{r.fillColor && <button type="button" className="icon mini" title="No fill of its own" onClick={() => setCategory(c, { fillColor: '' })}><X size={10} /></button>}</td>
+                    <td><ColourField value={r.fillColor ?? '#ffffff'} onChange={(v) => setCategory(c, { fillColor: v })} />{r.fillColor && <button type="button" className="icon mini" title="No fill of its own" aria-label="No fill of its own" onClick={() => setCategory(c, { fillColor: '' })}><X size={10} /></button>}</td>
                     <td><select value={r.cutHatch ?? ''} onChange={(e) => setCategory(c, { cutHatch: e.target.value })}><option value="">the materials'</option><PatternOptions patterns={hatches} /></select></td>
                     <td><input type="checkbox" aria-label="Halftone" checked={!!r.halftone} onChange={(e) => setCategory(c, { halftone: e.target.checked })} /></td>
                     <td><NumberField className="vv-number" title="Transparency" min={0} max={95} value={r.transparency ?? 0} onCommit={(v) => { if (v != null) setCategory(c, { transparency: v }); }} /></td>
@@ -318,14 +324,7 @@ export function VisibilityDialog() {
 
   const custom = links.find((l) => l.id === linkOpen && v.graphics?.links?.[l.id]?.display === 'custom');
 
-  return (
-    <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog wide vv-dialog" role="dialog" aria-label="Visibility / Graphics" data-testid="vv-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head">
-          <span className="panel-title">Visibility / Graphics · {target === '3d' ? '3D' : view?.name ?? 'View'}</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
-        </header>
-        <div className="dialog-body">
+  const inner = (<>
           {shared && keepShared !== `${target}:${v.graphicsSet}` && (
             <div className="vv-shared" role="alert" data-testid="vv-shared">
               <strong>Shared graphics set</strong>
@@ -351,8 +350,10 @@ export function VisibilityDialog() {
             {v.fromStyle && <button type="button" className="btn" title="Graphics of this view's own, starting from the style's set" onClick={() => void execute('view.useGraphicsSet', { id: target, setId: null })}>Make them this view's own</button>}
             {v.styleSet && !v.fromStyle && v.graphicsSet !== v.styleSet && <button type="button" className="btn" data-testid="vv-reset-style" title="The view follows its style's graphics set again; its own settings are dropped" onClick={() => void execute('view.resetGraphicsToStyle', { id: target })}>Reset to style</button>}
             {setName && <span className="muted small">Changes here change „{setName}” in every view that takes it.</span>}
+          </div>
+          <div className="dframe-group-body vv-view-options">
             {(view || target === '3d') && (
-              <label className="row" title={LOD_HELP}><span className="muted small">Level of development</span>
+              <FrameRow label="Level of development" title={LOD_HELP}>
                 <select data-testid="vv-detail" value={v.ownDetail != null ? String(v.ownDetail) : ''} onChange={(e) => {
                   // The view's own level (a set's old coarse, medium or fine taken out, so the choice rules).
                   if (v.graphics?.detailLevel != null) void execute('view.graphics', { id: target, detailLevel: null });
@@ -361,14 +362,14 @@ export function VisibilityDialog() {
                   <option value="">as its style: {lodLabel(v.styleDetail)}</option>
                   {LODS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
                 </select>
-              </label>
+              </FrameRow>
             )}
             {view && (
-              <label className="row"><span className="muted small">Hidden lines</span>
+              <FrameRow label="Hidden lines">
                 <select value={String(view.props.hiddenLines ?? 'auto')} onChange={(e) => void execute('element.update', { id: target, attrs: { hiddenLines: e.target.value } })}>
                   <option value="auto">by the view's kind</option><option value="show">shown</option><option value="hide">hidden</option>
                 </select>
-              </label>
+              </FrameRow>
             )}
           </div>
           <div className="tabs-inline" role="tablist">
@@ -389,11 +390,10 @@ export function VisibilityDialog() {
           {tab === 'classes' && classTable(classes)}
           {tab === 'annotations' && (
             <>
-            <label className="check vv-own-annotations" title="Leave out the annotations that come from elsewhere: the grids, the levels' marks, the rooms' stamps, other views' section, elevation and callout marks. This view's own texts, dimensions, tags, symbols, north arrow and scale bar stay. One annotation alone: select it, right-click → Hide in view.">
+            <div className="dframe-group-body vv-own-annotations"><FrameRow label="Only this view's own annotations" title="Leave out the annotations that come from elsewhere: the grids, the levels' marks, the rooms' stamps, other views' section, elevation and callout marks. This view's own texts, dimensions, tags, symbols, north arrow and scale bar stay. One annotation alone: select it, right-click → Hide in view.">
               <input type="checkbox" data-own-annotations checked={!!v.graphics?.ownAnnotationsOnly}
                 onChange={(e) => void execute('view.graphics', { id: target, ownAnnotationsOnly: e.target.checked })} />
-              <span>Only this view's own annotations</span>
-            </label>
+            </FrameRow></div>
             <table className="layer-table vv-annotations">
               <thead><tr><th>Shown</th><th>Category</th><th>Colour</th><th>Halftone</th></tr></thead>
               <tbody>
@@ -408,7 +408,7 @@ export function VisibilityDialog() {
                     <tr key={c} data-annotation={c}>
                       <td><input type="checkbox" aria-label={categoryName(c)} checked={!r.hidden} onChange={(e) => put({ hidden: !e.target.checked })} /></td>
                       <td>{categoryName(c)}</td>
-                      <td><ColourField aria-label="Colour" value={r.color ?? '#000000'} onChange={(v) => put({ color: v })} />{r.color && <button type="button" className="icon mini" title="Its own colour" onClick={() => put({ color: '' })}><X size={10} /></button>}</td>
+                      <td><ColourField aria-label="Colour" value={r.color ?? '#000000'} onChange={(v) => put({ color: v })} />{r.color && <button type="button" className="icon mini" title="Its own colour" aria-label="Its own colour" onClick={() => put({ color: '' })}><X size={10} /></button>}</td>
                       <td><input type="checkbox" aria-label="Halftone" checked={!!r.halftone} onChange={(e) => put({ halftone: e.target.checked })} /></td>
                     </tr>
                   );
@@ -506,8 +506,27 @@ export function VisibilityDialog() {
             )
           )}
           </div>
-        </div>
-        <footer className="dialog-foot">{error && <p className="error-text" role="alert">{error}</p>}<span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+  </>);
+  const footer = <DialogFooter mode="live" onClose={close} error={error} />;
+  const heading = `Visibility / Graphics · ${target === '3d' ? '3D' : view?.name ?? 'View'}`;
+
+  if (frameOn) {
+    return (
+      <DialogFrame id="visibility" pin="visibility" testId="vv-dialog" className="wide vv-dialog vv-framed" title={heading} titleNode={<>Visibility / Graphics · {target === '3d' ? '3D' : view?.name ?? 'View'}</>} onClose={close}
+        centre={<div className="vv-body">{inner}</div>} footer={footer} />
+    );
+  }
+
+  return (
+    <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
+      <div className="dialog wide vv-dialog" role={inPanel ? 'region' : 'dialog'} aria-label="Visibility / Graphics" data-testid="vv-dialog" onClick={(e) => e.stopPropagation()}>
+        <header className="dialog-head">
+          <span className="panel-title">Visibility / Graphics · {target === '3d' ? '3D' : view?.name ?? 'View'}</span>
+          <PinButton id="visibility" />
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
+        </header>
+        <div className="dialog-body">{inner}</div>
+        {footer}
       </div>
     </div>
   );
@@ -544,25 +563,25 @@ function FiltersTab({ target, rows, fields, hatches, defs, counts, editing, setE
                   <td><input type="checkbox" aria-label={d.name} checked={!r.hidden} onChange={(e) => save(used.map((x) => (x.id === r.id ? { ...x, hidden: !e.target.checked } : x)))} /></td>
                   <td><button type="button" className="link-button" onClick={() => setEditing(editing === d.id ? null : d.id)}>{d.name}</button></td>
                   <td className="muted small">{counts[d.id] ?? '…'}</td>
-                  <td><ColourField aria-label="Colour" value={r.color ?? '#000000'} onChange={(v) => put(r.id, { color: v })} />{r.color && <button type="button" className="icon mini" title="Its own colour" onClick={() => put(r.id, { color: undefined })}><X size={10} /></button>}</td>
+                  <td><ColourField aria-label="Colour" value={r.color ?? '#000000'} onChange={(v) => put(r.id, { color: v })} />{r.color && <button type="button" className="icon mini" title="Its own colour" aria-label="Its own colour" onClick={() => put(r.id, { color: undefined })}><X size={10} /></button>}</td>
                   <td><select aria-label="Pattern" value={r.pattern ?? ''} onChange={(e) => put(r.id, { pattern: e.target.value || undefined })}>{patternChoices(PATTERNS, ownLines).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
                   <td><input type="checkbox" aria-label="Halftone" checked={!!r.halftone} onChange={(e) => put(r.id, { halftone: e.target.checked || undefined })} /></td>
                   <td><NumberField className="vv-number" title="Transparency" min={0} max={95} value={r.transparency ?? 0} onCommit={(v) => { if (v != null) put(r.id, { transparency: v || undefined }); }} /></td>
                   {has('cutHatch') && <td><HatchCell label="Cut hatch" value={r.cutHatch} hatches={hatches} onChange={(v) => put(r.id, { cutHatch: v })} /></td>}
                   {has('cutFill') && <td><FillCell label="Cut fill" value={r.cutFill} onChange={(v) => put(r.id, { cutFill: v })} /></td>}
-                  {has('hatchColor') && <td><ColourField aria-label="Hatch colour" value={r.hatchColor ?? '#000000'} onChange={(v) => put(r.id, { hatchColor: v })} />{r.hatchColor && <button type="button" className="icon mini" title="Its own colour" onClick={() => put(r.id, { hatchColor: undefined })}><X size={10} /></button>}</td>}
+                  {has('hatchColor') && <td><ColourField aria-label="Hatch colour" value={r.hatchColor ?? '#000000'} onChange={(v) => put(r.id, { hatchColor: v })} />{r.hatchColor && <button type="button" className="icon mini" title="Its own colour" aria-label="Its own colour" onClick={() => put(r.id, { hatchColor: undefined })}><X size={10} /></button>}</td>}
                   {has('hatchHalftone') && <td><input type="checkbox" aria-label="Hatch halftone" checked={!!r.hatchHalftone} onChange={(e) => put(r.id, { hatchHalftone: e.target.checked || undefined })} /></td>}
                   {has('cutLine') && <td className="vv-fill-cell">
                     <ColourField aria-label="Cut line colour" value={r.cutLine?.color ?? '#000000'} onChange={(v) => save(used.map((x) => (x.id === r.id ? withCutLine(x, { color: v }) : x)))} />
-                    {r.cutLine?.color && <button type="button" className="icon mini" title="Its own colour" onClick={() => save(used.map((x) => (x.id === r.id ? withCutLine(x, { color: undefined }) : x)))}><X size={10} /></button>}
+                    {r.cutLine?.color && <button type="button" className="icon mini" title="Its own colour" aria-label="Its own colour" onClick={() => save(used.map((x) => (x.id === r.id ? withCutLine(x, { color: undefined }) : x)))}><X size={10} /></button>}
                     <NumberField className="vv-number" title="Cut line weight, mm" min={0} max={5} value={r.cutLine?.weight ?? 0} onCommit={(v) => { if (v != null) save(used.map((x) => (x.id === r.id ? withCutLine(x, { weight: v || undefined }) : x))); }} />
                   </td>}
                   {has('surfaceHatch') && <td><HatchCell label="Surface hatch" value={r.surfaceHatch} hatches={hatches} onChange={(v) => put(r.id, { surfaceHatch: v })} /></td>}
                   {has('surfaceFill') && <td><FillCell label="Surface fill" value={r.surfaceFill} onChange={(v) => put(r.id, { surfaceFill: v })} /></td>}
                   <td className="row-tools">
-                    <button type="button" className="icon mini" title="Up: before the others" disabled={i === 0} onClick={() => save(moveRow(used, i, -1))}><ArrowUp size={12} /></button>
-                    <button type="button" className="icon mini" title="Down" disabled={i === used.length - 1} onClick={() => save(moveRow(used, i, 1))}><ArrowDown size={12} /></button>
-                    <button type="button" className="icon mini" title="Remove from this view" onClick={() => save(used.filter((x) => x.id !== r.id))}><X size={12} /></button>
+                    <button type="button" className="icon mini" title="Up: before the others" aria-label="Up: before the others" disabled={i === 0} onClick={() => save(moveRow(used, i, -1))}><ArrowUp size={12} /></button>
+                    <button type="button" className="icon mini" title="Down" aria-label="Down" disabled={i === used.length - 1} onClick={() => save(moveRow(used, i, 1))}><ArrowDown size={12} /></button>
+                    <button type="button" className="icon mini" title="Remove from this view" aria-label="Remove from this view" onClick={() => save(used.filter((x) => x.id !== r.id))}><X size={12} /></button>
                   </td>
                 </tr>
               );

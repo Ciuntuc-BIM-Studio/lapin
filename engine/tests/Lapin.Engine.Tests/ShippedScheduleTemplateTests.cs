@@ -378,4 +378,183 @@ public class ShippedScheduleTemplateTests
         // Parts of a module the edition lacks are refused.
         Assert.Throws<CommandException>(() => f.Run("architecture.createSchedule", new JsonObject { ["kind"] = "fields", ["fields"] = new JsonObject { ["source"] = "plants" } }));
     }
+
+    // ------------------------------------------------------------ S5: rooms, doors, windows and wall types (decision 4884)
+
+    /// <summary>The field schedule a shipped template makes, made in the project and read.</summary>
+    static ScheduleGrid Made(Fixture f, string id, string label)
+    {
+        var made = f.Run("architecture.importSchedule", new JsonObject { ["builtin"] = id })!;
+        var schedule = f.Model.Get((string)made["id"]!)!;
+        Assert.Equal(FieldSchedule.KindId, schedule.Str("kind"));
+        Assert.Equal(label, schedule.Name);
+        return new FieldSchedule().Grid(f.Session.Reader, schedule);
+    }
+
+    static ScheduleGrid Columns(ScheduleGrid g, params int[] keep) =>
+        g with { Columns = [.. keep.Select(i => g.Columns[i])], Rows = [.. g.Rows.Select(r => (IReadOnlyList<string>)[.. keep.Select(i => r[i])])] };
+
+    /// <summary>The S5 templates are offered beside the fixed schedules: none of them takes a ribbon button's kind.</summary>
+    [Fact]
+    public void The_room_door_window_and_wall_type_lists_are_offered_beside_the_fixed_schedules()
+    {
+        var f = new Fixture(new ArchitectureModule());
+        var shipped = (JsonArray)f.Session.Query("schedule.shippedTemplates", new JsonObject())!;
+        foreach (var (id, label) in new[] { ("roomList", "Room list"), ("doorList", "Door list"), ("windowList", "Window list"), ("wallTypeList", "Wall type list") })
+            Assert.Contains(shipped, t => (string?)t!["id"] == id && (string?)t["label"] == label && t["kind"] == null);
+        foreach (var kind in new[] { "rooms", "door", "window", "all", "types" })
+            Assert.DoesNotContain(shipped, t => (string?)t!["kind"] == kind);
+    }
+
+    static JsonArray Rect(double x, double y, double w, double d) => Outline(x, y, w, d);
+
+    [Fact]
+    public void Room_list_template_gives_the_room_schedule()
+    {
+        var f = new Fixture(new ArchitectureModule());
+        var first = (string)f.Run("storey.create", new JsonObject { ["name"] = "First floor", ["elevation"] = 3.0, ["height"] = 3.0 })!["id"]!;
+        string Room(string storey, JsonArray points, string number, string? name = null, string? function = null, string? department = null)
+        {
+            var a = new JsonObject { ["storeyId"] = storey, ["points"] = points, ["number"] = number };
+            if (name != null) a["name"] = name;
+            if (function != null) a["function"] = function;
+            if (department != null) a["department"] = department;
+            return (string)f.Run("architecture.addRoom", a)!["id"]!;
+        }
+        // Made out of order: the lists put them by storey (lowest first), then by number.
+        Room(first, Rect(0, 0, 4.15, 3.3), "1.02", "Bedroom", department: "Night");
+        Room(f.Storey, Rect(0, 0, 5.2, 3.1), "0.02", "Kitchen", "Kitchen", "Day");
+        Room(f.Storey, Rect(6, 0, 4, 3.3), "0.01", "Living room", department: "Day");
+        Room(first, Rect(5, 0, 2.05, 1.65), "1.01", "Bath", "Bathroom");
+        var room = Room(first, Rect(8, 0, 3.2, 2.9), "1.03");
+        var fixedGrid = new RoomSchedule().Grid(f.Session.Reader);
+        var template = Made(f, "roomList", "Room list");
+        Same(fixedGrid, template);
+        Assert.Equal(6, template.Rows.Count);
+        // (An area exactly on a half of a hundredth, 15.965 m², is written 15.96 by the room schedule and 15.97 by a field
+        // schedule's column, which rounds the number as it reads to 15 digits: the model here keeps clear of it.)
+        Assert.Equal("Total", template.Rows[^1][0]);
+
+        // A room's own parameters are columns of the fixed schedule's own, one per name the rooms use: the template lists the
+        // nine columns it ships; a parameter is a column the user adds to it (as any field).
+        f.Run("element.setParam", new JsonObject { ["ids"] = new JsonArray(room), ["name"] = "Fire load", ["value"] = "high", ["kind"] = "text" });
+        var withParam = new RoomSchedule().Grid(f.Session.Reader);
+        Assert.Equal("Fire load", withParam.Columns[^1]);
+        Same(Columns(withParam, [.. Enumerable.Range(0, 9)]), new FieldSchedule().Grid(f.Session.Reader, f.Model.OfClass(ScheduleEntity.Class).Single(x => x.Str("kind") == FieldSchedule.KindId)));
+
+        // With the project's areas rounded (0.5 m²), the same areas and total, but written with two decimals where the fixed one
+        // writes the step's one (12.5 for 12.50): a column's decimals are its own, not the project's step.
+        f.Run("standards.options", new JsonObject { ["areaRounding"] = 0.5 });
+        var rounded = new RoomSchedule().Grid(f.Session.Reader);
+        var roundedTemplate = new FieldSchedule().Grid(f.Session.Reader, f.Model.OfClass(ScheduleEntity.Class).Single(x => x.Str("kind") == FieldSchedule.KindId));
+        static double N(string s) => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(rounded.Rows.Select(r => N(r[5])), roundedTemplate.Rows.Select(r => N(r[5])));
+        Assert.Contains(rounded.Rows, r => r[5].EndsWith(".5", StringComparison.Ordinal));
+        Assert.All(roundedTemplate.Rows, r => Assert.Matches(@"^\d+\.\d\d$", r[5]));
+        Assert.Equal(Columns(rounded, 0, 1, 2, 3, 4, 6, 7, 8).Rows.Select(r => string.Join("|", r)), Columns(roundedTemplate, 0, 1, 2, 3, 4, 6, 7, 8).Rows.Select(r => string.Join("|", r)));
+    }
+
+    [Fact]
+    public void Room_list_orders_numbers_as_a_person_reads_them_where_the_room_schedule_orders_them_as_text()
+    {
+        var f = new Fixture(new ArchitectureModule());
+        foreach (var (n, x) in new[] { ("10", 0.0), ("2", 5.0), ("1", 10.0) })
+            f.Run("architecture.addRoom", new JsonObject { ["storeyId"] = f.Storey, ["points"] = Rect(x, 0, 4, 4), ["number"] = n });
+        Assert.Equal(["1", "10", "2", ""], new RoomSchedule().Grid(f.Session.Reader).Rows.Select(r => r[1]));
+        Assert.Equal(["1", "2", "10", ""], Made(f, "roomList", "Room list").Rows.Select(r => r[1]));
+    }
+
+    static string JoineryType(Fixture f, JoinerySpec spec) => (string)f.Run("architecture.createJoineryType", new JsonObject { ["spec"] = spec.ToJson() })!["id"]!;
+
+    static string Fill(Fixture f, string wall, string type, double along, bool door = false, JsonObject? extra = null)
+    {
+        var a = new JsonObject { ["wallId"] = wall, ["along"] = along, ["typeId"] = type };
+        foreach (var (k, v) in extra ?? []) a[k] = v?.DeepClone();
+        return (string)f.Run(door ? "architecture.addDoor" : "architecture.addWindow", a)!["id"]!;
+    }
+
+    /// <summary>Windows and doors on two storeys: types marked W1, W2, W10, D1, D2; one placed flipped, one at a size of its own, one type unused; a U on a type, a fire rating on a door.</summary>
+    static Fixture Joinery()
+    {
+        var f = new Fixture(new ArchitectureModule());
+        var first = (string)f.Run("storey.create", new JsonObject { ["name"] = "First floor", ["elevation"] = 3.0, ["height"] = 3.0 })!["id"]!;
+        var ground = f.Wall(0, 0, 30, 0);
+        var upper = (string)f.Run("architecture.addWall", new JsonObject { ["storeyId"] = first, ["x1"] = 0, ["y1"] = 0, ["x2"] = 30, ["y2"] = 0 })!["id"]!;
+        var w1 = JoineryType(f, JoinerySpec.DefaultWindow("Window 1200") with { Mark = "W1" });
+        var w2 = JoineryType(f, JoinerySpec.DefaultWindow("Window 600") with { Mark = "W2", Width = 0.6 });
+        var w10 = JoineryType(f, JoinerySpec.DefaultWindow("Window 1500") with { Mark = "W10", Width = 1.5 });
+        JoineryType(f, JoinerySpec.DefaultWindow("Window unused") with { Mark = "W3" });
+        var d1 = JoineryType(f, JoinerySpec.DefaultDoor("Door 900") with { Mark = "D1" });
+        var d2 = JoineryType(f, JoinerySpec.DefaultDoor("Door 800") with { Mark = "D2", Width = 0.8 });
+        Fill(f, ground, w1, 2); Fill(f, upper, w1, 2); Fill(f, upper, w1, 5);
+        Fill(f, ground, w1, 8, extra: new JsonObject { ["flipHand"] = true });
+        Fill(f, ground, w1, 11, extra: new JsonObject { ["width"] = 1.0 });
+        Fill(f, ground, w10, 14); Fill(f, upper, w2, 14);
+        var door = Fill(f, ground, d1, 18, door: true);
+        Fill(f, upper, d1, 18, door: true); Fill(f, ground, d2, 22, door: true);
+        f.Run("element.setParam", new JsonObject { ["ids"] = new JsonArray(w1), ["name"] = "U value", ["value"] = "1.1", ["kind"] = "text" });
+        f.Run("element.setParam", new JsonObject { ["ids"] = new JsonArray(door), ["name"] = "Fire rating", ["value"] = "EI 30", ["kind"] = "text" });
+        return f;
+    }
+
+    /// <summary>The fixed joinery list as its CSV and charts lay it out, and its columns without the per-storey counts and the parameters' own.</summary>
+    static (ScheduleGrid All, ScheduleGrid Kept) JoineryList(Fixture f, string kind)
+    {
+        var s = f.Model.Get((string)f.Run("architecture.createSchedule", new JsonObject { ["kind"] = kind })!["id"]!)!;
+        var (columns, rows) = ScheduleEntity.ChartGrid(f.Session.Reader, s);
+        var all = new ScheduleGrid("", columns, rows);
+        var total = columns.ToList().IndexOf("Total");
+        return (all, Columns(all, [0, 1, 2, 3, 4, 5, total, total + 1, total + 2]));
+    }
+
+    [Fact]
+    public void Window_list_template_gives_the_window_schedule_without_its_cards()
+    {
+        var f = Joinery();
+        var (all, kept) = JoineryList(f, "window");
+        var template = Made(f, "windowList", "Window list");
+        // A line per type in use (its mirror image and its own size each a line of their own), by mark then width.
+        Assert.Equal(["W1", "W1", "W1-M", "W2", "W10"], template.Rows.Select(r => r[0]));
+        Same(kept, template);
+        // The fixed list counts each storey in a column of its own (and a column per parameter of the types'): the template's
+        // Total only; a count per storey is a column the user adds (a formula or a filter by storey).
+        Assert.Equal(["Ground floor", "First floor"], all.Columns.Skip(6).Take(2));
+        Assert.Equal(kept.Columns.Count + 2, all.Columns.Count);
+        Assert.Equal(["Mark", "Name", "Width (mm)", "Height (mm)", "Opening", "Sill", "Total", "U", "Fire"], template.Columns);
+    }
+
+    [Fact]
+    public void Door_list_template_gives_the_door_schedule_without_its_cards()
+    {
+        var f = Joinery();
+        var (_, kept) = JoineryList(f, "door");
+        var template = Made(f, "doorList", "Door list");
+        Assert.Equal(["D1", "D2"], template.Rows.Select(r => r[0]));
+        Same(kept, template);
+        Assert.Equal("EI 30", template.Rows[0][^1]);
+    }
+
+    [Fact]
+    public void Wall_type_list_template_gives_the_type_assemblies_wall_lines_of_the_types_in_use()
+    {
+        var f = new Fixture(new ArchitectureModule());
+        var brick = f.Type("Brick 25", ("Brick", 0.25, true));
+        var etics = f.Type("Brick 25 + EPS 10", ("Plaster", 0.015, false), ("Brick", 0.25, true), ("EPS", 0.1, false), ("Render", 0.005, false));
+        var gk = f.Type("Partition 12.5", ("Plasterboard", 0.0125, false), ("Stud", 0.075, true), ("Plasterboard", 0.0125, false));
+        f.Type("Unused 30", ("Concrete", 0.3, true));
+        f.Wall(0, 0, 10, 0, etics); f.Wall(10, 0, 10, 8, etics); f.Wall(10, 8, 0, 8, etics);
+        f.Wall(0, 8, 0, 0, brick);
+        f.Wall(5, 0, 5, 8, gk);
+        f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = f.Storey, ["points"] = Outline(0, 0, 10, 8) });
+        var fixedGrid = new TypeAssemblies().Grid(f.Session.Reader);
+        // The fixed schedule's type lines (a wall type's, used): Kind, Type, Mark, Thickness, Elements, R, U.
+        var lines = Columns(fixedGrid with { Rows = [.. fixedGrid.Rows.Where(r => r[0] == "Wall" && r[7] != "0")] }, 0, 1, 2, 5, 7, 9, 10);
+        var template = Made(f, "wallTypeList", "Wall type list");
+        Same(lines, template);
+        Assert.Equal(["Brick 25", "Brick 25 + EPS 10", "Partition 12.5"], template.Rows.Select(r => r[1]));
+        // What it leaves out: the layer rows under each type, the floor types, the types nothing uses.
+        Assert.Contains(fixedGrid.Rows, r => r[0] == "" && r[4] == "EPS");
+        Assert.Contains(fixedGrid.Rows, r => r[0] == "Floor");
+        Assert.Contains(fixedGrid.Rows, r => r[1] == "Unused 30" && r[7] == "0");
+    }
 }

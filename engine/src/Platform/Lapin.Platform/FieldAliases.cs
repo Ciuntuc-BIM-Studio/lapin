@@ -166,6 +166,7 @@ public static class FieldAliases
         r.Query("fields.aliases", (q, _) => new JsonObject { ["aliases"] = new JsonArray([.. All(q.Model).Select(a => (JsonNode)Json(a))]) });
 
         // One alias made or changed ({name, sources, description}; `rename`: the name it had).
+        // catalogue description: One field alias made or changed: {name, sources, description?, rename? (the name it had)}; the dialog writes the whole list with fields.setAliases.
         r.Command("fields.setAlias", "Field alias", (ctx, a) =>
         {
             var alias = Check(new JsonObject { ["name"] = (string?)a["name"], ["sources"] = (a["sources"] as JsonArray)?.DeepClone(), ["description"] = (string?)a["description"] });
@@ -178,6 +179,7 @@ public static class FieldAliases
             return new JsonObject { ["name"] = alias.Name };
         });
 
+        // catalogue description: One field alias removed, by name: {name}; refused when there is none.
         r.Command("fields.removeAlias", "Remove field alias", (ctx, a) =>
         {
             var all = All(ctx.Model);
@@ -202,6 +204,7 @@ public static class FieldAliases
 
         // A .lapinaliases file (`text`) or a library's list (`aliases`) brought in: each alias by its name made or, when it differs,
         // changed (`keep`: left as the project has it); `choices` ({name: update | skip}) and `all` as every library import (LibraryMerge).
+        // catalogue description: Field aliases brought in from a .lapinaliases file (text) or a list (aliases), each made or changed by name; keep: those the project has left as they are. library.import takes the file alone.
         r.Command("fields.importAliases", "Import field aliases", (ctx, a) =>
         {
             var given = a["text"] is JsonValue ? FromFile(a["text"]) : a["aliases"] is JsonArray l ? FromFile(l) : throw new CommandException("Which aliases?");

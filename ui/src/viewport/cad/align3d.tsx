@@ -17,6 +17,7 @@ import { execute, query } from '../../engine/session';
 import { useCameraWhile } from '../camera';
 import { projector } from '../scene3d';
 import { lockable, useAlign } from './align';
+import { alignWallOffer, planeAtClick } from './align3dLines';
 import { ALIGN3D_TOOL, alignFacesArgs, faceLockable, keepsReference, planeOfPick, type FacePick, type NamedFace } from './align3dModel';
 
 export { ALIGN3D_TOOL };
@@ -31,6 +32,9 @@ useUi.subscribe((s, was) => { if (s.tool !== was.tool && s.tool !== ALIGN3D_TOOL
 async function faceOf(input: ToolInput): Promise<FacePick | null> {
   const { entity, face } = input;
   if (!entity || !face?.normal) { notify('Pick a face in the 3D view.'); return null; }
+  // Aimed at a wall's top: its centreline, reference line, core face or face nearest the pointer (report 390), as the plan's pick.
+  const offer = await alignWallOffer(entity, face);
+  if (offer?.pick) return { id: entity.id, ...planeAtClick(offer.pick, face.point), outline: offer.pick.outline };
   const named = await query<NamedFace>('core.faceAt', { id: entity.id, point: face.point, normal: face.normal }).catch(() => null);
   const plane = planeOfPick(face, named);
   if (plane === 'curved') { notify('Pick a flat face: Align takes its plane.'); return null; }

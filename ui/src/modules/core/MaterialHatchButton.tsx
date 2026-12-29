@@ -31,7 +31,7 @@ export function MaterialHatchButton({ material, from }: { material: string; from
   return (
     <>
       <button type="button" ref={button} className={`hatch-pick${open ? ' on' : ''}`} data-testid="layer-hatch" disabled={!row}
-        title={row ? 'Its material\'s hatches: cut and elevation (the material\'s own, as in Manage → Materials)' : 'A new material: save the type first, then set its hatches'}
+        title={row ? 'Its material\'s hatches: cut and elevation (the material\'s own, as in Manage → Materials)' : 'A new material: save the type first, then set its hatches'} aria-label={row ? 'Its material\'s hatches: cut and elevation (the material\'s own, as in Manage → Materials)' : 'A new material: save the type first, then set its hatches'}
         onClick={() => setOpen((v) => !v)}>
         <HatchSwatch hatch={cut?.hatch ?? null} scale={cut?.hatchScale ?? 1} fill={cut ? swatchFill(cut, row?.color ?? '#888888') : null} ink={swatchInk(cut, '#000000').color} inkOpacity={swatchInk(cut, '#000000').opacity} membrane={cut?.membrane ?? false} size={22} />
       </button>
@@ -75,7 +75,7 @@ function MaterialHatchEditor({ m, anchor, from, onClose }: { m: MaterialRow; anc
       <header className="row">
         <span className="panel-title">Hatches of <span data-no-i18n>{m.name}</span></span>
         <span className="grow" />
-        <button type="button" className="icon mini" title="Close" onClick={onClose}><X size={13} /></button>
+        <button type="button" className="icon mini" title="Close" aria-label="Close" onClick={onClose}><X size={13} /></button>
       </header>
       <MaterialGraphicsTable m={m} hatches={hatches} compact />
       {from && <button type="button" className="btn" data-testid="open-in-materials" onClick={() => openMaterialsFrom(from.kind, m.name, from.snapshot())}>Open in Materials…</button>}

@@ -22,6 +22,7 @@ import {
   ANCHORS, bounds, dragHandle, handles, insertToken, itemAt, moveItem, newItem, round, snap, textRuns, type Pt, type TbItem, type TbTemplate, type TbType,
 } from './titleBlockModel';
 import { drawingFontFamily, fontSizeOf, middleDrop } from '../../../viewport/drawingText';
+import { DialogFooter } from '../../../shell/Dialog';
 
 type Tool = 'select' | TbType;
 
@@ -260,7 +261,7 @@ export function TitleBlockDesigner({ id, onClose }: { id: string; onClose: () =>
     setTool('text');
   };
 
-  if (!t) return <div className="dialog-backdrop"><div className="dialog"><p className="muted">Reading…</p></div></div>;
+  if (!t) return <div className="dialog-backdrop"><div data-enter="own" className="dialog"><p className="muted">Reading…</p></div></div>;
   const item = sel != null ? t.items[sel] : null;
   const vb = { x: -PAD, y: -PAD, w: t.w + 2 * PAD, h: t.h + 2 * PAD };
   const Y = (y: number) => t.h - y;
@@ -353,13 +354,13 @@ export function TitleBlockDesigner({ id, onClose }: { id: string; onClose: () =>
   const textItem = item?.type === 'text' ? item : null;
   return (
     <div className="dialog-backdrop">
-      <div className="dialog tb-designer" role="dialog" aria-label="Title block designer" data-dialog="title-block-designer" onClick={(e) => e.stopPropagation()}>
+      <div data-enter="own" className="dialog tb-designer" role="dialog" aria-label="Title block designer" data-dialog="title-block-designer" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">Title block designer</span>
           <input className="tb-name" value={name} onChange={(e) => { setName(e.target.value); setDirty(true); }} aria-label="Name" data-field="tb-name" data-no-i18n />
           <span className="muted small" data-no-i18n>{`${t.w} × ${t.h} mm`}</span>
           <span className="grow" />
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="tb-body">
           <nav className="tb-tools" aria-label="Tools">
@@ -368,12 +369,12 @@ export function TitleBlockDesigner({ id, onClose }: { id: string; onClose: () =>
                 onClick={() => { setTool(x.id); setDraft(null); setPendingText(null); }}><x.icon size={16} /></button>
             ))}
             <span className="tb-sep" />
-            <button type="button" className="icon" title="Undo (Ctrl+Z)" onClick={undo} disabled={past.current.length === 0}><Undo2 size={15} /></button>
-            <button type="button" className="icon" title="Redo (Ctrl+Y)" onClick={redo} disabled={future.current.length === 0}><Redo2 size={15} /></button>
-            <button type="button" className="icon" title="Delete the selected item (Delete)" onClick={remove} disabled={sel == null} data-field="tb-delete-item"><Trash2 size={15} /></button>
+            <button type="button" className="icon" title="Undo (Ctrl+Z)" aria-label="Undo (Ctrl+Z)" onClick={undo} disabled={past.current.length === 0}><Undo2 size={15} /></button>
+            <button type="button" className="icon" title="Redo (Ctrl+Y)" aria-label="Redo (Ctrl+Y)" onClick={redo} disabled={future.current.length === 0}><Redo2 size={15} /></button>
+            <button type="button" className="icon" title="Delete the selected item (Delete)" aria-label="Delete the selected item (Delete)" onClick={remove} disabled={sel == null} data-field="tb-delete-item"><Trash2 size={15} /></button>
             <span className="tb-sep" />
-            <button type="button" className="icon" title="Zoom in" onClick={() => setZoom((z) => Math.min(6, z * 1.25))}><ZoomIn size={15} /></button>
-            <button type="button" className="icon" title="Zoom out" onClick={() => setZoom((z) => Math.max(0.5, z / 1.25))}><ZoomOut size={15} /></button>
+            <button type="button" className="icon" title="Zoom in" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(6, z * 1.25))}><ZoomIn size={15} /></button>
+            <button type="button" className="icon" title="Zoom out" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(0.5, z / 1.25))}><ZoomOut size={15} /></button>
           </nav>
           <section className="tb-canvas-wrap">
             <div className="tb-statusbar small">
@@ -551,12 +552,10 @@ export function TitleBlockDesigner({ id, onClose }: { id: string; onClose: () =>
             </div>
           </aside>
         </div>
-        <footer className="dialog-foot">
-          <span className="muted small">{dirty ? tr('Not saved yet') : ''}</span>
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Close</button>
-          <button type="button" className="btn primary" onClick={() => void save()} data-field="tb-save"><Save size={13} />Save</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: <><Save size={13} />Save</>, onClick: () => void save(), 'data-field': 'tb-save' }}
+          extra={<><span className="muted small">{dirty ? tr('Not saved yet') : ''}</span></>} />
       </div>
     </div>
   );

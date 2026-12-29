@@ -5,6 +5,7 @@
  * plantings that stand on it (docs/spec-site.md).
  */
 
+import { PROFILE_VIEW, ProfileViewSection } from './ProfileViewSection';
 import { create } from 'zustand';
 import { activate } from '../../platform/modules';
 import { pulldownTool, splitTool } from '../../shell/pulldown';
@@ -21,8 +22,11 @@ import { PlainShapeBar, toggleOutlineArcs, PLAIN_OUTLINE_METHODS } from '../../v
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { formatLength, levelUnit, parseLevel, unitName } from '../../engine/unitsStore';
-import { SURVEY, downloadLandXml, pickBinary, pickText, pickFiles } from './survey';
+import { downloadLandXml, pickBinary, pickText, pickFiles } from './survey';
+import { datumOf } from './surveyPoints';
+import { confirmGeo } from './geoConfirm';
 import { TerrainSection } from './TerrainSection';
+import { breakline } from './breakline';
 import { FeatureLineSection } from './FeatureLineSection';
 import { profileOnLine, sectionLine } from './profileTools';
 import { GradingSection, gradeBetweenEdges, gradeRoad, gradedArea, slopeToGround } from './gradingTools';
@@ -34,6 +38,7 @@ import { isDitch, setBrush, useBrush, useTerrainEdit, type BrushKind } from './p
 import { doubleClickHandlers } from '../../platform/scope';
 import { doubleClickEditsOn } from '../../viewport/doubleClickEdit';
 import { MAX_POINT_GRIPS, decorateCornerGrips, terrainPlanPointGrips, terrainPointGrips } from './pointGrips';
+import { spotGrips } from './spotLevels';
 import { useCamera } from '../../viewport/camera';
 import { EntourageSection, entourage, entourageArea, entourageRow, useBillboardEntries, useEntouragePrefs } from './entourage';
 import { lazyPart } from '../../platform/lazyPart';
@@ -51,48 +56,17 @@ const PortalDialog = lazyPart(() => import('./PortalDialog').then((m) => m.Porta
 const TunnelDialog = lazyPart(() => import('./TunnelDialog').then((m) => m.TunnelDialog), { title: 'Tunnel lining' });
 const MapImportDialog = lazyPart(() => import('./MapImportDialog').then((m) => m.MapImportDialog), { title: 'Import from map' });
 const PlantCatalogueDialog = lazyPart(() => import('./PlantCatalogueDialog').then((m) => m.PlantCatalogueDialog), { title: 'More species' });
-
-/** The lowest surveyed elevation, rounded down to the metre: what ±0.00 defaults to. */
-function lowest(text: string): number | null {
-  let min = Infinity;
-  for (const line of text.split('\n')) {
-    const t = line.trim();
-    if (!t || t.startsWith('#') || t.startsWith('//')) continue;
-    // ';' or tabs between the fields: the commas are decimals (a European export).
-    const f = (/[;\t]/.test(t) ? t.split(/[;\t]+/).map((x) => x.trim().replace(',', '.')) : t.split(/[\s,;]+/)).map(Number);
-    const z = f.length >= 4 && f.slice(0, 4).every(Number.isFinite) ? f[3] : f.length >= 3 && f.slice(0, 3).every(Number.isFinite) ? f[2] : NaN;
-    if (Number.isFinite(z)) min = Math.min(min, z);
-  }
-  return Number.isFinite(min) ? Math.floor(min) : null;
-}
-
-/**
- * The datum typed: empty takes the default, a value that does not read is refused (null) rather than replaced by a guess.
- * Both survey imports go through it.
- */
-export function datumOf(answer: string, dflt: number): number | null {
-  if (answer.trim() === '') return dflt;
-  const v = parseLevel(answer);
-  return v != null && Number.isFinite(v) ? v : null;
-}
+const TerrainPointsDialog = lazyPart(() => import('./TerrainPointsDialog').then((m) => m.TerrainPointsDialog), { title: 'Terrain from points' });
 
 const refuseDatum = () => notify('That elevation does not read: type a number in the project\'s unit (empty: the suggested one).');
 
-/** A terrain from a survey file: its points, and the surveyed elevation of the project's ±0.00. */
+/**
+ * A terrain from known points (in-app report #378): typed, pasted or opened from a survey file in one box, and the surveyed
+ * elevation of the project's ±0.00 (TerrainPointsDialog). It opened a file picker only before.
+ */
 const terrainFromFile: ToolDef = {
   id: 'civil.terrain', label: 'Terrain from points', icon: TerrainIcon, shortcut: 'TP',
-  run: () => void pickText(SURVEY).then(async (file) => {
-    if (!file) return;
-    const low = lowest(file.text);
-    if (low == null) { notify('No points found: one per line, x y z or number northing easting elevation.'); return; }
-    const answer = await promptText('The surveyed elevation of the project\'s ±0.00 ({unit}):', formatLength(low, levelUnit()), { unit: unitName(levelUnit()) });
-    if (answer == null) return;
-    const datum = datumOf(answer, low);
-    if (datum === null) { refuseDatum(); return; }
-    const storeyId = useUi.getState().storeyId;
-    const r = await execute('civil.addTerrain', { text: file.text, name: file.name, datum, ...(storeyId ? { storeyId } : {}) });
-    if (r) notify(`Terrain created from ${(r as { points: number }).points} points.`);
-  }),
+  run: () => useUi.setState({ dialog: 'terrainPoints' }),
 };
 
 /** Terrains from a LandXML file: each surface of it. */
@@ -192,7 +166,10 @@ const terrainFromDxf: ToolDef = {
       chosen = answer.split(',').map((x) => x.trim()).filter(Boolean);
     }
     const storeyId = useUi.getState().storeyId;
-    const r = await execute('civil.importDxfPoints', { data: file.data, name: file.name, ...(chosen?.length ? { layers: chosen } : {}), ...(storeyId ? { storeyId } : {}) }) as { points: number; crs?: string; unknownSystem?: boolean } | null;
+    // The file's coordinate system said or chosen first (forum topic 645): a DXF names none.
+    const geo = await confirmGeo('dxfPoints', { data: file.data, ...(chosen?.length ? { layers: chosen } : {}) });
+    if (!geo) return;
+    const r = await execute('civil.importDxfPoints', { data: file.data, name: file.name, ...(chosen?.length ? { layers: chosen } : {}), ...geo, ...(storeyId ? { storeyId } : {}) }) as { points: number; crs?: string; unknownSystem?: boolean } | null;
     if (r?.unknownSystem) notify("Survey points imported with the file's own numbers: they look like map coordinates, but their system is not one Lapin knows (Stereo 70, Lambert-93, UTM, Web Mercator, WGS 84). Name it in Manage → Location, or convert the drawing first.");
     else if (r) landed('survey points', r.points);
   }),
@@ -204,7 +181,9 @@ const geoJson: ToolDef = {
   run: () => void pickText('.geojson,.json').then(async (file) => {
     if (!file) return;
     const storeyId = useUi.getState().storeyId;
-    const r = await execute('civil.importGeoJson', { text: file.text, ...(storeyId ? { storeyId } : {}) }) as { ids: string[] } | null;
+    const geo = await confirmGeo('geoJson', { text: file.text });
+    if (!geo) return;
+    const r = await execute('civil.importGeoJson', { text: file.text, ...geo, ...(storeyId ? { storeyId } : {}) }) as { ids: string[] } | null;
     if (r) landed('feature(s)', r.ids.length);
   }),
 };
@@ -215,7 +194,9 @@ const cityJson: ToolDef = {
   run: () => void pickText('.json,.city.json').then(async (file) => {
     if (!file) return;
     const storeyId = useUi.getState().storeyId;
-    const r = await execute('civil.importCityJson', { text: file.text, ...(storeyId ? { storeyId } : {}) }) as { ids: string[] } | null;
+    const geo = await confirmGeo('cityJson', { text: file.text });
+    if (!geo) return;
+    const r = await execute('civil.importCityJson', { text: file.text, ...geo, ...(storeyId ? { storeyId } : {}) }) as { ids: string[] } | null;
     if (r) landed('building(s)', r.ids.length);
   }),
 };
@@ -233,9 +214,13 @@ const orthophoto: ToolDef = {
     const data = await toBase64(image.file);
     const mime = tiff ? 'image/tiff' : /png$/i.test(image.file.name) ? 'image/png' : 'image/jpeg';
     const storeyId = useUi.getState().storeyId;
+    const worldFile = world ? await world.file.text() : undefined;
+    const geo = await confirmGeo('orthophoto', { data, ...(worldFile ? { worldFile } : {}) });
+    if (!geo) return;
     const r = await execute('civil.addOrthophoto', {
       data, mime, name: image.file.name.replace(/\.[^.]+$/, ''),
-      ...(world ? { worldFile: await world.file.text() } : {}),
+      ...(worldFile ? { worldFile } : {}),
+      ...geo,
       ...(storeyId ? { storeyId } : {}),
     });
     if (r) notify('Orthophoto laid under the site.');
@@ -248,22 +233,31 @@ const fromMap: ToolDef = {
   run: () => useUi.setState({ dialog: 'mapImport' }),
 };
 
-/** A terrain from a GeoTIFF DEM raster (.tif / .tiff, optionally with a .tfw world file). */
+/**
+ * A terrain from an elevation raster: a GeoTIFF DEM (.tif / .tiff, optionally with a .tfw world file) or an Esri ASCII grid
+ * (.asc, optionally with the .prj beside it naming its system: forum topic 645). The file's coordinate system is said or
+ * chosen first.
+ */
 const terrainFromDem: ToolDef = {
-  id: 'civil.dem', label: 'DEM / GeoTIFF', icon: Mountain,
-  run: () => void pickFiles('.tif,.tiff,.tfw,.wld').then(async (files) => {
+  id: 'civil.dem', label: 'DEM / GeoTIFF / ASC', icon: Mountain,
+  run: () => void pickFiles('.tif,.tiff,.tfw,.wld,.asc,.prj').then(async (files) => {
     if (!files.length) return;
     const tiff = files.find((f) => /\.tiff?$/i.test(f.file.name));
+    const asc = files.find((f) => /\.asc$/i.test(f.file.name));
     const world = files.find((f) => /\.(tfw|wld)$/i.test(f.file.name));
-    if (!tiff) { notify('Pick a GeoTIFF DEM file (.tif or .tiff).'); return; }
+    const prj = files.find((f) => /\.prj$/i.test(f.file.name));
+    if (!tiff && !asc) { notify('Pick a GeoTIFF DEM (.tif, .tiff) or an Esri ASCII grid (.asc).'); return; }
     const tolStr = await promptText('Vertical tolerance for TIN simplification ({unit}):', formatLength(0.25, levelUnit()), { unit: unitName(levelUnit()) });
     if (tolStr == null) return;
     const maxError = Math.max(0.01, parseLevel(tolStr) ?? 0.25);
-    const data = await toBase64(tiff.file);
+    const source: Record<string, unknown> = tiff
+      ? { data: await toBase64(tiff.file), ...(world ? { worldFile: await world.file.text() } : {}) }
+      : { asc: await asc!.file.text(), ...(prj ? { prj: await prj.file.text() } : {}) };
+    const geo = await confirmGeo('dem', source);
+    if (!geo) return;
     const storeyId = useUi.getState().storeyId;
     const r = await execute('civil.importDem', {
-      data, name: tiff.file.name.replace(/\.[^.]+$/, ''), maxError,
-      ...(world ? { worldFile: await world.file.text() } : {}),
+      ...source, name: (tiff ?? asc)!.file.name.replace(/\.[^.]+$/, ''), maxError, ...geo,
       ...(storeyId ? { storeyId } : {}),
     }) as { points: number; gridWidth: number; gridHeight: number } | null;
     if (r) notify(`Terrain created from ${r.gridWidth}×${r.gridHeight} DEM (${r.points} TIN points).`);
@@ -692,6 +686,7 @@ const terrainImportTools = pulldownTool('civil.terrainImportTools', 'Import terr
 const mapDataTools = pulldownTool('civil.mapDataTools', 'Import map data', orthophoto.icon, [orthophoto, geoJson, cityJson, buildingsFromPointCloud]);
 const platformTools = splitTool('civil.platformTools', [platform, platformHole]);
 const sculptTools = splitTool('civil.sculptTools', [sculpt('raise', 'Raise', MoveVertical, 'SU'), sculpt('lower', 'Lower', Shovel, 'SL'), sculpt('flatten', 'Flatten', Mountain, 'FN'), sculpt('smooth', 'Smooth', Paintbrush, 'SS'), brush]);
+const breaklineTools = pulldownTool('civil.breaklineTools', 'Breakline', breakline.icon, [breakline, breaklineFromLinework]);
 const pathTools = splitTool('civil.pathTools', [path, roadFromLinework, corridor]);
 const hardscapeTools = splitTool('civil.hardscapeTools', [hardscape, hardscapeSlope]);
 const plantTools = splitTool('civil.plantTools', [plant, plantingZone]);
@@ -723,7 +718,7 @@ const civil: LapinModule = {
   tabs: [{
     id: 'site', label: 'Site', order: 40, include: ['groups'],
     groups: [
-      { label: 'Terrain', tools: [terrainFromFile, flatTerrain, terrainOutlineTools, parcel], small: [terrainBoundary, splitMergeTerrain, slopeTag, landXmlTools, spot, breaklineFromLinework] },
+      { label: 'Terrain', tools: [terrainFromFile, flatTerrain, terrainOutlineTools, parcel], small: [terrainBoundary, splitMergeTerrain, slopeTag, landXmlTools, spot, breaklineTools] },
       { label: 'Grading', tools: [featureLine, contourAt, dragContour, gradeBetweenEdges, slopeToGround], small: [profileTools, gradedArea, gradeRoad] },
       { label: 'Import', tools: [fromMap], small: [terrainImportTools, mapDataTools] },
       { label: 'Earthworks', tools: [platformTools, ditch, sculptTools], small: [subregion] },
@@ -753,6 +748,8 @@ const civil: LapinModule = {
         ...(n.props.outlinePoints === true || edit ? decorateCornerGrips(n, boundary, askPointElevation, edit) : boundary),
         // In a plan only (it names its view): the 3D view has the points' own height grips.
         ...(edit && view?.view ? terrainPlanPointGrips(n, useCamera.getState().target, askPointElevation) : []),
+        // Its spot levels (SP), in a plan: dragged, their elevation clicked or typed (report 388).
+        ...(view?.view && n.props.predefinedType === 'TERRAIN' ? spotGrips(n, askPointElevation) : []),
       ];
     },
     // In a plan only (it names its view): in 3D a corner's plan grips would stand on the storey's level, under the ground; there it has its height grips.
@@ -787,6 +784,8 @@ const civil: LapinModule = {
   },
   propertySections: [
     { id: 'terrain', label: 'Terrain', classes: ['IfcGeographicElement'], component: TerrainSection },
+    // A profile drawing changed after it is made (its scale, exaggeration, cross sections' width and stations).
+    { id: 'profileView', label: 'Profile drawing', classes: [PROFILE_VIEW], component: ProfileViewSection, replacesFields: () => true },
     { id: 'featureLine', label: 'Feature line', classes: ['LapinFeatureLine'], component: FeatureLineSection, replacesFields: () => true },
     { id: 'earthwork', label: 'Earthwork', classes: ['IfcEarthworksCut'], component: EarthworkSection, replacesFields: () => true },
     { id: 'path', label: 'Path', classes: ['IfcPavement'], component: PathSection, replacesFields: () => true },
@@ -803,7 +802,7 @@ const civil: LapinModule = {
   planOverlays: [ProfilePlanOverlay],
   // Billboards in the Place catalogue (in-app idea #312, decision 3727): the project's picture kinds.
   placeSources: [{ id: 'billboards', label: 'Billboards', order: 55, useEntries: useBillboardEntries, manage: { label: 'Entourage kinds…', run: () => useUi.setState({ dialog: 'entourageKinds' }) } }],
-  dialogs: { brush: BrushDialog, corridor: CorridorDialog, entourageKinds: EntourageKindsDialog, portal: PortalDialog, tunnel: TunnelDialog, hardscapeTypes: HardscapeTypesDialog, mapImport: MapImportDialog, plantCatalogue: PlantCatalogueDialog },
+  dialogs: { brush: BrushDialog, corridor: CorridorDialog, entourageKinds: EntourageKindsDialog, portal: PortalDialog, tunnel: TunnelDialog, hardscapeTypes: HardscapeTypesDialog, mapImport: MapImportDialog, plantCatalogue: PlantCatalogueDialog, terrainPoints: TerrainPointsDialog },
   editType: { LapinHardscapeType: (id: string) => { useHardscapeTypeEdit.setState({ id }); useUi.setState({ dialog: 'hardscapeTypes' }); } },
 };
 

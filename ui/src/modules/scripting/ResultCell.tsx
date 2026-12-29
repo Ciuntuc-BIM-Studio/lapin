@@ -175,13 +175,13 @@ export function ResultCell({ cell, index, total, active }: { cell: NotebookCell;
         )}
         <span className="grow" />
         {result && (
-          <button type="button" className="icon" data-action="nb-clear-result" title="Clear the result (one undo step)" onClick={() => void clearResult(cell.id)}>
+          <button type="button" className="icon" data-action="nb-clear-result" title="Clear the result (one undo step)" aria-label="Clear the result (one undo step)" onClick={() => void clearResult(cell.id)}>
             <Eraser size={13} />
           </button>
         )}
-        <button type="button" className="icon" disabled={index === 0} title="Move the cell up" onClick={() => moveCellBy(index, -1)}><ArrowUp size={13} /></button>
-        <button type="button" className="icon" disabled={index === total - 1} title="Move the cell down" onClick={() => moveCellBy(index, 1)}><ArrowDown size={13} /></button>
-        <button type="button" className="icon" title="Delete the cell" onClick={() => deleteCell(cell.id)}><Trash2 size={13} /></button>
+        <button type="button" className="icon" disabled={index === 0} title="Move the cell up" aria-label="Move the cell up" onClick={() => moveCellBy(index, -1)}><ArrowUp size={13} /></button>
+        <button type="button" className="icon" disabled={index === total - 1} title="Move the cell down" aria-label="Move the cell down" onClick={() => moveCellBy(index, 1)}><ArrowDown size={13} /></button>
+        <button type="button" className="icon" title="Delete the cell" aria-label="Delete the cell" onClick={() => deleteCell(cell.id)}><Trash2 size={13} /></button>
       </div>
       <div className="nb-cell-body nb-res-body">
         {result && result.items.length > 0

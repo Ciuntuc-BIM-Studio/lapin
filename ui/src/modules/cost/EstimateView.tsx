@@ -171,7 +171,7 @@ export function EstimateView() {
                       <td className="num" data-no-i18n>{l.manual && !quantityDerived(l) ? <Cell num value={String(l.qty)} onCommit={(v) => update(l.manual!, 'qty', v)} /> : qty(l.qty)}</td>
                       {(['m', 'l', 'e', 't'] as const).map((k) => <td key={k} className="num" data-no-i18n>{l.manual ? <Cell num value={String(l[k])} onCommit={(v) => update(l.manual!, k, v)} /> : money(l[k])}</td>)}
                       <td className="num" data-no-i18n>{money(l.unitPrice)}</td>
-                      <td className="num" data-no-i18n>{money(l.value)}{l.manual && <button type="button" className="icon mini" title="Remove this line" onClick={() => void execute('cost.removeLine', { line: l.manual })}><Trash2 size={11} /></button>}</td>
+                      <td className="num" data-no-i18n>{money(l.value)}{l.manual && <button type="button" className="icon mini" title="Remove this line" aria-label="Remove this line" onClick={() => void execute('cost.removeLine', { line: l.manual })}><Trash2 size={11} /></button>}</td>
                       {other && <td className="num" data-no-i18n>{money(l.other)}</td>}
                     </tr>
                   ))}

@@ -177,14 +177,14 @@ public sealed class LiveLinks(Session session)
         {
             var id = name["element.".Length..^".bbox".Length];
             reads.Add(id);
-            var (lo, hi) = Box(id) ?? throw new CommandException($"{id} has no body.");
+            var (lo, hi) = Box(id) ?? throw new CommandException(Refusal.Geometry, "That element has no body.", $"{id} has no body.", [id]);
             return new JsonArray(new JsonArray(R(lo.X), R(lo.Y), R(lo.Z)), new JsonArray(R(hi.X), R(hi.Y), R(hi.Z)));
         }
         if (name.StartsWith("wall.", StringComparison.Ordinal))
         {
             var id = name["wall.".Length..^".top".Length];
             reads.Add(id);
-            return R((Box(id) ?? throw new CommandException($"{id} has no body.")).Max.Z);
+            return R((Box(id) ?? throw new CommandException(Refusal.Geometry, "That element has no body.", $"{id} has no body.", [id])).Max.Z);
         }
         throw new CommandException($"There is no measure „{name}”.");
     }
@@ -192,7 +192,7 @@ public sealed class LiveLinks(Session session)
     double Formula(string expr, string id, HashSet<string> reads)
     {
         reads.Add(id);
-        var e = session.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+        var e = session.Model.Get(id) ?? throw Refusal.Gone(id);
         (Vec3 Min, Vec3 Max)? box = null;
         IReadOnlyList<QuantitySet>? qty = null;
         return Expr.Eval(expr, n =>
@@ -261,7 +261,7 @@ public sealed class LiveLinks(Session session)
     public JsonObject AddWatch(object owner, JsonObject p)
     {
         var ids = (p["ids"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>().Distinct().ToList();
-        foreach (var id in ids) if (session.Model.Get(id) == null) throw new CommandException($"There is no {id} to watch.");
+        foreach (var id in ids) if (session.Model.Get(id) == null) throw Refusal.Gone(id, detail: $"There is no {id} to watch.");
         var measures = (p["measures"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>().Distinct().ToList();
         if (ids.Count == 0 && measures.Count == 0) throw new CommandException("Watch what? (ids or measures)");
         var o = Of(owner);

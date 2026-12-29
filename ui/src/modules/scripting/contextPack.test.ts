@@ -24,6 +24,16 @@ describe('Smart Context Pack (RO+EN pre-retrieval + cookbook + kernel vars)', ()
     expect(sigs[0]).toContain('lapin.architecture.add_wall(storey_id: str, x1: float, height: float)');
   });
 
+  it('leaves out an old name kept for one release, offering its replacement', () => {
+    const cat: Catalogue = {
+      commands: [...CAT.commands, { name: 'architecture.addWallOld', label: 'Wall', module: 'architecture', args: [], deprecated: true, use: 'architecture.addWall' }],
+      queries: [{ name: 'architecture.wallsOld', module: 'architecture', deprecated: true, use: 'architecture.walls' }],
+    };
+    const sigs = matchCatalogue(cat, 'wall', 20);
+    expect(sigs.some((x) => x.includes('add_wall('))).toBe(true);
+    expect(sigs.some((x) => x.includes('add_wall_old') || x.includes('walls_old'))).toBe(false);
+  });
+
   it('matches relevant few-shot cookbook recipes and assembles a bounded context pack with kernel vars', () => {
     const recipes = matchRecipes('Pune 4 stâlpi pe o grilă');
     expect(recipes.some((r) => r.id === 'column-grid')).toBe(true);

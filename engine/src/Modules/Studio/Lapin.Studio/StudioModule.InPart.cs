@@ -68,6 +68,10 @@ public sealed partial class StudioModule
                 args["depth"] = a["depth"]?.DeepClone() ?? 1;
                 if (Flag(a["symmetric"])) args["symmetric"] = true;
                 if (a["taper"] != null) args["taper"] = a["taper"]!.DeepClone();
+                // Twisted and grown as in the model (decision 4349); a rise and turns are a sweep's.
+                foreach (var k in new[] { "rise", "turns" })
+                    if (a[k] != null) throw new CommandException($"An extrusion takes no {k}: that is a sweep's.");
+                foreach (var k in new[] { "twist", "scaleEnd", "twistAbout", "twistSteps" }) if (a[k] != null) args[k] = a[k]!.DeepClone();
                 break;
             case "revolve":
                 // A line of the sketch, or its own u or v axis.
@@ -92,6 +96,7 @@ public sealed partial class StudioModule
                 if (through.Count == 0) throw new CommandException("A loft in a part goes through another of its sketches at least: name them in order.");
                 args["profiles"] = new JsonArray([.. through.Select(x => (JsonNode)x)]);
                 if (Flag(a["smooth"])) args["smooth"] = true;
+                if (Solids.MatchWord(Solids.MatchOf((string?)a["match"]) ?? throw new CommandException("A loft's " + Solids.MatchProblem)) is { } match) args["match"] = match;
                 break;
             }
         }
@@ -106,6 +111,15 @@ public sealed partial class StudioModule
         var key = id[(at + 1)..];
         if (!key.StartsWith("part:", StringComparison.Ordinal) || key.Length <= 5) return null;
         return (id[..at], key[5..]);
+    }
+
+    /// <summary>Whether a body after the one at <paramref name="index"/> intersects it: by name, or as the very next body, naming none.</summary>
+    static bool Intersected(JsonObject def, int index)
+    {
+        var bodies = (def["bodies"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        var name = Parts.BodyName(bodies[index], index + 1);
+        return bodies.Skip(index + 1).Select((b, i) => (b, i)).Any(x => (string?)x.b["mode"] == PartBodies.Intersect
+            && ((string?)x.b["of"] is { } of ? string.Equals(of, name, StringComparison.OrdinalIgnoreCase) : x.i == 0));
     }
 
     /// <summary>
@@ -133,7 +147,19 @@ public sealed partial class StudioModule
         {
             if (string.Equals(t.Body, target.Body, StringComparison.OrdinalIgnoreCase)) continue;
             if (Index(t.Body) < ti) throw new CommandException($"„{t.Body}” comes before „{target.Body}”: a body joins, cuts or intersects only those before it. Move it after, then try again.");
-            PartSketches.UpdateBody(ctx, new JsonObject { ["partId"] = target.Part, ["name"] = t.Body, ["mode"] = mode, ["of"] = names[ti] });
+            // A union of a body an intersection acts on after it (a section turned one way and the other): joined, the intersection
+            // would cut the target away; a union step of the part unites them once both are made (decision 4367).
+            if (mode == "join" && Intersected(def, Index(t.Body)))
+            {
+                (type, def) = PartSketches.PartOf(ctx.Model, target.Part);
+                var steps = def["features"] as JsonArray ?? (JsonArray)(def["features"] = new JsonArray());
+                var union = steps.OfType<JsonObject>().FirstOrDefault(f => (string?)f["op"] == PartBodies.Union && f["of"] is JsonArray of
+                    && of.Any(x => string.Equals((string?)x, names[ti], StringComparison.OrdinalIgnoreCase)));
+                if (union == null) steps.Add((JsonNode)new JsonObject { ["op"] = PartBodies.Union, ["of"] = new JsonArray(names[ti], t.Body) });
+                else if (!((JsonArray)union["of"]!).Any(x => string.Equals((string?)x, t.Body, StringComparison.OrdinalIgnoreCase))) ((JsonArray)union["of"]!).Add((JsonNode)t.Body);
+                PartSketches.Commit(ctx, type, def);
+            }
+            else PartSketches.UpdateBody(ctx, new JsonObject { ["partId"] = target.Part, ["name"] = t.Body, ["mode"] = mode, ["of"] = names[ti] });
             done++;
         }
         if (done == 0) throw new CommandException("Select the target body first, then the bodies to combine with it.");

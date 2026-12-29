@@ -1,14 +1,15 @@
 /**
  * Send to renderer (docs/plan-render-bridge.md, decision 1009, R3): the project's render links as the interface holds them.
  * A link is a live file the engine rewrites after each save (`render.link`, R2): Twinmotion reimports a GLB, D5 Render reloads
- * an FBX (the FBX extension's), at the same path, keeping what was set there. The links are asked of the engine
+ * an FBX (the FBX extension's), at the same path, keeping what was set there; Godot shows the GLB in Lapin's viewer project the
+ * engine writes beside it (`viewer`, its project.godot), which reloads by itself. The links are asked of the engine
  * (`render.links`) when the project opens and whenever a link node changes (an undo of a link command too); each write's state
  * comes as a `render.linkState` event. What the dialog and the status bar's chips decide is here, testable without a window.
  */
 
 import { create } from 'zustand';
 
-export type RenderTarget = 'twinmotion' | 'd5' | 'other';
+export type RenderTarget = 'twinmotion' | 'd5' | 'godot' | 'other';
 export type LinkStateName = 'none' | 'writing' | 'written' | 'unchanged' | 'failed';
 
 /** A write's state, as `render.links` gives it per link and `render.linkState` sends it. */
@@ -46,6 +47,8 @@ export interface RenderLinkDto {
   /** How the plantings go (R5): the realistic view's plants, or their simple bodies to replace in the renderer. */
   plants?: PlantsChoice;
   renamedMaterials: number;
+  /** A link to Godot: the project.godot of Lapin's viewer beside the file; null for the other renderers. */
+  viewer?: string | null;
   state: RenderLinkState;
 }
 
@@ -62,17 +65,17 @@ export interface RenderLinksState {
 
 export const useRenderLinks = create<RenderLinksState>(() => ({ available: true, links: [], states: {} }));
 
-export const TARGETS: RenderTarget[] = ['twinmotion', 'd5', 'other'];
+export const TARGETS: RenderTarget[] = ['twinmotion', 'd5', 'godot', 'other'];
 
 /** A renderer's name as the interface shows it. */
-export const targetName = (t: string): string => (t === 'twinmotion' ? 'Twinmotion' : t === 'd5' ? 'D5 Render' : 'Other (GLB)');
+export const targetName = (t: string): string => (t === 'twinmotion' ? 'Twinmotion' : t === 'd5' ? 'D5 Render' : t === 'godot' ? 'Godot' : 'Other (GLB)');
 /** The short name a chip shows. */
-export const chipName = (t: string): string => (t === 'twinmotion' ? 'Twinmotion' : t === 'd5' ? 'D5' : 'GLB');
+export const chipName = (t: string): string => (t === 'twinmotion' ? 'Twinmotion' : t === 'd5' ? 'D5' : t === 'godot' ? 'Godot' : 'GLB');
 
 /** The FBX extension's entry in the store (docs/plan-render-bridge.md §6). */
 export const FBX_EXTENSION = 'lapin-fbx';
 
-/** The format a renderer is sent: D5 reads FBX (an extension's), Twinmotion and the others GLB. */
+/** The format a renderer is sent: D5 reads FBX (an extension's), Twinmotion, Godot and the others GLB. */
 export const formatOf = (t: RenderTarget): string => (t === 'd5' ? 'fbx' : 'glb');
 
 /** Whether the engine can write FBX here: an extension registered it (`mesh.formats`). */

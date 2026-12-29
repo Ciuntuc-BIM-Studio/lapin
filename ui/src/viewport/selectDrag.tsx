@@ -61,6 +61,13 @@ export function regionTestOf(d: SelectDrag, toWorld: (x: number, y: number) => V
   return boxTest(toWorld(d.a.x, d.a.y), toWorld(d.b.x, d.b.y), isWindow(d));
 }
 
+/** The world box round a drag (a box's corners, a lasso's points): what the engine is asked for a region's linked elements (decision 4490). */
+export function regionBox(d: SelectDrag, toWorld: (x: number, y: number) => Vec2): [Vec2, Vec2] {
+  const pts = (d.lasso ?? [d.a, d.b]).map((p) => toWorld(p.x, p.y));
+  const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+  return [{ x: Math.min(...xs), y: Math.min(...ys) }, { x: Math.max(...xs), y: Math.max(...ys) }];
+}
+
 /** Space while a region is dragged switches it between box and lasso, before the command line takes the key. */
 export function useLassoKey(dragging: boolean, set: (f: (d: SelectDrag | null) => SelectDrag | null) => void) {
   useEffect(() => {

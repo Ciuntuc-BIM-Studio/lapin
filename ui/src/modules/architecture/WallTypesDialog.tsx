@@ -11,7 +11,7 @@
 
 import { leanValues, NO_LEAN, TypeLeanFields, type LeanValues } from './WallLeanFields';
 import { NO_TAPER, taperValues, TypeTaperFields, type TaperValues } from './WallTaperFields';
-import { END_TIP, EndShapeField, TOP_TIP, TopWrapField, topWrapOf, typeEndOf, type EndShape, type TopWrap } from './EndShapeField';
+import { BOTTOM_TIP, END_TIP, EdgeShapeField, EndShapeField, TOP_TIP, bottomShapeOf, topShapeOf, typeEndOf, type EdgeShape, type EndShape } from './EndShapeField';
 import { confirmAction } from '../../shell/prompts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Layers, List, PenLine, Plus, Trash2, X } from 'lucide-react';
@@ -101,11 +101,16 @@ const layer = (material: string, thickness: number, core = false): Row => ({ mat
 /** The layers table's columns (forum topic 571; its number is drawn in the material's cell): material, hatch, thickness, core, from, up to, priority, category, into floors, note, R, and six tools each in its own. */
 export const WALL_LAYER_COLUMNS = 18;
 
+/** GitHub #333 (decision 4740): a layer marked turns the wall's free ends shaped Wrapped or Layers returned, from the face inwards. */
+const WRAPS_TIP = 'Whether the layer turns the wall\'s free ends where their shape is Wrapped or Layers returned: when any layer is marked, those ends turn the marked layers of their face (or of both faces), from the face inwards to the first one not marked; none marked, the shape alone says which layers turn';
 const EXTEND_TIP = 'Whether the layer goes on into the floors\' layers ranked under it, as where walls join: down from the wall\'s base to the first floor layer ranked as high or higher (the brick onto the concrete, through the finish and the screed), up to the underside of the first such layer of the floor over it';
 const blank = (): Row[] => [layer('Render', 0.02), layer('Brick', 0.25, true), layer('Plaster', 0.015)];
 
 /** The editor as it is, kept while Materials is open (forum #45) and taken back when the dialog opens again. */
-interface Kept { editing: string | null; name: string; rows: Row[]; zones: ZoneRow[]; lintels: Rule; sweeps: TypeSweepRow[]; params?: Param[]; finishedFloor?: number | null; endShape?: EndShape | null; wrapTop?: TopWrap | null; lean?: LeanValues; taper?: TaperValues }
+/** A top or bottom shape to store: null for straight or none (GitHub #381). */
+const shaped = (v: EdgeShape | null | undefined): EdgeShape | null => (v && v.shape !== 'straight' ? v : null);
+
+interface Kept { editing: string | null; name: string; rows: Row[]; zones: ZoneRow[]; lintels: Rule; sweeps: TypeSweepRow[]; params?: Param[]; finishedFloor?: number | null; endShape?: EndShape | null; topShape?: EdgeShape | null; bottomShape?: EdgeShape | null; lean?: LeanValues; taper?: TaperValues }
 
 export function WallTypesDialog() {
   const nodes = useSession((s) => s.nodes);
@@ -129,7 +134,10 @@ export function WallTypesDialog() {
   const [finishedFloor, setFinishedFloor] = useState<number | null>(k0?.finishedFloor ?? null);
   // Which face's finish wraps its walls' free ends (report #192): null, none.
   const [endShape, setEndShape] = useState<EndShape | null>(k0?.endShape ?? null);
-  const [wrapTop, setWrapTop] = useState<TopWrap | null>(k0?.wrapTop ?? null);
+  const [topShape, setTopShape] = useState<EdgeShape | null>(k0?.topShape ?? null);
+  const [bottomShape, setBottomShape] = useState<EdgeShape | null>(k0?.bottomShape ?? null);
+  // The top and bottom as the type had them when opened: sent again only when changed, so an old wrap at the top stays the old one.
+  const loadedEdges = useRef<{ top: string; bottom: string }>({ top: 'null', bottom: 'null' });
   // Its walls' lean (plan-wall-lean-taper, L1): degrees from vertical, the level that stays put, how their openings stand.
   const [lean, setLean] = useState<LeanValues>(k0?.lean ?? NO_LEAN);
   // Its walls' taper (plan-wall-lean-taper, L2): the thickness at the top, the face that stays plumb, the layer that tapers.
@@ -160,10 +168,12 @@ export function WallTypesDialog() {
     const t = editing ? model.nodes.get(editing) : undefined;
     setDraft([]);
     setPensOpen(new Set());
-    if (!t) { setName(''); setRows(blank()); setZones([]); setLintels(DEFAULT_RULE); setSweeps([]); setFinishedFloor(null); setEndShape(null); setWrapTop(null); setLean(NO_LEAN); setTaper(NO_TAPER); return; }
+    if (!t) { setName(''); setRows(blank()); setZones([]); setLintels(DEFAULT_RULE); setSweeps([]); setFinishedFloor(null); setEndShape(null); setTopShape(null); setBottomShape(null); setLean(NO_LEAN); setTaper(NO_TAPER); return; }
     setFinishedFloor(typeof t.props.finishedFloor === 'number' ? t.props.finishedFloor : null);
     setEndShape(typeEndOf(t.props));
-    setWrapTop(topWrapOf(t.props.wrapTop));
+    setTopShape(topShapeOf(t.props));
+    setBottomShape(bottomShapeOf(t.props));
+    loadedEdges.current = { top: JSON.stringify(shaped(topShapeOf(t.props))), bottom: JSON.stringify(shaped(bottomShapeOf(t.props))) };
     setLean(leanValues(t.props));
     setTaper(taperValues(t.props));
     setSweeps(sweepRows(t.props.sweeps, (id) => materialName(model, id)));
@@ -187,7 +197,7 @@ export function WallTypesDialog() {
     if (await confirmAction(t('Reverse the order of the layers? Once the type is saved, its walls swap faces: what is exterior becomes interior.'))) setRows(reverseLayers(rows));
   };
   // Opening a material in Manage → Materials keeps all of this for the way back.
-  const hatchFrom = { kind: 'wallTypes', snapshot: (): Kept => ({ editing, name, rows, zones, lintels, sweeps, params: draft, finishedFloor, endShape, wrapTop, lean, taper }) };
+  const hatchFrom = { kind: 'wallTypes', snapshot: (): Kept => ({ editing, name, rows, zones, lintels, sweeps, params: draft, finishedFloor, endShape, topShape, bottomShape, lean, taper }) };
   const total = rows.reduce((s, r) => s + r.thickness, 0);
   // A layer's own height (report #44): from and up to, over the wall's base; empty, the whole height.
   const height = (v: number | null) => (v != null && v > 0 ? v : null);
@@ -221,7 +231,7 @@ export function WallTypesDialog() {
                             onCommit={(m) => { if (m != null) setZone(i, { block: { ...(z.block ?? DEFAULT_BLOCK), [k]: m } }); }} />))}</span>
                         : <NumberField value={z.rebar} placeholder="100" suffix="kg/m³" min={0} blank onCommit={(n) => setZone(i, { rebar: n })} />}</td>
                       <td className="row-tools">
-                        <button type="button" className="icon mini" title="Remove" onClick={() => setZones(zones.filter((_, k) => k !== i))}><Trash2 size={12} /></button>
+                        <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => setZones(zones.filter((_, k) => k !== i))}><Trash2 size={12} /></button>
                       </td>
                     </tr>
   );
@@ -235,9 +245,10 @@ export function WallTypesDialog() {
 
   const save = async () => {
     const sweepList = sweeps.map(sweepJson);
-    if (editing) await execute('architecture.updateWallType', { id: editing, name, layers, zones: zoneJson, lintels, sweeps: sweepList, finishedFloor, endShape: endShape && endShape.shape !== 'straight' ? endShape : null, wrapTop: wrapTop && wrapTop !== 'none' ? wrapTop : null, ...lean, ...taper });
+    if (editing) await execute('architecture.updateWallType', { id: editing, name, layers, zones: zoneJson, lintels, sweeps: sweepList, finishedFloor, endShape: endShape && endShape.shape !== 'straight' ? endShape : null, ...(JSON.stringify(shaped(topShape)) !== loadedEdges.current.top && { topShape: shaped(topShape) }), ...(JSON.stringify(shaped(bottomShape)) !== loadedEdges.current.bottom && { bottomShape: shaped(bottomShape) }), ...lean, ...taper });
+    if (editing) loadedEdges.current = { top: JSON.stringify(shaped(topShape)), bottom: JSON.stringify(shaped(bottomShape)) };
     else {
-      const r = await execute('architecture.createWallType', { name, layers, zones: zoneJson, lintels, sweeps: sweepList, ...(finishedFloor != null && { finishedFloor }), ...(endShape && endShape.shape !== 'straight' && { endShape }), ...(wrapTop && wrapTop !== 'none' && { wrapTop }), ...(lean.lean != null && lean), ...(taper.thicknessTop != null && taper), ...(draft.length ? { params: draftJson(draft) } : {}) }) as { id?: string } | null;
+      const r = await execute('architecture.createWallType', { name, layers, zones: zoneJson, lintels, sweeps: sweepList, ...(finishedFloor != null && { finishedFloor }), ...(endShape && endShape.shape !== 'straight' && { endShape }), ...(shaped(topShape) && { topShape }), ...(shaped(bottomShape) && { bottomShape }), ...(lean.lean != null && lean), ...(taper.thicknessTop != null && taper), ...(draft.length ? { params: draftJson(draft) } : {}) }) as { id?: string } | null;
       if (r?.id) { setDraft([]); setEditing(r.id); useUi.setState({ wallTypeId: r.id }); }
     }
     // The sweeps as saved, with the keys the engine gave the new ones: saved again, the walls keep the same sweeps.
@@ -261,7 +272,7 @@ export function WallTypesDialog() {
   );
   const previewOf = <TypePreview typeClass="IfcWallType" type={{ ...(editing ? { id: editing } : {}), name: name.trim() || 'Preview', layers, zones: zoneJson, lintels, sweeps: sweeps.map(sweepJson) }} highlight={hover} faces />;
   if (frameOn) {
-    const summaries = wallSummaries({ rows, zones, sweeps, finishedFloor, endShape, wrapTop, lean, taper });
+    const summaries = wallSummaries({ rows, zones, sweeps, finishedFloor, endShape, topShape, bottomShape, lean, taper });
     // A layer's other fields, under its row when its chevron is open: the same fields as the old table's columns.
     const layerDetails = (r: Row, i: number) => (
       <>
@@ -271,6 +282,7 @@ export function WallTypesDialog() {
         <div className="field-line"><span className="eyebrow" title={EXTEND_TIP}>Into floors</span><span className="layer-extend">
           <label title="Down: through the layers of the floor the wall stands on ranked under this one"><input type="checkbox" data-testid="layer-extend-down" checked={r.down} onChange={(e) => set(i, { down: e.target.checked })} />↓</label>
           <label title="Up: through the lower layers of the floor over the wall ranked under this one"><input type="checkbox" data-testid="layer-extend-up" checked={r.up} onChange={(e) => set(i, { up: e.target.checked })} />↑</label></span></div>
+        <label className="field-line"><span className="eyebrow" title={WRAPS_TIP}>Wraps at ends</span><input type="checkbox" data-testid="layer-wraps" title={WRAPS_TIP} checked={r.wraps} disabled={r.core} onChange={(e) => set(i, { wraps: e.target.checked })} /></label>
         <label className="field-line"><span className="eyebrow">Note</span><Cell className="layer-note" testId="layer-note" value={r.note} placeholder="—" title="How the layer is laid in this build-up (a build-up tag writes it)" onCommit={(t) => set(i, { note: t })} /></label>
         <label className="field-line"><span className="eyebrow" title={DECLARED_R_TIP}>Declared R</span><LayerDeclaredR value={r.thermalResistance} onCommit={(n) => set(i, { thermalResistance: n })} /></label>
         <label className="field-line"><span className="eyebrow" title={DECLARED_SD_TIP}>Declared sd</span><LayerDeclaredSd value={r.declaredSd} onCommit={(n) => set(i, { declaredSd: n })} /></label>
@@ -287,7 +299,7 @@ export function WallTypesDialog() {
                 <MaterialPicker value={p.material} onChange={(material) => setPart(i, k, { material })} />
                 <MaterialHatchButton material={p.material} from={hatchFrom} />
                 <LengthField className="layer-height" metres={p.height} min={0} title="How high this piece goes" onCommit={(m) => { if (m != null && m > 0) setPart(i, k, { height: m }); }} />
-                <button type="button" className="icon mini" title="Remove the piece" onClick={() => set(i, { parts: r.parts.filter((_, j) => j !== k) })}><X size={11} /></button>
+                <button type="button" className="icon mini" title="Remove the piece" aria-label="Remove the piece" onClick={() => set(i, { parts: r.parts.filter((_, j) => j !== k) })}><X size={11} /></button>
               </span>
             ))}
             <span className="muted small">then {r.material || 'the layer\'s material'} to {r.to ? formatLength(r.to) : 'the top'}</span>
@@ -297,7 +309,7 @@ export function WallTypesDialog() {
     );
     // Each tool in a column of its own (forum topic 571): a layer without one (the core has no pieces up its height) leaves its cell empty.
     const layerTools: LayerToolColumn<Row>[] = [
-      { id: 'piece', title: "Another material up the layer's height (tiles to 2.10 m, the layer's own above)", cell: (r, i, reveal) => r.core ? null : <button type="button" className="icon mini" data-testid="layer-part-add" title="Another material up the layer's height (tiles to 2.10 m, the layer's own above)"
+      { id: 'piece', title: "Another material up the layer's height (tiles to 2.10 m, the layer's own above)", cell: (r, i, reveal) => r.core ? null : <button type="button" className="icon mini" data-testid="layer-part-add" title="Another material up the layer's height (tiles to 2.10 m, the layer's own above)" aria-label="Another material up the layer's height (tiles to 2.10 m, the layer's own above)"
           onClick={() => { set(i, { parts: [...r.parts, { material: 'Ceramic tiles', height: r.parts.length === 0 ? 2.1 : 0.5 }] }); reveal(); }}><Layers size={11} /></button> },
       { id: 'pens', title: LAYER_PENS_TIP, cell: (r, i, reveal) => <button type="button" className={`icon mini${hasOwnPens(r.graphics) || pensOpen.has(i) ? ' on' : ''}`} data-testid="layer-pens-toggle" title={LAYER_PENS_TIP} aria-label="Pens by scale"
           onClick={() => { if (!pensOpen.has(i)) reveal(); setPensOpen((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; }); }}><PenLine size={11} /></button> },
@@ -341,7 +353,8 @@ export function WallTypesDialog() {
         {group('geometry', 'floor', (<>
           <FrameRow label="Finished floor above base" title={FLOOR_TIP}><LengthField metres={finishedFloor} min={0} max={1} blank testId="type-finished-floor" title={FLOOR_TIP} onCommit={setFinishedFloor} /></FrameRow>
           <FrameRow label="Free ends" title={END_TIP}><EndShapeField testId="type-end-shape" value={endShape} onChange={setEndShape} /></FrameRow>
-          <FrameRow label="Wrap at top" title={TOP_TIP}><TopWrapField testId="type-wrap-top" value={wrapTop} onChange={setWrapTop} /></FrameRow>
+          <FrameRow label="Shape at top" title={TOP_TIP}><EdgeShapeField testId="type-wrap-top" value={topShape} onChange={setTopShape} /></FrameRow>
+          <FrameRow label="Shape at bottom" title={BOTTOM_TIP}><EdgeShapeField bottom testId="type-wrap-bottom" value={bottomShape} onChange={setBottomShape} /></FrameRow>
         </>))}
         {group('geometry', 'lean', (<><TypeLeanFields value={lean} onChange={setLean} /><TypeTaperFields value={taper} onChange={setTaper} layers={rows.map((r) => r.material)} /></>))}
         {group('geometry', 'top', editing ? <WallTypeTop typeId={editing} /> : <p className="muted small">Save the type to set where its walls go up to.</p>)}
@@ -388,7 +401,7 @@ export function WallTypesDialog() {
       <div className="dialog wide">
         <header className="dialog-head">
           <span className="panel-title">Wall types</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <ul className="type-list">
@@ -409,8 +422,9 @@ export function WallTypesDialog() {
             <label className="field-line"><span className="eyebrow" title={FLOOR_TIP}>Finished floor above base</span><LengthField metres={finishedFloor} min={0} max={1} blank testId="type-finished-floor" title={FLOOR_TIP} onCommit={setFinishedFloor} /></label>
             {/* Forum topic 396 (decision 1280; in-app report #192's wrap): the shape of its walls' free ends. */}
             <div className="field-line"><span className="eyebrow" title={END_TIP}>Free ends</span><EndShapeField testId="type-end-shape" value={endShape} onChange={setEndShape} /></div>
-            {/* Forum topic 426 (decision 1831): the finish of one face capping its walls' free tops (a parapet, a free-standing wall). */}
-            <div className="field-line"><span className="eyebrow" title={TOP_TIP}>Wrap at top</span><TopWrapField testId="type-wrap-top" value={wrapTop} onChange={setWrapTop} /></div>
+            {/* Forum topic 426 (decision 1831), GitHub #381 (decision 4993): its walls' free tops and bottoms wrapped or returned. */}
+            <div className="field-line"><span className="eyebrow" title={TOP_TIP}>Shape at top</span><EdgeShapeField testId="type-wrap-top" value={topShape} onChange={setTopShape} /></div>
+            <div className="field-line"><span className="eyebrow" title={BOTTOM_TIP}>Shape at bottom</span><EdgeShapeField bottom testId="type-wrap-bottom" value={bottomShape} onChange={setBottomShape} /></div>
             {/* Forum topic 393 (decision 1281): how its walls' layers finish at their doors and windows (each may have its own). */}
             {editing && <div className="field-line"><span className="eyebrow" title={CLOSURE_TIP}>Openings&apos; closure</span>
               <ClosureField ids={[editing]} testId="type-closure" empty="The reveal as each door or window type says" value={(() => { const v = types.find((t) => t.id === editing)?.props.closureId; return typeof v === 'string' ? v : null; })()} /></div>}
@@ -430,7 +444,7 @@ export function WallTypesDialog() {
             <WallLayersLegend layers={rows} />
             <TypePreview typeClass="IfcWallType" type={{ ...(editing ? { id: editing } : {}), name: name.trim() || 'Preview', layers, zones: zoneJson, lintels, sweeps: sweeps.map(sweepJson) }} highlight={hover} faces />
             <table className="layer-edit">
-              <thead><tr><th>Material</th><th>Hatch</th><th>Thickness</th><th>Core</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer from</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer up to</th><th title="Where walls join, a layer goes on through the other wall's layers of a lower priority and stops at the first as high or higher; empty: its material's priority in the cut order, else 50 for the core and 0 for the rest">Priority</th><th title={CATEGORY_TIP}>Category</th><th title={EXTEND_TIP}>Into floors</th><th title="How the layer is laid in this build-up (a build-up tag writes it)">Note</th><th title={DECLARED_R_TIP}>R</th><th title={DECLARED_SD_TIP}>sd</th><th colSpan={6} /></tr></thead>
+              <thead><tr><th>Material</th><th>Hatch</th><th>Thickness</th><th>Core</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer from</th><th title="How high the layer goes over the wall's base; empty: the whole height">Layer up to</th><th title="Where walls join, a layer goes on through the other wall's layers of a lower priority and stops at the first as high or higher; empty: its material's priority in the cut order, else 50 for the core and 0 for the rest">Priority</th><th title={CATEGORY_TIP}>Category</th><th title={EXTEND_TIP}>Into floors</th><th title={WRAPS_TIP}>Wraps</th><th title="How the layer is laid in this build-up (a build-up tag writes it)">Note</th><th title={DECLARED_R_TIP}>R</th><th title={DECLARED_SD_TIP}>sd</th><th colSpan={6} /></tr></thead>
               <tbody>
                 {rows.map((r, i) => [
                   <tr key={i} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} className={hover === i ? 'lit' : undefined}>
@@ -447,20 +461,21 @@ export function WallTypesDialog() {
                       <label title="Down: through the layers of the floor the wall stands on ranked under this one, to the top of the first ranked as high or higher"><input type="checkbox" data-testid="layer-extend-down" checked={r.down} onChange={(e) => set(i, { down: e.target.checked })} />↓</label>
                       <label title="Up: through the lower layers of the floor over the wall ranked under this one, to the underside of the first ranked as high or higher"><input type="checkbox" data-testid="layer-extend-up" checked={r.up} onChange={(e) => set(i, { up: e.target.checked })} />↑</label>
                     </td>
+                    <td><input type="checkbox" data-testid="layer-wraps" title={WRAPS_TIP} checked={r.wraps} disabled={r.core} onChange={(e) => set(i, { wraps: e.target.checked })} /></td>
                     <td><Cell className="layer-note" testId="layer-note" value={r.note} placeholder="—" title="How the layer is laid in this build-up (a build-up tag writes it)" onCommit={(t) => set(i, { note: t })} /></td>
                     <td><LayerDeclaredR value={r.thermalResistance} onCommit={(n) => set(i, { thermalResistance: n })} /></td>
                     <td><LayerDeclaredSd value={r.declaredSd} onCommit={(n) => set(i, { declaredSd: n })} /></td>
                     {/* Each tool in a column of its own (forum topic 571): one that does not apply to the layer leaves its cell empty, so the core's row lines up. */}
-                    <td className="row-tool"><button type="button" className="icon mini" title="Up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={12} /></button></td>
-                    <td className="row-tool"><button type="button" className="icon mini" title="Down" disabled={i === rows.length - 1} onClick={() => move(i, 1)}><ArrowDown size={12} /></button></td>
-                    <td className="row-tool">{!r.core && <button type="button" className="icon mini" data-testid="layer-part-add" title="Another material up the layer's height (tiles to 2.10 m, the layer's own above)"
+                    <td className="row-tool"><button type="button" className="icon mini" title="Up" aria-label="Up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={12} /></button></td>
+                    <td className="row-tool"><button type="button" className="icon mini" title="Down" aria-label="Down" disabled={i === rows.length - 1} onClick={() => move(i, 1)}><ArrowDown size={12} /></button></td>
+                    <td className="row-tool">{!r.core && <button type="button" className="icon mini" data-testid="layer-part-add" title="Another material up the layer's height (tiles to 2.10 m, the layer's own above)" aria-label="Another material up the layer's height (tiles to 2.10 m, the layer's own above)"
                       onClick={() => set(i, { parts: [...r.parts, { material: 'Ceramic tiles', height: r.parts.length === 0 ? 2.1 : 0.5 }] })}><Layers size={12} /></button>}</td>
                     <td className="row-tool"><button type="button" className={`icon mini${hasOwnPens(r.graphics) || pensOpen.has(i) ? ' on' : ''}`} data-testid="layer-pens-toggle" title={LAYER_PENS_TIP} aria-label="Pens by scale"
                       onClick={() => setPensOpen((s) => { const n = new Set(s); if (n.has(i)) n.delete(i); else n.add(i); return n; })}><PenLine size={12} /></button></td>
                     {/* Forum topic 412: studs through the layer, for its U-value. */}
                     <td className="row-tool">{!(framing && r.core) && <button type="button" className={`icon mini${r.bridge ? ' on' : ''}`} data-testid="layer-bridge-toggle" title={BRIDGE_TIP} aria-label="Studs through the layer"
                       onClick={() => set(i, { bridge: r.bridge ? null : newBridge() })}><Columns3 size={12} /></button>}</td>
-                    <td className="row-tool"><button type="button" className="icon mini" title="Remove" onClick={() => setRows(rows.filter((_, k) => k !== i))}><Trash2 size={12} /></button></td>
+                    <td className="row-tool"><button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => setRows(rows.filter((_, k) => k !== i))}><Trash2 size={12} /></button></td>
                   </tr>,
                   pensOpen.has(i) && (
                     <tr key={`${i}-pens`} className="layer-parts">
@@ -484,7 +499,7 @@ export function WallTypesDialog() {
                             <MaterialPicker value={p.material} onChange={(material) => setPart(i, k, { material })} />
                             <MaterialHatchButton material={p.material} from={hatchFrom} />
                             <LengthField className="layer-height" metres={p.height} min={0} title="How high this piece goes" onCommit={(m) => { if (m != null && m > 0) setPart(i, k, { height: m }); }} />
-                            <button type="button" className="icon mini" title="Remove the piece" onClick={() => set(i, { parts: r.parts.filter((_, j) => j !== k) })}><X size={11} /></button>
+                            <button type="button" className="icon mini" title="Remove the piece" aria-label="Remove the piece" onClick={() => set(i, { parts: r.parts.filter((_, j) => j !== k) })}><X size={11} /></button>
                           </span>
                         ))}
                         <span className="muted small">then {r.material || 'the layer\'s material'} to {r.to ? formatLength(r.to) : 'the top'}</span>

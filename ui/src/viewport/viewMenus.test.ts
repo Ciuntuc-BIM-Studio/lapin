@@ -24,7 +24,7 @@ describe('the 3D view\'s Display menu', () => {
   const act = () => ({ setStyle: vi.fn(), toggleXray: vi.fn(), toggleFog: vi.fn(), open: vi.fn() });
   it('gathers the visual style, X-ray, fog, display quality, sky and sun in one list', () => {
     const items = displayMenuItems({ visualStyle: 'edges', fog: true, profile: 'realistic' }, act());
-    expect(items.filter((i) => !i.heading).map((i) => i.label)).toEqual(['Shaded', 'Shaded with edges', 'Wireframe', 'X-ray', 'Fog', 'Display quality…', 'Sky and landscape', 'Sun and shadows']);
+    expect(items.filter((i) => !i.heading).map((i) => i.label)).toEqual(['Shaded', 'Shaded with edges', 'Hidden line', 'Wireframe', 'X-ray', 'Fog', 'Display quality…', 'Sky and landscape', 'Sun and shadows']);
     expect(items.find((i) => i.checked && i.label !== 'Fog')?.label).toBe('Shaded with edges');
     expect(items.find((i) => i.label === 'Fog')?.checked).toBe(true);
     expect(items.find((i) => i.label === 'Display quality…')?.hint).toBe('Realistic');

@@ -8,7 +8,7 @@
  */
 
 import { confirmAction } from '../../shell/prompts';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useState } from 'react';
 import { Crop, ExternalLink, Feather, FileInput, FolderOpen, Layers, MapPin, Move, RefreshCw, Ruler, Trash2, Unlink, Wand2, X } from 'lucide-react';
 import { fileName, openOptimize } from '../../engine/ifcOptimize';
@@ -21,6 +21,7 @@ import { Cell, LabeledLength, LabeledNumber, NumberField } from '../../shell/cel
 import { fitCrop, startCalibrate, useCloudTools } from './cloudCalibrate';
 import { CLOUD_MODES, CLOUD_UNITS, CLOUD_UPS } from '../../engine/files';
 import { query } from '../../engine/session';
+import { askGeo, type GeoCheck } from '../../shell/geoConfirm';
 import { refreshXrefs, useXrefs, countText, type XrefIndex } from '../../viewport/xrefs';
 import { cloudFormat, isCloudLink, isSplatLink, setCloudStatus, statusText, usePointClouds } from '../../viewport/pointClouds';
 
@@ -82,6 +83,16 @@ function CropPanel({ link }: { link: NodeDto }) {
 /** A linked DXF (File → Link DXF…, decision 2400): a link of kind xref, holding nothing in the model. */
 export const isXrefLink = (n: NodeDto) => n.type === 'LapinLink' && n.props.kind === 'xref';
 
+/**
+ * A linked DXF turned to the map's coordinates: its drawing's system said or chosen first, as Link DXF and the import ask
+ * (forum topic 645, decision 4912); the arguments to add, or null when the user cancelled. A project not tied to the map is
+ * asked nothing here: the engine says to tie it first.
+ */
+export async function askXrefGeo(id: string, units?: string): Promise<Record<string, unknown> | null> {
+  const c = await query('drafting.xrefGeo', { id, ...(units ? { units } : {}) }).catch(() => null) as GeoCheck | null;
+  return c && c.tied ? askGeo(c) : {};
+}
+
 /** Where a linked DXF lands: its unit, origin (m), turn and factor, asked then sent as one step. */
 async function placeXref(l: NodeDto): Promise<void> {
   const o = (l.props.options ?? {}) as { units?: string; at?: number[]; rotation?: number; scale?: number; map?: boolean };
@@ -93,7 +104,9 @@ async function placeXref(l: NodeDto): Promise<void> {
     numberField('rotation', 'Rotation (°)', o.rotation ?? 0), numberField('scale', 'Scale factor', o.scale ?? 1),
   ]);
   if (!r) return;
-  await execute('drafting.updateXref', { id: l.id, map: r.place === 'map', units: r.units, at: [Number(r.x), Number(r.y)], rotation: Number(r.rotation), scale: Number(r.scale) > 0 ? Number(r.scale) : 1 });
+  const geo = r.place === 'map' && !o.map ? await askXrefGeo(l.id, String(r.units)) : {};
+  if (!geo) return;
+  await execute('drafting.updateXref', { id: l.id, ...geo, map: r.place === 'map', units: r.units, at: [Number(r.x), Number(r.y)], rotation: Number(r.rotation), scale: Number(r.scale) > 0 ? Number(r.scale) : 1 });
 }
 
 /** A linked DXF's layers shown or not, and whether sheets print it: kept on the link, each change one undo step. */
@@ -165,6 +178,30 @@ async function readPicked(l: NodeDto): Promise<void> {
 
 const isLink = (n: NodeDto) => n.type === 'LapinLink';
 
+/** A linked model held apart (docs/plan-federation-chunks.md, S2a), as `link.models` reports it: read once, shared by the links to it. */
+export interface HeldModel { hash: string; file: string; links: string[]; elements: number; storeys: number; bytes: number; length?: number }
+
+/** Whether a link is held apart: its elements read-only beside the model, never in it. */
+export const isSeparateLink = (l: NodeDto): boolean => (l.props.options as { separate?: unknown } | undefined)?.separate === true;
+
+/** The held model a link shows; null when it is not held (not separate, or its file not read). */
+export const heldOf = (held: readonly HeldModel[], linkId: string): HeldModel | null => held.find((h) => h.links.includes(linkId)) ?? null;
+
+/** A held model's size in memory, as the list says it: kB under a megabyte, else MB with one decimal. */
+export const heldSize = (bytes: number): string => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} kB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`);
+
+/** The models held apart, asked of the engine again whenever the project changes. */
+function useHeldModels(nodes: Map<string, NodeDto>, any: boolean): HeldModel[] {
+  const [held, setHeld] = useState<HeldModel[]>([]);
+  useEffect(() => {
+    if (!any) { setHeld([]); return; }
+    let live = true;
+    void query<HeldModel[]>('link.models').then((r) => { if (live) setHeld(Array.isArray(r) ? r : []); });
+    return () => { live = false; };
+  }, [nodes, any]);
+  return held;
+}
+
 /** Coming back to Lapin (from the window a linked project is edited in): says once which linked projects changed. Mounted with the core module. */
 export function LinkedProjectsWatch() {
   useEffect(() => {
@@ -219,6 +256,7 @@ export function LinksDialog() {
     void engine.call<string[]>('project.linksChanged', {}).then((c) => { if (live) setChanged(c); }).catch(() => { if (live) setChanged([]); });
     return () => { live = false; };
   }, [nodes]); // eslint-disable-line react-hooks/exhaustive-deps
+  const held = useHeldModels(nodes, links.some(isSeparateLink));
   const counts = new Map<string, number>();
   for (const n of nodes.values()) if (typeof n.props.linkId === 'string' && n.storeyId) counts.set(n.props.linkId, (counts.get(n.props.linkId) ?? 0) + 1);
   const run = async (id: string, what: () => Promise<unknown>) => {
@@ -233,7 +271,7 @@ export function LinksDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Links" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Links</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Links</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {links.length === 0 && <p className="muted">Nothing is linked. File → Link IFC…, File → Link DXF…, or Import DXF… with „As a link”, brings a file in read-only; it is listed here.</p>}
           {links.length > 0 && (
@@ -275,29 +313,29 @@ export function LinksDialog() {
                           </div>
                         )}
                       </td>
-                      <td className="num" title={cloud ? 'points' : xref ? 'Read from the file, none of them in the project' : undefined}>{cloud ? (info.points ?? 0).toLocaleString() : xref ? <XrefCount link={l} /> : counts.get(l.id) ?? 0}</td>
+                      <td className="num" title={cloud ? 'points' : xref ? 'Read from the file, none of them in the project' : undefined}>{cloud ? (info.points ?? 0).toLocaleString() : xref ? <XrefCount link={l} /> : isSeparateLink(l) ? <span data-link="held-count" title="Held apart, read-only: its elements are beside the project, not in it">{heldOf(held, l.id)?.elements.toLocaleString() ?? '—'}</span> : counts.get(l.id) ?? 0}</td>
                       <td><input type="checkbox" checked={l.props.visible !== false} onChange={(e) => void execute('link.update', { id: l.id, visible: e.target.checked })} /></td>
                       <td><input type="checkbox" checked={l.props.halftone === true} onChange={(e) => void execute('link.update', { id: l.id, halftone: e.target.checked })} /></td>
                       <td>{(l.props.kind === 'dxf' || cloud || xref) && <input type="checkbox" data-link="in3d" title="Its drawing on its view's plane in the 3D view" checked={l.props.in3d !== false} onChange={(e) => void execute('link.update', { id: l.id, in3d: e.target.checked })} />}</td>
                       <td className="row-tools">
                         {changed.includes(l.id) && <button type="button" className="btn small" data-link="changed" disabled={busy != null} onClick={() => void run(l.id, () => engine.call('project.reloadLink', { id: l.id }, { timeoutMs: 600_000 }))}>The source changed: read it again</button>}
-                        {l.props.kind === 'lapin' && <button type="button" className="icon mini" data-link="place-project" title="Place it elsewhere: its own ids stay" disabled={busy != null} onClick={() => void run(l.id, () => placeProject(l))}><Move size={13} /></button>}
-                        {l.props.kind === 'lapin' && !path && <button type="button" className="icon mini" data-link="read-picked" title="Choose its file again and read it" disabled={busy != null} onClick={() => void run(l.id, () => readPicked(l))}><FolderOpen size={13} /></button>}
-                        {cloud && <button type="button" className="icon mini" data-link="place" title="Where it stands: by the map, origin to origin or centred, its unit, moved and turned" disabled={busy != null} onClick={() => void run(l.id, () => placeCloud(l))}><MapPin size={12} /></button>}
-                        {cloud && <button type="button" className="icon mini" data-link="calibrate" title="Calibrate scale: two points on the cloud and their true distance" disabled={busy != null} onClick={() => startCalibrate(l.id)}><Ruler size={12} /></button>}
-                        {cloud && <button type="button" className={`icon mini${l.props.crop ? ' on' : ''}`} data-link="crop" title="Crop: keep only what is inside a box" disabled={busy != null} onClick={() => useCloudTools.setState({ cropOpen: cropOpen === l.id ? null : l.id })}><Crop size={12} /></button>}
-                        {path && cloud && <button type="button" className="icon mini" title="Read the file again (indexed again if it changed)" disabled={busy != null} onClick={() => void run(l.id, () => execute('pointcloud.reload', { id: l.id }))}><RefreshCw size={12} /></button>}
-                        {xref && <button type="button" className="icon mini" data-link="xref-place" title="Where it lands: its unit, origin, turn and factor, or the map" disabled={busy != null} onClick={() => void run(l.id, () => placeXref(l))}><MapPin size={12} /></button>}
-                        {xref && <button type="button" className={`icon mini${xrefOpen === l.id ? ' on' : ''}`} data-link="xref-layers" title="Its layers shown or not, and whether sheets print it" disabled={busy != null} onClick={() => setXrefOpen(xrefOpen === l.id ? null : l.id)}><Layers size={12} /></button>}
-                        {xref && <button type="button" className="icon mini" data-link="xref-reload" title="Read the file again" disabled={busy != null} onClick={() => void run(l.id, async () => { await engine.call('project.reloadLink', { id: l.id }); if (typeof l.props.storeyId === 'string') await refreshXrefs(l.props.storeyId); notify(`${l.name} read again.`); })}><RefreshCw size={12} /></button>}
-                        {xref && <button type="button" className="icon mini" data-link="xref-choose" title="Choose its file again" disabled={busy != null} onClick={() => void run(l.id, () => chooseXrefFile(l))}><FolderOpen size={12} /></button>}
-                        {xref && <button type="button" className="icon mini" data-link="xref-import" title="Import it now: its drawing becomes the project's drafting, the link goes" disabled={busy != null}
+                        {l.props.kind === 'lapin' && <button type="button" className="icon mini" data-link="place-project" title="Place it elsewhere: its own ids stay" aria-label="Place it elsewhere: its own ids stay" disabled={busy != null} onClick={() => void run(l.id, () => placeProject(l))}><Move size={13} /></button>}
+                        {l.props.kind === 'lapin' && !path && <button type="button" className="icon mini" data-link="read-picked" title="Choose its file again and read it" aria-label="Choose its file again and read it" disabled={busy != null} onClick={() => void run(l.id, () => readPicked(l))}><FolderOpen size={13} /></button>}
+                        {cloud && <button type="button" className="icon mini" data-link="place" title="Where it stands: by the map, origin to origin or centred, its unit, moved and turned" aria-label="Where it stands: by the map, origin to origin or centred, its unit, moved and turned" disabled={busy != null} onClick={() => void run(l.id, () => placeCloud(l))}><MapPin size={12} /></button>}
+                        {cloud && <button type="button" className="icon mini" data-link="calibrate" title="Calibrate scale: two points on the cloud and their true distance" aria-label="Calibrate scale: two points on the cloud and their true distance" disabled={busy != null} onClick={() => startCalibrate(l.id)}><Ruler size={12} /></button>}
+                        {cloud && <button type="button" className={`icon mini${l.props.crop ? ' on' : ''}`} data-link="crop" title="Crop: keep only what is inside a box" aria-label="Crop: keep only what is inside a box" disabled={busy != null} onClick={() => useCloudTools.setState({ cropOpen: cropOpen === l.id ? null : l.id })}><Crop size={12} /></button>}
+                        {path && cloud && <button type="button" className="icon mini" title="Read the file again (indexed again if it changed)" aria-label="Read the file again (indexed again if it changed)" disabled={busy != null} onClick={() => void run(l.id, () => execute('pointcloud.reload', { id: l.id }))}><RefreshCw size={12} /></button>}
+                        {xref && <button type="button" className="icon mini" data-link="xref-place" title="Where it lands: its unit, origin, turn and factor, or the map" aria-label="Where it lands: its unit, origin, turn and factor, or the map" disabled={busy != null} onClick={() => void run(l.id, () => placeXref(l))}><MapPin size={12} /></button>}
+                        {xref && <button type="button" className={`icon mini${xrefOpen === l.id ? ' on' : ''}`} data-link="xref-layers" title="Its layers shown or not, and whether sheets print it" aria-label="Its layers shown or not, and whether sheets print it" disabled={busy != null} onClick={() => setXrefOpen(xrefOpen === l.id ? null : l.id)}><Layers size={12} /></button>}
+                        {xref && <button type="button" className="icon mini" data-link="xref-reload" title="Read the file again" aria-label="Read the file again" disabled={busy != null} onClick={() => void run(l.id, async () => { await engine.call('project.reloadLink', { id: l.id }); if (typeof l.props.storeyId === 'string') await refreshXrefs(l.props.storeyId); notify(`${l.name} read again.`); })}><RefreshCw size={12} /></button>}
+                        {xref && <button type="button" className="icon mini" data-link="xref-choose" title="Choose its file again" aria-label="Choose its file again" disabled={busy != null} onClick={() => void run(l.id, () => chooseXrefFile(l))}><FolderOpen size={12} /></button>}
+                        {xref && <button type="button" className="icon mini" data-link="xref-import" title="Import it now: its drawing becomes the project's drafting, the link goes" aria-label="Import it now: its drawing becomes the project's drafting, the link goes" disabled={busy != null}
                           onClick={async () => { if (await confirmAction('Import {name} now? Its drawing becomes the project\'s own drafting (with many objects every edit gets slower); the link goes. Undo brings the link back.', { name: l.name })) void run(l.id, () => execute('drafting.importXref', { id: l.id })); }}><FileInput size={12} /></button>}
-                        {path && !cloud && !xref && <button type="button" className="icon mini" title="Read the file again (what the link holds is replaced)" disabled={busy != null} onClick={() => void run(l.id, () => engine.call('project.reloadLink', { id: l.id }, { timeoutMs: 600_000 }).then(() => notify(`${l.name} read again.`)))}><RefreshCw size={12} /></button>}
-                        {!cloud && !xref && <button type="button" className="icon mini" title="Convert to native: what it brought stays, editable, as the project's own" disabled={busy != null} onClick={() => void run(l.id, () => execute('link.convert', { id: l.id }))}><Wand2 size={12} /></button>}
-                        {path && isDesktop() && l.props.kind === 'ifc' && <button type="button" className="icon mini" data-link="optimize" title="Optimize the source file…" disabled={busy != null} onClick={() => openOptimize([{ name: fileName(path), path }])}><Feather size={12} /></button>}
-                        {path && isDesktop() && !cloud && <button type="button" className="icon mini" title="Open on its own in another Lapin window, to edit there" disabled={busy != null} onClick={() => void run(l.id, () => openSeparately(path))}><ExternalLink size={12} /></button>}
-                        <button type="button" className="icon mini" title="Unlink: the link and everything it brought go" disabled={busy != null}
+                        {path && !cloud && !xref && <button type="button" className="icon mini" title="Read the file again (what the link holds is replaced)" aria-label="Read the file again (what the link holds is replaced)" disabled={busy != null} onClick={() => void run(l.id, () => engine.call('project.reloadLink', { id: l.id }, { timeoutMs: 600_000 }).then(() => notify(`${l.name} read again.`)))}><RefreshCw size={12} /></button>}
+                        {!cloud && !xref && <button type="button" className="icon mini" title="Convert to native: what it brought stays, editable, as the project's own" aria-label="Convert to native: what it brought stays, editable, as the project's own" disabled={busy != null} onClick={() => void run(l.id, () => execute('link.convert', { id: l.id }))}><Wand2 size={12} /></button>}
+                        {path && isDesktop() && l.props.kind === 'ifc' && <button type="button" className="icon mini" data-link="optimize" title="Optimize the source file…" aria-label="Optimize the source file…" disabled={busy != null} onClick={() => openOptimize([{ name: fileName(path), path }])}><Feather size={12} /></button>}
+                        {path && isDesktop() && !cloud && <button type="button" className="icon mini" title="Open on its own in another Lapin window, to edit there" aria-label="Open on its own in another Lapin window, to edit there" disabled={busy != null} onClick={() => void run(l.id, () => openSeparately(path))}><ExternalLink size={12} /></button>}
+                        <button type="button" className="icon mini" title="Unlink: the link and everything it brought go" aria-label="Unlink: the link and everything it brought go" disabled={busy != null}
                           onClick={async () => { if (await confirmAction('Unlink {name}? Everything it brought in goes (undo brings it back).', { name: l.name })) void run(l.id, () => execute('link.unlink', { id: l.id })); }}><Unlink size={12} /></button>
                       </td>
                     </tr>
@@ -306,10 +344,29 @@ export function LinksDialog() {
               </tbody>
             </table>
           )}
+          {held.length > 0 && (
+            <>
+              <p className="eyebrow" title="Linked projects read once and kept beside this one, read-only: their elements are drawn and picked, never edited here">Held apart</p>
+              <table className="layer-table" data-testid="held-models">
+                <thead><tr><th>File</th><th>Links</th><th>Elements</th><th>Storeys</th><th title="What it takes in memory">Size</th></tr></thead>
+                <tbody>
+                  {held.map((h) => (
+                    <tr key={h.hash} data-held={h.hash}>
+                      <td data-no-i18n>{h.file}</td>
+                      <td className="num" title={h.links.map((id) => nodes.get(id)?.name ?? id).join(', ')}>{h.links.length}</td>
+                      <td className="num">{h.elements.toLocaleString()}</td>
+                      <td className="num">{h.storeys}</td>
+                      <td className="num" data-no-i18n>{heldSize(h.bytes)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
           {error && <p className="error-text" role="alert">{error}</p>}
           <p className="muted small"><Trash2 size={11} /> What a link brought cannot be edited or deleted on its own: unlink it, convert it, or open it on its own.</p>
         </div>
-        <footer className="dialog-foot"><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} />
       </div>
     </div>
   );

@@ -5,7 +5,7 @@ namespace Lapin.Platform;
 
 /// <summary>
 /// A render link as the project keeps it (docs/plan-render-bridge.md R2, decision 1009): the renderer it is for
-/// (<c>twinmotion</c>, <c>d5</c>, <c>other</c>), the format it writes (GLB, glTF, or one an extension registered: FBX for D5),
+/// (<c>twinmotion</c>, <c>d5</c>, <c>godot</c>, <c>other</c>), the format it writes (GLB, glTF, or one an extension registered: FBX for D5),
 /// the file (an absolute path, fixed for the link's life), what goes into it (a 3D view or the whole model, a phase, the origin,
 /// the lights, the saved views' cameras, the sun, storeys or flat), whether it is rewritten at each save (<see cref="Live"/>),
 /// and the material names the user had taken into the file on request (<see cref="MaterialNames"/>, "Rename in renderer too").
@@ -82,7 +82,7 @@ public interface IRenderLinkWriter
 public static class RenderLinks
 {
     public const string Class = "LapinRenderLink";
-    public static readonly string[] Targets = ["twinmotion", "d5", "other"];
+    public static readonly string[] Targets = ["twinmotion", "d5", "godot", "other"];
     public static readonly string[] Origins = ["base", "internal", "survey"];
 
     /// <summary>Where a link's written state is kept in this copy's state (<see cref="ICopyState"/>).</summary>
@@ -90,7 +90,14 @@ public static class RenderLinks
 
     public const string BrowserRefused = "Send to renderer needs the desktop app: the browser has no file it could keep up to date. Export the model with File → Export 3D… instead.";
 
-    public static string TargetName(string target) => target switch { "twinmotion" => "Twinmotion", "d5" => "D5 Render", _ => "Renderer" };
+    public static string TargetName(string target) => target switch { "twinmotion" => "Twinmotion", "d5" => "D5 Render", "godot" => "Godot", _ => "Renderer" };
+
+    /// <summary>
+    /// Where a link to Godot keeps Lapin's viewer project (Lapin.Mesh's GodotViewer): a folder beside the GLB named after it,
+    /// <c>house.render.glb</c> → <c>house.render-godot/</c>. Opening its <c>project.godot</c> in Godot shows the file.
+    /// </summary>
+    public static string GodotFolder(string glbPath) =>
+        System.IO.Path.Combine(System.IO.Path.GetDirectoryName(glbPath) ?? "", System.IO.Path.GetFileNameWithoutExtension(glbPath) + "-godot");
 
     /// <summary>The format a target writes unless asked otherwise: FBX for D5 (an extension's), GLB for the others.</summary>
     public static string DefaultFormat(string target) => target == "d5" ? "fbx" : "glb";
@@ -119,6 +126,8 @@ public static class RenderLinks
         ["viewId"] = l.ViewId, ["phase"] = l.Phase, ["origin"] = l.Origin, ["lights"] = l.Lights, ["cameras"] = l.Cameras,
         ["sun"] = l.Sun, ["sunDate"] = l.SunDate, ["sunHour"] = l.SunHour, ["flat"] = l.Flat, ["live"] = l.Live, ["plants"] = l.Plants,
         ["renamedMaterials"] = l.MaterialNames.Count,
+        // A link to Godot: its viewer project, which the interface opens in Godot.
+        ["viewer"] = l.Target == "godot" && l.Path.Length > 0 ? System.IO.Path.Combine(GodotFolder(l.Path), "project.godot") : null,
         ["state"] = state,
     };
 
@@ -175,8 +184,8 @@ public static class RenderLinks
         r.Command("render.link", "Send to renderer", (ctx, a) =>
         {
             var writer = ctx.Query.RenderLinks ?? throw new CommandException(BrowserRefused);
-            var target = ((string?)a["target"])?.Trim().ToLowerInvariant() is { Length: > 0 } t ? t : throw new CommandException("Which renderer: twinmotion, d5 or other?");
-            if (!Targets.Contains(target)) throw new CommandException($"„{target}” is not twinmotion, d5 or other.");
+            var target = ((string?)a["target"])?.Trim().ToLowerInvariant() is { Length: > 0 } t ? t : throw new CommandException("Which renderer: twinmotion, d5, godot or other?");
+            if (!Targets.Contains(target)) throw new CommandException($"„{target}” is not twinmotion, d5, godot or other.");
             var format = ((string?)a["format"])?.Trim().ToLowerInvariant() is { Length: > 0 } f ? f : DefaultFormat(target);
             if (writer.FormatProblem(target, format) is { } problem) throw new CommandException(problem);
             var path = PathOf(ctx.Model, (string?)a["path"], writer.ExtensionOf(format));

@@ -49,7 +49,7 @@ export function displayMenuItems(state: DisplayMenuState, act: DisplayMenuAction
   const style = (s: Exclude<VisualStyle, 'xray'>): MenuItem => ({ label: styleName(s).replace(/^./, (c) => c.toUpperCase()), checked: state.visualStyle === s, onSelect: () => act.setStyle(s) });
   return [
     { label: 'Visual style', heading: true, onSelect: () => {} },
-    style('shaded'), style('edges'), style('wireframe'),
+    style('shaded'), style('edges'), style('hidden'), style('wireframe'),
     { label: 'X-ray', checked: state.visualStyle === 'xray', onSelect: act.toggleXray },
     { label: 'Fog', checked: state.fog, onSelect: act.toggleFog },
     { label: 'Look', heading: true, onSelect: () => {} },

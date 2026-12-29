@@ -407,28 +407,35 @@ public static class Roof
     /// </summary>
     public static ElementGeometry? Geometry(Entity roof, IModelView m, IServices? services = null)
     {
-        var g = Whole(roof, m, services);
-        if (g == null || g.Parts.Count == 0 || services == null || Resolve(roof, m) is not { } r) return g;
-        var shape = r.Flat ? null : Solve(r).Shape;
-        var cuts = RoofJunctions.Cuts(r, shape, m);
+        // Where it meets the other roofs, worked out once (decisions 847, 4230, 4310): what they take from it, what of it a roof
+        // trimmed to it covers, and where it is trimmed to a main roof, its seats and valleys.
+        var resolved = Resolve(roof, m);
+        var solved = resolved == null || resolved.Flat ? null : Solve(resolved).Shape;
+        var j = resolved == null ? RoofJunctions.Junction.None : RoofJunctions.Of(resolved, solved, m);
+        var g = Whole(roof, m, services, j);
+        if (g == null || g.Parts.Count == 0 || services == null || resolved is not { } r) return g;
+        var shape = solved;
+        var cuts = j.Cuts;
         // What a roof trimmed to this one covers (decision 4230): its lines there hidden in plan, and what lies over its structure
         // taken away there (the user's choice of 22.12.2026, decision 4301), its structure whole under the wing.
-        var covered = RoofJunctions.Covered(r, shape, m);
+        var covered = j.Covered;
         // Its cut-outs across a ridge, a hip or a valley (decision 4201): the roof opened through over each one's outline.
         var through = shape == null || r.Barrel ? [] : RoofCutouts.ThroughOf(roof, shape, m);
-        if (cuts.Count == 0 && through.Count == 0 && covered.Count == 0) return g;
+        if (cuts.Count == 0 && through.Count == 0 && covered.Count == 0 && j.Seats.Count == 0) return g;
         var plan = g.Plan == null ? null : RoofJunctions.Plan(g.Plan, r, shape, [.. cuts, .. covered, .. RoofCutouts.ThroughCuts(through)]);
         if (services.Get<ISolidBooleans>() is not { } booleans)
             return g with { Plan = plan, Diagnostics = [.. g.Diagnostics ?? [], cuts.Count + covered.Count > 0 ? "Where it meets another roof it needs the boolean library (manifold), missing here." : "A cut-out across a ridge, a hip or a valley needs the boolean library (manifold), missing here."] };
         var diags = new List<string>();
         var parts = RoofJunctions.Apply(g.Parts, cuts, booleans, diags);
+        // Its framing over a main roof sits on it (decision 4310): the jacks' feet on the valley boards, the ridge beam's end on its slope.
+        parts = RoofJunctions.Seated(parts, j.Seats, booleans, diags);
         parts = RoofJunctions.Uncover(parts, r, covered, booleans, diags);
         if (through.Count > 0) parts = RoofCutouts.Open(parts, through, booleans, diags);
         return g with { Parts = parts, Plan = plan, Diagnostics = diags.Count > 0 ? [.. g.Diagnostics ?? [], .. diags] : g.Diagnostics };
     }
 
     /// <summary>The roof's body by itself, as if no other roof were near.</summary>
-    static ElementGeometry? Whole(Entity roof, IModelView m, IServices? services)
+    static ElementGeometry? Whole(Entity roof, IModelView m, IServices? services, RoofJunctions.Junction j)
     {
         var diags = new List<string>();
         var r = Resolve(roof, m);
@@ -481,7 +488,8 @@ public static class Roof
 
         // Each plane as the covering's body, over the rafters and battens (or the deck), vertically, so planes of one pitch share their hips and ridges.
         // A vault's strips go out along the circle's radius instead, so they meet on their shared edges.
-        var openings = r.Barrel ? [] : RoofOpenings.Place(roof, shape, m, diags);
+        // Those a roof trimmed to this one covers wholly left out (decision 4316): they would open into the wing's attic.
+        IReadOnlyList<RoofOpenings.Placed> openings = r.Barrel ? [] : j.Built(RoofOpenings.Place(roof, shape, m, diags), diags);
         if (r.Barrel && RoofOpenings.Of(roof).Any()) diags.Add("A barrel roof takes no roof windows, dormers or cut-outs yet: they are left out.");
         if (r.HasLayers)
         {
@@ -537,19 +545,24 @@ public static class Roof
         if (dormerRoofs.Count > 0) parts.Add(new GeometryPart("Dormer roofs", coveringColor, Openings.Combine(dormerRoofs, "dormer-roofs"), coveringMaterial, "dormer-roofs"));
         if (glass.Count > 0) parts.Add(new GeometryPart("Glass", "#9cc7e6", Openings.Combine(glass, "glass"), null, "glass"));
 
-        // Every timber member a part of its own (decision 229): a truss's under "truss:<n>:", the rest under "timber:".
-        var counts = new Dictionary<string, int>();
-        foreach (var mb in RoofParts.Framing(r, shape, openings))
+        // Every timber member a part of its own (decision 229): a truss's under "truss:<n>:", the rest under "timber:". Where the roof
+        // is trimmed to a main roof (decision 4310), its jack rafters, the valley boards, each member as long as what is left of it.
+        foreach (var (mb, key, body) in RoofJunctions.Framing(r, shape, m, openings, j))
         {
-            if (mb.Body(mb.Role) is not { } body) continue;
-            var group = mb.Truss >= 0 ? $"truss:{mb.Truss + 1}:{mb.Role}" : $"timber:{mb.Role}";
-            var i = counts[group] = counts.GetValueOrDefault(group) + 1;
-            parts.Add(new GeometryPart($"{RoofParts.RoleLabel(mb.Role)} {TimberSection(mb)}", "#b98a5a", body, null, $"{group}:{i}")
+            var label = RoofParts.LabelOf(mb);
+            parts.Add(new GeometryPart($"{label} {TimberSection(mb)}", "#b98a5a", body, null, key)
             {
                 PropertySet = "Lapin_Timber",
-                Properties = [("Role", RoofParts.RoleLabel(mb.Role)), ("Section", TimberSection(mb)), ("Grade", r.Grade), ("Length", Math.Round(mb.Length, 3).ToString(System.Globalization.CultureInfo.InvariantCulture))],
+                Properties = [("Role", label), ("Section", TimberSection(mb)), ("Grade", r.Grade), ("Length", Math.Round(mb.Length, 3).ToString(System.Globalization.CultureInfo.InvariantCulture))],
             });
         }
+        // A metal valley along each valley where it meets a main roof (decision 4312), lying on the two coverings.
+        var valleys = RoofJunctions.ValleySpec.Of(roof);
+        if (valleys.Flashing)
+            for (var k = 0; k < j.Valleys.Count; k++)
+                if (RoofJunctions.Flashing(j.Valleys[k], valleys, "valley-flashing") is { Count: > 0 } sheet)
+                    parts.Add(new GeometryPart($"Valley flashing {Math.Round(valleys.FlashingWidth * 1000)} mm", MetalColor(roof), Openings.Combine(sheet, "valley-flashing"), null, $"{RoofJunctions.FlashingKey}{k + 1}")
+                    { Ifc = new PartIfcClass("IfcCovering", "USERDEFINED", "Valley flashing") });
 
         // The boards closing the overhangs (forum topic 482): fascias, soffits, bargeboards, each a part of its material.
         if (RoofParts.EavesBoards(r, shape, openings) is { Count: > 0 } boards)
@@ -576,7 +589,8 @@ public static class Roof
         var metal = MetalColor(roof);
         var gutters = RoofParts.Gutters(r, shape);
         var spec = Drainage.Spec.Of(roof);
-        var outlets = Drainage.Outlets(m, r, gutters);
+        // Under a roof trimmed to this one its gutter is gone: a downpipe there moves to what is left of it, or goes (decision 4315).
+        var outlets = RoofJunctions.Drained(Drainage.Outlets(m, r, gutters), gutters, j.Covered, diags);
         // A curved eave's chords are one run: each falls to the run's outlets (decision 741).
         var runs = Drainage.RunPlaces(gutters, r, outlets.Select(x => (x.Gutter, x.Station)));
         // A run one gutter part, however many chords it lies on, named by its first (a straight roof's gutters are runs of one, as before).
@@ -855,11 +869,12 @@ public static class Roof
         var (shape, _) = Solve(r);
         if (shape == null) yield break;
         // The true sloped area less its openings, and the lines that get their own flashing, caps and gutters.
-        var holes = RoofOpenings.Place(roof, shape, m, []);
         // The areas and lines less what another roof takes away where they meet (decision 847), as the body is built, and less
-        // what a roof trimmed to this one covers (decision 4230), as the covering is laid.
-        var own = RoofJunctions.Cuts(r, shape, m);
-        var covered = RoofJunctions.Covered(r, shape, m);
+        // what a roof trimmed to this one covers (decision 4230), as the covering is laid; its openings under such a roof left out (decision 4316).
+        var j = RoofJunctions.Of(r, shape, m);
+        var holes = j.Built(RoofOpenings.Place(roof, shape, m, []));
+        var own = j.Cuts;
+        var covered = j.Covered;
         List<RoofJunctions.Cut> cuts = [.. own, .. covered];
         var sloped = shape.Planes.Sum(p => VecMath.NewellNormal(p.Points).Length);
         var gross = Math.Max(0, sloped - cuts.Sum(c => c.Area));
@@ -896,7 +911,8 @@ public static class Roof
         if (DormerSet(roof, r, m, holes) is { } dr) yield return dr;
         if (RoofOpenings.Quantities(holes).ToList() is { Count: > 0 } oq) yield return new QuantitySet("Lapin_RoofOpeningQuantities", oq, "openings", "Roof windows, dormers and cut-outs");
 
-        var members = RoofParts.Framing(r, shape, holes);
+        // As built (decision 4310): what is left of each member where the roof is trimmed to a main roof, and its valley boards.
+        var members = RoofJunctions.Framing(r, shape, m, holes, j).Select(x => x.Member).ToList();
         if (members.Count > 0)
         {
             var t = new List<Quantity>
@@ -905,9 +921,11 @@ public static class Roof
                 new("RafterCount", members.Count(x => x.Role == "rafter"), "COUNT", $"Rafters {roof.Str("rafterSection") ?? "8x16"}"),
             };
             if (members.Any(x => x.Truss >= 0)) t.Add(new("TrussCount", members.Where(x => x.Truss >= 0).Select(x => x.Truss).Distinct().Count(), "COUNT", $"Trusses ({r.Grade})"));
+            if (members.Count(x => x.Jack) is > 0 and var jacks) t.Add(new("JackRafterCount", jacks, "COUNT", "Jack rafters"));
             if (members.Count(x => x.Role == "collar") is > 0 and var collars) t.Add(new("CollarTieCount", collars, "COUNT", "Collar ties"));
             foreach (var (role, name, label) in new[] { ("plate", "WallPlateLength", "Wall plates"), ("ridge", "RidgeBeamLength", "Ridge beam"), ("purlin", "PurlinLength", "Purlins"), ("hip", "HipRafterLength", "Hip rafters"), ("valley", "ValleyRafterLength", "Valley rafters"), ("trimmer", "TrimmerLength", "Trimmers"),
-                ("rafter", "RafterLength", "Rafters"), ("collar", "CollarTieLength", "Collar ties"), ("topChord", "TopChordLength", "Top chords"), ("bottomChord", "BottomChordLength", "Bottom chords"), ("web", "WebLength", "Truss webs") })
+                ("rafter", "RafterLength", "Rafters"), ("collar", "CollarTieLength", "Collar ties"), ("topChord", "TopChordLength", "Top chords"), ("bottomChord", "BottomChordLength", "Bottom chords"), ("web", "WebLength", "Truss webs"),
+                ("valleyBoard", "ValleyBoardLength", "Valley boards") })
             {
                 var len = members.Where(x => x.Role == role).Sum(x => x.Length);
                 if (len > 1e-6) t.Add(new(name, len, "LENGTH", label));
@@ -921,7 +939,7 @@ public static class Roof
             var spec = Drainage.Spec.Of(roof);
             // The automatic downpipes as they were built (to the terrain, when there is one), else to the ground floor.
             var ground = Drainage.GroundAt(m, null);
-            var all = Drainage.Outlets(m, r, gutters);
+            var all = RoofJunctions.Drained(Drainage.Outlets(m, r, gutters), gutters, covered);
             var built = geometry?.Parts.Where(p => p.Key?.StartsWith("downpipe:") == true).Select(Drainage.BuiltLength).ToList();
             var autos = all.Where(x => x.Element == null).Select((x, k) =>
             {
@@ -950,6 +968,18 @@ public static class Roof
                 if (boards.Where(b => b.Role == role).ToList() is { Count: > 0 } bs)
                     eq.Add(new(name, bs.Sum(b => (area ? b.Area : b.Length) * RoofJunctions.AreaShareOutside(uncovered, b.Footprint)), area ? "AREA" : "LENGTH", label));
             yield return new QuantitySet("Lapin_RoofEavesQuantities", eq, "eaves", "Fascias, soffits and bargeboards");
+        }
+        // The valleys where it meets a main roof (decisions 4310, 4312): their length, and the flashing laid along them.
+        if (j.Valleys.Count > 0)
+        {
+            var length = j.Valleys.Sum(v => v.Length);
+            var vq = new List<Quantity> { new("ValleyLength", length, "LENGTH", "Valleys where it meets another roof") };
+            if (RoofJunctions.ValleySpec.Of(roof) is { Flashing: true } vs)
+            {
+                vq.Add(new("ValleyFlashingLength", length, "LENGTH", $"Valley flashing {Math.Round(vs.FlashingWidth * 1000)} mm"));
+                vq.Add(new("ValleyFlashingArea", length * vs.FlashingWidth, "AREA", "Valley flashing, sheet"));
+            }
+            yield return new QuantitySet("Lapin_RoofValleyQuantities", vq, "valleys", "Valleys");
         }
         var rows = RoofParts.SnowGuards(r, shape, holes);
         if (rows.Count > 0) yield return new QuantitySet("Lapin_RoofSnowGuardQuantities", [new("Length", rows.Sum(x => (x.B - x.A).Length * RoofJunctions.ShareOutside(uncovered, x.A.Xy, x.B.Xy)), "LENGTH", "Snow guards")], "snow", "Snow guards");

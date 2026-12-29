@@ -9,6 +9,7 @@ import { Download, Eye, EyeOff, Play, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { activeStorey, query, useSession } from '../../engine/session';
 import { saveFile } from '../../engine/files';
+import { DialogFooter } from '../../shell/Dialog';
 import {
   MODE_LABEL, NOTICE, addStudy, clock, deleteStudy, figure, loadShown, parseClock, presets, runStudy, setStudy, studies, useDaylight,
   type Mode, type OwnerDto, type PresetDto, type StudyDto, type StudySettings,
@@ -65,7 +66,7 @@ export function DaylightDialog() {
   return (
     <div className="dialog-backdrop daylight-backdrop">
       <div className="dialog daylight-dialog" role="dialog" aria-label="Daylight studies" data-testid="daylight-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Daylight studies</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Daylight studies</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body daylight-body">
           <p className="muted small" role="note" data-testid="daylight-notice">{NOTICE}</p>
           <div className="row">
@@ -77,13 +78,13 @@ export function DaylightDialog() {
               <option value="">New study…</option>
               {pre.map((p) => <option key={p.key} value={p.key}>{p.label}</option>)}
             </select>
-            {study && <button type="button" className="icon" title="Delete the study" onClick={() => { void deleteStudy(study.id); if (shown === study.id) useDaylight.setState({ shown: null, data: null }); }}><Trash2 size={14} /></button>}
+            {study && <button type="button" className="icon" title="Delete the study" aria-label="Delete the study" onClick={() => { void deleteStudy(study.id); if (shown === study.id) useDaylight.setState({ shown: null, data: null }); }}><Trash2 size={14} /></button>}
           </div>
           {!study && <p className="muted">A study computes sun hours, the daylight factor or the illuminance on its rooms' working planes and on faces you pick. Start one from a preset above.</p>}
           {study && <StudyForm key={study.id} study={study} />}
           {study?.result && <Results study={study} />}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <button type="button" className="btn primary" data-testid="daylight-run" disabled={busy || !study} onClick={() => void run()}><Play size={13} /> Run</button>
           <button type="button" className="btn" data-testid="daylight-show3d" disabled={!study?.result} onClick={toggle3d}>
             {shown && shown === study?.id ? <><EyeOff size={13} /> Hide in 3D</> : <><Eye size={13} /> Show in 3D</>}
@@ -92,7 +93,7 @@ export function DaylightDialog() {
           {busy && <span className="muted">Computing…</span>}
           <span className="grow" />
           <button type="button" className="btn" onClick={close}>Done</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

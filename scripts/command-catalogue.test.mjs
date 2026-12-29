@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { catalogueFromSource } from './command-catalogue.mjs';
+import { catalogueFromSource, valuesOf } from './command-catalogue.mjs';
 
 const args = (c, name) => c.commands.find((x) => x.name === name)?.args.map((a) => a.name);
 
@@ -129,6 +129,46 @@ public static partial class S
   assert.equal(c.queries.find((x) => x.name === 'core.plain').returns, undefined);
 });
 
+test('what a command does, written as // catalogue description: just above its registration, is its description; an alias is listed deprecated with its target', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cat-'));
+  writeFileSync(join(dir, 'S.cs'), `
+public static partial class S
+{
+    public static void Register(IModuleRegistry r)
+    {
+        // A comment of the code's own.
+        // catalogue description: Every room's heat loss,
+        // catalogue description: in one answer.
+        r.Query("heatLoss", (q, _) => null);
+        r.Command("setPartValues", "Part values", (ctx, a) => { var v = a["values"] as JsonObject; return null; });
+        r.Alias("setFamilyValues", "core.setPartValues");
+        // catalogue description: Deprecated: use core.placePart (familyId is its typeId).
+        r.Alias("placeFamily", "core.placePart", a =>
+        {
+            var o = (JsonObject)a.DeepClone();
+            o["typeId"] = a["familyId"]?.DeepClone();
+            return o;
+        });
+        r.Command("placePart", "Place part", (ctx, a) => { var t = (string?)a["typeId"]; return null; });
+        r.Alias("gone", "core.nothing");
+    }
+}
+`);
+  const c = catalogueFromSource(dir);
+  assert.equal(c.queries.find((x) => x.name === 'core.heatLoss').description, "Every room's heat loss, in one answer.");
+  const set = c.commands.find((x) => x.name === 'core.setPartValues');
+  assert.equal(set.description, undefined);
+  // The alias's mapping is not read as setPartValues' own arguments.
+  assert.deepEqual(set.args.map((x) => x.name), ['values']);
+  const old = c.commands.find((x) => x.name === 'core.setFamilyValues');
+  assert.deepEqual([old.label, old.deprecated, old.use, old.description], ['Part values', true, 'core.setPartValues', 'Deprecated: use core.setPartValues.']);
+  assert.deepEqual(old.args.map((x) => x.name), ['values']);
+  const place = c.commands.find((x) => x.name === 'core.placeFamily');
+  assert.deepEqual(place.args.map((x) => x.name), ['familyId', 'typeId']);
+  assert.equal(place.description, 'Deprecated: use core.placePart (familyId is its typeId).');
+  assert.equal(c.commands.find((x) => x.name === 'core.gone'), undefined);
+});
+
 test('the scan module\'s commands and queries say their arguments and what they return (Scan to BIM, S3)', async () => {
   const { readCatalogue } = await import('./command-catalogue.mjs');
   const c = readCatalogue();
@@ -139,4 +179,10 @@ test('the scan module\'s commands and queries say their arguments and what they 
   assert.match(doc('scan.detect', 'kinds'), /door/);
   assert.match(doc('scan.accept', 'exteriorThickness'), /seen from one side/);
   assert.match(doc('scan.accept', 'overrides'), /thickness/);
+});
+
+test('the values a handler names for a string argument, and its default (in-app report #384)', () => {
+  assert.deepEqual(valuesOf('var keep = (string?)a["keep"] ?? "storey"; if (keep is not ("storey" or "world")) throw', 'a', 'keep'), { values: ['storey', 'world'], default: 'storey' });
+  assert.deepEqual(valuesOf('var mode = (string?)a["mode"] switch { "cast" => 1, "none" or "off" => 0, _ => 2 };', 'a', 'mode'), { values: ['cast', 'none', 'off'] });
+  assert.equal(valuesOf('var x = (string?)a["name"]; if (x == "only") {}', 'a', 'name'), null);
 });

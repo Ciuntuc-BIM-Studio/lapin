@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LodCamera } from './lod';
-import { batchPixels, batchShown, EDGE_PX, FACE_PX, HYSTERESIS, MergedLod, poseMoved, sizeClassOf, type CameraPose, type LodBatch, type LodOptions } from './mergedLod';
+import { batchPixels, batchShown, EDGE_PX, glows, FACE_PX, HYSTERESIS, MergedLod, poseMoved, sizeClassOf, type CameraPose, type LodBatch, type LodOptions } from './mergedLod';
 
 const ON: LodOptions = { quality: 'balanced', edges: true, faces: true, protectFaces: false };
 const persp = (z: number): LodCamera => ({ kind: 'perspective', eye: [0, 0, z], fovDeg: 60, heightPx: 1000 });
@@ -37,6 +37,17 @@ describe('a batch on screen', () => {
     expect(batchShown(true, FACE_PX[0] + 0.5, { lines: false, sizeClass: 0 }, ON)).toBe(true);
     expect(batchShown(true, FACE_PX[0] - 0.5, { lines: false, sizeClass: 0 }, ON)).toBe(false);
     expect(batchShown(true, 3, { lines: false, sizeClass: 1 }, ON)).toBe(true);
+  });
+
+  it('never leaves out a glowing material’s faces, however small (decision 4498)', () => {
+    // A string of bulbs far away is a line of lights: its batch stays, its lines still thin.
+    expect(batchShown(true, 0.5, { lines: false, sizeClass: 0, glows: true }, ON)).toBe(true);
+    expect(batchShown(true, 0.5, { lines: false, sizeClass: 0, glows: false }, ON)).toBe(false);
+    expect(batchShown(true, 0.5, { lines: true, sizeClass: 0, glows: true }, ON)).toBe(false);
+    expect(glows({ emissive: { r: 1, g: 0.6, b: 0.2 }, emissiveIntensity: 0.01 })).toBe(true);
+    expect(glows({ emissive: { r: 0, g: 0, b: 0 }, emissiveIntensity: 1 })).toBe(false);
+    expect(glows({ emissive: { r: 1, g: 1, b: 1 }, emissiveIntensity: 0 })).toBe(false);
+    expect(glows(null)).toBe(false);
   });
 
   it('comes back only above the limit with its margin (no flicker)', () => {

@@ -68,3 +68,25 @@ deploy/speckle-dev/.env
 
 # Third-party material received as inspiration (a planning consultant's tools): proprietary, never committed or copied
 /4D/
+
+# Local clutter at the checkout root and build debris (audit 24.12.2026, B4.1/B4.2): never added by a `git add -A`.
+/.pnpm-store/
+/.local/
+/Library/
+/OneDrive_*/
+/*.zip
+/*.lapin
+/*.dxf
+/deploy/*.zip
+/deploy/masterclass/
+/Panotaj*/
+/prototypes/
+/sagrada_familia/
+/feedback-screenshots/
+/revit family/
+/el (revision *).ts
+/id.js
+/from old Lapin issues solved.md
+**/.nuget/
+*.SdkResolver.*.Backup.tmp
+/trei_ierarhi/

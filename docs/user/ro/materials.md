@@ -8,6 +8,8 @@ summary: Setezi culoarea, hașurile și rosturile fiecărui material, pui pe el 
 
 ![Fereastra Materiale](shots/materials-dialog.webp)
 
+Ca să reglezi un material privind planul, apasă **Fixează ca panou** lângă crucea ferestrei: Materialele devin un tab al panoului Proprietăți, cu fiecare schimbare aplicată pe loc (**Deschide ca dialog** le readuce).
+
 ## Aspect 3D: cum se randează un material
 
 Fila **Aspect 3D** setează cum arată materialul în 3D și în programele de randare în care exporți. Fila **Grafică 2D** setează hașurile, umplerile, liniile și penițele; vezi [Grafica materialelor](material-graphics.md).

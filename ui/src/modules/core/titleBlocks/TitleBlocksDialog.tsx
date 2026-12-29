@@ -158,7 +158,7 @@ export function TitleBlocksDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide templates title-blocks" role="dialog" aria-label="Title blocks" data-dialog="title-blocks" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Title blocks</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Title blocks</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body tpl-body">
           <aside className="tpl-list">
             <div className="row">

@@ -59,7 +59,41 @@ public static class ConcreteNdpAnnexes
         // Left at the recommended values because the guide prints none: 6.2.2's σcp coefficient, 3.1.6(2)'s αct, 6.2.4's flange
         // shear k and cot θf, the internal tie's force and the lever arm's cap.
         DeflectionLimit: 250, BetaLong: 0.5, Creep: 2.0,
+        // 9.4.1 (page 144, eq. 9.14): fyc,d = min(fyd, 400 N/mm²) in a column's least steel; the Código Estructural's 9.5.2(2) (BOE page
+        // 98434) defines fyc,d the same way.
+        ColumnFycdMax: 400,
+        // 9.5.2 (page 147, eq. 9.20) and the Código Estructural's 9.6.3(1) (BOE page 98435): a wall's least horizontal steel, both faces
+        // together, 0.004 Ac for B400 and 0.0032 Ac for B500, Ac counting at most 500 mm of thickness. Eq. 9.21 (page 147, Figure 9.5.2.a)
+        // takes 0.002 Ac in the upper part of a wall over 2.5 m high, over max(h/2, 2.5 m) from its base; the same share between vertical
+        // joints closer than 7.5 m is not applied, since no model holds the joints.
+        WallHorizontalRatioB400: 0.004, WallHorizontalRatioB500: 0.0032, WallHorizontalThicknessMax: 0.5, WallHorizontalRatioReduced: 0.002,
+        // 7.1.3 (page 108): Tables 7.1.3.a and 7.1.3.b.
+        CrackControlTables: CrackControlTables.Spain,
         // §9.6 (page 148): "En cimientos, el diámetro mínimo de barra que puede emplearse es φ = 12 mm", where 9.8.2.1(1)
         // recommends 8 mm.
-        FootingBarMin: 12);
+        FootingBarMin: 12,
+        // §1.3 (pages 6-7): cnom = cmin + Δcdev with Δcdev 10 mm, 5 mm for members cast in situ under intense execution control and
+        // 0 for precast members under intense control at the plant (eq. 1.1); cmin,b is the bar's diameter, 5 mm more over a 32 mm
+        // aggregate. cmin,dur is Tables 4.1.3.a and b's (the Código Estructural's Article 43.4.1), by cement type and fck, not
+        // Table 4.4N's by structural class, so the project gives it.
+        CoverMin: 10, CoverDeviation: 10, CoverDeviationInSitu: 5, CoverDeviationPrecast: 0, CoverAggregateLimit: 32, CoverAggregateExtra: 5,
+        CoverStructuralClasses: 0,
+        // §7.2.2 (pages 115-116): the Código's 310/σs "arroja valores de esbeltez atrevidos, que los autores desaconsejan", and the guide's
+        // eq. 7.16 takes its root. The Código sets no ceiling on the factor.
+        SteelStressExponent: 0.5,
+        // Table 7.2.2.a (page 114): the printed L/d of the table, which the member's row shows for pre-sizing.
+        SpanDepthTable: SpanDepthTable.Spain,
+        // 5.8.3.3(1)-(2) and 5.8.6(3) (the guide's eq. 5.8): k1 = 0.31, k2 = 0.62 where the bracing is verified uncracked, and
+        // γcE = 1.2, as recommended.
+        SwayK1: 0.31, SwayK2: 0.62, GammaCE: 1.2,
+        // 6.4 (pages 98-101, eqs 6.57-6.63): ν' = 1 − fck/250 and k1, k2, k3; k4 = 3.0 is Anejo 19's 6.5.4(6), which the
+        // guide prints as 3 (1 − fck/250) fcd (eq. 6.64): all the recommended values.
+        NuPrimeFck: 250, NodeK1: 1.0, NodeK2: 0.85, NodeK3: 0.75, NodeK4: 3.0,
+        // §4.2 (pages 44-46): the fire rows read CTE DB SI's tables as the guide copies them; Anejo 20 5.3.2(2) prints e_max = 0.15 h
+        // and 2.4.2(3) ηfi = 0.7, the recommended values.
+        FireTablesCte: true, FireLoadFactor: 0.7, FireEccentricityMax: 0.15,
+        // §5.5.2, Table 5.5.2.a (page 60): the column strip takes 75 % of an interior support's moment (the middle strip 25 %), 100 %
+        // of an exterior support's (and the middle strip 20 % more, 120 % in all, on the safe side of Annex I's 100 %) and 60 % of a
+        // span's (40 %).
+        FlatSlabShares: new FlatSlabStripShares(0.75, 0.25, 1.00, 0.20, 0.60, 0.40));
 }

@@ -59,7 +59,7 @@ describe('Architecture ribbon pulldowns', () => {
     const wallSplit = bandTools.find((t) => t.id === 'architecture.wallTools')!;
     const roofSplit = bandTools.find((t) => t.id === 'architecture.roofTools')!;
     expect(wallSplit.items!.map((t) => t.id)).toEqual(['architecture.wall', 'architecture.curvedWall', 'architecture.wallFromSolids']);
-    expect(roofSplit.items!.map((t) => t.id)).toEqual(['architecture.roof', 'architecture.roofConfigurator']);
+    expect(roofSplit.items!.map((t) => t.id)).toEqual(['architecture.roof', 'architecture.roofConfigurator', 'architecture.joinRoofs']);
     for (const p of [wallSplit, roofSplit]) {
       expect(shownPulldownTool(p, null, {})).toBe(p.items![0]);
       expect(shownPulldownTool(p, null, { [p.id]: p.items![1].id })).toBe(p.items![1]);

@@ -9,11 +9,13 @@ import { useUi } from '../app/store';
 import { openContextMenu } from '../shell/ContextMenu';
 import { zoomHost } from './zoom';
 import { zoomMenuItems } from './viewMenus';
+import { Docked } from '../shell/OverlayDock';
 
 export function ViewZoom({ paper = false }: { paper?: boolean }) {
   const hasSelection = useUi((s) => s.selected.length > 0);
   return (
-    <div className="view-zoom" data-testid="view-zoom">
+    <Docked at="br" order={1}>
+    <div className="view-zoom" data-overlay="view-zoom" data-testid="view-zoom">
       <button type="button" className="view-zoom-btn" data-testid="view-zoom-menu" aria-label="Zoom" title="Zoom" aria-haspopup="menu"
         onClick={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
@@ -23,5 +25,6 @@ export function ViewZoom({ paper = false }: { paper?: boolean }) {
       <button type="button" className="view-zoom-btn" data-testid="view-fit" aria-label="Fit the model (ZE: everything)" title="Fit the model (ZE: everything)"
         onClick={() => { const h = zoomHost(); if (h?.fitModel) h.fitModel(); else runCommand('app.zoomFit'); }}><Maximize size={14} /></button>
     </div>
+    </Docked>
   );
 }

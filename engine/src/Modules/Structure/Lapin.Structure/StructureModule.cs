@@ -21,7 +21,12 @@ public sealed class StructureModule : ILapinModule
         r.Service<ITypeAssigner>(new TypeAssigner());
         r.Service<Lapin.Platform.Analysis.IAnalyticalElements>(new StructureAnalytical());
         FieldDescriptor priority = new("cutPriority", "Cut priority", "number", Min: 0, Max: 100);
-        r.Class(new(IfcClass.Column, "Column", [new("height", "Height (own)", "length", Min: 0.01), new("baseOffset", "Base offset", "length"), new("rotation", "Rotation", "angle"),
+        r.Class(new(IfcClass.Column, "Column", [
+            // Its own height: what it stands to unconnected (decision 4980), so shown only then.
+            new("height", "Height (own)", "length", Min: 0.01, ShowIf: FieldDescriptor.When(ColumnTop.Key, "")), new("baseOffset", "Base offset", "length"),
+            // Its top level, as a wall's (in-app report #391, decision 4980): the storey above, a storey of the project, or unconnected (its height);
+            // its top offset from that level (blank on an unconnected column: it keeps its height, as decision 4931 had it).
+            new(ColumnTop.Key, "Top", "storeyTop"), new(Columns.TopOffsetKey, "Top offset", "length"), new("rotation", "Rotation", "angle"),
             // A leaning column (decision 3779, S3): degrees from vertical towards a plan direction; its ends level (blank) or square to its axis.
             new(ColumnLean.Key, "Lean", "angle", Min: 0, Max: ColumnLean.Max), new(ColumnLean.TowardKey, "Lean towards", "angle"),
             new(ColumnLean.BaseCutKey, "Base cut", "choice", Choices: ColumnLean.Cuts), new(ColumnLean.TopCutKey, "Top cut", "choice", Choices: ColumnLean.Cuts), priority], "#a8a8a8"));
@@ -58,6 +63,12 @@ public sealed class StructureModule : ILapinModule
         // A column's top and bottom attached to bodies (docs/plan-attach-to.md, stage A2).
         r.Service<IAttachable>(new ColumnAttach());
         r.Service<IProjectUpgrade>(new CatalogueSectionUpgrade());
+        // A column's top level (decision 4980): let go with a storey deleted, kept when typed by hand, remapped by Copy to storeys; older columns read as theirs.
+        var columnTops = new ColumnTopFollowers();
+        r.Service<IDeletion>(columnTops);
+        r.Service<IElementUpdate>(columnTops);
+        r.Service<IStoreyCopy>(columnTops);
+        r.Service<IProjectUpgrade>(new ColumnTopUpgrade());
         r.Geometry(IfcClass.Column, Columns.Geometry);
         r.Geometry(IfcClass.Beam, Beams.Geometry);
         r.Geometry(IfcClass.Pile, Piles.Geometry);
@@ -122,7 +133,16 @@ public sealed class StructureModule : ILapinModule
             var attrs = new JsonObject { ["at"] = Place.Json2(Place.P(a, "x", "y")), ["rotation"] = Json.Number(a["rotation"]) ?? 0 };
             // The Column tool's Base offset (report #185), as Properties keeps it; 0 or none stores nothing, as before.
             if (Json.Number(a["baseOffset"]) is { } bo && bo != 0) attrs["baseOffset"] = bo;
-            // catalogue height: the column's own height (metres), in place of its type's or its storey's.
+            // catalogue top: the column's top level (decision 4980): "above" (the storey above, the default), a storey's id, or null / "unconnected" (its own height, its type's, its storey's); left out, the storey above unless a height is given or its type has one.
+            // catalogue topOffset: where the column's top stands from its top level (metres); given alone, the top level is the storey above.
+            var topLevel = ColumnTop.ForNew(a, type);
+            if (topLevel != null)
+            {
+                if (topLevel != ColumnTop.Above && ctx.Model.Get(topLevel) is not { Class: IfcClass.BuildingStorey }) throw new CommandException("A column's top level is the storey above, a storey of the project, or unconnected.");
+                attrs[ColumnTop.Key] = topLevel;
+                if (Json.Number(a["topOffset"]) is { } to && Math.Abs(to) > 1e-12) attrs[Columns.TopOffsetKey] = to;
+            }
+            // catalogue height: the column's own height (metres), in place of its type's or its storey's; what it stands to when unconnected.
             if (Json.Number(a["height"]) is { } own) attrs["height"] = own > 0.01 ? own : throw new CommandException("A column's height must be over 1 cm.");
             // A leaning column (decision 3779, S3), stored as its angle and direction; or its top's plan point, worked out from its height.
             // catalogue lean: degrees from vertical the column leans (0 to 60; 0 or none: plumb), from its base point.
@@ -134,7 +154,10 @@ public sealed class StructureModule : ILapinModule
             var (lean, toward) = (Json.Number(a["lean"]) ?? 0, Json.Number(a["leanToward"]) ?? 0);
             if (Json.Number(a["topX"]) is { } tx && Json.Number(a["topY"]) is { } ty)
             {
-                var height = Json.Number(attrs["height"]) ?? type.NumOrNull("height") ?? storey.Num("height", 3);
+                var off = (Json.Number(attrs[Columns.TopOffsetKey]) ?? 0) - (Json.Number(attrs["baseOffset"]) ?? 0);
+                var height = topLevel == ColumnTop.Above ? storey.Num("height", 3) + off
+                    : topLevel != null ? ctx.Model.Get(topLevel)!.Num("elevation") - storey.Num("elevation") + off
+                    : Json.Number(attrs["height"]) ?? type.NumOrNull("height") ?? storey.Num("height", 3);
                 (lean, toward) = ColumnLean.FromTop(Place.P(a, "x", "y"), new Vec2(tx, ty), height);
             }
             if (lean < 0 || lean > ColumnLean.Max + 1e-9) throw new CommandException($"A column leans 0 to {ColumnLean.Max}° from vertical.");
@@ -146,6 +169,8 @@ public sealed class StructureModule : ILapinModule
             ctx.Add(c);
             Spatial.Contain(ctx, storey.Id, c.Id);
             ctx.Relate(IfcClass.RelDefinesByType, type.Id, c.Id);
+            // A top at or under its base is refused, naming it (decision 4980).
+            ColumnTop.Check(ctx.Model, ctx.Model.Get(c.Id)!);
             return new JsonObject { ["id"] = c.Id };
         });
 
@@ -154,6 +179,13 @@ public sealed class StructureModule : ILapinModule
         {
             var storey = Place.Storey(ctx, a);
             var type = Place.TypeFor(ctx, a, IfcClass.ColumnType, () => Columns.DefaultType(ctx));
+            // Each on the storey above, as a column placed alone (decision 4980), unless its type has a height.
+            JsonObject Grid(Vec2 at, double rotation)
+            {
+                var o = new JsonObject { ["at"] = Place.Json2(at), ["rotation"] = rotation };
+                if (ColumnTop.ForNew(new JsonObject(), type) is { } top) o[ColumnTop.Key] = top;
+                return o;
+            }
             var only = (a["tags"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToHashSet();
             static Vec2 P(JsonNode? n) => Args.PointOf(n);
             var axes = ctx.Model.OfClass(IfcClass.Grid).SelectMany(g => (g.Attrs["axes"] as JsonArray)?.OfType<JsonObject>() ?? [])
@@ -173,7 +205,7 @@ public sealed class StructureModule : ILapinModule
                     var at = a1 + d1 * t;
                     if (existing.Any(p => (p - at).Length < 1e-3)) continue;
                     existing.Add(at);
-                    var c = new Entity(ctx.NewId(), IfcClass.Column, type.Name, new JsonObject { ["at"] = Place.Json2(at), ["rotation"] = Math.Atan2(d1.Y, d1.X) * 180 / Math.PI }, "COLUMN");
+                    var c = new Entity(ctx.NewId(), IfcClass.Column, type.Name, Grid(at, Math.Atan2(d1.Y, d1.X) * 180 / Math.PI), "COLUMN");
                     ctx.Add(c);
                     Spatial.Contain(ctx, storey.Id, c.Id);
                     ctx.Relate(IfcClass.RelDefinesByType, type.Id, c.Id);
@@ -481,7 +513,7 @@ public sealed class StructureModule : ILapinModule
         {
             foreach (var id in Args.Ids(a))
             {
-                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
                 if (e.Class == IfcClass.Beam)
                 {
                     var attrs = e.CloneAttrs();
@@ -508,7 +540,7 @@ public sealed class StructureModule : ILapinModule
             var type = ctx.Model.Get((string?)a["typeId"] ?? "") ?? throw new CommandException("There is no such type.");
             foreach (var id in a["ids"] is JsonArray ids ? ids.Select(n => (string?)n).OfType<string>() : [(string?)a["id"] ?? ""])
             {
-                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
                 var fits = (e.Class, type.Class) switch
                 {
                     (IfcClass.Column, IfcClass.ColumnType) or (IfcClass.Beam, IfcClass.BeamType) or (IfcClass.Pile, IfcClass.PileType) => true,
@@ -695,7 +727,9 @@ sealed class Levels : IStoreyLevels
 {
     public IEnumerable<(string Key, bool FromTop)> LevelsOf(Entity e) => e.Class switch
     {
-        IfcClass.Column => [("baseOffset", false)],
+        // A column's top offset (in-app report #391) is from the storey's top, as a beam's is.
+        // One whose top level is named (decision 4980) has its top offset from that storey, which stays where it is.
+        IfcClass.Column => ColumnTop.Of(e) != ColumnTop.Above || e.Attrs[Columns.TopOffsetKey] is null ? [("baseOffset", false)] : [("baseOffset", false), (Columns.TopOffsetKey, true)],
         // A sloped beam's end height goes with its start's (decision 3784); a level beam has none to move.
         IfcClass.Beam => e.Attrs[Beams.TopEndKey] is null ? [("topOffset", true)] : [("topOffset", true), (Beams.TopEndKey, true)],
         IfcClass.Pile => [("topOffset", false)],

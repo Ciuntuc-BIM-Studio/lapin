@@ -25,7 +25,7 @@ On NVIDIA graphics Lapin starts WebKitGTK with the switches that keep the window
 
 ## Where to start
 
-New to Lapin? Read [Getting started](getting-started.md), then [Walls](walls.md). The other pages can be read in any order. Prefer to watch? [Videos](videos.md) has a short tutorial for each part of Lapin.
+Not sure Lapin does what you need? [What Lapin does, and what it does not](features.md) lists it honestly, by area. New to Lapin? Read [Getting started](getting-started.md), then [Walls](walls.md). The other pages can be read in any order. Prefer to watch? [Videos](videos.md) has a short tutorial for each part of Lapin.
 
 <!-- pages -->
 

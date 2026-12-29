@@ -71,8 +71,8 @@ export function TaskLinksSection({ node }: { node: NodeDto }) {
       <dt title="Elements put in or taken out by hand, the rule left as it is">Exceptions</dt>
       <dd>
         {!t.added && !t.removed ? <span className="muted small">none: drag the selection onto the task's row</span> : <>
-          {!!t.added && <span className="task-exception">{`+${t.added} added`}<button type="button" className="icon mini" title="Forget the elements added by hand" onClick={() => update(t.id, { add: [] })}><X size={11} /></button></span>}
-          {!!t.removed && <span className="task-exception">{`−${t.removed} taken out`}<button type="button" className="icon mini" title="Give the rule back the elements taken out" onClick={() => update(t.id, { remove: [] })}><X size={11} /></button></span>}
+          {!!t.added && <span className="task-exception">{`+${t.added} added`}<button type="button" className="icon mini" title="Forget the elements added by hand" aria-label="Forget the elements added by hand" onClick={() => update(t.id, { add: [] })}><X size={11} /></button></span>}
+          {!!t.removed && <span className="task-exception">{`−${t.removed} taken out`}<button type="button" className="icon mini" title="Give the rule back the elements taken out" aria-label="Give the rule back the elements taken out" onClick={() => update(t.id, { remove: [] })}><X size={11} /></button></span>}
         </>}
       </dd>
       <dd className="task-link-buttons rule-wide">
@@ -140,9 +140,9 @@ export function ElementTasksSection({ node }: { node: NodeDto }) {
       <dt>On site</dt>
       <dd className="task-progress-marks" data-testid="element-mark" data-mark={state}>
         <span data-i18n-ctx="progress">{state === 'done' ? 'Done' : state === 'started' ? 'Started' : 'Not started yet'}</span>
-        <button type="button" className={`icon mini${state === 'done' ? ' on' : ''}`} title="Mark done: on the status date, in every task that takes it" onClick={() => void markSelection('done', ids)} data-testid="element-mark-done"><CheckCheck size={12} /></button>
-        <button type="button" className={`icon mini${state === 'started' ? ' on' : ''}`} title="Mark started: on the status date, in every task that takes it" onClick={() => void markSelection('started', ids)} data-testid="element-mark-started"><CirclePlay size={12} /></button>
-        <button type="button" className="icon mini" title="Mark not started, in every task" disabled={state === 'none'} onClick={() => void markSelection('none', ids)}><CircleOff size={12} /></button>
+        <button type="button" className={`icon mini${state === 'done' ? ' on' : ''}`} title="Mark done: on the status date, in every task that takes it" aria-label="Mark done: on the status date, in every task that takes it" onClick={() => void markSelection('done', ids)} data-testid="element-mark-done"><CheckCheck size={12} /></button>
+        <button type="button" className={`icon mini${state === 'started' ? ' on' : ''}`} title="Mark started: on the status date, in every task that takes it" aria-label="Mark started: on the status date, in every task that takes it" onClick={() => void markSelection('started', ids)} data-testid="element-mark-started"><CirclePlay size={12} /></button>
+        <button type="button" className="icon mini" title="Mark not started, in every task" aria-label="Mark not started, in every task" disabled={state === 'none'} onClick={() => void markSelection('none', ids)}><CircleOff size={12} /></button>
       </dd>
       {tasks.map((t) => {
         const m = t.marks?.[node.id];
@@ -152,8 +152,8 @@ export function ElementTasksSection({ node }: { node: NodeDto }) {
             <dd>
               <button type="button" className="link" onClick={() => { select(t.id); useUi.setState({ selected: [t.id] }); }} title={`${showDate(t.start)} – ${showDate(t.finish)}`} data-no-i18n>{t.name}</button>
               {m?.done ? <span className="muted small" title="Done on" data-no-i18n>{` ✓ ${showDate(m.done)}`}</span> : m?.started ? <span className="muted small" title="Started on" data-no-i18n>{` ▶ ${showDate(m.started)}`}</span> : null}
-              {!m?.done && <button type="button" className="icon mini" title="Mark done in this task" onClick={() => void markSelection('done', ids, t.id)}><CheckCheck size={11} /></button>}
-              <button type="button" className="icon mini" title="Take it out of this task" onClick={() => void assignTo(t.id, [node.id], true)}><X size={11} /></button>
+              {!m?.done && <button type="button" className="icon mini" title="Mark done in this task" aria-label="Mark done in this task" onClick={() => void markSelection('done', ids, t.id)}><CheckCheck size={11} /></button>}
+              <button type="button" className="icon mini" title="Take it out of this task" aria-label="Take it out of this task" onClick={() => void assignTo(t.id, [node.id], true)}><X size={11} /></button>
             </dd>
           </div>
         );

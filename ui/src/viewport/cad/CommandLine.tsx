@@ -23,11 +23,14 @@ import { GridStepChip, openSnapMenu, UcsChip, useSnapSummary } from '../../shell
 import { setPrefs, usePrefs } from '../../app/prefs';
 import { toggleThinLines, useDisplay } from '../../app/display';
 import { t } from '../../i18n';
+import { localPrompt } from './prompts';
 import { CommandSuggest } from './CommandSuggest';
 import './suggestSources';
 import { ROW_PX, maxLogPx, minLogPx, resetLogPx, rowsOf, setLogPx, useCmdHeight } from './cmdline';
 import './PlineOptions';
 import './RectangleOptions';
+import './HatchOptions';
+import { NewLineType } from './NewLineType';
 import { recordsConstraints, switchRecordConstraints } from './recordSwitch';
 // WBLOCK (in-app report #238): registered with the command line's commands.
 import '../wblock';
@@ -62,7 +65,7 @@ export function CadPrompt({ inline }: { inline?: boolean }) {
   return (
     <div ref={root} className={`cad-prompt${inline ? ' inline' : ''}${takeAll ? ' takeall' : ''}`} data-takeall={takeAll ? 'on' : undefined}>
       <CommandSuggest anchor={root} />
-      <span className="cad-label" onClick={take}>{dragging ? <span data-testid="angle-lock-prompt">{t(dragging)}</span> : step ? `${command}: ${step.prompt}` : hint ?? 'Command'}</span>
+      <span className="cad-label" onClick={take}>{dragging ? <span data-testid="angle-lock-prompt">{t(dragging)}</span> : step ? `${command}: ${localPrompt(step.prompt)}` : hint ?? 'Command'}</span>
       <span className="cad-buffer" onClick={take}>{buffer}<span className="caret" /></span>
       {takeAll && <span className="cad-takeall" data-no-i18n>{t('All typing goes to the command line')} · {(bindingText('app.commandLine').split(', ')[0] || '`')} {t('or Esc to leave')}</span>}
       {promptHere && !takeAll && <LiveBar inline />}
@@ -72,7 +75,7 @@ export function CadPrompt({ inline }: { inline?: boolean }) {
       {command && FILL_COMMANDS.has(command) && <DrawFillBar />}
       <button type="button" className={`cad-toggle${osnap ? ' on' : ''}`} data-testid="snap-toggle" title={`${t('Object snap')}${key('app.osnap')}: ${snaps}. ${t('Right click: which snaps')}`} onClick={() => useCad.setState({ osnap: !osnap })}
         onContextMenu={(e) => { e.preventDefault(); openSnapMenu(e.clientX, e.clientY); }}>SNAP</button>
-      <button type="button" className="cad-toggle cad-more" data-testid="snap-menu" title="Snap settings" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openSnapMenu(r.left, r.top); }}>▾</button>
+      <button type="button" className="cad-toggle cad-more" data-testid="snap-menu" title="Snap settings" aria-label="Snap settings" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openSnapMenu(r.left, r.top); }}>▾</button>
       <button type="button" className={`cad-toggle${gridOnly ? ' on' : ''}`} data-testid="grid-only-toggle" aria-pressed={gridOnly}
         title={t('Grid only: every other snap is off; only the grid axes, their crossings and ends snap (type GRID for one point). Esc turns it off')} onClick={() => useCad.setState({ gridOnly: !gridOnly })}>GRID</button>
       <GridStepChip />
@@ -91,6 +94,7 @@ export function CadPrompt({ inline }: { inline?: boolean }) {
         <select className="cad-layer" value={layer} title="The layer new shapes go on" onChange={(e) => useCad.setState({ layer: e.target.value })}>
           {(layers.length ? layers : [{ name: '0' }]).map((l) => <option key={l.name} value={l.name}>{l.name}</option>)}
         </select>
+        <NewLineType />
         <select className={`cad-layer${role ? ' on' : ''}`} value={role} title="The role new shapes take: a profile, a path… (Studio finds them by it); construction lines are never printed" onChange={(e) => useCad.setState({ role: e.target.value })}>
           <option value="">no role</option>
           {ROLES.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
@@ -134,24 +138,46 @@ function LogLines({ history, px }: { history: string[]; px: number }) {
   return <div ref={box} className="cad-history cad-log" data-testid="command-log" style={{ height: px }} tabIndex={-1}>{lines.map((l, i) => <div key={i}>{l || ' '}</div>)}</div>;
 }
 
+/**
+ * A line publishes its height as `--cad-line-h` so overlays at the view's bottom (the Zoom control) stand above it: a docked line on its
+ * pane (report #379), the line floating over the 3D view on that view's area, as tall as its history makes it (forum topic 606).
+ */
+function useLineHeight(ref: { current: HTMLDivElement | null }, on: boolean, floating = false): void {
+  useEffect(() => {
+    const el = ref.current;
+    // Always the view's area: the overlay docks are its children, beside whatever wrapper the view has.
+    const pane = el?.closest<HTMLElement>('.view-area') ?? (floating ? null : el?.parentElement);
+    if (!on || !el || !pane) return;
+    const set = () => pane.style.setProperty('--cad-line-h', `${Math.round(el.getBoundingClientRect().height)}px`);
+    set();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(set);
+    ro?.observe(el);
+    return () => { ro?.disconnect(); pane.style.removeProperty('--cad-line-h'); };
+  }, [ref, on, floating]);
+}
+
 /** The command line under a 2D view (when it has a line of its own). */
 /** `floating`: in 3D, where the view has no row for it, the line sits along the view's bottom edge, above the overlays. */
 export function CommandLine({ floating }: { floating?: boolean } = {}) {
   const history = useCad((s) => s.history);
   const own = useInterface((s) => s.parts.commandLine === 'own');
   const px = useCmdHeight((s) => s.px);
+  const line = useRef<HTMLDivElement>(null);
+  useLineHeight(line, own && !floating);
+  const floatLine = useRef<HTMLDivElement>(null);
+  useLineHeight(floatLine, own && !!floating, true);
   if (!own) return null;
   // Over the 3D view the line keeps its two lines; under a 2D view the log has the height the user gave it.
   if (floating) {
     return (
-      <div className="cad-line floating" data-testid="command-line">
+      <div className="cad-line floating" data-testid="command-line" ref={floatLine}>
         <div className="cad-history">{history.slice(-2).map((l, i) => <div key={i}>{l || ' '}</div>)}</div>
         <CadPrompt />
       </div>
     );
   }
   return (
-    <div className="cad-line" data-testid="command-line">
+    <div className="cad-line" data-testid="command-line" ref={line}>
       <LogGrip />
       <LogLines history={history} px={px} />
       <CadPrompt />

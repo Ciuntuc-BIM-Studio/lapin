@@ -306,6 +306,9 @@ public sealed class Timeline
 /// </summary>
 public sealed class StateAtDate : IViewElementFilter, IViewPartFilter
 {
+    /// <summary>What Properties says hides an element when this filter does (audit P18).</summary>
+    string IViewElementFilter.Why => "date";
+
     public (bool Hide, string? Color)? For(IModelView model, Entity view, Entity element) => null;
 
     public static DateOnly? DateOf(Entity view) => WorkCalendar.ParseDate(view.Str("stateDate"));

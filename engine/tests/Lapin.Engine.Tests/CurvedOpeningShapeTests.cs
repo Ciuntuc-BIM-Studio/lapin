@@ -27,6 +27,7 @@ public sealed class CurvedOpeningShapeTests
     [InlineData("elliptical", 0.5, 1.6, 2.2, 1.6 * 1.7 + Math.PI * 0.8 * 0.5 / 2)]
     [InlineData("radiused", 0.3, 1.2, 2.1, 1.2 * 2.1 - 2 * (1 - Math.PI / 4) * 0.3 * 0.3)]
     [InlineData("circle", null, 1.0, 1.0, Math.PI * 0.25)]
+    [InlineData("pointed", 0.9, 1.0, 2.4, 2.1355517590704594)]
     public void A_shaped_head_changed_on_an_opening_in_a_curved_wall_takes_its_outline_out_of_the_wall(string kind, double? rise, double width, double height, double area)
     {
         var f = new Fixture(new ArchitectureModule());

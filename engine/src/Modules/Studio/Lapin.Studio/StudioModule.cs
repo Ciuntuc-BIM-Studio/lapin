@@ -88,13 +88,21 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
                 new("placeOffset", "Gap from the path", "length"),
                 new("symmetric", "Both ways from the sketch", "bool"),
                 new("taper", "Taper (°)", "number", Min: -89, Max: 89),
-                new("twist", "Twist along the path (°)", "number", Min: -3600, Max: 3600),
+                new("twist", "Twist (°)", "number", Min: -3600, Max: 3600),
                 new("scaleEnd", "Scale at the end", "number", Min: 0.01, Max: 100),
                 new("rise", "Rise along the path", "length"),
                 new("turns", "Turns (a rising ring)", "number", Min: 0.1, Max: 100),
                 new("smooth", "Smooth through the profiles", "bool"),
+                // A loft's profiles lined up by their length, or corner to corner as given (decision 4352).
+                new("match", "Profiles matched (index: corner to corner)", "choice", Choices: Solids.Matches),
                 // Follow Me's section kept upright all along its path (forum topic 381, decision 1177).
                 new("upright", "Keep the profile upright", "bool"),
+                // Where a Follow Me profile is taken to its path's start, and how it is turned, mirrored and moved there (forum topic 613).
+                new(ProfileAtKey, "Profile at the path's start", "choice", Choices: ProfileAts),
+                new(ProfileTurnKey, "Profile turned (°)", "number", Min: -360, Max: 360),
+                new(ProfileMirrorKey, "Profile mirrored", "bool"),
+                new(ProfileShiftXKey, "Profile moved across", "length"),
+                new(ProfileShiftYKey, "Profile moved up", "length"),
                 new("shape", "Primitive", "choice", Choices: Solids.Primitives, ReadOnly: true),
                 new("width", "Width", "length", Min: 0),
                 new("length", "Length", "length", Min: 0),
@@ -104,6 +112,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
                 // A SubD solid's (decision 780): its subdivisions at most.
                 new("levels", "SubD levels (at most)", "number", Min: 1, Max: SubD.MaxLevels),
                 new("cutPriority", "Cut priority", "number", Min: 0, Max: 100),
+                // A placed part's (decision 4334): cut by the elements ranked over it (null: as its type, else the project, says).
+                new(Parts.CutByOthersKey, "Cut by elements ranked over it", "bool"),
                 new("exportAs", "Export as", "text"),
                 // Rings, boxes and wall strips (Thick).
                 new("thickness", "Thickness", "length", Min: 0.001),
@@ -121,10 +131,13 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
             r.Cutter(cls, cls == "IfcFurnishingElement" ? 10 : 40, (e, m) => !IsVoid(e) && !IsOpenSurface(e) && Geometry(e, m, null)?.Parts is [{ } only] ? only.Solid : null);
         }
         // Its material: what its solids are made of when they name none of their own (forum topic 60).
-        r.Class(new(TypeClass, "Solid type", [new("description", "Description", "text"), new("material", "Material", "materialRef")], "#b9b2a6", Kind: "type"));
+        r.Class(new(TypeClass, "Solid type", [new("description", "Description", "text"), new("material", "Material", "materialRef"),
+            new(Parts.CutByOthersKey, "Copies cut by elements ranked over them", "bool")], "#b9b2a6", Kind: "type"));
         // Parts (decision 517): a solid type carrying a definition, placed as Studio solids; the families of the user's own
         // (docs/plan-user-extensibility.md §5.6) are parts now, their commands shortcuts onto the parts' and saved ones upgraded.
         Parts.Register(r);
+        // Light strings (the Christmas model's gap 3): copies of a part strung along a line, kept as arrays, with their cable.
+        LightStrings.Register(r);
         // A placed part's published parameters as its fields (schedules, filters, formulas, tags), worked out on every ask (R6).
         PartFields.Register();
         Families.Register(r);
@@ -143,6 +156,10 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         // After it: every part's bodies of formula corners drawn from sketches of its own (audit S6), as the part editor edits them.
         r.Service<IProjectUpgrade>(new PartSketchUpgrade());
         r.Service<IProjectUpgrade>(new PartEditorUpgrade());
+        // A project saved before decision 4334 keeps its placed parts cut by the cut order, as it drew them.
+        r.Service<IProjectUpgrade>(new PartCutsUpgrade());
+        // Placed parts raised by an upright move step (an array climbing, decision 4496) put back on their z, copies of their shared body.
+        r.Service<IProjectUpgrade>(new PartRiseUpgrade());
         // A box's walls with its bottom and top: an assembly (IfcElementAssembly) of separate elements, without a body of its own.
         r.Class(new(Boxes.AssemblyClass, "Assembly", [], "#b9b2a6"));
         // Domes and panelled shells (docs/plan-studio-domes.md, decision 1138): a configurator's element of members, nodes and panels.
@@ -156,6 +173,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         // What its solids are exactly, for the IFC (advanced B-rep) and STEP exports (docs/plan-studio-freeform.md §9).
         r.Service<IIfcExactBodies>(new StudioExactBodies());
         r.Service<IProjectUpgrade>(new RampSolidUpgrade());
+        // A project saved before decision 4354 keeps its lofts lined up by length, as it drew them.
+        r.Service<IProjectUpgrade>(new LoftMatchUpgrade());
         r.Service<IElementPlacement>(new StudioPlacement());
         // Its voids (and a union's or an intersection's tools) go with what they work on, a group's member or one alone.
         var attached = new StudioAttached();
@@ -170,6 +189,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         r.Service<ICutFill>(new StudioCutFill());
         // An import's references made editable on request (the import's third way, docs/spec-ifc.md).
         r.Service<IReferenceEditor>(new ReferenceSolids());
+        // File → Import STEP… (docs/plan-studio-parametric.md X2): a STEP file's solids as Studio body solids.
+        StepImport.Register(r);
         r.Service<IElementUpdate>(new Boxes());
         r.Service<IDeletion>(new Boxes());
         // A solid drawn from a sketch on a plan goes with its sketch, when no other solid is made from it (forum topic 362, decision 1080).
@@ -198,6 +219,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         // Dissociate and Re-host (decision 3802): drafts and solids let go of their plane, or hosted on another.
         RegisterHosting(r);
         RegisterSubPick(r);
+        RegisterMoveSub(r);
         RegisterFollowMe(r);
         RegisterPaths3D(r);
         RegisterEdgePaths(r);
@@ -268,7 +290,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
             var added = 0;
             foreach (var t in tools)
             {
-                if (ctx.Model.Get(t) is not { } tool) throw new CommandException($"There is no {t}.");
+                if (ctx.Model.Get(t) is not { } tool) throw Refusal.Gone(t);
                 if (ctx.Model.Get(t) is null || Spatial.StoreyOf(ctx.Model, t) == null) throw new CommandException($"„{tool.Name}” is not an element.");
                 if (op != "Subtract" && rels.Any(x => x.Related.Contains(t) && TypeOf(x) != "Subtract")) throw new CommandException($"„{tool.Name}” already takes part in a union or an intersection.");
                 if (rels.Any(x => x.Relating == target.Id && x.Related.Contains(t)))
@@ -621,9 +643,12 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
     /// what it is. One undo step.
     /// </summary>
     /// <summary>What a solid is built from (its sketch, sizes and options), which a solid of its body no longer reads.</summary>
-    static readonly string[] BuiltFrom = ["profile", "guide", "rail", "profiles", "endProfile", "depth", "offset", "symmetric", "symmetry", "taper", "upTo", "angle",
-        "shape", "width", "length", "height", "radius", "radius2", "levels", "cage", "smooth", "thickness", "justify", "bottom", "bottomThickness", "top", "topThickness",
-        "side", "upright", "hidePath", "place", "placeOffset", "host", "void", "showOperands"];
+    static readonly string[] BuiltFrom = ["profile", "guide", "rail", "profiles", "endProfile", "depth", "offset", "symmetric", "symmetry", "taper", "twist", "scaleEnd", "rise", "turns", "twistAbout", "twistSteps", "upTo", "angle",
+        "shape", "width", "length", "height", "radius", "radius2", "levels", "cage", "smooth", "match", "thickness", "justify", "bottom", "bottomThickness", "top", "topThickness",
+        "side", "upright", "hidePath", "place", "placeOffset", "host", "void", "showOperands",
+        // Where a solid drawn off the plan was put (its body is baked where it stands), a Follow Me's profile placing, its library
+        // profile, its path's edges (decision 4478's Make plain body: none of it is read by a body).
+        "placed", ProfileAtKey, ProfileTurnKey, ProfileMirrorKey, ProfileShiftXKey, ProfileShiftYKey, LibraryKey, PathRefKey];
 
     static JsonObject Unbuilt(Entity e)
     {
@@ -639,7 +664,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         var applied = new JsonArray();
         foreach (var id in ids)
         {
-            var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+            var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
             var mine = Rels(ctx.Model).Where(x => x.Relating == e.Id).ToList();
             if (mine.Count == 0) throw new CommandException($"„{e.Name}” has no operation to apply: select the solid that is cut, united or intersected.");
             if (e.Str("operation") == null || !Classes.Contains(e.Class))

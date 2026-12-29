@@ -5,7 +5,7 @@
  * records nothing: an issue with its revision and transmittal is Manage → Issue…, which can start from a set's sheets.
  */
 
-import { backdropClose } from '../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { Printer, Save, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../../app/store';
@@ -13,8 +13,9 @@ import { useSession } from '../../../engine/session';
 import { DxfProfileSelect } from '../../../viewport/DxfProfileSelect';
 import {
   DEFAULT_FORMATS, KIND_LABEL, PUBLISHABLE, fileCount, newSetName, publishSets, publishableViews, removePublishSet, runPublish, sameAs, savePublishSet, sheetsOf,
-  type PublishChoice, type PublishFormats, type PublishSet,
+  type ExportColour, type PublishChoice, type PublishFormats, type PublishSet,
 } from './publish';
+import { PRINT_COLOURS } from '../printColours';
 
 export function PublishDialog() {
   const nodes = useSession((s) => s.nodes);
@@ -93,7 +94,7 @@ export function PublishDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Publish" onClick={(e) => e.stopPropagation()} data-testid="publish-dialog">
-        <header className="dialog-head"><span className="panel-title">Publish</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Publish</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body publish">
           <p className="muted small">Sheets and views exported in one step, as PDF and DXF. Save the choice as a set to export the same drawings again; an issue with its revision and transmittal is Manage → Issue…</p>
           <div className="row">
@@ -149,14 +150,19 @@ export function PublishDialog() {
           <label className="row small"><input type="checkbox" checked={formats.combined} onChange={(e) => setFormats({ ...formats, combined: e.target.checked })} data-field="publish-combined" /> <span>All in one PDF</span></label>
           <label className="row small"><input type="checkbox" checked={formats.dxf} onChange={(e) => setFormats({ ...formats, dxf: e.target.checked })} data-field="publish-dxf" /> <span>Each as a DXF</span></label>
           {formats.dxf && <DxfProfileSelect value={formats.dxfProfile} field="publish-dxf-profile" onChange={(id) => setFormats({ ...formats, dxfProfile: id === 'classic' ? '' : id })} />}
+          {/* The print colours for this export (forum topic 611), over each sheet's own: Revit's Color / Grayscale / Black lines. */}
+          <label className="row small" title="Over each sheet's own print colours (a sheet's properties), for this export: its PDFs, the one PDF and its DXFs">
+            <span>Colours</span>
+            <select value={formats.colorMode ?? ''} data-field="publish-color-mode" onChange={(e) => setFormats({ ...formats, colorMode: e.target.value as ExportColour })}>
+              <option value="">As each sheet</option>
+              {PRINT_COLOURS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+            </select>
+          </label>
           <p className="muted small" data-field="publish-count">{count === 0 ? <span>Tick a sheet or a view and a format.</span> : <><span data-no-i18n>{count}</span> <span>{count === 1 ? 'file' : 'files'}</span></>}</p>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={count === 0 || busy} onClick={() => void go()} data-field="publish-export"
-            title="On the desktop into a folder you pick; in a browser as one file, or one zip"><Printer size={13} /> {busy ? 'Exporting…' : 'Export…'}</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: <><Printer size={13} /> {busy ? 'Exporting…' : 'Export…'}</>, disabled: count === 0 || busy, onClick: () => void go(), 'data-field': 'publish-export', title: 'On the desktop into a folder you pick; in a browser as one file, or one zip' }} />
       </div>
     </div>
   );

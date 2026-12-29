@@ -10,6 +10,7 @@ import { useEffect, useRef } from 'react';
 import { create } from 'zustand';
 import { X } from 'lucide-react';
 import { notify } from '../app/store';
+import { preselectionColour, selectionColour } from '../app/highlight';
 import { claimValue } from '../app/valueOwner';
 import { activeStorey, execute } from '../engine/session';
 import { num } from '../engine/model';
@@ -21,6 +22,7 @@ import { insideView, projector, snapAt, type ViewRefs } from './scene3d';
 import { arrowLock3, type Lock3, type Snapped3 } from './snap3d';
 import { PrecisionPill } from './PrecisionPill';
 import { letterAxis, path3dArgs, toggleEdge, withEdge } from './path3dModel';
+import { Docked } from '../shell/OverlayDock';
 
 export type Path3DDone = (made: { pts: Vec3[]; edges: [Vec3, Vec3][]; args: Record<string, unknown> }) => void | Promise<void>;
 
@@ -181,7 +183,9 @@ export function Path3D({ camera, canvas, scene: sceneRef }: Pick<ViewRefs, 'came
       <svg className="grip-overlay axis-drag face-sketch" data-path3d="overlay">
         {guide?.[0] && guide[1] && <line x1={guide[0].x} y1={guide[0].y} x2={guide[1].x} y2={guide[1].y} className={`sketch-guide ${at!.guide!.color}`} />}
         {d && <path d={d} className="face-sketch-line" />}
-        {st.edges.map(([a, b], i) => { const p = project(a), q = project(b); return p && q && <line key={i} x1={p.x} y1={p.y} x2={q.x} y2={q.y} className="face-sketch-line" strokeWidth={4} />; })}
+        {/* The edges picked strong in the selection's colour, the one a click would take lit under the cursor (forum topic 613). */}
+        {st.edges.map(([a, b], i) => { const p = project(a), q = project(b); return p && q && <line key={i} data-path3d-edge={i + 1} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={selectionColour()} strokeWidth={5} strokeLinecap="round" />; })}
+        {st.mode === 'edges' && at?.seg && (() => { const p = project(at.seg.a), q = project(at.seg.b); return p && q && <line data-path3d-hover x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={preselectionColour()} strokeWidth={4} strokeLinecap="round" strokeDasharray="10 5" />; })()}
         {st.pts.map((p, i) => { const s = project(p); return s && <circle key={i} cx={s.x} cy={s.y} r={3.5} className="axis-origin" />; })}
         {cur && <circle cx={cur.x} cy={cur.y} r={at && at.kind !== 'On face' && at.kind !== 'On level' ? 5 : 3} className={markClass} />}
       </svg>
@@ -192,13 +196,15 @@ export function Path3D({ camera, canvas, scene: sceneRef }: Pick<ViewRefs, 'came
           dataContainerAttr={{ 'data-path3d': 'value' }} dataTestAttr={{ 'data-path3d': 'vcb' }}
           onChange={(v) => usePath3d.setState({ text: v })} onEnter={() => void enter()} />
       )}
-      <div className="axis-drag-chip mode-chip" data-path3d="chip">
-        <span>{st.title}</span>
-        <span className="mode-hint">{hint}</span>
-        {base && st.mode === 'points' && <span className="mode-hint">{st.lock ? 'Locked: the same key again or Shift lets go' : '→ or X red · ← or Y green · ↑ or Z blue · Shift holds'}</span>}
-        {st.mode === 'points' && <label className="mode-hint"><input type="checkbox" checked={st.smooth} onChange={(e) => usePath3d.setState({ smooth: e.target.checked })} />Smooth curve</label>}
-        <button type="button" className="mode-close" title="Cancel (Esc)" aria-label="Cancel" onClick={endPath3d}><X size={12} /></button>
-      </div>
+      <Docked at="bc" order={3}>
+        <div className="axis-drag-chip mode-chip" data-path3d="chip">
+          <span>{st.title}</span>
+          <span className="mode-hint">{hint}</span>
+          {base && st.mode === 'points' && <span className="mode-hint">{st.lock ? 'Locked: the same key again or Shift lets go' : '→ or X red · ← or Y green · ↑ or Z blue · Shift holds'}</span>}
+          {st.mode === 'points' && <label className="mode-hint"><input type="checkbox" checked={st.smooth} onChange={(e) => usePath3d.setState({ smooth: e.target.checked })} />Smooth curve</label>}
+          <button type="button" className="mode-close" title="Cancel (Esc)" aria-label="Cancel" onClick={endPath3d}><X size={12} /></button>
+        </div>
+      </Docked>
     </>
   );
 }

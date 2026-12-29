@@ -7,7 +7,7 @@
  */
 
 import { promptText } from '../../shell/prompts';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { Fragment, useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -58,7 +58,7 @@ export function SectionsDialog() {
       <div className="dialog" role="dialog" aria-label="Section markers" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">Section markers · <span data-no-i18n>{view?.name ?? 'View'}</span></span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <p className="muted small">The markers this view shows, by layer. A section sits on a marker layer; this view hides a layer, or a section alone.</p>
@@ -92,7 +92,7 @@ export function SectionsDialog() {
             </table>
           )}
         </div>
-        <footer className="dialog-foot">{error && <p className="error-text" role="alert">{error}</p>}<span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} error={error} />
       </div>
     </div>
   );

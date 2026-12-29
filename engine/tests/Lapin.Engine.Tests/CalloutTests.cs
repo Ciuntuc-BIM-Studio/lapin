@@ -214,5 +214,32 @@ public class CalloutTests
         Assert.Equal(1, Callouts.DetailScale(book, 5));
     }
 
+    /// <summary>
+    /// Forum topic 619 (post 6): a detail placed on a sheet had a viewport over a metre wide, its box taking in the grid axes,
+    /// the section line and the elevation marker that run through or past its parent plan. Its box is its crop region and its
+    /// own annotations; the datums are cut at it.
+    /// </summary>
+    [Fact]
+    public void A_details_viewport_fits_its_crop_not_the_grids_and_markers_of_its_parent()
+    {
+        var f = F();
+        f.Wall(0, 0, 20, 0, height: 3); f.Wall(20, 0, 20, 15, height: 3);
+        f.Run("drafting.addAxis", new JsonObject { ["tag"] = "A", ["x1"] = 2, ["y1"] = -3, ["x2"] = 2, ["y2"] = 18 });
+        f.Run("drafting.addAxis", new JsonObject { ["tag"] = "1", ["x1"] = -3, ["y1"] = 5, ["x2"] = 23, ["y2"] = 5 });
+        var plan = Id(f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey }));
+        f.Run("view.create", new JsonObject { ["kind"] = "section", ["start"] = J(10, -5), ["end"] = J(10, 20) });
+        f.Run("view.create", new JsonObject { ["kind"] = "elevation", ["direction"] = "south" });
+        var detail = (string)f.Run("view.callout", new JsonObject { ["viewId"] = plan, ["min"] = J(-0.5, -0.5), ["max"] = J(1.5, 1) })!["view"]!;
+        // The detail's own note, past its crop: the box takes it in.
+        f.Run("drafting.addText", new JsonObject { ["viewId"] = detail, ["at"] = J(-0.5, 1.4), ["text"] = "Footing F1" });
+        var sheet = Id(f.Run("sheet.create", new JsonObject { ["name"] = "Details", ["number"] = "A-501", ["paper"] = "A3" }));
+        f.Run("sheet.addViewport", new JsonObject { ["id"] = sheet, ["viewId"] = detail, ["x"] = 200, ["y"] = 150 });
+        var pl = Sheets.Place(f.Session.Reader, f.Model.Get(sheet)!).Single();
+        // 2 m × 1.5 m at 1:20 is 100 × 75 mm; the note raises the top by 0.4 m and its height.
+        Assert.Equal(100, pl.X1 - pl.X0, 1);
+        Assert.InRange(pl.Y1 - pl.Y0, 75 + 20, 75 + 20 + 5);
+        Assert.Empty(Sheets.Problems(f.Model, f.Model.Get(sheet)!, pl));
+    }
+
     static Lapin.Drawing.StyleBook StyleBookOf(double[] scales) => Lapin.Drawing.StyleBook.Default with { Scales = scales };
 }

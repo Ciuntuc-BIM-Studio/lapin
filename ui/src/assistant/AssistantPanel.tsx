@@ -63,7 +63,7 @@ function Settings({ status, recheck }: { status: OllamaStatus | null; recheck: (
       <p className="muted small">qwen3-coder:30b is the best tested (fast, reliable with tools); gemma4:12b runs on less memory. Install one with: ollama pull qwen3-coder:30b</p>
       <CodeModels />
       <VisionModel status={status} />
-      <div className="assistant-status-row"><Status status={status} /><button type="button" className="icon mini" title="Check again" onClick={recheck}><RefreshCw size={12} /></button></div>
+      <div className="assistant-status-row"><Status status={status} /><button type="button" className="icon mini" title="Check again" aria-label="Check again" onClick={recheck}><RefreshCw size={12} /></button></div>
     </div>
   );
 }
@@ -134,7 +134,7 @@ function TableCard({ table }: { table: Table }) {
       <div className="assistant-table-head">
         <span className="small">{table.title}</span>
         <span className="muted small">{table.rows.length} row(s)</span>
-        <button type="button" className="icon mini" title="Export CSV" onClick={() => saveCsv(table)}><Download size={12} /></button>
+        <button type="button" className="icon mini" title="Export CSV" aria-label="Export CSV" onClick={() => saveCsv(table)}><Download size={12} /></button>
       </div>
       <div className="assistant-table-scroll" data-no-i18n>
         <table>
@@ -250,8 +250,8 @@ export function AssistantPanel() {
         <span className="eyebrow">Assistant</span>
         <span className="panel-title" data-no-i18n>{model ?? '—'}</span>
         <span className="assistant-head-tools">
-          <button type="button" className="icon mini" title="New chat" onClick={newChat} disabled={!entries.length}><MessageSquarePlus size={13} /></button>
-          <button type="button" className={`icon mini${settings ? ' on' : ''}`} title="Assistant settings" onClick={() => setSettings(!settings)}><Settings2 size={13} /></button>
+          <button type="button" className="icon mini" title="New chat" aria-label="New chat" onClick={newChat} disabled={!entries.length}><MessageSquarePlus size={13} /></button>
+          <button type="button" className={`icon mini${settings ? ' on' : ''}`} title="Assistant settings" aria-label="Assistant settings" onClick={() => setSettings(!settings)}><Settings2 size={13} /></button>
         </span>
       </div>
       {(settings || !ready) && <Settings status={status} recheck={recheck} />}
@@ -272,8 +272,8 @@ export function AssistantPanel() {
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(text); } e.stopPropagation(); }} />
         {busy
-          ? <button type="button" className="icon" title="Stop" onClick={stop}><Square size={14} /></button>
-          : <button type="submit" className="icon" title="Send" disabled={!ready || !text.trim()}><Send size={14} /></button>}
+          ? <button type="button" className="icon" title="Stop" aria-label="Stop" onClick={stop}><Square size={14} /></button>
+          : <button type="submit" className="icon" title="Send" aria-label="Send" disabled={!ready || !text.trim()}><Send size={14} /></button>}
       </form>
     </aside>
   );

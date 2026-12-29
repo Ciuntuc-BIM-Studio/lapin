@@ -8,7 +8,7 @@
  * - Where each end of a dimension stands follows the user's dimension reference (`DimRef`, Annotate → Temporary dimensions…,
  *   Preferences → Grid and snaps, the tools' bars, the dot's menu): core faces (core face to core face), faces (finish), the
  *   centre of the core (decision 738), axis (the centre or insertion axis), or
- *   reference line (from the host's reference line, a wall's kept line else its axis, to the other's near face: decision 693's
+ *   reference line (from the host's reference line, a wall's kept line else its axis, to the other's own reference line, its axis when it keeps none: decision 693's, GitHub #379's
  *   way, the default).
  * - A click on an end's dot cycles that dimension's end only: the other's near face → far face → core faces → centre of core
  *   (when off the axis) → axis; the host's own reference → near face → far face → core faces → centre of core → axis.
@@ -157,6 +157,8 @@ export function places(at: (y: number) => number, w: DimLineInfo | null, from: n
   const cc = coreCentreOf(w);
   if (Math.abs(cc) > OFF_AXIS) out.push({ what: 'core centre', at: at(cc) });
   out.push({ what: 'axis', at: at(0) });
+  // A wall's kept reference line, off its axis: a place of its own, the one the reference line measures to (GitHub #379).
+  if (w.reference != null && Math.abs(w.reference) > OFF_AXIS) out.push({ what: 'reference', at: at(w.reference) });
   return out;
 }
 
@@ -177,9 +179,10 @@ function ownPlaces(h: Host, side: 1 | -1): { what: string; at: number }[] {
  * Which of the places the reference chooses: a core face where there is one (else the face), the near face, the centre of the
  * core (else the axis: a core centred on it), the axis.
  */
-export function defaultIndex(opts: { what: string }[], mode: DimRef): number {
+export function defaultIndex(opts: { what: string }[], mode: DimRef, other = false): number {
   const find = (w: string) => opts.findIndex((o) => o.what === w);
-  if (mode === 'reference') return 0; // the host's reference line; the other's near face
+  if (mode === 'reference' && other) { const i = find('reference'); return i >= 0 ? i : Math.max(0, find('axis')); } // the other's kept reference line, else its axis
+  if (mode === 'reference') return 0; // the host's reference line
   if (mode === 'coreCentre') { const i = find('core centre'); if (i >= 0) return i; }
   if (mode === 'axis' || mode === 'coreCentre') { const i = find('axis'); return i >= 0 ? i : 0; }
   if (mode === 'core') { const i = find('near core face'); if (i >= 0) return i; }
@@ -192,7 +195,7 @@ export function defaultIndex(opts: { what: string }[], mode: DimRef): number {
  * place (a core face, a face, the axis); its near face measured from the host's own reference line is the reference line's way.
  */
 export function refOfPlace(what: string, ownWhat?: string): DimRef {
-  if (what === 'near face' && ownWhat === 'reference') return 'reference';
+  if (what === 'reference' || (what === 'axis' && ownWhat === 'reference')) return 'reference';
   return what === 'axis' ? 'axis' : what === 'core centre' ? 'coreCentre' : what.includes('core') ? 'core' : 'faces';
 }
 
@@ -266,7 +269,7 @@ export function lineDims(h: Host, lines: DimLineInfo[], axes: AxisLine[], picks:
     if (!s) continue;
     const key = `${prefix}x:${side}`;
     const options = places(s.at, s.el, h.ref);
-    const opt = pickOf(options.length, picks[key]?.opt ?? defaultIndex(options, mode));
+    const opt = pickOf(options.length, picks[key]?.opt ?? defaultIndex(options, mode, true));
     const ownOptions = ownPlaces(h, side === 'left' ? 1 : -1);
     const own = pickOf(ownOptions.length, picks[key]?.own ?? defaultIndex(ownOptions, mode));
     const a = options[opt].at, b = ownOptions[own].at;
@@ -307,8 +310,8 @@ export function lineDims(h: Host, lines: DimLineInfo[], axes: AxisLine[], picks:
     if (!best) continue;
     const key = `${prefix}e:${end}`;
     const options = places(best.at, best.w, sE);
-    // The host's end is its end whatever the reference: only the other's place follows it ('reference': its near face).
-    const opt = pickOf(options.length, picks[key]?.opt ?? defaultIndex(options, mode));
+    // The host's end is its end whatever the reference: only the other's place follows it ('reference': its kept reference line, else its axis).
+    const opt = pickOf(options.length, picks[key]?.opt ?? defaultIndex(options, mode, true));
     out.push({
       key, kind: 'end', target: { id: best.w.id, name: best.w.name, kind: best.w.kind ?? 'wall' }, options, opt,
       ownOptions: [{ what: 'end', at: sE }], own: 0, ownWhat: 'end',

@@ -82,6 +82,14 @@ public interface IModuleRegistry
     /// dispatcher refuses it to a guest as it refuses EngineDispatcher.HostOnlyQueries (contract 1.1, decision 952).
     /// </summary>
     void HostOnly(string name);
+
+    /// <summary>
+    /// An old name of a command or query kept for one release, forwarding to <paramref name="target"/> (its full name, registered
+    /// before): what a user's script, a notebook or a visual graph named still runs, as the target, its arguments first passed
+    /// through <paramref name="map"/> when the names differ. Listed in the catalogue with <c>deprecated: true</c> and <c>use</c>;
+    /// the graphs' node list leaves it out. The source's <c>scripts/command-catalogue.mjs</c> reads <c>r.Alias("name", "target"</c>.
+    /// </summary>
+    void Alias(string name, string target, Func<JsonObject, JsonObject>? map = null) { }
 }
 
 /// <summary>
@@ -373,6 +381,18 @@ public sealed record Quantity(string Name, double Value, string Kind, string? La
 /// </summary>
 public sealed record QuantitySet(string Name, IReadOnlyList<Quantity> Quantities, string? Part = null, string? PartName = null, string? Material = null);
 
+/// <summary>What is done to quantity sets as a whole.</summary>
+public static class QuantitySets
+{
+    /// <summary>
+    /// The sets without their net values (NetVolume, NetSideArea, NetArea, …): what an element whose cuts were not made
+    /// (<see cref="ElementGeometry.CutsMissing"/>) measures, its gross values and counts kept (forum topic 612). A set left with
+    /// nothing goes.
+    /// </summary>
+    public static List<QuantitySet> WithoutNet(IEnumerable<QuantitySet> sets) =>
+        [.. sets.Select(s => s with { Quantities = [.. s.Quantities.Where(q => !q.Name.StartsWith("Net", StringComparison.Ordinal))] }).Where(s => s.Quantities.Count > 0)];
+}
+
 public interface IServices
 {
     T? Get<T>() where T : class;
@@ -420,6 +440,11 @@ public interface IQueryContext
     /// neutral faceted trees, decision 818), built when first asked for; the element's own geometry when it has no such body.
     /// </summary>
     ElementGeometry? MaquetteGeometry(string entityId) => Geometry(entityId);
+    /// <summary>
+    /// What went wrong building an element (its builder refused or threw, a solid the tessellator could not read: the messages its
+    /// render carries), as the session built it last; empty when nothing did, or with no session (audit P18).
+    /// </summary>
+    IReadOnlyList<string> BuildProblems(string entityId) => [];
     /// <summary>The project's file name without its extension ("House"), what the interface calls the project; null before it has a file.</summary>
     string? Title => null;
     /// <summary>The project's file (its full path), where linked files are found relative to it; null before it has one, or in a browser.</summary>
@@ -458,13 +483,18 @@ public interface IQueryContext
 public sealed record FieldDescriptor(
     string Key,
     string Label,
-    string Kind = "number",          // number | length | angle | text | bool | choice | ref | color | table | material (by name) | materialRef (by id)
+    string Kind = "number",          // number | length | angle | text | bool | choice | ref | color | table | material (by name) | materialRef (by id) | storeyTop ("above" or a storey id; none: unconnected)
     double? Min = null,
     double? Max = null,
     string[]? Choices = null,
     bool ReadOnly = false,
     IReadOnlyList<FieldDescriptor>? Columns = null,
-    IReadOnlyList<IReadOnlyDictionary<string, string[]>>? ShowIf = null)
+    IReadOnlyList<IReadOnlyDictionary<string, string[]>>? ShowIf = null,
+    /// <summary>
+    /// An angle that is a slope (a roof's pitch, forum topic 646): kept in degrees, typed in the project's slope input unit
+    /// (<c>StyleBook.SlopeInput</c>: degrees or percent), the interface converting it.
+    /// </summary>
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool Slope = false)
 {
     /// <summary>Whether the field applies to an entity whose attributes read as <paramref name="value"/> (null or missing: "").</summary>
     public bool Shown(Func<string, string?> value) => ShowIf is not { Count: > 0 } any || any.Any(all => all.All(c => Holds(c.Value, value(c.Key) ?? "")));
@@ -521,6 +551,12 @@ public sealed record GeometryPart
     public string Color { get; init; }
     public string? Material { get; init; }
     public string? Key { get; init; }
+    /// <summary>
+    /// Whether its texture lies in the world's coordinates even when its element is drawn as a copy of a shared body (decision 2431
+    /// lays a copy's textures in its own frame): a door's or window's reveal, which goes on from its wall's layers (GitHub #340,
+    /// decision 4743). The copy then carries the part's world coordinates (<see cref="RenderInstance.Uvs"/>).
+    /// </summary>
+    public bool WorldTexture { get; init; }
     /// <summary>
     /// The key its IFC GlobalId is derived from when that is not <see cref="Key"/>: a piece renamed by an upgrade that keeps the id it
     /// was exported with (a curtain wall's piece right of a bend line, decision 1557). Null: its key.
@@ -695,6 +731,13 @@ public sealed record PlanItem(string Kind, bool Closed, IReadOnlyList<Vec2> Poin
     /// </summary>
     public (int Min, int Max)? Lods { get; init; }
 
+    /// <summary>
+    /// What a window has seen beside its frame (its sills, its dressings): drawn at the view's level of development even where a plan's
+    /// scale draws the window's own symbol simpler (<see cref="WindowPlan"/>), so a sill does not vanish from a plan at 1:100 while it
+    /// still covers the parapet's lines under it.
+    /// </summary>
+    public bool KeepsLevel { get; init; }
+
     /// <summary>Whether a view at level of development <paramref name="lod"/> draws it (<see cref="Lods"/>).</summary>
     public bool AtLod(int lod) => Lods is not { } r || (lod >= r.Min && lod <= r.Max);
 
@@ -831,6 +874,13 @@ public sealed record ElementGeometry(IReadOnlyList<GeometryPart> Parts, IReadOnl
     public bool FineShape { get; init; }
 
     /// <summary>
+    /// Cuts its body should have had were not made (no boolean library here, or a boolean that failed: an opening left uncut;
+    /// forum topic 612): the body is drawn whole and its <see cref="Diagnostics"/> say why, and its net quantities are left out
+    /// (<see cref="QuantitySets.WithoutNet"/>) rather than its gross ones given as net, so a takeoff never counts it silently.
+    /// </summary>
+    public bool CutsMissing { get; init; }
+
+    /// <summary>
     /// Its <see cref="Lines"/> are a ghost (a cutter body's edges, decision 1233): drawn through the faces that would hide them, in
     /// every display quality, and hidden with View → Cutters, which deletes nothing.
     /// </summary>
@@ -909,8 +959,38 @@ public sealed record SharedInstance(string Body, double[] Xf)
     public bool Element { get; init; }
 }
 
-/// <summary>A command refused for a reason the user should read.</summary>
-public sealed class CommandException(string message) : ModelException(message);
+/// <summary>
+/// A command refused for a reason the user should read. Its <see cref="Exception.Message"/> is the engine's own text, kept as the
+/// technical detail (scripts, the MCP bridge and old windows read it). The structured form (audit P16b, <see cref="Refusal"/>) adds
+/// a stable <see cref="Code"/>, a <see cref="UserMessage"/> without ids or IFC class names (a fixed phrase every language of the
+/// interface translates, <c>{name}</c> standing for the first of <see cref="FocusIds"/> and <c>{class}</c> for <see cref="Class"/>),
+/// and the elements it is about. A refusal made from text alone takes its code from the text when it is one of the common ones
+/// (<see cref="Refusal.Classify"/>), its user message the text itself.
+/// </summary>
+public sealed class CommandException : ModelException
+{
+    public CommandException(string message) : base(message) => (Code, UserMessage) = Refusal.Classify(message);
+
+    public CommandException(string code, string userMessage, string detail, IEnumerable<string>? focusIds = null, string? ifcClass = null) : base(detail)
+    {
+        Code = code;
+        UserMessage = userMessage;
+        FocusIds = focusIds?.Where(id => !string.IsNullOrEmpty(id)).Distinct().ToArray() ?? [];
+        Class = ifcClass;
+    }
+
+    /// <summary>What kind of refusal it is (<see cref="Refusal"/>'s codes); null when the text is not one Lapin knows.</summary>
+    public string? Code { get; }
+
+    /// <summary>What the user reads: no ids and no IFC class names; null when <see cref="Exception.Message"/> is it.</summary>
+    public string? UserMessage { get; }
+
+    /// <summary>The elements the refusal is about (the one pinned, the host to select): the window offers to show them.</summary>
+    public IReadOnlyList<string> FocusIds { get; } = [];
+
+    /// <summary>The IFC class the refusal names (<c>{class}</c> in <see cref="UserMessage"/>), said in words by the window.</summary>
+    public string? Class { get; }
+}
 
 /// <summary>
 /// How geometry is built when a reader wants something other than what the
@@ -926,6 +1006,14 @@ public sealed record GeometryOptions(bool CutOpenings = true, bool Fine = false,
 public interface IVoidShapes
 {
     Solid? Shape(Entity opening, IModelView model);
+
+    /// <summary>
+    /// The opening's void as the IFC export writes it (forum topic 612): what its host's body less it leaves is the host's native
+    /// cut body, <paramref name="hostCut"/>, so a reader measuring the voided body finds the native net volume (a door's reveals
+    /// and rebates cut, the lintel over it kept). <see cref="Shape"/> when it cannot be worked out (no boolean library, a boolean
+    /// that fails or leaves nothing), with what happened said in <paramref name="problems"/>; never throws for that.
+    /// </summary>
+    Solid? ExportShape(Entity opening, IModelView model, IServices services, ElementGeometry? hostCut, ICollection<string>? problems = null) => Shape(opening, model);
 
     /// <summary>
     /// The voids <paramref name="element"/> takes from openings other elements host (an opening cutting every wall it passes
@@ -947,6 +1035,18 @@ public sealed record ScheduleGrid(string Title, IReadOnlyList<string> Columns, I
     /// text drawn bold across the table, no column lines through it; a sort by a column keeps each group's rows under it.
     /// </summary>
     public const string HeadingKey = "heading:";
+
+    /// <summary>
+    /// The columns (by their place) whose repeated values merge (forum topic 121): consecutive rows with the same value show it
+    /// once, in one cell spanning them, nested within the merged columns to its left. Null: none (every table made before).
+    /// </summary>
+    public IReadOnlyList<int>? Merge { get; init; }
+
+    /// <summary>
+    /// The columns (by their place) kept in the table but not drawn on sheets, nor so in their PDF and DXF (docs/plan-schedules-2.md
+    /// S4, decision 4883): the editor shows them greyed, CSV and workbooks keep them. Null: none.
+    /// </summary>
+    public IReadOnlyList<int>? SheetHidden { get; init; }
 }
 
 /// <summary>A schedule another module fills (a planting schedule): the kind a schedule entity names, its label, and the table as the model is now.</summary>

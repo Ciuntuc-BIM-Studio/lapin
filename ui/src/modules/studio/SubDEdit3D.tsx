@@ -17,9 +17,9 @@ import { useSession } from '../../engine/session';
 import { LengthField, NumberField } from '../../shell/cells';
 import { useCameraWhile, poseKey, type Vec3 } from '../../viewport/camera';
 import { formatLength, parseLength } from '../../viewport/liveInput';
-import { moveTarget } from '../../viewport/moveIn3d';
+import { dragTarget, redoneBy } from '../../viewport/subDrag';
 import { insideView, projector, snapAt, rayAt, type ViewRefs } from '../../viewport/scene3d';
-import { arrowLock3, segNearRay, type Snapped3 } from '../../viewport/snap3d';
+import { arrowLock3, segNearRay } from '../../viewport/snap3d';
 import {
   anchorOf, dragBy, edgeClasses, edgeKey, edgeOf, moves, opProblem, pick, pickAt, pointsOf, previewPoints, SHARPNESS, type Lens, type Picked, type PickMode,
 } from './subdModel';
@@ -27,6 +27,7 @@ import { SubDPartFields } from './SubDCard';
 import { applyMove, applyOp, applyTransform, editingCage, finishCage, leaveCage, redoMoveAs, refreshCage, setMode, useSubD } from './subdStore';
 import { notify } from '../../app/store';
 import { AUTOHOLD_NOTICE } from '../../app/autohold';
+import { Docked } from '../../shell/OverlayDock';
 
 /** Dragged less than this (px) is a click. */
 const CLICK_PX = 4;
@@ -71,13 +72,8 @@ export function SubDEdit3D({ camera, canvas, scene, invalidate }: Overlay3DProps
   const dragText = st.drag?.text ?? '';
   const targetOf = (): Vec3 | null => {
     const s = useSubD.getState();
-    if (!s.drag) return null;
-    const { base, at, text, lock } = s.drag;
-    // A distance typed with an axis held goes along that axis even when the cursor's inferred point lies on the base (the drag is
-    // then a zero length, and the typed value would have no direction and move nothing).
-    const flat = !at || Math.hypot(at.point.x - base.x, at.point.y - base.y, at.point.z - base.z) < 1e-9;
-    const along = lock && text && flat ? { point: { x: base.x + (lock.axis === 'red' ? 1 : 0), y: base.y + (lock.axis === 'green' ? 1 : 0), z: base.z + (lock.axis === 'blue' ? 1 : 0) }, kind: at?.kind ?? 'axis' } as unknown as Snapped3 : at;
-    return moveTarget(base, along, text, lock, false, (x) => parseLength(x));
+    // The drag shared with a solid's own edges and vertices moved (viewport/subDrag.ts).
+    return s.drag ? dragTarget(s.drag, (x) => parseLength(x)) : null;
   };
   // A typed distance and Enter, then the button let go, both finish the drag: the second must not move the points again.
   const finishing = useRef(false);
@@ -119,9 +115,7 @@ export function SubDEdit3D({ camera, canvas, scene, invalidate }: Overlay3DProps
       set: (text) => useSubD.setState((s) => (s.after ? { after: { ...s.after, text } } : {})),
       enter: () => {
         const a = useSubD.getState().after;
-        if (!a?.text.trim()) return;
-        const along = { point: a.by, kind: 'axis' } as unknown as Snapped3;
-        const to = moveTarget({ x: 0, y: 0, z: 0 }, along, a.text, null, false, (x) => parseLength(x));
+        const to = a ? redoneBy(a.by, a.text, (x) => parseLength(x)) : null;
         if (to && moves(to)) void redoMoveAs(to);
       },
     });
@@ -319,43 +313,45 @@ function SubDBar() {
   const run = (op: Parameters<typeof applyOp>[0]) => { const why = opProblem(st.picked, op.op); if (why) { notify(why); return; } void applyOp(op); };
   const sharpness = useSharp();
   return (
-    <div className="sketch-bar in3d subd-bar" data-sketch-bar="subd" role="toolbar">
-      <span className="sketch-bar-title"><span>Cage of</span> <span data-no-i18n>{st.body ? `${name} · ${st.body}` : name}</span></span>
-      <span className="sketch-bar-group" data-group="filter">
-        {FILTERS.map((f) => (
-          <button key={f.mode} type="button" className={`icon${st.mode === f.mode ? ' on' : ''}`} title={`${f.label} (${f.key})`} aria-pressed={st.mode === f.mode} data-subd-filter={f.mode} onClick={() => setMode(f.mode)}>
-            <f.icon size={14} />
-          </button>
-        ))}
-      </span>
-      <span className="muted small" data-subd="picked">{n ? <>{n} <span>{FILTERS.find((f) => f.mode === st.mode)!.label}</span></> : 'Pick on the cage'}</span>
-      {/* Only what the picked sort takes: faces are extruded and deleted, edges cut and creased. */}
-      {st.mode === 'face' && <span className="sketch-bar-group" data-group="shape">
-        <LengthField metres={st.extrude} title="Distance (negative: in); Enter extrudes the picked faces" style={{ width: 64 }}
-          onCommit={(m) => { if (m != null) { useSubD.setState({ extrude: m }); run({ op: 'extrude', distance: m }); } }} />
-        <button type="button" className="btn small" data-subd-op="extrude" title="Extrude the picked faces by the distance" onClick={() => run({ op: 'extrude', distance: st.extrude })}>Extrude</button>
-        <button type="button" className="btn small" data-subd-op="delete" title="Delete the picked faces: the cage opens there" onClick={() => run({ op: 'delete' })}>Delete faces</button>
-      </span>}
-      {st.mode === 'edge' && <span className="sketch-bar-group" data-group="crease">
-        <button type="button" className="btn small" data-subd-op="loop" title="An edge loop across the ring of quads the picked edge starts" onClick={() => run({ op: 'loop' })}>Insert loop</button>
-        <select className="cell" title="The crease's sharpness: smooth takes it off, semi-sharp rounds off after that many subdivisions, sharp stays" value={sharpness.value} onChange={(e) => sharpness.set(Number(e.target.value))} data-subd="sharpness">
-          {SHARPNESS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-        </select>
-        <button type="button" className="btn small" data-subd-op="crease" title="Crease the picked edges" onClick={() => run({ op: 'crease', sharpness: sharpness.value })}>Crease</button>
-      </span>}
-      <span className="sketch-bar-group" data-group="transform">
-        <label title="Scale the picked points about their middle; Enter applies"><span className="muted">Scale</span> <NumberField value={st.scale} style={{ width: 52 }}
-          onCommit={(v) => { if (v != null) { useSubD.setState({ scale: v }); void applyTransform({ scale: v }); } }} /></label>
-        <label title="Turn the picked points about the upright through their middle; Enter applies"><span className="muted">Turn (°)</span> <NumberField value={st.turn} style={{ width: 52 }}
-          onCommit={(v) => { if (v != null) { useSubD.setState({ turn: v }); void applyTransform({ rotate: v }); } }} /></label>
-      </span>
-      {part && <SubDPartFields cage={part.cage} picked={st.picked} id={part.id} body={part.body} />}
-      <span className="sketch-bar-end">
-        {/* On the press: a reply redrawing the bar cannot move it from under the release (decision 1154); the keyboard's click as before. */}
-        <button type="button" className="btn small" data-action="leave-cage" title="Leave the cage edit mode (Esc)"
-          onPointerDown={(e) => { if (e.button !== 0) return; e.preventDefault(); finishCage(); }} onClick={(e) => { if (e.detail === 0) finishCage(); }}><X size={12} />Done</button>
-      </span>
-    </div>
+    <Docked at="tc" order={5}>
+      <div className="sketch-bar in3d subd-bar" data-sketch-bar="subd" role="toolbar">
+        <span className="sketch-bar-title"><span>Cage of</span> <span data-no-i18n>{st.body ? `${name} · ${st.body}` : name}</span></span>
+        <span className="sketch-bar-group" data-group="filter">
+          {FILTERS.map((f) => (
+            <button key={f.mode} type="button" className={`icon${st.mode === f.mode ? ' on' : ''}`} title={`${f.label} (${f.key})`} aria-pressed={st.mode === f.mode} data-subd-filter={f.mode} onClick={() => setMode(f.mode)}>
+              <f.icon size={14} />
+            </button>
+          ))}
+        </span>
+        <span className="muted small" data-subd="picked">{n ? <>{n} <span>{FILTERS.find((f) => f.mode === st.mode)!.label}</span></> : 'Pick on the cage'}</span>
+        {/* Only what the picked sort takes: faces are extruded and deleted, edges cut and creased. */}
+        {st.mode === 'face' && <span className="sketch-bar-group" data-group="shape">
+          <LengthField metres={st.extrude} title="Distance (negative: in); Enter extrudes the picked faces" style={{ width: 64 }}
+            onCommit={(m) => { if (m != null) { useSubD.setState({ extrude: m }); run({ op: 'extrude', distance: m }); } }} />
+          <button type="button" className="btn small" data-subd-op="extrude" title="Extrude the picked faces by the distance" onClick={() => run({ op: 'extrude', distance: st.extrude })}>Extrude</button>
+          <button type="button" className="btn small" data-subd-op="delete" title="Delete the picked faces: the cage opens there" onClick={() => run({ op: 'delete' })}>Delete faces</button>
+        </span>}
+        {st.mode === 'edge' && <span className="sketch-bar-group" data-group="crease">
+          <button type="button" className="btn small" data-subd-op="loop" title="An edge loop across the ring of quads the picked edge starts" onClick={() => run({ op: 'loop' })}>Insert loop</button>
+          <select className="cell" title="The crease's sharpness: smooth takes it off, semi-sharp rounds off after that many subdivisions, sharp stays" value={sharpness.value} onChange={(e) => sharpness.set(Number(e.target.value))} data-subd="sharpness">
+            {SHARPNESS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+          </select>
+          <button type="button" className="btn small" data-subd-op="crease" title="Crease the picked edges" onClick={() => run({ op: 'crease', sharpness: sharpness.value })}>Crease</button>
+        </span>}
+        <span className="sketch-bar-group" data-group="transform">
+          <label title="Scale the picked points about their middle; Enter applies"><span className="muted">Scale</span> <NumberField value={st.scale} style={{ width: 52 }}
+            onCommit={(v) => { if (v != null) { useSubD.setState({ scale: v }); void applyTransform({ scale: v }); } }} /></label>
+          <label title="Turn the picked points about the upright through their middle; Enter applies"><span className="muted">Turn (°)</span> <NumberField value={st.turn} style={{ width: 52 }}
+            onCommit={(v) => { if (v != null) { useSubD.setState({ turn: v }); void applyTransform({ rotate: v }); } }} /></label>
+        </span>
+        {part && <SubDPartFields cage={part.cage} picked={st.picked} id={part.id} body={part.body} />}
+        <span className="sketch-bar-end">
+          {/* On the press: a reply redrawing the bar cannot move it from under the release (decision 1154); the keyboard's click as before. */}
+          <button type="button" className="btn small" data-action="leave-cage" title="Leave the cage edit mode (Esc)"
+            onPointerDown={(e) => { if (e.button !== 0) return; e.preventDefault(); finishCage(); }} onClick={(e) => { if (e.detail === 0) finishCage(); }}><X size={12} />Done</button>
+        </span>
+      </div>
+    </Docked>
   );
 }
 

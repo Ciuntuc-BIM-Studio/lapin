@@ -21,7 +21,7 @@ export type Side = 'left' | 'right';
 /** A floating panel's place: window coordinates in pixels. */
 export interface FloatRect { x: number; y: number; w: number; h: number }
 
-export type PropsTab = 'properties' | 'tool' | 'assistant';
+export type PropsTab = 'properties' | 'tool' | 'assistant' | 'pinned';
 
 export interface PanelsState {
   browserSide: Side;

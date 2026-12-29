@@ -29,6 +29,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     readonly Dictionary<string, (string Id, string Version)> _extensions = new(StringComparer.Ordinal);
     readonly HashSet<string> _extensionModules = new(StringComparer.Ordinal);
     readonly Dictionary<string, string> _hostOnly = new(StringComparer.Ordinal);
+    readonly Dictionary<string, string> _aliases = new(StringComparer.Ordinal);
 
     public IReadOnlyList<ILapinModule> Modules => _modules;
     readonly Dictionary<string, double> _registerMs = new(StringComparer.Ordinal);
@@ -41,6 +42,15 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     /// <summary>Every query's full name ("schedule.csv").</summary>
     public IEnumerable<string> QueryNames => _queries.Keys;
     public IReadOnlyDictionary<string, JsonNode> Catalogs => _catalogs;
+
+    /// <summary>
+    /// The old names kept for one release (<see cref="IModuleRegistry.Alias"/>): each with the command or query it forwards to.
+    /// They run as the target does; the catalogue lists them as deprecated and the graphs' node list leaves them out.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> Aliases => _aliases;
+
+    /// <summary>What a deprecated name forwards to; null for every other name.</summary>
+    public string? AliasOf(string? name) => name != null && _aliases.TryGetValue(name, out var t) ? t : null;
 
     /// <summary>The names and namespaces (ending in ".") of queries and commands the modules keep to the host (<see cref="IModuleRegistry.HostOnly"/>), with the module that said so.</summary>
     public IReadOnlyDictionary<string, string> HostOnlyNames => _hostOnly;
@@ -153,6 +163,16 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     public GeometryProducer? Geometry(string ifcClass) => _geometry.GetValueOrDefault(ifcClass);
     public QuantityProducer? QuantitiesOf(string ifcClass) => _quantities.GetValueOrDefault(ifcClass);
 
+    /// <summary>
+    /// The catalogue as a host whose native boolean library would not load has it (no <see cref="Lapin.Geometry.ISolidBooleans"/>):
+    /// what checks of how the engine degrades there run against (forum topic 612). Before any session uses it.
+    /// </summary>
+    public ModuleCatalog WithoutBooleans()
+    {
+        _services.RemoveAll(s => s.Contract == typeof(Lapin.Geometry.ISolidBooleans));
+        return this;
+    }
+
     public T? Get<T>() where T : class =>
         typeof(T) == typeof(ICutters) || typeof(T) == typeof(IPathElements) || typeof(T) == typeof(IGeometryProducers) ? (T)(object)this : _services.Where(s => s.Contract == typeof(T)).Select(s => (T)s.Implementation).FirstOrDefault();
 
@@ -231,19 +251,30 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
                 // Past NearReads.WholeUpTo of them, only the cutters round the target (report #148: every beam read every column, a
                 // frame of thousands built in a time growing with its square); one elsewhere that comes near, or leaves, is built
                 // again where it was and is, which touches the cells read here.
-                view.Read.Add(whole ? TrackingView.ClassKey(cls) : TrackingView.CutKey(cls));
+                // One of the class added, removed, moved or ranked anew is found where it was and is (decision 4495): it is built again,
+                // which touches the cells round its boxes (read near) or its class's members (read whole), and only the readers its
+                // boxes reach are built again. Not by the class's listing, nor its priorities' key: every element ranked under the class
+                // was built again whenever one of it was placed (each bulb of a Christmas string placed rebuilt every bulb before it, a
+                // part being written as a class of its own; a time per placement growing with the model).
                 var near = list.Count > NearReads.WholeUpTo;
                 if (near)
                 {
                     view.Read.Add(NearReads.Any(cls));
                     foreach (var k in NearReads.Cells(cls, bounds)) view.Read.Add(k);
                 }
-                else view.Use(list.Reads);
+                else
+                {
+                    view.Read.Add(whole ? NearReads.Members(cls) : NearReads.RaisedMembers(cls));
+                    view.Use(list.Reads);
+                }
                 foreach (var c in near ? list.Near(bounds) : list.All)
                 {
                     const double tolerance = 1e-6;
                     if (c.Bounds is not { } cb || cb.Min.X >= bounds.Max.X - tolerance || cb.Max.X <= bounds.Min.X + tolerance || cb.Min.Y >= bounds.Max.Y - tolerance || cb.Max.Y <= bounds.Min.Y + tolerance || cb.Min.Z >= bounds.Max.Z - tolerance || cb.Max.Z <= bounds.Min.Z + tolerance) continue;
+                    // Read whole, the ones its box meets by their ids (decision 4495): one that cut it and moves away builds it again
+                    // however small its cut left it.
                     if (near) view.Read.UnionWith(c.Reads);
+                    else view.Read.Add(c.Entity.Id);
                     if (c.Entity.Id == target.Id || joined.Contains(c.Entity.Id) || c.Priority is not { } theirs || theirs <= mine || !c.Joins || !OptionCuts(c.Entity)) continue;
                     if (!whole && !Raised(c.Entity, model, mine)) continue;
                     if (c.Solid is null) continue;
@@ -275,7 +306,31 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     /// </summary>
     public bool CacheCutters { get; set; } = true;
 
-    sealed record Candidate(Entity Entity, int? Priority, Solid? Solid, (Vec3 Min, Vec3 Max)? Bounds, HashSet<string> Reads, bool Joins = true);
+    sealed record Candidate(Entity Entity, int? Priority, Solid? Solid, (Vec3 Min, Vec3 Max)? Bounds, HashSet<string> Reads, bool Joins = true)
+    {
+        /// <summary>Its reads with each one's hash, worked out once: stamped at every revision it is looked at again (decision 4495).</summary>
+        public readonly (string Key, ulong Hash)[] Hashed = [.. Reads.Select(k => (k, KeyHash(k)))];
+    }
+
+    static ulong KeyHash(string key)
+    {
+        var h = 14695981039346656037UL;
+        foreach (var ch in key) h = (h ^ ch) * 1099511628211UL;
+        return h;
+    }
+
+    /// <summary><see cref="StampOf(ModelStore, HashSet{string})"/> of a candidate's reads, by their hashes worked out once.</summary>
+    static (ulong, ulong)? StampOf(ModelStore store, Candidate c)
+    {
+        ulong a = (ulong)c.Hashed.Length, b = 0;
+        foreach (var (key, h) in c.Hashed)
+        {
+            if (store.ReadStamp(key) is not { } v) return null;
+            a += ModelStore.Mix(v.A * 0x9E3779B97F4A7C15UL ^ h);
+            b += ModelStore.Mix2(v.B + h * 0xC2B2AE3D27D4EB4FUL);
+        }
+        return (a, b);
+    }
 
     /// <summary>A class's possible cutters at a revision, found by the cells in plan their boxes fall in (<see cref="NearReads.Size"/>).</summary>
     sealed class Candidates
@@ -283,15 +338,35 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
         readonly Dictionary<(long X, long Y), List<Candidate>> _cells;
         readonly List<Candidate> _wide;
 
-        public Candidates(List<Candidate> all)
+        public Candidates(List<Candidate> all, string cls, ReadGroup? before, List<Candidate> made)
         {
             All = all;
             _cells = Index(all, out _wide);
+            // Only added to since the revision before (decision 4495): its group again when it holds what the new ones read.
+            if (before != null && all.Count <= NearReads.WholeUpTo && before.Contains(NearReads.RelMembers(cls)) && made.All(c => c.Reads.All(k => Own(c, k) || before.Contains(k))))
+            {
+                Reads = before;
+                return;
+            }
             // A few: every reader notes what all of them read (NearReads.WholeUpTo), as one group shared by the readers (decision 2345).
+            // Each one's own entity and relationships are not in it (decision 4495): one of them changed is built again, which builds
+            // the readers it reaches again (NearReads.Members), and the group stands for them all by the class's stamp and its members'
+            // relationships' (NearReads.RelMembers). So a part placed leaves the group as it was, and the one of the revision before is
+            // taken again: the parts placed one by one no longer each keep a group of their own, every key in hundreds of them.
             var reads = new HashSet<string>();
-            if (all.Count <= NearReads.WholeUpTo) foreach (var c in all) reads.UnionWith(c.Reads);
-            Reads = new ReadGroup(reads);
+            if (all.Count <= NearReads.WholeUpTo)
+            {
+                foreach (var c in all)
+                    foreach (var k in c.Reads)
+                        if (!Own(c, k)) reads.Add(k);
+                if (all.Count > 0) reads.Add(NearReads.RelMembers(cls));
+            }
+            Reads = before != null && before.Count == reads.Count && reads.SetEquals(before.Keys) ? before : new ReadGroup(reads);
         }
+
+        /// <summary>A candidate's own entity or relationships: stood for by its class's stamp and <see cref="NearReads.RelMembers"/>.</summary>
+        static bool Own(Candidate c, string k) =>
+            k == c.Entity.Id || (k.Length == c.Entity.Id.Length + 4 && k.StartsWith("rel:", StringComparison.Ordinal) && k.EndsWith(c.Entity.Id, StringComparison.Ordinal));
 
         public List<Candidate> All { get; }
         public int Count => All.Count;
@@ -359,15 +434,17 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
             // The list of the revision before (docs/plan-boolean-cache.md): a candidate whose entity is the same object and whose
             // reads are all as they were is the same candidate, its envelope (a Studio solid's whole build) not made again.
             var before = !Lapin.Geometry.CacheSwitch.Off("cand") && CacheCutters && _lastCandidates.TryGetValue((cls, whole), out var last) && ReferenceEquals(last.Store, store) ? last.ById : null;
-            var all = new List<Candidate>();
-            var byId = new Dictionary<string, (Candidate C, (ulong, ulong) Stamp)>();
+            var all = new List<Candidate>(before?.Count ?? 0);
+            var byId = new Dictionary<string, (Candidate C, (ulong, ulong) Stamp)>(before?.Count ?? 0);
+            // The ones made again (new or changed), for the group of the revision before to be taken again when it holds their reads.
+            var made = new List<Candidate>();
             foreach (var e in store.OfClass(cls))
             {
                 if (!whole && !e.Attrs.ContainsKey("cutPriority") && !e.Attrs.ContainsKey("exportAs")) continue;
                 // A reference (a stored body: an imported or received column) has none of the attributes its class's envelope is
                 // built from: read as its class, it would cut as a default one standing at the origin of its storey.
                 if (StoredBodies.Has(e)) continue;
-                if (before != null && before.TryGetValue(e.Id, out var was) && ReferenceEquals(was.C.Entity, e) && StampOf(store, was.C.Reads) == was.Stamp)
+                if (before != null && before.TryGetValue(e.Id, out var was) && ReferenceEquals(was.C.Entity, e) && StampOf(store, was.C) == was.Stamp)
                 {
                     Interlocked.Increment(ref _candidatesKept);
                     all.Add(was.C);
@@ -382,14 +459,20 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
                 var solid = priority != null && joins ? envelope(e, rec) : null;
                 var c = new Candidate(e, priority, solid, solid != null ? Measure.Bounds(solid) : null, rec.Read, joins);
                 all.Add(c);
-                if (StampOf(store, c.Reads) is { } stamp) byId[e.Id] = (c, stamp);
+                made.Add(c);
+                if (StampOf(store, c) is { } stamp) byId[e.Id] = (c, stamp);
             }
-            _lastCandidates[(cls, whole)] = new LastCandidates(store, byId);
-            return new Candidates(all);
+            // The group of the revision before is still theirs when none of its candidates went (or was made again) and the new ones read
+            // nothing it lacks: a part placed beside others of its kind.
+            var kept = all.Count - made.Count;
+            var group = before != null && kept == before.Count && _lastCandidates.TryGetValue((cls, whole), out var previous) && ReferenceEquals(previous.Store, store) ? previous.Group : null;
+            var list = new Candidates(all, cls, group, made);
+            _lastCandidates[(cls, whole)] = new LastCandidates(store, byId, list.Reads);
+            return list;
         })).Value;
     }
 
-    sealed record LastCandidates(ModelStore Store, Dictionary<string, (Candidate C, (ulong, ulong) Stamp)> ById);
+    sealed record LastCandidates(ModelStore Store, Dictionary<string, (Candidate C, (ulong, ulong) Stamp)> ById, ReadGroup? Group = null);
     readonly System.Collections.Concurrent.ConcurrentDictionary<(string, bool), LastCandidates> _lastCandidates = new();
     long _candidatesKept;
 
@@ -403,8 +486,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
         foreach (var key in reads)
         {
             if (store.ReadStamp(key) is not { } v) return null;
-            var h = 14695981039346656037UL;
-            foreach (var ch in key) h = (h ^ ch) * 1099511628211UL;
+            var h = KeyHash(key);
             a += ModelStore.Mix(v.A * 0x9E3779B97F4A7C15UL ^ h);
             b += ModelStore.Mix2(v.B + h * 0xC2B2AE3D27D4EB4FUL);
         }
@@ -567,6 +649,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
         public void Override(string command, CommandOverride handler) => Calls.Add(r => r.Override(command, handler));
         public void OverrideQuery(string query, QueryOverride handler) => Calls.Add(r => r.OverrideQuery(query, handler));
         public void HostOnly(string name) => Calls.Add(r => r.HostOnly(name));
+        public void Alias(string name, string target, Func<JsonObject, JsonObject>? map = null) => Calls.Add(r => r.Alias(name, target, map));
     }
 
     /// <summary>
@@ -677,6 +760,20 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
             // A namespace ("convergeifc.") is qualified as a name is: an extension's under its own id.
             var q = Qualified(name);
             Set(c._hostOnly, q, module);
+        }
+
+        public void Alias(string name, string target, Func<JsonObject, JsonObject>? map = null)
+        {
+            var q = Qualified(name);
+            if (c._commands.ContainsKey(q) || c._queries.ContainsKey(q)) throw new InvalidOperationException($"„{q}” is registered already: it cannot also be an alias.");
+            // The target looked up when the alias runs, so an override of it applies to the old name too.
+            JsonObject Args(JsonObject a) => map?.Invoke(a) ?? a;
+            if (c._commands.TryGetValue(target, out var t))
+                Set(c._commands, q, new CommandEntry(q, t.Label, module, (ctx, a) => c._commands[target].Handler(ctx, Args(a))));
+            else if (c._queries.ContainsKey(target))
+                Set(c._queries, q, (ctx, a) => c._queries[target](ctx, Args(a)));
+            else throw new InvalidOperationException($"„{module}” makes „{q}” an alias of „{target}”, which is not registered (yet): register the alias after it.");
+            Set(c._aliases, q, target);
         }
 
         InvalidOperationException NoOverride(string name) => new($"The extension „{module}” overrides „{name}”: extensions override nothing of other modules yet.");

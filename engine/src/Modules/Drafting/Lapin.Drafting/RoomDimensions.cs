@@ -14,7 +14,8 @@ namespace Lapin.Drafting;
 /// <see cref="MinSide"/> (a curved wall's chords, a pier's return) are left out. A room dimensioned again on the same
 /// plan has its strings made anew (new openings counted), the old ones taken away. The user's rules (forum topic 78,
 /// <see cref="DimensionRules"/>) say how far in the strings lie, whether the side's whole length is a second string further
-/// in, in which dimension style, and how narrow an opening is left out.
+/// in, in which dimension style, how narrow an opening is left out, and what the sides are measured to: the walls' faces, or
+/// (forum topic 620) in a finished room the finish's faces, its outline as its area has it (<see cref="IRoomFinishFaces"/>).
 /// </summary>
 public static class RoomDimensions
 {
@@ -45,6 +46,10 @@ public static class RoomDimensions
         public double Lo => S(Pts[0]);
         public double Hi => S(Pts[^1]);
         public double C => Vec2.Dot(A, In);
+        /// <summary>Measured to the finishes (forum topic 620): each end's point at the walls' face, and where the finished face puts it.</summary>
+        public Dictionary<Vec2, Vec2> Fin = [];
+        /// <summary>Once the points are the finished ones: each finished end, and the point at the walls' face it is held from.</summary>
+        public Dictionary<Vec2, Vec2> Raw = [];
     }
 
     /// <summary>The rooms' strings on the plan (<paramref name="ids"/>: those rooms; null: every room of its storey); how many rooms and strings.</summary>
@@ -90,6 +95,8 @@ public static class RoomDimensions
         var olds = m.OfClass(IfcClass.Annotation).Where(a => a.PredefinedType == "DIMENSION" && a.Str("viewId") == view.Id && rooms.Any(r => Mine(a, r.Id))).ToList();
         var kept = DimensionSegments.Collect(olds);
         var regen = DimensionGroups.Regen.Of(olds, "room", keepPlace, settings);
+        // To the finishes (forum topic 620): the modules that know a room's finished outline; a room without one keeps the walls' faces.
+        var finishes = rules.MeasureTo == "finishes" ? ctx.Services.All<IRoomFinishFaces>().ToList() : [];
         var outlines = new Dictionary<string, IReadOnlyList<Vec2>>();
         var removed = new HashSet<string>();
         foreach (var room in rooms)
@@ -99,16 +106,26 @@ public static class RoomDimensions
             outlines[room.Id] = outline.Points;
             dimensioned.Add(room);
             var first = offset ?? rules.Offset * scale / 1000;
+            var finished = finishes.Select(x => x.Finished(q, room)).FirstOrDefault(x => x is { Count: >= 3 });
             foreach (var (all, at, inward) in Strings(outline.Points, corners, first))
             {
                 var u = (all[^1] - all[0]).Normalized();
                 var pts = all.Where((p, i) => i == 0 || i == all.Count - 1 || !narrow.Any(o => Jamb(p, u, o.L) || Jamb(p, u, o.R))).ToList();
-                lines.Add(new Line { Rooms = [room], Pts = pts, U = u, In = inward, A = all[0], Off = Vec2.Dot(at - all[0], inward) });
+                var line = new Line { Rooms = [room], Pts = pts, U = u, In = inward, A = all[0], Off = Vec2.Dot(at - all[0], inward) };
+                if (finished != null) ToFinish(line, finished);
+                lines.Add(line);
             }
         }
 
         if (rules.RoomChains) lines = Chains(lines, drawing);
         if (rules.RoomChainEnds && drawing != null) Ends(m, q, lines, drawing, storey, outlines, DimensionRules.Exterior(m).MeasureTo, hold);
+        // The ends at the walls' faces taken to the finished faces, once the chains and the ends through the walls are found on them.
+        foreach (var l in lines.Where(l => l.Fin.Count > 0))
+        {
+            for (var i = 0; i < l.Pts.Count; i++)
+                if (l.Fin.TryGetValue(l.Pts[i], out var fp)) { l.Raw[fp] = l.Pts[i]; l.Pts[i] = fp; }
+            l.A = l.Pts[0];
+        }
 
         // Each line's strings in the rules' order, nearest the side first.
         var made = new List<(Line L, string Kind, List<Vec2> Pts, int K)>();
@@ -138,7 +155,8 @@ public static class RoomDimensions
             if (l.Rooms.Count > 1) attrs[ChainKey] = new JsonArray(l.Rooms.Select(r => (JsonNode)JsonValue.Create(r.Id)!).ToArray());
             if (kind != "details") attrs[StringKey] = kind;
             if (rules.DimStyle != null) attrs["dimStyle"] = rules.DimStyle;
-            Dimensions.Write(attrs, group.Filter(kind, pts.Select(p => (p, hold(p, l.U))).ToList()));
+            // A finished end held on what holds the walls' face behind it, moved onto the finished face (forum topic 620).
+            Dimensions.Write(attrs, group.Filter(kind, pts.Select(p => (p, l.Raw.TryGetValue(p, out var raw) ? Dimensions.Moved(m, hold(raw, l.U), raw, p) : hold(p, l.U))).ToList()));
             DimensionSegments.Carry(kept, attrs);
             group.Finish(attrs, kind);
             ctx.Add(new Entity(ctx.NewId(), IfcClass.Annotation, $"Dimension {string.Join(", ", l.Rooms.Select(r => r.Name))}".Trim(), attrs, "DIMENSION"));
@@ -181,7 +199,9 @@ public static class RoomDimensions
                 var pts = new List<Vec2>();
                 foreach (var p in run.SelectMany(x => x.Pts).OrderBy(p => l.S(p)))
                     if (pts.Count == 0 || l.S(p) - l.S(pts[^1]) > 0.005) pts.Add(p);
-                o.Add(new Line { Rooms = run.SelectMany(x => x.Rooms).Distinct().ToList(), Pts = pts, U = l.U, In = l.In, A = pts[0], Off = run.Min(x => x.Off) });
+                var fin = new Dictionary<Vec2, Vec2>();
+                foreach (var x in run) foreach (var (k, v) in x.Fin) fin.TryAdd(k, v);
+                o.Add(new Line { Rooms = run.SelectMany(x => x.Rooms).Distinct().ToList(), Pts = pts, U = l.U, In = l.In, A = pts[0], Off = run.Min(x => x.Off), Fin = fin });
             }
         }
         return o;
@@ -337,6 +357,37 @@ public static class RoomDimensions
             o.Add((new Line { Rooms = rooms, Pts = pts, U = lie.U, In = lie.N, A = pts[0], Off = lie.Offset }, a.Str(StringKey) ?? "details", pts, 0));
         }
         return o;
+    }
+
+    /// <summary>
+    /// A room's string measured to its finish (forum topic 620): the side of the finished outline in front of the string's side
+    /// (parallel, no more than half a metre in, along it the most), its ends where that side ends, kept in <see cref="Line.Fin"/>
+    /// for the points at the walls' faces; the points between that the finished side leaves out dropped. A side the finish does
+    /// not line (a room separation line) has its finished side on it, and keeps its ends; a side with none stays as it is.
+    /// </summary>
+    static void ToFinish(Line l, IReadOnlyList<Vec2> finished)
+    {
+        var (a0, lo, hi) = (l.Pts[0], l.Lo, l.Hi);
+        var poly = Sides(finished);
+        (double D, double S0, double S1, double Overlap)? best = null;
+        for (var i = 0; i < poly.Count; i++)
+        {
+            var (a, b) = (poly[i], poly[(i + 1) % poly.Count]);
+            var e = b - a;
+            if (e.Length < 1e-9 || Math.Abs(Vec2.Cross(e.Normalized(), l.U)) > 1e-6) continue;
+            var d = Vec2.Dot(a - a0, l.In);
+            if (d < -1e-6 || d > 0.5) continue;
+            var (s0, s1) = (Math.Min(l.S(a), l.S(b)), Math.Max(l.S(a), l.S(b)));
+            var overlap = Math.Min(hi, s1) - Math.Max(lo, s0);
+            if (overlap <= 0) continue;
+            if (best == null || overlap > best.Value.Overlap + 1e-6 || (overlap > best.Value.Overlap - 1e-6 && d < best.Value.D)) best = (d, s0, s1, overlap);
+        }
+        if (best is not { } f || Math.Abs(f.S0 - lo) > 0.5 || Math.Abs(f.S1 - hi) > 0.5 || f.S1 - f.S0 < MinSide) return;
+        Vec2 At(double s) => a0 + l.U * (s - l.S(a0)) + l.In * f.D;
+        var (first, last) = (l.Pts[0], l.Pts[^1]);
+        l.Pts.RemoveAll(p => p != first && p != last && (l.S(p) <= f.S0 + 0.005 || l.S(p) >= f.S1 - 0.005));
+        if ((At(f.S0) - first).Length > 1e-9) l.Fin[first] = At(f.S0);
+        if ((At(f.S1) - last).Length > 1e-9) l.Fin[last] = At(f.S1);
     }
 
     /// <summary>Whether a string's point (along <paramref name="u"/>) is an opening's jamb: in line with it, within its wall.</summary>

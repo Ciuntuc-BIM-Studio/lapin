@@ -88,7 +88,7 @@ export function CurtainSystemSection({ node }: { node: NodeDto }) {
           <select value={type?.id ?? ''} disabled={!node.editable} onChange={(e) => void execute('architecture.setCurtainSystemType', { ids: sameKind(node), typeId: e.target.value })}>
             {ofClass(model, CURTAIN_SYSTEM_TYPE).map((t) => <option key={t.id} value={t.id} data-no-i18n>{t.name}</option>)}
           </select>
-          <button type="button" className="icon" title="Curtain systems…" onClick={() => useUi.setState({ dialog: 'curtainSystems', curtainSystemTypeId: type?.id ?? null })}><Settings2 size={14} /></button>
+          <button type="button" className="icon" title="Curtain systems…" aria-label="Curtain systems…" onClick={() => useUi.setState({ dialog: 'curtainSystems', curtainSystemTypeId: type?.id ?? null })}><Settings2 size={14} /></button>
         </span>
       </label>
       {node.editable && edges > 2 && (
@@ -102,6 +102,10 @@ export function CurtainSystemSection({ node }: { node: NodeDto }) {
                 onClick={() => { const c = node.props.contour as number[][]; void execute('architecture.updateCurtainSystem', { id: node.id, gridOrigin: c[refEdge] }); }}>Grid from the reference corner</button>}
         </span>
       )}
+      <span className="row">
+        <button type="button" className="btn" data-action="curtain-system-cells" title="Choose panels and members in plan: a panel's kind or type, a member's profile, or back to the type's"
+          onClick={() => useUi.setState({ dialog: 'curtainSystemCells', selection: node.id })}>Panels and members…</button>
+      </span>
       <dl className="fields">
         <dt>Use</dt><dd>{USE_LABELS[use] ?? use}</dd>
         <dt>Of its type</dt><dd className="num">{type ? relatedOf(model, type.id, 'IfcRelDefinesByType').length : 0}</dd>
@@ -202,7 +206,7 @@ export function CurtainSystemDialog() {
       <div className="dialog wide">
         <header className="dialog-head">
           <span className="panel-title">Curtain systems</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <ul className="type-list">

@@ -45,7 +45,7 @@ public static class BalconyModule
         // line (a gallery's edge: the gallery to its right); attrs: any field.
         r.Command("addBalcony", "Balcony", (ctx, a) => new JsonObject { ["id"] = Add(ctx, a).Id });
 
-        // {id, style?, attrs?, x?, y? (slid along its wall, or moved), contour?}.
+        // {id, style?, attrs?, x?, y? (slid along its wall, or moved), contour?, railEdges? (a drawn one: a flag per edge, null by "Railing on")}.
         r.Command("updateBalcony", "Change balcony", (ctx, a) => { Update(ctx, a); return null; });
 
         // The balcony as configured saved as a project style (a type): a new one under a name, or the one it names saved again,
@@ -296,7 +296,24 @@ public static class BalconyModule
             else attrs["at"] = new JsonArray(p.X, p.Y);
         }
         if (Json.Number(a["along"]) is { } al) attrs["along"] = al;
-        if (Args.StoredPoints(a["contour"]) is { Count: >= 3 } contour) SetContour(attrs, a, contour, ArcOutline.RisesOf(b));
+        if (Args.StoredPoints(a["contour"]) is { Count: >= 3 } contour)
+        {
+            SetContour(attrs, a, contour, ArcOutline.RisesOf(b));
+            // Its edges picked for the railing are by number: another count of corners drops them (report #386).
+            if (attrs["railEdges"] is JsonArray was && was.Count != contour.Count) attrs.Remove("railEdges");
+        }
+        if (a.ContainsKey("railEdges"))
+        {
+            // A drawn outline's edges carrying the railing, one flag each (report #386, decision 4650); null: by "Railing on".
+            if (a["railEdges"] is JsonArray pick)
+            {
+                var n = Args.StoredPoints(attrs["contour"]).Count;
+                if (n < 3) throw new CommandException("Only a balcony drawn by its outline has its railing picked edge by edge.");
+                if (pick.Count != n) throw new CommandException("The railing's edges: one flag for each of the outline's edges.");
+                attrs["railEdges"] = new JsonArray([.. pick.Select((x, i) => (JsonNode)(i > 0 && x is JsonValue v && v.TryGetValue<bool>(out var on) && on))]);
+            }
+            else attrs.Remove("railEdges");
+        }
         BalconySpec.EnsureMaterials(ctx, attrs);
         return Settle(ctx, b.With(attrs: attrs));
     }
@@ -577,6 +594,8 @@ sealed class BalconyFrames : INodeProps
         {
             ["at"] = new JsonArray(f.At.X, f.At.Y), ["u"] = new JsonArray(f.U.X, f.U.Y), ["v"] = new JsonArray(f.V.X, f.V.Y), ["hosted"] = f.Wall != null,
         };
+        // A drawn one's edges carrying the railing, for the grips that pick them (report #386).
+        if (BalconyBuilder.RailedEdges(m, e) is { } railed) props["railedEdges"] = new JsonArray([.. railed.Select(x => (JsonNode)x)]);
     }
 }
 

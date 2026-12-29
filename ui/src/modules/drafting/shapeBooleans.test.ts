@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const engine = vi.hoisted(() => ({ execute: vi.fn(), undo: vi.fn(), query: vi.fn(), useSession: { getState: vi.fn(), setState: vi.fn(), subscribe: vi.fn() } }));
 vi.mock('../../engine/session', () => engine);
 
-import { draftedShapes, runShapeOp, shapeOpItems, shapesProblem } from './shapeBooleans';
+import { draftedShapes, runShapeOp, shapeOpItems, shapesProblem, subtractSteps } from './shapeBooleans';
 import { useUi } from '../../app/store';
 import type { NodeDto } from '../../engine/protocol';
 
@@ -51,5 +51,19 @@ describe('running one', () => {
     expect(shapeOpItems()).toEqual([]);
     useUi.setState({ selected: ['a', 'b'] });
     expect(shapeOpItems().map((i) => i.label)).toEqual(['Add shapes', 'Subtract shapes', 'Intersect shapes', 'Merge shapes']);
+  });
+});
+
+/** SUBTRACT with nothing selected in 3D (decision 4223): the click's ray takes the element under it, target first, then the cutters. */
+describe('subtract picked in 3D', () => {
+  it('both steps take the element under the 3D ray', () => {
+    const first = subtractSteps();
+    expect(first.elementsIn3d).toBe(true);
+    expect(first.element).toBeTypeOf('function');
+    const second = first.element!('wall') as { elementsIn3d?: boolean; element?: (id: string) => unknown };
+    expect(useUi.getState().selected).toEqual(['wall']);
+    expect(second.elementsIn3d).toBe(true);
+    second.element!('cyl');
+    expect(useUi.getState().selected).toEqual(['wall', 'cyl']);
   });
 });

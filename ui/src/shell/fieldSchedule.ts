@@ -32,19 +32,34 @@ export interface ConditionGroupDef { match?: 'all' | 'any'; conditions?: Conditi
 /** A column's values written as levels (decision 867): the project's datum, relative to ±0.00, altitudes or both. */
 export const LEVEL_FORMATS = ['project', 'relative', 'absolute', 'both'] as const;
 export type LevelFormat = typeof LEVEL_FORMATS[number];
-export interface FieldColumn { field?: string; formula?: string; heading?: string; aggregate?: Aggregate; unit?: string; decimals?: number; format?: string; level?: LevelFormat }
+/**
+ * `merge`: consecutive rows with the same value show it once, in one cell spanning them (forum topic 121). `sheetHidden`: kept in
+ * the table, the CSV and the workbook, not drawn on sheets (decision 4883). A formula may name `@total(field)`, the field's sum
+ * over the schedule, and `@group(field)`, its sum over the row's group (decision 4882).
+ */
+export interface FieldColumn { field?: string; formula?: string; heading?: string; aggregate?: Aggregate; unit?: string; decimals?: number; format?: string; level?: LevelFormat; merge?: boolean; sheetHidden?: boolean }
 export interface FieldFilter { classes?: string[]; types?: string[]; storeys?: string[]; materials?: string[]; groups?: string[]; phases?: string[]; conditions?: Condition[]; match?: 'all' | 'any'; nested?: ConditionGroupDef[] }
 /** A field the rows are put in order by. */
 export type FieldSort = string | { field: string; desc?: boolean };
 /**
  * A field schedule's options. Besides the filter, grouping, columns and totals (audit S1): `source`, the parts it lists instead
  * of elements (`schedule.partSources`); `groupColumns: false`, the grouping fields not shown first; `sort`, the fields the rows
- * are put in order by; `subtotals`, a totals line per value of these fields; `totals: 'always'`, the totals under one row too.
+ * are put in order by; `subtotals`, a totals line per value of these fields; `totals: 'always'`, the totals under one row too;
+ * `subtotalsUnder`, each of those lines under the rows of its value (a footer for each group, forum topic 121; with several
+ * fields, one at each level: decision 4881); `groupHeadings`, a heading row over each of those groups, at each level (decision 4881);
+ * `mergeGroups`, the grouping fields' columns merge their repeated values (forum topic 121).
  */
 export interface FieldOptions {
   filter?: FieldFilter; groupBy?: string[]; columns?: FieldColumn[]; totals?: boolean | 'always'; count?: boolean;
-  source?: string; groupColumns?: boolean; sort?: FieldSort[]; subtotals?: string[];
+  source?: string; groupColumns?: boolean; sort?: FieldSort[]; subtotals?: string[]; subtotalsUnder?: boolean; groupHeadings?: boolean; mergeGroups?: boolean;
+  /** The elements of links held apart listed too, read-only, their link in the `link` field (docs/plan-federation-chunks.md, S2b). */
+  links?: boolean;
+  /** Only the elements the views on these sheets show: their ids, or `this` (the sheets the schedule is placed on; decision 4885). */
+  sheets?: string[];
 }
+
+/** In `sheets`: each sheet the schedule itself is placed on. */
+export const THIS_SHEET = 'this';
 
 /** A sort's field and direction. */
 export const sortOf = (s: FieldSort): { field: string; desc: boolean } => (typeof s === 'string' ? { field: s, desc: false } : { field: s.field, desc: !!s.desc });
@@ -98,15 +113,23 @@ export function cleanOptions(o: FieldOptions): FieldOptions {
     if (typeof c.decimals === 'number' && Number.isFinite(c.decimals)) k.decimals = Math.max(0, Math.min(9, Math.round(c.decimals)));
     if (c.format?.trim() && isFormat(c.format.trim())) k.format = c.format.trim();
     if (c.level && (LEVEL_FORMATS as readonly string[]).includes(c.level)) k.level = c.level;
+    if (c.merge === true) k.merge = true;
+    if (c.sheetHidden === true) k.sheetHidden = true;
     return k;
   });
   const out: FieldOptions = { filter, groupBy: (o.groupBy ?? []).filter((g) => g.trim()), columns, totals: o.totals === 'always' ? 'always' : o.totals !== false, count: o.count !== false };
   if (o.source) out.source = o.source;
   if (o.groupColumns === false) out.groupColumns = false;
+  if (o.mergeGroups === true && out.groupBy!.length > 0) out.mergeGroups = true;
   const sort = (o.sort ?? []).map(sortOf).filter((x) => x.field.trim()).map((x) => (x.desc ? { field: x.field, desc: true } : x.field));
   if (sort.length) out.sort = sort;
   const subtotals = (o.subtotals ?? []).filter((g) => g.trim());
   if (subtotals.length) out.subtotals = subtotals;
+  if (subtotals.length && o.subtotalsUnder === true) out.subtotalsUnder = true;
+  if (subtotals.length && o.groupHeadings === true) out.groupHeadings = true;
+  if (o.links === true && !o.source) out.links = true;
+  const sheets = [...new Set((o.sheets ?? []).map((x) => x.trim()).filter(Boolean))];
+  if (sheets.length) out.sheets = sheets;
   return out;
 }
 
@@ -169,6 +192,24 @@ export async function fieldModel(): Promise<FieldModel> {
 export async function fieldValues(field: string): Promise<string[]> {
   const r = await query<{ values: { value: unknown; count: number }[] }>('fields.values', { field, limit: 60 });
   return (r?.values ?? []).map((v) => String(v.value)).filter(Boolean);
+}
+
+/**
+ * A field's values, asked of the engine once for each model version (forum topic 121): each ask reads every element, and the
+ * editor of a schedule asks for six fields' values, so a dialog that asked at every opening and every render kept the engine
+ * busy (and, on a big model, the dialog's choices empty) while the user was still adding fields. A failed ask is asked again.
+ */
+const valuesAsked = new Map<string, Promise<string[]>>();
+let valuesVersion = -1;
+export function fieldValuesAt(field: string, version: number): Promise<string[]> {
+  if (version !== valuesVersion) { valuesAsked.clear(); valuesVersion = version; }
+  let p = valuesAsked.get(field);
+  if (!p) {
+    p = fieldValues(field);
+    valuesAsked.set(field, p);
+    p.catch(() => { if (valuesAsked.get(field) === p) valuesAsked.delete(field); });
+  }
+  return p;
 }
 
 // ── Field names (aliases) ──────────────────────────────────────────────────────────────────────

@@ -57,28 +57,55 @@ public static class Links
         return n;
     }
 
-    /// <summary>The link's entities taken out of the model (before a reload, on unlinking): the elements first, the storeys it made last, and only when nothing else is on them.</summary>
+    /// <summary>
+    /// The link's entities taken out of the model (before a reload, on unlinking): the elements first, the storeys it made last,
+    /// and only when nothing else is on them. A storey kept because something else stands on it (another link's elements, the
+    /// project's own) becomes the project's: it is no longer marked as the link's, so it can be edited, deleted and seen
+    /// (audit 24.12.2026, E2). What stands on each storey is found in one pass over the model.
+    /// </summary>
     public static int RemoveElements(IEdit edit, string linkId)
     {
         var own = ElementsOf(edit.Model, linkId).ToList();
         var n = 0;
         foreach (var e in own.Where(e => e.Class != IfcClass.BuildingStorey && e.Class != IfcClass.Building && e.Class != IfcClass.Site)) { edit.Remove(e.Id); n++; }
-        foreach (var s in own.Where(e => e.Class == IfcClass.BuildingStorey))
-            if (!edit.Model.Entities.Any(e => e.Id != s.Id && Spatial.StoreyOf(edit.Model, e.Id)?.Id == s.Id)) { edit.Remove(s.Id); n++; }
+        var storeys = own.Where(e => e.Class == IfcClass.BuildingStorey).ToList();
+        if (storeys.Count == 0) return n;
+        var ids = storeys.Select(s => s.Id).ToHashSet();
+        var used = new HashSet<string>();
+        foreach (var e in edit.Model.Entities)
+            if (!ids.Contains(e.Id) && Spatial.StoreyOf(edit.Model, e.Id)?.Id is { } at && ids.Contains(at)) used.Add(at);
+        foreach (var s in storeys)
+        {
+            if (!used.Contains(s.Id)) { edit.Remove(s.Id); n++; continue; }
+            var attrs = s.CloneAttrs();
+            attrs.Remove(Key);
+            edit.Replace(s.With(attrs: attrs));
+        }
         return n;
     }
 
-    public static JsonObject ToJson(IModelView m, Entity link) => new()
+    /// <summary>A link as Manage → Links lists it; a link held apart counts its source's, found as the plans find it (<paramref name="projectPath"/>: its relative path, a file beside the project).</summary>
+    public static JsonObject ToJson(IModelView m, Entity link, string? projectPath = null)
     {
-        ["id"] = link.Id, ["name"] = link.Name, ["kind"] = link.Str("kind"), ["file"] = link.Str("file"), ["path"] = link.Str("path"),
-        ["visible"] = Visible(link), ["halftone"] = IsHalftone(link), ["in3d"] = In3d(link), ["viewId"] = link.Str("viewId"), ["linkedAt"] = link.Str("linkedAt"),
-        // Its elements: what stands on a storey (types, materials and layer sets it brought are not counted).
-        ["elements"] = ElementsOf(m, link.Id).Count(e => Spatial.StoreyOf(m, e.Id) != null), ["storeys"] = ElementsOf(m, link.Id).Count(e => e.Class == IfcClass.BuildingStorey),
-    };
+        var separate = LinkedModels.IsSeparate(link);
+        var source = separate ? LinkedModels.Of(link, projectPath) : null;
+        return new()
+        {
+            ["id"] = link.Id, ["name"] = link.Name, ["kind"] = link.Str("kind"), ["file"] = link.Str("file"), ["path"] = link.Str("path"),
+            ["visible"] = Visible(link), ["halftone"] = IsHalftone(link), ["in3d"] = In3d(link), ["viewId"] = link.Str("viewId"), ["linkedAt"] = link.Str("linkedAt"),
+            // Its elements: what stands on a storey (types, materials and layer sets it brought are not counted); a link held apart, its source's.
+            ["elements"] = separate ? source?.Elements ?? 0 : ElementsOf(m, link.Id).Count(e => Spatial.StoreyOf(m, e.Id) != null),
+            ["storeys"] = separate ? source?.Storeys.Count ?? 0 : ElementsOf(m, link.Id).Count(e => e.Class == IfcClass.BuildingStorey),
+            ["separate"] = separate ? true : null,
+        };
+    }
 
     /// <summary>A hidden link's elements stay out of every view; a halftone link's draw grey.</summary>
     sealed class Filter : IViewElementFilter
     {
+        /// <summary>What Properties says hides an element when this filter does (audit P18).</summary>
+        string IViewElementFilter.Why => "link";
+
         public (bool Hide, string? Color)? For(IModelView model, Entity view, Entity element)
         {
             if (element.Str(Key) is not { } id) return null;
@@ -93,7 +120,7 @@ public static class Links
         r.Class(new(Class, "Link", [new("visible", "Shown", "bool"), new("halftone", "Halftone", "bool")], "#888888", Kind: "resource", Template: false));
         r.Service<IViewElementFilter>(new Filter());
 
-        r.Query("link.list", (q, _) => new JsonArray(All(q.Model).Select(l => (JsonNode)ToJson(q.Model, l)).ToArray()));
+        r.Query("link.list", (q, _) => new JsonArray(All(q.Model).Select(l => (JsonNode)ToJson(q.Model, l, q.ProjectPath)).ToArray()));
 
         // Shown or hidden, halftone, renamed.
         r.Command("link.update", "Change link", (ctx, a) =>
@@ -113,6 +140,8 @@ public static class Links
             var link = Require(ctx.Model, (string?)a["id"]);
             var n = RemoveElements(ctx, link.Id);
             ctx.Remove(link.Id);
+            // A link held apart: its source let go once no link names it (it is read again if the unlink is undone).
+            if (LinkedModels.IsSeparate(link)) LinkedModels.Release(ctx.Model, LinkedModels.HashOfLink(link));
             return new JsonObject { ["removed"] = n };
         });
 

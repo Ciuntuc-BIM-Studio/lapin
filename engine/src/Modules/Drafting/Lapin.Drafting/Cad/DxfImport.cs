@@ -43,7 +43,7 @@ public readonly record struct Affine(double A, double B, double C, double D, dou
 public sealed record DxfImportOptions(string ViewId, double? UnitFactor = null, Vec2 At = default, double RotationDeg = 0, bool? Flip = null, double Scale = 1,
     HashSet<string>? Layers = null, string? LayerPrefix = null, bool Texts = true, bool Hatches = true, string Dimensions = "native",
     bool Link = false, string? LinkId = null, string? Path = null, JsonObject? Raw = null, bool JoinDimensions = true, bool Map = false, bool BlocksAsSymbols = false,
-    bool Surfaces = true, bool SurfacesToTerrain = false);
+    bool Surfaces = true, bool SurfacesToTerrain = false, string TextSize = "file", string? Crs = null, bool Confirm = false);
 
 /// <summary>
 /// A DXF brought into a view as Lapin's own drafting: its layers as drafting
@@ -72,7 +72,7 @@ public static class DxfImport
     {
         if ((string?)a["data"] is { Length: > 0 } data)
             return (Read(Convert.FromBase64String(data)), (string?)a["name"] ?? "drawing.dxf");
-        var path = HostFiles.Check((string?)a["path"] ?? throw new CommandException("Which DXF file?"));
+        var path = HostFiles.Check((string?)a["path"] ?? throw new CommandException("Which DXF or DWG file?"));
         if (!File.Exists(path)) throw new CommandException($"There is no file at {path}.");
         return (Read(File.ReadAllBytes(path)), Path.GetFileName(path));
     }
@@ -81,7 +81,7 @@ public static class DxfImport
     static DxfDocument Read(byte[] bytes)
     {
         DxfDocument doc;
-        try { doc = DxfReader.Read(bytes); }
+        try { doc = DrawingFiles.Read(bytes); }
         catch (InvalidDataException e) { throw new CommandException(e.Message); }
         if (doc.Sections == 0 && !doc.Ended) throw new CommandException("This file is not a DXF Lapin can read: it has no DXF sections (HEADER, ENTITIES…).");
         return doc;
@@ -106,7 +106,7 @@ public static class DxfImport
         if (!(scale > 0)) throw new CommandException("The scale factor must be positive.");
         // As a link (Manage → Links): read-only, kept with the options it came with so it can be read again from its path.
         var raw = new JsonObject();
-        foreach (var k in new[] { "units", "at", "rotation", "flip", "scale", "layers", "layerPrefix", "texts", "hatches", "dimensions", "joinDimensions", "map", "blocks", "surfaces", "surfacesTo" }) if (a[k] != null) raw[k] = a[k]!.DeepClone();
+        foreach (var k in new[] { "units", "at", "rotation", "flip", "scale", "layers", "layerPrefix", "texts", "hatches", "dimensions", "joinDimensions", "map", "crs", "blocks", "surfaces", "surfacesTo", "textSize" }) if (a[k] != null) raw[k] = a[k]!.DeepClone();
         return new DxfImportOptions(viewId, units, at, Json.Number(a["rotation"]) ?? 0, flip, scale, layers, ((string?)a["layerPrefix"])?.Trim() is { Length: > 0 } pre ? pre : null, B(a["texts"], true), B(a["hatches"], true), dims,
             B(a["link"], false) || (string?)a["linkId"] != null, (string?)a["linkId"], (string?)a["path"], raw, B(a["joinDimensions"], true), B(a["map"], false),
             // The file's blocks as symbols of the project, each insert an instance (docs/plan-user-extensibility.md §3.2); else exploded, as always.
@@ -119,8 +119,30 @@ public static class DxfImport
                 null or "proxy" => false,
                 "terrain" => true,
                 var x => throw new CommandException($"„{x}” is not where 3D surfaces go (proxy, terrain)."),
-            });
+            },
+            // Its texts' size (in-app report #377): "file", each as the file has it (an annotative one on the paper, the others in
+            // the model, as CAD draws them); "paper", all annotative (as every import was before); "model", all in the model.
+            (string?)a["textSize"] switch
+            {
+                null or "file" => "file",
+                "paper" or "model" => (string)a["textSize"]!,
+                var x => throw new CommandException($"„{x}” is not how texts are sized (file, paper, model)."),
+            },
+            // By the map's coordinates (forum topic 645): the system the drawing is in (a DXF names none), and whether the user
+            // confirmed it; without that word a drawing in no named system, or one landing far from the project, is refused.
+            (string?)a["crs"] is { Length: > 0 } crs ? crs : null, GeoChecks.Confirmed(a));
     }
+
+    /// <summary>A DWG version code's release ("AC1032" → "2018"), or null for one not known.</summary>
+    public static string? DwgRelease(string version) => version switch
+    {
+        "AC1012" => "R13", "AC1014" => "R14", "AC1015" => "2000", "AC1018" => "2004", "AC1021" => "2007", "AC1024" => "2010", "AC1027" => "2013", "AC1032" => "2018",
+        _ => null,
+    };
+
+    /// <summary>What a DWG held that its reader leaves out, said with the way round it.</summary>
+    static string DwgLeftOutNote(DxfDocument doc) =>
+        $"Not read from a DWG yet: {string.Join(", ", doc.LeftOut.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => $"{kv.Value} {kv.Key}"))}. Saved as DXF, the same drawing brings in what Lapin reads of them (hatches, dimensions, ellipses, splines, attributes).";
 
     /// <summary>Whether a view mirrors an imported drawing: a section or elevation looking towards −X or −Y does; a plan never.</summary>
     public static bool FlipFor(Entity view) => Views.Look(view) is { } look && (Math.Abs(look.X) >= Math.Abs(look.Y) ? look.X : look.Y) < 0;
@@ -315,7 +337,7 @@ public static class DxfImport
 
     // ------------------------------------------------------------ the summary (before importing)
 
-    public static JsonObject Info(IModelView m, DxfDocument doc, string? viewId)
+    public static JsonObject Info(IModelView m, DxfDocument doc, string? viewId, string? crs = null)
     {
         // The extents once (a big drawing's walk takes seconds), for the units, the summary and the map's test.
         var ext = Extents(doc);
@@ -343,9 +365,14 @@ public static class DxfImport
             layers.Add((JsonNode)new JsonObject { ["name"] = name, ["color"] = l?.Color ?? "#18181b", ["visible"] = l?.Visible ?? true, ["locked"] = l?.Locked ?? false, ["count"] = perLayer.GetValueOrDefault(name), ["lineType"] = DxfCurves.LineType(l?.LineType, l != null ? doc.LineTypes.GetValueOrDefault(l.LineType) : null) });
         }
         var view = viewId != null ? Views.Find(m, viewId) : null;
+        foreach (var (k, v) in doc.LeftOut) other[k] = other.GetValueOrDefault(k) + v;
         return new JsonObject
         {
             ["version"] = doc.Version,
+            // DXF or DWG (read by the DWG reader into the same document), and a DWG's release as CAD programs name it ("2018").
+            ["format"] = doc.Format,
+            ["release"] = doc.Format == "DWG" ? DwgRelease(doc.Version) : null,
+            ["leftOutNote"] = doc.LeftOut.Count > 0 ? DwgLeftOutNote(doc) : null,
             // What $INSUNITS says (its code, and its unit's name; null: unitless, 0 or none), beside what the import takes (decision 998, stage 3).
             ["units"] = new JsonObject
             {
@@ -366,9 +393,18 @@ public static class DxfImport
                 ["likely"] = mapUnits != null,
                 ["units"] = DxfUnits.Name(mapUnits ?? 1),
                 ["georeferenced"] = GeoRef.Georeferenced(m), ["crs"] = Location.Crs(m),
+                // What placing it by the map would read its coordinates in, and whether the user must confirm it (forum topic 645).
+                ["geo"] = GeoChecks.Assess(m, crs, MapSample(ext, mapUnits ?? 1)).ToJson(),
             },
         };
     }
+
+    /// <summary>A drawing's coordinates as the map check reads them (<see cref="GeoChecks.Assess"/>): its extents' corners and middle, in metres.</summary>
+    public static List<(double X, double Y)> MapSample((Vec2 Min, Vec2 Max)? ext, double factor) => ext is not { } e ? [] :
+    [
+        (e.Min.X * factor, e.Min.Y * factor), (e.Max.X * factor, e.Min.Y * factor), (e.Max.X * factor, e.Max.Y * factor),
+        (e.Min.X * factor, e.Max.Y * factor), ((e.Min.X + e.Max.X) / 2 * factor, (e.Min.Y + e.Max.Y) / 2 * factor),
+    ];
 
     // ------------------------------------------------------------ the import
 
@@ -520,19 +556,30 @@ public static class DxfImport
             Hatches++;
         }
 
-        public void AddText(Vec2 at, string text, double heightMm, double angleDeg, string layer, string? color)
+        /// <summary>
+        /// A text sized in the model (report #377): its height meant at this view's scale, so it grows and shrinks with the drawing
+        /// when the view's scale changes; an annotative one, or all with <c>textSize</c> "paper", keeps its height on the paper.
+        /// </summary>
+        void Sized(JsonObject attrs, bool annotative)
+        {
+            if (o.TextSize == "model" || o.TextSize == "file" && !annotative) attrs[Lapin.Drafting.Texts.ModelScaleKey] = Math.Round(_mm * 1000, 6);
+        }
+
+        public void AddText(Vec2 at, string text, double heightMm, double angleDeg, string layer, string? color, bool annotative = false)
         {
             var attrs = new JsonObject { ["viewId"] = view.Id, ["at"] = new JsonArray(Math.Round(at.X, 9), Math.Round(at.Y, 9)), ["text"] = text, ["angle"] = Math.Round(angleDeg, 4), ["layer"] = layer, ["overrides"] = new JsonObject { ["height"] = Math.Round(heightMm, 3) } };
             if (color != null) attrs["overrides"]!["color"] = color;
+            Sized(attrs, annotative);
             Put(new Entity(ctx.NewId(), IfcClass.Annotation, text.Length > 24 ? text[..24] + "…" : text, attrs, "TEXT"));
             Texts++;
         }
 
         /// <summary>A formatted text (forum topic 409): its paragraphs as `rich`, their plain words as `text`, its anchor and width.</summary>
-        public void AddRichText(Vec2 at, List<RichPara> paras, double heightMm, double angleDeg, string layer, string? color, double? width, string anchor)
+        public void AddRichText(Vec2 at, List<RichPara> paras, double heightMm, double angleDeg, string layer, string? color, double? width, string anchor, bool annotative = false)
         {
             var attrs = new JsonObject { ["viewId"] = view.Id, ["at"] = new JsonArray(Math.Round(at.X, 9), Math.Round(at.Y, 9)), ["angle"] = Math.Round(angleDeg, 4), ["layer"] = layer, ["overrides"] = new JsonObject { ["height"] = Math.Round(heightMm, 3) }, ["anchor"] = anchor };
             if (color != null) attrs["overrides"]!["color"] = color;
+            Sized(attrs, annotative);
             if (width is > 0) attrs["width"] = Math.Round(width.Value, 9);
             var text = RichText.Write(attrs, null, RichText.ToJson(paras));
             Put(new Entity(ctx.NewId(), IfcClass.Annotation, Lapin.Drafting.Texts.NameOf(text), attrs, "TEXT"));
@@ -659,26 +706,56 @@ public static class DxfImport
     }
 
     /// <summary>
-    /// A drawing in map coordinates into a plan: its units to metres, then eastings and northings through the
-    /// survey point and the angle to true north (<see cref="GeoRef.ToPlan"/>). A project not yet tied to the map
-    /// is tied by it: the survey point at the plan's origin, on the drawing's lower-left corner rounded to the metre,
-    /// in the system its coordinates look like when the project has none.
+    /// A drawing in map coordinates into a plan: its units to metres, from the system it is in to the project's, then eastings
+    /// and northings through the survey point and the angle to true north (<see cref="GeoRef.ToPlan"/>). A project not yet tied
+    /// to the map is tied by it: the survey point at the plan's origin, on the drawing's lower-left corner rounded to the metre,
+    /// in the drawing's system when the project has none. Its system is checked first as the Site tab's imports check theirs
+    /// (forum topic 645, <see cref="GeoChecks.Assess"/>): a DXF names none, so one in no system the caller names, or one that
+    /// would land more than 50 km from the survey point, is refused unless the user confirmed it (<c>confirm</c>); a link read
+    /// again (<paramref name="again"/>) was placed when it was made. Nothing of the project's location is changed but that tie.
     /// </summary>
-    static Affine MapFrame(ICommandContext ctx, DxfDocument doc, Entity view, double factor)
+    static (Affine Frame, string? Crs) MapFrame(ICommandContext ctx, DxfDocument doc, Entity view, double factor, DxfImportOptions o, bool again)
     {
         if (view.Str("kind") is not (null or "plan")) throw new CommandException("A drawing in map coordinates goes into a plan.");
+        var ext = Extents(doc);
+        var check = GeoChecks.Assess(ctx.Model, o.Crs, MapSample(ext, factor));
+        if (check.NeedsConfirm && !o.Confirm && !again) throw GeoChecks.Refusal(check);
+        // Read in the system named, else the one the check settled on (the project's, or what the numbers look like).
+        var from = GeoRef.Get(o.Crs)?.Id ?? (check.Status == "local" ? null : check.From);
         if (!GeoRef.Georeferenced(ctx.Model))
         {
-            var ext = Extents(doc) ?? throw new CommandException("The drawing is empty.");
-            var (e0, n0) = (ext.Min.X * factor, ext.Min.Y * factor);
+            var e = ext ?? throw new CommandException("The drawing is empty.");
+            var (e0, n0) = (e.Min.X * factor, e.Min.Y * factor);
             if (!GeoRef.LooksLikeMap([(e0, n0)])) throw new CommandException("The drawing's coordinates are not a map's (eastings and northings): place it by its origin instead, or tie the project to the map first (Manage → Location).");
-            Location.Georeference(ctx, Location.Crs(ctx.Model) ?? GeoRef.Guess([(e0, n0)]), Math.Round(e0), Math.Round(n0));
+            // The project's own system when it has one (the corner converted into it), else the drawing's.
+            var tie = Location.Crs(ctx.Model) ?? from;
+            var (te, tn) = from != null && tie != null && from != tie && GeoRef.Get(tie) != null ? GeoRef.Convert(from, tie, e0, n0) : (e0, n0);
+            Location.Georeference(ctx, tie, Math.Round(te), Math.Round(tn));
         }
-        // plan = survey + R·(e − E0, n − N0), R the turn from the map's axes to the plan's (GeoRef.ToPlan).
-        var o = GeoRef.ToPlan(ctx.Model, 0, 0);
-        var ex = GeoRef.ToPlan(ctx.Model, 1, 0) - o;
-        var ny = GeoRef.ToPlan(ctx.Model, 0, 1) - o;
-        return Affine.Scale(factor, factor).Then(new Affine(ex.X, ny.X, ex.Y, ny.Y, o.X, o.Y));
+        var toPlan = MapToPlan(ctx.Model);
+        var frame = Affine.Scale(factor, factor);
+        // A drawing in another system than the project's: carried by the similarity nearest the conversion over its extents.
+        var project = Location.Crs(ctx.Model);
+        if (from != null && project != null && from != project && GeoRef.Get(project) != null && ext is { } x)
+        {
+            var (sim, _) = GeoChecks.LocalSimilarity(from, project, (x.Min.X * factor, x.Min.Y * factor), (x.Max.X * factor, x.Max.Y * factor));
+            frame = frame.Then(new Affine(sim.A, sim.B, sim.C, sim.D, sim.Tx, sim.Ty));
+        }
+        return (frame.Then(toPlan), from);
+    }
+
+    /// <summary>
+    /// The project's map coordinates to its plan (<see cref="GeoRef.ToPlan"/>) as an affine map: plan = survey + R·(e − E0, n − N0),
+    /// R the turn from the map's axes to the plan's. The turn is taken at the survey point (E0, N0), not at the map's zero millions
+    /// of metres away, where the difference of two far points would be off by millimetres at an angle to true north.
+    /// </summary>
+    public static Affine MapToPlan(IModelView m)
+    {
+        var (er, nr) = Location.Survey(m) is { } sv ? (sv.Easting ?? 0, sv.Northing ?? 0) : (0, 0);
+        var p0 = GeoRef.ToPlan(m, er, nr);
+        var ex = GeoRef.ToPlan(m, er + 1, nr) - p0;
+        var ny = GeoRef.ToPlan(m, er, nr + 1) - p0;
+        return new Affine(ex.X, ny.X, ex.Y, ny.Y, p0.X - ex.X * er - ny.X * nr, p0.Y - ex.Y * er - ny.Y * nr);
     }
 
     public static JsonObject Import(ICommandContext ctx, DxfDocument doc, DxfImportOptions o, string fileName)
@@ -692,7 +769,8 @@ public static class DxfImport
         // In map coordinates a drawing is in its own unit when that is a map's, else in metres (a cadastral plan's kilometres would read as millimetres).
         var (factor, guessed) = o.UnitFactor is { } uf ? (uf, false) : o.Map ? (MapUnits(doc) ?? 1, false) : Units(doc);
         var flip = !o.Map && (o.Flip ?? FlipFor(view));
-        var root = o.Map ? MapFrame(ctx, doc, view, factor)
+        var (mapFrame, mapCrs) = o.Map ? MapFrame(ctx, doc, view, factor, o, o.LinkId != null) : (Affine.Identity, (string?)null);
+        var root = o.Map ? mapFrame
             : Affine.Scale(flip ? -factor * o.Scale : factor * o.Scale, factor * o.Scale).Then(Affine.Rotate(o.RotationDeg)).Then(Affine.Translate(o.At));
         // A link: made now, or (a reload) emptied of what it held.
         Entity? link = null;
@@ -820,6 +898,13 @@ public static class DxfImport
         var notes = new JsonArray();
         var made = Surfaces(ctx, view, doc, run, surfaces, plan ? null : root.Inverse().Then(surfaceRoot), factor * o.Scale, fileName, o.SurfacesToTerrain, notes);
         run.Finish();
+        // A DWG's entities its reader does not bring in yet (hatches, dimensions, splines…: docs/plan-dwg.md): counted as skipped,
+        // and said, since the same drawing saved as DXF brings them.
+        if (doc.LeftOut.Count > 0)
+        {
+            foreach (var (k, v) in doc.LeftOut) run.Skipped[k] = run.Skipped.GetValueOrDefault(k) + v;
+            notes.Add((JsonNode)DwgLeftOutNote(doc));
+        }
         // What Lapin does not read, said once: ACIS bodies (3DSOLID, BODY, REGION, the SURFACE family) are counted as skipped.
         var acis = run.Skipped.Where(kv => Acis.Contains(kv.Key)).ToList();
         if (acis.Count > 0)
@@ -835,6 +920,8 @@ public static class DxfImport
             ["units"] = DxfUnits.Name(factor), ["unitsGuessed"] = guessed, ["flipped"] = flip, ["linkId"] = link?.Id, ["importId"] = importId,
             ["symbols"] = run.Symbols, ["instances"] = run.Instances,
             ["surfaces"] = made.ToJson(), ["notes"] = notes,
+            // By the map: the system its coordinates were read in (forum topic 645).
+            ["crs"] = mapCrs,
         };
     }
 
@@ -1141,8 +1228,15 @@ public static class DxfImport
         var h = t.Height * f.Factor;
         var dir = new Vec2(Math.Cos(angle * Math.PI / 180), Math.Sin(angle * Math.PI / 180));
         var at = centre - dir * (TextWidth(t.Value, h) / 2) - dir.Perp * (h / 2);
-        run.AddText(at, t.Value, h / scaleMm, angle, layer, color);
+        run.AddText(at, t.Value, h / scaleMm, angle, layer, color, Annotative(t));
     }
+
+    /// <summary>
+    /// Whether a DXF text is annotative (report #377): AutoCAD and BricsCAD mark one with the extended data of AcadAnnotative
+    /// (AnnotativeData, its version, then 1 when it is on). A text without it is sized in the model.
+    /// </summary>
+    public static bool Annotative(DxfEntity t) =>
+        t.XData?.GetValueOrDefault("AcadAnnotative") is { } x && (x.Count < 3 || x[2].Trim() == "1");
 
     /// <summary>
     /// A formatted MTEXT as one Lapin text (forum topic 409): at its insertion point through the frame, anchored as its attachment
@@ -1157,7 +1251,7 @@ public static class DxfImport
             Math.Abs(r.Height - 1) > 1e-6 ? Math.Round(r.Height * hMm, 3) : null))), p.Align == "left" ? null : p.Align, p.List, p.Level)).ToList();
         if (RichText.Plain(paras).Trim().Length == 0) return;
         var width = t.RichWidth > 0 ? t.RichWidth * f.Factor : (double?)null;
-        run.AddRichText(f.Apply(t.RichAt), paras, hMm, Math.Round(angle, 4), layer, color, width, Texts.Anchors[t.RichAttach - 1]);
+        run.AddRichText(f.Apply(t.RichAt), paras, hMm, Math.Round(angle, 4), layer, color, width, Texts.Anchors[t.RichAttach - 1], Annotative(t));
     }
 
     /// <summary>
@@ -1247,7 +1341,7 @@ public static class DxfImport
         r.Query("dxfInfo", (q, a) =>
         {
             var (doc, _) = Load(a);
-            return Info(q.Model, doc, (string?)a["viewId"]);
+            return Info(q.Model, doc, (string?)a["viewId"], (string?)a["crs"] is { Length: > 0 } crs ? crs : null);
         });
 
         // The DXF into a view, as drafting: one undo step.

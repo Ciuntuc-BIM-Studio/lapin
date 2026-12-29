@@ -147,7 +147,7 @@ export function RulesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide templates rules-dialog" role="dialog" aria-label="Rules" data-dialog="rules" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Rules</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Rules</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body tpl-body">
           <aside className="tpl-list">
             <div className="row">
@@ -323,7 +323,7 @@ function NdpsEditor({ values, readOnly, onChange, setProblem, readFailures }: { 
                 <td><Draft numeric className="num" disabled={held} style={{ width: 84 }} placeholder="none" testid={`rule-ndp-cap-${i}`}
                   value={cap(p) == null ? '' : String(cap(p))}
                   onCommit={(t) => put(i, { values: { ...p.values, leverArmMax: t.trim() === '' ? null : Number(t) } })} /></td>
-                <td>{!readOnly && <button type="button" className="btn" title="Remove it" disabled={busy} data-field={`rule-ndp-remove-${i}`} onClick={() => { const next = removeNdpProfile(values, i); setProblem(ndpProblem(next)); send(next); }}><Trash2 size={13} /></button>}</td>
+                <td>{!readOnly && <button type="button" className="btn" title="Remove it" aria-label="Remove it" disabled={busy} data-field={`rule-ndp-remove-${i}`} onClick={() => { const next = removeNdpProfile(values, i); setProblem(ndpProblem(next)); send(next); }}><Trash2 size={13} /></button>}</td>
               </tr>
             ))}
           </tbody>
@@ -381,7 +381,7 @@ function PackListEditor({ spec, intro, none, add, values, readOnly, onChange, se
                     </td>
                   );
                 })}
-                <td>{!readOnly && <button type="button" className="btn" title="Remove it" disabled={busy} data-field={`rule-${spec.section}-remove-${i}`} onClick={() => send(removePackItem(values, spec, i))}><Trash2 size={13} /></button>}</td>
+                <td>{!readOnly && <button type="button" className="btn" title="Remove it" aria-label="Remove it" disabled={busy} data-field={`rule-${spec.section}-remove-${i}`} onClick={() => send(removePackItem(values, spec, i))}><Trash2 size={13} /></button>}</td>
               </tr>
             ))}
           </tbody>
@@ -434,7 +434,7 @@ export function BestPracticesEditor({ values, readOnly, onChange, setProblem, re
                     testid={`rule-best-practice-limit-${i.key}`} onCommit={(t) => put(i.key, { limit: Number(t) })} /></td>
                   <td><Draft value={i.source ?? ''} disabled={readOnly || busy} style={{ width: 180 }}
                     testid={`rule-best-practice-source-${i.key}`} onCommit={(t) => put(i.key, { source: t })} /></td>
-                  <td>{!readOnly && <button type="button" className="btn" title="Remove it" disabled={busy} data-field={`rule-best-practice-remove-${i.key}`} onClick={() => remove(i.key)}><Trash2 size={13} /></button>}</td>
+                  <td>{!readOnly && <button type="button" className="btn" title="Remove it" aria-label="Remove it" disabled={busy} data-field={`rule-best-practice-remove-${i.key}`} onClick={() => remove(i.key)}><Trash2 size={13} /></button>}</td>
                 </tr>
               );
             })}
@@ -461,7 +461,7 @@ function StairsEditor({ values, readOnly, onChange, setProblem }: { values: Sect
   return (
     <div data-testid="rules-stairs">
       <table className="layer-table rules-table">
-        <thead><tr><th>Stair set</th>{sets.map((s) => <th key={s}><span data-no-i18n>{s}</span>{!readOnly && !BUILTIN_SETS.includes(s) && <button type="button" className="icon mini" title="Remove this set" onClick={() => onChange(removeStairSet(values, s))}><X size={10} /></button>}</th>)}</tr></thead>
+        <thead><tr><th>Stair set</th>{sets.map((s) => <th key={s}><span data-no-i18n>{s}</span>{!readOnly && !BUILTIN_SETS.includes(s) && <button type="button" className="icon mini" title="Remove this set" aria-label="Remove this set" onClick={() => onChange(removeStairSet(values, s))}><X size={10} /></button>}</th>)}</tr></thead>
         <tbody>
           {STAIR_FIELDS.map((f) => (
             <tr key={f.key}>
@@ -502,7 +502,7 @@ function StepsTable({ steps, what, upLabel, unit, by, readOnly, onChange }: { st
           <tr key={i}>
             <td>{i < steps.length - 1 ? <NumberField value={s.upTo} suffix={unit} readOnly={readOnly} min={1} onCommit={(n) => { if (n != null) onChange(setStep(steps, i, { upTo: n })); }} /> : <span className="muted small">beyond</span>}</td>
             <td><NumberField value={s.factor} readOnly={readOnly} min={0.5} max={50} onCommit={(n) => { if (n != null) onChange(setStep(steps, i, { factor: n })); }} /></td>
-            <td>{!readOnly && steps.length > 1 && <button type="button" className="icon mini" title="Remove this step" onClick={() => onChange(removeStep(steps, i))}><X size={11} /></button>}</td>
+            <td>{!readOnly && steps.length > 1 && <button type="button" className="icon mini" title="Remove this step" aria-label="Remove this step" onClick={() => onChange(removeStep(steps, i))}><X size={11} /></button>}</td>
           </tr>
         ))}
       </tbody>
@@ -525,10 +525,10 @@ function RebarEditor({ values, readOnly, onChange, setProblem }: { values: Secti
     <div data-testid="rules-rebar">
       <h4 className="eyebrow">Steels offered</h4>
       <div className="row wrap">
-        {steels.map((s) => <span key={s} className="chip"><span data-no-i18n>{s}</span>{!readOnly && steels.length > 1 && <button type="button" className="icon mini" title="Take this steel off the list" onClick={() => onChange(removeSteel(values, s))}><X size={10} /></button>}</span>)}
+        {steels.map((s) => <span key={s} className="chip"><span data-no-i18n>{s}</span>{!readOnly && steels.length > 1 && <button type="button" className="icon mini" title="Take this steel off the list" aria-label="Take this steel off the list" onClick={() => onChange(removeSteel(values, s))}><X size={10} /></button>}</span>)}
         {!readOnly && <>
           <input placeholder="New steel" value={steel} data-field="rules-new-steel" onChange={(e) => setSteel(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && steel.trim()) { onChange({ ...values, steels: addSteel(steels, steel) }); setSteel(''); } }} />
-          <button type="button" className="icon" title="Add the steel" disabled={!steel.trim()} onClick={() => { onChange({ ...values, steels: addSteel(steels, steel) }); setSteel(''); }}><Plus size={13} /></button>
+          <button type="button" className="icon" title="Add the steel" aria-label="Add the steel" disabled={!steel.trim()} onClick={() => { onChange({ ...values, steels: addSteel(steels, steel) }); setSteel(''); }}><Plus size={13} /></button>
         </>}
       </div>
       <table className="layer-table rules-table" data-testid="rules-steel-info">
@@ -611,13 +611,13 @@ function BoltsEditor({ values, readOnly, onChange, setProblem }: { values: Secti
                 if (next === grades) { e.target.value = g; setProblem('A grade is 1 to 20 characters and not already in the list.'); return; }
                 onChange({ ...values, grades: next });
               }} />
-            {!readOnly && grades.length > 1 && <button type="button" className="icon mini" title="Take this grade off the list" onClick={() => onChange({ ...values, grades: removeGrade(grades, i) })}><X size={10} /></button>}
+            {!readOnly && grades.length > 1 && <button type="button" className="icon mini" title="Take this grade off the list" aria-label="Take this grade off the list" onClick={() => onChange({ ...values, grades: removeGrade(grades, i) })}><X size={10} /></button>}
           </li>
         ))}
       </ul>
       {!readOnly && <div className="row">
         <input placeholder="New grade" value={grade} data-field="rules-new-grade" onChange={(e) => setGrade(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && grade.trim()) add(); }} />
-        <button type="button" className="icon" title="Add the grade" disabled={!grade.trim()} onClick={add}><Plus size={13} /></button>
+        <button type="button" className="icon" title="Add the grade" aria-label="Add the grade" disabled={!grade.trim()} onClick={add}><Plus size={13} /></button>
       </div>}
       <p className="muted small">These are the grades a steel connection can be given, in its properties and in the hall's connections.</p>
     </div>
@@ -689,7 +689,7 @@ function LoadsEditor({ values, readOnly, onChange, setProblem }: { values: Loads
         {names.map((n) => (
           <span key={n} className={`chip${n === name ? ' on' : ''}`}>
             <button type="button" className="link-button" data-load-set={n} onClick={() => setChosen(n)} data-no-i18n>{n}</button>
-            {!readOnly && !BUILTIN_LOAD_SETS.includes(n) && <button type="button" className="icon mini" title="Remove this set" onClick={() => onChange(removeLoadSet(values, n))}><X size={10} /></button>}
+            {!readOnly && !BUILTIN_LOAD_SETS.includes(n) && <button type="button" className="icon mini" title="Remove this set" aria-label="Remove this set" onClick={() => onChange(removeLoadSet(values, n))}><X size={10} /></button>}
           </span>
         ))}
         {!readOnly && <>
@@ -732,7 +732,7 @@ function LoadsEditor({ values, readOnly, onChange, setProblem }: { values: Loads
           {Object.entries(set.safetyClasses).map(([c, g]) => (
             <tr key={c}><td data-no-i18n>{c}</td>
               <td data-rule={`loads.${name}.class.${c}`}><NumberField value={g} readOnly={readOnly} min={0.5} max={1.5} onCommit={(n) => { if (n != null) put(setSafetyClass(set, c, n)); }} /></td>
-              <td>{!readOnly && <button type="button" className="icon mini" title="Remove this class" onClick={() => put(removeSafetyClass(set, c))}><X size={11} /></button>}</td></tr>
+              <td>{!readOnly && <button type="button" className="icon mini" title="Remove this class" aria-label="Remove this class" onClick={() => put(removeSafetyClass(set, c))}><X size={11} /></button>}</td></tr>
           ))}
         </tbody>
         {!readOnly && <tfoot><tr><td colSpan={3}><span className="row">
@@ -750,7 +750,7 @@ function LoadsEditor({ values, readOnly, onChange, setProblem }: { values: Loads
             <tr key={i}>
               <td><NumberField value={z.from} suffix="kN/m²" readOnly={readOnly} min={0} max={20} onCommit={(n) => { if (n != null) put(setSnowZone(set, i, { from: n })); }} /></td>
               <td><PsiFields psi={z.psi} readOnly={readOnly} test={`loads.${name}.snow.${i}`} onChange={(k, v) => put(setSnowZone(set, i, { psi: { ...z.psi, [String(k)]: v } }))} /></td>
-              <td>{!readOnly && <button type="button" className="icon mini" title="Remove this zone" onClick={() => put(removeSnowZone(set, i))}><X size={11} /></button>}</td>
+              <td>{!readOnly && <button type="button" className="icon mini" title="Remove this zone" aria-label="Remove this zone" onClick={() => put(removeSnowZone(set, i))}><X size={11} /></button>}</td>
             </tr>
           ))}
         </tbody>
@@ -796,9 +796,9 @@ function StackPanel({ list, item }: { list: RulesListT; item: RulesListT['items'
           <li key={id} data-stack-pack={id} className="row">
             <span data-no-i18n>{name(id)}</span>{i === 0 && <span className="chip">On top</span>}
             <span className="grow" />
-            <button type="button" className="icon mini" title="Up: its values over the ones above it now" disabled={i === 0} onClick={() => set(moveInStack(stack, id, 1))}><ArrowUp size={11} /></button>
-            <button type="button" className="icon mini" title="Down" disabled={i === top.length - 1} onClick={() => set(moveInStack(stack, id, -1))}><ArrowDown size={11} /></button>
-            <button type="button" className="icon mini" title="Take it out of the stack (the pack stays in the project)" onClick={() => set(stack.filter((x) => x !== id))}><X size={11} /></button>
+            <button type="button" className="icon mini" title="Up: its values over the ones above it now" aria-label="Up: its values over the ones above it now" disabled={i === 0} onClick={() => set(moveInStack(stack, id, 1))}><ArrowUp size={11} /></button>
+            <button type="button" className="icon mini" title="Down" aria-label="Down" disabled={i === top.length - 1} onClick={() => set(moveInStack(stack, id, -1))}><ArrowDown size={11} /></button>
+            <button type="button" className="icon mini" title="Take it out of the stack (the pack stays in the project)" aria-label="Take it out of the stack (the pack stays in the project)" onClick={() => set(stack.filter((x) => x !== id))}><X size={11} /></button>
           </li>
         ))}
         <li className="muted small">Lapin's values, under every pack</li>

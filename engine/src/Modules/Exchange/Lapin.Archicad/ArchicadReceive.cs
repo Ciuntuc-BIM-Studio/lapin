@@ -401,6 +401,8 @@ public static class ArchicadReceive
         storeys.Finish(edit);
         // The types the native walls and slabs took, and the materials, tagged with their Archicad attributes' GUIDs for the next receive.
         var types = ArchicadTypes.Tag(edit, a, offered, recognition?.CreatedTypes ?? new HashSet<string>(), changedComposites, materialReport);
+        // Archicad's cut drawing (report #385): the building materials' fills and pens on their materials, the composites' lines on their types; the user's own kept.
+        types["look"] = ArchicadGraphics.Apply(edit, a, draft);
         var now = Existing(m, key).Where(e => (string?)(e.Attrs[Key] as JsonObject)?["role"] is null or "element").ToList();
         var drawing = Existing(m, key).Where(e => (string?)(e.Attrs[Key] as JsonObject)?["role"] == "drawing").Select(e => (string?)(e.Attrs[Key] as JsonObject)?["guid"]).Distinct().Count();
         var nativeNow = now.Count(e => !StoredBodies.Has(e));

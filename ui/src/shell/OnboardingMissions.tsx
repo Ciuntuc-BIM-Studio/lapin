@@ -13,6 +13,7 @@ import { useSession } from '../engine/session';
 import { useUi } from '../app/store';
 import { activate, findTool } from '../platform/modules';
 import { useWalk } from '../viewport/walk';
+import { Docked } from './OverlayDock';
 
 export function OnboardingMissions() {
   const open = useOnboarding((s) => s.open);
@@ -52,22 +53,27 @@ export function OnboardingMissions() {
 
   if (minimized) {
     return (
-      <button type="button" className="mission-pill" data-testid="mission-pill" onClick={() => setMinimized(false)}>
+      <Docked at="bl" order={3}><button data-overlay="mission-pill" type="button" className="mission-pill" data-testid="mission-pill" onClick={() => setMinimized(false)}>
         <Sparkles size={13} />
         <span>Missions</span>
         <span className="mission-count">{totalDone}/{all.length}</span>
-      </button>
+      </button></Docked>
     );
   }
 
   return (
-    <aside className="mission-card" role="region" aria-label="Interactive missions" data-testid="mission-card">
+    <>
+    {/* Where the view is too short for the card, its pill stands in its place (shell/OverlayDock.tsx, `low`); a click puts the card away. */}
+    <Docked at="bl" order={3} whenSqueezed><button data-overlay="mission-pill" type="button" className="mission-pill" data-testid="mission-pill" title="Missions: the window is too small for the card" onClick={() => setMinimized(true)}>
+      <Sparkles size={13} /><span>Missions</span><span className="mission-count">{totalDone}/{all.length}</span>
+    </button></Docked>
+    <Docked at="bl" order={3} low><aside data-overlay="mission-card" className="mission-card" role="region" aria-label="Interactive missions" data-testid="mission-card">
       <header className="mission-head">
         <span className="mission-title"><Compass size={14} /><span>Missions</span><span data-no-i18n> · </span><span>{WORKSPACE_LABELS[workspace]}</span></span>
         <span className="mission-count">{totalDone}/{all.length}</span>
-        <button type="button" className="icon mini" title="Reset progress" onClick={resetOnboarding}><RotateCcw size={12} /></button>
-        <button type="button" className="icon mini" title="Minimize" onClick={() => setMinimized(true)}>–</button>
-        <button type="button" className="icon mini" title="Close" onClick={closeOnboarding}><X size={13} /></button>
+        <button type="button" className="icon mini" title="Reset progress" aria-label="Reset progress" onClick={resetOnboarding}><RotateCcw size={12} /></button>
+        <button type="button" className="icon mini" title="Minimize" aria-label="Minimize" onClick={() => setMinimized(true)}>–</button>
+        <button type="button" className="icon mini" title="Close" aria-label="Close" onClick={closeOnboarding}><X size={13} /></button>
       </header>
       <div className="mission-bar" aria-hidden="true"><span style={{ width: `${pct}%` }} /></div>
       <div className="mission-tabs" role="tablist">
@@ -98,6 +104,7 @@ export function OnboardingMissions() {
           <Play size={12} /><span>Reset sandbox model</span>
         </button>
       </footer>
-    </aside>
+    </aside></Docked>
+    </>
   );
 }

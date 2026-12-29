@@ -206,3 +206,58 @@ drawn and a typed closure are one thing.
     front. Done for a monoblock box the wall covers in front (decision 1832, forum topic 388): the head's finish (the reveal's or a
     closure's) lines only the covering's underside, from the face to the box's front, never the box; the box type's **Finish
     returned under the box** (on by default) turns it off. A box with no wall in front of it has no head finish on its side.
+
+## 7. Free tops and bottoms shaped as free ends (GitHub #381; proposed, decision 4939; stage 1 built, decisions 4993–4996)
+
+**The request.** A wall type's **Free ends** offer straight, wrapped, layers returned (a number of layers, one face or both,
+the layers marked **Wraps**, the layers' priorities since decision 4938), chamfered, bullnose, pointed, cased and a drawn
+profile; **Wrap at top** offers only the outer layer of one face (decision 1831), and the bottom offers nothing. For precast
+concrete and CLT panels the top and the bottom edges need the same vocabulary: a sandwich panel's outer wythe returning over
+the insulation at its top and bottom, a chamfered or bullnosed precast edge, a CLT panel's edge cased by a board.
+
+**What exists.** `WallEndShapes` builds an end's shape in plan, from the layers' bands across the wall: how far each band
+stops short of the end, the turned bands' outlines round it (`Shaping.Corners`), half-planes and kept regions for the cut
+shapes, a casing part. `WallTopWrap` caps a free top by lowering every layer but the cap by the cap's thickness and running
+the cap over the whole width; it decides whether the top is free (no roof, attached body or own top planes; no floor sitting
+on it, no wall standing on it).
+
+**How.** One shape description for the three edges, `Spec` as today, read from `topShape` / `bottomShape` on the type and the
+wall (`wrapTop` stays read as `wrap` with its face, as `wrapEnds` is under the end shapes):
+
+1. *Top and bottom, wrap and return* (S1): the same `Side` reckoning as the ends (turns from the face, a number of layers that may
+   take the core in, the marks, the priorities, both faces meeting between), applied in the wall's height instead of its length:
+   each band's top (bottom) lowered (raised) by what turns outside it, the turned bands running on across to where their reach
+   stops. The wall is still built as today, layer by layer, the turned band's cross-section in height given the extra leg. Where a
+   shaped end meets a shaped top, the outer turned layer of the end and of the top is one body (as the wrap at top merges with
+   the wrapped ends today), the inner ones mitred at the corner.
+2. *Chamfer, bullnose, pointed* (S2): half-planes in the wall's vertical section, cutting every layer's extrusion along the axis
+   (a clip of each layer's solid by a prism; straight walls first).
+3. *Cased, custom profile* (S3): the casing as a part of its own (`top`, `bottom`), a drawn profile used for wall edges.
+4. *Curved and leaning walls* (S4), as for the ends and the wrap at top today.
+
+**When a bottom is free** (the user's answer, decision 4994). A top is shaped only when nothing covers it (today's rule). A
+bottom is shaped only when nothing is under it: no floor whose thickness takes in the wall's base, no wall whose top is the
+wall's base along it, no body its bottom follows (`WallBottoms`). For a precast panel on a mortar bed or a bearing pad, the bottom
+shape's own `free: true` (**On a bearing pad**, off by default) shapes it whatever it stands on. A bottom following bodies under
+it is never shaped (the Problems panel says why).
+
+**The user's answers (29.12.2026).**
+
+1. Stage 1 only: wrap and return at the top and the bottom (decision 4993); S2–S3 stay proposed.
+2. A bottom shape applies only where the bottom is free, or where its shape says `free` (above; decision 4994).
+3. Where a returned end meets a returned top, the outer layer runs round the corner as one piece and the inner layers mitre
+   (decision 4995): each turned layer's pieces (its own body, its leg over the end, its leg over the top) are made one body
+   (`MergeTouching` by layer), so the outer layer covers the end and the top together and each inner layer meets its own turn at
+   the corner with no joint.
+4. Stage 1 is enough for the panels in view for now.
+
+**Stage 1, built (decisions 4993–4996).** `WallEdgeShapes` (`topShape`, `bottomShape` on a wall type and a wall:
+`{shape: straight | wrap | return, face, layers?, free?}`; `wrapTop` read as a wrap of its face where no `topShape` is set, built as before
+(the marks and the priorities not read, so a project made before keeps its walls), and a `wrapTop` set clears the `topShape`), the turns reckoned by `WallEndShapes.Turned`, the one function the ends use (the face or both, the number
+of layers that may take the core in, the Wraps marks, the priorities of decision 4938). In `Walls` each band at a shaped edge
+has one region (or two, where both faces' turns meet inside it, the band's footprint split on that line): its shortening and the
+turned layers over it, each extruded over the band's footprint at its set-back; the band's body stops its deepest shortening
+short, the rest of it on the other side of the meeting line added and merged. Curved and leaning walls not yet (as before); no
+stored data changes, so no upgrade. Tests: `WallEdgeShapeTests`. Properties: **Shape at top** and **Shape at bottom** on a straight
+wall (Advanced → Ends) and in Wall types (under **Free ends**). IFC stays as for the ends (Lapin_Intent carries the shapes, the IFC
+layer set unchanged).

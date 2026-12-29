@@ -136,8 +136,8 @@ export function GenerateDialog() {
       <div key={s.key} className={`gen-step${s.on ? '' : ' off'}`} data-step={s.key}>
         <div className="row">
           <span className="gen-order">
-            <button type="button" className="icon mini" title="Earlier" disabled={i === 0} onClick={() => change({ ...spec!, steps: moveStep(spec!.steps, i, i - 1) })}><ArrowUp size={11} /></button>
-            <button type="button" className="icon mini" title="Later" disabled={i === spec!.steps.length - 1} onClick={() => change({ ...spec!, steps: moveStep(spec!.steps, i, i + 1) })}><ArrowDown size={11} /></button>
+            <button type="button" className="icon mini" title="Earlier" aria-label="Earlier" disabled={i === 0} onClick={() => change({ ...spec!, steps: moveStep(spec!.steps, i, i - 1) })}><ArrowUp size={11} /></button>
+            <button type="button" className="icon mini" title="Later" aria-label="Later" disabled={i === spec!.steps.length - 1} onClick={() => change({ ...spec!, steps: moveStep(spec!.steps, i, i + 1) })}><ArrowDown size={11} /></button>
           </span>
           <input type="checkbox" checked={s.on} title="Make this step's tasks" onChange={(e) => set({ on: e.target.checked })} data-field={`gen-on-${s.key}`} />
           <input className="grow" value={s.name} data-no-i18n onChange={(e) => set({ name: e.target.value })} data-field={`gen-name-${s.key}`} />
@@ -150,7 +150,7 @@ export function GenerateDialog() {
             <option value="FS">FS</option><option value="SS">SS</option>
           </select>
           <NumberField className="gen-lag" integer value={s.lag} title="Lag in working days (negative: an overlap)" onCommit={(v) => { if (v != null) set({ lag: v }); }} />
-          {!demolition && <button type="button" className="icon mini" title="What it builds" onClick={() => setOpen(open === s.key ? null : s.key)}><Pencil size={11} /></button>}
+          {!demolition && <button type="button" className="icon mini" title="What it builds" aria-label="What it builds" onClick={() => setOpen(open === s.key ? null : s.key)}><Pencil size={11} /></button>}
         </div>
         <div className="muted small gen-what">
           {demolition ? <span>the elements the phases demolish</span>
@@ -181,7 +181,7 @@ export function GenerateDialog() {
                 {(s.splitBy ?? []).map((f, i) => (
                   <span className="fs-row" key={i}>
                     <FieldPicker value={f} onPick={(t) => set({ splitBy: (s.splitBy ?? []).map((x, j) => (j === i ? t : x)) })} testId={`gen-split-field-${s.key}-${i}`} />
-                    <button type="button" className="icon mini" title="Remove" onClick={() => { const l = (s.splitBy ?? []).filter((_, j) => j !== i); set({ splitBy: l.length ? l : undefined }); }}><Trash2 size={12} /></button>
+                    <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => { const l = (s.splitBy ?? []).filter((_, j) => j !== i); set({ splitBy: l.length ? l : undefined }); }}><Trash2 size={12} /></button>
                   </span>
                 ))}
                 {(s.splitBy ?? []).length < 4 && <button type="button" className="btn small" onClick={() => set({ splitBy: [...(s.splitBy ?? []), ''] })} data-testid={`gen-add-split-${s.key}`}><Plus size={12} />Field</button>}
@@ -209,7 +209,7 @@ export function GenerateDialog() {
       <div className="dialog wide roof-dialog gen-dialog" data-dialog="planning-generate" data-i18n-ctx="schedule">
         <header className="dialog-head">
           <span className="panel-title">Generate schedule</span>
-          <button type="button" className="icon" onClick={async () => { if (!dirty || await confirmAction(t('Close without applying the changes?'))) close(); }} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={async () => { if (!dirty || await confirmAction(t('Close without applying the changes?'))) close(); }} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <div className="type-list roof-styles">
@@ -220,8 +220,8 @@ export function GenerateDialog() {
             {own.map((s) => (
               <div key={s.id} className="row roof-own">
                 <button type="button" className={`tree-item grow${style === s.id ? ' on' : ''}`} onClick={() => pick(s.id, s.spec)}><span className="grow" data-no-i18n>{s.label}</span></button>
-                <button type="button" className="icon mini" title="Rename" onClick={async () => { const n = await promptText(t('Name of the schedule style'), s.label); if (n?.trim()) void execute('planning.renameScheduleStyle', { styleId: s.id, name: n }); }}><Pencil size={12} /></button>
-                <button type="button" className="icon mini" title="Delete the style" onClick={async () => { if (await confirmAction(t('Delete this schedule style?'))) void execute('planning.deleteScheduleStyle', { styleId: s.id }); }}><Trash2 size={12} /></button>
+                <button type="button" className="icon mini" title="Rename" aria-label="Rename" onClick={async () => { const n = await promptText(t('Name of the schedule style'), s.label); if (n?.trim()) void execute('planning.renameScheduleStyle', { styleId: s.id, name: n }); }}><Pencil size={12} /></button>
+                <button type="button" className="icon mini" title="Delete the style" aria-label="Delete the style" onClick={async () => { if (await confirmAction(t('Delete this schedule style?'))) void execute('planning.deleteScheduleStyle', { styleId: s.id }); }}><Trash2 size={12} /></button>
               </div>
             ))}
             <p className="eyebrow">Templates</p>

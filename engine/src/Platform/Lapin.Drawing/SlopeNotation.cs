@@ -43,4 +43,20 @@ public static class SlopeNotation
 
     /// <summary>The same in the project's notation (<see cref="StyleBook.SlopeNotation"/>).</summary>
     public static string Text(double degrees, StyleBook? book) => Text(degrees, book?.SlopeNotation);
+
+    /// <summary>
+    /// The units a project's roof slopes are typed in (forum topic 646, <see cref="StyleBook.SlopeInput"/>): degrees (the default,
+    /// null) or percent (the rise over the run, as Spanish practice writes a pitch or a fall). Only the typing: a roof keeps its
+    /// pitch in degrees, converted exactly (<see cref="PercentToDegrees"/>), so 2 % comes back as 2 %.
+    /// </summary>
+    public static readonly string[] InputChoices = [Degrees, Percent];
+
+    /// <summary>A slope input unit as stored: percent, else null (degrees, as before).</summary>
+    public static string? InputOf(string? s) => s == Percent ? Percent : null;
+
+    /// <summary>A slope in percent (rise over run × 100) as the degrees a roof keeps.</summary>
+    public static double PercentToDegrees(double percent) => Math.Atan(percent / 100) * 180 / Math.PI;
+
+    /// <summary>A pitch in degrees as its percent (under 90°).</summary>
+    public static double DegreesToPercent(double degrees) => Math.Tan(degrees * Math.PI / 180) * 100;
 }

@@ -20,14 +20,14 @@ import * as THREE from 'three';
 import type { Vec2 } from '../platform/module';
 import { notify, select, useUi } from '../app/store';
 import { pickTarget } from '../platform/groups';
-import { hitAt, rayAt as rayAt3 } from './scene3d';
+import { hitAt, lineworkAt, rayAt as rayAt3 } from './scene3d';
 import { activeStorey, execute, query, useSession } from '../engine/session';
 import { useCameraWhile, type Vec3 } from './camera';
 import { useDrawing } from './drawing';
 import { useCadCanvas, snapShapes, type Aimed } from './cad/aim';
 import { CadOverlay } from './cad/canvas';
 import { CommandLine } from './cad/CommandLine';
-import { cancel, feedElement, feedModel, feedPoint, useCad } from './cad/session';
+import { cancel, clickPoint, feedElement, feedModel, feedPick, feedPoint, useCad } from './cad/session';
 import { useTagHover } from './tagTarget';
 import { nearestOnShape, type Shape } from './cad/shapes';
 import { frameOfView, rayOnPlane, toPlane, toWorld, workPlaneView } from './workPlane';
@@ -39,6 +39,8 @@ import { autoChoice, choosesPlane, draftNear, facePlaneArgs, flatFaceOf, hitKey,
 import './cplane';
 import { middleOf, useAxisDrag } from './axisDrag';
 import { boardKey, boardOf } from './sketch/board';
+import { Docked } from '../shell/OverlayDock';
+import { useGizmoHold } from './gizmoModel';
 
 /** How far from a drafted shape a pick over a face still takes the face's plane (pixels). */
 const PICK_REACH_PX = 10;
@@ -141,7 +143,12 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
       if (sa && sb) { const px = Math.hypot(sb.x - sa.x, sb.y - sa.y); if (px > 1e-6 && Math.abs(px - scaleRef.current) / scaleRef.current > 0.05) setScale(px); }
       return p;
     };
-    let hoverFrame = 0, faceFrame = 0, faceAt = '';
+    let hoverFrame = 0, faceFrame = 0, faceAt = '', draftFrame = 0;
+    /** A drafted shape under the cursor, on whatever plane it was drawn (forum topic 613: SWEEP's profile picked in 3D). */
+    const draftAt = (cx: number, cy: number): string | null => {
+      const nodes = useSession.getState().nodes;
+      return lineworkAt({ camera, canvas, scene }, cx, cy, (id) => { const n = nodes.get(id); return n?.type === 'IfcAnnotation' && !!n.props.shape; });
+    };
     /** What the cursor meets in the model: the element's triangle, or nothing. */
     const modelHit = (cx: number, cy: number): Hit | null => {
       const ray = rayAt3({ camera, canvas, scene }, cx, cy);
@@ -175,6 +182,15 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
           if (useTagHover.getState().element !== id) useTagHover.setState({ element: id });
         });
       }
+      // The drafted shape a pick taking them in 3D would take, lit under the cursor (forum topic 613).
+      if (step?.want === 'pick' && step.draftsIn3d && !draftFrame) {
+        const [cx, cy] = [e.clientX, e.clientY];
+        draftFrame = requestAnimationFrame(() => {
+          draftFrame = 0;
+          const id = useCad.getState().step?.draftsIn3d ? draftAt(cx, cy) : null;
+          if (useTagHover.getState().element !== id) useTagHover.setState({ element: id });
+        });
+      }
       const raw = rawAt(e);
       if (!raw) return;
       const a = inferOver(aimRef.current(raw, step?.base ?? null, { orthoHeld: e.shiftKey }), raw, step?.base ?? null);
@@ -195,7 +211,9 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
     };
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0 || !inside(e)) return;
-      if ((e.target as Element | null)?.closest?.('.mode-chip, .sketch-bar, .cad-line, input, button')) return;
+      if ((e.target as Element | null)?.closest?.('.mode-chip, .sketch-bar, .cad-line, .grip3d, .gizmo3d-space, input, button')) return;
+      // A direction held by key on the gizmo (Rotate's rings): the click applies it, the gizmo's.
+      if (useGizmoHold.getState().hold) return;
       e.stopPropagation(); e.preventDefault();
       if (facePickRef.current) { void planeOnFace(e); return; }
       if (choosing) return;
@@ -210,6 +228,17 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
       }
       // The command's first point with no plane named: the face under it chooses the plane (decision 3801).
       if (choosesPlane({ step, named: namedRef.current, chosen: !!useWorkPlane.getState().plane?.auto })) { void firstPoint(e); return; }
+      // A pick step that takes elements by the ray (SUBTRACT; decision 4223): the body under the click, else the pick below.
+      if (step?.want === 'pick' && step.elementsIn3d && step.element && !sketchRef.current) {
+        const ray = rayAt3({ camera, canvas, scene }, e.clientX, e.clientY);
+        const hit = ray ? hitAt(scene.current, ray) : null;
+        if (hit?.nodeId && feedElement(hit.nodeId)) return;
+      }
+      // A pick that takes drafted shapes in 3D (SWEEP's profile, forum topic 613): the shape under the click, on whatever plane it lies.
+      if (step?.want === 'pick' && step.draftsIn3d) {
+        const id = draftAt(e.clientX, e.clientY);
+        if (id && feedPick(id)) { useTagHover.setState({ element: null }); return; }
+      }
       // A pick (a constraint's, a dimension's) with no plane named: a sketch on the face under it is picked there (in-app report #372).
       if (step?.want === 'pick' && !namedRef.current) { void pickOverFace(e); return; }
       // Selecting for a command typed in 3D (M, CO, RO, MI with nothing selected; decision 399): the body under the click,
@@ -225,7 +254,7 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
       const raw = rawAt(e);
       if (!step || !raw) return;
       const a = inferOver(aimRef.current(raw, step.base ?? null, { orthoHeld: e.shiftKey }), raw, step.base ?? null);
-      void feedPoint(step.want === 'pick' || step.want === 'select' ? raw : a.point);
+      void feedPoint(clickPoint(step, raw, a.point));
       acquire(a.point);
     };
     const onUp = (e: PointerEvent) => {
@@ -322,12 +351,16 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
     window.addEventListener('pointerup', onUp, true);
     return () => {
       if (hoverFrame) cancelAnimationFrame(hoverFrame);
+      if (draftFrame) cancelAnimationFrame(draftFrame);
       if (faceFrame) cancelAnimationFrame(faceFrame);
       window.removeEventListener('pointermove', onMove, true);
       window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('pointerup', onUp, true);
     };
   }, [active, frame, camera, canvas, scene, acquire]);
+  // The drafted shape lit for a pick taking them in 3D, let go when the step ends (forum topic 613).
+  const draftsStep = useCad((s) => !!s.step?.draftsIn3d);
+  useEffect(() => { if (!draftsStep) return; return () => { useTagHover.setState({ element: null }); }; }, [draftsStep]);
 
   // The sketch's work plane with no command running: the board's rule (sketch/board.ts boardKey). Enter finishes it; Esc lets
   // the selection go first, then leaves the board keeping its work (Studio's sketch: the lines stay; a part's: written back).
@@ -383,18 +416,20 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
     : mode === 'auto' && !sketch ? 'The face under the first point, else the level; Shift: the previous plane'
       : mode === 'auto' ? 'Esc with no command goes back to auto' : null;
   const workChip = (!dragging && !board && (sketch || command)) ? (
-    <div className={`axis-drag-chip mode-chip work-plane-chip${mode === 'sketch' ? ' sketch-chip' : ''}`} data-draft3d={sketch && !sketch.auto && !sketch.cplane ? 'sketch' : 'plane'} data-workplane={mode}>
-      <span>Work plane:</span><span data-no-i18n>{planeName}</span>
-      <span className="mode-tag">{mode === 'auto' ? 'Auto' : mode === 'named' ? 'Named' : 'Sketch'}</span>
-      {chipHint && <span className="mode-hint">{chipHint}</span>}
-      {command && mode !== 'sketch' && <button type="button" className={`toggle${facePick ? ' active' : ''}`} aria-pressed={facePick} data-draft3d="face"
-        title="Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)" onClick={() => setFacePick((v) => !v)}>Pick a face</button>}
-      {mode === 'sketch' && <button type="button" className="toggle" data-draft3d="finish" title="Finish sketch: the closed shape drawn gets the push/pull arrow (Enter)" onClick={() => void finish()}>Finish sketch</button>}
-      <DirectInputSwitch view3d />
-      {frame && <button type="button" className="toggle" data-draft3d="look" title="Look at plane: the view square to it" onClick={lookAt}>Look at plane</button>}
-      {work && (sketch || named) && <button type="button" className="toggle" data-draft3d="open2d" title="Open the plane in a 2D view, to draw on it there" onClick={openIn2d}>Open in 2D</button>}
-      {(sketch || named) && <button type="button" className="mode-close" data-draft3d="letgo" title="Let the plane go: back to the auto work plane (Esc for the auto plane)" aria-label="Let the plane go" onClick={letGo}><X size={12} /></button>}
-    </div>
+    <Docked at="bc" order={3}>
+      <div className={`axis-drag-chip mode-chip work-plane-chip${mode === 'sketch' ? ' sketch-chip' : ''}`} data-draft3d={sketch && !sketch.auto && !sketch.cplane ? 'sketch' : 'plane'} data-workplane={mode}>
+        <span>Work plane:</span><span data-no-i18n>{planeName}</span>
+        <span className="mode-tag">{mode === 'auto' ? 'Auto' : mode === 'named' ? 'Named' : 'Sketch'}</span>
+        {chipHint && <span className="mode-hint">{chipHint}</span>}
+        {command && mode !== 'sketch' && <button type="button" className={`toggle${facePick ? ' active' : ''}`} aria-pressed={facePick} data-draft3d="face"
+          title="Click a face of the model: its plane is the work plane until you let it go (found again if it was made before)" onClick={() => setFacePick((v) => !v)}>Pick a face</button>}
+        {mode === 'sketch' && <button type="button" className="toggle" data-draft3d="finish" title="Finish sketch: the closed shape drawn gets the push/pull arrow (Enter)" onClick={() => void finish()}>Finish sketch</button>}
+        <DirectInputSwitch view3d />
+        {frame && <button type="button" className="toggle" data-draft3d="look" title="Look at plane: the view square to it" onClick={lookAt}>Look at plane</button>}
+        {work && (sketch || named) && <button type="button" className="toggle" data-draft3d="open2d" title="Open the plane in a 2D view, to draw on it there" onClick={openIn2d}>Open in 2D</button>}
+        {(sketch || named) && <button type="button" className="mode-close" data-draft3d="letgo" title="Let the plane go: back to the auto work plane (Esc for the auto plane)" aria-label="Let the plane go" onClick={letGo}><X size={12} /></button>}
+      </div>
+    </Docked>
   ) : null;
   const facePathEl = sketchFace ? <svg className="grip-overlay face-sketch" data-draft3d="face"><path d={sketchFace} className="face-sketch-face" /></svg> : null;
   const inferPt = inferred && frame ? toScreen(inferred.point) : null;
@@ -413,9 +448,11 @@ export function Draft3D({ camera, canvas, scene }: { camera: React.RefObject<THR
   if (!active) {
     return (
       <>
-        <div className="axis-drag-chip mode-chip" data-draft3d="none">
-          <span>Choose a storey, or select a reference plane, to draft in 3D</span>
-        </div>
+        <Docked at="bc" order={3}>
+          <div className="axis-drag-chip mode-chip" data-draft3d="none">
+            <span>Choose a storey, or select a reference plane, to draft in 3D</span>
+          </div>
+        </Docked>
         <CommandLine floating />
       </>
     );

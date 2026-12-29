@@ -20,6 +20,6 @@
     <PackageReference Include="ACadSharp" Version="3.8.35" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/Platform/Lapin.Drawing/Lapin.Drawing.csproj" />
+    <ProjectReference Include="../../src/Platform/Lapin.Dwg/Lapin.Dwg.csproj" />
   </ItemGroup>
 </Project>

@@ -156,6 +156,37 @@ public class MaterialStandardTests
         Assert.Equal(TimeSpan.FromMilliseconds(50), MaterialStandard.NameExpression("steel(?! sheet)").MatchTimeout);
     }
 
+    /// <summary>
+    /// Decision 4346: each rule's expression is compiled when a name is first matched against it, not when the standard is read
+    /// (the six built-in standards' 203 expressions held about 140 MB of case tables from the first material drawn); an invalid one
+    /// is still refused when read.
+    /// </summary>
+    [Fact]
+    public void A_rules_expression_is_compiled_when_first_matched_and_an_invalid_one_refused_when_read()
+    {
+        var std = MaterialStandard.Read(new JsonObject
+        {
+            ["id"] = "lazy", ["name"] = "Lazy",
+            ["rules"] = new JsonArray(
+                new JsonObject { ["match"] = new JsonObject { ["names"] = new JsonArray("brick") }, ["section"] = new JsonObject { ["hatch"] = "BRICK" } },
+                new JsonObject { ["match"] = new JsonObject { ["names"] = new JsonArray("concrete") }, ["section"] = new JsonObject { ["hatch"] = "CONCRETE" } },
+                new JsonObject { ["match"] = new JsonObject { ["names"] = new JsonArray("timber") }, ["section"] = new JsonObject { ["hatch"] = "WOOD" } }),
+        });
+        Assert.All(std.Rules, r => Assert.False(r.Re!.IsValueCreated));
+        Assert.Equal("CONCRETE", std.CutRule("Concrete C25/30")?.Section?.Hatch);
+        Assert.Equal([true, true, false], std.Rules.Select(r => r.Re!.IsValueCreated));
+        Assert.Throws<FormatException>(() => MaterialStandard.Read(new JsonObject
+        {
+            ["id"] = "bad", ["name"] = "Bad",
+            ["rules"] = new JsonArray(new JsonObject { ["match"] = new JsonObject { ["names"] = new JsonArray("brick(") }, ["section"] = new JsonObject { ["hatch"] = "BRICK" } }),
+        }));
+        Assert.Throws<FormatException>(() => MaterialGraphicsSets.Read(new JsonObject
+        {
+            ["id"] = "bad", ["name"] = "Bad",
+            ["entries"] = new JsonArray(new JsonObject { ["match"] = new JsonObject { ["materialName"] = "brick(" }, ["section"] = new JsonObject { ["hatch"] = "BRICK" } }),
+        }));
+    }
+
     [Fact]
     public void A_project_that_names_no_standard_draws_by_Lapins()
     {

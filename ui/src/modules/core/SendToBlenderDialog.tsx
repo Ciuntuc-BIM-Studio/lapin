@@ -8,7 +8,7 @@
 
 import { useState } from 'react';
 import { FolderOpen, X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useUi } from '../../app/store';
 import { useSession } from '../../engine/session';
 import { isDesktop } from '../../engine/files';
@@ -41,7 +41,7 @@ export function SendToBlenderDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog render-dialog" role="dialog" aria-label="Send to Blender" data-testid="send-to-blender" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Send to Blender</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Send to Blender</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <dl className="fields">
             <dt>Folder</dt>
@@ -59,12 +59,10 @@ export function SendToBlenderDialog() {
           {sync.state === 'written' && <p className="small" data-blender-state="written" data-no-i18n>{clock(sync.at)}{sync.elements != null ? ` · ${sync.elements}` : ''}</p>}
           {sync.state === 'failed' && <p className="small render-failed" role="alert">{sync.message ?? 'The folder could not be written.'}</p>}
         </div>
-        <footer className="dialog-foot">
-          {sync.keeping && <button type="button" data-action="blender-stop" onClick={() => { stopSyncing(); setKeep(false); }}>Stop syncing</button>}
-          <span className="grow" />
-          <button type="button" onClick={close}>Close</button>
-          <button type="button" className="btn primary" data-action="blender-send" disabled={busy || !target} onClick={() => void send()}>{busy ? 'Writing…' : 'Send'}</button>
-        </footer>
+        <DialogFooter mode="commit"
+          cancel={{ onClick: close, label: 'Close' }}
+          primary={{ label: busy ? 'Writing…' : 'Send', 'data-action': 'blender-send', disabled: busy || !target, onClick: () => void send() }}
+          extra={<>{sync.keeping && <button type="button" data-action="blender-stop" onClick={() => { stopSyncing(); setKeep(false); }}>Stop syncing</button>}</>} />
       </div>
     </div>
   );

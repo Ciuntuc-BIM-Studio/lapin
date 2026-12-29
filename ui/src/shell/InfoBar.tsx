@@ -18,6 +18,7 @@ import { FieldRow } from './PropertiesPanel';
 import { ToolTypePicker } from './ToolPropertiesPanel';
 import { mainFields } from './mainFields';
 import { toolHint } from './ViewportHud';
+import { localPrompt } from '../viewport/cad/prompts';
 
 /** How many of the selection's main fields the bar shows (the card shows the first three of the same list). */
 export const INFO_BAR_FIELDS = 5;
@@ -35,7 +36,7 @@ export function infoSubject(s: { tool: string | null; command: string | null; se
 
 /** The command line's prompt as it shows it now (a command's step, else the tool's hint), or null. */
 export function promptOf(s: { command: string | null; step: { prompt: string } | null; hint: string | null }): string | null {
-  if (s.step && s.command) return `${s.command}: ${s.step.prompt}`;
+  if (s.step && s.command) return `${s.command}: ${localPrompt(s.step.prompt)}`;
   return s.hint;
 }
 
@@ -54,7 +55,7 @@ export function InfoBar({ look }: { look?: InfoBarLook } = {}) {
   return (
     <div className={`info-bar${folded ? ' folded' : ''}`} role="region" aria-label="Info bar" data-testid="info-bar">
       <button type="button" className="icon mini info-bar-fold" data-action="info-bar-fold" aria-expanded={!folded}
-        title={folded ? 'Show the Info bar' : 'Fold the Info bar to one line'} onClick={fold}>{folded ? <ChevronDown size={13} /> : <ChevronUp size={13} />}</button>
+        title={folded ? 'Show the Info bar' : 'Fold the Info bar to one line'} aria-label={folded ? 'Show the Info bar' : 'Fold the Info bar to one line'} onClick={fold}>{folded ? <ChevronDown size={13} /> : <ChevronUp size={13} />}</button>
       {subject.kind === 'tool' ? <ToolInfo id={subject.id} folded={folded} />
         : subject.kind === 'command' ? <CommandInfo name={subject.name} folded={folded} />
         : subject.kind === 'selection' ? <SelectionInfo id={subject.id} folded={folded} />

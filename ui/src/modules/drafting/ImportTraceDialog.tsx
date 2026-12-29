@@ -5,7 +5,7 @@
  * true afterwards with Scale image (two points and the distance between them).
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -92,7 +92,7 @@ export function ImportTraceDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Import PDF or image" data-testid="import-trace" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">{isPdf ? 'Import PDF' : 'Import image'} · <span data-no-i18n>{file.name}</span></span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">{isPdf ? 'Import PDF' : 'Import image'} · <span data-no-i18n>{file.name}</span></span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {problem && <p className="error-text">{problem}</p>}
           <p className="muted small">Into <b data-no-i18n>{view?.name ?? '—'}</b>, under its drawing, to trace over.</p>
@@ -117,11 +117,9 @@ export function ImportTraceDialog() {
           <label className="field-line check" title="Two points on it a known distance apart, then their true distance (Esc skips)"><input type="checkbox" data-field="trace-scale-now" checked={scaleNow} onChange={(e) => setScaleNow(e.target.checked)} /><span>Then scale it to a known distance</span></label>
           {isPdf && <p className="muted small">It comes in as one group: Move, Rotate and Scale take it whole; double-click it to work on its parts.</p>}
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-action="import-trace" disabled={!viewId || busy || Boolean(problem)} onClick={() => void go()}>Import</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Import', 'data-action': 'import-trace', disabled: !viewId || busy || Boolean(problem), onClick: () => void go() }} />
       </div>
     </div>
   );

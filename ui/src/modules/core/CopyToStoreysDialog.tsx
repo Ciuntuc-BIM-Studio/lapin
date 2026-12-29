@@ -10,7 +10,7 @@
  * element in the same place is skipped and said.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -79,7 +79,7 @@ export function CopyToStoreysDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog copy-storeys" role="dialog" aria-label="Copy to storeys" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Copy to storeys</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Copy to storeys</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {ids.length === 0 ? <p className="muted">Select the elements to copy first.</p> : <>
             <p className="muted small">{`${ids.length} element(s) selected, now on ${fromList.map((s) => s.name).join(', ') || '—'}.`}</p>
@@ -111,12 +111,10 @@ export function CopyToStoreysDialog() {
             <label className="copy-option"><input type="checkbox" checked={skip} onChange={(e) => setSkip(e.target.checked)} /> Skip duplicates: a storey that already has the same element in the same place</label>
           </>}
         </div>
-        <footer className="dialog-foot">
-          {error && <p className="error-text" role="alert">{error}</p>}
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={!ids.length || !ticked.length} onClick={() => void copy()}>Copy</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Copy', disabled: !ids.length || !ticked.length, onClick: () => void copy() }}
+          error={error} />
       </div>
     </div>
   );

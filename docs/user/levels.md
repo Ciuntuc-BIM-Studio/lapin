@@ -78,7 +78,7 @@ The project browser's **References** keep drawings apart from every view: a surv
 - **+** makes a reference and opens it. Import a PDF, an image or a DXF into it (**File → Import**), or draw in it, as in any drafting view; its coordinates are the plan's. **Backdrop** in its bar puts a level's plan, or a plan view, faded behind it, to place the drawing against it; you can snap to the backdrop. The plan you made it from shows it at once.
 - In the list, each row acts on the plan in front: the eye shows or hides it there, the slider sets its opacity, **U**/**O** draws it under or over the plan, and the printer prints it on that plan's sheets (off at first: a reference stays on screen until you ask). A double-click, or **Edit reference** in its right-click menu, opens it; **Not in this plan** and **Delete reference** are there too.
 - A plan snaps to the references it shows; they are never selected in it.
-- A linked DXF (**File → Import → Link DXF…**) is listed too: its eye, opacity and **U**/**O** work the same, plan by plan, and its printer is the link's own **Printed on sheets**.
+- A linked DXF (**File → Import → Link DXF or DWG…**) is listed too: its eye, opacity and **U**/**O** work the same, plan by plan, and its printer is the link's own **Printed on sheets**.
 - References are working drawings, not building elements: they are not written to IFC and are never counted.
 
 ## Copying to other levels

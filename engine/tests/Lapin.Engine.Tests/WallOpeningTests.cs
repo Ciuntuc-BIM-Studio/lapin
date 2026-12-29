@@ -70,6 +70,10 @@ public sealed class WallOpeningTests
     [InlineData("radiused", 0.3, 1.2, 2.1, 1.2 * 2.1 - 2 * (1 - Math.PI / 4) * 0.3 * 0.3)]
     // A corner radius more than half the width is held at half: a semicircle.
     [InlineData("radiused", 2.0, 1.0, 2.1, 1.0 * 1.6 + Math.PI * 0.25 / 2)]
+    // A pointed (gothic) arch (the Sagrada Família's finding 14, decision 4369): two arcs meeting at the apex, each about a centre on
+    // the far side of the axis; equilateral (rise w·√3/2) unless asked. The areas worked out from the two arcs' integrals.
+    [InlineData("pointed", null, 1.2, 2.6, 2.7573496015487136)]
+    [InlineData("pointed", 0.9, 1.0, 2.4, 2.1355517590704594)]
     [InlineData("rect", null, 1.0, 2.1, 1.0 * 2.1)]
     public void An_opening_with_a_shaped_head_takes_its_outline_out_of_the_wall(string kind, double? rise, double width, double height, double area)
     {
@@ -113,7 +117,7 @@ public sealed class WallOpeningTests
         // An unknown kind, or a rise of nothing, refused; the opening as it was.
         Assert.Throws<CommandException>(() => f.Run("architecture.updateWallOpening", new JsonObject { ["id"] = id, ["shape"] = "star" }));
         Assert.Throws<CommandException>(() => f.Run("architecture.updateWallOpening", new JsonObject { ["id"] = id, ["rise"] = 0 }));
-        Assert.Throws<CommandException>(() => f.Run("architecture.addWallOpening", new JsonObject { ["wallId"] = wall, ["along"] = 1, ["width"] = 0.8, ["shape"] = "pointed" }));
+        Assert.Throws<CommandException>(() => f.Run("architecture.addWallOpening", new JsonObject { ["wallId"] = wall, ["along"] = 1, ["width"] = 0.8, ["shape"] = "gable" }));
         Assert.Equal("radiused", f.Model.Get(id)!.Str("shape"));
 
         // Back to a rectangle: neither the kind nor the rise kept.

@@ -18,13 +18,14 @@ import { setRibbonOpen, useRibbonOpen } from '../app/ribbonOpen';
 import { setPrefs, usePrefs, UI_TEXT_DEFAULT, UI_TEXT_MAX, UI_TEXT_MIN, UI_TEXT_STEP } from '../app/prefs';
 import { resetUiText, setUiTextSize } from '../app/uiTextSize';
 import { resetLearned } from '../app/toolSuggest';
-import { RIBBON_PLACES, allBarTools, barOf, clearFloatingBar, placeOf, setRibbonPlace, useRibbonDock, type RibbonPlace } from '../app/ribbonDock';
+import { RAIL_PLACES, RIBBON_PLACES, allBarTools, barOf, clearFloatingBar, placeOf, railPlaceOf, setRailPlace, setRibbonPlace, useRibbonDock, type RailPlace, type RibbonPlace } from '../app/ribbonDock';
 import { bindingText } from '../app/commands';
 import { useDialogFrames } from './dialogFrameState';
 import { setProjectMapOpen, useProjectMapShown } from './projectMapState';
 import { setToolColumnOpen, useToolColumnShown } from './toolColumnState';
 import { LAYOUTS, layoutName, setLayout, usePanels, type LayoutName } from '../app/panels';
 import { LayoutStyleChoice } from './layoutParts';
+import { DialogFooter } from './Dialog';
 
 const PRESET_LABELS: Record<InterfacePreset, { label: string; note: string }> = {
   comfortable: { label: 'Comfortable', note: 'The ribbon with names, a command line under each drawing, the HUD over the view.' },
@@ -51,7 +52,9 @@ const SIDE_LABELS: Record<LayoutName, string> = {
   default: 'Browser left, Properties right', swapped: 'Browser right, Properties left', bothLeft: 'Both panels on the left', bothRight: 'Both panels on the right',
 };
 
-const QUICK_LABELS: Record<QuickControl, string> = { layers: 'Layers', graphics: 'Graphic overrides' };
+const QUICK_LABELS: Record<QuickControl, string> = { layers: 'Layers', graphics: 'Visibility / Graphics' };
+
+const RAIL_PLACE_LABELS: Record<RailPlace, string> = { right: 'At the right edge', left: 'Beside the quick tools' };
 
 const PLACE_LABELS: Record<RibbonPlace, string> = { top: 'At the top', left: 'On the left', right: 'On the right' };
 
@@ -73,6 +76,7 @@ export function InterfaceDialog() {
   const textSize = usePrefs((p) => p.uiTextSize);
   const place = useRibbonDock((d) => placeOf(d, s.workspace));
   const bar = useRibbonDock((d) => barOf(d, s.workspace));
+  const railPlace = useRibbonDock((d) => railPlaceOf(d, s.workspace));
   const quick = useStatusQuick();
   const all = ribbonTabs();
   const shownIds = visibleTabIds(s, all);
@@ -81,7 +85,7 @@ export function InterfaceDialog() {
       <div className="dialog interface-dialog">
         <header className="dialog-head">
           <span className="panel-title">Interface</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <span className="part-label">Workspace</span>
@@ -125,6 +129,14 @@ export function InterfaceDialog() {
               <div className="seg small" role="radiogroup" aria-label="Ribbon position">
                 {RIBBON_PLACES.map((v) => (
                   <button type="button" key={v} role="radio" aria-checked={place === v} className={`seg-item${place === v ? ' on' : ''}`} onClick={() => setRibbonPlace(s.workspace, v)}>{PLACE_LABELS[v]}</button>
+                ))}
+              </div>
+            </div>
+            <div className="part-row" data-testid="rail-place">
+              <span className="part-label">General tools position</span>
+              <div className="seg small" role="radiogroup" aria-label="General tools position">
+                {RAIL_PLACES.map((v) => (
+                  <button type="button" key={v} role="radio" aria-checked={railPlace === v} className={`seg-item${railPlace === v ? ' on' : ''}`} onClick={() => setRailPlace(s.workspace, v)}>{RAIL_PLACE_LABELS[v]}</button>
                 ))}
               </div>
             </div>
@@ -227,8 +239,8 @@ export function InterfaceDialog() {
                       <input type="checkbox" checked={at >= 0} disabled={fixed} onChange={(e) => showTab(id, e.target.checked, all)} /> <span data-i18n-ctx={t.i18nCtx}>{t.label}</span>
                     </label>
                     {at >= 0 && <>
-                      <button type="button" className="icon mini" title="Move left" disabled={at === 0} onClick={() => moveTab(id, -1, all)}><ChevronLeft size={12} /></button>
-                      <button type="button" className="icon mini" title="Move right" disabled={at === shownIds.length - 1} onClick={() => moveTab(id, 1, all)}><ChevronRight size={12} /></button>
+                      <button type="button" className="icon mini" title="Move left" aria-label="Move left" disabled={at === 0} onClick={() => moveTab(id, -1, all)}><ChevronLeft size={12} /></button>
+                      <button type="button" className="icon mini" title="Move right" aria-label="Move right" disabled={at === shownIds.length - 1} onClick={() => moveTab(id, 1, all)}><ChevronRight size={12} /></button>
                     </>}
                   </span>
                 );
@@ -238,13 +250,13 @@ export function InterfaceDialog() {
           </div>
           <p className="muted small"><span>The side panels fold in every mode: the button on their header, a double-click on their edge, or the keyboard.</span> <kbd data-no-i18n>{bindingText('app.toggleBrowser') || '—'}</kbd> <kbd data-no-i18n>{bindingText('app.toggleProps') || '—'}</kbd></p>
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'shortcuts' })}>Keyboard shortcuts…</button>
           <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'quickTools' })}>Quick tools…</button>
           <span className="grow" />
           {keys && <span className="muted small"><span>This dialog:</span> <kbd data-no-i18n>{keys}</kbd></span>}
           <button type="button" className="btn primary" onClick={close}>Done</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

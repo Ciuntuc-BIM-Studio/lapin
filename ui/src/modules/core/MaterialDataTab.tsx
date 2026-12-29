@@ -64,7 +64,7 @@ export function MaterialDataTab({ node }: { node: NodeDto }) {
                     : <Cell className="num" value={p.value == null ? '' : String(p.value)} suffix={unitOf(p) || (p.kind === 'area' ? 'm²' : p.kind === 'angle' ? '°' : undefined)}
                         onCommit={(t) => { const n = parseNumber(t); if (n == null) return false; setValue(p, n); }} />}
                 </td>
-                <td className="row-tools"><button type="button" className="icon mini" title="Remove the parameter" onClick={() => setParams(params.filter((x) => paramKey(x) !== paramKey(p)))}><X size={11} /></button></td>
+                <td className="row-tools"><button type="button" className="icon mini" title="Remove the parameter" aria-label="Remove the parameter" onClick={() => setParams(params.filter((x) => paramKey(x) !== paramKey(p)))}><X size={11} /></button></td>
               </tr>
             ))}
           </tbody>
@@ -73,7 +73,7 @@ export function MaterialDataTab({ node }: { node: NodeDto }) {
       <div className="row">
         <input value={name} placeholder="New parameter" onChange={(e) => setName(e.target.value)} />
         <select value={kind} title="What kind of value it holds" onChange={(e) => setKind(e.target.value)}>{KINDS.map((k) => <option key={k} value={k}>{k}</option>)}</select>
-        <button type="button" className="icon" data-field="mat-param-add" title="Add the parameter" disabled={!name.trim()}
+        <button type="button" className="icon" data-field="mat-param-add" title="Add the parameter" aria-label="Add the parameter" disabled={!name.trim()}
           onClick={() => { add({ name: name.trim(), kind, value: kind === 'bool' ? false : kind === 'text' ? '' : 0 }); setName(''); }}><Plus size={14} /></button>
         {presets.length > 0 && (
           <select data-field="mat-param-preset" value="" title="A parameter a material often has; λ, μ and density go to IFC's own sets" onChange={(e) => {

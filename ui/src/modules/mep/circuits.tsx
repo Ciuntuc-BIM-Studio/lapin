@@ -87,7 +87,7 @@ export function RunCircuitsRows({ node, circuits }: { node: NodeDto; circuits: R
               <button type="button" className="link" data-no-i18n onClick={() => select(c.circuit.id)}>{c.circuit.name}</button>
               <span data-no-i18n> · {fmt1(c.run.current)} A · ΔU {fmt1(c.circuit.dropPercent, 2)} %{c.board ? ` · ${c.board}` : ''}</span>
               {c.circuit.record
-                ? <button type="button" className="icon mini" title="Remove the circuit from this run" disabled={ro} onClick={() => void execute('mep.unassignCircuit', { circuitId: c.circuit.id, ids: [node.id] })}><X size={11} /></button>
+                ? <button type="button" className="icon mini" title="Remove the circuit from this run" aria-label="Remove the circuit from this run" disabled={ro} onClick={() => void execute('mep.unassignCircuit', { circuitId: c.circuit.id, ids: [node.id] })}><X size={11} /></button>
                 : <button type="button" className="btn small" title="This run leaves a board and starts a circuit worked out from it: make it a circuit of its own, its data and GlobalId kept" disabled={ro}
                   data-mep-make-circuit onClick={() => void execute('mep.createCircuit', { fromRunId: c.circuit.id })}>Make it a circuit</button>}
             </li>
@@ -96,7 +96,7 @@ export function RunCircuitsRows({ node, circuits }: { node: NodeDto; circuits: R
             <li key={id} className="small muted" data-circuit={id}>
               <button type="button" className="link" data-no-i18n onClick={() => select(id)}>{nodes.get(id)?.name ?? id}</button>
               <span data-no-i18n> · </span><span>not reached from a board</span>
-              <button type="button" className="icon mini" title="Remove the circuit from this run" disabled={ro} onClick={() => void execute('mep.unassignCircuit', { circuitId: id, ids: [node.id] })}><X size={11} /></button>
+              <button type="button" className="icon mini" title="Remove the circuit from this run" aria-label="Remove the circuit from this run" disabled={ro} onClick={() => void execute('mep.unassignCircuit', { circuitId: id, ids: [node.id] })}><X size={11} /></button>
             </li>
           ))}
           {circuits.length === 0 && listed.length === 0 && <li className="small muted">on no circuit</li>}
@@ -132,7 +132,7 @@ export function LoadCircuitRow({ node, assigned }: { node: NodeDto; assigned: st
             {circuits.map((c) => <option key={c.id} value={c.id} data-no-i18n>{circuitLabel(c, nodes, systemId)}</option>)}
             <option value="+new">New circuit</option>
           </select>
-          {own && <button type="button" className="icon mini" title="Select the circuit" onClick={() => select(own)}><Cable size={11} /></button>}
+          {own && <button type="button" className="icon mini" title="Select the circuit" aria-label="Select the circuit" onClick={() => select(own)}><Cable size={11} /></button>}
         </span>
       </dd>
     </>
@@ -168,7 +168,7 @@ export function CircuitsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Circuits" data-dialog="mep-circuits" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Circuits</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Circuits</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {systems.length === 0 && <p className="muted">The project has no electrical system yet.</p>}
           {systems.length > 0 && (
@@ -190,7 +190,7 @@ export function CircuitsDialog() {
                       <td>
                         <span className="row">
                           <button type="button" className="btn small" onClick={() => { select(c.id); close(); }}>Select</button>
-                          <button type="button" className="icon mini" title="Delete the circuit: its runs and devices let go of it" onClick={() => void execute('mep.deleteCircuit', { id: c.id })}><Trash2 size={12} /></button>
+                          <button type="button" className="icon mini" title="Delete the circuit: its runs and devices let go of it" aria-label="Delete the circuit: its runs and devices let go of it" onClick={() => void execute('mep.deleteCircuit', { id: c.id })}><Trash2 size={12} /></button>
                         </span>
                       </td>
                     </tr>

@@ -43,7 +43,7 @@ export function StructuralSection({ node }: { node: NodeDto }) {
           <span className="muted small" data-testid="structural-source">{sourceText(row)}</span>
         </label>
         {!ruled && (
-          <button type="button" className="icon mini" data-action="structural-rule" title="Back to the rule" onClick={() => void execute('element.setStructural', setArgs(ids, null))}><RotateCcw size={11} /></button>
+          <button type="button" className="icon mini" data-action="structural-rule" title="Back to the rule" aria-label="Back to the rule" onClick={() => void execute('element.setStructural', setArgs(ids, null))}><RotateCcw size={11} /></button>
         )}
         {rows.some((r) => r.conflict) && <div className="muted small" data-testid="structural-conflict">Its LoadBearing property says otherwise; the tick wins.</div>}
       </dd>
@@ -54,7 +54,7 @@ export function StructuralSection({ node }: { node: NodeDto }) {
             <input type="checkbox" data-action="structural-type" checked={typed && typeOn === rows.length}
               ref={(el) => { if (el) el.indeterminate = typeOn > 0 && typeOn < rows.length; }}
               onChange={(e) => void execute('element.setStructural', setArgs(ids, e.target.checked, true))} />
-            {typed && <button type="button" className="icon mini" title="Back to the rule" onClick={() => void execute('element.setStructural', setArgs(ids, null, true))}><RotateCcw size={11} /></button>}
+            {typed && <button type="button" className="icon mini" title="Back to the rule" aria-label="Back to the rule" onClick={() => void execute('element.setStructural', setArgs(ids, null, true))}><RotateCcw size={11} /></button>}
           </dd>
         </>
       )}
@@ -80,7 +80,7 @@ export function TypeStructuralField({ typeId }: { typeId: string | null }) {
           onChange={() => void execute('element.setStructural', setArgs([typeId], typeTickNext(tick), true))} />
       </label>
       {tick !== 'rule' && type.editable && (
-        <button type="button" className="icon mini" data-action="type-structural-rule" title="Back to the rule" onClick={() => void execute('element.setStructural', setArgs([typeId], null, true))}><RotateCcw size={11} /></button>
+        <button type="button" className="icon mini" data-action="type-structural-rule" title="Back to the rule" aria-label="Back to the rule" onClick={() => void execute('element.setStructural', setArgs([typeId], null, true))}><RotateCcw size={11} /></button>
       )}
     </div>
   );

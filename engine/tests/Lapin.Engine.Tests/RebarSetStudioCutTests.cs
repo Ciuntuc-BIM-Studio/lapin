@@ -96,6 +96,30 @@ public class RebarSetStudioCutTests
     }
 
     [Fact]
+    public void A_set_laid_before_the_cut_follows_it_and_the_cut_undone_gives_the_full_bars_back()
+    {
+        // The other order: the set first, the corner pushed away after it; the set reads the wall as it is now, and undoing the
+        // push/pull (one step) lays the bars from end to end again.
+        var f = F();
+        var wall = f.Wall(0, 0, 5, 0, height: 3);
+        var set = Id(f.Run("rebar.addSet", new JsonObject { ["host"] = wall, ["layer"] = "E1", ["direction"] = "horizontal", ["step"] = 0.2, ["diameter"] = 0.01, ["splice"] = false }));
+        var c = RebarSettings.Of(f.Model).Cover;
+        Assert.All(Lay(f, set).Pieces, p => Assert.Equal(5 - 2 * c, p.Length, 9));
+        var (min, max) = f.Bounds(wall);
+        var y = min.Y;
+        f.Run("studio.onFace", new JsonObject
+        {
+            ["id"] = wall, ["point"] = J3(4.8, y, 2.5), ["normal"] = J3(0, -1, 0), ["distance"] = -(max.Y - min.Y),
+            ["outline"] = new JsonArray(J3(4, y, 3), J3(5, y, 3), J3(5, y, 1)),
+        });
+        var cut = Lay(f, set);
+        Assert.Contains(cut.Pieces, p => p.Length < 5 - 2 * c - 0.5);
+        Assert.All(cut.Pieces, p => Assert.True(Math.Max(p.A.X, p.B.X) <= Math.Min(5 - c, SlantX(p.A.Z) - c * Math.Sqrt(5) / 2) + 1e-6));
+        f.Session.Undo();
+        Assert.All(Lay(f, set).Pieces, p => Assert.Equal(5 - 2 * c, p.Length, 9));
+    }
+
+    [Fact]
     public void A_whole_wall_lays_its_bars_from_end_to_end_as_before()
     {
         var f = F();

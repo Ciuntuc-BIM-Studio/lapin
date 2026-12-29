@@ -487,7 +487,9 @@ public static class Joins
             ["relatingConnection"] = Name(relatingSide.Connection),
             ["relatedConnection"] = Name(relatedSide.Connection),
             ["kind"] = join.Kind.ToString(),
-            ["style"] = join.Style == JoinStyle.Mitre ? "mitre" : "butt",
+            // In line (an arc running on along its tangent) a join has no style of its own: it keeps its corner's, so a wall bent
+            // into a half circle and made straight again is mitred as it was (GitHub #377).
+            ["style"] = join.Kind == JoinKind.Butt && existing != null ? StyleOf(existing) == JoinStyle.Mitre ? "mitre" : "butt" : join.Style == JoinStyle.Mitre ? "mitre" : "butt",
         };
         if (through != null) attrs[StopsOn] = true;
         if (asBodies) attrs[AsBodiesKey] = true;

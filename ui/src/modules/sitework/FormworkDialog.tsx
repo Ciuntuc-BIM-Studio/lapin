@@ -57,7 +57,7 @@ function Table<T extends object>({ rows, columns, onChange, fresh }: { rows: T[]
                   : <Mm unit={false} value={row[key] as number} min={0} onCommit={(v) => v != null && onChange(rows.map((x, k) => (k === i ? { ...x, [key]: v } : x)))} />}
               </td>
             ))}
-            <td><button type="button" className="icon" title="Remove" disabled={rows.length <= 1} onClick={() => onChange(rows.filter((_, k) => k !== i))}>×</button></td>
+            <td><button type="button" className="icon" title="Remove" aria-label="Remove" disabled={rows.length <= 1} onClick={() => onChange(rows.filter((_, k) => k !== i))}>×</button></td>
           </tr>
         ))}
       </tbody>
@@ -134,7 +134,7 @@ export function FormworkDialog() {
           <span className="tabs-inline">
             {KINDS.map(([k, label]) => <button key={k} type="button" className={`tab${kind === k ? ' on' : ''}`} onClick={() => switchKind(k)}>{label}</button>)}
           </span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <ul className="type-list">

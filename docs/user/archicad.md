@@ -88,6 +88,24 @@ With **Draw Archicad's 2D on each storey's plan** ticked, Archicad's 2D elements
 
 Each keeps its **pen's colour and width** and its **line type** (the nearest of Lapin's: continuous, dashed, dotted, dash-dot). Archicad's **layers** become drafting layers of the same names, and each element keeps its Archicad layer in its properties. Splines (Tapir gives their points, not the curve Archicad draws through them), symbol labels, and radial, angle and level dimensions are left out and counted in the report. Get latest from Archicad updates the 2D in place by its Archicad guid too, and removes what was deleted.
 
+### How cuts are drawn
+
+A receive brings Archicad's cut drawing of walls and slabs with it, from the **pen set active for model views** in Archicad:
+
+| Archicad | Lapin |
+|---|---|
+| A building material's cut fill | its material's cut hatch (**Manage → Materials → 2D graphics**, *Section*): the project's pattern nearest to the fill's name, as for 2D fills above (a pattern of the project with the fill's own name wins; a solid fill solid; an empty fill no hatch); a name that names no pattern leaves the hatch the material's name gives |
+| Its foreground pen | the hatch's colour and weight |
+| Its background pen | the fill colour under the hatch |
+| Its fill orientation | where the hatch starts: project origin → the view, element origin → the element, fit to skin → the layer |
+| A composite's outside and inside contour lines | the wall or slab type's first and last layers' cut lines (pen colour, weight, line type) |
+| A composite's separator lines | the layers' separator lines (each layer takes the heavier of the separators either side of it: Lapin's layer lines are per layer, not per boundary) |
+| A middle skin's end lines pen | that layer's cut line |
+
+**Your own settings win.** A material or wall type you restyle in Lapin keeps your graphics on a later receive and on Get latest; one you never touched follows Archicad when its fill or pens change there (Get latest restyles it even when no element changed). A material your project had already styled before the first receive keeps its style. **Reset** a material (Manage → Materials) and the next receive styles it from Archicad again.
+
+Not carried, because Tapir does not give them: the pen set of a particular view (a view map entry's own pen set: the model pen set is used), a fill's own line pattern (Lapin draws its nearest pattern by name; make a project pattern with the fill's name to match it exactly), the skins' end line types, and cover fills and the uncut lines' settings.
+
 ## Get latest from Archicad
 
 After a receive, Lapin keeps a mark of Archicad's state with the project (in its history, never in the model or a commit). **File → Collaborate → Get latest from Archicad** asks Archicad what changed since that mark, and reads only the elements created or modified since (with a wall's doors and windows, and a door's or window's wall), removes the ones deleted in Archicad, and updates the rest in place, keeping their GlobalIds, measured by the same fidelity gate as a receive. It is one undo step. Elements that did not change are not touched. Moving a wall in Archicad usually changes the walls joined to it and the windows in it too; Lapin reads those again and leaves them as they are when nothing in them changed.

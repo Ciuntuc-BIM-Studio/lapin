@@ -23,7 +23,9 @@ public sealed partial class Session
     readonly Dictionary<string, HashSet<string>> _readers = [];
     /// <summary>The builds that took each shared set of reads whole (decision 2345), and the sets each key is in.</summary>
     readonly Dictionary<ReadGroup, HashSet<string>> _groupMembers = new(ReferenceEqualityComparer.Instance);
-    readonly Dictionary<string, List<ReadGroup>> _groupsOf = [];
+    // Sets, not lists (decision 4495): a class's cutters read whole make a group per revision, and the parts placed one by one each
+    // keep the one of their build, so a key was in hundreds of them and letting one go searched the list for each of its keys.
+    readonly Dictionary<string, HashSet<ReadGroup>> _groupsOf = [];
 
     /// <summary>The elements whose builds read <paramref name="key"/>: by their own reads, or by a shared set they took.</summary>
     IEnumerable<string> ReadersOf(string key)
@@ -357,8 +359,15 @@ public sealed partial class Session
     /// redos done again. The undo history comes back with them; the project
     /// is unsaved.
     /// </summary>
+    /// <remarks>
+    /// An edit that cannot be done again (an imported file changed since) refuses the whole recovery: the project open before
+    /// it comes back as it was, its model, undo steps, unsaved state and file, and its journal goes on (audit 24.12.2026, E1).
+    /// </remarks>
     public Diff Recover(IEnumerable<Entity> entities, IEnumerable<Relation> relations, string? path, IReadOnlyDictionary<string, string>? classModules, IEnumerable<HistoryEvent> edits)
     {
+        RefuseDuringStep(ownerToo: true);
+        var kept = _history.Keep();
+        var (keptPath, keptClasses, keptExtensions) = (Path, _foreignClasses.ToList(), _fileExtensions.ToList());
         _quiet = true;
         try
         {
@@ -375,7 +384,21 @@ public sealed partial class Session
                     case "redo": _history.Redo(e.Author ?? History.Me); break;
                 }
         }
+        catch
+        {
+            _history.PutBack(kept);
+            _foreignClasses.Clear();
+            foreach (var (k, v) in keptClasses) _foreignClasses[k] = v;
+            _fileExtensions.Clear();
+            foreach (var (k, v) in keptExtensions) _fileExtensions[k] = v;
+            Path = keptPath;
+            StartOver();
+            ForgetAll();
+            ForgetMeshes();
+            throw;
+        }
         finally { _quiet = false; }
+        _history.EndReplay();
         ForgetAll();
         return Snapshot();
     }
@@ -452,27 +475,50 @@ public sealed partial class Session
         JsonNode? r = null;
         // What a link brought in is read-only, except to the link commands and to the imports that make links.
         var allowLinked = command.StartsWith("link.", StringComparison.Ordinal) || command.EndsWith(".importDxf", StringComparison.Ordinal);
-        var t = Commit(LabelOf(entry, args), edit =>
+        var run = _cellRun;
+        // A kept material a cell makes again is taken by the call, but the model's rollback of a failed edit does not give it back.
+        var reuse = run?.SaveReuse();
+        Transaction? t;
+        try
         {
-            var ctx = new CommandContext(edit, _catalog, new QueryContext(this), allowLinked, author);
-            r = entry.Handler(ctx, args);
-            // What the command changed of elements a module drives, written back in the module's terms (docs/overrides.md, Driven elements).
-            Driven.After(ctx, edit, command);
-            // What follows from any command in a module's own terms (a sketch's constraints carried onto the shapes that replaced
-            // theirs), added to the command's result.
-            foreach (var f in ctx.Services.All<ICommandFollowUp>()) r = f.After(ctx, edit, command, args, r);
-            // An element that took a type in the command: the type's instance defaults it lacks (TypeDefaults).
-            TypeDefaults.Settle(edit);
-            // An instance of a component changed: the others follow, in the same undo step (docs/components.md).
-            Components.Settle(ctx, edit);
-        }, author);
+            t = Commit(LabelOf(entry, args), CommandBody(entry, command, args, author, allowLinked, run, x => r = x), author);
+        }
+        catch
+        {
+            run?.RestoreReuse(reuse);
+            throw;
+        }
         // A notebook cell run again (docs/plan-python-notebook-2.md §1.3): the ids its new elements took are the ones the script reads back.
         result = t != null && t.Seq == 0 ? AfterReuse(r, t) : r;
+        // A step of its own that Adjust last operation can do again with other values (Session.AdjustLast.cs).
+        if (t is { Seq: not 0 }) NoteAdjustable(t, command, args, author);
         if (t == null) return Empty();
         // In an open step the journal gets the step once, when it is committed (Session.Step.cs).
         if (t.Seq != 0) Emit("tx", t);
         return DiffAfter(t);
     }
+
+    /// <summary>
+    /// What running a command does inside its transaction: its handler, then what follows from any command (the elements a module
+    /// drives, the modules' follow-ups, type defaults, components), its result handed to <paramref name="answer"/>. Shared by
+    /// <see cref="Execute(string, JsonObject, string, out JsonNode?)"/> and <see cref="AmendLast"/>.
+    /// </summary>
+    Action<IEdit> CommandBody(CommandEntry entry, string command, JsonObject args, string author, bool allowLinked, CellRun? run, Action<JsonNode?> answer) => edit =>
+    {
+        var ctx = new CommandContext(edit, _catalog, new QueryContext(this), allowLinked, author);
+        if (run != null) ctx.AnsweredByRun = (name, a) => name == "material.create" ? TakeKeptMaterial(ctx, run, a) : null;
+        var r = ctx.AnsweredByRun?.Invoke(command, args) ?? entry.Handler(ctx, args);
+        // What the command changed of elements a module drives, written back in the module's terms (docs/overrides.md, Driven elements).
+        Driven.After(ctx, edit, command);
+        // What follows from any command in a module's own terms (a sketch's constraints carried onto the shapes that replaced
+        // theirs), added to the command's result.
+        foreach (var f in ctx.Services.All<ICommandFollowUp>()) r = f.After(ctx, edit, command, args, r);
+        // An element that took a type in the command: the type's instance defaults it lacks (TypeDefaults).
+        TypeDefaults.Settle(edit);
+        // An instance of a component changed: the others follow, in the same undo step (docs/components.md).
+        Components.Settle(ctx, edit);
+        answer(r);
+    };
 
     /// <summary>The longest name a batch may give its undo step.</summary>
     public const int MaxBatchLabel = 120;
@@ -606,6 +652,8 @@ public sealed partial class Session
     public Diff Undo(string? author = null)
     {
         author ??= Author;
+        // Adjust last operation ends with an undo or a redo (docs/plan-adjust-last.md).
+        _adjustable = null;
         RefuseDuringStep(ownerToo: true);
         if (_history.Undo(author) is not { } t) return Empty();
         Interlocked.Increment(ref _changes);
@@ -617,6 +665,8 @@ public sealed partial class Session
     public Diff Redo(string? author = null)
     {
         author ??= Author;
+        // Adjust last operation ends with an undo or a redo (docs/plan-adjust-last.md).
+        _adjustable = null;
         RefuseDuringStep(ownerToo: true);
         if (_history.Redo(author) is not { } t) return Empty();
         Interlocked.Increment(ref _changes);
@@ -638,6 +688,8 @@ public sealed partial class Session
 
     Diff Steps(string author, int count, bool undo)
     {
+        // Adjust last operation ends with an undo or a redo (docs/plan-adjust-last.md).
+        _adjustable = null;
         RefuseDuringStep(ownerToo: true);
         var done = new List<Transaction>();
         try
@@ -665,7 +717,7 @@ public sealed partial class Session
     public DocState StateFor(string author) => State() with
     {
         CanUndo = _history.CanUndoOf(author), CanRedo = _history.CanRedoOf(author),
-        UndoLabel = _history.UndoLabelOf(author), RedoLabel = _history.RedoLabelOf(author),
+        UndoLabel = _history.UndoLabelOf(author), RedoLabel = _history.RedoLabelOf(author), Adjust = AdjustFor(author),
     };
 
     public JsonNode? Query(string name, JsonObject args)
@@ -709,6 +761,13 @@ public sealed partial class Session
         if (_built.Count > 0) return;
         var missing = _store.Entities.Where(e => ProducerOf(e) != null).ToList();
         if (missing.Count > 0) BuildMany(missing);
+    }
+
+    /// <summary>What its render says went wrong building an element (<see cref="IQueryContext.BuildProblems"/>), built first when it is not yet.</summary>
+    public IReadOnlyList<string> BuildProblems(string id)
+    {
+        Geometry(id);
+        return _built.TryGetValue(id, out var b) && b.Item?.Diagnostics is { Count: > 0 } d ? d : [];
     }
 
     /// <summary>An element's geometry as it is now (built when first asked for).</summary>
@@ -796,7 +855,10 @@ public sealed partial class Session
         // A reference (its body from a file) measures by its file's quantities and its body, not by its class's native rules (ReferenceQuantities).
         if (ReferenceQuantities.Applies(e)) return ReferenceQuantities.Quantities(e, Geometry(id), _store);
         if (_catalog.QuantitiesOf(e.Class) is not { } producer) return [];
-        var sets = producer(e, Geometry(id), _store).ToList();
+        var geometry = Geometry(id);
+        var sets = producer(e, geometry, _store).ToList();
+        // Cuts it should have had were not made (an opening left uncut, forum topic 612): no net values, rather than its gross ones as net.
+        if (geometry is { CutsMissing: true }) sets = QuantitySets.WithoutNet(sets);
         // What other modules measure on it (a roof's panels and their accessories, IQuantityFilter).
         foreach (var f in _catalog.All<IQuantityFilter>()) sets.AddRange(f.Add(e, _store));
         return sets;
@@ -1190,8 +1252,10 @@ public sealed partial class Session
         var removedRelations = t.Relations.Where(c => _store.GetRelation(c.Id) == null).Select(c => c.Id).ToList();
 
         // Rebuild what read anything the edit touched, and the elements the edit left in the model (new ones; an undone deletion brings one back).
+        // An adjustment's diff: what it forgot the builds of as well (they read the step it did again, and are no longer its readers).
         var rebuild = touched.SelectMany(ReadersOf)
             .Concat(t.Entities.Where(c => _store.Get(c.Id) is { } now && ProducerOf(now) != null).Select(c => c.Id))
+            .Concat(_forgotten?.Keys ?? Enumerable.Empty<string>())
             .Distinct().ToList();
         var renderRemoved = new List<string>();
         var emit = new List<string>();
@@ -1202,8 +1266,12 @@ public sealed partial class Session
         // The level bands of the same elements (NearReads.Levels): read by what looks at a class across a height (a storey's free space).
         var levels = new HashSet<string>();
         var runBoxes = new List<(Vec3 Min, Vec3 Max)>();
+        // A class's members read whole (an element's cutters, decision 4495): their keys, and the boxes where those built again were and are.
+        var memberKeys = new HashSet<string>();
+        var memberBoxes = new List<(Vec3 Min, Vec3 Max)>();
         var anyCell = false;
         Dictionary<string, string>? goneClass = null;
+        HashSet<string>? raisedInEdit = null;
         string? ClassOf(string id) => _store.Get(id)?.Class
             ?? (goneClass ??= t.Entities.Where(c => c.Before != null).GroupBy(c => c.Id).ToDictionary(g => g.Key, g => g.First().Before!.Class)).GetValueOrDefault(id);
         void Rebuild(IReadOnlyList<string> ids)
@@ -1212,7 +1280,8 @@ public sealed partial class Session
             var was = new Dictionary<string, (Vec3 Min, Vec3 Max)?>();
             foreach (var id in ids)
             {
-                if (_built.TryGetValue(id, out var old) && old.HadItem) hadItems.Add(id);
+                if (!_built.TryGetValue(id, out var old)) _forgotten?.TryGetValue(id, out old);
+                if (old is { HadItem: true }) hadItems.Add(id);
                 if (old?.Bounds is { } box) boxes.Add(box);
                 was[id] = old?.Bounds;
                 // Kept a while: an undo puts back what it read, and the element is as it was.
@@ -1236,17 +1305,23 @@ public sealed partial class Session
                 else if (hadItems.Contains(id)) renderRemoved.Add(id);
                 var cls = ClassOf(id);
                 if (cls == null) continue;
-                // What reads this class only near it (NearReads, the same second round as a run's hosts).
+                // What reads this class only near it (NearReads, the same second round as a run's hosts), or its members whole (an element's
+                // cutters, decision 4495): those its boxes reach, the same round.
+                var members = HasReaders(NearReads.Members(cls));
+                // The readers of only those ranked by their own priority or class: one of those, before or after.
+                var raised = HasReaders(NearReads.RaisedMembers(cls)) && (RaisedEntity(_store.Get(id)) || (raisedInEdit ??= [.. t.Entities.Where(c => RaisedEntity(c.Before) || RaisedEntity(c.After)).Select(c => c.Id)]).Contains(id));
                 var near = HasReaders(NearReads.Any(cls));
                 // What reads this class across a height (a storey's free space, NearReads.AtLevel): its level bands, the same round.
                 var level = HasReaders(NearReads.AnyLevel(cls));
                 var cuts = _catalog.CutsByProvisions(cls);
-                if (!near && !level && !cuts) continue;
+                if (!near && !members && !raised && !level && !cuts) continue;
                 var (before, after) = (was.GetValueOrDefault(id), built?.Bounds);
                 if (before == null && after == null)
                 {
                     if (cuts) cells.Add(Coordination.ProvisionCells.Any);
                     if (near) cells.Add(NearReads.Any(cls));
+                    if (members) memberKeys.Add(NearReads.Members(cls));
+                    if (raised) memberKeys.Add(NearReads.RaisedMembers(cls));
                     if (level) levels.Add(NearReads.AnyLevel(cls));
                     anyCell = true;
                 }
@@ -1254,6 +1329,9 @@ public sealed partial class Session
                 {
                     if (cuts) cells.UnionWith(Coordination.ProvisionCells.Of(b));
                     if (near) cells.UnionWith(NearReads.Cells(cls, b));
+                    if (members) memberKeys.Add(NearReads.Members(cls));
+                    if (raised) memberKeys.Add(NearReads.RaisedMembers(cls));
+                    if (members || raised) memberBoxes.Add(b);
                     // An element's level bands only when its box moved: one built again as it stood (a wall beside one moved, on
                     // every storey above it) crosses the same levels, and a reader that took it read it, and what made it, itself.
                     if (level && before != after) levels.UnionWith(NearReads.Levels(cls, b));
@@ -1263,14 +1341,18 @@ public sealed partial class Session
         }
         Rebuild(rebuild);
         // The hosts round the runs rebuilt (where they were and are), built again with their provision openings; only those.
-        if (cells.Count > 0 || levels.Count > 0)
+        if (cells.Count > 0 || levels.Count > 0 || memberKeys.Count > 0)
         {
             var done = rebuild.ToHashSet();
             // The cells find them; their boxes say which the run reaches (a host beside it in the same cell is left alone).
             const double reach = Coordination.ProvisionCells.Margin;
             bool Reached(string id) => anyCell || !_built.TryGetValue(id, out var b) || b.Bounds is not { } hb
                 || runBoxes.Any(rb => Overlaps(hb, (rb.Min - new Vec3(reach, reach, reach), rb.Max + new Vec3(reach, reach, reach))));
+            // A class's members read whole: the readers whose boxes they meet (a cutter cuts only what it overlaps; one that did cut a
+            // reader is among its reads by id, so it was built again with the first round).
+            bool Met(string id) => anyCell || !_built.TryGetValue(id, out var b) || b.Bounds is not { } hb || memberBoxes.Any(mb => Overlaps(hb, mb));
             var hosts = cells.SelectMany(ReadersOf).Where(id => !done.Contains(id)).Distinct().Where(Reached)
+                .Concat(memberKeys.SelectMany(ReadersOf).Where(id => !done.Contains(id)).Distinct().Where(Met))
                 // A level's readers whatever their boxes: a wall that comes to close round a room's point may lie away from the room's last outline.
                 .Concat(levels.SelectMany(ReadersOf).Where(id => !done.Contains(id))).Distinct().ToList();
             if (hosts.Count > 0) { Rebuild(hosts); rebuild = [.. rebuild, .. hosts]; }
@@ -1290,7 +1372,10 @@ public sealed partial class Session
         return new Diff(++_version, false, nodes, removedNodes, [], [], render, renderRemoved, State(), relations, removedRelations, meshes, meshesRemoved);
     }
 
-    DocState State() => new(_history.CanUndo, _history.CanRedo, _history.UndoLabel, _history.RedoLabel, _history.Dirty, Path, _store.EntityCount, _store.RelationCount);
+    /// <summary>An element ranked by its own priority or the class it is written as (what a reader of a class ranked under it looks at).</summary>
+    static bool RaisedEntity(Entity? e) => e != null && (e.Attrs.ContainsKey("cutPriority") || e.Attrs.ContainsKey("exportAs"));
+
+    DocState State() => new(_history.CanUndo, _history.CanRedo, _history.UndoLabel, _history.RedoLabel, _history.Dirty, Path, _store.EntityCount, _store.RelationCount, AdjustFor(History.Me));
 
     NodeDto Dto(Entity e)
     {
@@ -1395,7 +1480,7 @@ public sealed partial class Session
             if (!_groupMembers.TryGetValue(g, out var members))
             {
                 _groupMembers[g] = members = [];
-                foreach (var key in g.Keys) (_groupsOf.TryGetValue(key, out var gs) ? gs : _groupsOf[key] = []).Add(g);
+                foreach (var key in g.Keys) (_groupsOf.TryGetValue(key, out var gs) ? gs : _groupsOf[key] = new(ReferenceEqualityComparer.Instance)).Add(g);
             }
             members.Add(e.Id);
         }
@@ -1917,8 +2002,41 @@ public sealed partial class Session
         return new RenderItem(e.Id, e.Class, Spatial.ShownOn(_store, e)?.Id, (_catalog.OwnerOf(e.Class) != null || StoredBodies.Has(e)),
             g?.LineColor ?? element.Mesh?.Parts.FirstOrDefault()?.Color ?? parts.FirstOrDefault()?.Color ?? "#c9ced6", [], [], [], [], plan, snaps,
             [.. problems, .. g?.Diagnostics ?? []], parts,
-            element.Mesh != null ? new RenderInstance(element.Instance!.Body, [.. element.Instance.Xf.Select(v => (float)v)], true) : null,
+            element.Mesh != null ? new RenderInstance(element.Instance!.Body, [.. element.Instance.Xf.Select(v => (float)v)], true, Uvs: WorldUvs(g!, element.Mesh, element.Instance.Xf, read)) : null,
             lines, lines != null && g?.GhostLines == true ? true : null, lines != null && g?.GhostLines == true && g.GhostReference ? true : null);
+    }
+
+    /// <summary>
+    /// A copy's own texture coordinates (GitHub #340, decision 4743): for each part of its mesh whose texture lies in the world
+    /// (<see cref="GeometryPart.WorldTexture"/>), the box laid on the part placed by <paramref name="xf"/> and turned by its material,
+    /// as an element built in place has it; null when it has none.
+    /// </summary>
+    static float[]?[]? WorldUvs(ElementGeometry g, SharedMesh mesh, double[] xf, IModelView read)
+    {
+        if (g.Parts.Count != mesh.Parts.Count || xf.Length < 12) return null;
+        float[]?[]? o = null;
+        for (var i = 0; i < g.Parts.Count; i++)
+        {
+            if (!g.Parts[i].WorldTexture || mesh.Parts[i] is not { Uv: null, Positions.Length: > 0 } mp) continue;
+            var (pos, nrm) = (new float[mp.Positions.Length], new float[mp.Normals.Length]);
+            for (var k = 0; k + 2 < mp.Positions.Length; k += 3)
+            {
+                double x = mp.Positions[k], y = mp.Positions[k + 1], z = mp.Positions[k + 2];
+                pos[k] = (float)(xf[0] * x + xf[3] * y + xf[6] * z + xf[9]);
+                pos[k + 1] = (float)(xf[1] * x + xf[4] * y + xf[7] * z + xf[10]);
+                pos[k + 2] = (float)(xf[2] * x + xf[5] * y + xf[8] * z + xf[11]);
+            }
+            for (var k = 0; k + 2 < mp.Normals.Length; k += 3)
+            {
+                double x = mp.Normals[k], y = mp.Normals[k + 1], z = mp.Normals[k + 2];
+                nrm[k] = (float)(xf[0] * x + xf[3] * y + xf[6] * z);
+                nrm[k + 1] = (float)(xf[1] * x + xf[4] * y + xf[7] * z);
+                nrm[k + 2] = (float)(xf[2] * x + xf[5] * y + xf[8] * z);
+            }
+            var rotation = MaterialLook.Of(g.Parts[i].Material is { } mid ? read.Get(mid) : null).TextureRotation;
+            (o ??= new float[]?[g.Parts.Count])[i] = TextureProjection.Box(pos, nrm, rotation);
+        }
+        return o;
     }
 
     /// <summary>
@@ -2071,6 +2189,7 @@ public sealed partial class Session
         public ElementGeometry? Geometry(string entityId) => s.Geometry(entityId);
         public ElementGeometry? FineGeometry(string entityId) => s.FineGeometry(entityId);
         public ElementGeometry? MaquetteGeometry(string entityId) => s.MaquetteGeometry(entityId);
+        public IReadOnlyList<string> BuildProblems(string entityId) => s.BuildProblems(entityId);
         public string? Title => s.Path is { Length: > 0 } p ? System.IO.Path.GetFileNameWithoutExtension(p.Replace('\\', '/').Split('/')[^1]) : null;
         public string? ProjectPath => s.Path;
         public IReadOnlyList<string> DependentsOf(string id) => s.DependentsOf(id);
@@ -2106,6 +2225,12 @@ sealed class CommandContext(IEdit edit, ModuleCatalog catalog, IQueryContext que
     public IDeliveries? Deliveries => query.Deliveries;
     public Cde.References.IReferenceFiles? ReferenceFiles => query.ReferenceFiles;
     public IReadOnlyList<Change<Entity>> CommandChanges => edit.EntityChanges;
+
+    /// <summary>
+    /// Set while a notebook cell's run is open: a command the run answers itself from what it kept (a result), or null for the
+    /// command's own handler. Asked for each command, and for each step of an <c>edit.batch</c>, which runs its steps' handlers directly.
+    /// </summary>
+    public Func<string, JsonObject, JsonNode?>? AnsweredByRun { get; set; }
 
     void EnsureEditable(Entity e)
     {

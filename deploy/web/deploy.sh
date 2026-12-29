@@ -80,6 +80,17 @@ if (( APP )); then
   # The hashed files first, the page last: an open tab never meets a page whose files are not there yet.
   remote rsync -az --exclude index.html "${WEB}/" "${SERVER}:${REMOTE_DIR}/www/${TARGET}/"
   remote rsync -az "${WEB}/index.html" "${SERVER}:${REMOTE_DIR}/www/${TARGET}/index.html"
+  # Files this build does not have go once they are a week old (PRUNE_DAYS), so a tab
+  # still open on the build before keeps finding its files. Without this every deploy's
+  # hashed engine files stayed: 68 deploys filled the server's disk on 24.12.2026.
+  LIST="$(mktemp)"; ( cd "${WEB}" && find . -type f | sed 's|^\./||' ) > "${LIST}"
+  if (( $(wc -l < "${LIST}") > 50 )); then
+    remote rsync -az "${LIST}" "${SERVER}:${REMOTE_DIR}/www/${TARGET}/.deployed-files"
+    remote ssh "${SERVER}" "cd ${REMOTE_DIR}/www/${TARGET} && find . -type f -mtime +${PRUNE_DAYS:-7} ! -name .deployed-files -printf '%P\n' | grep -vxFf .deployed-files | tr '\n' '\0' | xargs -0 -r rm -f -- && find . -mindepth 1 -type d -empty -delete"
+  else
+    echo "  (the build lists $(wc -l < "${LIST}") files: nothing pruned)"
+  fi
+  rm -f "${LIST}"
   echo "✓ ${URL} ($(( SECONDS - T0 )) s)"
 fi
 

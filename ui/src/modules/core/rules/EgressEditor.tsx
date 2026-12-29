@@ -62,7 +62,7 @@ export function EgressEditor({ values, readOnly, onChange, setProblem }: Props) 
               <td data-no-i18n>{u.function}</td>
               <td><NumberField value={u.areaPerPerson} suffix="m²" readOnly={readOnly} min={0.1} max={1000} onCommit={(n) => put(setUse(values, i, { areaPerPerson: n ?? undefined }))} /></td>
               <td><NumberField value={u.persons} readOnly={readOnly} min={0} max={100000} integer onCommit={(n) => put(setUse(values, i, { persons: n ?? undefined }))} /></td>
-              <td>{!readOnly && <button type="button" className="icon mini" title="Remove this function" onClick={() => put(removeUse(values, i))}><X size={11} /></button>}</td>
+              <td>{!readOnly && <button type="button" className="icon mini" title="Remove this function" aria-label="Remove this function" onClick={() => put(removeUse(values, i))}><X size={11} /></button>}</td>
             </tr>
           ))}
         </tbody>
@@ -123,7 +123,7 @@ export function EgressEditor({ values, readOnly, onChange, setProblem }: Props) 
             <tr key={i}>
               {textCell(r, i, 'fireClass')}{textCell(r, i, 'routeCategory')}
               {travelCell(r, i, 'oneWay')}{travelCell(r, i, 'moreWays')}{travelCell(r, i, 'deadEnd')}
-              <td>{!readOnly && <button type="button" className="icon mini" title="Remove this row" onClick={() => put(removeTravel(values, i))}><X size={11} /></button>}</td>
+              <td>{!readOnly && <button type="button" className="icon mini" title="Remove this row" aria-label="Remove this row" onClick={() => put(removeTravel(values, i))}><X size={11} /></button>}</td>
             </tr>
           ))}
         </tbody>

@@ -4,7 +4,7 @@
  * 1:100 zoomed to paper size looks as it prints.
  */
 
-import { memo, useId, useMemo } from 'react';
+import { memo, useId, useMemo, type CSSProperties } from 'react';
 import { useSession } from '../engine/session';
 import { penWidth, useDisplay, type PenWidths } from '../app/display';
 import { screenFill, screenInk, splitAlpha, wipeoutScreenFill, type DrawingDto, type PenDto } from './drawing';
@@ -118,7 +118,7 @@ function PenImages({ pen, toScreen, screen }: { pen: PenDto; toScreen: ToScreen;
         if (!crop) return null;
         const matrix = `matrix(${tr.x - tl.x} ${tr.y - tl.y} ${bl.x - tl.x} ${bl.y - tl.y} ${tl.x} ${tl.y})`;
         const href = imageUrl(img.id, data, mime);
-        const picture = <image href={href} x={0} y={0} width={1} height={1} preserveAspectRatio="none" opacity={img.opacity === 1 ? undefined : img.opacity} className="plan-orthophoto" style={img.data ? { imageRendering: 'pixelated' } : undefined} />;
+        const picture = <image href={href} x={0} y={0} width={1} height={1} preserveAspectRatio="none" opacity={img.opacity === 1 ? undefined : img.opacity} className="plan-orthophoto" style={pictureStyle(img)} />;
         if (crop === 'all') return <g key={k} transform={matrix}>{picture}</g>;
         // Only what the screen sees: a viewport over the part, in the picture's own square.
         const { u0, v0, u1, v1 } = crop;
@@ -130,4 +130,15 @@ function PenImages({ pen, toScreen, screen }: { pen: PenDto; toScreen: ToScreen;
       })}
     </g>
   );
+}
+
+/**
+ * How a picture draws: a point cloud's slice, which carries its own pixels, pixel for pixel; a picture greyed for a sheet's print
+ * colours (forum topic 611, its id marked `#print:`) smooth as the model's own, a JPEG among them greyed as it is drawn.
+ */
+export function pictureStyle(img: { id: string; data?: string; grey?: boolean }): CSSProperties | undefined {
+  const greyed = img.id.includes('#print:');
+  if (!img.data) return undefined;
+  if (!greyed) return { imageRendering: 'pixelated' };
+  return img.grey ? { filter: 'grayscale(1)' } : undefined;
 }

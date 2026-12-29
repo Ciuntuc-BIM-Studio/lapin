@@ -37,6 +37,44 @@ public class FinishZoneTests : IDisposable
     static JsonArray P(double x, double y, double z) => new(x, y, z);
 
     [Fact]
+    public void A_surface_finish_of_the_users_own_is_made_and_changed_in_the_palette_and_what_it_painted_follows()
+    {
+        var f = new Fixture();
+        var wall = f.Wall(0, 0, 5, 0, height: H);
+        var spec = new JsonObject
+        {
+            ["name"] = "Clay plaster 30", ["use"] = "walls",
+            ["layers"] = new JsonArray(new JsonObject { ["material"] = "Clay plaster", ["thickness"] = 0.03 }),
+        };
+        var type = (string)f.Run("architecture.createSurfaceFinishType", new JsonObject { ["spec"] = spec.DeepClone() })!["id"]!;
+        Assert.Equal("Clay plaster 30", f.Model.Get(type)!.Name);
+        Assert.NotNull(Materials.Find(f.Model, "Clay plaster"));
+        var palette = f.Session.Query("architecture.finishPalette", new JsonObject())!.AsArray();
+        var entry = palette.Single(e => (string?)e!["typeId"] == type)!;
+        Assert.Equal("surface", (string)entry["kind"]!);
+        Assert.Equal("walls", (string)entry["use"]!);
+        var zone = (string)f.Run("architecture.paintFinish", new JsonObject { ["hostId"] = wall, ["face"] = "Face.Right", ["whole"] = true, ["finishType"] = type })!["id"]!;
+        Assert.Equal(5 * H * 0.03, Volume(f, zone), 6);
+
+        // Changed: renamed, two layers, the second a material the project did not have; the zone painted with it follows.
+        spec["name"] = "Clay plaster 30 + paint";
+        spec["layers"] = new JsonArray(new JsonObject { ["material"] = "Clay plaster", ["thickness"] = 0.03 }, new JsonObject { ["material"] = "Clay paint", ["thickness"] = 0.002 });
+        f.Run("architecture.updateSurfaceFinishType", new JsonObject { ["id"] = type, ["spec"] = spec.DeepClone() });
+        Assert.Equal("Clay plaster 30 + paint", f.Model.Get(type)!.Name);
+        Assert.NotNull(Materials.Find(f.Model, "Clay paint"));
+        Assert.Equal(5 * H * 0.032, Volume(f, zone), 6);
+        Assert.Equal(5 * H * 0.002, Material(f, zone, "Clay paint"), 6);
+        // One undo step each: the change undone gives the one layer back.
+        f.Session.Undo();
+        Assert.Equal(5 * H * 0.03, Volume(f, zone), 6);
+
+        // A spec with no name, no layer or a use it does not know is refused.
+        Assert.Throws<CommandException>(() => f.Run("architecture.createSurfaceFinishType", new JsonObject { ["spec"] = new JsonObject { ["name"] = " ", ["layers"] = spec["layers"]!.DeepClone() } }));
+        Assert.Throws<CommandException>(() => f.Run("architecture.createSurfaceFinishType", new JsonObject { ["spec"] = new JsonObject { ["name"] = "Empty", ["layers"] = new JsonArray() } }));
+        Assert.Throws<CommandException>(() => f.Run("architecture.updateSurfaceFinishType", new JsonObject { ["id"] = type, ["spec"] = new JsonObject { ["name"] = "X", ["use"] = "roofs", ["layers"] = spec["layers"]!.DeepClone() } }));
+    }
+
+    [Fact]
     public void An_exterior_face_painted_with_etics_builds_its_layers_net_of_the_openings_draws_them_and_goes_to_ifc_as_a_cladding()
     {
         var f = new Fixture();

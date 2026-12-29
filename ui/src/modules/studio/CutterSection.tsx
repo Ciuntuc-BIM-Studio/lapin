@@ -84,7 +84,7 @@ export function CutterSection({ node }: { node: NodeDto }) {
           <dd data-field="cutter-cut-by">
             {info.cutBy!.map((c) => (
               <span key={c.id} className="row"><Scissors size={11} /><span data-no-i18n>{c.name}</span>
-                <button type="button" className="icon mini" title="Select it" onClick={() => select(c.id)}><MousePointerClick size={12} /></button></span>
+                <button type="button" className="icon mini" title="Select it" aria-label="Select it" onClick={() => select(c.id)}><MousePointerClick size={12} /></button></span>
             ))}
           </dd>
         </>

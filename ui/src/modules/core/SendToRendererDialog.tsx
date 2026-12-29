@@ -1,6 +1,6 @@
 /**
  * File → Export → Send to renderer… (docs/plan-render-bridge.md R3, decision 1009): the model as a live file a renderer reloads.
- * Twinmotion and "Other" get a GLB, D5 Render an FBX (written by the free FBX extension: without it D5 is greyed, with a way to
+ * Twinmotion, Godot and "Other" get a GLB (Godot with Lapin's viewer project beside it), D5 Render an FBX (written by the free FBX extension: without it D5 is greyed, with a way to
  * the store). The file goes beside the project by default; the whole model or a saved 3D view, a phase, the origin, the lights,
  * the saved views' cameras, the sun (the Sun panel's day and hour), storeys or flat; "Keep up to date" rewrites it after each
  * save. A renderer already linked is edited here (render.update, then written), never linked twice; "New link…" makes another
@@ -9,7 +9,7 @@
 
 import { useMemo, useState } from 'react';
 import { Store, X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useUi } from '../../app/store';
 import { engine, execute, useSession } from '../../engine/session';
 import { isDesktop, pickPath } from '../../engine/files';
@@ -104,7 +104,7 @@ export function SendToRendererDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog render-dialog" role="dialog" aria-label="Send to renderer" data-testid="send-to-renderer" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Send to renderer</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Send to renderer</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {!available && <p className="small warn" role="note">Send to renderer needs the desktop app: the browser cannot keep a file up to date. Export the model with File → Export 3D… instead.</p>}
           <dl className="fields">
@@ -159,18 +159,20 @@ export function SendToRendererDialog() {
             <dt>Updates</dt>
             <dd><label><input type="checkbox" data-field="render-live" style={{ width: 'auto', marginRight: 6 }} checked={options.live} onChange={(e) => set({ live: e.target.checked })} />Keep up to date (rewrite on save)</label></dd>
           </dl>
-          <p className="muted small">After saving in Lapin, press Reimport in Twinmotion or Reload in D5: the materials you set there are kept.</p>
+          {target === 'godot'
+            ? <p className="muted small">Lapin writes its viewer for Godot beside the file: open its project.godot in Godot 4.4 or newer and press Run. The model reloads by itself after each save.</p>
+            : <p className="muted small">After saving in Lapin, press Reimport in Twinmotion or Reload in D5: the materials you set there are kept.</p>}
           {result?.failed && <p className="small render-failed" role="alert">{result.failed}</p>}
           {result && result.notes.length > 0 && <ul className="small muted render-notes">{result.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
           {plan.kind === 'unavailable' && available && <p className="small muted">{plan.reason}</p>}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <span className="grow" />
           <button type="button" onClick={close}>{result ? 'Close' : 'Cancel'}</button>
           <button type="button" className="btn primary" data-action="render-send" disabled={busy || plan.kind === 'unavailable'} onClick={() => void run()}>
             {busy ? 'Writing…' : plan.kind === 'update' ? 'Update and write' : 'Send'}
           </button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

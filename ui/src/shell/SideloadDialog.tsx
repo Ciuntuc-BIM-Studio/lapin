@@ -12,6 +12,7 @@ import { notify, useUi } from '../app/store';
 import { sizeText } from '../engine/bytes';
 import { acceptPackage, consent, partsText, permissionText, useSideload } from '../platform/extensions/sideload';
 import { refreshEngineModules } from '../platform/extensions/moduleKind';
+import { DialogFooter } from './Dialog';
 
 const close = () => { useSideload.setState({ asking: null, busy: false, error: null }); useUi.setState({ dialog: null }); };
 
@@ -37,7 +38,7 @@ export function SideloadDialog() {
       <div className="dialog sideload-dialog" data-dialog="sideload" style={{ width: 560 }}>
         <header className="dialog-head">
           <span className="panel-title">{asking.again ? 'Update from file' : 'Install from file'}</span>
-          <button type="button" className="icon" onClick={close} title="Close" disabled={busy}><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close" disabled={busy}><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <div className="ext-title">
@@ -76,13 +77,9 @@ export function SideloadDialog() {
           {s.restart && canInstall && <p className="small muted">Its interface and engine parts load when Lapin restarts; its Python tools are in My tools at once.</p>}
           {error && <p className="error-text small" role="alert" data-no-i18n>{error}</p>}
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close} disabled={busy}>Cancel</button>
-          <button type="button" className="btn primary" data-action="sideload-install" disabled={busy || !canInstall || (runsCode && !ticked)} onClick={() => void install()}>
-            <Download size={13} />{busy ? 'Installing…' : asking.again ? 'Update' : 'Install'}
-          </button>
-        </footer>
+        <DialogFooter mode="commit"
+          cancel={{ onClick: close, disabled: busy }}
+          primary={{ label: <><Download size={13} />{busy ? 'Installing…' : asking.again ? 'Update' : 'Install'}</>, 'data-action': 'sideload-install', disabled: busy || !canInstall || (runsCode && !ticked), onClick: () => void install() }} />
       </div>
     </div>
   );

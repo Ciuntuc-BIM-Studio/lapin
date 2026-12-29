@@ -644,7 +644,7 @@ public static partial class AreaPlans
                 var json = ToJson(s);
                 json["used"] = new JsonArray(measured.GroupBy(x => x.Type, StringComparer.OrdinalIgnoreCase)
                     .Select(g => (JsonNode)new JsonObject { ["type"] = g.First().Type, ["count"] = g.Count(), ["area"] = Math.Round(AreaRounding.Sum(g.Select(x => x.Area2), book.AreaRounding, unit), 4) }).ToArray());
-                var ev = Evaluate(m, q.Services, s, measured);
+                var ev = Evaluate(m, q.Services, s, measured, q.Geometry);
                 // The scheme's own totals as ownTotals: totals here are its sums per status, as the dialog has always read them.
                 if (json["totals"] is JsonArray own) { json.Remove("totals"); json["ownTotals"] = own; }
                 json["totals"] = new JsonObject { ["counted"] = Math.Round(ev.Counted, 4), ["exempt"] = Math.Round(ev.Exempt, 4), ["excluded"] = Math.Round(ev.Excluded, 4), ["areas"] = measured.Count };
@@ -751,10 +751,11 @@ public static partial class AreaPlans
         }
     }
 
-    static ViewMark Tag(ViewContext c, Entity area, Shape shape, AreaScheme scheme, TextStyle style, string? group)
+    static ViewMark Tag(ViewContext c, Entity area, Shape shape, AreaScheme scheme, TextStyle style, string? group, Vec2 nudge = default)
     {
         var o = shape.Final;
-        var at = Args.TryPoint(area.Attrs["stampAt"]) ?? Centre(o);
+        var placed = Args.TryPoint(area.Attrs["stampAt"]);
+        var at = (placed ?? Centre(o)) + nudge;
         var values = Values(area, shape, scheme, c.Book, group);
         var lines = TagText.Fill(scheme.Tag, c.Model, area, values, c.Book.Units).Split('|').Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
         // An adjusted area says so even when its tag does not ask (a manual figure never looks automatic).
@@ -763,17 +764,22 @@ public static partial class AreaPlans
         var step = h * 1.5;
         var color = o.Lost || shape.Flagged ? "#c0392b" : style.Color ?? "#000000";
         var mark = new ViewMark(area.Id);
+        // A plan that adjusts its annotations (forum topic 641): the tag's rows level on its screen, turned about the tag's point.
+        Vec2 Row(double x, double y) => c.LabelAxis == 0 ? new Vec2(x, y) : at + Turning.Turn(new Vec2(x, y) - at, c.LabelAxis * Math.PI / 180);
         var top = at.Y + step * (lines.Count - 1) / 2;
         var width = 0.0;
         for (var i = 0; i < lines.Count; i++)
         {
             var y = top - step * i;
-            mark.Text(new PenText(new Vec2(at.X, y), lines[i], style.Height, 0, "middle", "middle", style.Bold || i == 0, style.Font, style.Italic) { Layer = TagLayer }, color);
+            mark.Text(new PenText(Row(at.X, y), lines[i], style.Height, c.LabelAxis, "middle", "middle", style.Bold || i == 0, style.Font, style.Italic) { Layer = TagLayer }, color);
             width = Math.Max(width, lines[i].Length * h * 0.6);
         }
         var (x0, x1, y0, y1) = (at.X - width / 2 - h * 0.3, at.X + width / 2 + h * 0.3, top - step * Math.Max(0, lines.Count - 1) - h * 0.7, top + h * 0.7);
-        mark.Polyline([new(x0, y0), new(x1, y0), new(x1, y1), new(x0, y1)], true, "PICK", 0);
+        mark.Polyline([Row(x0, y0), Row(x1, y0), Row(x1, y1), Row(x0, y1)], true, "PICK", 0);
         mark.Snaps.Add(at);
+        // Levelled: a label the plan may nudge clear of others (decision 4830), unless the user placed it (its stampAt).
+        if (c.LabelAxis != 0)
+            mark.Label = new LabelSpot([Row(x0, y0), Row(x1, y0), Row(x1, y1), Row(x0, y1)], placed != null, by => Tag(c, area, shape, scheme, style, group, nudge + by));
         return mark;
     }
 
@@ -862,7 +868,7 @@ public static partial class AreaPlans
                 Line($"Adjusted by hand: {adjustedCount} ({A(measured.Where(x => x.Adjusted).Sum(x => x.Automatic))} automatic, {(measured.Where(x => x.Adjusted).Sum(x => x.Adjustment) is var d && d >= 0 ? "+" : "−")}{A(Math.Abs(measured.Where(x => x.Adjusted).Sum(x => x.Adjustment)))})");
             // The checks and targets are the building's (every storey's areas of the scheme), as the schedule works them out.
             var all = Measure(m, c.Services, scheme);
-            var ev = Evaluate(m, c.Services, scheme, all);
+            var ev = Evaluate(m, c.Services, scheme, all, c.Geometry);
             if (all.Any(x => x.Storey?.Id != c.View.Str("storeyId")) && (scheme.Checks.Count > 0 || scheme.HasTargets)) Line("Whole building:", true);
             foreach (var text in TargetLines(scheme, ev, A)) Line(text);
             foreach (var r in ev.Checks) Line($"{(r.Holds == true ? "✓" : "✗")} {r.Check.Name}");
@@ -909,7 +915,7 @@ public sealed class AreaSchedule : IScheduleSource
         {
             var measured = measuredOf[scheme.Id];
             var order = scheme.Types.Select((t, i) => (t.Name, i)).ToDictionary(x => x.Name, x => x.i, StringComparer.OrdinalIgnoreCase);
-            var ev = AreaPlans.Evaluate(m, q.Services, scheme, measured);
+            var ev = AreaPlans.Evaluate(m, q.Services, scheme, measured, q.Geometry);
             void Total(string label, string what, double v, string group = "") => Add([scheme.Name, label, "", "", what, "", A(v), ""], group);
             void Areas(IEnumerable<AreaPlans.Measured> list, string group)
             {
@@ -1047,7 +1053,10 @@ sealed class AreaIfc : IIfcAreas
     }
 
     /// <summary>A scheme with a site, coefficients, a cap, totals or targets: their values as Lapin_AreaScheme on its zone (decision 1205).</summary>
-    public IEnumerable<IfcAreaZone> Zones(IModelView m, IServices services) =>
+    public IEnumerable<IfcAreaZone> Zones(IModelView m, IServices services) => Zones(m, services, null);
+
+    /// <summary>The same with the elements' bodies, for the building summary's figures a formula names.</summary>
+    public IEnumerable<IfcAreaZone> Zones(IModelView m, IServices services, Func<string, ElementGeometry?>? geometry) =>
         AreaPlans.Of(m).Where(s => s.HasTargets || s.Checks.Count > 0 && m.OfClass(AreaPlans.Class).Any(a => AreaPlans.SchemeIdOf(a) == s.Id))
-            .Select(s => new IfcAreaZone(s.Id, s.Name, "AreaScheme", "Lapin_AreaScheme", AreaPlans.ZoneValues(s, AreaPlans.Evaluate(m, services, s))));
+            .Select(s => new IfcAreaZone(s.Id, s.Name, "AreaScheme", "Lapin_AreaScheme", AreaPlans.ZoneValues(s, AreaPlans.Evaluate(m, services, s, null, geometry))));
 }

@@ -310,6 +310,12 @@ public sealed class MepCircuitTests
         Assert.False(ElectricalCalc.Network(view).Circuits[r3].Record);
         var (again, _) = new CircuitsUpgrade().Upgrade(ues, urs);
         Assert.Same(ues, again);
+        // Its old id taken by something else: one derived from the circuit's, the same at every load (audit 24.12.2026, E4).
+        List<Entity> clash = [.. es, new Entity(id, IfcClass.Annotation, "Taken", new JsonObject())];
+        var (c1, _) = new CircuitsUpgrade().Upgrade(clash, rs);
+        var (c2, _) = new CircuitsUpgrade().Upgrade(clash, rs);
+        Assert.Equal(c1.Select(e => e.Id), c2.Select(e => e.Id));
+        Assert.Contains(c1, e => e.Id == GlobalId.Derive(r1, "circuit/record") && e.Class == Circuits.Class);
     }
 
     [Fact]

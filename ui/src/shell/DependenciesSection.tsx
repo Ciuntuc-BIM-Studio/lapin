@@ -8,6 +8,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { query, useSession } from '../engine/session';
 import { select } from '../app/store';
+import { Group } from './PropsGroup';
 import type { NodeDto, SessionInfo } from '../engine/protocol';
 
 interface Answer { dependents: string[]; dependencies?: string[] }
@@ -49,8 +50,7 @@ export function DependenciesSection({ node }: { node: NodeDto }) {
   const elements = from.filter((n) => kindOf(info, n) === 'element').map((n) => n.id);
   if (answer.dependents.length === 0 && from.length === 0) return null;
   return (
-    <section className="sect">
-      <h3 className="eyebrow">Dependencies</h3>
+    <Group id="dependencies" label="Dependencies" defaultClosed>
       <dl className="fields">
         <dt title="Built from this element: they change when it changes, or is deleted">Used by</dt>
         <dd>{answer.dependents.length ? <Elements ids={answer.dependents} /> : <span className="muted">Nothing depends on it.</span>}</dd>
@@ -58,6 +58,6 @@ export function DependenciesSection({ node }: { node: NodeDto }) {
         {types.length > 0 && <><dt>Type</dt><dd data-no-i18n>{types.map((t) => t.name).join(', ')}</dd></>}
         {materials.length > 0 && <><dt>Materials</dt><dd data-no-i18n>{materials.map((m) => m.name).join(', ')}</dd></>}
       </dl>
-    </section>
+    </Group>
   );
 }

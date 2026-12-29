@@ -82,7 +82,7 @@ export function OwnImage({ materialId }: { materialId: string }) {
         {image && <>
           <label className="small" title="Width: how wide one copy of the picture lies on the model">W <LengthField metres={size[0]} min={0.01} noUnit style={{ width: 64 }} onCommit={(v) => { if (v != null) set({ textureSize: [v, size[1]] }); }} /></label>
           <label className="small" title="Height: how high one copy of the picture lies on the model">H <LengthField metres={size[1]} min={0.01} style={{ width: 64 }} onCommit={(v) => { if (v != null) set({ textureSize: [size[0], v] }); }} /></label>
-          <button type="button" className="icon" title="Take the image off" onClick={() => set({ textureImage: null })}><Trash2 size={13} /></button>
+          <button type="button" className="icon" title="Take the image off" aria-label="Take the image off" onClick={() => set({ textureImage: null })}><Trash2 size={13} /></button>
         </>}
       </div>
     </div>
@@ -182,7 +182,7 @@ export function ReliefMaps({ materialId, strengths }: { materialId: string; stre
             {image && <>
               {strength && <label className="small" title="How strongly it shows: 1 as the image says, 0 flat">Strength <input className="num" data-field={`material-${strength}`} key={`${materialId}${strength}${strengths[strength]}`} defaultValue={strengths[strength]}
                 onBlur={(e) => commitDecimalField(e.target, strengths[strength], { min: 0, max }, (v) => set({ [strength]: v }))} /></label>}
-              <button type="button" className="icon" title="Take the image off" onClick={() => set({ [key]: null })}><Trash2 size={13} /></button>
+              <button type="button" className="icon" title="Take the image off" aria-label="Take the image off" onClick={() => set({ [key]: null })}><Trash2 size={13} /></button>
             </>}
           </div>
         );

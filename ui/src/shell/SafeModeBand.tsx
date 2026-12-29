@@ -15,7 +15,7 @@ export function SafeModeBand() {
   const { on, why } = useSafeMode();
   if (!on || !why) return null;
   return (
-    <div className="safe-mode-band" role="status" data-testid="safe-mode-band">
+    <div data-overlay="safe-mode-band" className="safe-mode-band" role="status" data-testid="safe-mode-band">
       <ShieldAlert size={14} />
       <span>{WHY[why]}</span>
       <span>Extensions are off and the workspace is Lapin's default. Your own settings are kept for the next normal start.</span>

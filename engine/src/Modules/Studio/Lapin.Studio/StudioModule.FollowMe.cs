@@ -99,11 +99,14 @@ public sealed partial class StudioModule
             if (host != null && Spatial.StoreyOf(ctx.Model, host.Id)?.Id is { } storey) args["storeyId"] = storey;
             r = Create(ctx, args, "followMe")!.AsObject();
             r["profileId"] = profileId;
+            // A sketch picked that does not stand at the path's start: slid or placed there (forum topic 613); a face's stands on it.
+            if (pr["sketchId"] != null) PlaceProfile(ctx, ctx.Model.Get((string)r["id"]!)!, (string?)a[ProfileAtKey]);
         }
         r["pathId"] = pathId;
         var made2 = ctx.Model.Get((string)r["id"]!)!;
         var attrs = made2.CloneAttrs();
         if (Flag(a["upright"])) attrs["upright"] = true;
+        ProfileOptions(attrs, a);
         ctx.Replace(made2.With(attrs: attrs));
         if (Flag(a["hidePath"])) HidePath(ctx, made2.Id, true);
         // A section that cannot turn a corner of the path (decision 4215): the command refused, saying where, not a folded body.
@@ -148,7 +151,7 @@ public sealed partial class StudioModule
     }
 
     /// <summary>A Follow Me solid of a ready-made profile: the profile kept on it (a copy), the path its guide.</summary>
-    static JsonObject LibraryFollowMe(ICommandContext ctx, JsonObject pr, string pathId, JsonObject a)
+    static JsonObject LibraryFollowMe(ICommandContext ctx, JsonObject pr, string? pathId, JsonObject a, JsonArray? refs = null)
     {
         var (name, rings) = LibraryRings(ctx, pr);
         var lib = new JsonObject
@@ -158,13 +161,15 @@ public sealed partial class StudioModule
         };
         if (Json.Number(pr["rotation"]) is { } rot && Math.Abs(rot) > 1e-9) lib["rotation"] = rot;
         var (cls, exportAs) = ClassOf((string?)a["class"]);
-        var attrs = new JsonObject { ["operation"] = "followMe", ["guide"] = pathId, [LibraryKey] = lib };
+        var attrs = new JsonObject { ["operation"] = "followMe", [LibraryKey] = lib };
+        // Along edges of other elements (forum topic 613): kept and followed, as a drafted profile's sweep is.
+        if (refs != null) attrs[PathRefKey] = refs.DeepClone(); else attrs["guide"] = pathId;
         if (exportAs != null) attrs["exportAs"] = exportAs;
         var label = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : $"{name} {ctx.Model.OfClass(cls).Count() + 1}";
         var e = new Entity(ctx.NewId(), cls, label, attrs);
         ctx.Add(e);
-        var path = ctx.Model.Get(pathId)!;
-        var storey = Spatial.StoreyOf(ctx.Model, path.Id)?.Id ?? (path.Str("viewId") is { } vid && Views.Find(ctx.Model, vid)?.Str("storeyId") is { } vs ? vs : null)
+        var path = ctx.Model.Get(refs != null ? (string?)refs[0]?["id"] ?? "" : pathId ?? "");
+        var storey = (string?)a["storeyId"] ?? (path == null ? null : Spatial.StoreyOf(ctx.Model, path.Id)?.Id ?? (path.Str("viewId") is { } vid && Views.Find(ctx.Model, vid)?.Str("storeyId") is { } vs ? vs : null))
             ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
         Spatial.Contain(ctx, storey, e.Id);
         return new JsonObject { ["id"] = e.Id };
@@ -181,16 +186,14 @@ public sealed partial class StudioModule
         if (rings.Count == 0) return (null, "The profile is missing.");
         var (path, problem) = FollowedLine(m, services, e);
         if (path == null) return (null, problem);
+        // Placed since (moved with the element whose edges it runs along): the path taken back into the solid's own place first.
+        if (e.Attrs[PathRefKey] is JsonArray && Placed(e) is { } xf) path = [.. path.Select(q => Unplaced(xf, q))];
         var line = new List<Vec3>();
         foreach (var p in path) if (line.Count == 0 || (p - line[^1]).Length > 1e-9) line.Add(p);
         if (line.Count < 2) return (null, "The path needs two points at least.");
-        var d = (line[1] - line[0]).Normalized();
-        var u = Vec3.Cross(Vec3.UnitZ, d);
-        u = u.Length < 1e-6 ? new Vec3(1, 0, 0) : u.Normalized();
-        var v = Vec3.Cross(d, u).Normalized();
-        var turn = (Json.Number(lib["rotation"]) ?? 0) * Math.PI / 180;
-        var (c, s) = (Math.Cos(turn), Math.Sin(turn));
-        List<Vec3> W(List<Vec2> ring) => ring.Select(p => line[0] + u * (p.X * c - p.Y * s) + v * (p.X * s + p.Y * c)).ToList();
+        // Turned by the library's rotation and the solid's own turn, mirrored and moved as the solid says (forum topic 613).
+        var place = AtStart(line, e, Json.Number(lib["rotation"]) ?? 0, new Vec2(0, 0));
+        List<Vec3> W(List<Vec2> ring) => [.. ring.Select(place)];
         var shape = new Solids.SweepShape { Upright = Flag(e.Attrs["upright"]) };
         var fm = Solids.FollowMe(W(rings[0]), [.. rings.Skip(1).Select(h => (IReadOnlyList<Vec3>)W(h))], line, shape, Vec3.UnitZ);
         return (fm.Solid, fm.Problem);

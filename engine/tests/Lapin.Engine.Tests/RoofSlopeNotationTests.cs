@@ -36,6 +36,50 @@ public sealed class RoofSlopeNotationTests
         Assert.Null(Standards.Read(null).SlopeNotation);
     }
 
+    [Theory]
+    [InlineData(2)]
+    [InlineData(5)]
+    [InlineData(10)]
+    [InlineData(30)]
+    [InlineData(40)]
+    [InlineData(100)]
+    public void A_slope_typed_in_percent_is_kept_in_degrees_and_comes_back_exactly(double percent)
+    {
+        // Forum topic 646: Spanish practice types pitches and falls in percent; the roof keeps degrees.
+        var degrees = SlopeNotation.PercentToDegrees(percent);
+        Assert.Equal(percent, SlopeNotation.DegreesToPercent(degrees), 9);
+        Assert.Equal(Math.Atan(percent / 100) * 180 / Math.PI, degrees, 12);
+        // Through the model: a roof's pitch set from the percent reads back as that percent, and the roof builds.
+        var (f, roof, _) = Project();
+        f.Run("element.update", new JsonObject { ["ids"] = new JsonArray(roof), ["attrs"] = new JsonObject { ["pitch"] = degrees } });
+        Assert.Equal(percent, SlopeNotation.DegreesToPercent(f.Model.Get(roof)!.Num("pitch")), 9);
+        Assert.Equal(degrees, PitchOf(f, roof), 9);
+        Assert.NotNull(f.Session.Geometry(roof));
+    }
+
+    [Fact]
+    public void The_slope_input_unit_is_a_project_preference_degrees_by_default()
+    {
+        var (f, _, _) = Project();
+        Assert.Null(DraftingResources.Book(f.Model).SlopeInput);
+        f.Run("standards.options", new JsonObject { ["slopeInput"] = "percent" });
+        Assert.Equal("percent", DraftingResources.Book(f.Model).SlopeInput);
+        Assert.Equal("percent", (string?)Standards.ToJson(DraftingResources.Book(f.Model))["slopeInput"]);
+        // The notation drawings write is its own choice: typing in percent leaves the roof plan's arrows in degrees.
+        Assert.Null(DraftingResources.Book(f.Model).SlopeNotation);
+        // One undo step back to degrees; deg stores nothing.
+        f.Session.Undo();
+        Assert.Null(DraftingResources.Book(f.Model).SlopeInput);
+        f.Run("standards.options", new JsonObject { ["slopeInput"] = "percent" });
+        f.Run("standards.options", new JsonObject { ["slopeInput"] = "deg" });
+        Assert.False(Standards.ToJson(DraftingResources.Book(f.Model)).ContainsKey("slopeInput"));
+        Assert.Throws<CommandException>(() => f.Run("standards.options", new JsonObject { ["slopeInput"] = "ratio" }));
+        // The roof's pitch fields say they are slopes, so the interface types them in this unit.
+        var fields = f.Session.Reader.Describe(IfcClass.Roof)!.Fields;
+        Assert.All(new[] { "pitch", "upperPitch", Roof.HipPitchKey }, k => Assert.True(fields.Single(x => x.Key == k).Slope));
+        Assert.False(fields.Single(x => x.Key == "overhang").Slope);
+    }
+
     static List<string> Texts(Fixture f, string view) =>
         ((JsonObject)f.Session.Query("view.drawing", new JsonObject { ["id"] = view })!)["pens"]!.AsArray()
             .OfType<JsonObject>().Where(p => p["texts"] != null).SelectMany(p => p["texts"]!.AsArray()).Select(t => (string)t!["text"]!).ToList();

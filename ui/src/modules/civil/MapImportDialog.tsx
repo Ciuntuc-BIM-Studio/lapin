@@ -6,7 +6,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Globe, Layers, Minus, Plus, Search, X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { notify, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import {
@@ -48,6 +48,7 @@ export function MapImportDialog() {
   const [wantTerrain, setWantTerrain] = useState(true);
   const [wantOrtho, setWantOrtho] = useState(true);
   const [wantBuildings, setWantBuildings] = useState(true);
+  const [flatSea, setFlatSea] = useState(false);
   const [maxError, setMaxError] = useState(0.25);
   const [maxPoints, setMaxPoints] = useState(3000);
   const [refineId, setRefineId] = useState('');
@@ -154,7 +155,7 @@ export function MapImportDialog() {
       let buildingCount = 0;
       if (wantTerrain) {
         setStatus('Downloading elevation tiles…');
-        const dem = await fetchTerrariumGrid(bounds, 256);
+        const dem = await fetchTerrariumGrid(bounds, 256, flatSea);
         setStatus('Building 3D terrain…');
         useSession.setState({ error: null }); // an error found after this is this import's own
         const r = await execute('civil.importDem', {
@@ -162,7 +163,7 @@ export function MapImportDialog() {
           height: dem.height,
           heightsF32: dem.heightsF32,
           corners: dem.corners,
-          crs: 'EPSG:3857',
+          crs: 'EPSG:3857', confirm: true, // the place picked on the map itself (forum topic 645: no question)
           maxError,
           maxPoints,
           name: `Map terrain (${Math.round(metric.widthM)}×${Math.round(metric.heightM)} m)`,
@@ -180,7 +181,7 @@ export function MapImportDialog() {
           data: ortho.data,
           mime: ortho.mime,
           corners: ortho.corners,
-          crs: 'EPSG:3857',
+          crs: 'EPSG:3857', confirm: true, // the place picked on the map itself (forum topic 645: no question)
           name: `Map ${basemap}`,
           ...(storeyId ? { storeyId } : {}),
         });
@@ -193,7 +194,7 @@ export function MapImportDialog() {
             setStatus(`Extruding ${osm.length} buildings…`);
             const br = await execute('civil.importContextBuildings', {
               buildings: osm,
-              crs: 'EPSG:4326',
+              crs: 'EPSG:4326', confirm: true,
               source: 'OpenStreetMap',
               ...(storeyId ? { storeyId } : {}),
             }) as { count?: number } | null;
@@ -219,10 +220,10 @@ export function MapImportDialog() {
 
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog" style={{ width: 620, maxWidth: '95vw' }} role="dialog" aria-label="Import from map" onClick={(e) => e.stopPropagation()}>
+      <div data-enter="own" className="dialog" style={{ width: 620, maxWidth: '95vw' }} role="dialog" aria-label="Import from map" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title"><Globe size={14} style={{ verticalAlign: -2, marginRight: 6 }} />Import terrain &amp; orthophoto from map</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {/* Search + basemap switcher */}
@@ -295,8 +296,8 @@ export function MapImportDialog() {
             />
             {/* Zoom controls */}
             <div style={{ position: 'absolute', right: 8, top: 8, display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <button type="button" className="btn" style={{ padding: '4px 6px' }} onClick={() => setZoom((z) => Math.min(18, z + 1))} title="Zoom in"><Plus size={13} /></button>
-              <button type="button" className="btn" style={{ padding: '4px 6px' }} onClick={() => setZoom((z) => Math.max(8, z - 1))} title="Zoom out"><Minus size={13} /></button>
+              <button type="button" className="btn" style={{ padding: '4px 6px' }} onClick={() => setZoom((z) => Math.min(18, z + 1))} title="Zoom in" aria-label="Zoom in"><Plus size={13} /></button>
+              <button type="button" className="btn" style={{ padding: '4px 6px' }} onClick={() => setZoom((z) => Math.max(8, z - 1))} title="Zoom out" aria-label="Zoom out"><Minus size={13} /></button>
             </div>
             {/* Coordinate readout */}
             <div style={{
@@ -345,6 +346,10 @@ export function MapImportDialog() {
                 <span className="muted">Max points:</span>
                 <input type="number" min={100} max={15000} step={500} value={maxPoints} onChange={(e) => setMaxPoints(Math.max(100, Math.min(15000, Number(e.target.value) || 3000)))} style={{ width: 72 }} />
               </label>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }} title="The elevation tiles hold no water mask, so every height below 0 m is set to 0 (including land that lies below sea level).">
+                <input type="checkbox" checked={flatSea} onChange={(e) => setFlatSea(e.target.checked)} data-testid="map-flat-sea" />
+                Flatten the sea to 0 m
+              </label>
               {existingTerrains.length > 0 && (
                 <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                   <span className="muted">Target:</span>
@@ -361,14 +366,10 @@ export function MapImportDialog() {
             Drag the map to pan, scroll to zoom. Elevation tiles (~30 m global resolution) are best for concept, site context and sun studies; refine the parcel with a DXF survey, GeoTIFF DTM or LiDAR point cloud for earthwork precision.
           </p>
         </div>
-        <footer className="dialog-foot">
-          {status && <span className="muted small">{status}</span>}
-          <span className="grow" />
-          <button type="button" className="btn" disabled={busy} onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={busy} onClick={() => void doImport()}>
-            {busy ? 'Importing…' : 'Import'}
-          </button>
-        </footer>
+        <DialogFooter mode="commit"
+          cancel={{ onClick: close, disabled: busy }}
+          primary={{ label: busy ? 'Importing…' : 'Import', disabled: busy, onClick: () => void doImport() }}
+          extra={<>{status && <span className="muted small">{status}</span>}</>} />
       </div>
     </div>
   );

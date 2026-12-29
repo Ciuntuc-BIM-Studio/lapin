@@ -15,8 +15,9 @@ const setOptions = (args: Record<string, unknown>) => void execute('analysis.set
 
 export function CombinationsTab({ data, cases }: { data: CombinationsDto; cases: LoadCaseDto[] }) {
   useLang((s) => s.lang);
-  const { ultimate, serviceability } = groupCombinations(data.combinations);
+  const { ultimate, equilibrium, serviceability } = groupCombinations(data.combinations);
   const groups: [string, CombinationDto[]][] = [['Ultimate limit state', ultimate], ['Serviceability limit state', serviceability]];
+  if (equilibrium.length > 0) groups.splice(1, 0, ['Equilibrium (EQU)', equilibrium]);
   return (
     <>
       {data.options && <FactorsSection o={data.options} />}
@@ -88,6 +89,10 @@ function FactorsSection({ o }: { o: CombinationOptionsDto }) {
           </span>
         )}
       </div>
+      <label className="row small" title="Also make the combinations that check overturning, sliding and uplift (EN 1990 Table A1.2(A)): every permanent case and zone takes γG,sup or γG,inf on its own">
+        <input type="checkbox" data-testid="combo-equilibrium" checked={o.equilibrium === true} onChange={(e) => setOptions({ equilibrium: e.target.checked })} />
+        <span>Equilibrium (EQU) combinations</span>
+      </label>
       <details className="small" data-testid="combo-psi">
         <summary>ψ by category</summary>
         <table className="standards-table">
@@ -146,14 +151,15 @@ function CombinationRow({ c, cases }: { c: CombinationDto; cases: LoadCaseDto[] 
         <td>{c.factors.map((f) => `${f.code} × ${formatFactor(f.factor)}`).join(', ')}</td>
         <td className="row-tools">{user && (
           <>
-            <button type="button" className="icon mini" title="Edit the factors" data-testid={`combo-edit-${c.key}`} onClick={() => setEditing(!editing)}><Pencil size={12} /></button>
-            <button type="button" className="icon mini" title="Remove" data-testid={`combo-remove-${c.key}`} onClick={() => void execute('analysis.removeCombination', { id: c.id })}><Trash2 size={12} /></button>
+            <button type="button" className="icon mini" title="Edit the factors" aria-label="Edit the factors" data-testid={`combo-edit-${c.key}`} onClick={() => setEditing(!editing)}><Pencil size={12} /></button>
+            <button type="button" className="icon mini" title="Remove" aria-label="Remove" data-testid={`combo-remove-${c.key}`} onClick={() => void execute('analysis.removeCombination', { id: c.id })}><Trash2 size={12} /></button>
           </>
         )}</td>
       </tr>
       {user && editing && (
         <tr><td /><td colSpan={4}>
-          <FactorForm cases={cases} initial={factorTexts(c.factors)} actionLabel="Save" testPrefix={`combo-${c.key}`}
+          {/* Keyed by the factors: a draft opened before the combination changed (another row of it, a moving load's position) starts again from what it is now. */}
+          <FactorForm key={JSON.stringify(c.factors)} cases={cases} initial={factorTexts(c.factors)} actionLabel="Save" testPrefix={`combo-${c.key}`}
             onSubmit={(texts) => { const f = factorsPayload(texts); if (!f) return; void execute('analysis.updateCombination', { id: c.id, factors: f }).then(() => { if (!useSession.getState().error) setEditing(false); }); }} />
         </td></tr>
       )}
@@ -195,7 +201,7 @@ function AddCombination({ cases }: { cases: LoadCaseDto[] }) {
         </select>
       </div>
       <FactorFormAdd key={version} cases={cases} name={name} kind={kind} onDone={() => { setName(''); setVersion(version + 1); }} />
-      <p className="muted small">A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.</p>
+      <p className="muted small">A factor on each case it takes; an empty field leaves the case out. Ultimate and accidental combinations go to the ultimate envelope and the checks, equilibrium ones to the EQU envelope only, serviceability ones to their envelopes (the characteristic one also to the deflection checks), a seismic one is its factors ± AEd once the seismic parameters are given.</p>
     </>
   );
 }

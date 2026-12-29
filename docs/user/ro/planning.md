@@ -13,6 +13,7 @@ summary: Programul lucrărilor într-o diagramă Gantt: sarcini într-un WBS, ja
 - **Calendar…**: zilele și orele lucrătoare, sărbătorile și pauza de iarnă (mai jos).
 - **Sarcină** și **Jalon**: o sarcină sau un jalon nou înaintea sarcinii selectate în Gantt (sau la sfârșit).
 - **Retrage în dreapta**, **Scoate la stânga**, **Leagă sarcinile** și **Dezleagă sarcinile**: WBS-ul și legăturile sarcinilor selectate.
+- **Mută în sus** și **Mută în jos** (<kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> în Gantt, sau clic dreapta pe o sarcină): sarcina selectată se mută printre sarcinile de pe nivelul ei, cu sarcinile ei cu tot; numerele WBS urmează.
 - **Adaugă la sarcină…** (TA) și **Elemente fără sarcină**: elementele modelului în sarcini (mai jos).
 - **Simulează**, **Planșa de etape…**, **Gantt pe planșă** și **Exportă video…**: simularea 4D, modelul așa cum îl are programul într-o zi (mai jos).
 - **Marchează realizat** (MD), **Marchează început** (MS), **Marchează neînceput**, **Salvează linia de bază**, **Șterge linia de bază** și **Importă progresul…**: progresul și linia de bază (mai jos).

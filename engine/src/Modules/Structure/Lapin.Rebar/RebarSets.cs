@@ -24,6 +24,14 @@ public static class RebarSets
     public static readonly string[] SlabLayers = ["B1", "B2", "T1", "T2"];
     public static readonly string[] WallLayers = ["E1", "E2", "I1", "I2"];
     public static readonly string[] Modes = ["spacing", "count"];
+    /// <summary>
+    /// How a wall's vertical bars end at its top (GitHub #338, decision 4754, as a column's bars, decision 232): <c>none</c> the cover
+    /// under it (as always); <c>auto</c> by the wall above: on into a wall standing on this one by the lap past its foot, else with a
+    /// 90° hook inside the top; <c>starter</c> always past the top (by <c>starter</c>, else the lap); <c>hooks</c> always hooked.
+    /// </summary>
+    public static readonly string[] Tops = ["none", "auto", "starter", "hooks"];
+    /// <summary>How far above a wall's top the foot of a wall standing on it may be (a floor between them).</summary>
+    public const double FloorBetween = 1.0;
     public static readonly string[] HostClasses = [IfcClass.Slab, IfcClass.Footing, IfcClass.Wall];
     /// <summary>The shortest bar a set lays: a stub left between an opening and an edge is left out.</summary>
     public const double MinBar = 0.1;
@@ -43,6 +51,10 @@ public static class RebarSets
         /// stand side by side; <see cref="double.NaN"/> for 1.3 laps (EC2 8.7.2(3): laps closer than 1.3 l₀ are in one section); null: not staggered.
         /// </summary>
         public double? Stagger { get; init; }
+        /// <summary>How a wall's vertical bars end at its top (<see cref="Tops"/>).</summary>
+        public string TopEnd { get; init; } = "none";
+        /// <summary>How far starter bars run past the top (m); null: the lap.</summary>
+        public double? Starter { get; init; }
 
         /// <summary>The lap this set's bars overlap by: its own, its diameters', else the settings'.</summary>
         public double LapOf(RebarSettings st) => Lap ?? (LapDiameters is { } n ? n * Diameter : st.LapOf(Diameter));
@@ -66,6 +78,8 @@ public static class RebarSets
                 JsonValue v when Json.Number(v) is { } x && x > 0 => x,
                 _ => null,
             },
+            TopEnd = e.Str("top") is { } te && Tops.Contains(te) ? te : "none",
+            Starter = e.NumOrNull("starter") is { } sl && sl > 0 ? sl : null,
         };
     }
 
@@ -198,6 +212,12 @@ public static class RebarSets
             var n = (PathCurve.Of(host).End - PathCurve.Of(host).Start).Normalized().Perp;
             legDir = new Vec3(n.X, n.Y, 0) * (LeftFace(m, host, s) ? -1 : 1);
         }
+        // A wall's vertical bars ending at its top by the set's choice (GitHub #338): the walls standing on it, the hook's length.
+        var vertical = IsWall(host) && Math.Abs(u.Y) > 0.99 && s.TopEnd != "none";
+        var above = vertical && s.TopEnd is "auto" ? WallsAbove(m, geometry!, host, body.Max(p => p.Z)) : [];
+        var thickness = IsWall(host) ? body.Max(p => Vec2.Dot(p.Xy - PathCurve.Of(host).Start, (PathCurve.Of(host).End - PathCurve.Of(host).Start).Normalized().Perp))
+            - body.Min(p => Vec2.Dot(p.Xy - PathCurve.Of(host).Start, (PathCurve.Of(host).End - PathCurve.Of(host).Start).Normalized().Perp)) : 0;
+        var hookLength = vertical ? Math.Max(0, Math.Min(RebarRuleSection.HookLength(m, d, 90), thickness - 2 * cover - d)) : 0;
         var pieces = new List<Piece>();
         double uMin = double.PositiveInfinity, uMax = double.NegativeInfinity;
         for (var k = 0; k < positions.Count; k++)
@@ -222,16 +242,32 @@ public static class RebarSets
                 var real = InBody(faces, a2, b2, cover);
                 runs = [.. runs.SelectMany(rn => real.Select(w => (A: Math.Max(rn.A, u0 + (u1 - u0) * w.A), B: Math.Min(rn.B, u0 + (u1 - u0) * w.B)))).Where(c => c.B - c.A > 1e-9)];
             }
-            foreach (var (ra, rb) in runs.Where(c => c.B - c.A >= MinBar))
+            var kept = runs.Where(c => c.B - c.A >= MinBar).ToList();
+            for (var ri = 0; ri < kept.Count; ri++)
             {
-                uMin = Math.Min(uMin, ra);
-                uMax = Math.Max(uMax, rb);
-                var legs = Math.Max(0, s.Legs);
-                foreach (var (pa, pb, la, lb) in Splits(ra, rb, legs, s.Splice ? stock : double.PositiveInfinity, lap, k % 2 == 1 ? stagger : 0))
+                var (ra, rb) = kept[ri];
+                Vec3 P(double uu) => Map(origin, x, y, u * uu + v * t0);
+                // The top run of a vertical bar (u up, so its end B): on past the top as a starter bar, or hooked inside it.
+                var (topEnd, hooked) = (rb, false);
+                if (vertical && ri == kept.Count - 1 && u.Y > 0)
                 {
-                    Vec3 P(double uu) => Map(origin, x, y, u * uu + v * t0);
+                    var face = rb + cover;
+                    var foot = s.TopEnd == "auto" ? FootAbove(above, P(rb).Xy) : null;
+                    if (s.TopEnd == "starter") topEnd = face + (s.Starter ?? lap) + (k % 2 == 1 ? stagger : 0);
+                    else if (foot is { } z) topEnd = Math.Max(face, z) + lap + (k % 2 == 1 ? stagger : 0);
+                    else hooked = hookLength > 1e-9;
+                }
+                uMin = Math.Min(uMin, ra);
+                uMax = Math.Max(uMax, topEnd);
+                var legs = Math.Max(0, s.Legs);
+                foreach (var (pa, pb, la, lb) in Splits(ra, topEnd, legs, s.Splice ? stock : double.PositiveInfinity, lap, k % 2 == 1 ? stagger : 0))
+                {
                     var (A, B) = (P(pa), P(pb));
-                    pieces.Add(new Piece(A, B, la ? A + legDir * legs : null, lb ? B + legDir * legs : null, pb - pa + (la ? legs : 0) + (lb ? legs : 0), k));
+                    var last = Math.Abs(pb - topEnd) < 1e-12;
+                    var (legA, legB) = (la ? A + legDir * legs : (Vec3?)null, lb ? B + legDir * legs : (Vec3?)null);
+                    if (last && hooked) legB = B + legDir * hookLength;
+                    else if (last && topEnd != rb) legB = null;
+                    pieces.Add(new Piece(A, B, legA, legB, pb - pa + (legA is { } ga ? (ga - A).Length : 0) + (legB is { } gb ? (gb - B).Length : 0), k));
                 }
             }
         }
@@ -240,6 +276,42 @@ public static class RebarSets
     }
 
     static Vec3 Map(Vec3 o, Vec3 x, Vec3 y, Vec2 p) => o + x * p.X + y * p.Y;
+
+    /// <summary>The walls standing on a wall: their foot between its top and a floor above it, each as its plan footprint and its foot's level.</summary>
+    static List<(Vec2[] Footprint, double Foot)> WallsAbove(IModelView m, Func<string, ElementGeometry?> geometry, Entity host, double top)
+    {
+        var o = new List<(Vec2[], double)>();
+        foreach (var w in m.OfClass(IfcClass.Wall))
+        {
+            if (w.Id == host.Id || geometry(w.Id) is not { Parts.Count: > 0 } g) continue;
+            var pts = Rebar3D.Body(w, g).SelectMany(p => p.Solid.Vertices).ToList();
+            if (pts.Count == 0) continue;
+            var foot = pts.Min(p => p.Z);
+            if (foot < top - 0.05 || foot > top + FloorBetween) continue;
+            o.Add(([.. Polygon2.ConvexHull(pts.Select(p => p.Xy))], foot));
+        }
+        return o;
+    }
+
+    /// <summary>The foot of the lowest wall standing over a point of the plan, if one does.</summary>
+    static double? FootAbove(List<(Vec2[] Footprint, double Foot)> above, Vec2 at) =>
+        above.Where(w => w.Footprint.Length >= 3 && Polygon2.Contains(w.Footprint, at)).Select(w => (double?)w.Foot).Min();
+
+    /// <summary>
+    /// Where a wall set's starter bars meet nothing (GitHub #338): the places of its bars run on into a wall above where that wall
+    /// has no vertical set with a bar within a bar's spacing; empty when they all meet one, or the set has no starter bars.
+    /// </summary>
+    public static List<double> Unmatched(IModelView m, Func<string, ElementGeometry?>? geometry, Entity e, RebarSettings st)
+    {
+        if (Lay(m, geometry, e, st) is not { } laid || laid.Spec.TopEnd is not ("auto" or "starter")) return [];
+        var top = laid.Pieces.Count == 0 ? 0 : laid.Pieces.Max(p => Math.Max(p.A.Z, p.B.Z));
+        var starters = laid.Pieces.Where(p => p.LegB == null && Math.Max(p.A.Z, p.B.Z) >= top - 1e-6).Select(p => p.B).ToList();
+        var others = m.OfClass(Class).Where(x => x.Id != e.Id && x.Str("host") != laid.Spec.Host && Math.Abs(x.Num("angle") - 90) < 1e-6)
+            .Select(x => Lay(m, geometry, x, st)).OfType<Laid>().SelectMany(l => l.Pieces).ToList();
+        var tol = Math.Max(laid.Spec.Diameter * 4, 0.05);
+        return [.. starters.Where(b => !others.Any(p => Math.Min(p.A.Z, p.B.Z) < b.Z && Math.Max(p.A.Z, p.B.Z) > b.Z - 1e-6 && (p.A.Xy - b.Xy).Length <= tol))
+            .Select(b => Math.Round(Vec2.Dot(b.Xy - laid.Origin.Xy, new Vec2(laid.X.X, laid.X.Y)), 3))];
+    }
 
     /// <summary>
     /// The parts of the bar line a→b (as parameters along it, 0 at a, 1 at b) inside a host's body, the cover in from each face it
@@ -341,14 +413,18 @@ public static class RebarSets
     {
         if (Lay(m, geometry, e, st) is not { } laid) return [];
         var s = laid.Spec;
-        return [.. laid.Pieces.GroupBy(p => (p.Shape, Math.Round(p.Length, 3))).OrderByDescending(g => g.Key.Item2).Select(g =>
+        static double Leg(Vec3? leg, Vec3 at) => leg is { } l ? Math.Round((l - at).Length, 6) : 0;
+        return [.. laid.Pieces.GroupBy(p => (p.Shape, Math.Round(p.Length, 3), Math.Round(Leg(p.LegA, p.A), 3), Math.Round(Leg(p.LegB, p.B), 3))).OrderByDescending(g => g.Key.Item2).Select(g =>
         {
             var p0 = g.First();
             var run = (p0.B - p0.A).Length;
+            var (la, lb) = (Leg(p0.LegA, p0.A), Leg(p0.LegB, p0.B));
             var spec = g.Key.Shape switch
             {
-                "U" => new RebarSpec("U", new Dictionary<string, double> { ["a"] = run, ["b"] = s.Legs }, null, s.Diameter, null, null),
-                "L" => new RebarSpec("L", new Dictionary<string, double> { ["a"] = run, ["b"] = s.Legs }, null, s.Diameter, null, null),
+                // A wall's bar with a leg at its foot and a hook at its top of another length (GitHub #338): bent as drawn.
+                "U" when Math.Abs(la - lb) > 1e-6 => new RebarSpec("polyline", new Dictionary<string, double>(), [new(0, la), new(0, 0), new(run, 0), new(run, lb)], s.Diameter, null, null),
+                "U" => new RebarSpec("U", new Dictionary<string, double> { ["a"] = run, ["b"] = la }, null, s.Diameter, null, null),
+                "L" => new RebarSpec("L", new Dictionary<string, double> { ["a"] = run, ["b"] = Math.Max(la, lb) }, null, s.Diameter, null, null),
                 _ => new RebarSpec("straight", new Dictionary<string, double> { ["length"] = run }, null, s.Diameter, null, null),
             };
             return (spec, g.Count());
@@ -565,6 +641,19 @@ public static class RebarSets
                 default: throw new CommandException("A stagger is true, false or a distance in metres.");
             }
         }
+        // How a wall's vertical bars end at its top (GitHub #338): none (the default), auto (by the wall above), starter, hooks.
+        if (a.ContainsKey("top"))
+        {
+            var top = (string?)a["top"] ?? "none";
+            if (!Tops.Contains(top)) throw new CommandException("A wall's bars end under its top (none), by the wall above (auto), as starter bars or with hooks.");
+            if (top != "none" && !IsWall(host)) throw new CommandException("Only a wall's vertical bars run on into the wall above.");
+            if (top == "none") attrs.Remove("top"); else attrs["top"] = top;
+        }
+        if (a.ContainsKey("starter"))
+        {
+            if (Json.Number(a["starter"]) is { } sl) attrs["starter"] = sl > 0 && sl <= 5 ? Math.Round(sl, 6) : throw new CommandException("Starter bars run above 0 and at most 5 m past the top.");
+            else attrs.Remove("starter");
+        }
         RebarDisplay.Write(attrs, a, "one", "A set");
         if (a.ContainsKey("mark"))
         {
@@ -596,12 +685,14 @@ public static class RebarSets
             new("step", "Spacing", "length", Min: 0.03), new("count", "Bars", "number", Min: 1), new("cover", "Cover", "length", Min: 0),
             new("legs", "Legs", "length", Min: 0), new("splice", "Lapped at the stock length", "bool"), new("lap", "Lap", "length", Min: 0),
             new("lapDiameters", "Lap (diameters)", "number", Min: 10, Max: 200), new("stagger", "Staggered splices", "bool"),
+            new("top", "At the top", "choice", Choices: Tops), new("starter", "Starter bars past the top", "length", Min: 0),
             new("mark", "Mark", "number", Min: 1), new(RebarMarks.PrefixKey, "Mark prefix", "text"), new("steel", "Steel", "choice", Choices: RebarShapes.Steels),
             new("excludeSchedule", "Not in the schedule", "bool"), new(Rebars.PartitionKey, "Partition", "text"),
         ], "#0e7490", Kind: "annotation"));
 
         // A set in a slab, a footing or a straight wall: {host | viewId + at | viewId + region, layer?, direction? (x, y, horizontal, vertical) | angle?,
         // diameter?, mode? (spacing, count), step?, count?, cover?, region?: [[x, y]…] (a slab's, in plan), legs?, splice?, lap?: m, lapDiameters?, stagger?: true | m,
+        // top? (a wall's vertical bars: none, auto = by the wall above, starter, hooks; GitHub #338), starter?: m past the top,
         // show?, display?: {mode, index?, count?, indices?} (decision 3480), mark?, markPrefix?, partition?, steel?}.
         r.Command("addSet", "Rebar set", (ctx, a) =>
         {
@@ -648,6 +739,8 @@ public static class RebarSets
             o["total"] = Math.Round(total, 3);
             o["mass"] = Math.Round(total * RebarShapes.MassPerMetre(laid.Spec.Diameter), 2);
             o["display"] = RebarDisplay.Of(e, "sets", st).ToJson();
+            // Starter bars that meet no bar of the wall above (GitHub #338): their places along the wall, m.
+            if (laid.Spec.TopEnd is "auto" or "starter") o["unmatched"] = new JsonArray([.. Unmatched(q.Model, q.Geometry, e, st).Select(x => (JsonNode)x)]);
             o["label"] = LabelStyle.Resolve("sets", st, element: RebarLabels.StyleOf(e)).Text(new LabelFacts(laid.Lines.ToString(CultureInfo.InvariantCulture), laid.Spec.Diameter, laid.StepText, null, RebarMarks.TextOf(st, e), e.Str("steel") ?? st.Steel, laid.Spec.Layer, st.SymbolOf(e.Str("steel") ?? st.Steel)), st.Notation);
             return o;
         });

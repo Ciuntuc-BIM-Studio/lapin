@@ -154,7 +154,7 @@ public static class ColumnLean
     {
         if (!Leans(column)) return 0;
         var (deg, _) = Asked(column);
-        var h = column.NumOrNull("height") ?? Place.TypeOf(m, column.Id)?.NumOrNull("height") ?? Place.StoreyHeight(m, column);
+        var h = Columns.Height(m, column, Place.TypeOf(m, column.Id));
         return Math.Abs(h) * Math.Tan(deg * Math.PI / 180);
     }
 

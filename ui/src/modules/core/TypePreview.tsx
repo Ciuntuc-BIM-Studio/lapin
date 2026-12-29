@@ -209,7 +209,8 @@ function MeshPane({ parts, highlight, width, height }: { parts: PreviewMeshPart[
       if (!p.normals?.length) g.computeVertexNormals();
       const node = p.material ? nodes.get(p.material) : undefined;
       const color = typeof node?.props.color === 'string' ? node.props.color : p.color;
-      const mesh = new THREE.Mesh(g, standardMaterial(color, null, lookOf(node)));
+      // Its scene's environment (its renderer's own room), not the 3D view's: a texture of another renderer reads empty here.
+      const mesh = new THREE.Mesh(g, standardMaterial(color, null, lookOf(node), null));
       mesh.userData = { key: p.key, color };
       s.model.add(mesh);
       if (p.edges.length) {

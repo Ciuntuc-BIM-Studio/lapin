@@ -116,6 +116,42 @@ public sealed class UndoHistoryTests
         Assert.Equal(3, f.Session.History.UndoStepsOf(History.Me).Count);
     }
 
+    /// <summary>
+    /// Decision 4347: past the history's byte budget the oldest steps go, as by the steps limit, the last one always kept; a step
+    /// that only adds costs nothing (what it put in is the model), one that replaces or removes costs what it took out.
+    /// </summary>
+    [Fact]
+    public void Past_the_byte_budget_the_oldest_steps_go_and_the_last_stays()
+    {
+        var f = new Fixture();
+        var h = f.Session.History;
+        Assert.Equal(History.DefaultByteBudget, h.ByteBudget);
+        var walls = Enumerable.Range(0, 6).Select(i => f.Wall(i, 0, i + 0.5, 0)).ToList();
+        var added = h.Done[^1];
+        foreach (var w in walls) f.Run("element.rename", new JsonObject { ["id"] = w, ["name"] = "Renamed " + w });
+        var renamed = h.Done[^1];
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray([.. walls.Select(w => (JsonNode)w)]) });
+        var deleted = h.Done[^1];
+        Assert.True(History.HeldBytes(deleted) > History.HeldBytes(renamed));
+        Assert.True(History.HeldBytes(deleted) > History.HeldBytes(added));
+        var steps = h.UndoStepsOf(History.Me).Count;
+        // A budget below the last step alone keeps that step only.
+        h.ByteBudget = 1;
+        Assert.Single(h.UndoStepsOf(History.Me));
+        Assert.Same(deleted, h.Done[^1]);
+        f.Session.Undo();
+        Assert.All(walls, w => Assert.NotNull(f.Model.Get(w)));
+        Assert.False(h.CanUndo);
+        Assert.True(h.Dirty);
+        f.Session.Redo();
+        // Room for every step again: new ones are kept, the dropped stay dropped.
+        h.ByteBudget = 0;
+        f.Wall(20, 0, 21, 0);
+        Assert.Equal(2, h.UndoStepsOf(History.Me).Count);
+        Assert.True(steps > 2);
+        Assert.True(h.UndoBytes > 0);
+    }
+
     [Fact]
     public void Lowering_the_limit_drops_the_oldest_steps_at_once()
     {
@@ -201,6 +237,21 @@ public sealed class UndoHistoryTests
         Assert.Equal(50, f.Session.History.Limit);
         Assert.Equal(50, (int)Call(d, "doc.undoLimit")["limit"]!);
         Assert.Equal(0, (int)Call(d, "doc.undoLimit", new JsonObject { ["limit"] = 0 })["limit"]!);
+
+        // The memory the steps may hold (decision 4347, in Preferences since 23.12.2026): 64 MB unless told, 0 for no limit, in MB.
+        Assert.Equal(64, (double)Call(d, "doc.undoLimit")["budgetMb"]!);
+        var set = Call(d, "doc.undoLimit", new JsonObject { ["budgetMb"] = 256 });
+        Assert.Equal(256, (double)set["budgetMb"]!);
+        Assert.Equal(256L << 20, f.Session.History.ByteBudget);
+        Assert.Equal(0, (int)set["limit"]!);
+        Assert.Equal(0, (double)Call(d, "doc.undoLimit", new JsonObject { ["limit"] = 20, ["budgetMb"] = 0 })["budgetMb"]!);
+        Assert.Equal(0, f.Session.History.ByteBudget);
+        Assert.Equal(20, f.Session.History.Limit);
+        Assert.Throws<InvalidOperationException>(() => Call(d, "doc.undoLimit", new JsonObject { ["budgetMb"] = -1 }));
+        Assert.Throws<InvalidOperationException>(() => Call(d, "doc.undoLimit", new JsonObject { ["budgetMb"] = "lots" }));
+        Assert.Equal(0, f.Session.History.ByteBudget);
+        Call(d, "doc.undoLimit", new JsonObject { ["budgetMb"] = 64 });
+        Assert.Equal(History.DefaultByteBudget, f.Session.History.ByteBudget);
     }
 
     [Fact]
@@ -210,5 +261,6 @@ public sealed class UndoHistoryTests
         Assert.Null(EngineDispatcher.AllowedRemote("doc.undo", new JsonObject { ["count"] = 3 }, "editor"));
         Assert.NotNull(EngineDispatcher.AllowedRemote("doc.undo", new JsonObject { ["count"] = 3 }, "viewer"));
         Assert.Equal("Only the host can do that.", EngineDispatcher.AllowedRemote("doc.undoLimit", new JsonObject { ["limit"] = 5 }, "editor"));
+        Assert.Equal("Only the host can do that.", EngineDispatcher.AllowedRemote("doc.undoLimit", new JsonObject { ["budgetMb"] = 0 }, "editor"));
     }
 }

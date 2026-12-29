@@ -69,6 +69,12 @@ export type Gesture =
      * are asked as the cursor moves; null: nothing to check here.
      */
     placing?: (entity: NodeDto, at: Vec2) => PlacingWhat | null;
+    /**
+     * In 3D, what the click on this element would make, asked of the engine while the cursor is over it (an Attach tool's
+     * `element.attachPreview`): the answer's `elements[].outline` (model points) drawn as a ghost, its `problems` said by the
+     * view (viewport/pickGhost.tsx); null: nothing to show over this one.
+     */
+    hover3d?: (entity: NodeDto) => { query: string; args: Record<string, unknown> } | null;
   }
   /**
    * An element picked, then a point (a bar cut: one end of the lap on the bar, then the other): the first click's point and the
@@ -208,6 +214,8 @@ export interface TypedTool {
   thumb?: ComponentType<{ type: NodeDto }>;
   /** A type in a few words (its layers and thickness, a door's size). */
   about?: (type: NodeDto) => string | null;
+  /** The tool offers No type besides its types (walls and floors, forum chat, Akani 18.12.2026): chosen, `get` gives NO_TYPE (app/noType.ts). */
+  noType?: boolean;
 }
 
 /**

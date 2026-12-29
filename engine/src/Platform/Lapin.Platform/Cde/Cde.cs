@@ -225,16 +225,6 @@ public static class Cde
             return CdeIssues.Read(issue).ToJson();
         });
 
-        // The version the interface saved after the issue (project.saveVersion), so the two are found together.
-        r.Command("cde.setIssueVersion", "Issue version", (ctx, a) =>
-        {
-            var e = ctx.Model.Get((string?)a["id"] ?? "") is { Class: CdeIssues.Class } i ? i : throw new CommandException("There is no such issue.");
-            var attrs = e.CloneAttrs();
-            if (a["version"] is JsonValue v && v.TryGetValue<int>(out var n)) attrs["version"] = n; else attrs.Remove("version");
-            ctx.Replace(e.With(attrs: attrs));
-            return null;
-        });
-
         // An old issue's files no longer kept in the project's file (all, or the kinds given: ["ifc"]); its record, names and hashes stay.
         r.Command("cde.dropIssueFiles", "Delete stored files", (ctx, a) =>
         {

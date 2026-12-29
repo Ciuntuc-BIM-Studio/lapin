@@ -14,6 +14,7 @@ import { execute, useSession } from '../../engine/session';
 import { ofClass, typeOf } from '../../engine/model';
 import type { NodeDto } from '../../engine/protocol';
 import { LengthField, NumberField } from '../../shell/cells';
+import { ask, choiceField, lengthField, numberField } from '../../shell/AskBox';
 import { sectionLabel, type SectionDto } from './sections';
 import { hallOf, type HaunchDto } from './hall';
 import { useHall } from './HallDialog';
@@ -81,6 +82,43 @@ function EndRules({ node, which, end, others }: { node: NodeDto; which: 'start' 
   );
 }
 
+/** A run of holes asked for (decision 582): where it starts along the member, how many, their pitch, size and the face they go through. */
+export const HOLE_FACES: [string, string][] = [['web', 'the web'], ['top', 'the top flange'], ['bottom', 'the bottom flange']];
+export async function drillHoles(id: string): Promise<void> {
+  const v = await ask('Holes', [
+    lengthField('station', 'From the start', 0.1),
+    numberField('count', 'Holes', 1),
+    { ...lengthField('pitch', 'Spacing between holes', 0.08), show: (x) => Number(String(x.count).replace(',', '.')) > 1 },
+    lengthField('diameter', 'Diameter', 0.022),
+    choiceField('face', 'Through', 'web', HOLE_FACES.map(([value, label]) => ({ value, label }))),
+    lengthField('across', 'Off the middle', 0),
+  ], { check: (a) => (Number.isInteger(a.count) && Number(a.count) >= 1 ? null : { key: 'count', message: 'A whole number of holes, at least one.' }) });
+  if (!v) return;
+  await execute('steel.addHoles', { id, station: v.station, count: v.count, pitch: v.pitch ?? 0.08, diameter: v.diameter, face: v.face, across: v.across });
+}
+
+/** A member's holes: how many it has, a run drilled, all taken away; each one engine command (one undo step). */
+function HoleRules({ node }: { node: NodeDto }) {
+  const n = Array.isArray(node.props.holes) ? node.props.holes.length : 0;
+  const ro = !node.editable;
+  return (
+    <>
+      <dt className="eyebrow" title="Holes drilled through the web or a flange: its shop drawings dimension them">Holes</dt><dd />
+      <dt>Drilled</dt>
+      <dd className="row">
+        <span className="grow small" data-field="steel-holes-count">{n > 0 ? n : '—'}</span>
+        <button type="button" className="btn" data-field="steel-holes-add" disabled={ro} onClick={() => void drillHoles(node.id)}>Holes…</button>
+        {n > 0 && <button type="button" className="btn" data-field="steel-holes-clear" disabled={ro} onClick={() => void execute('steel.clearHoles', { ids: [node.id] })}>Remove holes</button>}
+      </dd>
+    </>
+  );
+}
+
+/** The sections a flip turns the other way (an angle, a channel, a cold-formed C, Z or Σ); the others are the same mirrored. */
+export const FLIP_KINDS = ['L', 'U', 'C', 'Z', 'SIGMA'];
+/** Flip section: the members chosen mirrored across their up, back again when flipped (steel.flip, one undo step). */
+export const flipMembers = (ids: string[]) => execute('steel.flip', { ids });
+
 /** The kinds whose depth can vary along a member (the engine's `Taper.Kinds` less the rectangle, concrete's). */
 export const TAPER_KINDS = ['I', 'U', 'T', 'RHS'];
 export interface TaperDto { startDepth?: number; endDepth?: number; align?: 'top' | 'bottom' | 'center' }
@@ -123,7 +161,7 @@ function HaunchRules({ node, which, h }: { node: NodeDto; which: 'start' | 'end'
       {/* The heading spans the row: "Vută la început" and its kin are longer than the label column (decision 273). */}
       <dt className="eyebrow wide" title={h.own ? 'Set on its own: the hall keeps it' : undefined}>
         <span>{which === 'start' ? 'Haunch at the start' : 'Haunch at the end'}</span>
-        <button type="button" className="icon mini" title="No haunch here" disabled={ro} onClick={() => void execute('steel.setHaunch', { id: node.id, end: which, haunch: null })}>×</button>
+        <button type="button" className="icon mini" title="No haunch here" aria-label="No haunch here" disabled={ro} onClick={() => void execute('steel.setHaunch', { id: node.id, end: which, haunch: null })}>×</button>
       </dt>
       <dt>Made</dt>
       <dd><select className="cell" data-field={`steel-haunch-${which}-kind`} value={h.kind ?? 'cut'} disabled={ro} onChange={(e) => send({ kind: e.target.value as HaunchDto['kind'] })}>
@@ -172,12 +210,19 @@ export function SteelSection({ node }: { node: NodeDto }) {
             <select value={type?.id ?? ''} disabled={!node.editable} data-field="steel-type" onChange={(ev) => void execute('steel.setType', { ids: sameKind(node), typeId: ev.target.value })}>
               {types.map((t) => <option key={t.id} value={t.id} data-no-i18n>{t.name}</option>)}
             </select>
-            <button type="button" className="icon" title="Steel types…" onClick={() => useUi.setState({ dialog: 'steelTypes' })}><Settings2 size={14} /></button>
+            <button type="button" className="icon" title="Steel types…" aria-label="Steel types…" onClick={() => useUi.setState({ dialog: 'steelTypes' })}><Settings2 size={14} /></button>
           </span>
         </label>
       )}
       {!member && <p className="muted small" data-no-i18n>{sectionLabel(section)}</p>}
       <dl className="fields">
+        {member && FLIP_KINDS.includes(section?.kind ?? '') && <>
+          <dt title="The section mirrored across its up: an angle or a channel faces the other way">Flipped</dt>
+          <dd className="row">
+            <span className="grow small" data-field="steel-flipped">{node.props.flipped === true ? 'Yes' : 'No'}</span>
+            <button type="button" className="btn" data-field="steel-flip" disabled={!node.editable} onClick={() => void flipMembers(sameKind(node))}>Flip section</button>
+          </dd>
+        </>}
         {member && <>
           <dt title="Over the storey's level">Start height</dt>
           <dd><LengthField metres={s[2] ?? 0} readOnly={!node.editable} testId="steel-z1" onCommit={(v) => { if (v != null) void execute('steel.updateMember', { id: node.id, z1: v }); }} /></dd>
@@ -189,6 +234,7 @@ export function SteelSection({ node }: { node: NodeDto }) {
         {TAPER_KINDS.includes(section?.kind ?? '') && <TaperRules node={node} />}
         {member && haunches.start && <HaunchRules node={node} which="start" h={haunches.start} />}
         {member && haunches.end && <HaunchRules node={node} which="end" h={haunches.end} />}
+        <HoleRules node={node} />
       </dl>
       {member && node.editable && (!haunches.start || !haunches.end) && (
         <p className="row small">

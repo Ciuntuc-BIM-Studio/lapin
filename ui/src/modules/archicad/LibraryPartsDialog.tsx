@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { Boxes, X } from 'lucide-react';
 import { useUi } from '../../app/store';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { ActionBar, DialogFrame } from '../../shell/DialogFrame';
 import { FrameBrowser } from '../../shell/FrameBrowser';
 import { useDialogFrames } from '../../shell/dialogFrameState';
@@ -91,7 +91,7 @@ export function LibraryPartsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog archicad-parts-dialog" role="dialog" aria-label="Archicad library parts" data-testid="archicad-library-parts" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Archicad library parts</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Archicad library parts</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="small">{t('Library parts that can become Lapin types')}: <span data-no-i18n>{`${makes.length} / ${report.files}`}</span></p>
           <div className="archicad-parts-table">
@@ -119,13 +119,13 @@ export function LibraryPartsDialog() {
             {mapName ? <>{t('Name map')}: <span data-no-i18n>{mapName}</span> <button type="button" className="link" onClick={() => void setNameMap(null)}>Forget</button></> : null}
           </p>
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <button type="button" onClick={() => void pickLibraryParts(true)} data-action="archicad-parts-add">Add library parts…</button>
           <button type="button" onClick={() => void pickNameMap()} title="A name map of yours (lapin-archicad-name-map), read before Lapin's">Name map…</button>
           <span className="grow" />
-          {makes.length > 0 && !made && <button type="button" className="btn primary" data-action="archicad-parts-load" onClick={() => void loadLibraryParts()}>Load into the project's types</button>}
           <button type="button" className={made ? 'btn primary' : 'btn'} onClick={close}>Close</button>
-        </footer>
+          {makes.length > 0 && !made && <button type="button" className="btn primary" data-action="archicad-parts-load" onClick={() => void loadLibraryParts()}>Load into the project's types</button>}
+        </DialogFooter>
       </div>
     </div>
   );

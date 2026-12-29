@@ -134,7 +134,7 @@ export function TaskSection({ node }: { node: NodeDto }) {
                 <td><select value={l.type} onChange={(e) => void execute('planning.updateLink', { id: l.id, type: e.target.value as LinkType })}>{(['FS', 'SS', 'FF', 'SF'] as const).map((x) => <option key={x} value={x}>{x}</option>)}</select></td>
                 <td><input key={`${l.id}:${l.lag}`} type="number" step={1} defaultValue={l.lag} title="Lag in working days (negative: an overlap)"
                   onBlur={(e) => { const n = Math.round(Number(e.target.value)); if (Number.isFinite(n) && n !== l.lag) void execute('planning.updateLink', { id: l.id, lag: n }); }} /> d</td>
-                <td><button type="button" className="icon mini" title="Take off the link" onClick={() => void execute('planning.unlink', { link: l.id })}><Trash2 size={11} /></button></td>
+                <td><button type="button" className="icon mini" title="Take off the link" aria-label="Take off the link" onClick={() => void execute('planning.unlink', { link: l.id })}><Trash2 size={11} /></button></td>
               </tr>
             </Fragment>))}
           </tbody></table>
@@ -169,7 +169,7 @@ function FieldOrFormula({ value, onSet, testId }: { value?: string; onSet: (v: s
           onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
         : <FieldPicker value={value ?? ''} onPick={(t) => onSet(t)} placeholder="(none)" testId={testId} />}
       {!value && !typing && <button type="button" className="link small" title="Type a formula such as = Firma.Volum * 1.05" onClick={() => setTyping(true)}>formula</button>}
-      {value && <button type="button" className="icon mini" title="Take it off" onClick={() => onSet(null)}><X size={11} /></button>}
+      {value && <button type="button" className="icon mini" title="Take it off" aria-label="Take it off" onClick={() => onSet(null)}><X size={11} /></button>}
     </span>
   );
 }

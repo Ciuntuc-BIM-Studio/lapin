@@ -61,10 +61,22 @@ export function placeArgs(place: SolidPlace, base: Record<string, unknown>, o: {
 /** An edge clicked in 3D for SWEEP's Edges: the element and the point and normal of the face it was clicked on. */
 export interface EdgeClick { id: string; point: { x: number; y: number; z: number }; normal: { x: number; y: number; z: number } }
 
+/**
+ * How SWEEP's Edges puts the profile on the path (forum topic 613): a ready-made profile instead of a drafted one (`library`: a
+ * project profile's `{profileId}` or a steel section's `{section}`), where a drafted one goes (`at`: as drawn, slid along the path,
+ * square at its start; none: the engine chooses), and its turn (°), mirror and move across and up.
+ */
+export interface EdgeSweepPlacing { library?: Record<string, unknown> | null; at?: 'drawn' | 'slid' | 'square' | null; turn?: number; mirror?: boolean; across?: number; up?: number }
+
 /** `studio.sweep`'s arguments along edges clicked: live (`pathRef`), or a 3D path of its own (`copy`). */
-export function edgeSweepArgs(profileId: string, edges: readonly EdgeClick[], copy: boolean): Record<string, unknown> {
+export function edgeSweepArgs(profileId: string | null, edges: readonly EdgeClick[], copy: boolean, o: EdgeSweepPlacing = {}): Record<string, unknown> {
   const j = (p: { x: number; y: number; z: number }) => [p.x, p.y, p.z];
-  return { profileId, pathRef: edges.map((e) => ({ id: e.id, point: j(e.point), normal: j(e.normal) })), ...(copy ? { copy: true } : {}) };
+  return {
+    ...(o.library ? { profile: o.library } : { profileId }),
+    pathRef: edges.map((e) => ({ id: e.id, point: j(e.point), normal: j(e.normal) })), ...(copy ? { copy: true } : {}),
+    ...(o.at && !o.library ? { profileAt: o.at } : {}), ...(o.turn ? { profileTurn: o.turn } : {}), ...(o.mirror ? { profileMirror: true } : {}),
+    ...(o.across ? { profileShiftX: o.across } : {}), ...(o.up ? { profileShiftY: o.up } : {}),
+  };
 }
 
 /** A body of the part in a selection: `partId#part:Name`. */

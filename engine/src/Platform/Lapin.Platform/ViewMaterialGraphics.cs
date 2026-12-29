@@ -297,8 +297,8 @@ public sealed class ViewMaterialGraphics
             o = o with { Hatch = None(r[hatchKey]) ? null : ((string)r[hatchKey]!).ToUpperInvariant(), HatchScale = scale ?? 1, HatchAngle = angle ?? 0, HatchUnits = null, Background = null, KeepsHatch = true };
         else if (scale != null || angle != null)
             o = o with { HatchScale = scale ?? o.HatchScale, HatchAngle = angle ?? o.HatchAngle, KeepsHatch = o.Hatch != null || o.KeepsHatch };
-        if (Gives(fillKey)) o = o with { Fill = None(r[fillKey]) ? null : Colour(r[fillKey]), FillOpacity = null, KeepsFill = true, FilterFill = true };
-        if (Colour(r["hatchColor"]) is { } hc) o = o with { HatchColor = hc };
+        if (Gives(fillKey)) o = o with { Fill = None(r[fillKey]) ? null : Colour(r[fillKey]), FillOpacity = null, KeepsFill = true, FilterFill = true, ViewFill = Colour(r[fillKey]) != null };
+        if (Colour(r["hatchColor"]) is { } hc) o = o with { HatchColor = hc, ViewHatchColor = true };
         if (r["hatchHalftone"] is JsonValue hv && hv.TryGetValue<bool>(out var half)) o = o with { Halftone = half };
         if (line != null) o = o with { CutLine = o.CutLine is { } had ? had.Over(line) : line };
         return o with { JoinAs = (o.JoinAs ?? MaterialGraphics.Normalise(o.Name)) + "\u0001element:" + r.ToJsonString() };
@@ -327,8 +327,8 @@ public sealed class ViewMaterialGraphics
         var o = g;
         if (fl.Gives(hatchKey))
             o = o with { Hatch = None(r[hatchKey]) ? null : ((string)r[hatchKey]!).ToUpperInvariant(), HatchScale = 1, HatchAngle = 0, HatchUnits = null, Background = null, KeepsHatch = true };
-        if (fl.Gives(fillKey)) o = o with { Fill = None(r[fillKey]) ? null : Colour(r[fillKey]), FillOpacity = null, KeepsFill = true, FilterFill = true };
-        if (Colour(r["hatchColor"]) is { } hc) o = o with { HatchColor = hc };
+        if (fl.Gives(fillKey)) o = o with { Fill = None(r[fillKey]) ? null : Colour(r[fillKey]), FillOpacity = null, KeepsFill = true, FilterFill = true, ViewFill = Colour(r[fillKey]) != null };
+        if (Colour(r["hatchColor"]) is { } hc) o = o with { HatchColor = hc, ViewHatchColor = true };
         if (r["hatchHalftone"] is JsonValue hv && hv.TryGetValue<bool>(out var half)) o = o with { Halftone = half };
         if (cut && MaterialLine.From(r["cutLine"]) is { } line) o = o with { CutLine = o.CutLine is { } had ? had.Over(line) : line };
         return o with { Filters = fl.Names, JoinAs = (o.JoinAs ?? MaterialGraphics.Normalise(o.Name)) + "\u0001filter:" + fl.Key };
@@ -347,7 +347,7 @@ public sealed class ViewMaterialGraphics
         var o = g;
         if (row.ContainsKey("cutHatch") && !g.Membrane)
             o = o with { Hatch = None(row["cutHatch"]) ? null : ((string)row["cutHatch"]!).ToUpperInvariant(), HatchScale = 1, HatchAngle = 0, HatchUnits = null, Background = null, KeepsHatch = true };
-        if (row.ContainsKey("fillColor")) o = o with { Fill = None(row["fillColor"]) ? null : Colour(row["fillColor"]), FillOpacity = null, KeepsFill = true };
+        if (row.ContainsKey("fillColor")) o = o with { Fill = None(row["fillColor"]) ? null : Colour(row["fillColor"]), FillOpacity = null, KeepsFill = true, ViewFill = Colour(row["fillColor"]) != null };
         var color = Colour(row["lineColor"]);
         var weight = Pens.WeightMm(VisibilityGraphics.WeightText(row["lineWeight"]));
         if (color != null || weight != null)
@@ -363,6 +363,8 @@ public sealed class ViewMaterialGraphics
             o = o with
             {
                 Halftone = true, Fill = fill == null ? null : Wash(fill), KeepsFill = fill != null || o.KeepsFill,
+                // The view's fill washed is still the view's (decision 4304); the band's own washed is not.
+                ViewFill = fill != null && (row.ContainsKey("fillColor") ? o.ViewFill : Colour(category?["fillColor"]) != null || o.ViewFill),
                 CutLine = (o.CutLine ?? new MaterialLine()) with { Color = Wash(o.CutLine?.Color) },
                 SeparatorLine = (o.SeparatorLine ?? new MaterialLine()) with { Color = Wash(o.SeparatorLine?.Color) },
             };

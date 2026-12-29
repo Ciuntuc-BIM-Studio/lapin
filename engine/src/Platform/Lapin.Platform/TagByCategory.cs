@@ -39,6 +39,9 @@ public static class TagByCategory
             var asked = (a["categories"] as JsonArray)?.Select(x => (string?)x).OfType<string>().Distinct().ToList() ?? [];
             if (asked.Count == 0) throw new CommandException("Tick at least one category.");
             var taggers = ctx.Services.All<ICategoryTags>();
+            // Kept to a plan region (forum topic 635, decision 4784): the categories tagged as the region draws them (its cut and
+            // range, or the other storey it shows), and only the tags inside its outline kept; they are the plan's annotations.
+            var scope = PlanRegions.ScopeOf(ctx.Model, a["region"], Current(ctx.Model, viewId));
             var made = 0;
             var per = new JsonObject();
             foreach (var cat in asked)
@@ -47,13 +50,28 @@ public static class TagByCategory
                 var view = Current(ctx.Model, viewId) ?? throw new CommandException("There is no such view.");
                 var tagger = taggers.FirstOrDefault(t => t.Categories(ctx.Model, view).Any(c => c.Id == cat))
                     ?? throw new CommandException($"„{cat}” is not a category this view tags.");
-                var n = tagger.Tag(ctx, view, cat);
+                int n;
+                if (scope == null) n = tagger.Tag(ctx, view, cat);
+                else
+                {
+                    var before = Annotations(ctx.Model, view.Id).Select(x => x.Id).ToHashSet();
+                    tagger.Tag(ctx, PlanRegions.AsView(ctx.Model, view, scope.Region), cat);
+                    n = 0;
+                    foreach (var tag in Annotations(ctx.Model, view.Id).Where(x => !before.Contains(x.Id)).ToList())
+                        if (Where(tag) is { } at && scope.Holds(at)) n++;
+                        else ctx.Remove(tag.Id);
+                }
                 per[cat] = n;
                 made += n;
             }
             return new JsonObject { ["tagged"] = made, ["byCategory"] = per };
         });
     }
+
+    static IEnumerable<Entity> Annotations(IModelView m, string viewId) => m.OfClass(IfcClass.Annotation).Where(x => x.Str("viewId") == viewId);
+
+    /// <summary>Where a tag stands on what it tags: a leader's end on its element, else its point.</summary>
+    static Lapin.Geometry.Vec2? Where(Entity tag) => Args.TryPoint(tag.Attrs["end"]) ?? Args.TryPoint(tag.Attrs["a"]) ?? Args.TryPoint(tag.Attrs["at"]);
 
     /// <summary>The view as it is now: a level's default plan once saved as its floor plan view (a setting made it its own), that view.</summary>
     static Entity? Current(IModelView m, string viewId) =>

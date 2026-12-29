@@ -17,7 +17,9 @@ import { storeyPlanView } from '../../../viewport/storeyPlan';
 import { pickFolder } from '../cde/cde';
 
 /** The formats; `dxfProfile` the DXF export profile its DXFs are written with (decision 1520), empty or absent: the classic DXF. */
-export interface PublishFormats { pdf: boolean; combined: boolean; dxf: boolean; dxfProfile?: string }
+/** The print colours an export writes in (forum topic 611): '' (or none) as each sheet says, else over every sheet's own. */
+export type ExportColour = '' | 'colour' | 'greyscale' | 'blackLines';
+export interface PublishFormats { pdf: boolean; combined: boolean; dxf: boolean; dxfProfile?: string; colorMode?: ExportColour }
 export interface PublishSet { id: string; name: string; sheets: string[]; views: string[]; missing: number; formats: PublishFormats }
 export interface PublishChoice { sheets: string[]; views: string[]; formats: PublishFormats }
 
@@ -51,7 +53,7 @@ export function sameAs(set: PublishSet | null | undefined, c: PublishChoice): bo
   if (!set) return false;
   const eq = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
   return eq(set.sheets, c.sheets) && eq(set.views, c.views) && set.formats.pdf === c.formats.pdf && set.formats.combined === c.formats.combined && set.formats.dxf === c.formats.dxf
-    && (set.formats.dxfProfile || '') === (c.formats.dxfProfile || '');
+    && (set.formats.dxfProfile || '') === (c.formats.dxfProfile || '') && (set.formats.colorMode || '') === (c.formats.colorMode || '');
 }
 
 /** A name for a new set that no set has yet: "Set 1", "Set 2"… */

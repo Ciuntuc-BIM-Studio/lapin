@@ -7,10 +7,13 @@ namespace Lapin.Drawing.Export;
 /// <summary>
 /// A workbook written by hand (Office Open XML, no library): one worksheet a
 /// table, its first row bold and frozen, numbers as numbers, text inline.
+/// <paramref name="merges"/>, for each sheet, the cells merged over the rows under them (forum topic 121): a row and column
+/// (0-based, the header being row 0) and how many rows; the value written in the first cell alone, centred on the rows'
+/// height, as a spreadsheet merges cells.
 /// </summary>
 public static class XlsxWriter
 {
-    public static byte[] Write(IReadOnlyList<(string Name, IReadOnlyList<IReadOnlyList<string>> Rows)> sheets)
+    public static byte[] Write(IReadOnlyList<(string Name, IReadOnlyList<IReadOnlyList<string>> Rows)> sheets, IReadOnlyList<IReadOnlyList<(int Row, int Column, int Rows)>>? merges = null)
     {
         if (sheets.Count == 0) sheets = [("Sheet1", [])];
         var names = new List<string>();
@@ -49,21 +52,25 @@ public static class XlsxWriter
                 + "<fonts count=\"2\"><font><sz val=\"10\"/><name val=\"Arial\"/></font><font><b/><sz val=\"10\"/><name val=\"Arial\"/></font></fonts>"
                 + "<fills count=\"2\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill></fills>"
                 + "<borders count=\"1\"><border/></borders><cellStyleXfs count=\"1\"><xf/></cellStyleXfs>"
-                + "<cellXfs count=\"2\"><xf fontId=\"0\" xfId=\"0\"/><xf fontId=\"1\" xfId=\"0\" applyFont=\"1\"/></cellXfs>"
+                + "<cellXfs count=\"3\"><xf fontId=\"0\" xfId=\"0\"/><xf fontId=\"1\" xfId=\"0\" applyFont=\"1\"/><xf fontId=\"0\" xfId=\"0\" applyAlignment=\"1\"><alignment vertical=\"center\"/></xf></cellXfs>"
                 + "<cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles></styleSheet>");
             for (var i = 0; i < sheets.Count; i++)
             {
                 var sb = new StringBuilder(head);
                 sb.Append("<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetViews><sheetView workbookViewId=\"0\"><pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\"/></sheetView></sheetViews><sheetData>");
                 var rows = sheets[i].Rows;
+                var spans = (merges != null && i < merges.Count ? merges[i] : null)?.Where(m => m.Rows > 1 && m.Row > 0 && m.Row + m.Rows <= rows.Count && m.Column >= 0).ToList() ?? [];
+                var covered = new HashSet<(int, int)>(spans.SelectMany(m => Enumerable.Range(m.Row + 1, m.Rows - 1).Select(r => (r, m.Column))));
+                var tops = new HashSet<(int, int)>(spans.Select(m => (m.Row, m.Column)));
                 for (var r = 0; r < rows.Count; r++)
                 {
                     sb.Append($"<row r=\"{r + 1}\">");
                     for (var c = 0; c < rows[r].Count; c++)
                     {
                         var v = rows[r][c] ?? "";
+                        if (covered.Contains((r, c))) continue;
                         var reference = Column(c) + (r + 1);
-                        var style = r == 0 ? " s=\"1\"" : "";
+                        var style = r == 0 ? " s=\"1\"" : tops.Contains((r, c)) ? " s=\"2\"" : "";
                         if (r > 0 && IsNumber(v, out var d))
                             sb.Append($"<c r=\"{reference}\"{style}><v>{d.ToString(CultureInfo.InvariantCulture)}</v></c>");
                         else if (v.Length > 0)
@@ -71,7 +78,10 @@ public static class XlsxWriter
                     }
                     sb.Append("</row>");
                 }
-                sb.Append("</sheetData></worksheet>");
+                sb.Append("</sheetData>");
+                if (spans.Count > 0)
+                    sb.Append($"<mergeCells count=\"{spans.Count}\">").Append(string.Concat(spans.Select(m => $"<mergeCell ref=\"{Column(m.Column)}{m.Row + 1}:{Column(m.Column)}{m.Row + m.Rows}\"/>"))).Append("</mergeCells>");
+                sb.Append("</worksheet>");
                 Put($"xl/worksheets/sheet{i + 1}.xml", sb.ToString());
             }
         }

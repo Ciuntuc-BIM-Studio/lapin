@@ -62,6 +62,8 @@ describe('combination helpers', () => {
   });
   it('writes the texts of factors for editing', () => {
     expect(factorTexts([{ caseId: 'a', factor: 1.35 }, { caseId: 'b', factor: 1 }])).toEqual({ a: '1.35', b: '1' });
+    // The engine keeps four decimals: the form does too, so saving another field does not round this one (0.0004 to nothing).
+    expect(factorTexts([{ caseId: 'a', factor: 1.1475 }, { caseId: 'b', factor: 0.0004 }])).toEqual({ a: '1.1475', b: '0.0004' });
   });
   it('reads a factor within its range, empty meaning the set\'s', () => {
     expect(boundedOrNull('', 1, 2)).toBeNull();
@@ -74,10 +76,11 @@ describe('combination helpers', () => {
     expect(addCombinationArgs('', 'uls', { g: '1' })).toBeUndefined();
     expect(addCombinationArgs('x', 'uls', { g: 'z' })).toBeUndefined();
   });
-  it('groups ultimate, accidental and seismic combinations together, the serviceability ones apart', () => {
-    const mk = (key: string, kind: 'uls' | 'sls-quasi' | 'seismic' | 'accidental') => ({ key, kind, name: key, factors: [] });
-    const g = groupCombinations([mk('a', 'uls'), mk('b', 'sls-quasi'), mk('c', 'seismic'), mk('d', 'accidental')]);
+  it('groups ultimate, accidental and seismic combinations together, the equilibrium and the serviceability ones apart (issue #120)', () => {
+    const mk = (key: string, kind: 'uls' | 'equ' | 'sls-quasi' | 'seismic' | 'accidental') => ({ key, kind, name: key, factors: [] });
+    const g = groupCombinations([mk('a', 'uls'), mk('b', 'sls-quasi'), mk('c', 'seismic'), mk('d', 'accidental'), mk('e', 'equ')]);
     expect(g.ultimate.map((c) => c.key)).toEqual(['a', 'c', 'd']);
+    expect(g.equilibrium.map((c) => c.key)).toEqual(['e']);
     expect(g.serviceability.map((c) => c.key)).toEqual(['b']);
     expect(isUltimate('sls-frequent')).toBe(false);
   });

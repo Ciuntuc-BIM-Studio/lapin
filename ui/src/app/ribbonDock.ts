@@ -35,8 +35,14 @@ export interface FloatingBar {
   collapsed: boolean;
 }
 
+/** Which edge of the window the general tools' (Modify) rail stands at: the right, as it always did, or the left, beside the quick tools' rail (forum chat, Akani). */
+export type RailPlace = 'right' | 'left';
+export const RAIL_PLACES: readonly RailPlace[] = ['right', 'left'];
+
 export interface RibbonDockState {
   place: Record<string, RibbonPlace>;
+  /** A workspace's general tools rail at the left; none: at the right. */
+  railPlace?: Record<string, 'left'>;
   bars: Record<string, FloatingBar>;
 }
 
@@ -48,10 +54,11 @@ const cleanItems = (raw: unknown): string[] => (Array.isArray(raw) ? raw.filter(
 
 /** The state from what was kept; anything unreadable is left out. */
 export function readDock(raw: unknown): RibbonDockState {
-  const out: RibbonDockState = { place: {}, bars: {} };
-  const o = raw as { place?: Record<string, unknown>; bars?: Record<string, Partial<FloatingBar>> } | null;
+  const out: RibbonDockState = { place: {}, railPlace: {}, bars: {} };
+  const o = raw as { place?: Record<string, unknown>; railPlace?: Record<string, unknown>; bars?: Record<string, Partial<FloatingBar>> } | null;
   if (!o || typeof o !== 'object') return out;
   for (const [w, p] of Object.entries(o.place ?? {})) if (RIBBON_PLACES.includes(p as RibbonPlace) && p !== 'top') out.place[w] = p as RibbonPlace;
+  for (const [w, p] of Object.entries(o.railPlace ?? {})) if (p === 'left') out.railPlace![w] = 'left';
   for (const [w, b] of Object.entries(o.bars ?? {})) {
     if (!b || typeof b !== 'object') continue;
     const tools = cleanItems(b.tools);
@@ -79,6 +86,13 @@ function commit(next: RibbonDockState): void {
 }
 
 export const placeOf = (s: RibbonDockState, workspace: string): RibbonPlace => s.place[workspace] ?? 'top';
+/** Where a workspace's general tools rail stands (default: the right edge). */
+export const railPlaceOf = (s: RibbonDockState, workspace: string): RailPlace => s.railPlace?.[workspace] ?? 'right';
+export function withRailPlace(s: RibbonDockState, workspace: string, place: RailPlace): RibbonDockState {
+  const p = { ...s.railPlace };
+  if (place === 'right') delete p[workspace]; else p[workspace] = 'left';
+  return { ...s, railPlace: p };
+}
 export const barOf = (s: RibbonDockState, workspace: string): FloatingBar | null => s.bars[workspace] ?? null;
 
 export function withPlace(s: RibbonDockState, workspace: string, place: RibbonPlace): RibbonDockState {
@@ -158,6 +172,7 @@ export function clampBar(x: number, y: number, win: { w: number; h: number }): {
   return { x: Math.max(0, Math.min(x, win.w - 60)), y: Math.max(0, Math.min(y, win.h - 40)) };
 }
 
+export const setRailPlace = (workspace: string, place: RailPlace) => commit(withRailPlace(useRibbonDock.getState(), workspace, place));
 export const setRibbonPlace = (workspace: string, place: RibbonPlace) => commit(withPlace(useRibbonDock.getState(), workspace, place));
 export const changeBar = (workspace: string, f: (b: FloatingBar) => FloatingBar) => commit(withBar(useRibbonDock.getState(), workspace, f));
 export const addToFloatingBar = (workspace: string, tool: string, at?: number) => changeBar(workspace, (b) => withBarTool(b, tool, at));

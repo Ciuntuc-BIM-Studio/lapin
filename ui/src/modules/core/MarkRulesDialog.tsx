@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ListOrdered, RotateCcw, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { execute, query } from '../../engine/session';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { FieldPicker } from '../../shell/FieldPicker';
 
 /** A rule as the dialog edits it; `variantBy` (issue #148): the fields that tell one variant of a type from another, empty: the category's own. */
@@ -101,7 +101,7 @@ export function MarkRulesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide mark-rules-dialog" role="dialog" aria-label="Mark rules" data-testid="mark-rules-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Mark rules</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Mark rules</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">{INTRO}</p>
           <table className="standards-table mark-rules-table" data-testid="mark-rules-table">
@@ -142,8 +142,8 @@ export function MarkRulesDialog() {
                         : (samples[c.id] ?? []).map((s) => <span key={s.id} className={`chip${s.own ? ' muted' : ''}`} style={{ textTransform: 'none' }} title={s.own ? 'Its own mark' : undefined} data-no-i18n>{s.mark}</span>)}
                     </td>
                     <td className="row-tools">
-                      <button type="button" className="icon mini" title="Back to the built-in rule" disabled={isDefaultRule(r)} onClick={() => set(c.id, { prefix: '', suffix: '', pattern: DEFAULT_MARK_PATTERN, scope: 'project', variantBy: '' })}><RotateCcw size={12} /></button>
-                      <button type="button" className="icon mini" title="Renumber from 1 (one undo step)" data-field={`mark-renumber-${c.id}`} disabled={c.count === 0} onClick={() => void renumber(c)}><ListOrdered size={12} /></button>
+                      <button type="button" className="icon mini" title="Back to the built-in rule" aria-label="Back to the built-in rule" disabled={isDefaultRule(r)} onClick={() => set(c.id, { prefix: '', suffix: '', pattern: DEFAULT_MARK_PATTERN, scope: 'project', variantBy: '' })}><RotateCcw size={12} /></button>
+                      <button type="button" className="icon mini" title="Renumber from 1 (one undo step)" aria-label="Renumber from 1 (one undo step)" data-field={`mark-renumber-${c.id}`} disabled={c.count === 0} onClick={() => void renumber(c)}><ListOrdered size={12} /></button>
                     </td>
                   </tr>
                 );
@@ -161,10 +161,9 @@ export function MarkRulesDialog() {
           </div>
           <p className="muted small">Renumbering uses the rules as applied. Elements brought by an IFC file keep the file's marks.</p>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" /><button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={!ok} data-testid="mark-rules-apply" onClick={() => void apply()}>Apply</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Apply', disabled: !ok, 'data-testid': 'mark-rules-apply', onClick: () => void apply() }} />
       </div>
     </div>
   );

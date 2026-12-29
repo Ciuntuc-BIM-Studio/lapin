@@ -114,6 +114,7 @@ export function CadOverlay({ aimed, toScreen, closeAt }: { aimed: Aimed | null; 
       )}
       {lit && (
         <g data-testid="pick-highlight" data-kind={lit.label}>
+          {lit.others?.flatMap((s, i) => pointsOf(s, toScreen).map((pts, j) => <polyline key={`o${i}:${j}`} className="cad-pick-line cad-pick-other" points={pts} />))}
           {lit.shapes.flatMap((s, i) => pointsOf(s, toScreen).map((pts, j) => <polyline key={`h${i}:${j}`} className="cad-pick-line" points={pts} />))}
           {lit.label && <text className="cad-preview-text" x={litAt.x + 12} y={litAt.y + 22}>{t(lit.label)}</text>}
         </g>

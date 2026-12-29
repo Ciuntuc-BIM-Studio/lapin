@@ -100,7 +100,7 @@ public class SlabIfcKindTests
         var f = new Fixture(new ArchitectureModule(), new StructureModule());
         var slab = (string)f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = f.Storey, ["points"] = Pts(Rect) })!["id"]!;
         var type = f.Model.RelatingOf(slab, IfcClass.RelDefinesByType)!.Id;
-        f.Run("architecture.setBeamBlock", new JsonObject { ["id"] = type, ["spec"] = BeamBlockSpec.Default.ToJson() });
+        f.Run("architecture.updateSlabType", new JsonObject { ["id"] = type, ["beamBlock"] = BeamBlockSpec.Default.ToJson() });
         var height = Spatial.StoreyOf(f.Model, slab)!.Num("height", 3);
         void Beam(double x1, double y1, double x2, double y2, double top) =>
             f.Run("structure.addBeam", new JsonObject { ["storeyId"] = f.Storey, ["x1"] = x1, ["y1"] = y1, ["x2"] = x2, ["y2"] = y2, ["topOffset"] = top });

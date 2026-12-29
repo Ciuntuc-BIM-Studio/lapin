@@ -12,7 +12,8 @@
  *   storeys) and drops the frames and leaves of its windows and doors, which at that size are a grey blur and most of the
  *   segments. Nearer, they come back.
  * - **Tiny faces.** A batch's faces are left out under FACE_PX (small 4 px, the others 2 px), the rule That Open's
- *   Fragments uses: what is that small is a speck, and a city of towers has many.
+ *   Fragments uses: what is that small is a speck, and a city of towers has many. Not a glowing material's (decision 4498):
+ *   a string of bulbs far away is a line of lights, not specks to drop.
  * - **Never hidden.** A selected or hovered element is drawn as itself (lit, not merged), with every edge; while elements are
  *   isolated or a section box or cut is on (`protectFaces`), no faces are left out; edges still thin far away.
  * - **Hysteresis.** Left out under the limit, back only above the limit × 1.25, so a batch at the limit does not flicker.
@@ -67,6 +68,15 @@ export interface LodBatch {
   /** The sphere round its contents. */
   centre: readonly [number, number, number];
   radius: number;
+  /** Its material glows (an emissive colour): its faces are never left out, a light is seen however small (decision 4498). */
+  glows?: boolean;
+}
+
+/** Whether a material glows: an emissive colour that is not black, at a strength over 0. */
+export function glows(m: unknown): boolean {
+  const x = m as { emissive?: { r: number; g: number; b: number }; emissiveIntensity?: number } | null | undefined;
+  const e = x?.emissive;
+  return !!e && e.r + e.g + e.b > 0 && (x?.emissiveIntensity ?? 1) > 0;
 }
 
 export interface LodOptions {
@@ -85,9 +95,10 @@ export function batchPixels(cam: LodCamera, b: LodBatch): number {
 }
 
 /** Whether a batch is drawn, given whether it was and its pixels now. */
-export function batchShown(wasShown: boolean, px: number, b: Pick<LodBatch, 'lines' | 'sizeClass'>, o: LodOptions): boolean {
+export function batchShown(wasShown: boolean, px: number, b: Pick<LodBatch, 'lines' | 'sizeClass' | 'glows'>, o: LodOptions): boolean {
   const scale = LOD_SCALE[o.quality] ?? 1;
   if (scale <= 0) return true;
+  if (!b.lines && b.glows) return true;
   if (b.lines ? !o.edges : (!o.faces || o.protectFaces)) return true;
   const limit = (b.lines ? EDGE_PX : FACE_PX)[b.sizeClass] * scale;
   return wasShown ? px >= limit : px >= limit * HYSTERESIS;

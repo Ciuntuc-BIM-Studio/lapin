@@ -58,8 +58,9 @@ export function baseFileActions(): FileAction[] {
     // A scan linked (LAS, LAZ, E57, PLY, XYZ, PTS, CSV; docs/point-clouds.md), kept outside the project.
     { id: 'file.linkPointCloud', label: 'Link point cloud…', run: () => linkPointCloud() },
     // A DXF linked, read-only, kept outside the project (forum topic 434, decision 2400): drawn and snapped to, imported later if wanted.
-    { id: 'file.linkDxf', label: 'Link DXF…', run: () => linkDxf() },
-    { id: 'file.importDxf', label: 'Import DXF…', run: () => importDxf() },
+    // A DWG too (DWG 2004 to 2018, read by Lapin's DWG reader into the same drawing): the same dialog and options.
+    { id: 'file.linkDxf', label: 'Link DXF or DWG…', run: () => linkDxf() },
+    { id: 'file.importDxf', label: 'Import DXF or DWG…', run: () => importDxf() },
     { id: 'file.importTrace', label: 'Import PDF or image…', run: () => importTrace() },
     { id: 'file.importMesh', label: 'Import mesh (OBJ, STL, glTF, PLY, DAE)…', run: () => importMesh() },
     // Manage → Publish…: the sheets and views printed or sent out (also on the top bar's quick-access group).
@@ -101,6 +102,8 @@ export function baseFileActions(): FileAction[] {
     { id: 'file.preferences', label: 'Preferences…', keys: 'app.preferences', run: dialog('preferences') },
     { id: 'file.startScreen', label: 'Start screen', run: () => useUi.setState({ screen: 'start' }) },
     { id: 'file.leave', label: 'Leave session', run: () => leave() },
+    // The desktop app closed from its menu (GitHub #342: only its window's × closed it), asking about unsaved work as the × does.
+    { id: 'file.exit', label: 'Exit', menu: 'exit', shown: () => isDesktop(), run: () => { void import('@tauri-apps/api/window').then((w) => w.getCurrentWindow().close()); } },
   ];
 }
 
@@ -121,6 +124,7 @@ export const HOST_SECTIONS: FileSection[] = [
   { ids: ['file.optimizeIfc', 'file.extensions', 'file.connectAgent'] },
   // Preferences (Developer extras among them) where the guide and the Script panel's hint send people: File → Preferences….
   { ids: ['file.preferences', 'file.startScreen'] },
+  { ids: ['file.exit'] },
 ];
 
 /** The submenu of HOST_SECTIONS each FileMenuSection names. */

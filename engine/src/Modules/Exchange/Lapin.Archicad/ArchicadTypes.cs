@@ -28,6 +28,14 @@ public static class ArchicadTypes
     static IEnumerable<Entity> TypesOf(IModelView m, string guid) =>
         m.OfClass(IfcClass.WallType).Concat(m.OfClass(IfcClass.SlabType)).Where(t => string.Equals(GuidOf(t), guid, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>A tag's fields over the entity's tag as it was, so what else it keeps (what the receive last drew it with, report #385) stays.</summary>
+    static JsonObject Retag(Entity e, JsonObject fields)
+    {
+        var o = e.Attrs[TagKey] is JsonObject had ? (JsonObject)had.DeepClone() : new JsonObject();
+        foreach (var (k, v) in fields) o[k] = v?.DeepClone();
+        return o;
+    }
+
     /// <summary>The types tagged with a composite: their composites' GUIDs and the hash each was tagged with.</summary>
     public static Dictionary<string, string?> Tagged(IModelView m)
     {
@@ -58,11 +66,15 @@ public static class ArchicadTypes
             {
                 if ((string?)(t.Attrs[TagKey] as JsonObject)?["hash"] == hash) continue;
                 if (ArchicadForeign.CompositeSkins(a, comp) is not { } skins) continue;
-                LayerSets.Rewrite(edit, t, t.Class == IfcClass.SlabType ? SlabLayers(skins) : WallLayers(skins));
+                var specs = t.Class == IfcClass.SlabType ? SlabLayers(skins) : WallLayers(skins);
+                // The layers' graphics (the receive's lines, or the user's) kept layer by layer while the layers stay as many (report #385).
+                var before = LayerSets.LayersOf(m, t.Id);
+                if (before.Count == specs.Count) specs = [.. specs.Select((s, i) => s with { Graphics = before[i].Graphics?.DeepClone() as JsonObject })];
+                LayerSets.Rewrite(edit, t, specs);
                 var now = m.Get(t.Id)!;
                 var attrs = now.CloneAttrs();
                 var name = (string?)comp["name"] is { Length: > 0 } n ? n : now.Name;
-                attrs[TagKey] = new JsonObject { ["guid"] = guid, ["hash"] = hash, ["name"] = name };
+                attrs[TagKey] = Retag(now, new JsonObject { ["guid"] = guid, ["hash"] = hash, ["name"] = name });
                 edit.Replace(now.With(name: name, attrs: attrs));
                 changed[guid] = name;
             }
@@ -95,7 +107,7 @@ public static class ArchicadTypes
             if (!tagged.TryGetValue(guid, out var mat) || string.Equals(mat.Name, name, StringComparison.Ordinal)) continue;
             if (Materials.Find(m, name) is { } other && other.Id != mat.Id) continue;
             var attrs = mat.CloneAttrs();
-            attrs[TagKey] = new JsonObject { ["guid"] = guid, ["name"] = name };
+            attrs[TagKey] = Retag(mat, new JsonObject { ["guid"] = guid, ["name"] = name });
             edit.Replace(mat.With(name: name, attrs: attrs));
             renamed.Add((mat.Name, name));
         }

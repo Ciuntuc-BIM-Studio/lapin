@@ -302,10 +302,8 @@ public class OpeningTests
         var items = Symbols(f, window);
         // The frame cut at the plan's height (heavy), the glass thin and as wide as the pane.
         Assert.Contains(items, i => i.Kind == "heavy" && i.Closed);
-        // (the window boards seen below the cut are closed symbols too)
-        Assert.Contains(items, i => i.Kind == "symbol" && i.Closed && i.Points.Count == 4
-            && Math.Max((i.Points[1] - i.Points[0]).Length, (i.Points[3] - i.Points[0]).Length) > 0.3
-            && Math.Min((i.Points[1] - i.Points[0]).Length, (i.Points[3] - i.Points[0]).Length) <= 0.03);
+        // (the glass at LOD 300 its unit's two faces, open lines: Akani, forum chat 18.12.2026)
+        Assert.Equal(4, items.Count(i => i.Kind == "symbol" && !i.Closed && i.Points.Count == 2 && i.MinDetail == PlanDetail.Fine && (i.Points[1] - i.Points[0]).Length > 0.3));
     }
 }
 

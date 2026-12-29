@@ -9,7 +9,7 @@
  * What it reads, per handler (`r.Command("name", "Label", …)` / `r.Query("name", …)`, up to the next one or the end of
  * the registering method): every `a["key"]` (or `a?["key"]`), `P(a, "x", "y")`, `Number(a, "k")`, and the keys read by the helpers it hands
  * its `a` to (`Args.Ids(a)`, `WallsAlong.Add(ctx, a, …)`: any static method of the engine taking a JsonObject, two levels
- * deep). A key's type is guessed from how it is read ((string?) → str, Json.Number → float, TryGetValue<bool> → bool,
+ * deep). A key's type is guessed from how it is read ((string?) or Args.Str → str, Json.Number → float, TryGetValue<bool> → bool,
  * `as JsonArray` → list, `as JsonObject` → dict), else left out. Keys read further away are not seen; the command's error
  * then names what is missing.
  *
@@ -83,7 +83,7 @@ const ARG = (name) => new RegExp(`\\b${name}\\??\\["(\\w+)"\\]`, 'g');
 
 /** The type a key seems read as, from the text round one of its reads: str, float, int, bool, list, dict; null when unclear. */
 function typeHint(before, after) {
-  if (/\(string\??\)\s*$/.test(before)) return 'str';
+  if (/\(string\??\)\s*$/.test(before) || /\b(?:Args\.)?Str\(\s*$/.test(before)) return 'str';
   if (/\((double|float)\??\)\s*$/.test(before) || /Number\(\s*$/.test(before)) return 'float';
   if (/\((int|long)\??\)\s*$/.test(before)) return 'int';
   if (/\(bool\??\)\s*$/.test(before)) return 'bool';
@@ -115,6 +115,45 @@ function indexNamedLists(files) {
       namedLists.set(m[2], prev === undefined || (prev && prev.join() === names.join()) ? names : null);
     }
   }
+}
+
+/**
+ * The values a string key takes, where its handler names them (report #384: `keep` was listed as a bare str): read into a
+ * variable, `var keep = (string?)a["keep"] ?? "storey";`, then `keep is not ("storey" or "world")`, `keep is "a" or "b"`,
+ * `keep == "a"` or `keep switch { "a" => …, "b" or "c" => … }` in the lines after it; or read straight into one of those
+ * (`(string?)a["mode"] is "x" or "y"`, `((string?)a["k"] ?? "d") switch { … }`). {values, default?} when it names two or more.
+ */
+export function valuesOf(body, v, key) {
+  const values = new Set();
+  let def;
+  const lit = (text) => [...text.matchAll(/"([\w .:/+-]*)"/g)].map((m) => m[1]);
+  const read = `\\(string\\??\\)\\s*${v}\\??\\["${key}"\\]`;
+  // Straight: (string?)a["k"] is "x" or "y" / is not ("x" or "y") / == "x"; or (… ?? "d") switch.
+  for (const m of body.matchAll(new RegExp(`${read}(?:\\s*\\?\\?\\s*"([\\w .:/+-]*)")?\\s*\\)?\\s*(is not \\(|is \\(?|== |switch\\s*\\{)`, 'g'))) {
+    if (m[1] !== undefined) def = m[1];
+    collect(body.slice(m.index + m[0].length), m[2]);
+  }
+  // Into a variable.
+  for (const m of body.matchAll(new RegExp(`\\bvar (\\w+) = ${read}(?:\\s*\\?\\?\\s*"([\\w .:/+-]*)")?\\s*;`, 'g'))) {
+    if (m[2] !== undefined) def = m[2];
+    const rest = body.slice(m.index + m[0].length, m.index + m[0].length + 1500);
+    for (const u of rest.matchAll(new RegExp(`\\b${m[1]}\\s*(is not \\(|is \\(?|== |switch\\s*\\{)`, 'g'))) collect(rest.slice(u.index + u[0].length), u[1]);
+  }
+  function collect(after, how) {
+    if (how.startsWith('switch')) {
+      // The arms up to the switch's close: each `"a" or "b" =>`.
+      let depth = 1, end = 0;
+      for (; end < after.length && depth > 0; end++) { if (after[end] === '{') depth++; else if (after[end] === '}') depth--; }
+      for (const arm of after.slice(0, end).matchAll(/(?:^|[,{\n])\s*((?:"[\w .:/+-]*"\s*(?:or\s*)?)+)=>/g)) for (const x of lit(arm[1])) values.add(x);
+      return;
+    }
+    if (how === '== ') { const m = /^"([\w .:/+-]*)"/.exec(after); if (m) values.add(m[1]); return; }
+    // is "a" or "b" / is not ("a" or "b") / is ("a" or "b"): the literals of that pattern only.
+    const m = /^\s*((?:"[\w .:/+-]*"\s*(?:or\s*)?)+)/.exec(after);
+    if (m) for (const x of lit(m[1])) values.add(x);
+  }
+  if (def !== undefined) values.add(def);
+  return values.size >= 2 ? { values: [...values], ...(def !== undefined ? { default: def } : {}) } : null;
 }
 
 /** The keys `body` reads from its JsonObject named `v`, each with the types it seems read as. */
@@ -170,6 +209,18 @@ function helperIndex(files) {
   return index;
 }
 
+/** `body` without its `r.Alias(…);` calls (an alias's mapping reads keys of its own, not of the handler before it). */
+function withoutAliases(body) {
+  for (let at = body.search(/\br\.Alias\(/); at >= 0; at = body.search(/\br\.Alias\(/)) {
+    const open = body.indexOf('(', at) + 1;
+    const len = argsOf(body, open).join(',').length;
+    let end = body.indexOf(')', open + len);
+    if (end < 0) end = body.length;
+    body = body.slice(0, at) + body.slice(end + 1);
+  }
+  return body;
+}
+
 /** The arguments of the call whose `(` has just been passed at `at`, split at the top-level commas and trimmed. */
 function argsOf(src, at) {
   const out = [];
@@ -222,15 +273,40 @@ function keysWithHelpers(body, v, owner, index, depth = 2) {
  * keys, the values a string takes): `// catalogue <key>: <text>` lines in the handler or a helper it hands its arguments
  * to; the lines for one key are one note, in order. Served as the argument's `doc` (the MCP bridge's lapin_info, the
  * Python package's docstrings). `// catalogue returns: <text>` says what the command or query gives back: the entry's
- * `returns` (never an argument).
+ * `returns` (never an argument). What it does is `// catalogue description: <text>` on the comment lines just above its
+ * registration (`descriptionAbove`), so a one-line registration has one too: the entry's `description`.
  */
 function notesWithHelpers(body, v, owner, index) {
   const notes = new Map();
   withHelpers(body, v, owner, index, (b) => {
     for (const [, key, text] of b.matchAll(/^[ \t]*\/\/[ \t]*catalogue[ \t]+(\w+):[ \t]*(.*\S)[ \t]*$/gm))
-      notes.set(key, notes.has(key) ? `${notes.get(key)} ${text}` : text);
+      if (key !== 'description') notes.set(key, notes.has(key) ? `${notes.get(key)} ${text}` : text);
   });
   return notes;
+}
+
+/** The values each string key takes, where the handler or a helper it hands its arguments to names them (`valuesOf`). */
+function valuesWithHelpers(body, v, owner, index, keys) {
+  const out = new Map();
+  withHelpers(body, v, owner, index, (b, name) => {
+    for (const k of keys) if (!out.has(k) && valuesOf(b, name, k)) out.set(k, valuesOf(b, name, k));
+  });
+  return out;
+}
+
+/** The `// catalogue description: …` lines among the comment lines just above `at` (a registration), in order; undefined when none. */
+function descriptionAbove(src, at) {
+  const lines = [];
+  let end = src.lastIndexOf('\n', at - 1);
+  while (end > 0) {
+    const start = src.lastIndexOf('\n', end - 1) + 1;
+    const line = src.slice(start, end).trim();
+    if (!line.startsWith('//')) break;
+    const m = /^\/\/\s*catalogue\s+description:\s*(.*\S)\s*$/.exec(line);
+    if (m) lines.unshift(m[1]);
+    end = start - 1;
+  }
+  return lines.length ? lines.join(' ') : undefined;
 }
 
 const typeOf = (set) => (set.size === 1 ? [...set][0] : null);
@@ -246,7 +322,8 @@ function loopNames(src, at, v) {
 }
 
 /**
- * The catalogue the source makes: {format, commands: [{name, module, label?, args: [{name, type?, doc?}], returns?}], queries: [...]},
+ * The catalogue the source makes: {format, commands: [{name, module, label?, args: [{name, type?, doc?}], description?, returns?,
+ * deprecated?, use?}], queries: [...]},
  * each list sorted by name, a command's arguments in the order its handler reads them.
  */
 /**
@@ -258,6 +335,26 @@ export function vocabularyWords() {
   const file = join(repoRoot, 'ui/src/viewport/cad/vocabulary.json');
   if (!existsSync(file)) return [];
   return JSON.parse(readFileSync(file, 'utf8')).words.map(({ command, label, autocad, rhino, where, prompts, engine, tool }) => ({ command, label, autocad, rhino, where, prompts, engine, ...(tool ? { tool } : {}) }));
+}
+
+/**
+ * The adjustable commands (engine/src/Platform/Lapin.Platform/AdjustLast.cs): each `Adjust("name", Kind("arg", min: …, max: …), …),`
+ * line as [name, [{name, kind, min?, max?}]], the kinds length, angle, count, factor and vector.
+ */
+export function adjustFromSource(files) {
+  const out = [];
+  for (const { file, src } of files) {
+    if (!file.endsWith('AdjustLast.cs')) continue;
+    for (const m of src.matchAll(/^\s*Adjust\("([\w.-]+)",(.*)\),\s*$/gm)) {
+      const params = [...m[2].matchAll(/(Length|Angle|Count|Factor|Vector)\("(\w+)"((?:,\s*(?:(?:min|max):\s*[-\d.eE]+|carries:\s*"\w+"))*)\)/g)].map((p) => {
+        const bound = (k) => { const b = new RegExp(`${k}:\\s*([-\\d.eE]+)`).exec(p[3]); return b ? { [k]: Number(b[1]) } : {}; };
+        const carries = /carries:\s*"(\w+)"/.exec(p[3])?.[1];
+        return { name: p[2], kind: p[1].toLowerCase(), ...bound('min'), ...bound('max'), ...(carries ? { carries } : {}) };
+      });
+      out.push([m[1], params]);
+    }
+  }
+  return out;
 }
 
 export function catalogueFromSource(root = join(repoRoot, 'engine/src')) {
@@ -275,11 +372,14 @@ export function catalogueFromSource(root = join(repoRoot, 'engine/src')) {
       let body = src.slice(m.index, marks[i + 1]?.index ?? src.length);
       const end = body.search(/\n {4}\}\n/); // the registering method's end
       if (end > 0) body = body.slice(0, end);
+      // An alias registered after it (its mapping reads keys of its own) is not part of its handler.
+      body = withoutAliases(body);
       // The handler's JsonObject: (ctx, a) => … or a method group; most handlers name it a.
       const param = /\(\s*\w+\s*,\s*(\w+)\s*\)\s*=>/.exec(body)?.[1] ?? 'a';
       const owner = ownerAt(classes, m.index, /^ */.exec(src.slice(src.lastIndexOf('\n', m.index) + 1))[0].length, src) ?? '';
       const keys = keysWithHelpers(body, param, owner, index);
       const notes = notesWithHelpers(body, param, owner, index);
+      const values = valuesWithHelpers(body, param, owner, index, [...keys.keys()]);
       // A method group (`r.Command("x", "X", Run)`): the method's own keys.
       const group = m[1] === 'Command' ? /^"(?:[^"\\]|\\.)*",\s*([\w.]+)\s*\)/.exec(body.slice(m[0].length)) : /^([\w.]+)\s*\)/.exec(body.slice(m[0].length));
       if (group && !keys.size) {
@@ -291,15 +391,41 @@ export function catalogueFromSource(root = join(repoRoot, 'engine/src')) {
       }
       const names = (m[2] ? [m[2]] : loopNames(src, m.index, m[3])).map((n) => (n.includes('.') ? n : `${module}.${n}`));
       const label = m[1] === 'Command' ? /^"((?:[^"\\]|\\.)*)"/.exec(body.slice(m[0].length))?.[1] : undefined;
+      const description = descriptionAbove(src, src.lastIndexOf('\n', m.index) + 1);
       for (const name of names) {
         const entry = {
           name, module, ...(label !== undefined ? { label: JSON.parse(`"${label}"`) } : {}),
-          args: [...keys].filter(([k]) => k !== 'returns').map(([k, t]) => ({ name: k, ...(typeOf(t) ? { type: typeOf(t) } : {}), ...(notes.has(k) ? { doc: notes.get(k) } : {}) })),
+          args: [...keys].filter(([k]) => k !== 'returns').map(([k, t]) => ({ name: k, ...(typeOf(t) ? { type: typeOf(t) } : {}), ...((!typeOf(t) || typeOf(t) === 'str') && values.has(k) ? values.get(k) : {}), ...(notes.has(k) ? { doc: notes.get(k) } : {}) })),
+          ...(description ? { description } : {}),
           ...(notes.has('returns') ? { returns: notes.get('returns') } : {}),
         };
         (m[1] === 'Command' ? commands : queries).set(name, entry);
       }
     });
+  }
+  // Old names kept for one release (`r.Alias("name", "target"` or `…, a => new JsonObject { … a["key"] … })`, IModuleRegistry.Alias):
+  // listed as their target is (a command's or a query's), deprecated, with the name to use; their arguments the keys the
+  // mapping reads, then the target's.
+  for (const { src, module } of files) {
+    for (const m of src.matchAll(/\.Alias\("([\w.-]+)",\s*"([\w.-]+)"/g)) {
+      const name = m[1].includes('.') ? m[1] : `${module}.${m[1]}`, use = m[2];
+      const target = commands.get(use) ?? queries.get(use);
+      if (!target) continue;
+      const stmt = argsOf(src, m.index + '.Alias('.length)[2] ?? '';
+      const param = /^\(?\s*(\w+)\s*\)?\s*=>/.exec(stmt)?.[1];
+      const read = param ? [...keysRead(stmt, param)].map(([k, t]) => ({ name: k, ...(typeOf(t) ? { type: typeOf(t) } : {}) })) : [];
+      const description = descriptionAbove(src, src.lastIndexOf('\n', m.index) + 1) ?? `Deprecated: use ${use}.`;
+      const entry = {
+        name, module, ...(target.label !== undefined ? { label: target.label } : {}),
+        args: [...read, ...target.args.filter((x) => !read.some((r) => r.name === x.name))], description, deprecated: true, use,
+      };
+      (commands.has(use) ? commands : queries).set(name, entry);
+    }
+  }
+  // What Adjust last operation can do again with other values (docs/plan-adjust-last.md, decision 4801): AdjustLast.cs's lines.
+  for (const [name, adjust] of adjustFromSource(files)) {
+    const c = commands.get(name);
+    if (c) commands.set(name, { ...c, adjust });
   }
   const sorted = (map) => [...map.values()].sort((x, y) => (x.name < y.name ? -1 : x.name > y.name ? 1 : 0));
   return { format: 1, commands: sorted(commands), queries: sorted(queries) };

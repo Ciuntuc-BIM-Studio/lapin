@@ -7,7 +7,7 @@
 
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { notify, useUi } from '../../app/store';
 import { execute, query } from '../../engine/session';
 import { useWorkPlane } from '../../viewport/sketch/sketch3d';
@@ -49,7 +49,7 @@ export function PurgePlanesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Purge unused planes" data-testid="purge-planes" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Purge unused planes</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Purge unused planes</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Reference planes nothing is drawn on, hosted on or locked to, and no sheet shows. Tick the ones to remove: one undo step brings them back.</p>
           {planes === null && <p className="muted small">Looking for unused planes…</p>}
@@ -67,11 +67,9 @@ export function PurgePlanesDialog() {
             </ul>
           )}
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-testid="purge-planes-go" disabled={busy || on.size === 0} onClick={() => void purge()}><span>Remove ticked</span> <span data-no-i18n>({on.size})</span></button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: <><span>Remove ticked</span> <span data-no-i18n>({on.size})</span></>, 'data-testid': 'purge-planes-go', disabled: busy || on.size === 0, onClick: () => void purge() }} />
       </div>
     </div>
   );

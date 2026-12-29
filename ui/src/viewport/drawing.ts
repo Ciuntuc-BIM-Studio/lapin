@@ -19,7 +19,7 @@ export interface PenDto {
   loops?: number[][];
   texts?: { x: number; y: number; text: string; height: number; angle: number; anchor: string; baseline: string; bold: boolean; font: string; italic?: boolean }[];
   /** Pictures (an orthophoto): a LapinImage's id, its corners (top left, top right, bottom right, bottom left: x y …), its opacity; a point cloud's slice carries its own bytes (data, base64). */
-  images?: { id: string; corners: number[]; opacity: number; data?: string; mime?: string }[];
+  images?: { id: string; corners: number[]; opacity: number; data?: string; mime?: string; /** A JPEG on a sheet printing grey (forum topic 611), greyed as it is drawn. */ grey?: boolean }[];
   /** On a sheet: the viewport the pen draws for, so the view's pens move alone while it is dragged. */
   viewport?: string;
   /** The box the pen is clipped to: x0 y0 x1 y1 (a sheet's viewport). */
@@ -108,6 +108,8 @@ export interface DrawingDto {
   /** What a section or an elevation is framed on when opened or fitted: the model and the annotations near it (a level far under a track's section left out); none: `bounds`. */
   fit?: [number, number, number, number];
   problem?: string;
+  /** The links held apart the view shows, by their boxes: framed with the rest, their elements' pick marks asked near the cursor (decision 4490). */
+  links?: { id: string; box: [number, number, number, number] }[];
   /** Annotations a click selects: their entity, segments and snap points. */
   marks?: { id: string; segments: number[]; snaps?: number[]; data?: Record<string, unknown>; hit?: { solid: boolean; loops: number[][] } }[];
   problems?: string[];
@@ -150,7 +152,7 @@ export function useDrawing(viewId: string | null, enabled = true, underlay = fal
     if (!viewId || !enabled) { setDrawing(null); return; }
     let live = true;
     const t = setTimeout(() => {
-      void query<DrawingDto>('view.drawing', { id: viewId, ...(temp ? tempArgs(temp) : {}), ...(underlay ? { underlay: true } : {}) }).then((d) => { if (live && d) { drawnFrom.set(d, nodes); setDrawing({ id: viewId, d }); } });
+      void query<DrawingDto>('view.drawing', { id: viewId, ...(temp ? tempArgs(temp) : {}), ...(underlay ? { underlay: true } : {}) }).then((d) => { if (!live) return; if (d) { drawnFrom.set(d, nodes); setDrawing({ id: viewId, d }); } else setDrawing(null); });
     }, 120);
     return () => { live = false; clearTimeout(t); };
   }, [viewId, nodes, enabled, temp, underlay]);

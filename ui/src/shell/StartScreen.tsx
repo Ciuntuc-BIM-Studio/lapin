@@ -132,7 +132,7 @@ function LocalStart({ cde }: { cde: boolean }) {
                   <span className="muted small">{w.edits} edits{w.lastEdit ? ` · last: ${w.lastEdit}` : ''} · {when(w.at)}</span>
                 </span>
                 <button type="button" className="btn primary" onClick={() => void restoreWork(w.file)}>Recover</button>
-                <button type="button" className="icon" title="Discard" onClick={() => void discardWork(w.file).then(() => setWork(work.filter((x) => x.file !== w.file)))}><Trash2 size={14} /></button>
+                <button type="button" className="icon" title="Discard" aria-label="Discard" onClick={() => void discardWork(w.file).then(() => setWork(work.filter((x) => x.file !== w.file)))}><Trash2 size={14} /></button>
               </div>
             ))}
           </>

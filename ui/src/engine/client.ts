@@ -11,9 +11,10 @@
  */
 
 import { decodeFrame } from './frame';
+import { EngineError } from './engineError';
 import type { Diff } from './protocol';
 
-interface Message { id?: number; result?: unknown; error?: string | null; event?: string; data?: unknown }
+interface Message { id?: number; result?: unknown; error?: string | null; event?: string; data?: unknown; code?: string; userMessage?: string; focusIds?: string[]; detail?: string; class?: string }
 
 export interface CallOptions {
   /**
@@ -35,7 +36,7 @@ export type CallListener = (method: string, params: Record<string, unknown>) => 
 /** The default wait for an answer; a stall beyond it is reported, not sat out. */
 export const DEFAULT_TIMEOUT_MS = 30_000;
 /** The calls that change the model: never given up on while the engine is connected (it finishes them whatever we do). */
-export const EDIT_METHODS: ReadonlySet<string> = new Set(['doc.execute', 'doc.undo', 'doc.redo']);
+export const EDIT_METHODS: ReadonlySet<string> = new Set(['doc.execute', 'doc.amendLast', 'doc.undo', 'doc.redo']);
 /** Opening, saving, importing and exporting may legitimately take long. */
 export const LONG_TIMEOUT_MS = 10 * 60_000;
 
@@ -161,7 +162,8 @@ export class EngineClient {
     this.pending.delete(msg.id);
     clearTimeout(p.timer);
     p.done?.();
-    if (msg.error) p.reject(new Error(this.transport.explain?.(msg.error) ?? msg.error)); else p.resolve(msg.result);
+    // A refusal with the engine's error contract (audit P16b) carries its code, user message and focus ids beside the text.
+    if (msg.error) p.reject(new EngineError(this.transport.explain?.(msg.error) ?? msg.error, msg)); else p.resolve(msg.result);
   }
 
   /**

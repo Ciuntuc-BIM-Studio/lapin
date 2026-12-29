@@ -56,7 +56,7 @@ export function GateTypesDialog() {
       <div className="dialog wide" data-dialog="gate-types" data-i18n-ctx="gates">
         <header className="dialog-head">
           <span className="panel-title">Gate types</span>
-          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <div>
@@ -72,7 +72,7 @@ export function GateTypesDialog() {
                 <li key={t.id} className={`tree-item${t.id === type?.id ? ' on' : ''}`} data-gate-type={t.name} onClick={() => select(t.id)}>
                   <span data-no-i18n>{t.name}</span>
                   <span className="muted small" data-no-i18n> · {relatedOf({ nodes, relations }, t.id, 'IfcRelDefinesByType').length}</span>
-                  <button type="button" className="icon mini" title="Delete the type (refused while gates use it)" onClick={(e) => { e.stopPropagation(); void deleteType(t.id); }}><Trash2 size={11} /></button>
+                  <button type="button" className="icon mini" title="Delete the type (refused while gates use it)" aria-label="Delete the type (refused while gates use it)" onClick={(e) => { e.stopPropagation(); void deleteType(t.id); }}><Trash2 size={11} /></button>
                 </li>
               ))}
             </ul>

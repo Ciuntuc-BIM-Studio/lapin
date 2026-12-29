@@ -18,9 +18,10 @@ import { useSession } from '../engine/session';
 import { notify, select, useUi } from '../app/store';
 import { useDisplay } from '../app/display';
 import { clickMode, picksLeaf, plainClickAdds, type Mods, type NavStyle } from '../app/navStyle';
-import { addSelectionExpander, expansionChanged, GROUP, groupOf, membersOf, pickTarget } from './groups';
+import { addSelectionExpander, expansionChanged, GROUP, groupOf, membersOf, pickTarget, setLevelPick } from './groups';
 import { useScope } from './scope';
 import { ARRAY, arrayItemOf, itemsOf } from './arrays';
+import { filterPicks, levelTarget, parsePartId, partId, stepLevel, takesPick, useSelectFilter } from '../app/selectFilter';
 
 export const AGGREGATES = 'IfcRelAggregates';
 
@@ -113,8 +114,52 @@ export function drillTarget(chain: readonly string[], path: readonly string[] | 
   return chain[Math.min(shared, last)];
 }
 
-/** The chain of the last drill pick (the selection is one of its levels while it is in it). */
-export const useDrill = create<{ path: string[] | null }>(() => ({ path: null }));
+/**
+ * The chain of the last drill pick (the selection is one of its levels while it is in it); `levels`: the chain of the last pick at a
+ * selection level or of a level step (the Select menu, forum topic 643), which the breadcrumb shows too while drilling is off.
+ */
+export const useDrill = create<{ path: string[] | null; levels?: boolean }>(() => ({ path: null }));
+
+/** The part of an element last hit in 3D (its key), for a pick at the part level and Alt+↓ down to it. */
+let hitPart: { owner: string; key: string } | null = null;
+/** What the last plain click met (the element under the cursor, before its level was taken): where the level steps go down to. */
+let lastPick: string | null = null;
+/** The 3D view says which part of which element a click met (null: none). */
+export function noteHitPart(owner: string | null | undefined, key: string | null | undefined): void {
+  hitPart = owner && key ? { owner, key } : null;
+}
+
+/** Every level a pick of `id` can take: the chain of wholes from the top to the element, then the part last hit in it (or `id`'s own part). */
+export function levelsOf(id: string): string[] {
+  const own = parsePartId(id);
+  const owner = own?.owner ?? id;
+  const chain = chainFor(owner);
+  const part = own ? id : hitPart?.owner === owner ? partId(owner, hitPart.key) : null;
+  return part ? [...chain, part] : chain;
+}
+
+// Below the top, pickTarget asks the selection level's pick: a level of the chain, the part, or (undefined) the element itself,
+// which then goes through the modules' redirects (a Studio part's member).
+setLevelPick((id) => {
+  const own = parsePartId(id);
+  const chain = chainFor(own?.owner ?? id);
+  const at = levelTarget(chain, useSelectFilter.getState().level, own ? id : null);
+  return at && at !== chain[chain.length - 1] ? at : undefined;
+});
+
+/** The level steps' keys (Alt+↓, Alt+↑): the selection one level down or up over what was clicked; false when it cannot step. */
+export function stepSelectionLevel(dir: 1 | -1): boolean {
+  const { selected } = useUi.getState();
+  if (selected.length !== 1) { notify('Select one element first, by a click: Alt+↓ and Alt+↑ step down and up the wholes it is in.'); return false; }
+  const path = useDrill.getState().path;
+  const under = lastPick ? levelsOf(lastPick) : null;
+  const base = path?.includes(selected[0]) ? path : under?.includes(selected[0]) ? under : levelsOf(selected[0]);
+  const next = stepLevel(base, selected[0], dir);
+  if (!next) { notify(dir > 0 ? 'This is the lowest level: the element itself, or its part.' : 'This is the top level.'); return false; }
+  useDrill.setState({ path: base, levels: true });
+  select(next);
+  return true;
+}
 
 /** The levels shown: the last pick's chain and the selection's place in it, while the selection is one element on it (and the chain more than one). */
 export function drillLevel(path: readonly string[] | null, selected: readonly string[]): number {
@@ -138,8 +183,17 @@ export const drilling = (): boolean => useDisplay.getState().drillSelect;
  */
 export function pickClick(id: string | null | undefined, mods: { add?: boolean; leaf?: boolean } = {}): void {
   const add = !!mods.add;
+  // What the selection filter leaves out (the Select menu in the status bar, forum topic 643) is a click on nothing.
+  if (id && !takesPick(id, useSession.getState().nodes)) id = null;
   if (!id && add) return;
-  if (!drilling()) { select(pickTarget(id), add); return; }
+  if (!add) lastPick = id ?? null;
+  if (!drilling()) {
+    const target = pickTarget(id);
+    select(target, add);
+    // Below the top, the levels of the pick, for the breadcrumb and the level steps.
+    if (!add) useDrill.setState(id && useSelectFilter.getState().level !== 'top' ? { path: levelsOf(id), levels: true } : { path: null, levels: false });
+    return;
+  }
   if (!id) { if (add) return; useDrill.setState({ path: null }); select(null); return; }
   const chain = chainFor(id);
   if (add) { select(mods.leaf ? chain[chain.length - 1] : chain[0], true); return; }
@@ -157,6 +211,7 @@ export const SHIFT_REMOVES = "Shift takes elements out of the selection in this 
  * that adds, removes or toggles leaves the selection as it is (outside Lapin's style).
  */
 export function pickByMods(id: string | null | undefined, mods: Mods, style: NavStyle, clickAdds = false): void {
+  if (id && !takesPick(id, useSession.getState().nodes)) id = null;
   // "Click adds to the selection" (AutoCAD-like): a plain click on nothing still lets go of the selection.
   if (!id && plainClickAdds(style, mods, clickAdds)) { pickClick(null, { add: false, leaf: false }); return; }
   const mode = clickMode(style, mods, clickAdds), leaf = picksLeaf(style, mods);
@@ -176,8 +231,10 @@ export function pickByMods(id: string | null | undefined, mods: Mods, style: Nav
 }
 
 /** Several picks (a box, a lasso): off, each as its group; on, each as the top of its chain. Once each. */
-export function pickRegion(ids: readonly string[]): string[] {
-  if (!drilling()) return [...new Set(ids.map(pickTarget).filter((x): x is string => !!x))];
+export function pickRegion(picked: readonly string[]): string[] {
+  // The selection filter's (forum topic 643): what it leaves out is not taken.
+  const ids = filterPicks(picked, useSession.getState().nodes);
+  if (!drilling()) return [...new Set(ids.map((id) => pickTarget(id)).filter((x): x is string => !!x))];
   return [...new Set(ids.map((id) => chainFor(id)[0]))];
 }
 

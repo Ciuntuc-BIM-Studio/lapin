@@ -219,6 +219,26 @@ public static class Domes
         return over.Count > 0 ? over.MaxBy(c => DomeTessellation.Centroid(c.Pts).Z).Id : cells.MinBy(c => (DomeTessellation.Centroid(c.Pts).Xy - q).Length).Id;
     }
 
+    /// <summary>
+    /// The hinge of a vent and its turn by <paramref name="degrees"/> about its highest side (the side whose middle is highest; Sense: +1 turning right-handed about A → B), its
+    /// foot going out of the dome (along the shell's outward normal at the cell); null when the panel has no side to hang from.
+    /// </summary>
+    static (Vec3 A, Vec3 B, Vec3 Axis, double Angle, int Sense)? Hinged(IReadOnlyList<Vec3> outer, DomeBuiltCell c, DomeBuild b, Func<Vec3, Vec3> dir, double degrees)
+    {
+        if (outer.Count < 3) return null;
+        var k = Enumerable.Range(0, outer.Count).MaxBy(i => outer[i].Z + outer[(i + 1) % outer.Count].Z);
+        var (a, z) = (outer[k], outer[(k + 1) % outer.Count]);
+        if ((z - a).Length < 1e-6) return null;
+        var axis = (z - a).Normalized();
+        var middle = DomeTessellation.Centroid(c.Corners);
+        var outward = dir(b.Shell!.Normal(b.Shell.Project(middle)));
+        var centre = outer.Aggregate(default(Vec3), (q, p) => q + p) * (1.0 / outer.Count);
+        // The way round that swings the panel's middle outwards (tried at 30° when the vent is shut, for its sign).
+        var trial = Math.PI / 6;
+        var sign = Vec3.Dot(Features.Turn(centre, a, axis, trial) - centre, outward) < 0 ? -1 : 1;
+        return (a, z, axis, sign * degrees * Math.PI / 180, sign);
+    }
+
     static bool Inside(IReadOnlyList<Vec2> poly, Vec2 p)
     {
         var inside = false;
@@ -260,6 +280,10 @@ public static class Domes
             var t = s.PanelThickness;
             var outer = inset.Select(q => centre + u * q.X + v * q.Y - n * (s.PanelInset - t / 2)).ToList();
             if (Prism.Extrude(outer, null, -n * t, "dome") is not { } solid) continue;
+            // An open vent: turned out about its highest side (a top-hung sash), its foot swung away from the dome.
+            // Its hinge (the top side) and signed opening are said in its properties, so a presenter can swing it (Lapin Render).
+            var hinge = c.Kind == "vent" ? Hinged(outer, c, b, Dir, s.VentOpen) : null;
+            if (hinge is { } hg && s.VentOpen > 0) solid = SolidBuilder.Transform(solid, p => Features.Turn(p, hg.A, hg.Axis, hg.Angle));
             var mat = c.Kind == "opaque" ? opaque : glass;
             var off = s.MarkOffPlane && c.After > tol;
             var name = c.Kind switch { "opaque" => "Opaque panel", "vent" => "Vent", _ => "Glass panel" };
@@ -267,7 +291,9 @@ public static class Domes
             {
                 PropertySet = "Lapin_DomePanel",
                 Properties = [("Cell", c.Id), ("Fill", c.Kind), ("Operable", c.Kind == "vent" ? "true" : "false"),
-                    ("Area", (c.Area).ToString("0.###", CultureInfo.InvariantCulture)), ("PlanarityDeviation", (c.After * 1000).ToString("0.###", CultureInfo.InvariantCulture))],
+                    ("Area", (c.Area).ToString("0.###", CultureInfo.InvariantCulture)), ("PlanarityDeviation", (c.After * 1000).ToString("0.###", CultureInfo.InvariantCulture)),
+                    .. hinge is { } h ? new[] { ("Hinge", string.Join(",", new[] { h.A.X, h.A.Y, h.A.Z, h.B.X, h.B.Y, h.B.Z }.Select(v => v.ToString("0.######", CultureInfo.InvariantCulture)))),
+                        ("Opening", s.VentOpen.ToString("0.###", CultureInfo.InvariantCulture)), ("OpeningSense", h.Sense > 0 ? "1" : "-1") } : []],
             });
         }
 

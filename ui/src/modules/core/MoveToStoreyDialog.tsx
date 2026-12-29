@@ -4,7 +4,7 @@
  * kept where it is in space (its heights make up the difference).
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -30,7 +30,7 @@ export function MoveToStoreyDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Move to storey" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Move to storey</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Move to storey</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {ids.length === 0 ? <p className="muted">Select the elements drawn on the wrong storey first.</p> : <>
             <p className="muted small">{ids.length} element(s) selected, now on {[...current].map((id) => nodes.get(id ?? '')?.name).join(', ')}.</p>
@@ -41,12 +41,10 @@ export function MoveToStoreyDialog() {
             <label className="field-line"><input type="radio" checked={keep === 'world'} onChange={() => setKeep('world')} /> Kept in place: they stay where they are in space</label>
           </>}
         </div>
-        <footer className="dialog-foot">
-          {error && <p className="error-text" role="alert">{error}</p>}
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={!ids.length || !target} onClick={() => void move()}>Move</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Move', disabled: !ids.length || !target, onClick: () => void move() }}
+          error={error} />
       </div>
     </div>
   );

@@ -234,6 +234,26 @@ public class HatchTests
     }
 
     [Fact]
+    public void A_point_on_a_loop_takes_that_loop_within_a_chord_sagitta_and_no_further()
+    {
+        // Forum topic 608: a point on a straight loop's side or corner takes it (within 1e-6 of its span, nothing more).
+        var sq = Sq(0, 0, 10);
+        Assert.Same(sq, HatchRegion.At(new Vec2(10, 5), [sq])![0]);
+        Assert.Same(sq, HatchRegion.At(new Vec2(10, 10), [sq])![0]);
+        Assert.Same(sq, HatchRegion.At(new Vec2(10 + 5e-6, 5), [sq])![0]);
+        Assert.Null(HatchRegion.At(new Vec2(10 + 1e-3, 5), [sq]));
+        // A ring of chords: up to its sagitta outside them (the true arc) and not much past it.
+        var ring = Chords.Ring(new Vec2(0, 0), 2);
+        var mid = Math.PI / ring.Count;
+        var sag = 2 * (1 - Math.Cos(mid));
+        Assert.Same(ring, HatchRegion.At(new Vec2(2 * Math.Cos(mid), 2 * Math.Sin(mid)), [ring])![0]);
+        Assert.Null(HatchRegion.At(new Vec2((2 + 2 * sag) * Math.Cos(mid), (2 + 2 * sag) * Math.Sin(mid)), [ring]));
+        // On a small loop drawn in a big one: the small one, not the ring between them.
+        var big = Sq(-10, -10, 20);
+        Assert.Same(ring, Assert.Single(HatchRegion.At(new Vec2(2, 0), [big, ring])!));
+    }
+
+    [Fact]
     public void A_repeated_outline_is_dropped_and_islands_in_holes_come_after_the_holes()
     {
         var outer = Sq(0, 0, 10);
@@ -872,21 +892,26 @@ public class BattHatchTests
         Assert.False(TileFit.Make("CIRCLES", "", HatchUnits.Paper, 2, 2, [], [new TileArc(new Vec2(1, 1), 0.6, 0, 360)]).Tile!.Whole);
     }
 
-    /// <summary>Drawing a mitred L together costs no more than about twice drawing its two bands alone.</summary>
-    [Fact]
-    public void Turning_a_corner_costs_about_what_laying_the_bands_does()
+    /// <summary>
+    /// Drawing a mitred L together costs no more than about twice drawing its two bands alone. Timed apart from the parallel tests
+    /// (<see cref="Scaling.Serial"/>), each at its best of five tries taken in turn, as the other timing tests are (#81): the L costs
+    /// about three quarters of its two bands when nothing else runs, so a ratio past the limit was the full run's load falling on one timing.
+    /// </summary>
+    [Collection(Scaling.Serial)]
+    public sealed class Timing
     {
-        Vec2[] along = [new(0, 0), new(3.15, 0), new(3, 0.15), new(0, 0.15)];
-        Vec2[] up = [new(3.15, 0), new(3.15, 3), new(3, 3), new(3, 0.15)];
-        var ax = BandAxis.Straight(new Vec2(0, 0.075), new Vec2(1, 0));
-        var ux = BandAxis.Straight(new Vec2(3.075, 0), new Vec2(0, 1));
-        for (var k = 0; k < 5; k++) { BattHatch.Segments([along], axis: ax); BattHatch.Segments([new BattHatch.BattBand([along], ax), new BattHatch.BattBand([up], ux)]); }
-        var sw = System.Diagnostics.Stopwatch.StartNew();
-        for (var k = 0; k < 40; k++) { BattHatch.Segments([along], axis: ax); BattHatch.Segments([up], axis: ux); }
-        var alone = sw.Elapsed.TotalMilliseconds;
-        sw.Restart();
-        for (var k = 0; k < 40; k++) BattHatch.Segments([new BattHatch.BattBand([along], ax), new BattHatch.BattBand([up], ux)]);
-        var together = sw.Elapsed.TotalMilliseconds;
-        Assert.True(together <= 2.5 * alone + 20, $"together {together:0.#} ms, alone {alone:0.#} ms (40 runs)");
+        [Fact]
+        public void Turning_a_corner_costs_about_what_laying_the_bands_does()
+        {
+            Vec2[] along = [new(0, 0), new(3.15, 0), new(3, 0.15), new(0, 0.15)];
+            Vec2[] up = [new(3.15, 0), new(3.15, 3), new(3, 3), new(3, 0.15)];
+            var ax = BandAxis.Straight(new Vec2(0, 0.075), new Vec2(1, 0));
+            var ux = BandAxis.Straight(new Vec2(3.075, 0), new Vec2(0, 1));
+            void Alone() { for (var k = 0; k < 40; k++) { BattHatch.Segments([along], axis: ax); BattHatch.Segments([up], axis: ux); } }
+            void Together() { for (var k = 0; k < 40; k++) BattHatch.Segments([new BattHatch.BattBand([along], ax), new BattHatch.BattBand([up], ux)]); }
+            for (var k = 0; k < 5; k++) { BattHatch.Segments([along], axis: ax); BattHatch.Segments([new BattHatch.BattBand([along], ax), new BattHatch.BattBand([up], ux)]); }
+            var best = Scaling.Best(5, Alone, Together);
+            Assert.True(best[1] <= 2.5 * best[0] + 20, $"together {best[1]:0.#} ms, alone {best[0]:0.#} ms (40 runs, best of 5)");
+        }
     }
 }

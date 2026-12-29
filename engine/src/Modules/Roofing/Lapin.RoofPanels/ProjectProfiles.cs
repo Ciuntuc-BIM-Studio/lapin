@@ -144,6 +144,7 @@ public static class ProjectProfiles
         });
 
         // {def} → {id, profile}: a profile of the project made from its fields (a script's, a file's); one undo step.
+        // catalogue description: A roof panel profile of the project made from its fields (a script's, a file's): {def} → {id, profile}; one undo step.
         r.Command("createProfile", "New roof panel profile", (ctx, a) =>
         {
             var def = Check(a["def"], ctx.Model);
@@ -202,11 +203,12 @@ public static class ProjectProfiles
             return new JsonObject { ["text"] = LibraryFile.Text(o), ["file"] = $"Roof panel profiles.{Spec.Extension}" };
         });
 
-        // {text, choices?: {profile id: update | both | skip}, all?}: a .lapinpanels file brought in, one undo step. A profile the project lacks
-        // is added; one of the same id is updated by default (its roofs follow), kept beside as „id-2” (both) or left (skip).
-        r.Command("importProfiles", "Import roof panel profiles", (ctx, a) => Import(ctx, (string?)a["text"] ?? "", a["choices"] as JsonObject, (string?)a["all"]));
-
+        // A .lapinpanels file brought in through library.import ({text, choices?: {profile id: update | both | skip}, all?}), one undo
+        // step. A profile the project lacks is added; one of the same id is updated by default (its roofs follow), kept beside as
+        // „id-2” (both) or left (skip).
         r.Service<ILibraryFormat>(new LibraryFormat(Spec, (q, text) => Rows(q.Model, ReadFile(text)), (ctx, text, choices, all) => Import(ctx, text, choices, all)));
+        // Its old name, kept for one release (the command triage of 24.12.2026).
+        r.Alias("importProfiles", "library.import");
     }
 
     static List<JsonObject> ReadFile(string text) => [.. (LibraryFile.Read(text, Spec).Root["profiles"] as JsonArray ?? []).Select(n => Check(n))];

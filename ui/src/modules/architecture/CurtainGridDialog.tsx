@@ -143,7 +143,7 @@ export function CurtainGridDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Curtain wall grid" data-testid="curtain-grid" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Curtain wall grid · <span data-no-i18n>{wall.name}</span></span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Curtain wall grid · <span data-no-i18n>{wall.name}</span></span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">The grid follows its type until you unlock it. Unlocked, drag a line by its handle (under the wall along it, beside it up it), click cells (Shift or Ctrl/⌘ adds more) to merge or split them, or add a division. Your edits stay when the wall gets longer or higher; the rest is laid again by the type.</p>
           <div className="row wrap" style={{ gap: 6, margin: '4px 0' }}>

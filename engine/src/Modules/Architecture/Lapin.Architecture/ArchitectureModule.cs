@@ -194,6 +194,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<Lapin.Platform.Coordination.IOpeningVoids>(new ArchitectureVoids());
         // The openings' boxes a dimension across one reads its height from (report #92, decision 338).
         r.Service<IWallOpenings>(new ArchitectureWallOpenings());
+        // The rooms' finished outlines a room's strings may be measured to, and the rooms a finish's change touches (forum topic 620).
+        r.Service<IRoomFinishFaces>(new RoomFinishFaces());
         // Openings made from the clash report round an MEP element (decision 293).
         r.Service<Lapin.Platform.Coordination.IOpeningMaker>(new OpeningMaker());
         // A free solid classed a door or window made a real one in the wall it stands in (decision 1401; in-app idea #232).
@@ -350,7 +352,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                     ["plan"] = Strokes([.. JoinerySymbols.Plan(spec, windowSwing: Joinery.WindowSwing(q.Model), sillsApart: true), .. JoinerySymbols.SillsPlan(spec, wall), .. JoinerySymbols.ThresholdPlan(spec, wall), .. JoinerySymbols.Dressings(spec, wall, "plan")]),
                     ["section"] = Strokes([.. JoinerySymbols.Section(spec), .. JoinerySymbols.Dressings(spec, wall, "section", JoinerySymbols.SectionCut(spec))]),
                 },
-                ["symbols"] = new JsonObject { ["convention"] = convention, ["hardware"] = hardware, ["windowSwing"] = Joinery.WindowSwing(q.Model) },
+                ["symbols"] = new JsonObject { ["convention"] = convention, ["hardware"] = hardware, ["windowSwing"] = Joinery.WindowSwing(q.Model), ["windowPlan"] = WindowPlan.Of(q.Model) },
                 // A garage door's room and panels as the engine works them out (topic #48), for the configurator's read-out.
                 ["garage"] = problem != null || !GarageDoors.Of(spec) ? null : new JsonObject
                 {
@@ -489,6 +491,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             if (a["hardware"] is JsonValue hv && hv.TryGetValue<bool>(out var h)) o["hardware"] = h;
             // Window sashes' swings in plan (forum topic 34): auto, none, dashed, solid.
             if ((string?)a["windowSwing"] is { } ws) o["windowSwing"] = Joinery.WindowSwings.Contains(ws) ? ws : throw new CommandException("The window swing is auto, none, dashed or solid.");
+            // How plans draw windows by their scale (Akani, forum chat 18.12.2026): auto (simple at scales smaller than 1:50), level.
+            if ((string?)a["windowPlan"] is { } wp) o["windowPlan"] = WindowPlan.Modes.Contains(wp) ? wp : throw new CommandException("The window plan symbol is auto or level.");
             attrs["joinerySymbols"] = o;
             ctx.Replace(project.With(attrs: attrs));
             return null;
@@ -574,13 +578,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             return null;
         });
 
-        // A beam-and-block floor type (report #134): {id (a floor type), spec (null: a layered floor again)}.
-        r.Command("setBeamBlock", "Beam and block floor", (ctx, a) =>
-        {
-            var type = Spatial.Require(ctx.Model, (string?)a["id"], IfcClass.SlabType);
-            BeamBlock.Set(ctx, type, a["spec"] is JsonObject o ? BeamBlockSpec.From(o) : null);
-            return null;
-        });
+        // Its old name, kept for one release (the command triage of 24.12.2026): {id, spec} is updateSlabType's {id, beamBlock}.
+        // catalogue description: Deprecated: use architecture.updateSlabType {id, beamBlock} (spec is its beamBlock; none: a layered floor again).
+        r.Alias("setBeamBlock", "architecture.updateSlabType", a => new JsonObject { ["id"] = a["id"]?.DeepClone(), ["beamBlock"] = a["spec"]?.DeepClone() });
 
         // A beam-and-block floor's own span direction: {ids, angle (degrees, the joists' way) | edge (an index of its outline: the joists across it) | neither: the type's}.
         r.Command("setFloorSpan", "Span direction", (ctx, a) =>
@@ -622,7 +622,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("addSlab", "Floor", (ctx, a) =>
         {
             var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
-            var type = (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.SlabType) : null;
+            // noType: a floor of no type, one layer of its own {material?, thickness?} (NoType; forum chat, Akani 18.12.2026).
+            var own = NoType.Asked(a) ? NoType.Drawn(ctx, a, wall: false) : null;
+            var type = own == null && (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.SlabType) : null;
             // Inside the walls round a point (forum topic 97): the region they close there, as a room finds it.
             IReadOnlyList<Vec2> pts;
             double[]? arcs = null;
@@ -633,7 +635,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 (pts, arcs) = RoomBounds.WithArcs(ctx.Model, ctx.Services, region?.Outer ?? throw new CommandException(problem ?? "No walls close round that point: draw the floor's outline."));
             }
             else (pts, arcs) = Slabs.OutlineArg(a["arcs"], Points(a));
-            var slab = Slabs.Add(ctx, storeyId, pts, Json.Number(a["offset"]) ?? 0, type, arcs);
+            var slab = Slabs.Add(ctx, storeyId, pts, Json.Number(a["offset"]) ?? 0, type, arcs, own);
             // Drawn as structural (the Structure tab's Floor, docs/plan-structural-usage.md): its Structural tick, in the same step.
             if (a[StructuralUsage.Key] is JsonValue lbs && lbs.TryGetValue<bool>(out var bearsS)) { var la = slab.CloneAttrs(); la[StructuralUsage.Key] = bearsS; ctx.Replace(slab = slab.With(attrs: la)); }
             // Its elliptical edges (audit S4, {ellipses: [{c, m, ratio, ccw} | null…]}) and its holes ({holes: [[[x, y]…]…], holeArcs?}).
@@ -850,12 +852,35 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("setSlabType", "Change type", (ctx, a) =>
         {
             var type = Spatial.Require(ctx.Model, (string?)a["typeId"], IfcClass.SlabType);
+            // Floors of no type given one: their own layer sets go once nothing points at them (NoType).
+            var own = NoType.OwnSets(ctx.Model, Ids(a));
             foreach (var id in Ids(a))
             {
                 Slabs.SetType(ctx, Spatial.Require(ctx.Model, id, IfcClass.Slab), type);
                 Slabs.FollowTypeKind(ctx, id);
             }
+            NoType.DropUnused(ctx, own);
             return null;
+        });
+
+        // No type (forum chat, Akani 18.12.2026, reminded 26.12; NoType): walls and floors with no type, each with layers of its own
+        // that are edited on it alone. setNoType {ids, thickness?, material?}: made of no type, keeping their build-up (the core
+        // resized or of the material given); setOwnLayers {ids, thickness?, material?}: an untyped one's core resized or of another
+        // material; makeTypeFrom {id, name?}: a type made of its build-up, the element given it.
+        r.Command("setNoType", "No type", (ctx, a) =>
+        {
+            NoType.Apply(ctx, Ids(a), Json.Number(a["thickness"]), (string?)a["material"]);
+            return null;
+        });
+        r.Command("setOwnLayers", "Change thickness or material", (ctx, a) =>
+        {
+            NoType.SetOwn(ctx, Ids(a), Json.Number(a["thickness"]), (string?)a["material"]);
+            return null;
+        });
+        r.Command("makeTypeFrom", "Make a type", (ctx, a) =>
+        {
+            var type = NoType.MakeType(ctx, (string?)a["id"] ?? throw new CommandException("Which wall or floor?"), (string?)a["name"]);
+            return new JsonObject { ["id"] = type.Id };
         });
 
         // Floor slopes and falls (docs/plan-floor-slopes.md, forum topic 157): points, lines, drains, edge slopes, regions, a room's.
@@ -878,6 +903,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<IElementBuildUps>(new RoofBuildUps());
         r.Service<IScheduleSource>(new Roofs.RoofTimberSchedule());
         Roofs.RoofTimberSchedule.RegisterTemplate(r);
+        // The room, door, window and wall type schedules as field schedules to change (decision 4884), beside the fixed ones.
+        Schedules.BuiltinScheduleTemplates.Register(r);
         // The architecture's fields and collections for documents (docs/plan-documents.md).
         r.Service<Lapin.Platform.Documents.IDocumentFields>(new DocumentFields());
 
@@ -896,6 +923,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             new("number", "Number", "text"),
             new("function", "Function", "text"),
             new("department", "Department", "text"),
+            // Whether it counts in the building summary's usable area (decision 5011): yes, no; absent, by its function.
+            new(BuildingSummary.UsableKey, "Usable", "choice", Choices: BuildingSummary.UsableChoices),
             new("finishFloor", "Floor finish", "text"),
             new("height", "Height", "length", Min: 0.1),
             new("baseOffset", "Base offset", "length"),
@@ -917,6 +946,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         ColorSchemes.Register(r);
         // Area plans (forum topic 385, decision 1192): area schemes, areas of their own, area plans, legends and schedules.
         AreaPlans.Register(r);
+        // The building summary (forum topic 200, decision 5011): the building's figures, derived, as a schedule, a panel and IFC.
+        BuildingSummary.Register(r);
         // Plan regions from rooms (docs/plan-plan-regions.md R2, decision 1661): the rooms' outline pushed out to the walls round them.
         PlanRegionRooms.Register(r);
         // Space layout (docs/plan-space-layout.md, decisions 3581–3591): a house from cuts and blocks on the axes, read and built.
@@ -934,7 +965,16 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<IScriptOutputOwner>(new Shell.ShellGroups.Outputs());
 
         // A room: a click inside walls ({storeyId, x, y}; its outline found round the point and kept up with them), or its outline drawn ({storeyId, points} or x1…y2).
+        // Kept to a plan region ({region, x, y}, forum topic 635, decision 4781): the storey it shows, found at its cut, inside its outline.
         r.Command("addRoom", "Room", (ctx, a) => new JsonObject { ["id"] = Rooms.Add(ctx, a).Id });
+
+        // A room in every closed space with none yet (decision 4782): {region (a plan region: the spaces inside it) | storeyId,
+        // function?, department?, finishFloor?, height?} → {ids, count}; one undo step.
+        r.Command("addRooms", "Rooms", (ctx, a) =>
+        {
+            var ids = Rooms.AddAll(ctx, a);
+            return new JsonObject { ["ids"] = new JsonArray([.. ids.Select(id => (JsonNode)id)]), ["count"] = ids.Count };
+        });
 
         // A room's outline drawn again (points), found round a new point (x, y), or its stamp moved (stampX, stampY; stamp: null puts it back).
         r.Command("updateRoom", "Change room", (ctx, a) =>
@@ -977,12 +1017,12 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         [
             new("style", "Style", "choice", Choices: [.. RoofCatalog.Styles.Select(s => s.Id)], ReadOnly: true),
             new("shape", "Shape", "choice", Choices: RoofCatalog.Shapes),
-            new("pitch", "Pitch (eaves)", "angle", Min: 1, Max: 85, ShowIf: FieldDescriptor.When("shape", "!flat")),
+            new("pitch", "Pitch (eaves)", "angle", Min: 1, Max: 85, ShowIf: FieldDescriptor.When("shape", "!flat"), Slope: true),
             new("overhang", "Eave overhang", "length", Min: 0, Max: 5),
             new("gableOverhang", "Gable overhang", "length", Min: 0, Max: 5),
-            new("upperPitch", "Mansard: upper pitch", "angle", Min: 1, Max: 60, ShowIf: Mansard),
+            new("upperPitch", "Mansard: upper pitch", "angle", Min: 1, Max: 60, ShowIf: Mansard, Slope: true),
             new("mansardInset", "Mansard: break inset", "length", Min: 0.2, Max: 5, ShowIf: Mansard),
-            new(Roof.HipPitchKey, "Half-hip: hip pitch", "angle", Min: 1, Max: 85, ShowIf: FieldDescriptor.When("shape", Roof.HalfHipShape)),
+            new(Roof.HipPitchKey, "Half-hip: hip pitch", "angle", Min: 1, Max: 85, ShowIf: FieldDescriptor.When("shape", Roof.HalfHipShape), Slope: true),
             new(Roof.HipHeightKey, "Half-hip: hip height", "length", Min: 0, Max: 30, ShowIf: FieldDescriptor.When("shape", Roof.HalfHipShape)),
             new("rise", "Barrel: rise at the crown", "length", Min: 0.05, Max: 30, ShowIf: FieldDescriptor.When("shape", "barrel")),
             new("ridgeDirection", "Ridge direction (gable, shed)", "choice", Choices: ["auto", "x", "y"]),
@@ -1006,6 +1046,13 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             // Where two roofs meet (decisions 847, 1565): off, the roof neither cuts the other roofs nor is cut by them. Absent: on,
             // so it has its own tick in the roof's Properties and the configurator rather than a box unticked here.
             new(RoofJunctions.MeetsKey, "Meets other roofs", "bool", ShowIf: FieldDescriptor.When(RoofJunctions.MeetsKey, "\u0001never")),
+            // The main roof it is joined to by hand (Join roofs, decision 4314): set by architecture.joinRoofs, shown in its own row.
+            new(RoofJunctions.JoinKey, "Joined to (main roof)", "text", ShowIf: FieldDescriptor.When(RoofJunctions.JoinKey, "\u0001never")),
+            // Where it is trimmed to a main roof (decisions 4311, 4312): its valley boards on the main roof's structure, the flashing.
+            new(RoofJunctions.ValleySpec.BoardWidthKey, "Valley boards: least width", "length", Min: 0.1, Max: 1, ShowIf: Framed),
+            new(RoofJunctions.ValleySpec.BoardThicknessKey, "Valley boards: thickness", "length", Min: 0.018, Max: 0.1, ShowIf: Framed),
+            new(RoofJunctions.ValleySpec.FlashingOnKey, "Valley flashing", "choice", Choices: ["metal", "none"], ShowIf: FieldDescriptor.When("shape", "!flat")),
+            new(RoofJunctions.ValleySpec.FlashingWidthKey, "Valley flashing: width", "length", Min: 0.2, Max: 1.2, ShowIf: FieldDescriptor.When(RoofJunctions.ValleySpec.FlashingOnKey, "!none")),
             new("rafterSection", "Rafters and chords (cm, or mm)", "choice", Choices: Roof.RafterSections, ShowIf: Framed),
             new("rafterSpacing", "Rafter spacing", "length", Min: 0.3, Max: 2, ShowIf: Framed),
             new("webSection", "Truss webs", "choice", Choices: Roof.RafterSections, ShowIf: FramedAs("trusses")),
@@ -1035,6 +1082,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             new("plateExtend", "Wall plate past its gable ends", "length", Min: -1, Max: 5, ShowIf: Framed),
             new("plateToVerge", "Wall plate to the verge", "bool", ShowIf: Framed),
             new("plateTop", "Wall plate top", "choice", Choices: ["horizontal", "bevelled"], ShowIf: FramedAs("rafters", "collar")),
+            // Parts of the framing left out (forum topic 627, decision 4655): the wall plates, the hip and valley rafters.
+            new(Roofs.RoofParts.OmitPlatesKey, "Leave out the wall plates", "bool", ShowIf: Framed),
+            new(Roofs.RoofParts.OmitHipsKey, "Leave out the hip and valley rafters", "bool", ShowIf: Framed),
             // The boards closing the overhangs (forum topic 482), off by default: a fascia along every eave (the rafters stop its
             // thickness short), bargeboards along the verges (as thick and high, of the same material), soffits under the
             // overhangs, level or sloped under the rafters.
@@ -1082,6 +1132,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         // A roof over the outline drawn (the wall line, at the top of its storey), in a style (default: the catalogue's first).
         r.Command("addRoof", "Roof", (ctx, a) =>
         {
+            // catalogue storeyId: The storey whose walls the roof covers. Its wall plate stands on that storey's top (its elevation plus its height, 3 m when the height is unset), not on its elevation: put a roof on the top floor (not on the level above it), set that storey's height to the gap to the next, and raise or lower the roof from there with its eaveOffset (architecture.updateRoof, attrs).
             var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
             var (contour, arcs) = Slabs.OutlineArg(a["arcs"], Points(a), null, "A roof");
             // A project's own style (decision 233) over the catalogue's first, or one of the catalogue's.
@@ -1190,6 +1241,36 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             return new JsonObject { ["pitch"] = pitch };
         });
 
+        // Join roofs (in-app report #366, decision 4314): {roofId, mainId}: roof roofId is trimmed to main roof mainId where they meet,
+        // whatever the automatic pick (cut priority, height, size) says, one undo step; mainId null or absent gives the pick back.
+        r.Command("joinRoofs", "Join roofs", (ctx, a) =>
+        {
+            var roof = Spatial.Require(ctx.Model, (string?)a["roofId"], IfcClass.Roof);
+            var attrs = roof.CloneAttrs();
+            if ((string?)a["mainId"] is not { Length: > 0 } mainId)
+            {
+                attrs.Remove(RoofJunctions.JoinKey);
+                ctx.Replace(roof.With(attrs: attrs));
+                return new JsonObject { ["roofId"] = roof.Id };
+            }
+            var main = Spatial.Require(ctx.Model, mainId, IfcClass.Roof);
+            if (main.Id == roof.Id) throw new CommandException("Pick another roof as the main one.");
+            if (roof.Attrs["imported"] != null) throw new CommandException("A roof read from a file is never cut: join the other roof to it instead.");
+            if (!RoofJunctions.Meet(roof, main, ctx.Model)) throw new CommandException("The two roofs do not meet in plan.");
+            attrs[RoofJunctions.JoinKey] = main.Id;
+            // Joined, it meets the other roofs again.
+            attrs.Remove(RoofJunctions.MeetsKey);
+            ctx.Replace(roof.With(attrs: attrs));
+            // The main roof joined the other way before: that join goes.
+            if (main.Str(RoofJunctions.JoinKey) == roof.Id)
+            {
+                var ma = main.CloneAttrs();
+                ma.Remove(RoofJunctions.JoinKey);
+                ctx.Replace(main.With(attrs: ma));
+            }
+            return new JsonObject { ["roofId"] = roof.Id, ["mainId"] = main.Id };
+        });
+
         // A roof's unfolded 2D covering plan: {id (the roof)} → {id (the drafting view)}.
         r.Command("unfoldRoofCovering", "Unfolded covering", (ctx, a) =>
             new JsonObject { ["id"] = RoofUnfold.View(ctx, Spatial.Require(ctx.Model, (string?)a["id"], IfcClass.Roof)).Id });
@@ -1270,17 +1351,39 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("addWindow", "Window", (ctx, a) => AddFill(ctx, a, "window"));
 
         // An opening alone in a wall, nothing filling it (decision 247): {wallId, x, y | along, width?, height?, sill?, shape?, rise?};
-        // its head (decision 253) "rect", "segmental", "elliptical", "round" (a semicircle) or "radiused" (rise: the corner radius).
-        // Of its own outline (audit S4): {wallId, profile: [[along, up]…] (along the wall from its start, up from its base, as an
-        // elevation reads it), arcs?}: its bounds its place and size, the outline cut through the wall.
+        // its head (decision 253) "rect", "segmental", "elliptical", "pointed" (two arcs meeting at the apex, decision 4369), "round"
+        // (a semicircle), "radiused" (rise: the corner radius) or "circle".
+        // Of its own outline (audit S4): {wallId, profile: [[x, y]…], arcs?, profileIn?}: its bounds its place and size, the outline cut
+        // through the wall (the Trei Ierarhi finding 10, decision 4456).
         r.Command("addWallOpening", "Opening", (ctx, a) =>
         {
+            // catalogue profile: The opening's own outline, [[x, y]…] in metres, its corners in order. With profileIn "wall" (the default) x is along the wall from its start and y up from its base, as an elevation reads it; with profileIn "opening" x is across from the opening's middle (the along given) and y up from its sill (the sill given), as the opening stores it and gives it back.
+            // catalogue profileIn: "wall" (the default) or "opening": what the profile's corners are measured from (see profile); with "opening", along (or x, y) and sill place it.
+            // catalogue returns: {id, along, sill, width, height, profile} for an opening of its own outline (its profile relative to the opening, as stored), else {id}
             var wall = Spatial.Require(ctx.Model, (string?)a["wallId"], IfcClass.Wall);
             if (a["profile"] is JsonArray profile)
             {
                 if (PathCurve.Of(wall).IsArc) throw new CommandException("An opening of its own outline goes in a straight wall.");
                 var pts = Args.StoredPoints(profile);
-                return new JsonObject { ["id"] = Openings.AddOutlined(ctx, wall, pts, ArcOutline.RisesArg(a["arcs"], pts.Count)).Id };
+                switch ((string?)a["profileIn"] ?? "wall")
+                {
+                    case "wall": break;
+                    case "opening":
+                    {
+                        var at = Json.Number(a["along"]) ?? (a["x"] != null || a["y"] != null ? Openings.AlongOf(wall, new Vec2(Json.Number(a["x"]) ?? 0, Json.Number(a["y"]) ?? 0))
+                            : throw new CommandException("An outline measured from the opening needs where the opening stands: along (or x, y), and its sill."));
+                        var sill = Json.Number(a["sill"]) ?? 0;
+                        pts = [.. pts.Select(p => new Vec2(p.X + at, p.Y + sill))];
+                        break;
+                    }
+                    default: throw new CommandException("An outline's profileIn is \"wall\" (along the wall from its start, up from its base) or \"opening\" (across from the opening's middle, up from its sill).");
+                }
+                var made = Openings.AddOutlined(ctx, wall, pts, ArcOutline.RisesArg(a["arcs"], pts.Count));
+                return new JsonObject
+                {
+                    ["id"] = made.Id, ["along"] = made.Num("along"), ["sill"] = made.Num("sill"), ["width"] = made.Num("width"), ["height"] = made.Num("height"),
+                    ["profile"] = made.Attrs["profile"]?.DeepClone(),
+                };
             }
             var along = Json.Number(a["along"]) ?? Openings.AlongOf(wall, new Vec2(Json.Number(a["x"]) ?? 0, Json.Number(a["y"]) ?? 0));
             // sillFrom (forum topic 192): "structural" | "finished", else the project's default.
@@ -1368,8 +1471,6 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         // What a selected door's, window's or opening's temporary dimensions measure to along its wall (decision 511):
         // {id (the opening, or the door or window filling it) | wallId (one being placed)}.
         r.Query("openingReferences", (q, a) => OpeningReferences.Of(q, a));
-        // What a wall's temporary dimensions measure to (decision 693): the storey's straight walls, their faces and joins; {storeyId | id}.
-        r.Query("wallLines", (q, a) => WallLines.Of(q, a));
         r.Service<IDimLineProvider>(new WallDimLines());
 
         r.Command("flipJoinery", "Flip", (ctx, a) =>
@@ -1544,6 +1645,10 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             // `params` (issue #32): the type's parameters, checked as element.setParam checks one ([{name, kind, value, pset?, options?, instance?}]),
             // set in the same step, so every wall drawn with it has them from the start (its instance defaults as copies of its own).
             var ps = Params.ParseList(a["params"], IfcClass.WallType);
+            // catalogue lintels: How the type's openings get lintels: false or "none" (none: an existing wall, a renovation), true or "precast" (the default:
+            // catalogue lintels: precast, 25 cm bearing, 25 cm high), "cast", or an object {mode: "none" | "cast" | "precast", bearing, height, bearingEnd?,
+            // catalogue lintels: minWidth?, width?, placement?, pieces? (1-6), material?, product? {code, width, height, lengths}, beamType?}, lengths in metres;
+            // catalogue lintels: {"mode": "none"} needs no height. A door or window type's own rule, and an opening's lintel "none", win over it.
             var type = WallTypes.Create(ctx, (string?)a["name"], WallTypes.ParseLayers(a["layers"]), (string?)a["mark"], a["zones"], a["lintels"],
                 a["sweeps"] is null ? null : WallSweepTypes.Parse(ctx, null, a["sweeps"]));
             if (ps.Count > 0)
@@ -1573,6 +1678,14 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 WallTopWrap.Set(attrs, a["wrapTop"]);
                 ctx.Replace(type = type.With(attrs: attrs));
             }
+            // topShape, bottomShape (GitHub #381, decision 4993): its walls' free top and bottom wrapped or returned ({shape, face?, layers?, free?}).
+            foreach (var (key, top) in new[] { ("topShape", true), ("bottomShape", false) })
+                if (a[key] is not null)
+                {
+                    var attrs = type.CloneAttrs();
+                    WallEdgeShapes.Set(attrs, top, WallEdgeShapes.Normalize(a[key], !top));
+                    ctx.Replace(type = type.With(attrs: attrs));
+                }
             // endShape (forum topic 396, decision 1280): the shape of its walls' free ends ({shape, …}: WallEndShapes).
             if (a["endShape"] is not null)
             {
@@ -1602,6 +1715,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("updateWallType", "Change wall type", (ctx, a) =>
         {
             var type = Spatial.Require(ctx.Model, (string?)a["id"], IfcClass.WallType);
+            // catalogue lintels: As createWallType's: false or "none", true or "precast", "cast", or an object {mode, bearing, height, …} ({"mode": "none"} needs no height).
             WallTypes.Update(ctx, type, (string?)a["name"], a["layers"] is null ? null : WallTypes.ParseLayers(a["layers"]), a["zones"], a["lintels"],
                 a["sweeps"] is null ? null : WallSweepTypes.Parse(ctx, type, a["sweeps"]));
             if (a.ContainsKey("finishedFloor"))
@@ -1628,6 +1742,15 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 WallTopWrap.Set(attrs, a["wrapTop"]);
                 ctx.Replace(current.With(attrs: attrs));
             }
+            // topShape, bottomShape (GitHub #381, decision 4993): null clears each (the top as wrapTop says, the bottom straight).
+            foreach (var (key, top) in new[] { ("topShape", true), ("bottomShape", false) })
+                if (a.ContainsKey(key))
+                {
+                    var current = ctx.Model.Get(type.Id)!;
+                    var attrs = current.CloneAttrs();
+                    WallEdgeShapes.Set(attrs, top, WallEdgeShapes.Normalize(a[key], !top));
+                    ctx.Replace(current.With(attrs: attrs));
+                }
             // endShape (forum topic 396, decision 1280): its walls' free ends; null clears it (straight, or as wrapEnds says).
             if (a.ContainsKey("endShape"))
             {
@@ -1658,10 +1781,13 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("addWall", "Wall", (ctx, a) =>
         {
             var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
-            var type = (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.WallType) : null;
+            // No type said: the project's for new walls ("★ Use for new", audit P13), else the first, as before.
+            // noType: a wall of no type, one layer of its own {material?, thickness?} (NoType; forum chat, Akani 18.12.2026).
+            var own = NoType.Asked(a) ? NoType.Drawn(ctx, a, wall: true) : null;
+            var type = own != null ? null : (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.WallType) : ToolDefaults.TypeOf(ctx.Model, IfcClass.WallType);
             var (p1, p2) = (P(a, "x1", "y1"), P(a, "x2", "y2"));
             var unjoined = a["join"] is JsonValue j && j.TryGetValue<bool>(out var join) && !join;
-            var wall = DrawnWall(ctx, a, storeyId, type, p1, p2, Args.Rise(a, p1, p2), onReference: true);
+            var wall = DrawnWall(ctx, a, storeyId, type, p1, p2, Args.Rise(a, p1, p2), onReference: true, own);
             if (!unjoined) Joins.Auto(ctx, Paths(ctx), wall.Id, Style(a["joinStyle"]) ?? JoinStyle.Mitre);
             return new JsonObject { ["id"] = wall.Id };
         });
@@ -1674,14 +1800,21 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("addWalls", "Walls", (ctx, a) =>
         {
             var shape = a["shape"] as JsonObject ?? throw new CommandException("Which shape do the walls follow?");
+            // A closed shape's exterior faces out of it, whichever way it was drawn and whichever side the bar names (forum topic
+            // 598): its walls are laid counter-clockwise, their exterior on the right, so Exterior: left (or Space's flip on the
+            // core's centre), which says which side of the line drawn the exterior goes, has nothing to mirror; an open shape keeps it.
+            if (Flipped(a) && WallsAlong.IsClosed(shape)) { a = (JsonObject)a.DeepClone(); a.Remove("flip"); }
             var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
-            var type = (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.WallType) : null;
+            var own = NoType.Asked(a) ? NoType.Drawn(ctx, a, wall: true) : null;
+            var type = own != null ? null : (string?)a["typeId"] is { } typeId ? Spatial.Require(ctx.Model, typeId, IfcClass.WallType) : ToolDefaults.TypeOf(ctx.Model, IfcClass.WallType);
             WallReference.Line? line = a["reference"] is { } reference ? WallReference.Parse(reference) : null;
-            // Where the axis lies off the line drawn: read off a wall of the type, as addWall sets one off before any flip.
+            // Where the axis lies off the line drawn: read off a wall of the type, as addWall sets one off, flipped first when the
+            // walls come with their exterior on the left (as DrawnWall flips them before setting them off).
             var left = 0.0;
             if (line is { IsCoreCentre: false } l)
             {
-                var probe = Walls.AddUnjoined(ctx, storeyId, new Vec2(0, 0), new Vec2(1, 0), Walls.DefaultHeight, 0, type ?? WallTypes.EnsureDefault(ctx));
+                var probe = Walls.AddUnjoined(ctx, storeyId, new Vec2(0, 0), new Vec2(1, 0), Walls.DefaultHeight, 0, own != null ? null : type ?? WallTypes.EnsureDefault(ctx), own);
+                if (Flipped(a)) Walls.Flip(ctx, ctx.Model.Get(probe.Id)!);
                 left = -WallReference.LeftOf(Walls.Section(ctx.Model, ctx.Model.Get(probe.Id)!), l);
                 ctx.Remove(probe.Id);
             }
@@ -1690,7 +1823,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             foreach (var (p1, p2, rise) in WallsAlong.Pieces(shape, left))
             {
                 if ((p2 - p1).Length < 1e-3) continue;
-                var wall = DrawnWall(ctx, a, storeyId, type, p1, p2, PathCurve.CheckRise(rise, (p2 - p1).Length), onReference: false);
+                var wall = DrawnWall(ctx, a, storeyId, type, p1, p2, PathCurve.CheckRise(rise, (p2 - p1).Length), onReference: false, own);
                 ids.Add((JsonNode)wall.Id);
             }
             if (ids.Count == 0) throw new CommandException("The shape is too short for a wall.");
@@ -1744,7 +1877,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             var roofIds = a["roofIds"] is JsonArray rs ? rs.Select(x => (string?)x).OfType<string>().ToList() : [];
             foreach (var rid in roofIds)
             {
-                var t = ctx.Model.Get(rid) ?? throw new CommandException($"There is no element {rid}.");
+                var t = ctx.Model.Get(rid) ?? throw Refusal.Gone(rid, detail: $"There is no element {rid}.");
                 if (t.Class == IfcClass.Wall) throw new CommandException("A wall rises to a roof or to a body over it, not to another wall.");
                 if (t.Class != IfcClass.Roof && !StoredBodies.Has(t) && ctx.Services.Get<IGeometryProducers>()?.Geometry(t.Class) == null)
                     throw new CommandException($"„{t.Name}” has no body a wall could rise to.");
@@ -1850,6 +1983,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             if (a.ContainsKey("wrapEnds")) WallEndWraps.Set(attrs, a["wrapEnds"]);
             // Its own wrap at the top (forum topic 426, decision 1831; null: its type's again).
             if (a.ContainsKey("wrapTop")) WallTopWrap.Set(attrs, a["wrapTop"]);
+            // Its own top and bottom shapes (GitHub #381, decision 4993; null: its type's again, a top's own wrapTop cleared with it).
+            if (a.ContainsKey("topShape")) WallEdgeShapes.Set(attrs, true, WallEdgeShapes.Normalize(a["topShape"], false));
+            if (a.ContainsKey("bottomShape")) WallEdgeShapes.Set(attrs, false, WallEdgeShapes.Normalize(a["bottomShape"], true));
             // Its own end shapes (forum topic 396; {start?, end?}, a null end: its type's again).
             if (a[WallEndShapes.Key] is JsonObject shapes)
                 foreach (var (which, shape) in shapes.ToList())
@@ -1930,12 +2066,15 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("setWallType", "Change type", (ctx, a) =>
         {
             var type = Spatial.Require(ctx.Model, (string?)a["typeId"], IfcClass.WallType);
+            // Walls of no type given one: their own layer sets go once nothing points at them (NoType).
+            var own = NoType.OwnSets(ctx.Model, Ids(a));
             foreach (var id in Ids(a))
             {
                 Walls.SetType(ctx, Spatial.Require(ctx.Model, id, IfcClass.Wall), type);
                 // Another type, another finished floor (forum topic 192): its openings measured from it must still fit.
                 OpeningSills.CheckWall(ctx.Model, ctx.Model.Get(id)!);
             }
+            NoType.DropUnused(ctx, own);
             return null;
         });
 
@@ -2342,11 +2481,15 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
     /// line it was drawn on (<paramref name="onReference"/>: its axis set off from that line; else it is already on its axis and
     /// only keeps the line when asked to remember it), flipped, structural, leaning, tapered.
     /// </summary>
-    static Entity DrawnWall(ICommandContext ctx, JsonObject a, string storeyId, Entity? type, Vec2 p1, Vec2 p2, double rise, bool onReference)
+    /// <summary>Whether the walls asked for come mirrored across their axis, their exterior on the left as drawn (<c>flip: true</c>).</summary>
+    static bool Flipped(JsonObject a) => a["flip"] is JsonValue fv && fv.TryGetValue<bool>(out var flip) && flip;
+
+    static Entity DrawnWall(ICommandContext ctx, JsonObject a, string storeyId, Entity? type, Vec2 p1, Vec2 p2, double rise, bool onReference, IReadOnlyList<MaterialLayer>? own = null)
     {
         // Its top (the forum's topic #45): the one asked, else unconnected at a height given, else its type's, else the storey above.
-        var (top, topOffset, height, asked) = WallTop.ForNew(a, type ?? WallTypes.EnsureDefault(ctx));
-        var wall = Walls.AddUnjoined(ctx, storeyId, p1, p2, height, Json.Number(a["baseOffset"]) ?? 0, type);
+        // A wall of no type (own layers): the one asked, else the storey above.
+        var (top, topOffset, height, asked) = WallTop.ForNew(a, own != null ? null : type ?? WallTypes.EnsureDefault(ctx));
+        var wall = Walls.AddUnjoined(ctx, storeyId, p1, p2, height, Json.Number(a["baseOffset"]) ?? 0, type, own);
         if (top != null)
         {
             var ta = wall.CloneAttrs();
@@ -2357,6 +2500,14 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         }
         // A curved wall: the arc through its ends, rising off the chord (or through a third point), before it joins.
         if (rise != 0) { var attrs = wall.CloneAttrs(); attrs[PathCurve.Key] = rise; ctx.Replace(wall = wall.With(attrs: attrs)); }
+        // Flipped while drawn (Space on the core's centre, forum topic 238; the Wall tool's Exterior: left, audit P11/P13, forum
+        // topic 598): mirrored across its axis, its exterior to the left, in the same step as it is made, before it is set off from
+        // the line drawn (so the line clicked stays where it was clicked, whichever line it is) and before it joins.
+        if (Flipped(a))
+        {
+            Walls.Flip(ctx, wall);
+            wall = ctx.Model.Get(wall.Id) ?? wall;
+        }
         // Drawn on another line than the core's centre (decision 237; an arc too since #63): the axis set off from it (concentric
         // on an arc). rememberReference: the wall keeps that line as its reference (forum topic 159, decision 685).
         if (a["reference"] is { } reference)
@@ -2370,13 +2521,6 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 kept[WallReference.Key] = line.ToJson();
                 ctx.Replace(wall = wall.With(attrs: kept));
             }
-        }
-        // Flipped while drawn (Space on the core's centre, forum topic 238): mirrored across its axis, its exterior to the left,
-        // in the same step as it is made, before it joins.
-        if (a["flip"] is JsonValue fv && fv.TryGetValue<bool>(out var flip) && flip)
-        {
-            Walls.Flip(ctx, wall);
-            wall = ctx.Model.Get(wall.Id) ?? wall;
         }
         // Drawn as structural (the Structure tab's Wall, docs/plan-structural-usage.md): its Structural tick, in the same step.
         if (a[StructuralUsage.Key] is JsonValue lbw && lbw.TryGetValue<bool>(out var bearsW)) { var la = wall.CloneAttrs(); la[StructuralUsage.Key] = bearsW; ctx.Replace(wall = wall.With(attrs: la)); }
@@ -2603,6 +2747,46 @@ sealed class VoidShapes : IVoidShapes
             IfcClass.Slab => Slabs.OpeningSolid(m, host, opening),
             _ => null,
         };
+    }
+
+    /// <summary>
+    /// A wall opening's void for IFC (forum topic 612, first patched by Trauma): everything the opening cuts the wall with
+    /// (<see cref="Openings.AllCutters"/>: its box, its reveals, sills and rebates), less what the wall keeps of its native cut
+    /// body. The wall's body written uncut less this is then exactly its native body, whatever kept a part whole there (a
+    /// lintel or a downstand over the opening, a part the cutters reach but do not cut) and whatever its shape (straight,
+    /// curved, leaning, of varying thickness); overlapping openings each keep their own. Without the boolean library, or when a
+    /// boolean fails or leaves nothing, the opening's box (<see cref="Shape"/>), with the problem said.
+    /// </summary>
+    public Solid? ExportShape(Entity opening, IModelView m, IServices services, ElementGeometry? hostCut, ICollection<string>? problems = null)
+    {
+        var plain = Shape(opening, m);
+        if (plain == null || m.RelatingOf(opening.Id, IfcClass.RelVoidsElement) is not { Class: IfcClass.Wall } wall) return plain;
+        if (services.Get<ISolidBooleans>() is not { } ops)
+        {
+            problems?.Add($"„{opening.Name}” in „{wall.Name}”: written as its nominal box (the boolean library, manifold, is missing here).");
+            return plain;
+        }
+        if (hostCut is not { Parts.Count: > 0 }) return plain;
+        try
+        {
+            var cutters = Openings.AllCutters(m, wall, Openings.Place(m, opening));
+            if (cutters.Count == 0) return plain;
+            var whole = cutters.Count == 1 ? cutters[0] : ops.Union(cutters, "opening");
+            if (whole == null || Measure.Bounds(whole) is not { } reach) return Fallback("its cutters' union is empty");
+            // What the wall keeps where the cutters reach: its cut parts there.
+            var (lo, hi) = reach;
+            var kept = hostCut.Parts.Where(p => Measure.Bounds(p.Solid) is { } q
+                && q.Min.X < hi.X && q.Max.X > lo.X && q.Min.Y < hi.Y && q.Max.Y > lo.Y && q.Min.Z < hi.Z && q.Max.Z > lo.Z).Select(p => p.Solid).ToList();
+            var body = kept.Count == 0 ? whole : ops.Difference(whole, kept, "opening");
+            return body != null && Measure.Volume(body) > 1e-12 ? body : Fallback("nothing is left of it once the wall's body is kept");
+        }
+        catch (InvalidOperationException ex) { return Fallback(ex.Message); }
+
+        Solid? Fallback(string why)
+        {
+            problems?.Add($"„{opening.Name}” in „{wall.Name}”: written as its nominal box ({why}).");
+            return plain;
+        }
     }
 
     /// <summary>The openings of the walls along a wall that pass through it (forum topic 64), each its box through this wall.</summary>

@@ -228,7 +228,8 @@ public class JoineryDrawingTests
         var f = Full();
         var wall = f.Wall(0, 0, 6, 0);
         var plain = WindowOf(f, wall, 2, JoinerySpec.DefaultWindow("Plain"));
-        // The plan of a window with the type's plain boards, as before (fingerprint taken before issue #153).
+        // The plan of a window with the type's plain boards, as before (fingerprint taken before issue #153; since Akani's request of
+        // 18.12.2026 no jamb lines, the frame's outline at LOD 100, the glass from member to member at 200 and its faces at 300).
         Assert.Equal(PlainPlan, Print(f.Session.Geometry(plain)!.Plan!));
         // Asked for, the plain boards are drawn at LOD 200 too.
         var shown = WindowOf(f, wall, 4.5, JoinerySpec.DefaultWindow("Plain shown") with { SillsInPlan = true });
@@ -238,28 +239,29 @@ public class JoineryDrawingTests
         var f2 = Full();
         var wall2 = f2.Wall(0, 0, 6, 0);
         var bare = WindowOf(f2, wall2, 3, JoinerySpec.DefaultWindow("Bare") with { Board = new JoineryBoard(0, 0), SillsInPlan = true });
-        Assert.DoesNotContain(f2.Session.Geometry(bare)!.Plan!, i => i.Kind != "hit" && i.Closed && i.Points.Max(q => q.X) - i.Points.Min(q => q.X) > 1.19);
+        Assert.DoesNotContain(f2.Session.Geometry(bare)!.Plan!, i => i.Kind != "hit" && i.MaxDetail > PlanDetail.Coarse && i.Closed && i.Points.Max(q => q.X) - i.Points.Min(q => q.X) > 1.19);
     }
 
     const string PlainPlan = """
         hit True 0-2 1.4,0.14 2.6,0.14 2.6,-0.145 1.4,-0.145
-        symbol False 0-2 1.4,0.14 1.4,-0.145
-        symbol False 0-2 2.6,0.14 2.6,-0.145
+        symbol True 0-0 1.4,0.0325 2.6,0.0325 2.6,-0.0375 1.4,-0.0375
         symbol False 0-0 1.4,-0.0025 2.6,-0.0025
         heavy True 1-1 1.4,0.0325 1.46,0.0325 1.46,-0.0375 1.4,-0.0375
         heavy True 1-1 2.54,0.0325 2.6,0.0325 2.6,-0.0375 2.54,-0.0375
         heavy True 1-1 1.96,0.0325 2.04,0.0325 2.04,-0.0375 1.96,-0.0375
-        symbol False 1-1 1.53,-0.0025 1.89,-0.0025
-        symbol False 1-1 2.11,-0.0025 2.47,-0.0025
+        symbol False 1-1 1.46,-0.0025 1.96,-0.0025
+        symbol False 1-1 2.04,-0.0025 2.54,-0.0025
         heavy True 2-2 1.4,0.0325 1.46,0.0325 1.46,-0.0375 1.4,-0.0375
         heavy True 2-2 2.54,0.0325 2.6,0.0325 2.6,-0.0375 2.54,-0.0375
         heavy True 2-2 1.96,0.0325 2.04,0.0325 2.04,-0.0375 1.96,-0.0375
         heavy True 2-2 1.46,0.0375 1.53,0.0375 1.53,-0.0425 1.46,-0.0425
         heavy True 2-2 1.89,0.0375 1.96,0.0375 1.96,-0.0425 1.89,-0.0425
-        symbol True 2-2 1.53,0.0095 1.89,0.0095 1.89,-0.0145 1.53,-0.0145
+        symbol False 2-2 1.53,0.0095 1.89,0.0095
+        symbol False 2-2 1.53,-0.0145 1.89,-0.0145
         heavy True 2-2 2.04,0.0375 2.11,0.0375 2.11,-0.0425 2.04,-0.0425
         heavy True 2-2 2.47,0.0375 2.54,0.0375 2.54,-0.0425 2.47,-0.0425
-        symbol True 2-2 2.11,0.0095 2.47,0.0095 2.47,-0.0145 2.11,-0.0145
+        symbol False 2-2 2.11,0.0095 2.47,0.0095
+        symbol False 2-2 2.11,-0.0145 2.47,-0.0145
         symbol True 2-2 1.4,0.2325 2.6,0.2325 2.6,0.0325 1.4,0.0325
         symbol True 2-2 1.4,-0.0375 2.6,-0.0375 2.6,-0.0875 1.4,-0.0875
         """;

@@ -43,6 +43,8 @@ public class SpiralRailingTests
         }
     }
 
+    static Vec2 Centre(Vec3[] box) => new((box.Max(v => v.X) + box.Min(v => v.X)) / 2, (box.Max(v => v.Y) + box.Min(v => v.Y)) / 2);
+
     [Theory]
     [InlineData("right", "left", null)]   // the tester's: 18 risers turn about 1.5 times, anticlockwise, the railing outside
     [InlineData("right", "right", null)]  // clockwise: the right side is the pole's
@@ -73,7 +75,13 @@ public class SpiralRailingTests
                 foreach (var v in part!.Solid.Vertices)
                     Assert.InRange((new Vec2(v.X, v.Y) - centre).Length, radius - 0.04, radius + 0.04);
                 var posts = Uprights(part.Solid, Math.Max(0.012, rail.PostSize * 0.6)).ToList();
-                Assert.True(posts.Count > 2 * arc.Steps, $"{side}: {posts.Count} balusters");
+                // Two a tread round the outside; by the pole, where two a tread would stand a few centimetres apart, one a tread
+                // (decision 4774: no two on a level closer than half their spacing, as round any stair's corners).
+                Assert.True(posts.Count > (inward ? arc.Steps : 2 * arc.Steps), $"{side}: {posts.Count} balusters");
+                for (var i = 0; i < posts.Count; i++)
+                    for (var j = i + 1; j < posts.Count; j++)
+                        if (posts[i].Min(v => v.Z) < posts[j].Max(v => v.Z) && posts[j].Min(v => v.Z) < posts[i].Max(v => v.Z))
+                            Assert.True((Centre(posts[i]) - Centre(posts[j])).Length >= rail.BalusterSpacing / 2 - 1e-3, $"{side}: two balusters {(Centre(posts[i]) - Centre(posts[j])).Length:0.000} apart");
                 foreach (var post in posts)
                 {
                     var (foot, top) = (post.Min(v => v.Z) - place.Z0, post.Max(v => v.Z) - place.Z0);

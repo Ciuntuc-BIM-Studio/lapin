@@ -18,7 +18,7 @@
  * the engine leaves it out and says so.
  */
 
-import { backdropClose } from '../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../shell/Dialog';
 import { useEffect, useMemo, useReducer, useState } from 'react';
 import { FileText, FolderOpen, Plus, Send, X } from 'lucide-react';
 import { notify, useUi } from '../../../app/store';
@@ -215,7 +215,7 @@ export function IssueDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Issue" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Issue</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Issue</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         {done && summary ? (
           <div className="dialog-body cde" data-testid="cde-issued">
             <p className="cde-ok"><span>Issued</span> {summary.title} · {done.files.length} <span>files</span></p>
@@ -363,12 +363,12 @@ export function IssueDialog() {
             {!blocked && warned && <label className="row small"><input type="checkbox" checked={anyway} onChange={(e) => setAnyway(e.target.checked)} /> Issue anyway, with the warnings</label>}
           </div>
         )}
-        <footer className="dialog-foot">
+        <DialogFooter>
           <span className="grow" />
           {done && <button type="button" className="btn" onClick={() => void again()} title="The form again, for the next issue"><Plus size={13} /> New issue</button>}
           <button type="button" className="btn" onClick={close}>{done ? 'Done' : 'Cancel'}</button>
           {!done && <button type="button" className="btn primary" disabled={!ready} onClick={() => void go()} title="Keep the files in the project file (and the project folder, when asked), the transmittal with them, and save a version of the project named after the issue"><Send size={13} /> {busy ? 'Issuing…' : 'Issue'}</button>}
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

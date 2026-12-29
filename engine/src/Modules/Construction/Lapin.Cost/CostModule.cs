@@ -414,6 +414,7 @@ public sealed class CostModule : ILapinModule
             return null;
         });
 
+        // catalogue description: The project's estimates: [{id, name}]. Nothing changes.
         r.Query("estimates", (q, _) => new JsonArray(q.Model.OfClass(Costing.Class).Select(e => (JsonNode)new JsonObject { ["id"] = e.Id, ["name"] = e.Name }).ToArray()));
 
         r.Query("estimate", (q, a) => Costing.EstimateOf(q.Model, (string?)a["id"]) is { } e ? EstimateJson(q, Costing.Compute(q, e)) : null);

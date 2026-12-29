@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Lapin.Analysis;
+using Lapin.Analysis.Solver;
 
 namespace Lapin.Engine.Tests;
 
@@ -177,8 +178,10 @@ public class CombinationTests
         Assert.Contains("en1992", ex.Message);
     }
 
+    // A user's combination that names a zoned case: the Combinations tab lists it, and its edit form is filled, with the case and
+    // the factor the user entered (the combination's own list); the solver is given the case's zone sub-cases.
     [Fact]
-    public void A_user_combination_expands_a_zoned_case_into_its_sub_cases()
+    public void A_user_combination_of_a_zoned_case_reads_as_entered_and_is_solved_by_its_zones()
     {
         var (f, id) = Loaded("G1");
         var q = id["Q-A"];
@@ -189,8 +192,37 @@ public class CombinationTests
 
         var (c, _, _) = Combinations(f);
         var mine = c.Values.Single(x => (string?)x["source"] == "user");
-        Assert.Equal("3 Q-A:L + 3 Q-A:R", (string?)mine["formula"]);
-        Assert.Equal(new Dictionary<string, double> { ["Q-A:L"] = 3, ["Q-A:R"] = 3 }, Factors(mine));
+        Assert.Equal("3 Q-A", (string?)mine["formula"]);
+        Assert.Equal(new Dictionary<string, double> { ["Q-A"] = 3 }, Factors(mine));
+        Assert.Equal(q, (string?)Assert.Single(mine["factors"]!.AsArray())!["caseId"]);
+
+        // What the solver is given is the case's zones, at the entered factor, and the case's own id is not among them.
+        var solved = AnalysisRun.For(f.Session.Reader).Combinations.Single(x => x.User);
+        Assert.Equal(new Dictionary<string, double> { [$"{q}:L"] = 3, [$"{q}:R"] = 3 }, solved.Factors.ToDictionary(x => x.Case.Id, x => x.Value));
+    }
+
+    [Fact]
+    public void A_user_combination_of_a_zoned_case_edits_back_to_the_case_not_its_sub_cases()
+    {
+        var (f, id) = Loaded("G1");
+        var q = id["Q-A"];
+        f.Run("analysis.updateCase", new JsonObject { ["id"] = q, ["zoneGroup"] = new JsonArray("L", "R") });
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(0.5, 0.5), ["value"] = 1, ["caseId"] = q, ["zone"] = "L" });
+        f.Run("analysis.addPointLoad", new JsonObject { ["storeyId"] = f.Storey, ["at"] = new JsonArray(1.5, 0.5), ["value"] = 1, ["caseId"] = q, ["zone"] = "R" });
+        var made = f.Run("analysis.addCombination", new JsonObject { ["name"] = "Mine", ["kind"] = "uls", ["factors"] = new JsonArray(new JsonObject { ["caseId"] = q, ["factor"] = 3 }) })!.AsObject();
+
+        // The edit form is filled from the listed factors (the tab's factorTexts) and saved as they are, the factor changed.
+        var listed = Combinations(f).ByKey[(string)made["key"]!]["factors"]!.AsArray();
+        var edited = new JsonArray(listed.Select(x => (JsonNode)new JsonObject { ["caseId"] = (string?)x!["caseId"], ["factor"] = 2 }).ToArray());
+        f.Run("analysis.updateCombination", new JsonObject { ["id"] = made["id"]!.DeepClone(), ["factors"] = edited });
+
+        var (c, _, notes) = Combinations(f);
+        var mine = c.Values.Single(x => (string?)x["source"] == "user");
+        Assert.Equal(new Dictionary<string, double> { ["Q-A"] = 2 }, Factors(mine));
+        Assert.Null(mine["missing"]);
+        Assert.DoesNotContain(notes, n => n.Contains("gone"));
+        var solved = AnalysisRun.For(f.Session.Reader).Combinations.Single(x => x.User);
+        Assert.Equal(new Dictionary<string, double> { [$"{q}:L"] = 2, [$"{q}:R"] = 2 }, solved.Factors.ToDictionary(x => x.Case.Id, x => x.Value));
     }
 
     [Fact]

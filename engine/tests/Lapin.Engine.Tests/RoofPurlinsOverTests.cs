@@ -57,7 +57,7 @@ public sealed class RoofPurlinsOverTests : IDisposable
         var (r, s, members) = Framing(f, roof);
         Assert.True(r.PurlinsOver);
         var purlins = members.Where(m => m.Role == "purlin").ToList();
-        // Up the 3.5 m / cos 30° = 4.041 m slope from 0.1 m, every metre: 0.1, 1.1, 2.1, 3.1, and one under the ridge.
+        // Up the 3.5 m / cos 30° = 4.041 m slope from 0.1 m, every metre: 0.1 (raised over the tails), 1.1, 2.1, 3.1, and one under the ridge.
         Assert.Equal(10, purlins.Count);
         var rd = 0.16;
         var (pw, pd) = Roof.Purlin;
@@ -79,7 +79,9 @@ public sealed class RoofPurlinsOverTests : IDisposable
                 var under = m.A - n * (rd + pd / 2);
                 ups.Add((under.Z - plane.Points.Min(q => q.Z)) / Math.Sin(Math.PI / 6));
             }
-            Assert.Equal([0.1, 1.1, 2.1, 3.1, slope - pw / 2], ups.Order().ToList(), new Tol(1e-6));
+            // The lowest goes up from 0.1 m until its body, on the rafters' tops, stays inside the eave line (forum topic 627).
+            var least = pw / 2 + (rd + pd) * Math.Tan(Math.PI / 6);
+            Assert.Equal([least, 1.1, 2.1, 3.1, slope - pw / 2], ups.Order().ToList(), new Tol(1e-6));
         }
         // No purlins under the rafters any more; the ridge beam stays; the covering lies on the purlins.
         Assert.Single(members, m => m.Role == "ridge");

@@ -1,7 +1,7 @@
 /** A rebar label's grips (decision 222): the elbow, the leader's middle that makes one, the string's middle that moves it off the bars. */
 
 import { describe, expect, it } from 'vitest';
-import { labelPlaceGrips, type LabelPatch } from './labelGrips';
+import { labelPlaceGrips, stringTextPatch, turnDirection, type LabelPatch } from './labelGrips';
 
 const step = (patch: LabelPatch) => ({ command: 'rebar.placeLabel', args: { viewId: 'v', owner: 'b', key: 'projection', ...patch } });
 const args = (g: ReturnType<typeof labelPlaceGrips>, key: string, to: { x: number; y: number }) => g.find((x) => x.key === key)?.step?.(to)?.args;
@@ -42,5 +42,44 @@ describe('a distribution\'s string', () => {
     expect(g[0].at).toEqual({ x: 11, y: 2 });
     expect(g[1].at).toEqual({ x: 12, y: 4 });
     expect(args(g, 'label:elbow', { x: 13, y: 6 })).toMatchObject({ elbow: [3, 3] });
+  });
+});
+
+describe('turning a label in one view (GitHub #334)', () => {
+  it('snaps to horizontal and to the bars\' direction, else a whole degree as it reads', () => {
+    const o = { x: 0, y: 0 };
+    expect(turnDirection(o, { x: 1, y: 0.05 })).toBe('horizontal');
+    expect(turnDirection(o, { x: -1, y: 0.02 })).toBe('horizontal');
+    expect(turnDirection(o, { x: 0.02, y: 1 }, 90)).toBe('along');
+    expect(turnDirection(o, { x: 0.02, y: -1 }, 90)).toBe('along');
+    expect(turnDirection(o, { x: 1, y: 1 })).toBe('angle:45');
+    expect(turnDirection(o, { x: -1, y: 1 })).toBe('angle:-45');
+    expect(turnDirection(o, { x: 0, y: 1 })).toBe('angle:90');
+    expect(turnDirection(o, o)).toBeNull();
+  });
+
+  it('has a rotate handle about the label\'s pivot, Ctrl/⌘-click giving the bar\'s own direction back', () => {
+    const g = labelPlaceGrips({ at: [1, 1], turn: [2, 1], pivot: [1, 1], angle: 0, along: 90 }, 'label', step);
+    const t = g.find((x) => x.key === 'label:turn');
+    expect(t?.kind).toBe('rotate');
+    expect(t?.center).toEqual({ x: 1, y: 1 });
+    expect(t?.step?.({ x: 1, y: 2 })?.args).toMatchObject({ direction: 'along' });
+    expect(t?.step?.({ x: 2, y: 2 })?.args).toMatchObject({ direction: 'angle:45' });
+    expect(t?.remove?.()?.args).toMatchObject({ direction: null });
+  });
+});
+
+describe('a string\'s text (GitHub #337)', () => {
+  const s = { mid: [2, 0], dir: [0, -1], offset: 4, mm: 0.05, along: [1, 0], slide: 0 };
+  it('slides along the string while it stays on its band, else stands beside it', () => {
+    expect(stringTextPatch(s, { x: 3, y: 0.1 })).toEqual({ slide: 20, text: null });
+    expect(stringTextPatch(s, { x: 1.51, y: -0.1 })).toEqual({ slide: -10, text: null });
+    expect(stringTextPatch(s, { x: 4, y: -1 })).toEqual({ text: [4, -1], slide: null });
+  });
+
+  it('has a text grip, none when the text is the label\'s own point', () => {
+    const g = labelPlaceGrips({ at: [0.8, 0], text: [2, 0.05], string: s }, 'label', step);
+    expect(g.find((x) => x.key === 'label:text')?.step?.({ x: 2.5, y: 0.05 })?.args).toMatchObject({ slide: 10, text: null });
+    expect(labelPlaceGrips({ at: [2, 0.05], text: [2, 0.05], string: s }, 'label', step).some((x) => x.key === 'label:text')).toBe(false);
   });
 });

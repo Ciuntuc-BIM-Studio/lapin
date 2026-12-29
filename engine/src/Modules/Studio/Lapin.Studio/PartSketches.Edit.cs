@@ -155,10 +155,16 @@ public static partial class PartSketches
     /// <summary>How a body is made and what it does to those before it, as given (a null clears): the fields added by the Parts editor.</summary>
     static void Fields(JsonObject body, JsonObject a, IReadOnlyDictionary<string, double> defaults, string name)
     {
-        foreach (var key in new[] { "op", "mode", "of", "axis", "material", "path", "profiles", "symmetric", "smooth", "offset" })
+        foreach (var key in new[] { "op", "mode", "of", "axis", "material", "path", "profiles", "symmetric", "smooth", "match", "offset", "twistAbout" })
             if (a.ContainsKey(key)) { if (a[key] is { } v && !(v is JsonValue s && s.TryGetValue<string>(out var t) && t.Trim().Length == 0)) body[key] = v.DeepClone(); else body.Remove(key); }
         foreach (var key in PartBodies.BodyNumbers)
             if (a.ContainsKey(key)) { if (a[key] == null) body.Remove(key); else body[key] = Formula(a[key], defaults, $"„{name}”'s {key}"); }
+        // A twist's centre (decision 4348): [u, v] on the sketch, each a number or a formula.
+        if (body["twistAbout"] is { } about)
+        {
+            if (about is not JsonArray { Count: 2 } at) throw new CommandException($"„{name}”'s twistAbout is the point it turns about, [u, v] on its sketch.");
+            body["twistAbout"] = new JsonArray(Formula(at[0], defaults, $"„{name}”'s twistAbout"), Formula(at[1], defaults, $"„{name}”'s twistAbout"));
+        }
         // A board's grain and part type (decision 1573).
         StudioBoards.BodyFields(body, a);
         // A panel's face, alignment, shift, limits and insets (decision 3181).
@@ -244,6 +250,9 @@ public static partial class PartSketches
             {
                 if (string.Equals((string?)f["on"], name, StringComparison.OrdinalIgnoreCase)) f["on"] = newName;
                 PartAnchors.Rename(f["anchors"], name, newName);
+                // The bodies a union unites (decision 4367).
+                if (f["of"] is JsonArray of)
+                    for (var i = 0; i < of.Count; i++) if (string.Equals((string?)of[i], name, StringComparison.OrdinalIgnoreCase)) of[i] = newName;
             }
             // A body's own steps may pick corners of any body (PR 279).
             foreach (var (_, b) in Bodies(def))
@@ -295,6 +304,14 @@ public static partial class PartSketches
             throw new CommandException($"„{made}” is made from „{name}”: remove the panels made from it first, or switch it off.");
         // A panel removed: those stopping at it no longer do.
         PartPanels.Removed(def, name);
+        // A union no longer names it; one left with a single body goes (decision 4367).
+        if (def["features"] is JsonArray steps)
+            foreach (var f in steps.OfType<JsonObject>().Where(f => (string?)f["op"] == PartBodies.Union && f["of"] is JsonArray).ToList())
+            {
+                var of = (JsonArray)f["of"]!;
+                foreach (var x in of.Where(x => string.Equals((string?)x, name, StringComparison.OrdinalIgnoreCase)).ToList()) of.Remove(x);
+                if (of.Count < 2) steps.Remove(f);
+            }
         list.Remove(body);
         Commit(ctx, type, def);
         return null;
@@ -303,7 +320,9 @@ public static partial class PartSketches
     static void RegisterEdit(IModuleRegistry r)
     {
         // A point of a part's sketch dragged: previewed with a placed part's values (nothing kept), then kept with the defaults.
+        // catalogue description: A point of a part's stored sketch dragged, nothing kept: {partId, sketchId, shape, part, to: [u, v], values?: instance | defaults} → {ok, reason?, shapes}.
         r.Query("partSketchDragPreview", DragPreview);
+        // catalogue description: A point of a part's stored sketch dragged and kept, solved with the defaults, without opening a board: {partId, sketchId, shape, part, to: [u, v]}.
         r.Command("partSketchDrag", "Drag in part sketch", Drag);
         // A part's sketches: added (empty, on an origin plane), renamed, removed while no body is drawn from them.
         r.Command("addPartSketch", "New part sketch", AddSketch);

@@ -300,7 +300,7 @@ function PatternItem({ p, on, onPick, onDelete }: { p: PatternRow; on: boolean; 
         <span className="grow" data-no-i18n>{p.name}</span>
         <span className="muted small">{p.kind ? KIND_LABEL[p.kind] : ''}{p.units === 'model' ? ' · ' : ''}{p.units === 'model' ? UNITS_LABEL.model : ''}</span>
       </button>
-      {onDelete && <button type="button" className="icon mini" data-testid="hp-row-delete" title="Delete this pattern" onClick={onDelete}><Trash2 size={12} /></button>}
+      {onDelete && <button type="button" className="icon mini" data-testid="hp-row-delete" title="Delete this pattern" aria-label="Delete this pattern" onClick={onDelete}><Trash2 size={12} /></button>}
     </li>
   );
 }
@@ -336,7 +336,7 @@ function Families({ draft, editable, onChange }: { draft: Draft; editable: boole
               <td><NumCell label="Delta x" disabled={!editable} value={f.deltaX} onCommit={(v) => onChange(patchFamily(fs, i, { deltaX: v }))} /></td>
               <td><NumCell label="Delta y" disabled={!editable} value={f.deltaY} onCommit={(v) => onChange(patchFamily(fs, i, { deltaY: v }))} /></td>
               <td><DashList dashes={f.dashes} editable={editable} onChange={(dashes) => onChange(patchFamily(fs, i, { dashes }))} /></td>
-              <td className="row-tools">{editable && fs.length > 1 && <button type="button" className="icon mini" title="Remove this family" onClick={() => onChange(removeFamily(fs, i))}><X size={12} /></button>}</td>
+              <td className="row-tools">{editable && fs.length > 1 && <button type="button" className="icon mini" title="Remove this family" aria-label="Remove this family" onClick={() => onChange(removeFamily(fs, i))}><X size={12} /></button>}</td>
             </tr>
           ))}
         </tbody>
@@ -358,7 +358,7 @@ function DashList({ dashes, editable, onChange }: { dashes: number[]; editable: 
             <option value="dash">dash</option><option value="gap">gap</option><option value="dot">dot</option>
           </select>
           {d !== 0 && <NumCell label="Length" className="hp-dash-len" disabled={!editable} value={Math.abs(d)} onCommit={(v) => onChange(setDashLength(dashes, i, v))} />}
-          {editable && <button type="button" className="icon mini" title="Remove" onClick={() => onChange(removeDash(dashes, i))}><X size={10} /></button>}
+          {editable && <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => onChange(removeDash(dashes, i))}><X size={10} /></button>}
         </span>
       ))}
       {editable && <span className="hp-dash-add">
@@ -445,7 +445,7 @@ function MyPatterns({ mine, onChange }: { mine: ReturnType<typeof myPatterns>; o
           <li key={f.name} className="row">
             <span className="grow small" title={f.names.join(', ')} data-no-i18n>{f.name} <span className="muted">· {f.names.length}</span></span>
             <button type="button" className="btn compact" onClick={() => void execute('hatch.import', { text: f.text }).then(() => { forgetHatchPreviews(); onChange(); })}>Add to this project</button>
-            <button type="button" className="icon mini" title="Forget this file (projects keep what they use)" onClick={() => { forgetPatterns(f.name); onChange(); }}><Trash2 size={12} /></button>
+            <button type="button" className="icon mini" title="Forget this file (projects keep what they use)" aria-label="Forget this file (projects keep what they use)" onClick={() => { forgetPatterns(f.name); onChange(); }}><Trash2 size={12} /></button>
           </li>
         ))}
       </ul>

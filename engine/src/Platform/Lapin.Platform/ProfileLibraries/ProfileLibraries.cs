@@ -221,7 +221,7 @@ public static class ProjectProfiles
     /// <summary>A DXF's closed outlines (closed polylines with their bulges, circles), in metres (its units, else <paramref name="unit"/>, else a guess).</summary>
     public static List<List<Vec2>> DxfLoops(byte[] bytes, double? unit, out double factor)
     {
-        var doc = DxfReader.Read(bytes);
+        var doc = DrawingFiles.Read(bytes);
         var loops = new List<List<Vec2>>();
         foreach (var e in doc.Entities)
             switch (e)
@@ -306,6 +306,7 @@ public static class ProfileLibraryCommands
         });
 
         // {profiles: [...]}: each with its summary (a library imported before, its list shown again).
+        // catalogue description: Profiles given ({profiles: [profile]}, a library imported before, its list shown again), each with its summary worked out (area, mass). Nothing changes.
         r.Query("profiles.summaries", (_, a) => new JsonArray((a["profiles"] as JsonArray ?? []).Select(SectionProfile.From).OfType<SectionProfile>().Select(p => (JsonNode)ProjectProfiles.WithSummary(p)).ToArray()));
 
         // {data}: a CSV or XLSX read, its headings, the first rows and each column's guessed meaning and unit.

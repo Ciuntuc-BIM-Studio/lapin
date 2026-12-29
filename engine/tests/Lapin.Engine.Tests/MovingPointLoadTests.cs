@@ -248,7 +248,13 @@ public class MovingPointLoadTests
         var (byKey, keys) = Combinations(f);
         var mine = byKey.Values.Where(c => (string?)c["source"] == "user").ToList();
         Assert.Equal(3, mine.Count);
-        Assert.All(mine, c => Assert.Equal(3.0, (double)Assert.Single(c["factors"]!.AsArray())!["factor"]!));
+        // Each lists the case as entered (not a position's sub-case id, which no edit could write back).
+        Assert.All(mine, c =>
+        {
+            var factor = Assert.Single(c["factors"]!.AsArray())!;
+            Assert.Equal(3.0, (double)factor["factor"]!);
+            Assert.Equal(qa, (string?)factor["caseId"]);
+        });
         // Each reads a moment, none zero: 3 × 22.5 at the midspan position.
         var key = (string)mine[1]["key"]!;
         Assert.EndsWith($"+{qa}:@2", key);

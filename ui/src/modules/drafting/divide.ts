@@ -3,7 +3,8 @@
  * spline, as CAD's DIVIDE and MEASURE: at equal parts (a count) or every fixed distance from the end nearest the pick (a closed
  * shape from its start). A mark is a small circle (its centre snaps as a centre does; Size in paper mm), or a symbol placed there,
  * turned along the shape with Align. MEASURE and ME are the Measure tool's, so the distance command is MEASUREALONG (MEASUREOUT,
- * DIVIDEBY). The engine finds the points (`drafting.divide`), one undo step.
+ * DIVIDEBY). Segments (S) cuts the shape there into pieces instead, or as well (forum topic 654): it goes marks, segments, segments
+ * and marks, and round again. The engine finds the points and the pieces (`drafting.divide`), one undo step.
  */
 import { execute } from '../../engine/session';
 import { lengthText } from '../../engine/unitsStore';
@@ -14,17 +15,31 @@ import { t } from '../../i18n';
 import { xy } from '../../platform/vec';
 import type { Vec2 } from '../../platform/module';
 
-/** How the marks are made, kept while Lapin runs: a circle's size on paper (mm), or a symbol by its name, turned along or not. */
-export const divideMarks = { sizeMm: 1, symbol: '' as string, align: false };
+/**
+ * How the marks are made, kept while Lapin runs: a circle's size on paper (mm), or a symbol by its name, turned along or not;
+ * and what is made: marks, the shape cut into segments, or both.
+ */
+export const divideMarks = { sizeMm: 1, symbol: '' as string, align: false, made: 'marks' as DivideMade };
 
-/** The arguments `drafting.divide` takes for the marks as they are set. */
+/** What DIVIDE and MEASUREALONG make: marks (as CAD's), the shape cut into segments, or both. */
+export type DivideMade = 'marks' | 'segments' | 'both';
+
+/** The next of marks → segments → segments and marks → marks, for the Segments keyword. */
+export function nextMade(m: DivideMade): DivideMade {
+  return m === 'marks' ? 'segments' : m === 'segments' ? 'both' : 'marks';
+}
+
+/** The arguments `drafting.divide` takes for the marks as they are set (none for the marks when only segments are made). */
 export function markArgs(m: typeof divideMarks, layer: string): Record<string, unknown> {
-  return m.symbol ? { symbol: m.symbol, align: m.align, layer } : { size: m.sizeMm, layer };
+  if (m.made === 'segments') return { split: true, marks: false };
+  const marks = m.symbol ? { symbol: m.symbol, align: m.align, layer } : { size: m.sizeMm, layer };
+  return m.made === 'both' ? { ...marks, split: true, marks: true } : marks;
 }
 
 /** What the marks are, for the prompt. */
 export function marksText(m: typeof divideMarks): string {
-  return m.symbol ? tp('symbol {0}{1}', m.symbol, m.align ? `, ${t('aligned')}` : '') : tp('circles of {0} mm', String(m.sizeMm));
+  const marks = m.symbol ? tp('symbol {0}{1}', m.symbol, m.align ? `, ${t('aligned')}` : '') : tp('circles of {0} mm', String(m.sizeMm));
+  return m.made === 'segments' ? t('segments') : m.made === 'both' ? tp('segments and {0}', marks) : marks;
 }
 
 /** A count typed for DIVIDE: a whole number from 2 up (null: not one). */
@@ -44,20 +59,25 @@ function options(again: () => Step): Record<string, () => Step> {
     enter: () => again(),
   });
   const align = () => { divideMarks.align = !divideMarks.align; return again(); };
-  return { SYMBOL: symbol, SY: symbol, SIZE: size, SI: size, ALIGN: align, AL: align };
+  const segments = () => { divideMarks.made = nextMade(divideMarks.made); return again(); };
+  return { SYMBOL: symbol, SY: symbol, SIZE: size, SI: size, ALIGN: align, AL: align, SEGMENTS: segments, SEG: segments, S: segments };
 }
 
 async function run(id: string, args: Record<string, unknown>): Promise<void> {
-  const r = await execute('drafting.divide', { id, ...args, ...markArgs(divideMarks, useCad.getState().layer) }) as { ids?: string[] } | null;
+  const r = await execute('drafting.divide', { id, ...args, ...markArgs(divideMarks, useCad.getState().layer) }) as { ids?: string[]; pieces?: string[] } | null;
   if (!r?.ids) return;
-  useUi.setState({ selected: r.ids, selection: r.ids[r.ids.length - 1] ?? null });
-  cadLog(r.ids.length === 1 ? t('1 mark placed.') : tp('{0} marks placed.', String(r.ids.length)));
+  const pieces = r.pieces ?? [];
+  // The segments stay selected (and the marks with them when both are made).
+  const selected = [...pieces, ...r.ids];
+  useUi.setState({ selected, selection: pieces[0] ?? r.ids[r.ids.length - 1] ?? null });
+  if (pieces.length) cadLog(tp('Cut into {0} segments.', String(pieces.length)));
+  if (r.ids.length) cadLog(r.ids.length === 1 ? t('1 mark placed.') : tp('{0} marks placed.', String(r.ids.length)));
 }
 
 /** DIVIDE (DIV): the shape, then into how many equal parts. */
 function divide(): Step {
   const pick = (): Step => ({
-    prompt: tp('Pick the line, polyline, arc, circle, ellipse or spline to divide ({0}) [Symbol/Size/Align]', marksText(divideMarks)), want: 'pick',
+    prompt: tp('Pick the line, polyline, arc, circle, ellipse or spline to divide ({0}) [Symbol/Size/Align/Segments]', marksText(divideMarks)), want: 'pick',
     keywords: options(() => pick()),
     pick: (hit) => {
       const parts = (): Step => ({
@@ -80,7 +100,7 @@ function divide(): Step {
 /** MEASUREALONG (MEASUREOUT, DIVIDEBY): the shape (the end nearest the pick is where it starts), then the length of each part. */
 function measureAlong(): Step {
   const pick = (): Step => ({
-    prompt: tp('Pick the shape to measure along, near the end to start from ({0}) [Symbol/Size/Align]', marksText(divideMarks)), want: 'pick',
+    prompt: tp('Pick the shape to measure along, near the end to start from ({0}) [Symbol/Size/Align/Segments]', marksText(divideMarks)), want: 'pick',
     keywords: options(() => pick()),
     pick: (hit, at: Vec2) => {
       const length = (): Step => ({

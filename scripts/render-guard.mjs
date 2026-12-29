@@ -33,6 +33,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { newWindowToken, windowUrl } from './engine-env.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -116,13 +117,14 @@ const ready = (child, text, name) => new Promise((res, rej) => {
 });
 
 const [enginePort, uiPort] = [await free(), await free()];
+const windowToken = newWindowToken();
 const config = process.env.LAPIN_ENGINE_CONFIG ?? 'Debug';
 const engine = spawn('dotnet', [join(root, `engine/src/Host/Lapin.Host/bin/${config}/net10.0/Lapin.Host.dll`), '--product', manifest, '--modules-dir', join(root, 'engine/artifacts/modules'),
-  '--user-dir', join(temp, 'user'), '--port', String(enginePort), '--parent-pid', String(process.pid)]);
+  '--user-dir', join(temp, 'user'), '--port', String(enginePort), '--parent-pid', String(process.pid)], { env: { ...process.env, LAPIN_WINDOW_TOKEN: windowToken } });
 children.push(engine);
 const ui = spawn('pnpm', ['--filter', 'ui', 'exec', 'vite', '--port', String(uiPort), '--strictPort'], {
   cwd: root, detached: true,
-  env: { ...process.env, VITE_ENGINE_URL: `ws://127.0.0.1:${enginePort}/ws`, LAPIN_PRODUCT_FILE: manifest, LAPIN_VITE_CACHE_DIR: join(root, 'ui', 'node_modules', '.vite-render-guard') },
+  env: { ...process.env, VITE_ENGINE_URL: windowUrl(enginePort, windowToken), LAPIN_PRODUCT_FILE: manifest, LAPIN_VITE_CACHE_DIR: join(root, 'ui', 'node_modules', '.vite-render-guard') },
 });
 ui.group = true;
 children.push(ui);

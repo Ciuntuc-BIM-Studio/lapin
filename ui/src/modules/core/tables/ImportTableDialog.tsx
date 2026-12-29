@@ -18,6 +18,7 @@ import {
   tallyEntries, type MapItem, type TableTarget,
 } from './tableModel';
 import { importTable, previewTable, readTable, tableDialog, tableTargets, tableTemplate, type TablePreview, type TableRead, type TableSource } from './tables';
+import { DialogFooter } from '../../../shell/Dialog';
 
 const LEAVE = '';
 /** The preview's tally, in words. */
@@ -156,7 +157,7 @@ export function ImportTableDialog() {
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Import table">
       <div className="dialog wide import-table" data-dialog="import-table">
-        <header className="dialog-head"><span className="panel-title">{title}</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">{title}</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <dl className="fields">
             <dt>Table</dt>
@@ -288,12 +289,10 @@ export function ImportTableDialog() {
             </>
           )}
         </div>
-        <footer className="dialog-foot">
-          <label title="The rows that cannot be read are left out; the others are imported"><input type="checkbox" data-field="table-skip" checked={skip} onChange={(e) => setSkip(e.target.checked)} /> Skip rows with errors</label>
-          <span className="grow" />
-          <button type="button" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-field="table-import" disabled={!request || lacking.length > 0 || busy || !preview || (preview.errors > 0 && !skip) || preview.ok === 0} onClick={() => void run()}>{busy ? 'Importing…' : 'Import'}</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: busy ? 'Importing…' : 'Import', 'data-field': 'table-import', disabled: !request || lacking.length > 0 || busy || !preview || (preview.errors > 0 && !skip) || preview.ok === 0, onClick: () => void run() }}
+          extra={<><label title="The rows that cannot be read are left out; the others are imported"><input type="checkbox" data-field="table-skip" checked={skip} onChange={(e) => setSkip(e.target.checked)} /> Skip rows with errors</label></>} />
       </div>
     </div>
   );

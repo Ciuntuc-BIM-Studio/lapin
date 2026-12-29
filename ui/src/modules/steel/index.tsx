@@ -10,7 +10,7 @@
  * frame elevation, opened as drawings.
  */
 
-import { Anchor, ArrowRightToLine, Frame, Layers3, Link2, ListOrdered, Slash, Table2, Waypoints, WandSparkles, Warehouse } from 'lucide-react';
+import { Anchor, ArrowRightToLine, Frame, Layers3, Link, Link2, ListOrdered, Slash, Table2, Waypoints, WandSparkles, Warehouse } from 'lucide-react';
 import { BeamIcon, ColumnIcon } from '../../icons';
 import type { Grip, LapinModule, ToolDef } from '../../platform/module';
 import { notify, useUi } from '../../app/store';
@@ -26,6 +26,7 @@ import { hallOf } from './hall';
 import { SectionGlyph, SteelTypesDialog } from './SteelTypesDialog';
 import { kgPerMetre, sectionLabel, type SectionDto } from './sections';
 import { pulldownTool, splitTool } from '../../shell/pulldown';
+import { addConnection } from './addNode';
 
 const STEEL = ['LapinSteelMember', 'IfcBeam', 'IfcColumn'];
 
@@ -110,6 +111,8 @@ const connections: ToolDef = {
     useUi.setState({ selected: ids, selection: ids[0] ?? null });
   }),
 };
+const addNode: ToolDef = { id: 'steel.addNode', label: 'Connection…', icon: Link, run: () => void addConnection() };
+
 const parts: ToolDef = {
   id: 'steel.parts', label: 'Steel parts', icon: Table2,
   run: () => void execute('architecture.createSchedule', { kind: 'steelParts' }).then((r) => { if (r) notify('Steel parts schedule made: it is in the project browser, under Schedules.'); }),
@@ -180,7 +183,7 @@ const steel: LapinModule = {
       { label: 'Halls', tools: [hall] },
       { label: 'Members', tools: [memberTools, convert] },
       { label: 'Ends', tools: [endTools] },
-      { label: 'Nodes', tools: [connections] },
+      { label: 'Nodes', tools: [connections, addNode] },
       { label: 'Drawings', tools: [anchorPlan, frameView] },
       { label: 'Schedules', tools: [scheduleTools] },
       { label: 'Types', tools: [types] },

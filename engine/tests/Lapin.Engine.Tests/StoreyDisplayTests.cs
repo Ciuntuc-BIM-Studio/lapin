@@ -36,8 +36,11 @@ public sealed class StoreyDisplayTests
         Assert.Equal(["Ground floor"], Spatial.Storeys(f.Model).Select(s => s.Name));
     }
 
-    /// <summary>A ground floor with a wall, a foundation storey under it whose wall rises through the ground floor's cut plane, and a plan of the ground floor.</summary>
-    static (Fixture F, string Ground, string Below, string GroundWall, string BelowWall, string Plan) Project()
+    /// <summary>
+    /// A ground floor with a wall, a foundation storey under it with a wall rising through the ground floor's cut plane and a
+    /// plinth wall under the cut, and a plan of the ground floor.
+    /// </summary>
+    static (Fixture F, string Ground, string Below, string GroundWall, string BelowWall, string LowWall, string Plan) Project()
     {
         var f = new Fixture();
         var ground = f.Storey;
@@ -46,8 +49,10 @@ public sealed class StoreyDisplayTests
         var groundWall = (string)f.Run("architecture.addWall", new JsonObject { ["storeyId"] = ground, ["x1"] = 0, ["y1"] = 0, ["x2"] = 5, ["y2"] = 0 })!["id"]!;
         // From −1.50 up to +1.50: the ground floor's cut plane (+1.20) goes through it.
         var belowWall = (string)f.Run("architecture.addWall", new JsonObject { ["storeyId"] = below, ["x1"] = 0, ["y1"] = 3, ["x2"] = 5, ["y2"] = 3, ["height"] = 3.0 })!["id"]!;
+        // From −1.50 up to +0.50: a plinth under the ground floor's cut, seen from it when its storey is shown.
+        var lowWall = (string)f.Run("architecture.addWall", new JsonObject { ["storeyId"] = below, ["x1"] = 0, ["y1"] = 6, ["x2"] = 5, ["y2"] = 6, ["height"] = 2.0 })!["id"]!;
         var plan = (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = ground })!["id"]!;
-        return (f, ground, below, groundWall, belowWall, plan);
+        return (f, ground, below, groundWall, belowWall, lowWall, plan);
     }
 
     static HashSet<string> Drawn(Fixture f, string view)
@@ -60,56 +65,86 @@ public sealed class StoreyDisplayTests
     [Fact]
     public void A_plan_shows_its_own_storeys_elements_by_default()
     {
-        var (f, ground, _, groundWall, belowWall, plan) = Project();
+        var (f, ground, _, groundWall, belowWall, lowWall, plan) = Project();
         var drawn = Drawn(f, plan);
         Assert.Contains(groundWall, drawn);
-        Assert.DoesNotContain(belowWall, drawn);
+        // Decision 4730 (in-app report #383, the user's answer of 27.12.2026): a wall of another storey rising through the plan's
+        // cut is cut by it as its own storey's walls are, whatever storey it is contained in (before, only columns were, and this
+        // test pinned the foundation wall out of the ground floor's plan). One under the cut (the plinth) still shows only when the
+        // view lists its storey.
+        Assert.Contains(belowWall, CutBy(f, plan));
+        Assert.DoesNotContain(lowWall, drawn);
         // The storey's implicit plan too.
-        Assert.DoesNotContain(belowWall, Drawn(f, "plan:" + ground));
+        Assert.Contains(belowWall, CutBy(f, "plan:" + ground));
+        Assert.DoesNotContain(lowWall, Drawn(f, "plan:" + ground));
         // A section shows every storey.
-        var section = (string)f.Run("view.create", new JsonObject { ["kind"] = "section", ["start"] = new JsonArray(2.5, -1), ["end"] = new JsonArray(2.5, 4) })!["id"]!;
+        var section = (string)f.Run("view.create", new JsonObject { ["kind"] = "section", ["start"] = new JsonArray(2.5, -1), ["end"] = new JsonArray(2.5, 7) })!["id"]!;
         var cut = Drawn(f, section);
         Assert.Contains(groundWall, cut);
         Assert.Contains(belowWall, cut);
+        Assert.Contains(lowWall, cut);
+    }
+
+    static List<DPolygon> CutsOf(Fixture f, string view, string element)
+    {
+        var (d, _, problem) = Views.Generate(new Q(f), Views.Find(f.Model, view)!);
+        Assert.True(d != null, problem);
+        return d!.Cuts.Where(c => c.Element == element).ToList();
+    }
+
+    static HashSet<string> CutBy(Fixture f, string view)
+    {
+        var (d, _, problem) = Views.Generate(new Q(f), Views.Find(f.Model, view)!);
+        Assert.True(d != null, problem);
+        return d!.Cuts.Select(c => c.Element).ToHashSet();
     }
 
     [Fact]
     public void A_plan_shows_the_storeys_its_view_lists_or_all()
     {
-        var (f, ground, below, groundWall, belowWall, plan) = Project();
+        var (f, ground, below, groundWall, belowWall, lowWall, plan) = Project();
+        var risingCut = CutsOf(f, plan, belowWall).Count;
+        Assert.True(risingCut > 0);
         f.Run("view.setStoreys", new JsonObject { ["id"] = plan, ["mode"] = "some", ["ids"] = new JsonArray(below) });
-        Assert.Contains(belowWall, Drawn(f, plan));
+        Assert.Contains(lowWall, Drawn(f, plan));
+        // The wall rising through the cut (decision 4730) is drawn once, cut, whether or not its storey is shown as well.
+        Assert.Equal(risingCut, CutsOf(f, plan, belowWall).Count);
         // The plan's own storey is never listed: it is always shown.
         f.Run("view.setStoreys", new JsonObject { ["id"] = plan, ["ids"] = new JsonArray(below, ground) });
         Assert.Equal([below], ((JsonArray)f.Model.Get(plan)!.Attrs["storeys"]!["ids"]!).Select(x => (string)x!));
         f.Run("view.setStoreys", new JsonObject { ["id"] = plan, ["mode"] = "all", ["ids"] = new JsonArray() });
-        Assert.Contains(belowWall, Drawn(f, plan));
+        Assert.Contains(lowWall, Drawn(f, plan));
         Assert.Contains(groundWall, Drawn(f, plan));
+        Assert.Equal(risingCut, CutsOf(f, plan, belowWall).Count);
         // Back to its own storey: the setting goes from the view.
         f.Run("view.setStoreys", new JsonObject { ["id"] = plan, ["mode"] = "home", ["halftone"] = false });
         Assert.Null(f.Model.Get(plan)!.Attrs["storeys"]);
-        Assert.DoesNotContain(belowWall, Drawn(f, plan));
+        Assert.DoesNotContain(lowWall, Drawn(f, plan));
+        Assert.Contains(belowWall, CutBy(f, plan));
         // Undo brings the setting back.
         f.Session.Undo();
-        Assert.Contains(belowWall, Drawn(f, plan));
+        Assert.Contains(lowWall, Drawn(f, plan));
     }
 
     [Fact]
     public void Another_storeys_elements_print_halftone_when_asked()
     {
-        var (f, _, below, groundWall, belowWall, plan) = Project();
+        var (f, _, below, groundWall, belowWall, lowWall, plan) = Project();
         f.Run("view.setStoreys", new JsonObject { ["id"] = plan, ["mode"] = "some", ["ids"] = new JsonArray(below), ["halftone"] = true });
         var rendered = Views.Render(new Q(f), Views.Find(f.Model, plan)!, print: true);
         // (Lines beyond the view's bottom draw in the same grey: only the cut and seen pens count here.)
         bool Drawn(Pen p) => p.Layer is PenLayer.Cut or PenLayer.Seen;
         var grey = rendered.Pens.Where(p => Drawn(p) && p.Stroke == Links.Halftone).SelectMany(p => p.Segments).ToList();
         Assert.NotEmpty(grey);
-        // The grey lines are the foundation wall's (y = 3 ± its thickness), the ground floor's wall keeps its own pens.
-        Assert.All(grey, s => Assert.True(s.A.Y > 2 && s.B.Y > 2, $"{s.A} {s.B}"));
+        // The grey lines are the low foundation wall's (y = 6 ± its thickness). The ground floor's wall keeps its own pens, and so
+        // does the foundation wall rising through the cut (y = 3, decision 4730): cut here as the plan's own, never greyed.
+        Assert.All(grey, s => Assert.True(s.A.Y > 5 && s.B.Y > 5, $"{s.A} {s.B}"));
         var black = rendered.Pens.Where(p => Drawn(p) && p.Stroke != Links.Halftone).SelectMany(p => p.Segments).ToList();
         Assert.Contains(black, s => s.A.Y < 1 && s.B.Y < 1);
+        Assert.Contains(black, s => s.A.Y > 2 && s.A.Y < 4 && s.B.Y > 2 && s.B.Y < 4);
         Assert.NotNull(groundWall);
         Assert.NotNull(belowWall);
+        Assert.NotNull(lowWall);
     }
 
     /// <summary>A wall on the ground floor with a door and a window, a first floor over it and a plan of the first floor (in-app report #329).</summary>
@@ -185,7 +220,7 @@ public sealed class StoreyDisplayTests
     [Fact]
     public void Storeys_shown_are_refused_for_what_is_not_a_plan_or_a_storey()
     {
-        var (f, _, _, groundWall, _, plan) = Project();
+        var (f, _, _, groundWall, _, _, plan) = Project();
         Assert.Throws<CommandException>(() => f.Run("view.setStoreys", new JsonObject { ["id"] = plan, ["mode"] = "some", ["ids"] = new JsonArray(groundWall) }));
         Assert.Throws<CommandException>(() => f.Run("view.setStoreys", new JsonObject { ["id"] = plan, ["mode"] = "below" }));
         var section = (string)f.Run("view.create", new JsonObject { ["kind"] = "section", ["start"] = new JsonArray(0, -1), ["end"] = new JsonArray(0, 4) })!["id"]!;
@@ -195,7 +230,7 @@ public sealed class StoreyDisplayTests
     [Fact]
     public void A_3d_view_keeps_the_storeys_it_shows_and_a_saved_copy_takes_them()
     {
-        var (f, ground, below, _, _, _) = Project();
+        var (f, ground, below, _, _, _, _) = Project();
         // {3D}: on the project, all storeys by default.
         Assert.True(Views.Storeys3d.Of(GraphicsSets.As3dView(f.Model)).IsDefault);
         f.Run("view.setStoreys", new JsonObject { ["id"] = "3d", ["mode"] = "below", ["cut"] = 1.2 });
@@ -225,7 +260,7 @@ public sealed class StoreyDisplayTests
     [Fact]
     public void A_plan_keeps_its_reference_level()
     {
-        var (f, ground, below, _, _, plan) = Project();
+        var (f, ground, below, _, _, _, plan) = Project();
         f.Run("view.setUnderlay", new JsonObject { ["id"] = plan, ["storeyId"] = below });
         Assert.Equal(below, f.Model.Get(plan)!.Str("underlay"));
         Assert.Throws<CommandException>(() => f.Run("view.setUnderlay", new JsonObject { ["id"] = plan, ["storeyId"] = ground }));

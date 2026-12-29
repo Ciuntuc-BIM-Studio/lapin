@@ -80,14 +80,26 @@ const byItem = new WeakMap<RenderItem, Shown>();
  * left it where a neighbour trims them (`RenderInstance.edges`, decision 2431; those arrays in `ownEdges`: its own, not shared, so
  * its faces stay instanced and only those lines are merged as its own); and its placement.
  */
-export function copyOf(item: RenderItem): { parts: RenderPart[]; matrix: ArrayLike<number>; mesh: SharedMesh; ownEdges: ReadonlySet<Float32Array> } | null {
+export function copyOf(item: RenderItem): { parts: RenderPart[]; matrix: ArrayLike<number>; mesh: SharedMesh; ownEdges: ReadonlySet<Float32Array>; ownUv: ReadonlySet<RenderPart> } | null {
   const s = byItem.get(item);
   if (!s || !item.instance) return null;
   const trimmed = item.instance.edges;
+  const uvs = item.instance.uvs;
   const ownEdges = new Set<Float32Array>();
-  const all = trimmed?.length ? s.mesh.parts.map((p, i) => { const e = trimmed[i]; if (!e) return p; ownEdges.add(e); return { ...p, edges: e }; }) : s.mesh.parts;
+  const ownUv = new Set<RenderPart>();
+  const all = trimmed?.length || uvs?.length
+    ? s.mesh.parts.map((p, i) => {
+      const e = trimmed?.[i], uv = uvs?.[i];
+      if (!e && !uv) return p;
+      if (e) ownEdges.add(e);
+      const q = { ...p, ...(e ? { edges: e } : {}), ...(uv ? { uv } : {}) };
+      // A part whose texture lies in the world (a reveal, GitHub #340): its faces its own geometry, laid with its own coordinates.
+      if (uv) ownUv.add(q);
+      return q;
+    })
+    : s.mesh.parts;
   const parts = s.mode === 'all' ? all : all.filter((p) => !p.hiddenBy?.includes(s.mode as 'noFinishes' | 'core' | 'coreLoadBearing'));
-  return { parts, matrix: item.instance.matrix, mesh: s.mesh, ownEdges };
+  return { parts, matrix: item.instance.matrix, mesh: s.mesh, ownEdges, ownUv };
 }
 
 /** A copy's group placed by its matrix (position, turn, scale: Move3D carries it by its position, as any element). */

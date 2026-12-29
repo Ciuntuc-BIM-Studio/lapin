@@ -18,6 +18,7 @@ import {
   type GreenhouseKind, type GreenhouseType, type Profile, type TypeField,
 } from './greenhouse';
 import { call, useGreenhouseTool, useGreenhouseTypes } from './state';
+import { DialogFooter } from '../../shell/Dialog';
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const run = (command: string, args: Record<string, unknown>) => call<Record<string, unknown> | null>('doc.execute', { command, args });
@@ -106,7 +107,7 @@ export function GreenhouseTypesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div className="dialog wide garden-greenhouses" role="dialog" aria-label="Greenhouse types" data-testid="garden-greenhouses" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Greenhouse types</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Greenhouse types</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body garden-library-body">
           <div className="garden-library-list">
             <div className="garden-library-scroll">
@@ -184,9 +185,9 @@ export function GreenhouseTypesDialog() {
               caption={t('Drawn by the engine, as the model builds it: a greenhouse of this type, its own size, cut across its middle.')} />
           </div>
         )}
-        <footer className="dialog-foot">
+        <DialogFooter>
           <p className="muted small garden-note">{source ? 'Lapin\'s values are indicative, not a structural design: check the frame, anchoring and covering for your site\'s wind and snow.' : ''} Experimental, non-commercial module.</p>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

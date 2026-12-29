@@ -4,7 +4,7 @@
  * Edit part, Parts…), and Make part from sketch… (closed outlines drafted on a view, by the ribbon or a right-click).
  */
 
-import { backdropClose } from '../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../shell/Dialog';
 import { useEffect, useState } from 'react';
 import { Component, FlipHorizontal2, Pencil, PencilRuler, RotateCw, X } from 'lucide-react';
 import type { NodeDto } from '../../../engine/protocol';
@@ -133,7 +133,7 @@ function FamilyPlaceOptions() {
         </select>
       )}
       <button type="button" className="cad-toggle" title="Turn a quarter (R or Space)" data-family-rotate onClick={turn}><RotateCw size={12} /> {s.rotation}°</button>
-      <button type="button" className={`cad-toggle${s.mirror ? ' on' : ''}`} title="Mirror it (M)" data-family-mirror onClick={flip}><FlipHorizontal2 size={12} /></button>
+      <button type="button" className={`cad-toggle${s.mirror ? ' on' : ''}`} title="Mirror it (M)" aria-label="Mirror it (M)" data-family-mirror onClick={flip}><FlipHorizontal2 size={12} /></button>
       {family?.def.params.filter((p) => !p.formula && p.instance !== false && p.published !== false).map((p) => (
         <label key={p.key} className="cad-toggle" title={p.label}>
           <span data-no-i18n>{p.label}</span>{' '}
@@ -212,8 +212,8 @@ export function PartFromSketchDialog() {
   };
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog tpl-save" role="dialog" aria-label="Make part from sketch" data-dialog="part-from-sketch" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Make part from sketch</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+      <div data-enter="own" className="dialog tpl-save" role="dialog" aria-label="Make part from sketch" data-dialog="part-from-sketch" onClick={(e) => e.stopPropagation()}>
+        <header className="dialog-head"><span className="panel-title">Make part from sketch</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <label className="doc-info-row"><span className="muted small">Name</span>
             <input autoFocus value={name} onChange={(e) => setName(e.target.value)} data-field="fs-name" data-no-i18n onKeyDown={(e) => { if (e.key === 'Enter') void go(); }} /></label>
@@ -225,11 +225,9 @@ export function PartFromSketchDialog() {
           <p className="muted small">{`${request.ids.length} ${tr(request.ids.length === 1 ? 'outline' : 'outlines')}`}</p>
           <p className="muted small">A plan's outlines lie flat, a section's or an elevation's stand. The drafting stays.</p>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={busy || d == null || d <= 0} onClick={() => void go()} data-field="fs-go">Make part</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Make part', disabled: busy || d == null || d <= 0, onClick: () => void go(), 'data-field': 'fs-go' }} />
       </div>
     </div>
   );

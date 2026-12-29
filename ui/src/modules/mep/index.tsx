@@ -53,9 +53,9 @@ import { lazyPart } from '../../platform/lazyPart';
 import { cableTray, carrierSchedule, layInCarrier } from './carriers/tools';
 import { useCarrierPrefs } from './carriers/carriers';
 import { CarrierSection } from './carriers/CarrierSection';
-import { CLASS as CARRIER_CLASS, carrierPoints } from './carriers/carriers';
+import { CLASS as CARRIER_CLASS, carrierPoints, endJoin } from './carriers/carriers';
 import { CoverageOverlay, devicesAbove, mepLegend, tagDevices, tagSystem } from './planGraphics';
-import { alongWall, device, deviceGrips3d, deviceOnFace, deviceTypes, editDeviceType, lightsInRoom, switchLights, twoWay, useDevicePrefs } from './devices';
+import { alongWall, device, DEVICE_CLASSES, deviceGrips3d, setDeviceType, deviceOnFace, deviceTypes, editDeviceType, lightsInRoom, switchLights, twoWay, useDevicePrefs } from './devices';
 import { deviceKinds } from './DeviceTypesDialog';
 import { TYPE_CLASS as DEVICE_TYPE } from './DeviceTypesDialog';
 import { ConvertRuns3D } from './convertLines';
@@ -556,15 +556,28 @@ function runGrips(node: NodeDto): Grip[] {
   return grips;
 }
 
-/** A cable carrier: its vertices to drag (Ctrl-click takes one out), a vertex added at a leg's middle; laid again at 45° steps. */
+/**
+ * A cable carrier: its vertices to drag (Ctrl-click takes one out), a vertex added at a leg's middle; laid again at 45° steps.
+ * Its ends' right-click: joined to the carrier passing by (a tee there, or end to end at its end), or let go of the one it is on.
+ */
 function carrierGrips(node: NodeDto): Grip[] {
   const pts = carrierPoints(node);
   const save = (next: Vec2[]) => ({ command: 'mep.setCarrierPoints', args: { id: node.id, points: next.map((q) => [q.x, q.y]) } });
+  const { nodes, relations } = useSession.getState();
+  const endMenu = (i: number): Grip['menu'] => {
+    const end = i === 0 ? 'start' : i === pts.length - 1 ? 'end' : null;
+    if (!end) return undefined;
+    const j = endJoin(node, end, nodes, relations.values());
+    if (j.joined) return [{ label: 'Disconnect this end', run: () => ({ command: 'mep.disconnectCarrier', args: { id: node.id, end } }) }];
+    if (j.near) return [{ label: 'Connect to the carrier nearby', run: () => ({ command: 'mep.connectCarrier', args: { id: node.id, end, to: { carrierId: j.near, at: [pts[i].x, pts[i].y] } } }) }];
+    return undefined;
+  };
   const grips: Grip[] = pts.map((q, i) => ({
-    key: `v${i}`, kind: 'vertex', at: q, title: 'Drag the handle · Ctrl-click takes it out',
+    key: `v${i}`, kind: 'vertex', at: q, title: i === 0 || i === pts.length - 1 ? 'Drag the handle · Ctrl-click takes it out · Right-click: connect to the carrier nearby, or disconnect' : 'Drag the handle · Ctrl-click takes it out',
     step: (p) => save(pts.map((x, k) => (k === i ? p : x))),
     ...keepLine(alongOfChain(pts, i)),
     remove: pts.length > 2 ? () => save(pts.filter((_, k) => k !== i)) : undefined,
+    menu: endMenu(i),
   }));
   for (let i = 0; i + 1 < pts.length; i++) {
     const mid = { x: (pts[i].x + pts[i + 1].x) / 2, y: (pts[i].y + pts[i + 1].y) / 2 };
@@ -656,7 +669,7 @@ const mep: LapinModule = {
   // The selected devices' coverage circles, where the plan or the system draws them on the selected only (the default),
   // and every open end of the system being edited (and in an MEP plan), a red mark on the screen only (openEnds.tsx).
   planOverlays: [CoverageOverlay, OpenEndsOverlay],
-  grips3d: { IfcOutlet: deviceGrips3d, IfcSwitchingDevice: deviceGrips3d, IfcLightFixture: deviceGrips3d, IfcAirTerminal: deviceGrips3d, IfcFireSuppressionTerminal: deviceGrips3d, IfcSensor: deviceGrips3d, IfcAlarm: deviceGrips3d },
+  grips3d: Object.fromEntries(DEVICE_CLASSES.map((c) => [c, deviceGrips3d])),
   grips: { ...byClass(grips), [FAN_CLASS]: fanGrips, [CARRIER_CLASS]: carrierGrips },
   // Create similar: a node by its role (its classes are many), a run on its system, a fan of its kind and type, a carrier of its type.
   similarFor: (n) => {
@@ -676,7 +689,8 @@ const mep: LapinModule = {
     return () => { usePlaceRole.setState({ role: r.id }); if (useUi.getState().tool !== place.id) activate(place); };
   },
   editType: { [FAN_TYPE]: (id) => { useFanTypesDialog.setState({ typeId: id }); useUi.setState({ dialog: 'fanTypes' }); }, [DEVICE_TYPE]: editDeviceType },
-  setType: { [FAN_CLASS]: (ids, typeId) => execute('mep.setFanType', { ids, typeId }) },
+  // Match Type: a fan its fan type, a device another device type of its role.
+  setType: { [FAN_CLASS]: (ids, typeId) => execute('mep.setFanType', { ids, typeId }), ...Object.fromEntries(DEVICE_CLASSES.map((c) => [c, setDeviceType])) },
   references: { ...byClass(references), [CARRIER_CLASS]: (n: NodeDto): RefLine[] => [{ points: carrierPoints(n), closed: false, kind: 'axis' }] },
 };
 

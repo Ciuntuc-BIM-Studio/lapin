@@ -24,7 +24,7 @@ public sealed record DomeSpec
     [
         "tessellation", "frequency", "meridians", "rings", "cellCount", "seed", "relax", "gradient", "cellSize", "planarize", "tolerance", "closeness", "offset",
         "memberSection", "memberWidth", "memberDepth", "memberDiameter", "memberWall", "memberProfile", "memberMaterial", "node", "nodeSize",
-        "panelThickness", "panelInset", "glassMaterial", "opaqueMaterial", "markOffPlane",
+        "panelThickness", "panelInset", "glassMaterial", "opaqueMaterial", "markOffPlane", "ventOpen",
         "fill", "fillKind", "fillOther", "fillShare", "fillSeed", "fillHeight", "fillAzimuth", "fillSpread",
     ];
 
@@ -66,6 +66,8 @@ public sealed record DomeSpec
     public string GlassMaterial { get; init; } = "Glass";
     public string OpaqueMaterial { get; init; } = "Insulated panel";
     public bool MarkOffPlane { get; init; } = true;
+    /// <summary>How far the vents stand open (degrees, 0 shut to 75): each turned out about its highest side, a top-hung sash.</summary>
+    public double VentOpen { get; init; }
     public string Fill { get; init; } = "all";
     public string FillKind { get; init; } = "glass";
     public string FillOther { get; init; } = "opaque";
@@ -86,7 +88,7 @@ public sealed record DomeSpec
             ["relax"] = d.Relax, ["gradient"] = d.Gradient, ["cellSize"] = d.CellSize, ["planarize"] = d.Planarize, ["tolerance"] = d.Tolerance, ["closeness"] = d.Closeness,
             ["offset"] = d.Offset, ["memberSection"] = d.MemberSection, ["memberWidth"] = d.MemberWidth, ["memberDepth"] = d.MemberDepth, ["memberDiameter"] = d.MemberDiameter,
             ["memberWall"] = d.MemberWall, ["memberMaterial"] = d.MemberMaterial, ["node"] = d.Node, ["nodeSize"] = d.NodeSize, ["panelThickness"] = d.PanelThickness,
-            ["panelInset"] = d.PanelInset, ["glassMaterial"] = d.GlassMaterial, ["opaqueMaterial"] = d.OpaqueMaterial, ["markOffPlane"] = d.MarkOffPlane, ["fill"] = d.Fill,
+            ["panelInset"] = d.PanelInset, ["glassMaterial"] = d.GlassMaterial, ["opaqueMaterial"] = d.OpaqueMaterial, ["markOffPlane"] = d.MarkOffPlane, ["ventOpen"] = d.VentOpen, ["fill"] = d.Fill,
             ["fillKind"] = d.FillKind, ["fillOther"] = d.FillOther, ["fillShare"] = d.FillShare, ["fillSeed"] = d.FillSeed, ["fillHeight"] = d.FillHeight,
             ["fillAzimuth"] = d.FillAzimuth, ["fillSpread"] = d.FillSpread,
             ["choices"] = new JsonObject
@@ -126,7 +128,7 @@ public sealed record DomeSpec
             MemberProfile = N("memberProfile") is JsonValue pv && pv.TryGetValue<string>(out var prof) && prof.Length > 0 ? prof : null,
             MemberMaterial = S("memberMaterial", d.MemberMaterial), Node = S("node", d.Node, NodeKinds), NodeSize = Math.Max(0.01, D("nodeSize", d.NodeSize)),
             PanelThickness = Math.Max(0.002, D("panelThickness", d.PanelThickness)), PanelInset = D("panelInset", 0), GlassMaterial = S("glassMaterial", d.GlassMaterial),
-            OpaqueMaterial = S("opaqueMaterial", d.OpaqueMaterial), MarkOffPlane = B("markOffPlane", true),
+            OpaqueMaterial = S("opaqueMaterial", d.OpaqueMaterial), MarkOffPlane = B("markOffPlane", true), VentOpen = Math.Clamp(D("ventOpen", 0), 0, 75),
             Fill = S("fill", d.Fill, Fills), FillKind = S("fillKind", d.FillKind, PanelKinds), FillOther = S("fillOther", d.FillOther, PanelKinds),
             FillShare = Math.Clamp(D("fillShare", d.FillShare), 0, 100), FillSeed = I("fillSeed", 1), FillHeight = D("fillHeight", d.FillHeight),
             FillAzimuth = D("fillAzimuth", 0), FillSpread = Math.Clamp(D("fillSpread", d.FillSpread), 0, 180),

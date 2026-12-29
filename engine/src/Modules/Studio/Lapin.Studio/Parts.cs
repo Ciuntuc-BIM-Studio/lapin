@@ -60,10 +60,21 @@ public static class Parts
         return r.Numbers;
     }
 
+    /// <summary>
+    /// A formula of a part's definition as the expression reads it: written as the Parts editor asks for it, with a leading
+    /// <c>=</c> (<c>=W/2</c>), or without; the sign dropped (the Sagrada Família's finding 10, decision 4368). An <c>=</c> alone stays,
+    /// to be refused as before.
+    /// </summary>
+    internal static string Formula(string text)
+    {
+        var t = text.Trim();
+        return t.Length > 1 && t[0] == '=' ? t[1..].TrimStart() : t;
+    }
+
     internal static double Eval(JsonNode? n, IReadOnlyDictionary<string, double> values, string what)
     {
         if (n is null) return 0;
-        var text = n is JsonValue jv && jv.TryGetValue<double>(out var d) ? d.ToString("R", CultureInfo.InvariantCulture) : n.ToString();
+        var text = n is JsonValue jv && jv.TryGetValue<double>(out var d) ? d.ToString("R", CultureInfo.InvariantCulture) : Formula(n.ToString());
         var (v, error) = Expr.TryEval(text, k => values.TryGetValue(k, out var x) ? x : null);
         return v ?? throw new CommandException($"{what}: {error}");
     }
@@ -209,6 +220,13 @@ public static class Parts
                 PartMesh.Check(bo, BodyName(bo, bodies.Count));
                 continue;
             }
+            if (PartPrimitives.Is(bo))
+            {
+                bodies.Add((JsonNode)bo.DeepClone());
+                PartBodies.CheckFields(bo, bodies.Count - 1, bodies, sketches ?? []);
+                PartPrimitives.Check(bo, BodyName(bo, bodies.Count), defaults);
+                continue;
+            }
             if (PartSubD.Is(bo))
             {
                 bodies.Add((JsonNode)bo.DeepClone());
@@ -226,7 +244,12 @@ public static class Parts
             }
             var plane = (string?)bo["plane"] ?? "xy";
             if (!Planes.Contains(plane)) throw new CommandException($"A body's plane is {string.Join(", ", Planes)}.");
-            if (bo["points"] is not JsonArray { Count: >= 3 } pts || pts.Any(p => p is not JsonArray { Count: 2 })) throw new CommandException("A body's outline has three corners at least, each [x, y].");
+            // A corner's third number bends the side after it into an arc (the Trei Ierarhi finding 11, decision 4457).
+            const string corners = "each [x, y], or [x, y, bulge] for an arc to the next corner (the bulge a number: tan of a quarter of the arc's turn, positive anticlockwise; 1 a half circle)";
+            if (bo["points"] is not JsonArray { Count: >= 2 } pts || pts.Any(p => !PartBodies.CornerReads(p)) || pts.Count < 3 && !pts.Any(PartBodies.Bent))
+                throw new CommandException($"A body's outline has three corners at least (two when a side is an arc), {corners}.");
+            foreach (var hole in bo["holes"] as JsonArray ?? [])
+                if (hole is not JsonArray hp || hp.Any(p => !PartBodies.CornerReads(p))) throw new CommandException($"A body's holes are lists of corners, {corners}.");
             bodies.Add((JsonNode)bo.DeepClone());
         }
         // Native elements the part holds (audit S6, PartMembers): a part of members only needs no body of its own.
@@ -238,7 +261,7 @@ public static class Parts
         def["bodies"] = bodies;
         // A body's own steps (rotate, scale and steps on one body, PR 279): checked as the part's are.
         foreach (var bo in bodies.OfType<JsonObject>())
-            if (bo["steps"] is JsonArray own) { if (own.Count > 0) bo["steps"] = PartBodies.CheckSteps(own, bodies, defaults); else bo.Remove("steps"); }
+            if (bo["steps"] is JsonArray own) { if (own.Count > 0) bo["steps"] = PartBodies.CheckSteps(own, bodies, defaults, unions: false); else bo.Remove("steps"); }
         if (o["features"] is JsonArray { Count: > 0 } steps) def["features"] = PartBodies.CheckSteps(steps, bodies, defaults);
         if (o["sizes"] is JsonArray { Count: > 0 } sizes) def["sizes"] = CheckSizes(sizes, checkedParams);
         if (members != null)
@@ -310,6 +333,19 @@ public static class Parts
 
     /// <summary>A Studio solid placed from a part definition.</summary>
     public static bool IsInstance(Entity e) => e.Str("operation") == Operation;
+
+    /// <summary>A placed part's, or a part type's, attribute (decision 4334): it is cut by the elements ranked over it in the cut order (null: as its type, else the project, says).</summary>
+    public const string CutByOthersKey = "cutByOthers";
+
+    /// <summary>
+    /// Whether a placed part is cut by the elements ranked over it in the cut order (decision 4334): its own <see cref="CutByOthersKey"/>,
+    /// else its part type's, else the project's (<see cref="CutOrder.PartsCut"/>, off unless a project saved before turned it on).
+    /// </summary>
+    public static bool CutByOthers(IModelView m, Entity e)
+    {
+        static bool? Said(Entity? x) => x?.Attrs[CutByOthersKey] is JsonValue v && v.TryGetValue(out bool b) ? b : null;
+        return Said(e) ?? Said(TypeOf(m, e)) ?? CutOrder.PartsCut(m);
+    }
 
     /// <summary>An element's part type: the <c>LapinSolidType</c> it is typed by, if any.</summary>
     public static Entity? TypeOf(IModelView m, Entity e) => Lapin.Platform.Types.Of(m, e, TypeClass);
@@ -504,6 +540,8 @@ public static class Parts
     public static JsonNode? Create(ICommandContext ctx, JsonObject a, string fallbackName)
     {
         PartBodies.Use(ctx.Services);
+        // catalogue def: The part's definition: {params, bodies, sketches?, features?, sizes?, ifcClass?, description?}. A body drawn by its own corners is {name?, plane: "xy" | "xz" | "yz", points: [[x, y]…], holes?: [[[x, y]…]…], depth, offset?, mode?, op?, material?, when?}; a corner [x, y, bulge] bends the side to the next corner into an arc (the bulge: tan of a quarter of its turn, positive anticlockwise; 1 a half circle; two corners of bulge 1 a circle). A hole touching or crossing its outline is taken out of it (a notch). A body's key that no body reads is refused, naming the nearest known one.
+        PartKeys.Refuse(a["def"], null);
         var def = Check(a["def"]);
         if (Constrains(a)) def = Sketched(def);
         var e = new Entity(ctx.NewId(), TypeClass, ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : fallbackName, new JsonObject { ["def"] = def });
@@ -651,14 +689,11 @@ public static class Parts
     }
 
     /// <summary>
-    /// A .lapinpart's text (or a .lapinfamily's, which is read as a part) brought in as a part ({text}): one of its name there, beside
-    /// it as „Name (2)”. With `choices` ({name: both | update | skip}) or `all`, as every library import (<see cref="LibraryMerge"/>):
-    /// the same kept, of the same name kept both, updated in place (its placed parts follow) or skipped.
+    /// A .lapinpart's text (or a .lapinfamily's, which is read as a part) brought in as a part (<c>library.import</c>): one of its
+    /// name there, beside it as „Name (2)”. With `choices` ({name: both | update | skip}) or `all`, as every library import
+    /// (<see cref="LibraryMerge"/>): the same kept, of the same name kept both, updated in place (its placed parts follow) or skipped.
     /// </summary>
-    public static JsonNode? Import(ICommandContext ctx, JsonObject a) =>
-        Import(ctx, (string?)a["text"] ?? "", a["choices"] as JsonObject, (string?)a["all"], a["choices"] is JsonObject || a["all"] is not null);
-
-    public static JsonObject Import(ICommandContext ctx, string text, JsonObject? choices, string? all, bool merge)
+    public static JsonObject Import(ICommandContext ctx, string text, JsonObject? choices, string? all)
     {
         JsonObject file;
         try { file = ReadFile(text); }
@@ -666,18 +701,18 @@ public static class Parts
         var row = Row(ctx.Model, file);
         var mine = ctx.Model.OfClass(TypeClass).FirstOrDefault(e => DefOf(e) != null && string.Equals(e.Name, row.Name, StringComparison.OrdinalIgnoreCase));
         var taken = ctx.Model.OfClass(TypeClass).Select(e => e.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var choice = !merge ? (taken.Contains(row.Name) ? LibraryMerge.Both : LibraryMerge.Add) : LibraryMerge.Decide(row, choices, all);
+        var choice = LibraryMerge.Decide(row, choices, all);
         var tally = new LibraryMerge.Tally();
         string id;
         switch (choice)
         {
             case LibraryMerge.Same: tally.Kept++; id = mine!.Id; break;
             case LibraryMerge.Skip: tally.Skipped++; id = mine!.Id; break;
-            case LibraryMerge.Update: Update(ctx, new JsonObject { ["def"] = merge ? Sketched(Check(file["def"])) : file["def"]!.DeepClone() }, mine!); tally.Updated++; id = mine!.Id; break;
+            case LibraryMerge.Update: Update(ctx, new JsonObject { ["def"] = Sketched(Check(file["def"])) }, mine!); tally.Updated++; id = mine!.Id; break;
             default:
             {
                 var name = taken.Contains(row.Name) ? LibraryMerge.FreeName(taken.Contains, row.Name) : row.Name;
-                var e = new Entity(ctx.NewId(), TypeClass, name, new JsonObject { ["def"] = merge ? Sketched(Check(file["def"])) : Check(file["def"]) });
+                var e = new Entity(ctx.NewId(), TypeClass, name, new JsonObject { ["def"] = Sketched(Check(file["def"])) });
                 ctx.Add(e);
                 tally.Added++;
                 if (name != row.Name) tally.Renamed.Add(name);
@@ -695,7 +730,7 @@ public static class Parts
     public static void RegisterFormats(IModuleRegistry r)
     {
         foreach (var format in new[] { FileFormat, Families.FileFormat })
-            r.Service<ILibraryFormat>(new LibraryFormat(LibraryFile.Of(format), (q, text) => [Row(q.Model, ReadFile(text))], (ctx, text, choices, all) => Import(ctx, text, choices, all, merge: true)));
+            r.Service<ILibraryFormat>(new LibraryFormat(LibraryFile.Of(format), (q, text) => [Row(q.Model, ReadFile(text))], (ctx, text, choices, all) => Import(ctx, text, choices, all)));
     }
 
     /// <summary>
@@ -708,10 +743,8 @@ public static class Parts
     /// 1e-6), an edge shared by two faces listed once per face. Their frame is the part's own (its origin, x along its width) for a
     /// part or a <c>def</c>; for a placed part they are in the <b>world</b>: its point, height above its storey, rotation and mirror
     /// applied, as its body is built. <c>volume</c> is m³ (in either frame).</para>
-    /// <para>The families' <c>studio.familyPreview</c> calls this with <paramref name="strict"/>: values that do not build throw,
-    /// as they always did.</para>
     /// </summary>
-    public static JsonNode Preview(JsonObject a, IModelView m, bool strict = true)
+    public static JsonNode Preview(JsonObject a, IModelView m)
     {
         JsonObject def;
         JsonObject? own = null, follow = null;
@@ -728,7 +761,7 @@ public static class Parts
         else def = DefOf(Require(m, (string?)a["id"]))!;
         List<(string Name, string? Material, Solid Solid, bool Cutter, bool Driving)> bodies;
         try { bodies = AllBodies(def, Values(def, own, a["values"] as JsonObject, follow)); }
-        catch (CommandException ex) when (!strict)
+        catch (CommandException ex)
         {
             return new JsonObject { ["ok"] = false, ["reason"] = ex.Message, ["bodies"] = new JsonArray() };
         }
@@ -832,7 +865,7 @@ public static class Parts
             foreach (var b in (def?["bodies"] as JsonArray ?? []).OfType<JsonObject>())
             {
                 var name = BodyName(b, ++i);
-                if ((string?)b["sketch"] is var bodySketch && (bodySketch != null || PartSubD.Is(b) || PartPanels.Is(b) || PartMesh.Is(b)))
+                if ((string?)b["sketch"] is var bodySketch && (bodySketch != null || PartSubD.Is(b) || PartPanels.Is(b) || PartMesh.Is(b) || PartPrimitives.Is(b)))
                 {
                     var made = new JsonObject { ["index"] = k++, ["kind"] = (string?)b["op"] ?? "extrude", ["label"] = name, ["sketch"] = bodySketch, ["body"] = BodyJson(b, name) };
                     if (b["when"] is { } bw)
@@ -968,7 +1001,7 @@ public static class Parts
     static JsonObject BodyJson(JsonObject b, string name)
     {
         var o = new JsonObject { ["name"] = name, ["op"] = (string?)b["op"] ?? "extrude", ["mode"] = (string?)b["mode"] ?? "new" };
-        foreach (var key in (string[])["of", "depth", "symmetric", "axis", "axisAt", "axisDir", "path", "profiles", "shape", "material", "when", "smooth", "offset", "origin", "rotate", "scale", "steps", "stretch", "side", "levels", .. PartPanels.Keys, StudioBoards.GrainKey, StudioBoards.PartTypeKey, .. PartBodies.BodyNumbers]) if (b[key] is { } v) o[key] = v.DeepClone();
+        foreach (var key in (string[])["of", "depth", "symmetric", "axis", "axisAt", "axisDir", "twistAbout", "path", "profiles", "shape", "material", "when", "smooth", "match", "offset", "origin", "rotate", "scale", "steps", "stretch", "side", "levels", .. PartPanels.Keys, StudioBoards.GrainKey, StudioBoards.PartTypeKey, .. PartBodies.BodyNumbers]) if (b[key] is { } v) o[key] = v.DeepClone();
         if (b["sketch"] != null && b["holes"] is { } holes) o["holes"] = holes.DeepClone();
         return o;
     }
@@ -1016,14 +1049,20 @@ public static class Parts
                 ["id"] = e.Id, ["name"] = e.Name, ["description"] = e.Str("description"), ["def"] = DefOf(e)?.DeepClone(), ["uses"] = Uses(q.Model, e),
             }).ToArray()),
         });
-        r.Query("partPreview", (q, a) => { PartBodies.Use(q.Services); return Preview(a, q.Model, strict: false); });
+        r.Query("partPreview", (q, a) => { PartBodies.Use(q.Services); return Preview(a, q.Model); });
         r.Query("partTree", (q, a) =>
         {
             var e = q.Model.Get((string?)a["id"] ?? "") is { } x && x.Str("operation") != null ? x : throw new CommandException("Not a Studio solid or a placed part.");
             return Tree(q.Model, q.Services, e);
         });
         r.Command("createPart", "New part", (ctx, a) => Create(ctx, a, "Part"));
-        r.Command("updatePart", "Change part", (ctx, a) => Update(ctx, a, Require(ctx.Model, (string?)a["id"], withDef: false)));
+        r.Command("updatePart", "Change part", (ctx, a) =>
+        {
+            var e = Require(ctx.Model, (string?)a["id"], withDef: false);
+            // A key the part already had is kept (a part of another build); a new one nobody reads is refused (the Trei Ierarhi finding 12).
+            if (a["def"] != null) PartKeys.Refuse(a["def"], DefOf(e));
+            return Update(ctx, a, e);
+        });
         r.Command("deletePart", "Delete part", (ctx, a) => Delete(ctx, Require(ctx.Model, (string?)a["id"], withDef: false)));
         // A part placed: {typeId, storeyId, at: [x, y], z?, rotation?, mirror?, values?}.
         // into: a placed part's id, or "auto": the part placed is inserted into that one's assembly, or the one its point falls in
@@ -1041,11 +1080,13 @@ public static class Parts
         r.Command("partFromSketch", "Part from sketch", (ctx, a) => FromSketch(ctx, a, "Part"));
         r.Query("exportPart", (q, a) => FileText(Require(q.Model, (string?)a["id"], withDef: false), FileFormat, FileVersion, FileExtension, LibraryFile.SourceOf(q.Model)));
         RegisterFormats(r);
-        r.Command("importPart", "Import part", Import);
+        // Its old name, kept for one release (the command triage of 24.12.2026): library.import reads every library file.
+        r.Alias("importPart", "library.import");
         // A part's own sketches: the conversion of formula corners and their editing (§9 point 2).
         PartSketches.Register(r);
         PartEditor.Register(r);
         PartSubD.Register(r);
+        PartPrimitives.Register(r);
         PartPanels.Register(r);
         PartSculptural.Register(r);
         // The parameter table (P1).

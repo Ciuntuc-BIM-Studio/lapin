@@ -40,7 +40,7 @@ export function installRecentErrors(): void {
 /** What the help menu links to: the guide, the forum (Lapin's users and fans, docs/plan-forum.md), the community on Skool (courses), the site, the source. */
 export const LINKS = { guide: 'https://lapinbim.com/docs/', forum: 'https://forum.lapinbim.com', community: 'https://www.skool.com/bubblebim-club-1376/about', site: 'https://lapinbim.com', source: 'https://github.com/Ciuntuc-BIM-Studio/lapin' } as const;
 
-/** The languages the user guide is written in (scripts/user-docs/languages.mjs); an interface language not among them (Lao, Chinese, Greek, Swedish, Thai, Russian, Ukrainian, Lithuanian, Japanese, Hebrew) opens it in English. */
+/** The languages the user guide is written in (scripts/user-docs/languages.mjs); an interface language not among them (Lao, Chinese, Greek, Swedish, Thai, Russian, Ukrainian, Lithuanian, Japanese, Hebrew, Vietnamese) opens it in English. */
 const GUIDED: readonly Lang[] = ['en', 'ro', 'es', 'de', 'fr', 'da', 'it', 'pl', 'pt'];
 const guided = (lang: Lang): Lang => (lang === 'pt-PT' ? 'pt' : GUIDED.includes(lang) ? lang : 'en');
 
@@ -58,6 +58,12 @@ export const openLink = (which: keyof typeof LINKS) => {
   const lang = useLang.getState().lang;
   if (engineInBrowser) { window.open(which === 'guide' ? guideUrl(lang) : LINKS[which], '_blank', 'noopener'); return; }
   void engine.call('support.open', { link: which === 'guide' ? guideLink(lang) : which }).catch(() => notify('The link could not be opened.'));
+};
+
+/** A page of the guide (`interface/#flow-and-its-extras`): in the browser's tab where the build runs in one, else the guide's start page (the engine opens the system's browser by name only). */
+export const openGuidePage = (page: string): void => {
+  if (engineInBrowser) window.open(`${guideUrl(useLang.getState().lang)}${page}`, '_blank', 'noopener');
+  else openLink('guide');
 };
 
 /** The forum's category for Lapin's topics. */

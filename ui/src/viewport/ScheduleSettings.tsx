@@ -47,8 +47,8 @@ export function ScheduleSettings({ id, s, kind }: { id: string; s: Settings; kin
                   title={own(r) ? 'The row\'s label' : 'The row\'s label on this schedule; empty: the default, in the drawing language (Manage → Drafting standards → Project → Drawing language)'}
                   onKeyDown={(ev) => { if (ev.key === 'Enter') (ev.target as HTMLInputElement).blur(); }}
                   onBlur={(ev) => { const v = ev.target.value.trim(); if (v !== renamed(r) && (v || !own(r))) renameRow(id, r, v); }} />}
-            <button type="button" className="icon mini" title="Up" onClick={() => move(i, -1)}><ArrowUp size={11} /></button>
-            <button type="button" className="icon mini" title="Down" onClick={() => move(i, 1)}><ArrowDown size={11} /></button>
+            <button type="button" className="icon mini" title="Up" aria-label="Up" onClick={() => move(i, -1)}><ArrowUp size={11} /></button>
+            <button type="button" className="icon mini" title="Down" aria-label="Down" onClick={() => move(i, 1)}><ArrowDown size={11} /></button>
           </li>
         ))}
         {s.available.filter((a) => !shown.has(a.id)).map((a) => (
@@ -74,7 +74,7 @@ export function ScheduleSettings({ id, s, kind }: { id: string; s: Settings; kin
         <div key={p.id} className="schedule-part">
           <div className="row">
             <input defaultValue={p.title} key={p.title} onBlur={(e) => e.target.value !== p.title && setPart(i, { title: e.target.value })} placeholder="Title" />
-            <button type="button" className="icon mini" title="Remove the table" onClick={() => update({ parts: s.parts.filter((_, k) => k !== i) })}><X size={11} /></button>
+            <button type="button" className="icon mini" title="Remove the table" aria-label="Remove the table" onClick={() => update({ parts: s.parts.filter((_, k) => k !== i) })}><X size={11} /></button>
           </div>
           <div className="row">
             <select value={p.kind ?? ''} onChange={(e) => setPart(i, { kind: e.target.value || undefined })}><option value="">doors and windows</option><option value="door">doors</option><option value="window">windows</option></select>

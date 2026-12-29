@@ -28,6 +28,13 @@ public class BucklingLengthGoldenTests
     }
 
     /// <summary>
+    /// The checks every member gained after the golden files were written (the anchorage and lap lengths of issue 120). They have
+    /// tests of their own (<see cref="AnchorageLapChecksTests"/>); the golden stays what it held, so a change to a check a member
+    /// had before still shows.
+    /// </summary>
+    static readonly HashSet<string> AddedSince = ["concrete.anchorage", "concrete.lap"];
+
+    /// <summary>
     /// Every member's checks in detail, in order of name (then utilisation, then content), and the checks' notes as they are;
     /// compared within the machine's floating-point noise (<see cref="GoldenFile"/>, docs/plan-fem.md §14.23).
     /// </summary>
@@ -42,7 +49,7 @@ public class BucklingLengthGoldenTests
                 rows.Add(new JsonObject
                 {
                     ["name"] = (string?)m["name"], ["utilisation"] = (double)m["utilisation"]!,
-                    ["checks"] = new JsonArray(m["checks"]!.AsArray().Select(c => Plain(c!)).ToArray()), ["notes"] = m["notes"]!.DeepClone(),
+                    ["checks"] = new JsonArray(m["checks"]!.AsArray().Where(c => !AddedSince.Contains((string)c!["key"]!)).Select(c => Plain(c!)).ToArray()), ["notes"] = m["notes"]!.DeepClone(),
                 });
         }
         var ordered = rows

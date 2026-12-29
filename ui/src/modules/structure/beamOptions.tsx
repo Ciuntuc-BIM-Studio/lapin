@@ -8,6 +8,8 @@
 
 import { create } from 'zustand';
 import { Cell, LengthCell } from '../../shell/cells';
+import { useSession } from '../../engine/session';
+import { storeys } from '../../engine/model';
 
 const KEY = 'lapin.beam.topOffset';
 
@@ -151,8 +153,39 @@ export function setColumnBaseOffset(metres: number | null): void {
   useColumnPrefs.setState({ baseOffset: v });
 }
 
-/** What addColumn is asked besides the point: the base offset when it is not 0. */
-export const columnArgs = (): Record<string, unknown> => { const { baseOffset } = useColumnPrefs.getState(); return baseOffset ? { baseOffset } : {}; };
+const COLUMN_TOP_KEY = 'lapin.column.topOffset';
+
+/**
+ * The Column tool's top (in-app report #391, decisions 4931, 4980): its top level, as a wall's (`type`: the engine's default, the
+ * storey above unless its type has a height; `above`; a storey's id; `unconnected`, at `height` or its type's or storey's), for
+ * this session as the Wall tool's is; and its top offset from that level, as the Properties panel's "Top offset" keeps it, kept on
+ * this computer (null, blank: 0 on a level, and with the default top the column keeps its height, as before).
+ */
+export const useColumnTop = create<{ topOffset: number | null; top: string; height: number | null }>(() => ({ topOffset: readNullable(COLUMN_TOP_KEY), top: 'type', height: null }));
+
+export function setColumnTopOffset(metres: number | null): void {
+  const v = typeof metres === 'number' && Number.isFinite(metres) ? metres : null;
+  keep(COLUMN_TOP_KEY, v);
+  useColumnTop.setState({ topOffset: v });
+}
+
+/** The Column tool's top level: `type`, `above`, a storey's id or `unconnected`. */
+export function setColumnTopLevel(top: string): void { useColumnTop.setState({ top: top || 'type' }); }
+
+/** The Column tool's own height for an unconnected column (null: its type's or its storey's). */
+export function setColumnHeight(metres: number | null): void {
+  useColumnTop.setState({ height: typeof metres === 'number' && Number.isFinite(metres) && metres > 0 ? metres : null });
+}
+
+/** What addColumn is asked besides the point: the base offset when it is not 0; its top level when one is chosen, with its offset or (unconnected) its height. */
+export const columnArgs = (): Record<string, unknown> => {
+  const { baseOffset } = useColumnPrefs.getState();
+  const { topOffset, top, height } = useColumnTop.getState();
+  const base = baseOffset ? { baseOffset } : {};
+  if (top === 'unconnected') return { ...base, top: null, ...(height != null ? { height } : {}) };
+  if (top !== 'type') return { ...base, top, ...(topOffset ? { topOffset } : {}) };
+  return { ...base, ...(topOffset != null ? { topOffset } : {}) };
+};
 
 /** The field in the Column tool's bar. */
 export function ColumnOffsetOption() {
@@ -163,6 +196,39 @@ export function ColumnOffsetOption() {
       <span>Base offset</span>
       <LengthCell metres={baseOffset} onCommit={setColumnBaseOffset} />
     </label>
+  );
+}
+
+/** The Column tool's Top level and Top offset (or, unconnected, Height) (in-app report #391, decision 4980). */
+export function ColumnTopOffsetOption() {
+  const { topOffset, top, height } = useColumnTop();
+  const nodes = useSession((s) => s.nodes);
+  const relations = useSession((s) => s.relations);
+  return (
+    <>
+      <select className={`cad-layer${top !== 'type' ? ' on' : ''}`} value={top} data-field="column-top-level" onChange={(e) => setColumnTopLevel(e.target.value)}
+        title="Where the column goes up to: the storey above its own (the default, unless its type has a height), a storey of the project, or a height of its own. Its height follows the storeys when they move">
+        <option value="type">Top: as the type</option>
+        <option value="above">Top: storey above</option>
+        {storeys({ nodes, relations }).map((st) => <option key={st.id} value={st.id} data-no-i18n>{st.name}</option>)}
+        <option value="unconnected">Top: unconnected height</option>
+      </select>
+      {top === 'unconnected'
+        ? (
+          <label className={`cad-layer${height != null ? ' on' : ''}`} data-field="column-height" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+            title="The column's own height; blank: its type's, else its storey's">
+            <span>Height</span>
+            <LengthCell metres={height} onCommit={setColumnHeight} />
+          </label>
+        )
+        : (
+          <label className={`cad-layer${topOffset != null ? ' on' : ''}`} data-field="column-top-offset" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+            title="Where the top of the column stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it; blank keeps the column its height. The same as the Top offset in Properties, set before placing.">
+            <span>Top offset</span>
+            <LengthCell metres={topOffset} onCommit={setColumnTopOffset} />
+          </label>
+        )}
+    </>
   );
 }
 

@@ -23,7 +23,7 @@ export function PickButtons({ cell }: { cell: NotebookCell }) {
         title={cell.kind === 'refs' ? 'Pick elements, a point or a part in the plan or the 3D view as a reference (Ctrl+Shift+R)' : 'Pick elements, a point or a part in the plan or the 3D view: its reference goes in at the cursor (Ctrl+Shift+R)'}>
         <Crosshair size={12} /> Pick
       </button>
-      <button type="button" className="icon" data-action="nb-ref-selection" onClick={() => selectionAsRef(cell.id)} title="Use selection: the elements selected now become a reference">
+      <button type="button" className="icon" data-action="nb-ref-selection" onClick={() => selectionAsRef(cell.id)} title="Use selection: the elements selected now become a reference" aria-label="Use selection: the elements selected now become a reference">
         <SquareDashedMousePointer size={13} />
       </button>
     </>
@@ -65,7 +65,7 @@ export function RefPickBar() {
       <span className="muted small nb-pick-hint">{now.hint}</span>
       <span className="grow" />
       {mode === 'elements' && <button type="button" className="btn nb-btn-sm primary" data-action="nb-pick-done" onClick={finishPick} title="Take the elements picked (Enter)">Done</button>}
-      <button type="button" className="icon" data-action="nb-pick-cancel" onClick={cancelPick} title="Cancel (Esc)"><X size={13} /></button>
+      <button type="button" className="icon" data-action="nb-pick-cancel" onClick={cancelPick} title="Cancel (Esc)" aria-label="Cancel (Esc)"><X size={13} /></button>
     </div>
   );
 }

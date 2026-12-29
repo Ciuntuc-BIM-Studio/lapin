@@ -170,12 +170,26 @@ public sealed record RenderJoint(int Part, IReadOnlyList<string> By, float[] Edg
 /// <para><see cref="Edges"/>: a copy's edges where a neighbour trims them (the seams, decision 2431), per part of the mesh, in the mesh's own
 /// coordinates; null (or a null entry): the mesh part's own edges.</para>
 /// </summary>
-public sealed record RenderInstance(string Mesh, float[] Matrix, bool? Element = null, IReadOnlyList<float[]?>? Edges = null);
+/// <remarks><see cref="Uvs"/> (GitHub #340, decision 4743): per part of the mesh, a copy's own texture coordinates in metres, worked out
+/// on the part placed (the box in the world, turned by its material), for a part whose texture lies in the world
+/// (<see cref="GeometryPart.WorldTexture"/>: a reveal); null (or a null entry): the mesh's, in its own frame.</remarks>
+public sealed record RenderInstance(string Mesh, float[] Matrix, bool? Element = null, IReadOnlyList<float[]?>? Edges = null, IReadOnlyList<float[]?>? Uvs = null);
 
 /// <summary>A mesh many elements are drawn with, in its own coordinates, part by part (or the render many parts are drawn with: <see cref="PartRef"/>).</summary>
 public sealed record SharedMesh(string Id, IReadOnlyList<RenderPart> Parts, float[] Box);
 
-public sealed record DocState(bool CanUndo, bool CanRedo, string? UndoLabel, string? RedoLabel, bool Dirty, string? Path, int NodeCount, int EdgeCount);
+/// <param name="Adjust">The caller's last step when Adjust last operation can do it again with other values (docs/plan-adjust-last.md); null otherwise.</param>
+public sealed record DocState(bool CanUndo, bool CanRedo, string? UndoLabel, string? RedoLabel, bool Dirty, string? Path, int NodeCount, int EdgeCount, AdjustState? Adjust = null);
+
+/// <summary>
+/// The last step Adjust last operation offers (docs/plan-adjust-last.md, decision 4801): its command, its undo label, its sequence
+/// number (a new one at each adjustment), the values it can take again, and the ids it touched or was given (what a selection may
+/// name without making the panel stale; empty when there are too many to send).
+/// </summary>
+public sealed record AdjustState(string Command, string Label, long Seq, IReadOnlyList<AdjustValue> Params, IReadOnlyList<string> Ids);
+
+/// <summary>One value of <see cref="AdjustState"/>: its argument's name, its kind (length, angle, count, factor, vector: lengths), its value (one number, or a vector's), its bounds.</summary>
+public sealed record AdjustValue(string Name, string Kind, IReadOnlyList<double> Value, double? Min = null, double? Max = null);
 
 public sealed record Diff(
     long Version,

@@ -7,7 +7,7 @@
  * one step to undo (structure.previewTypes, structure.importTypes, structure.typesCsv).
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useState } from 'react';
 import { FileDown, FileUp } from 'lucide-react';
 import { notify } from '../../app/store';
@@ -125,11 +125,11 @@ export function TypeTableFiles({ kind }: { kind: 'column' | 'beam' | 'strip' | '
               {n && <p className="muted small" data-no-i18n>{`${n.new} + ${n.same} + ${n.differs}${n.error ? ` (−${n.error})` : ''}`}</p>}
               <LibraryChoices materials={[]} types={pending.preview.conflicts} value={pending.choices} onChange={(choices) => setPending({ ...pending, choices })} />
             </div>
-            <footer className="dialog-foot">
+            <DialogFooter>
               <button type="button" className="btn" onClick={() => setPending(null)}>Cancel</button>
               <span className="grow" />
               <button type="button" className="btn primary" disabled={busy || (n?.new ?? 0) + (n?.differs ?? 0) === 0} onClick={() => void finish()} data-action="structure-types-import-go">Import</button>
-            </footer>
+            </DialogFooter>
           </div>
         </div>
       )}

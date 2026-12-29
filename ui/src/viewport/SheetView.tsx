@@ -34,6 +34,7 @@ import { DrawingLayer } from './DrawingLayer';
 import { sheetDrawing, sheetLayers } from './sheetLayers';
 import type { PenDto } from './drawing';
 import { printSheet } from './printSheet';
+import { viewportColourItems } from '../modules/core/printColours';
 import { droppedViews, VIEW_DRAG, VIEWS_DRAG } from '../shell/browserSets';
 import { ScalePicker, StructurePicker } from './ScaleChip';
 import { openContextMenu } from '../shell/ContextMenu';
@@ -60,6 +61,7 @@ import { titleArgs, titleTurn, titleTurnGrip } from './viewportTitle';
 import { turnItems } from './elementViewTurn';
 import { PX_PER_MM, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelZoom, type ZoomHost } from './zoom';
 import { useFlatNavigator } from './useViewNavigator';
+import { Docked } from '../shell/OverlayDock';
 
 interface Vp {
   id: string; viewId: string; x0: number; y0: number; x1: number; y1: number; scale: number; content: boolean; page: number; pages: number; width?: number; warnings: string[];
@@ -68,6 +70,8 @@ interface Vp {
   shape?: number[][] | null;
   /** Its title (decision 1571): where it is inserted (paper mm), its turn (degrees anticlockwise), shown or not, moved off its place. */
   title?: { x: number; y: number; angle: number; shown: boolean; moved: boolean } | null;
+  /** Its own print colours (forum topic 611); null: the sheet's. */
+  colorMode?: string | null;
 }
 interface SheetDrawing { w: number; h: number; pens: PenDto[]; frame: number[]; titleBlock: number[]; viewports: Vp[] }
 type Drag =
@@ -341,56 +345,58 @@ export function SheetView() {
   const activeVp = active ? d?.viewports.find((b) => b.id === active) ?? null : null;
   return (
     <div className="view-pane">
-      <div className="view-toolbar sheet-toolbar">
-        <span className="view-title">{String(sheet.props.number ?? '')} · {sheet.name}</span>
-        <select value="" onChange={(e) => { const [viewId, boundaryId] = e.target.value.split('|'); if (viewId) void execute('sheet.addViewport', { id: sheet.id, viewId, ...(boundaryId ? { boundaryId } : {}) }); }} title="Place a view on the sheet (or one of its named boundaries)">
-          <option value="">Place view…</option>
-          {placeable.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
-        </select>
-        <select value="" data-testid="sheet-place-symbol" title="Place a symbol on the sheet: then click where it goes (Esc cancels)"
-          onChange={(e) => { const sym = symbols.items.find((i) => i.id === e.target.value); if (sym) { rememberSymbol(sym.id); setPlacingSymbol({ id: sym.id, name: sym.name }); ref.current?.focus(); } }}>
-          <option value="">Place symbol…</option>
-          {byCategory(symbols.items, symbols.categories).map(([cat, items]) => <optgroup key={cat} label={cat}>{items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</optgroup>)}
-        </select>
-        {placingSymbol && <span className="chip" data-no-i18n>{placingSymbol.name} <button type="button" className="link" onClick={() => setPlacingSymbol(null)}>×</button></span>}
-        <button type="button" className="icon" data-testid="sheet-annotate" title="Draw on the sheet itself: texts, leader notes, lines, clouds, hatches, symbols, a legend, a scale bar (in paper mm)"
-          onClick={() => useUi.setState(openPaper(sheet.id))}><PenLine size={14} /><span className="small">Annotate</span></button>
-        <button type="button" className={`icon${aligning ? ' on' : ''}`} data-testid="sheet-align" disabled={!d || d.viewports.filter((b) => !b.content).length < 2}
-          title="Align views by what they draw: click a corner or a straight line in one view, then the one in another that must line up with it; the second view moves (Esc cancels)"
-          onClick={() => (aligning ? (setAligning(null), setAlignHover(null), notify(null)) : startAlign())}><AlignHorizontalJustifyStart size={14} /><span className="small">Align</span></button>
-        <button type="button" className="icon" data-testid="sheet-layout" title="Layout presets: save this sheet's paper and the place and size of its views under a name, or apply a saved one to this sheet"
-          onClick={async (e) => {
+      <Docked at="tb" order={1}>
+        <div className="view-toolbar sheet-toolbar">
+          <span className="view-title">{String(sheet.props.number ?? '')} · {sheet.name}</span>
+          <select value="" onChange={(e) => { const [viewId, boundaryId] = e.target.value.split('|'); if (viewId) void execute('sheet.addViewport', { id: sheet.id, viewId, ...(boundaryId ? { boundaryId } : {}) }); }} title="Place a view on the sheet (or one of its named boundaries)">
+            <option value="">Place view…</option>
+            {placeable.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+          </select>
+          <select value="" data-testid="sheet-place-symbol" title="Place a symbol on the sheet: then click where it goes (Esc cancels)"
+            onChange={(e) => { const sym = symbols.items.find((i) => i.id === e.target.value); if (sym) { rememberSymbol(sym.id); setPlacingSymbol({ id: sym.id, name: sym.name }); ref.current?.focus(); } }}>
+            <option value="">Place symbol…</option>
+            {byCategory(symbols.items, symbols.categories).map(([cat, items]) => <optgroup key={cat} label={cat}>{items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</optgroup>)}
+          </select>
+          {placingSymbol && <span className="chip" data-no-i18n>{placingSymbol.name} <button type="button" className="link" title="Stop placing" aria-label="Stop placing" onClick={() => setPlacingSymbol(null)}>×</button></span>}
+          <button type="button" className="icon" data-testid="sheet-annotate" title="Draw on the sheet itself: texts, leader notes, lines, clouds, hatches, symbols, a legend, a scale bar (in paper mm)"
+            onClick={() => useUi.setState(openPaper(sheet.id))}><PenLine size={14} /><span className="small">Annotate</span></button>
+          <button type="button" className={`icon${aligning ? ' on' : ''}`} data-testid="sheet-align" disabled={!d || d.viewports.filter((b) => !b.content).length < 2}
+            title="Align views by what they draw: click a corner or a straight line in one view, then the one in another that must line up with it; the second view moves (Esc cancels)"
+            onClick={() => (aligning ? (setAligning(null), setAlignHover(null), notify(null)) : startAlign())}><AlignHorizontalJustifyStart size={14} /><span className="small">Align</span></button>
+          <button type="button" className="icon" data-testid="sheet-layout" title="Layout presets: save this sheet's paper and the place and size of its views under a name, or apply a saved one to this sheet"
+            onClick={async (e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              const presets = await layoutPresets();
+              openContextMenu(r.left, r.bottom + 4, presetItems(presets, async () => {
+                const name = await promptText('Name of the layout preset', typeof sheet.props.number === 'string' ? sheet.props.number : sheet.name);
+                if (name && presets.some((p) => p.name === name.trim()) && !(await confirmAction('A preset named „{name}” exists. Replace it?', { name: name.trim() }))) return;
+                if (name) void savePreset(sheet.id, name);
+              }, (name) => void applyPreset(sheet.id, name), sheet.editable));
+            }}><LayoutTemplate size={14} /><span className="small">Layout</span></button>
+          <button type="button" className="icon" title="Export PDF" onClick={() => void exportAs('pdf')}><FileDown size={14} /><span className="small">PDF</span></button>
+          <button type="button" className="icon" title="Export DXF" data-testid="sheet-export-dxf" onClick={async (e) => {
+            // The export profiles (forum topic 361, decision 1512): one click on a profile writes the sheet with it, and it is remembered.
             const r = e.currentTarget.getBoundingClientRect();
-            const presets = await layoutPresets();
-            openContextMenu(r.left, r.bottom + 4, presetItems(presets, async () => {
-              const name = await promptText('Name of the layout preset', typeof sheet.props.number === 'string' ? sheet.props.number : sheet.name);
-              if (name && presets.some((p) => p.name === name.trim()) && !(await confirmAction('A preset named „{name}” exists. Replace it?', { name: name.trim() }))) return;
-              if (name) void savePreset(sheet.id, name);
-            }, (name) => void applyPreset(sheet.id, name), sheet.editable));
-          }}><LayoutTemplate size={14} /><span className="small">Layout</span></button>
-        <button type="button" className="icon" title="Export PDF" onClick={() => void exportAs('pdf')}><FileDown size={14} /><span className="small">PDF</span></button>
-        <button type="button" className="icon" title="Export DXF" data-testid="sheet-export-dxf" onClick={async (e) => {
-          // The export profiles (forum topic 361, decision 1512): one click on a profile writes the sheet with it, and it is remembered.
-          const r = e.currentTarget.getBoundingClientRect();
-          const profiles = await dxfProfiles();
-          if (!profiles.length) { void exportAs('dxf'); return; }
-          openContextMenu(r.left, r.bottom + 4, profileItems(profiles, currentDxfProfile(profiles), (id) => void exportAs('dxf', id)));
-        }}><FileDown size={14} /><span className="small">DXF</span></button>
-        <button type="button" className="icon" title="Print the sheet (a plotter at its paper size, 1:1)" data-testid="sheet-print" disabled={!d}
-          onClick={() => d && printSheet(d, `${String(sheet.props.number ?? '')} ${sheet.name}`.trim())}><Printer size={14} /><span className="small">Print</span></button>
-        {remarksDrawn && (
-          <button type="button" className={`icon${showRemarks ? ' on' : ''}`} title="Remarks read from PDFs: show or hide (they never print); the number counts the open ones" data-testid="sheet-remarks-toggle"
-            onClick={() => useRemarkUi.setState({ show: !showRemarks, highlight: null })}><MessageSquare size={14} />{remarkCount > 0 && <span className="small">{remarkCount}</span>}</button>
-        )}
-        {/* The selected view's scale on the sheet (decision 492): its view's own, so every sheet that shows it follows. */}
-        {activeVp && !activeVp.content && <ScalePicker viewId={activeVp.viewId} scale={activeVp.scale} />}
-        {/* Its partial structure display (decision 500): the view's own, so each placed drawing says it apart. */}
-        {activeVp && !activeVp.content && nodes.get(activeVp.viewId)?.props.kind !== '3d' && (
-          <StructurePicker viewId={activeVp.viewId} kind={typeof nodes.get(activeVp.viewId)?.props.kind === 'string' ? nodes.get(activeVp.viewId)!.props.kind as string : 'plan'} />
-        )}
-        <button type="button" className="chip scale" title="The sheet's size on screen against paper · click for paper size (ZA)" onClick={host.actual}>{Math.round((v.k / PX_PER_MM) * 100)} %</button>
-        <button type="button" className="icon" title="Fit (ZE)" onClick={fit}><Maximize size={14} /></button>
-      </div>
+            const profiles = await dxfProfiles();
+            if (!profiles.length) { void exportAs('dxf'); return; }
+            openContextMenu(r.left, r.bottom + 4, profileItems(profiles, currentDxfProfile(profiles), (id) => void exportAs('dxf', id)));
+          }}><FileDown size={14} /><span className="small">DXF</span></button>
+          <button type="button" className="icon" title="Print the sheet (a plotter at its paper size, 1:1)" data-testid="sheet-print" disabled={!d}
+            onClick={() => d && printSheet(d, `${String(sheet.props.number ?? '')} ${sheet.name}`.trim())}><Printer size={14} /><span className="small">Print</span></button>
+          {remarksDrawn && (
+            <button type="button" className={`icon${showRemarks ? ' on' : ''}`} title="Remarks read from PDFs: show or hide (they never print); the number counts the open ones" data-testid="sheet-remarks-toggle"
+              onClick={() => useRemarkUi.setState({ show: !showRemarks, highlight: null })}><MessageSquare size={14} />{remarkCount > 0 && <span className="small">{remarkCount}</span>}</button>
+          )}
+          {/* The selected view's scale on the sheet (decision 492): its view's own, so every sheet that shows it follows. */}
+          {activeVp && !activeVp.content && <ScalePicker viewId={activeVp.viewId} scale={activeVp.scale} />}
+          {/* Its partial structure display (decision 500): the view's own, so each placed drawing says it apart. */}
+          {activeVp && !activeVp.content && nodes.get(activeVp.viewId)?.props.kind !== '3d' && (
+            <StructurePicker viewId={activeVp.viewId} kind={typeof nodes.get(activeVp.viewId)?.props.kind === 'string' ? nodes.get(activeVp.viewId)!.props.kind as string : 'plan'} />
+          )}
+          <button type="button" className="chip scale" title="The sheet's size on screen against paper · click for paper size (ZA)" onClick={host.actual}>{Math.round((v.k / PX_PER_MM) * 100)} %</button>
+          <button type="button" className="icon" title="Fit (ZE)" aria-label="Fit (ZE)" onClick={fit}><Maximize size={14} /></button>
+        </div>
+      </Docked>
       {problems.length > 0 && (
         <div className="sheet-warnings">
           {problems.map((p, i) => (
@@ -469,7 +475,8 @@ export function SheetView() {
             { label: vp.title.shown ? 'Hide the title' : 'Show the title', onSelect: () => void execute('sheet.viewportTitle', { id: sheet.id, viewportId: vp.id, shown: !vp.title!.shown }) },
             ...(vp.title.moved && vp.title.shown ? [{ label: 'Title back in its place', onSelect: () => void execute('sheet.viewportTitle', { id: sheet.id, viewportId: vp.id, reset: true }) }] : []),
           ] : [];
-          openContextOrQuad(e.clientX, e.clientY, [...titleItems, ...turnItems(vp.viewId, nodes.get(vp.viewId)), ...shapeItems, ...otherScales(scales, vp.scale).map((scale) => ({
+          // Its own print colours (forum topic 611): a coloured 3D view kept in colour on a grey sheet.
+          openContextOrQuad(e.clientX, e.clientY, [...titleItems, ...viewportColourItems(sheet.id, vp.id, vp.colorMode), ...turnItems(vp.viewId, nodes.get(vp.viewId)), ...shapeItems, ...otherScales(scales, vp.scale).map((scale) => ({
             label: placeAgainLabel(scale),
             onSelect: () => {
               setActive(vp.id);
@@ -694,10 +701,10 @@ export function SheetView() {
                           {bounds.map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
                         </select>
                       )}
-                      <button type="button" className={`icon mini${b.pinned ? ' on' : ''}`} title={b.pinned ? 'Pinned: it stays where it is. Click to unpin' : 'Pin it to the sheet: not moved, nudged or cropped by mistake'} onPointerDown={(e) => e.stopPropagation()}
+                      <button type="button" className={`icon mini${b.pinned ? ' on' : ''}`} title={b.pinned ? 'Pinned: it stays where it is. Click to unpin' : 'Pin it to the sheet: not moved, nudged or cropped by mistake'} aria-label={b.pinned ? 'Pinned: it stays where it is. Click to unpin' : 'Pin it to the sheet: not moved, nudged or cropped by mistake'} onPointerDown={(e) => e.stopPropagation()}
                         onClick={() => void execute('sheet.updateViewport', { id: sheet.id, viewportId: b.id, pinned: !b.pinned })}>{b.pinned ? <Pin size={11} /> : <PinOff size={11} />}</button>
-                      <button type="button" className="icon mini" title="Edit: open the view (or double-click it)" onPointerDown={(e) => e.stopPropagation()} onClick={() => open(b)}>✎</button>
-                      <button type="button" className="icon mini" title="Take the view off the sheet" onPointerDown={(e) => e.stopPropagation()}
+                      <button type="button" className="icon mini" title="Edit: open the view (or double-click it)" aria-label="Edit: open the view (or double-click it)" onPointerDown={(e) => e.stopPropagation()} onClick={() => open(b)}>✎</button>
+                      <button type="button" className="icon mini" title="Take the view off the sheet" aria-label="Take the view off the sheet" onPointerDown={(e) => e.stopPropagation()}
                         onClick={() => void execute('sheet.removeViewport', { id: sheet.id, viewportId: b.id })}>×</button>
                     </span>
                   </foreignObject>

@@ -11,7 +11,7 @@
  * out, or brings two storeys without the 2D. What the file places comes in as one group unless told otherwise.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, X } from 'lucide-react';
 import { useUi } from '../../app/store';
@@ -58,7 +58,7 @@ export function ImportIfcDialog() {
   const setsList = frag || sets.length === 0 ? null : (
       <div className="import-sets">
         <div className="import-row">
-          <button type="button" className="icon mini" title={setsOpen ? 'Fold' : 'Show the sets'} onClick={() => setSetsOpen(!setsOpen)}>
+          <button type="button" className="icon mini" title={setsOpen ? 'Fold' : 'Show the sets'} aria-label={setsOpen ? 'Fold' : 'Show the sets'} onClick={() => setSetsOpen(!setsOpen)}>
             {setsOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
           </button>
           <strong>Property sets</strong>
@@ -173,17 +173,15 @@ export function ImportIfcDialog() {
       <div className="dialog import-ifc" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">{title} · <span data-no-i18n>{survey.name}</span></span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <SurveyChoice survey={survey} whatLabel="What to bring" offKinds={offKinds} setOffKinds={setOffKinds} offStoreys={offStoreys} setOffStoreys={setOffStoreys}
             kindsAfter={setsList} storeysAfter={after} />
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={nothing} onClick={run}>{!frag && mode === 'link' ? 'Link' : 'Import'}</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: !frag && mode === 'link' ? 'Link' : 'Import', disabled: nothing, onClick: run }} />
       </div>
     </div>
   );

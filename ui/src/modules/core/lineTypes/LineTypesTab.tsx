@@ -257,7 +257,7 @@ function LineTypeEditor({ cur, taken, onSelect, onCopy }: {
                     onBlur={(e) => { const n = parseDecimal(e.target.value); if (n !== null && n !== v) commit(setPairValue(pairs, i, part as 0 | 1, n)); else e.target.value = String(v); }} />
                 </td>
               ))}
-              <td>{o && pairs.length > 1 && <button type="button" className="icon mini" title="Remove this dash and gap" onClick={() => commit(removePair(pairs, i))}><X size={11} /></button>}</td>
+              <td>{o && pairs.length > 1 && <button type="button" className="icon mini" title="Remove this dash and gap" aria-label="Remove this dash and gap" onClick={() => commit(removePair(pairs, i))}><X size={11} /></button>}</td>
             </tr>
           ))}
         </tbody>
@@ -332,9 +332,9 @@ function ElementsEditor({ elements, dashes, editable, model, onChange }: { eleme
                   <td>{(e.kind === 'circle' || e.kind === 'box') && <input type="checkbox" disabled={!editable} checked={!!e.fill} data-lt-element={`${i}-fill`} onChange={(ev) => set(i, { fill: ev.target.checked })} />}</td>
                   <td>{editable && (
                     <span className="row" style={{ gap: 2 }}>
-                      <button type="button" className="icon mini" title="Move up" disabled={i === 0} onClick={() => onChange(moveElement(elements, i, -1))}><ArrowUp size={11} /></button>
-                      <button type="button" className="icon mini" title="Move down" disabled={i === elements.length - 1} onClick={() => onChange(moveElement(elements, i, 1))}><ArrowDown size={11} /></button>
-                      <button type="button" className="icon mini" title="Remove this element" data-lt-element={`${i}-remove`} onClick={() => onChange(elements.filter((_, j) => j !== i))}><X size={11} /></button>
+                      <button type="button" className="icon mini" title="Move up" aria-label="Move up" disabled={i === 0} onClick={() => onChange(moveElement(elements, i, -1))}><ArrowUp size={11} /></button>
+                      <button type="button" className="icon mini" title="Move down" aria-label="Move down" disabled={i === elements.length - 1} onClick={() => onChange(moveElement(elements, i, 1))}><ArrowDown size={11} /></button>
+                      <button type="button" className="icon mini" title="Remove this element" aria-label="Remove this element" data-lt-element={`${i}-remove`} onClick={() => onChange(elements.filter((_, j) => j !== i))}><X size={11} /></button>
                     </span>
                   )}</td>
                 </tr>

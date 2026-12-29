@@ -21,15 +21,16 @@ import { sameKind } from '../../shell/params';
 import { SillFromRows, SILL_FROM_TIP } from './SillFromRows';
 import { sillFromOf } from './sillFrom';
 import { draftOf, openOpeningDialog, revealMaterial, revealThickness, REVEALS } from './OpeningDialog';
+import { headKind } from './openingShape';
 
 const HEADS: { kind: OpeningHead; label: string }[] = [
   { kind: 'rect', label: 'Rectangle' }, { kind: 'segmental', label: 'Segmental arch' }, { kind: 'elliptical', label: 'Elliptical arch' },
-  { kind: 'round', label: 'Semicircle' }, { kind: 'radiused', label: 'Radiused corners' }, { kind: 'circle', label: 'Circle' },
+  { kind: 'pointed', label: 'Pointed arch' }, { kind: 'round', label: 'Semicircle' }, { kind: 'radiused', label: 'Radiused corners' }, { kind: 'circle', label: 'Circle' },
 ];
 
 /** The rise a head takes when none is asked (as the engine's JoineryShapes.Rise): a segment's sixth of the width, an ellipse's quarter, corners of 150 mm. */
 export const defaultRise = (kind: OpeningHead, width: number): number | null =>
-  kind === 'segmental' ? width / 6 : kind === 'elliptical' ? width / 4 : kind === 'radiused' ? 0.15 : null;
+  kind === 'segmental' ? width / 6 : kind === 'elliptical' ? width / 4 : kind === 'pointed' ? width * Math.sqrt(3) / 2 : kind === 'radiused' ? 0.15 : null;
 
 /** The head's kind and, when it has one, its rise (a radiused head's corner radius); an empty rise is the kind's own. */
 function HeadFields({ kind, rise, width, onChange }: { kind: OpeningHead | 'outline'; rise: number | null; width: number; onChange: (patch: { shape?: OpeningHead; rise: number | null }) => void }) {
@@ -125,7 +126,7 @@ const num = (n: NodeDto, k: string, d: number) => (typeof n.props[k] === 'number
 const headOf = (n: NodeDto): OpeningHead | 'outline' => {
   const k = n.props.shape;
   if (k === 'outline') return 'outline';
-  return k === 'segmental' || k === 'elliptical' || k === 'round' || k === 'radiused' || k === 'circle' ? k : 'rect';
+  return headKind(k);
 };
 
 /** The wall openings selected with this one (they change together, as doors and windows of a type do). */

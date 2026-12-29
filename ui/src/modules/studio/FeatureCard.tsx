@@ -2,7 +2,7 @@
 
 import { promptText } from '../../shell/prompts';
 import { Fragment, useEffect, useState, type CSSProperties } from 'react';
-import { ArrowDown, ArrowUp, PenTool, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Box, PenTool, Trash2 } from 'lucide-react';
 import type { NodeDto } from '../../engine/protocol';
 import { execute, query, useSession } from '../../engine/session';
 import { relatingOf } from '../../engine/model';
@@ -32,10 +32,12 @@ export function featureFieldKeys(node: NodeDto): string[] | null {
   // Its material first, whatever made it (forum topics 60 and 259: the field was added after this list and never shown).
   const common = ['material', 'cutPriority', 'exportAs'];
   switch (node.props.operation) {
-    case 'extrude': return ['depth', 'offset', 'symmetric', 'taper', ...common];
+    case 'extrude': return ['depth', 'offset', 'symmetric', 'taper', 'twist', 'scaleEnd', ...common];
     case 'sweep': return ['offset', 'place', 'placeOffset', 'twist', 'scaleEnd', 'rise', 'turns', ...common];
     case 'revolve': return ['offset', 'angle', ...common];
-    case 'loft': return ['offset', 'smooth', ...common];
+    // Follow Me: upright, and where its profile is put on the path and how (forum topic 613); a face's stands on its path.
+    case 'followMe': return ['upright', ...(node.props.libraryProfile || node.props.profileAt ? ['profileAt', 'profileTurn', 'profileMirror', 'profileShiftX', 'profileShiftY'].filter((k) => k !== 'profileAt' || !node.props.libraryProfile) : []), ...common];
+    case 'loft': return ['offset', 'smooth', 'match', ...common];
     case 'primitive': {
       const sizes: Record<string, string[]> = {
         box: ['width', 'length', 'height'], wedge: ['width', 'length', 'height'], pyramid: ['width', 'length', 'height'],
@@ -84,10 +86,11 @@ function Steps({ node, steps }: { node: NodeDto; steps: FeatureStep[] }) {
               <span className="step-head">
                 <input type="checkbox" title={s.off ? 'Switched off: switch it on' : 'Switch it off (kept, not done)'} checked={!s.off} onChange={(e) => set(i, { off: e.target.checked ? null : true })} />
                 <span className="step-label" title={s.label}>{s.label}</span>
-                <button type="button" className="icon mini" title="Earlier" disabled={i === 0} onClick={() => void execute('studio.moveFeature', { id: node.id, index: i, to: i - 1 })}><ArrowUp size={11} /></button>
-                <button type="button" className="icon mini" title="Later" disabled={i === steps.length - 1} onClick={() => void execute('studio.moveFeature', { id: node.id, index: i, to: i + 1 })}><ArrowDown size={11} /></button>
-                <button type="button" className="icon mini" title="Remove the step" onClick={() => void execute('studio.removeFeature', { id: node.id, index: i })}><Trash2 size={11} /></button>
+                <button type="button" className="icon mini" title="Earlier" aria-label="Earlier" disabled={i === 0} onClick={() => void execute('studio.moveFeature', { id: node.id, index: i, to: i - 1 })}><ArrowUp size={11} /></button>
+                <button type="button" className="icon mini" title="Later" aria-label="Later" disabled={i === steps.length - 1} onClick={() => void execute('studio.moveFeature', { id: node.id, index: i, to: i + 1 })}><ArrowDown size={11} /></button>
+                <button type="button" className="icon mini" title="Remove the step" aria-label="Remove the step" onClick={() => void execute('studio.removeFeature', { id: node.id, index: i })}><Trash2 size={11} /></button>
               </span>
+              {s.op === 'moveSub' && <MoveSubStep by={Array.isArray(s.by) ? (s.by as number[]) : [0, 0, 0]} onCommit={(by) => set(i, { by })} />}
               {(main || s.op === 'shell' || s.op === 'slice') && <span className="step-edit">
               {main && value != null && <label><span className="muted">{main.label}</span> <Num value={value} length={main.length} title={main.label} style={{ width: 72 }} onCommit={(n) => set(i, { [main.key]: n })} /></label>}
               {s.op === 'shell' && (
@@ -106,6 +109,23 @@ function Steps({ node, steps }: { node: NodeDto; steps: FeatureStep[] }) {
         })}
       </ol>
     </div>
+  );
+}
+
+/**
+ * A move of edges and vertices (docs/plan-studio-move-edges.md S3): its distance (the same direction, longer or shorter) and its
+ * dx, dy, dz, each one `studio.updateFeature`.
+ */
+function MoveSubStep({ by, onCommit }: { by: number[]; onCommit: (by: number[]) => void }) {
+  const d = Math.hypot(by[0] ?? 0, by[1] ?? 0, by[2] ?? 0);
+  const r = (v: number) => Math.round(v * 1e6) / 1e6;
+  return (
+    <span className="step-edit" data-step="moveSub">
+      <label><span className="muted">Distance</span> <Num length value={d} title="How far, the same way" style={{ width: 72 }} onCommit={(n) => { if (d > 1e-9 && Math.abs(n) > 1e-9) onCommit(by.map((v) => r(v * n / d))); }} /></label>
+      {['x', 'y', 'z'].map((axis, k) => (
+        <label key={axis}><span className="muted">{axis}</span> <Num length value={by[k] ?? 0} title={`d${axis}`} style={{ width: 60 }} onCommit={(n) => { const next = [by[0] ?? 0, by[1] ?? 0, by[2] ?? 0]; next[k] = n; if (Math.hypot(...next) > 1e-9) onCommit(next.map(r)); }} /></label>
+      ))}
+    </span>
   );
 }
 
@@ -236,10 +256,27 @@ export function FeatureCard({ node }: { node: NodeDto }) {
         <dd><button type="button" onClick={() => void editSketch(node.id)}><PenTool size={13} /> Edit sketch</button></dd>
         <dd className="muted small">Every step stays editable: change the sketch, its holes or the path, and the solid follows.</dd>
       </>}
+      {plainable(f.operation, node) && <>
+        <dt />
+        <dd><button type="button" data-studio="make-plain" title="Keep its body as it is now, its sketch and steps gone: its edges and vertices are then moved in the body itself (one undo step)"
+          onClick={() => void makePlain(node)}><Box size={13} /> Make plain body</button></dd>
+      </>}
     </dl>
     <Steps node={node} steps={f.features ?? []} />
     </>
   );
+}
+
+/** Whether a solid can be made a plain body: one with a history, not a thick solid, a placed part or one that only cuts. */
+function plainable(operation: string, node: NodeDto): boolean {
+  return !['body', 'ring', 'box', 'wall', 'boxSlab', 'part'].includes(operation) && !node.props.void;
+}
+
+/** Make plain body (docs/plan-studio-move-edges.md §4.1): the solid's body as it is now, its history dropped, its id kept. */
+async function makePlain(node: NodeDto): Promise<void> {
+  const r = await execute('studio.fromElement', { ids: [node.id] });
+  if (r === null) { const e = useSession.getState().error; if (e) notify(e); return; }
+  notify('A plain body now: its sketch and steps are gone, and its edges and vertices move in the body itself.');
 }
 
 /** The extrusion waiting for the face it runs up to (Up to → a face…). */

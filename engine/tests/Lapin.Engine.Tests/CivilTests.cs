@@ -85,6 +85,8 @@ public class CivilTests
         // Named points, as a total station exports them; a header line stays out.
         Assert.Equal([new Vec3(634210.55, 512345.20, 245.37), new Vec3(634215, 512350, 245.9)],
             Tin.ParseSurveyPoints("Name,N,E,Z,Code\nP1,512345.20,634210.55,245.37,CORNER\nST12;512350,00;634215,00;245,90;STATION\n"));
+        // A file with its byte order mark and Windows line ends (report #378): its first point kept.
+        Assert.Equal([new Vec3(1, 2, 3), new Vec3(4, 5, 6)], Tin.ParseSurveyPoints("\uFEFF1 2 3\r\n4 5 6\r\n"));
         var tin = Tin.FromMesh([0, 0, 0, 10, 0, 0, 0, 10, 0, 10, 0, 0, 0, 10, 0, 10, 10, 1], [0, 1, 2, 3, 4, 5]);
         Assert.Equal(4, tin.Points.Count);
         Assert.Equal(2, tin.Triangles.Count);
@@ -418,6 +420,30 @@ public class CivilTests
         Assert.Equal(flatB, tm.ElevationAt(50, 30)!.Value, 3);
         Assert.Equal(0.02 * 60, tm.ElevationAt(60, 0)!.Value - 0, 3);
         Assert.Equal(Terrains.Existing(f.Model.Get(m)!).ElevationAt(10, 20)!.Value, tm.ElevationAt(10, 20)!.Value, 3);
+    }
+
+    [Fact]
+    public void A_breakline_drawn_holds_the_ground_and_is_taken_away_by_its_index_from_the_terrains_list()
+    {
+        var f = F();
+        var t = Slope(f);
+        var plane = Terrains.Of(f.Model.Get(t)!).ElevationAt(3, 7)!.Value;
+        // Two breaklines, as Site → Terrain → Breakline sends them (surveyed heights, the datum 100 over the model's): the first a
+        // ridge at model height 3, the second a short kerb.
+        f.Run("civil.setBreakline", new JsonObject { ["id"] = t, ["points"] = new JsonArray(new JsonArray(3, 7, 103), new JsonArray(36, 33, 103)) });
+        f.Run("civil.setBreakline", new JsonObject { ["id"] = t, ["points"] = new JsonArray(new JsonArray(5, 30, 100.4), new JsonArray(15, 30, 100.9)) });
+        Assert.Equal(2, f.Model.Get(t)!.Attrs["breaklines"]!.AsArray().Count);
+        Assert.Equal(3, Terrains.Of(f.Model.Get(t)!).ElevationAt(3, 7)!.Value, 6);
+        // The Properties' remove on the first: the kerb stays, the ridge goes and the ground there is the plane's again.
+        f.Run("civil.setBreakline", new JsonObject { ["id"] = t, ["remove"] = 0 });
+        var left = f.Model.Get(t)!.Attrs["breaklines"]!.AsArray();
+        Assert.Single(left);
+        Assert.Equal(100.4, (double)left[0]![0]![2]!, 6);
+        Assert.Equal(plane, Terrains.Of(f.Model.Get(t)!).ElevationAt(3, 7)!.Value, 6);
+        f.Run("civil.setBreakline", new JsonObject { ["id"] = t, ["remove"] = 0 });
+        Assert.Null(f.Model.Get(t)!.Attrs["breaklines"]);
+        Assert.Throws<CommandException>(() => f.Run("civil.setBreakline", new JsonObject { ["id"] = t, ["remove"] = 0 }));
+        Assert.Throws<CommandException>(() => f.Run("civil.setBreakline", new JsonObject { ["id"] = t, ["points"] = new JsonArray(new JsonArray(1, 1, 100)) }));
     }
 
     [Fact]

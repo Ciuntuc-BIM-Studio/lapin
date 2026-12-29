@@ -17,7 +17,7 @@
  * The storeys list every storey, an empty one unticked; a storey unticked is not in the IFC at all (issue #196, decision 1610).
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -120,7 +120,7 @@ export function ExchangeExportDialog() {
       <div className="dialog import-ifc" role="dialog" aria-label="Export IFC, Fragments or BOS" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">Export IFC, Fragments or BOS</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body exchange-options">
           <div className="row">
@@ -186,7 +186,7 @@ export function ExchangeExportDialog() {
                           {STEP_OPS.map((o) => <option key={o} value={o}>{OP_LABELS[o]}</option>)}
                         </select>
                         {c.op !== 'exists' && c.op !== 'missing' && <input aria-label={tr('Value')} style={{ width: 90 }} value={c.value} data-no-i18n placeholder={c.op === 'between' ? '300, 900' : c.op === 'one of' ? 'Oak, MDF' : ''} onKeyDown={(e) => e.stopPropagation()} onChange={(e) => change({ value: e.target.value })} />}
-                        <button type="button" className="icon mini" title={tr('Remove the rule')} onClick={() => setStep({ where: stepChoice.where.filter((_, j) => j !== i) })}><Trash2 size={12} /></button>
+                        <button type="button" className="icon mini" title={tr('Remove the rule')} aria-label={tr('Remove the rule')} onClick={() => setStep({ where: stepChoice.where.filter((_, j) => j !== i) })}><Trash2 size={12} /></button>
                       </div>
                     );
                   })}
@@ -212,11 +212,9 @@ export function ExchangeExportDialog() {
             )}
           </dl>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={busy || !valid || !survey || nothingChosen(survey, offKinds, offStoreys)} onClick={() => void run()}>{busy ? 'Exporting…' : 'Export'}</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: busy ? 'Exporting…' : 'Export', disabled: busy || !valid || !survey || nothingChosen(survey, offKinds, offStoreys), onClick: () => void run() }} />
       </div>
     </div>
   );

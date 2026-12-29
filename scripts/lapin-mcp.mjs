@@ -152,7 +152,8 @@ async function connect() {
     const p = pending.get(msg.id);
     if (!p) return;
     pending.delete(msg.id);
-    if (msg.error) p.reject(new Error(msg.error));
+    // The engine's error contract (audit P16b): its stable code beside the text, which stays the message.
+    if (msg.error) p.reject(Object.assign(new Error(msg.error), msg.code ? { code: msg.code, focusIds: msg.focusIds ?? [] } : {}));
     // A reply's warnings (a save that could not carry something over from the file it was read from, the recovery journal
     // not written) to whoever asked for them; the result alone otherwise.
     else p.resolve(p.full ? { result: msg.result, warnings: msg.warnings ?? [] } : msg.result);
@@ -259,6 +260,27 @@ async function exportJg({ path, units, storeys, kinds, allWalls, footings }) {
   return { path: file, bytes: bytes.length, report: r.report };
 }
 
+/** The project as IFC (report #384): the engine writes it to the path itself (project.exportIfc), with the export's options and its notes. */
+async function exportIfc({ path, schema, detail, geometry, phase, storeys }) {
+  if (typeof path !== 'string' || !path || !isAbsolute(path)) throw new Error('path must be an absolute file path, e.g. /Users/me/Desktop/house.ifc.');
+  const file = resolve(path);
+  mkdirSync(dirname(file), { recursive: true });
+  const args = { path: file, ...(schema ? { schema: String(schema).toUpperCase() } : {}), ...(detail ? { detail } : {}), ...(geometry ? { geometry } : {}), ...(phase ? { phase } : {}), ...(Array.isArray(storeys) ? { storeys } : {}) };
+  return { path: file, ...(await call('project.exportIfc', args)) };
+}
+
+/** A sheet or view as DXF (report #384): the engine's drawing (export.dxf), written to the path. */
+async function exportDxf({ id, path, profile, coords }) {
+  if (typeof id !== 'string' || !id) throw new Error('id is the sheet or view to write (lapin_query views.list or sheets.list).');
+  if (typeof path !== 'string' || !path || !isAbsolute(path)) throw new Error('path must be an absolute file path, e.g. /Users/me/Desktop/plan.dxf.');
+  const r = await call('export.dxf', { id, ...(profile ? { profile } : {}), ...(coords ? { coords } : {}) });
+  const bytes = Buffer.from(r.data, 'base64');
+  const file = resolve(path);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, bytes);
+  return { path: file, bytes: bytes.length };
+}
+
 /** The open project as lookups (docs/plan-mcp-small-models.md, S2): the snapshot read now, so an answer sees the last edit. */
 const modelNow = async () => modelOf(await call('doc.snapshot'));
 /** The quantity sets of the elements asked for, by id, 2,000 at a time. */
@@ -335,7 +357,10 @@ async function runCommand(command, args) {
     const { dryRun: _off, ...real } = args ?? {};
     const r = await call('doc.execute', { command, args: withoutEmpty(real) });
     return r;
-  } catch (e) { throw new Error(await hintFor(command, e instanceof Error ? e.message : String(e))); }
+  } catch (e) {
+    const code = e?.code ? ` [${e.code}]` : '';
+    throw new Error(await hintFor(command, (e instanceof Error ? e.message : String(e))) + code);
+  }
 }
 
 const TOOLS = [
@@ -525,6 +550,51 @@ const TOOLS = [
       required: ['path'],
     },
     run: exportJg,
+  },
+  {
+    name: 'lapin_convert_to_native',
+    description: "Make imported references native elements, as Modify → Convert to native does (one undo step): a wall with the doors and windows in its openings, a slab, a column recognised from its triangles where a module takes it, the rest made Studio solids unless editable is false. Returns what was recognised and what was made editable.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ids: { type: 'array', items: { type: 'string' }, description: 'The references to convert (with their doors and windows)' },
+        editable: { type: 'boolean', description: 'What no module recognises made a Studio solid (true by default)' },
+      },
+      required: ['ids'],
+    },
+    run: async ({ ids, editable }) => call('project.convertToNative', { ids, ...(editable === false ? { editable: false } : {}) }),
+  },
+  {
+    name: 'lapin_export_ifc',
+    description: "Write the project as IFC (IFC4 by default, or IFC4X3) to an absolute path on this computer, as File → Export → IFC does. Returns the export's counts and notes (what was left out or written differently).",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        path: { type: 'string', description: 'Absolute path of the .ifc file to write, e.g. /Users/me/Desktop/house.ifc' },
+        schema: { type: 'string', enum: ['IFC4', 'IFC4X3'] },
+        detail: { type: 'string', enum: ['group', 'simple'], description: "group (the default): a wall's layers and parts under it; simple: one body each" },
+        geometry: { type: 'string', enum: ['brep', 'faceset'] },
+        phase: { type: 'string', description: 'A phase id: only what stands in it (everything when absent)' },
+        storeys: { type: 'array', items: { type: 'string' }, description: 'Storey ids to write (all when absent)' },
+      },
+      required: ['path'],
+    },
+    run: exportIfc,
+  },
+  {
+    name: 'lapin_export_dxf',
+    description: 'Write a sheet or a view (a plan, section, elevation or drafting view) as DXF, the drawing the engine makes of it, to an absolute path on this computer.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'The sheet or view id' },
+        path: { type: 'string', description: 'Absolute path of the .dxf file to write, e.g. /Users/me/Desktop/plan.dxf' },
+        profile: { type: 'string', description: "A DXF export profile's name (its layer map, colours, hatches); the classic DXF when absent" },
+        coords: { type: 'string', enum: ['internal', 'map'], description: "A view's coordinates: the project's in millimetres (internal, the default) or the map's in metres, by the survey point (map)" },
+      },
+      required: ['id', 'path'],
+    },
+    run: exportDxf,
   },
   {
     name: 'lapin_save',

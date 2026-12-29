@@ -34,10 +34,11 @@ public sealed class RoofTimberSchedule : IScheduleSource
         foreach (var roof in m.OfClass(IfcClass.Roof).OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase))
         {
             if (Roof.Resolve(roof, m) is not { Framed: true } r || Roof.Solve(r).Shape is not { } shape) continue;
-            var members = RoofParts.Framing(r, shape, RoofOpenings.Place(roof, shape, m, []));
-            o.AddRange(members.GroupBy(x => (x.Role, Section: Roof.TimberSection(x), Length: To10mm(x.Length)))
-                .OrderBy(g => Order(g.Key.Role)).ThenBy(g => g.Key.Section, NaturalOrder.IgnoreCase).ThenByDescending(g => g.Key.Length)
-                .Select(g => new Row(roof.Name, RoofParts.RoleLabel(g.Key.Role), g.Key.Section, r.Grade, g.Key.Length, g.Count(), g.Sum(x => x.Volume), g.Sum(x => x.Length))));
+            // As built (decision 4310): where the roof is trimmed to a main roof, its jack rafters as long as they are cut, its valley boards.
+            var members = RoofJunctions.Framing(r, shape, m, RoofOpenings.Place(roof, shape, m, [])).Select(x => x.Member);
+            o.AddRange(members.GroupBy(x => (Label: RoofParts.LabelOf(x), Section: Roof.TimberSection(x), Length: To10mm(x.Length)))
+                .OrderBy(g => Order(g.First())).ThenBy(g => g.Key.Section, NaturalOrder.IgnoreCase).ThenByDescending(g => g.Key.Length)
+                .Select(g => new Row(roof.Name, g.Key.Label, g.Key.Section, r.Grade, g.Key.Length, g.Count(), g.Sum(x => x.Volume), g.Sum(x => x.Length))));
         }
         return o;
     }
@@ -64,8 +65,8 @@ public sealed class RoofTimberSchedule : IScheduleSource
     {
         if (roof.Class != IfcClass.Roof || Roof.Resolve(roof, m) is not { Framed: true } r || Roof.Solve(r).Shape is not { } shape) yield break;
         var i = 0;
-        foreach (var x in RoofParts.Framing(r, shape, RoofOpenings.Place(roof, shape, m, [])))
-            yield return Part((i++).ToString(CultureInfo.InvariantCulture), RoofParts.RoleLabel(x.Role), Order(x.Role), Roof.TimberSection(x), r.Grade, x.Length, x.Volume, 2);
+        foreach (var x in RoofJunctions.Framing(r, shape, m, RoofOpenings.Place(roof, shape, m, [])).Select(x => x.Member))
+            yield return Part((i++).ToString(CultureInfo.InvariantCulture), RoofParts.LabelOf(x), Order(x), Roof.TimberSection(x), r.Grade, x.Length, x.Volume, 2);
     }
 
     /// <summary>The roofs' members (<c>roofTimber</c>).</summary>
@@ -108,7 +109,10 @@ public sealed class RoofTimberSchedule : IScheduleSource
         r.Service(ShippedScheduleTemplate.Of("roofTimber", "Roof timber", "roofTimber", TemplateFields("roofTimber", "Roof", IfcClass.Roof)));
     }
 
-    static int Order(string role) => Array.IndexOf(["plate", "rafter", "topChord", "bottomChord", "web", "collar", "purlin", "ridge", "hip", "valley", "trimmer"], role) is var i and >= 0 ? i : 99;
+    static int Order(string role) => Array.IndexOf(["plate", "rafter", "jack", "topChord", "bottomChord", "web", "collar", "purlin", "ridge", "hip", "valley", "valleyBoard", "trimmer"], role) is var i and >= 0 ? i : 99;
+
+    /// <summary>A member's place in the list: a jack rafter after the rafters (decision 4310).</summary>
+    static int Order(RoofParts.Member x) => Order(x.Jack ? "jack" : x.Role);
 
     public ScheduleGrid Grid(IQueryContext q)
     {

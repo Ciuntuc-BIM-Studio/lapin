@@ -13,8 +13,9 @@ public static class IdeationContext
 {
     public static JsonObject Of(IModelView m, Entity board, bool includeLog)
     {
-        var complex = CellComplex.Of(m, board.Id);
-        var cj = complex.ToJson();
+        var levels = IdeationLevels.Of(m, board);
+        var complexes = IdeationLevels.Complexes(m, board, levels);
+        var cj = IdeationLevels.ComplexJson(levels, complexes);
         var read = Ideations.Read(m, board);
         var notes = read["notes"]!.AsArray();
         var links = read["links"]!.AsArray();
@@ -25,25 +26,33 @@ public static class IdeationContext
 
         var md = new StringBuilder();
         md.AppendLine($"# Ideation board: {board.Name}");
-        if (board.Str("storeyId") is { } sid && m.Get(sid) is { } st) md.AppendLine($"- Storey: {st.Name}");
-        md.AppendLine($"- Cells: {complex.Cells.Count} | Total area: {complex.TotalArea:0.##} m² | Outline sides: {complex.Outline.Count} | Partitions: {complex.Partitions.Count}");
+        if (levels.Count == 1) md.AppendLine($"- Storey: {levels[0].Storey.Name}");
+        else md.AppendLine($"- Levels: {string.Join(", ", levels.Select(l => l.Storey.Name))}");
+        md.AppendLine($"- Cells: {(int)cj["cellCount"]!} | Total area: {(double)cj["totalArea"]!:0.##} m²");
         if (read["shellId"] is JsonValue shell && m.Get((string)shell!) is { } se) md.AppendLine($"- Shell built from it: {se.Name}");
-        md.AppendLine();
-        md.AppendLine("## Cells (rooms)");
-        foreach (var c in complex.Cells)
-            md.AppendLine($"- **{c.Entity.Name}** (`{c.Entity.Str("function") ?? "Room"}`, {c.Area:0.##} m², status: `{c.Entity.Str("status") ?? "draft"}`)");
-        if (complex.Adjacencies.Count > 0)
+        foreach (var l in levels)
         {
+            var src = IdeationLevels.Source(levels, l.Id);
+            var complex = complexes[src];
             md.AppendLine();
-            md.AppendLine("## Touching");
-            foreach (var (a, b, len) in complex.Adjacencies)
-                md.AppendLine($"- {complex.Cells[a].Entity.Name} ↔ {complex.Cells[b].Entity.Name} (shared side: {len:0.##} m)");
-        }
-        if (complex.Overlaps.Count > 0)
-        {
-            md.AppendLine();
-            md.AppendLine("## Overlapping (to fix before building)");
-            foreach (var (a, b, area) in complex.Overlaps) md.AppendLine($"- {complex.Cells[a].Entity.Name} and {complex.Cells[b].Entity.Name}: {area:0.##} m²");
+            md.AppendLine(levels.Count == 1 ? "## Cells (rooms)" : $"## {l.Storey.Name}: cells (rooms), {complex.TotalArea:0.##} m²");
+            if (src != l.Id) { md.AppendLine($"- Same as {levels.First(x => x.Id == src).Storey.Name} (a typical level: its rooms are that level's)"); continue; }
+            md.AppendLine($"- Outline sides: {complex.Outline.Count} | Partitions: {complex.Partitions.Count}");
+            foreach (var c in complex.Cells)
+                md.AppendLine($"- **{c.Entity.Name}** (`{c.Entity.Str("function") ?? "Room"}`, {c.Area:0.##} m², status: `{c.Entity.Str("status") ?? "draft"}`)");
+            if (complex.Adjacencies.Count > 0)
+            {
+                md.AppendLine();
+                md.AppendLine("### Touching");
+                foreach (var (a, b, len) in complex.Adjacencies)
+                    md.AppendLine($"- {complex.Cells[a].Entity.Name} ↔ {complex.Cells[b].Entity.Name} (shared side: {len:0.##} m)");
+            }
+            if (complex.Overlaps.Count > 0)
+            {
+                md.AppendLine();
+                md.AppendLine("### Overlapping (to fix before building)");
+                foreach (var (a, b, area) in complex.Overlaps) md.AppendLine($"- {complex.Cells[a].Entity.Name} and {complex.Cells[b].Entity.Name}: {area:0.##} m²");
+            }
         }
         if (notes.Count > 0)
         {

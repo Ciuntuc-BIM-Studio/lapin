@@ -81,19 +81,14 @@ public static class FootingDesign
     }
 
     /// <summary>
-    /// The straight bar's design anchorage at the stress σsd (kN/m²): fbd = 2.25 η1 η2 fctd (8.4.2(2), good bond at the bottom of
-    /// a footing, η2 = 1 for φ ≤ 32 mm and (132 − φ)/100 over it), lb,rqd = (φ/4) σsd/fbd (8.4.3 eq. 8.3), lbd = α2 lb,rqd (8.4.4 eq. 8.4) with α2 = 1 − 0.15 (cd − φ)/φ
-    /// between 0.7 and 1 (Table 8.2, cd the nominal cover as the JRC's Table 4.1.2 takes it), and not under lb,min = max(0.3 lb,rqd,
-    /// 10 φ, 100 mm) (8.4.4(1) eq. 8.6). Lengths in m.
+    /// The straight bar's design anchorage at the stress σsd (kN/m²) in good bond (the bottom of a footing), cd the nominal cover as
+    /// the JRC's Table 4.1.2 takes it: <see cref="BarAnchorage.Design"/> for that case, fbd = 2.25 η1 η2 fctd (8.4.2(2)), lb,rqd =
+    /// (φ/4) σsd/fbd (8.4.3 eq. 8.3), lbd = α2 lb,rqd (8.4.4 eq. 8.4) not under lb,min of eq. 8.6. Lengths in m.
     /// </summary>
     public static (double Fbd, double LbRqd, double Alpha2, double Lbd) Anchorage(double phi, double cnom, double sigmaSd, ConcreteValues c)
     {
-        var eta2 = phi <= 0.032 ? 1 : (132 - phi * 1000) / 100;
-        var fbd = 2.25 * eta2 * c.Fctd * 1000;
-        var lbRqd = phi / 4 * sigmaSd / fbd;
-        var a2 = Math.Clamp(1 - 0.15 * (cnom - phi) / phi, 0.7, 1.0);
-        var lbMin = Math.Max(Math.Max(0.3 * lbRqd, 10 * phi), 0.1);
-        return (fbd, lbRqd, a2, Math.Max(a2 * lbRqd, lbMin));
+        var a = BarAnchorage.Design(phi, cnom, sigmaSd, c);
+        return (a.Fbd, a.LbRqd, a.Alpha2, a.Lbd);
     }
 
     /// <summary>One direction of a footing in one combination, as <see cref="Directions"/> works it.</summary>

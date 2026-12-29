@@ -2,45 +2,51 @@
 composite-walls/plan 1:20
   HATCH #000000 0.13 - - s=333 len=61.76 loops=0
   HIDDEN #666666 0.18 - 1.5,1 s=5 len=0.38 loops=0
-  SEEN #000000 0.25 - - s=18 len=9.6 loops=0
+  SEEN #000000 0.25 - - s=16 len=9.16 loops=0
   MEMBRANE #000000 0.5 - 3,1.5 s=4 len=7.54 loops=0
-  CUT #000000 0.5 - - s=40 len=20.84 loops=0
+  CUT #000000 0.5 - - s=22 len=18.58 loops=0
   CUT #000000 0.25 - - s=24 len=33.89 loops=0
+  CUT #000000 0.35 - - s=32 len=3.01 loops=0
 composite-walls/plan 1:50
   HATCH #000000 0.13 - - s=92 len=26.22 loops=0
   HIDDEN #666666 0.18 - 1.5,1 s=5 len=0.38 loops=0
-  SEEN #000000 0.25 - - s=18 len=9.6 loops=0
+  SEEN #000000 0.25 - - s=16 len=9.16 loops=0
   MEMBRANE #000000 0.5 - 3,1.5 s=4 len=7.54 loops=0
-  CUT #000000 0.5 - - s=40 len=20.84 loops=0
+  CUT #000000 0.5 - - s=22 len=18.58 loops=0
   CUT #000000 0.25 - - s=24 len=33.89 loops=0
+  CUT #000000 0.35 - - s=32 len=3.01 loops=0
 composite-walls/plan 1:100
   HATCH #000000 0.13 - - s=44 len=8.95 loops=0
   HIDDEN #666666 0.18 - 1.5,1 s=5 len=0.38 loops=0
-  SEEN #000000 0.25 - - s=18 len=9.6 loops=0
+  SEEN #000000 0.25 - - s=14 len=8.72 loops=0
   MEMBRANE #000000 0.5 - 3,1.5 s=4 len=7.54 loops=0
-  CUT #000000 0.5 - - s=40 len=20.84 loops=0
+  CUT #000000 0.5 - - s=22 len=18.58 loops=0
   CUT #000000 0.25 - - s=24 len=33.89 loops=0
+  CUT #000000 0.35 - - s=20 len=2.09 loops=0
 composite-walls/section 1:20
   HATCH #000000 0.13 - - s=70 len=8.47 loops=0
   HIDDEN #666666 0.18 - 1.5,1 s=11 len=4.22 loops=0
   SEEN #000000 0.25 - - s=15 len=3.22 loops=0
   MEMBRANE #000000 0.5 - 3,1.5 s=1 len=0.9 loops=0
-  CUT #000000 0.5 - - s=20 len=8.27 loops=0
+  CUT #000000 0.5 - - s=11 len=4.48 loops=0
   CUT #000000 0.25 - - s=11 len=6.26 loops=0
+  CUT #000000 0.35 - - s=14 len=4.42 loops=0
 composite-walls/section 1:50
   HATCH #000000 0.13 - - s=18 len=4.26 loops=0
   HIDDEN #666666 0.18 - 1.5,1 s=11 len=4.22 loops=0
   SEEN #000000 0.25 - - s=15 len=3.22 loops=0
   MEMBRANE #000000 0.5 - 3,1.5 s=1 len=0.9 loops=0
-  CUT #000000 0.5 - - s=20 len=8.27 loops=0
+  CUT #000000 0.5 - - s=11 len=4.48 loops=0
   CUT #000000 0.25 - - s=11 len=6.26 loops=0
+  CUT #000000 0.35 - - s=14 len=4.42 loops=0
 composite-walls/section 1:100
   HATCH #000000 0.13 - - s=9 len=1.42 loops=0
   HIDDEN #666666 0.18 - 1.5,1 s=11 len=4.22 loops=0
   SEEN #000000 0.25 - - s=15 len=3.22 loops=0
   MEMBRANE #000000 0.5 - 3,1.5 s=1 len=0.9 loops=0
-  CUT #000000 0.5 - - s=20 len=8.27 loops=0
+  CUT #000000 0.5 - - s=11 len=4.48 loops=0
   CUT #000000 0.25 - - s=11 len=6.26 loops=0
+  CUT #000000 0.35 - - s=14 len=4.42 loops=0
 wall-on-slab/section 1:20
   HATCH #000000 0.13 - - s=297 len=14.64 loops=0
   MEMBRANE #000000 0.5 - 3,1.5 s=1 len=1.28 loops=0

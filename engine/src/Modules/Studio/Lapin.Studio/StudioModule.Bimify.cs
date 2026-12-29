@@ -197,7 +197,7 @@ public sealed partial class StudioModule
         {
             var id = (string?)item["id"] ?? "";
             if (!seen.Add(id)) continue;
-            var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+            var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
             var cls = Canonical((string?)item["class"]);
             var predefinedGiven = item.ContainsKey("predefinedType");
             var predefined = (string?)item["predefinedType"];

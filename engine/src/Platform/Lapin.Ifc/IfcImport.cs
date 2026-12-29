@@ -157,11 +157,12 @@ public static partial class IfcImport
     }
 
     /// <summary>A read IFC file as a link (the survey read it already).</summary>
-    public static IfcImportResult Link(Session session, StepFile file, string name, string? path, IfcImportOptions? options, out Diff diff, string? existing = null, string kind = "ifc", JsonObject? linkOptions = null)
+    public static IfcImportResult Link(Session session, StepFile file, string name, string? path, IfcImportOptions? options, out Diff diff, string? existing = null, string kind = "ifc", JsonObject? linkOptions = null,
+        Action<IEdit, Entity>? after = null, string? label = null)
     {
         var reader = new Reader(session, file, options ?? new IfcImportOptions()) { ReadProcesses = false, Linking = true };
         string? linkId = null;
-        diff = session.Edit(existing != null ? $"Reload {name}" : $"Link {name}", edit =>
+        diff = session.Edit(label ?? (existing != null ? $"Reload {name}" : $"Link {name}"), edit =>
         {
             Entity link;
             if (existing != null)
@@ -175,6 +176,8 @@ public static partial class IfcImport
             reader.Apply(edit);
             Links.Tag(edit, link.Id, edit.Model.Entities.Select(e => e.Id).Where(id => !before.Contains(id)).ToList());
             linkId = link.Id;
+            // What the caller does with it in the same step (a link held apart made native: its tags and the link gone).
+            after?.Invoke(edit, edit.Model.Get(link.Id)!);
         });
         reader.Measure(session);
         var r = reader.Result();
@@ -1052,7 +1055,7 @@ public static partial class IfcImport
                 // Its Category when it is one of the materials' (Finish, Insulation…; the forum's topic #30); Core (LoadBearing) marks the core.
                 Category: Str(l[5]) is { } cat ? Lapin.Platform.Materials.Categories.FirstOrDefault(c => string.Equals(c, cat, StringComparison.OrdinalIgnoreCase)) : null,
                 ExtendDown: LayerJoin(l.Id, "ExtendToFloorBelow"), ExtendUp: LayerJoin(l.Id, "ExtendToFloorAbove"),
-                ThermalResistance: LayerResistance(l.Id), DeclaredSd: LayerSd(l.Id))).ToList();
+                ThermalResistance: LayerResistance(l.Id), DeclaredSd: LayerSd(l.Id), Wraps: LayerJoin(l.Id, "WrapsAtEnds"))).ToList();
             id = Step.Guid(ownerId, "layerset");
             Put(edit, id, IfcClass.MaterialLayerSet, Str(set[1]) ?? "Layers", Layers.Write(layers), null, counts: false);
             return layerSets[fileSet] = id;
@@ -1333,6 +1336,10 @@ public static partial class IfcImport
             var storey = StoreyFor(e.Id);
             relations.Add(x => Contain(x, gid, storey));
             if (intent.Host is { } host) relations.Add(x => Relate(x, null, IfcClass.RelVoidsElement, host, gid));
+            // A part of one of Lapin's own (IfcExport.CurtainWallParts: a curtain wall's door, a mounting box's device, a placed part's
+            // member) is its part again (audit 28.12.2026): without it a curtain wall's door came back beside its wall, its cell glazed too.
+            if (partParents.TryGetValue(e.Id, out var wholeId) && f.Entities.GetValueOrDefault(wholeId) is { } whole && IntentOf(whole.Id) != null && Str(whole[0]) is { } wholeGid)
+                relations.Add(x => { if (x.Model.Get(wholeGid) != null && x.Model.Get(gid) != null) x.Relate(IfcClass.RelAggregates, wholeGid, gid); });
             foreach (var rel in Rels.TypeOf[e.Id])
                 if (typeIds.TryGetValue(Ref(rel[5]), out var typeId)) relations.Add(x => Relate(x, null, IfcClass.RelDefinesByType, typeId, gid));
             foreach (var rel in Rels.MaterialOf[e.Id])
@@ -1471,7 +1478,7 @@ public static partial class IfcImport
             var centre = shared is var (_, at) ? at.Apply(body.Centre) : body.Centre;
             if (body.Hash != null && body.Parts.Count > 0) hashUses.AddOrUpdate(body.Hash, 1, (_, n) => n + 1);
             return new Prepared(shared, body, centre, o.Pseudo && IsPseudo(e), plan2d, sections2d, elevations2d, model.Describe(e.Id), PropertiesJson(e.Id),
-                IfcCarry.Capture(f, carryIndex.Value, e, Seed, o.Keeps, o.Numbers), kept);
+                IfcCarry.Capture(f, CarryIndex, e, Seed, o.Keeps, o.Numbers), kept);
         }
 
         /// <summary>The references whose openings no boolean could cut (none at hand, or a body not closed): drawn whole, their openings kept for the export.</summary>
@@ -1510,8 +1517,17 @@ public static partial class IfcImport
             return list;
         }
 
-        /// <summary>The relationships the carried IFC is read through, indexed once (on the first core that asks).</summary>
-        readonly Lazy<IfcCarry.Index> carryIndex = new(() => new IfcCarry.Index(f), LazyThreadSafetyMode.ExecutionAndPublication);
+        /// <summary>The relationships the carried IFC is read through, indexed once (on the first core that asks); what it carries in SI, by the project's units (report #384).</summary>
+        IfcCarry.Index CarryIndex
+        {
+            get
+            {
+                if (carryIndexMade is { } made) return made;
+                lock (carryLock) return carryIndexMade ??= new IfcCarry.Index(f, model.ProjectUnit);
+            }
+        }
+        volatile IfcCarry.Index? carryIndexMade;
+        readonly object carryLock = new();
 
         /// <summary>What the records' ids derive from: the file's project, so importing again finds them.</summary>
         string Seed => seed ??= Str(f.OfType("IFCPROJECT").FirstOrDefault()?[0]) ?? "ifc";
@@ -1620,7 +1636,7 @@ public static partial class IfcImport
         /// </summary>
         Vec3? LayerAxis(StepEntity e)
         {
-            if (!carryIndex.Value.MaterialOf.TryGetValue(e.Id, out var mat) || f.Entities.GetValueOrDefault(mat.Material) is not { } m) return null;
+            if (!CarryIndex.MaterialOf.TryGetValue(e.Id, out var mat) || f.Entities.GetValueOrDefault(mat.Material) is not { } m) return null;
             string? direction = m.Type switch
             {
                 "IFCMATERIALLAYERSETUSAGE" => Enum(m[1]),

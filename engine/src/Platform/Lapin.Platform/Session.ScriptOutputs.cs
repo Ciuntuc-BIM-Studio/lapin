@@ -8,8 +8,8 @@ namespace Lapin.Platform;
 /// decision 3502). <c>doc.begin {label, outputs: {source, cells | cell, mode?, keep?}}</c> opens the step as any begin,
 /// then, inside it: (1) deletes what each replacing cell's last run created and is still in the model; (2) puts back the
 /// values it changed on other elements where nobody changed them since (the others are kept and listed); and gets the
-/// old ids ready (<see cref="History.Reuse"/>) so that (3) what the run creates (4) takes them, the n-th new entity of a
-/// class the n-th old one's id. <c>doc.cell {cell}</c> marks where the next cell of a Run all begins. <c>doc.commit</c>
+/// old ids ready (<see cref="History.Reuse"/>) so that (3) what the run creates (4) takes them, each the id of the old
+/// entity made at the same step (the same key, else the n-th of its class made, decision 4330). <c>doc.cell {cell}</c> marks where the next cell of a Run all begins. <c>doc.commit</c>
 /// records, from the step's own changes, what each cell made (<see cref="ScriptOutputs"/>), then keeps the step: one
 /// undo step, so Undo brings back the previous result with its record. A rollback leaves everything as it was.
 /// </summary>
@@ -35,6 +35,32 @@ public sealed partial class Session
         /// <c>IfcMember</c> by <c>studio.setClass</c>) takes back its own id, not the n-th id of the class it ended as.
         /// </summary>
         public Dictionary<string, string> MadeAs { get; } = new(StringComparer.Ordinal);
+        /// <summary>The old ids to give and what the run made, in order, with their keys (<see cref="IdReuse"/>).</summary>
+        public IdReuse Pool { get; set; } = new();
+        /// <summary>
+        /// The materials step (1) kept because a kept type names them by their name, by that name: a cell that makes one again with
+        /// <c>material.create</c> gets the kept one back, not the refusal of a second material of the name (<see cref="TakeKeptMaterial"/>).
+        /// </summary>
+        public Dictionary<string, string> KeptByName { get; } = new(StringComparer.OrdinalIgnoreCase);
+        /// <summary>The outputs of the cells' last runs that step (1) found still in the model.</summary>
+        public HashSet<string> Recorded { get; } = new(StringComparer.Ordinal);
+        /// <summary>The kept materials a cell made again (<see cref="TakeKeptMaterial"/>), each with the cell that did: that cell's output once more, so the next run asks the same of them.</summary>
+        public Dictionary<string, string> Taken { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>What an edit that fails must give back of <see cref="KeptByName"/> and <see cref="Taken"/>: the model's rollback does not reach them. Null when no kept material waits to be made again.</summary>
+        public (Dictionary<string, string> Kept, Dictionary<string, string> Taken)? SaveReuse() =>
+            KeptByName.Count == 0 ? null : (new(KeptByName, KeptByName.Comparer), new(Taken, Taken.Comparer));
+
+        public void RestoreReuse((Dictionary<string, string> Kept, Dictionary<string, string> Taken)? saved)
+        {
+            if (saved is not { } was) return;
+            var (kept, taken) = was;
+            KeptByName.Clear();
+            foreach (var (name, id) in kept) KeptByName[name] = id;
+            Taken.Clear();
+            foreach (var (id, cell) in taken) Taken[id] = cell;
+        }
+
         public string Current => Marks.Count > 0 ? Marks[^1].Cell : Spec.Cells[0].Id;
     }
 
@@ -73,7 +99,7 @@ public sealed partial class Session
                     // Changed by hand since, and the user said Keep mine: it stays, theirs now, and its id is not given again.
                     if (now != null && spec.Keep && ScriptOutputs.Hash(now) != made.Hash) { run.KeptEdited.Add(made.Id); continue; }
                     if (now != null) deleting.Add(made.Id);
-                    pool.Add(made.Class, made.Id);
+                    pool.Add(made.Class, made.Id, key: made.Key);
                 }
                 foreach (var c in r.Changes)
                 {
@@ -92,7 +118,7 @@ public sealed partial class Session
             {
                 var t = Commit(label, edit =>
                 {
-                    if (deleting.Count > 0) deletedElements = DeleteOutputs(edit, deleting);
+                    if (deleting.Count > 0) deletedElements = DeleteOutputs(edit, deleting, restoring, run);
                     foreach (var e in restoring) if (edit.Model.Get(e.Id) != null) edit.Replace(e);
                 }, Author);
                 if (t != null)
@@ -104,7 +130,9 @@ public sealed partial class Session
                     diff = DiffAfter(t);
                 }
             }
-            _history.Reuse = pool.Count > 0 ? pool : null;
+            // Kept even when empty: it notes what the run makes, in order, with each one's key, for the record.
+            run.Pool = pool;
+            _history.Reuse = pool;
             _cellRun = run;
             return new JsonObject
             {
@@ -127,7 +155,7 @@ public sealed partial class Session
     /// elements first; then the types and resources they made (a default wall type, its materials) only when nothing else
     /// still uses them, so a wall drawn since with the cell's type keeps it (it stays, the project's from then on).
     /// </summary>
-    int DeleteOutputs(IEdit edit, IReadOnlyList<string> ids)
+    int DeleteOutputs(IEdit edit, IReadOnlyList<string> ids, IReadOnlyList<Entity> restoring, CellRun run)
     {
         bool Shared(string id) => edit.Model.Get(id) is { } e && (_catalog.Class(e.Class)?.Kind ?? "resource") is "type" or "resource";
         var elements = ids.Where(id => edit.Model.Get(id) != null && !Shared(id)).ToList();
@@ -140,10 +168,20 @@ public sealed partial class Session
         bool Stays(string x) => !rest.Contains(x) || used.Contains(x);
         void Named(Entity e, Dictionary<string, string> lookup)
         {
-            if (!IdRewrite.Names(e.Attrs, lookup)) return;
+            if (IdRewrite.Names(e.Attrs, lookup))
+                foreach (var id in lookup.Keys.ToList())
+                    if (IdRewrite.Names(e.Attrs, new Dictionary<string, string> { [id] = id })) { used.Add(id); lookup.Remove(id); }
+            // A material is named by its name too (a door type's frame, glass and leaf): one a kept type names is used, though no id says so.
             foreach (var id in lookup.Keys.ToList())
-                if (IdRewrite.Names(e.Attrs, new Dictionary<string, string> { [id] = id })) { used.Add(id); lookup.Remove(id); }
+                if (edit.Model.Get(id) is { Class: IfcClass.Material } mat && DraftingResources.NamesMaterial(e.Attrs, mat.Name)) { used.Add(id); lookup.Remove(id); }
         }
+        // What step (2) puts back names only what it names after that: a type the cell gave its new material no longer
+        // names it once restored, so the material is no one's. Two cells' records can both say they put the same element back:
+        // the last one is what the step puts back. The same holds for a kept output that a record puts back (Run all, a cell
+        // that changed a type another cell made).
+        var putBack = new Dictionary<string, Entity>(StringComparer.Ordinal);
+        foreach (var r in restoring) putBack[r.Id] = r;
+        Entity AsPutBack(Entity e) => putBack.GetValueOrDefault(e.Id) ?? e;
         var first = true;
         for (var before = -1; before != used.Count;)
         {
@@ -157,15 +195,40 @@ public sealed partial class Session
             {
                 foreach (var e in _store.AnyOrder)
                     // The cells' own records name everything they made: they do not keep it.
-                    if (!rest.Contains(e.Id) && e.Class is not (ScriptOutputs.Class or NotebookResults.Class)) Named(e, lookup);
+                    if (!rest.Contains(e.Id) && e.Class is not (ScriptOutputs.Class or NotebookResults.Class)) Named(AsPutBack(e), lookup);
                 first = false;
             }
             foreach (var id in used.ToList())
-                if (edit.Model.Get(id) is { } kept) Named(kept, lookup);
+                if (edit.Model.Get(id) is { } kept) Named(AsPutBack(kept), lookup);
         }
+        // A kept material a cell makes again with material.create gets that material back (TakeKeptMaterial), whether a kept type
+        // names it by its name or by its id (a layer set of a wall type a wall drawn since uses): not the refusal of a second one.
+        foreach (var id in used)
+            if (edit.Model.Get(id) is { Class: IfcClass.Material } mat) run.KeptByName[mat.Name] = id;
+        // What the cells' records list and step (1) kept: an image among them that a material made again no longer uses may go with
+        // it; one the project had apart from the cells stays (DraftingResources.Remake).
+        run.Recorded.UnionWith(rest);
         var free = rest.Where(id => !used.Contains(id)).ToList();
         if (free.Count > 0) RunIn(edit, "element.delete", new JsonObject { ["ids"] = new JsonArray([.. free.Select(x => (JsonNode)x)]) });
         return elements.Count;
+    }
+
+    /// <summary>
+    /// <c>material.create</c> in a replacement run, for a name step (1) kept a material under (a kept type names it): that material,
+    /// made as the command makes one (<see cref="DraftingResources.Remake"/>). A script that makes its materials with this command runs again as it did when step (1) took
+    /// them away; a second one of the name in the run is the refusal it always was. Null for any other call.
+    /// </summary>
+    JsonNode? TakeKeptMaterial(ICommandContext ctx, CellRun run, JsonObject args)
+    {
+        if (run.KeptByName.Count == 0 || args["name"] is not JsonValue v || !v.TryGetValue<string>(out var given)) return null;
+        var name = given.Trim();
+        if (!run.KeptByName.TryGetValue(name, out var id) || ctx.Model.Get(id) is not { Class: IfcClass.Material } mat || !string.Equals(mat.Name, name, StringComparison.OrdinalIgnoreCase)) return null;
+        DraftingResources.Remake(ctx, mat, name, args, run.Recorded.Contains);
+        // Taken only once it is given what the call said: a call that failed leaves the material for the call tried next.
+        run.KeptByName.Remove(name);
+        run.Taken[id] = run.Current;
+        run.Pool.MakeAgain(id);
+        return new JsonObject { ["id"] = id };
     }
 
     /// <summary>The ids to give again, with the places they had in the model (known once they are deleted), in the order of the records.</summary>
@@ -175,7 +238,7 @@ public sealed partial class Session
         foreach (var cell in spec.Cells.Where(c => !c.Append))
             if (ScriptOutputs.Find(_store, spec.Source, cell.Id) is { } record)
                 foreach (var made in ScriptOutputs.Read(record).Created)
-                    if (!run.KeptEdited.Contains(made.Id)) pool.Add(made.Class, made.Id, orders.TryGetValue(made.Id, out var o) ? o : null);
+                    if (!run.KeptEdited.Contains(made.Id)) pool.Add(made.Class, made.Id, orders.TryGetValue(made.Id, out var o) ? o : null, made.Key);
         return pool;
     }
 
@@ -239,9 +302,11 @@ public sealed partial class Session
             if ((c.Before ?? c.After)!.Class is ScriptOutputs.Class or NotebookResults.Class) continue;
             if (c.After is not { } after) continue;
             if (ScriptOutputs.Owned(_catalog, _store, after)) continue;
+            // A kept material the cell made again is the cell's output as it was, whatever the call changed on it (added below).
+            if (run.Taken.ContainsKey(c.Id)) continue;
             if (c.Before == null || run.Deleted.Contains(c.Id))
             {
-                created[CellOf(c.Id)].Add(new(c.Id, run.MadeAs.GetValueOrDefault(c.Id) ?? after.Class, ScriptOutputs.Hash(after)));
+                created[CellOf(c.Id)].Add(new(c.Id, run.MadeAs.GetValueOrDefault(c.Id) ?? after.Class, ScriptOutputs.Hash(after), run.Pool.MadeAt(c.Id)?.Key));
                 continue;
             }
             if (run.Restored.TryGetValue(c.Id, out var restored))
@@ -255,6 +320,17 @@ public sealed partial class Session
                 changed[CellOf(c.Id)].Add(new(c.Id, ScriptOutputs.Hash(after), ScriptOutputs.BeforeOf(c.Before)));
         }
 
+        foreach (var (id, cell) in run.Taken)
+            if (_store.Get(id) is { } taken) created[cell].Add(new(id, taken.Class, ScriptOutputs.Hash(taken), run.Pool.MadeAt(id)?.Key));
+
+        // In the order they were made (decision 4330): the step lists an id taken again where step (1) deleted it, so the
+        // model's order, which is not the order openings, doors and windows were made in (FINDINGS.md §13).
+        foreach (var list in created.Values)
+        {
+            var sorted = list.Select((m, i) => (m, i)).OrderBy(x => run.Pool.MadeAt(x.m.Id)?.At ?? int.MaxValue).ThenBy(x => x.i).Select(x => x.m).ToList();
+            list.Clear();
+            list.AddRange(sorted);
+        }
         var now = DateTimeOffset.UtcNow.ToString("O");
         var records = new List<(Entity? Old, ScriptOutputs.Record? New)>();
         foreach (var cell in spec.Cells)

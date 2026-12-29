@@ -8,10 +8,13 @@ import { notify, useUi } from '../app/store';
 import { execute, useSession } from '../engine/session';
 import { copyable } from '../modules/core/CopyToStoreysDialog';
 import { drawableElement } from '../modules/core/shopDrawing';
+import { openElementViews } from '../modules/core/elementViews';
 import { editSelectedGroup, groupSelection, removeFromGroup, ungroupSelection } from '../modules/core/groupTools';
 import { GROUP, groupKindOf, groupOf, membersOf } from '../platform/groups';
 import { allTools, similarFor, typeEditorOf } from '../platform/modules';
 import { openTypeDialog } from './typeToEdit';
+import { phrase } from './prompts';
+import { askLength } from './AskBox';
 import { hasModule } from '../platform/brand';
 import { typeOf } from '../engine/model';
 import { hiddenHere, useShownHere } from '../viewport/cad/shown';
@@ -22,11 +25,13 @@ import { useScope } from '../platform/scope';
 import type { MenuItem } from './ContextMenu';
 import type { NodeDto, RelationDto } from '../engine/protocol';
 import { bindingText } from '../app/commands';
+import { modifyItems } from './modifyMenu';
 import { offsetMenuItems } from '../viewport/outlineOffset';
 import { SCALE_IMAGE_TOOL, scalableTrace, startScaleImage } from '../modules/drafting/scaleImage';
 import { shapeOpItems } from '../modules/drafting/shapeBooleans';
 import { explodeOffered, savePartOffered } from '../modules/studio/savePartModel';
 import { optionable, ownOptions, useOptionSets } from '../modules/options/model';
+import { letLabelsMove, placedByHand } from '../modules/drafting/labelsByHand';
 
 /** Group, Ungroup, Edit group, Remove from group: those that apply to the selection. */
 export function groupItems(): MenuItem[] {
@@ -43,6 +48,7 @@ export function groupItems(): MenuItem[] {
     const node = groups.length === 1 ? nodes.get(groups[0]) : undefined;
     if (kind && node) items.push({ label: kind.openLabel, onSelect: () => kind.open(node) });
     items.push({ label: kind?.ungroupLabel ?? 'Ungroup', onSelect: () => void ungroupSelection() });
+    if (kind?.remove && node) { const remove = kind.remove; items.push({ label: remove.label, onSelect: () => void remove.run(node) }); }
     if (groups.length === 1) items.push({ label: 'Edit group', onSelect: editSelectedGroup });
   }
   if (useScope.getState().scope && selected.some((id) => groupOf(id))) items.push({ label: 'Remove from group', onSelect: () => void removeFromGroup() });
@@ -161,6 +167,32 @@ export function wallDirectionItems(): MenuItem[] {
   ];
 }
 
+/**
+ * Beams already drawn set under what is over them, once (decision 3783; docs/plan-slanted-members.md §5): both tops on the
+ * underside at their ends, less an offset asked. With one roof or slab selected besides, under that one; else under the lowest
+ * roof over each. One undo step; the beams do not follow it afterwards.
+ */
+export function beamUnderItems(): MenuItem[] {
+  const { selected } = useUi.getState();
+  const nodes = useSession.getState().nodes;
+  const beams = selected.filter((id) => { const n = nodes.get(id); return n?.type === 'IfcBeam' && n.editable; });
+  if (!beams.length || !hasModule('structure')) return [];
+  const rest = selected.filter((id) => !beams.includes(id));
+  const target = rest.length === 1 && ['IfcRoof', 'IfcSlab'].includes(nodes.get(rest[0])?.type ?? '') ? rest[0] : null;
+  if (rest.length && !target) return [];
+  const put = async (offset: number) => {
+    const r = await execute('structure.beamToPlanes', { ids: beams, offset, ...(target ? { targetId: target } : {}) }) as { under?: string[] } | null;
+    if (r?.under?.length) notify(phrase('Set under {under}.', { under: r.under.join(', ') }));
+  };
+  return [
+    { label: target ? 'Put under the selected roof or slab' : 'Put under the roof', onSelect: () => void put(0) },
+    { label: target ? 'Put under the selected roof or slab, with an offset…' : 'Put under the roof, with an offset…', onSelect: async () => {
+      const v = await askLength('Put under the roof', 'Offset under its underside', 0);
+      if (v != null) await put(v);
+    } },
+  ];
+}
+
 /** Finish edges… on a floor selected alone (forum topic 390, decision 1204): its edges and soffit finished as the facade is. */
 export function finishEdgesItems(): MenuItem[] {
   const { selected } = useUi.getState();
@@ -262,8 +294,16 @@ export function selectionItems(): MenuItem[] {
     { label: 'Copy to storeys…', onSelect: () => useUi.setState({ dialog: 'copyToStoreys' }) },
     { label: 'Move to storey…', onSelect: () => useUi.setState({ dialog: 'moveToStorey' }) },
   ] : [];
-  const shop: MenuItem[] = drawableElement(selected, useSession.getState().nodes) ? [{ label: 'Make drawing…', onSelect: () => useUi.setState({ dialog: 'shopDrawing' }) }] : [];
-  return [...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...exportSelectionItems(), ...designOptionItems(), ...wallFromSolidsItems(), ...wallDirectionItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...savePartItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
+  const drawable = drawableElement(selected, useSession.getState().nodes);
+  // Its views (decision 579): those it has, opened, and the ones it can have, made (elementView.roles).
+  const shop: MenuItem[] = drawable ? [{ label: 'Make drawing…', onSelect: () => useUi.setState({ dialog: 'shopDrawing' }) }, { label: 'Element views…', onSelect: () => void openElementViews(drawable) }] : [];
+  return [...modifyItems(bindingText), ...offsetMenuItems(), ...letLabelsMoveItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...exportSelectionItems(), ...designOptionItems(), ...wallFromSolidsItems(), ...wallDirectionItems(), ...beamUnderItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...savePartItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
+}
+
+/** Let it move with the others, on the right-click menu when the selection holds a text or a tag placed by hand. */
+export function letLabelsMoveItems(): MenuItem[] {
+  const ids = placedByHand(useUi.getState().selected, useSession.getState().nodes);
+  return ids.length ? [{ label: 'Let it move with the others', onSelect: () => void letLabelsMove(ids) }] : [];
 }
 
 /**

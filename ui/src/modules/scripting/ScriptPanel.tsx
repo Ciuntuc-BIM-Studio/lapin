@@ -153,7 +153,7 @@ function OllamaPicker() {
       ) : (
         <span className="muted small">{ollama?.running ? 'No model' : 'Ollama offline'}</span>
       )}
-      <button type="button" className="icon" title="Look for the Ollama models again" onClick={() => void refreshOllama()}><RefreshCw size={12} /></button>
+      <button type="button" className="icon" title="Look for the Ollama models again" aria-label="Look for the Ollama models again" onClick={() => void refreshOllama()}><RefreshCw size={12} /></button>
     </div>
   );
 }
@@ -167,7 +167,7 @@ function Library() {
   return (
     <div className="script-library" data-field="script-library">
       <div className="script-library-head"><span className="panel-title">Mine</span>
-        <button type="button" className="icon" title="New notebook" data-action="script-new" onClick={() => newScript()}><FilePlus size={14} /></button></div>
+        <button type="button" className="icon" title="New notebook" aria-label="New notebook" data-action="script-new" onClick={() => newScript()}><FilePlus size={14} /></button></div>
       <div className="script-files">
         {files.length === 0 && <p className="muted small">Saved scripts and notebooks show here: plain .py files in your folder.</p>}
         {files.map((f) => (
@@ -257,7 +257,7 @@ function RecorderTab() {
         <label className="script-check" title="A command on the window's selection is written lapin.selection(), so the script works on what is selected when it runs">
           <input type="checkbox" checked={useSelection} onChange={(e) => useScripting.setState({ recordSelection: e.target.checked })} /> <span>Selection as lapin.selection()</span>
         </label>
-        <button type="button" className="icon" title="Clear the recording" disabled={!recorded.length} onClick={clearRecording}><Eraser size={14} /></button>
+        <button type="button" className="icon" title="Clear the recording" aria-label="Clear the recording" disabled={!recorded.length} onClick={clearRecording}><Eraser size={14} /></button>
       </div>
       <div className="script-output" data-field="script-recorder">
         {recorded.length === 0
@@ -290,8 +290,8 @@ function TerminalPane() {
             {recording && <span className="script-rec-dot" aria-hidden />}Recorder</button>
         </div>
         <div className="nb-term-actions">
-          {tab === 'console' && <button type="button" className="icon" title="Clear the terminal" onClick={clearConsole}><Eraser size={14} /></button>}
-          <button type="button" className="icon" title="Hide the terminal" onClick={() => useScripting.setState({ terminalOpen: false })}><X size={14} /></button>
+          {tab === 'console' && <button type="button" className="icon" title="Clear the terminal" aria-label="Clear the terminal" onClick={clearConsole}><Eraser size={14} /></button>}
+          <button type="button" className="icon" title="Hide the terminal" aria-label="Hide the terminal" onClick={() => useScripting.setState({ terminalOpen: false })}><X size={14} /></button>
         </div>
       </div>
       {tab === 'console' ? <ConsoleTab /> : <RecorderTab />}
@@ -417,10 +417,10 @@ function CellCard({ cell, index, total, active, spaces }: {
             <button type="button" className="btn nb-btn-sm" disabled={running || aiBusyCellId != null} onClick={() => void cellToGraph(cell.id)} title="Convert this Python cell into a visual graph">
               <Workflow size={12} /> To graph
             </button>
-            <button type="button" className="icon" data-action="nb-select-made" onClick={() => void selectCellOutputs(cell.id)} title="Select what this cell made">
+            <button type="button" className="icon" data-action="nb-select-made" onClick={() => void selectCellOutputs(cell.id)} title="Select what this cell made" aria-label="Select what this cell made">
               <MousePointerClick size={13} />
             </button>
-            <button type="button" className="icon" data-action="nb-delete-made" disabled={running} onClick={() => void deleteCellOutputs(cell.id)} title="Delete what this cell made (one undo step)">
+            <button type="button" className="icon" data-action="nb-delete-made" disabled={running} onClick={() => void deleteCellOutputs(cell.id)} title="Delete what this cell made (one undo step)" aria-label="Delete what this cell made (one undo step)">
               <PackageX size={13} />
             </button>
             {cell.lastError && !engineInBrowser && (
@@ -475,14 +475,14 @@ function CellCard({ cell, index, total, active, spaces }: {
           className="icon"
           data-action="nb-toggle-context"
           aria-pressed={!!cell.noContext}
-          title={cell.noContext ? 'Not in context: the AI prompts below leave this cell out' : 'In context: the AI prompts below see this cell (click to leave it out)'}
+          title={cell.noContext ? 'Not in context: the AI prompts below leave this cell out' : 'In context: the AI prompts below see this cell (click to leave it out)'} aria-label={cell.noContext ? 'Not in context: the AI prompts below leave this cell out' : 'In context: the AI prompts below see this cell (click to leave it out)'}
           onClick={() => toggleCellContext(cell.id)}
         >
           {cell.noContext ? <EyeOff size={13} /> : <Eye size={13} />}
         </button>
-        <button type="button" className="icon" disabled={index === 0} title="Move the cell up" onClick={() => moveCellBy(index, -1)}><ArrowUp size={13} /></button>
-        <button type="button" className="icon" disabled={index === total - 1} title="Move the cell down" onClick={() => moveCellBy(index, 1)}><ArrowDown size={13} /></button>
-        <button type="button" className="icon" title="Delete the cell" onClick={() => deleteCell(cell.id)}><Trash2 size={13} /></button>
+        <button type="button" className="icon" disabled={index === 0} title="Move the cell up" aria-label="Move the cell up" onClick={() => moveCellBy(index, -1)}><ArrowUp size={13} /></button>
+        <button type="button" className="icon" disabled={index === total - 1} title="Move the cell down" aria-label="Move the cell down" onClick={() => moveCellBy(index, 1)}><ArrowDown size={13} /></button>
+        <button type="button" className="icon" title="Delete the cell" aria-label="Delete the cell" onClick={() => deleteCell(cell.id)}><Trash2 size={13} /></button>
       </div>
 
       <div className="nb-cell-body">
@@ -563,7 +563,7 @@ function CellCard({ cell, index, total, active, spaces }: {
                 <Sparkles size={12} /> Convert with Ollama
               </button>
             )}
-            <button type="button" className="icon" title="Close" onClick={dismissGraphWarning}><X size={13} /></button>
+            <button type="button" className="icon" title="Close" aria-label="Close" onClick={dismissGraphWarning}><X size={13} /></button>
           </div>
         </div>
       )}
@@ -572,7 +572,7 @@ function CellCard({ cell, index, total, active, spaces }: {
         <div className="nb-cell-outputs">
           <div className="nb-cell-outputs-head">
             <span className="muted small">Output</span>
-            <button type="button" className="icon" title="Clear the cell's output" onClick={() => clearCellOutputs(cell.id)}><Eraser size={12} /></button>
+            <button type="button" className="icon" title="Clear the cell's output" aria-label="Clear the cell's output" onClick={() => clearCellOutputs(cell.id)}><Eraser size={12} /></button>
           </div>
           {cell.outputs.map((o, i) => (
             <pre key={i} className={`script-line ${o.kind}`} {...(o.own ? {} : { 'data-no-i18n': '' })}>{o.text}{o.action && <PrefsLink />}</pre>
@@ -624,7 +624,7 @@ export function ScriptPanel() {
   return (
     <section className="nb-view" aria-label="Python notebook" data-panel="script" data-field="script-panel" onKeyDown={keepKeys}>
       <div className="nb-head">
-        <button type="button" className={`icon${s.libraryOpen ? ' on' : ''}`} title="Show or hide the library" onClick={() => useScripting.setState({ libraryOpen: !s.libraryOpen })}><PanelLeft size={14} /></button>
+        <button type="button" className={`icon${s.libraryOpen ? ' on' : ''}`} title="Show or hide the library" aria-label="Show or hide the library" onClick={() => useScripting.setState({ libraryOpen: !s.libraryOpen })}><PanelLeft size={14} /></button>
         <SquareTerminal size={14} />
         <input
           type="text"
@@ -676,17 +676,17 @@ export function ScriptPanel() {
 
         {header?.tool && <span className="muted small script-tool-name" title="Its tool in My tools (the script's header)" data-field="script-tool"><span>Tool:</span> <b data-no-i18n>{header.tool}</b></span>}
         {project && trusted && (
-          <button type="button" className="icon" data-action="script-untrust" title="Forget trust: this script asks again before it runs, and its tools leave My tools" onClick={() => void forgetTrust(project.sha256)}>
+          <button type="button" className="icon" data-action="script-untrust" title="Forget trust: this script asks again before it runs, and its tools leave My tools" aria-label="Forget trust: this script asks again before it runs, and its tools leave My tools" onClick={() => void forgetTrust(project.sha256)}>
             <ShieldOff size={14} />
           </button>
         )}
         {!engineInBrowser && (
           <>
-            <button type="button" className="icon" data-action="script-save" title="Save in Mine" onClick={() => void save()}><Save size={14} /></button>
-            <button type="button" className="icon" data-action="script-save-project" title="Save in the project (one undo step; it goes with the file)" onClick={() => void keep()}><FolderInput size={14} /></button>
-            <button type="button" className="icon" data-action="script-reveal" title="Open in external editor" disabled={!s.file} onClick={() => void reveal()}><ExternalLink size={14} /></button>
-            <button type="button" className="icon" data-action="script-delete" title={project ? 'Delete from the project (Undo brings it back)' : 'Delete from Mine'} disabled={!s.file && !project} onClick={() => void (project ? deleteFromProject() : deleteScript())}><Trash2 size={14} /></button>
-            <button type="button" className={`icon${s.terminalOpen ? ' on' : ''}`} title="Show or hide the terminal" onClick={() => useScripting.setState({ terminalOpen: !s.terminalOpen })}><PanelBottom size={14} /></button>
+            <button type="button" className="icon" data-action="script-save" title="Save in Mine" aria-label="Save in Mine" onClick={() => void save()}><Save size={14} /></button>
+            <button type="button" className="icon" data-action="script-save-project" title="Save in the project (one undo step; it goes with the file)" aria-label="Save in the project (one undo step; it goes with the file)" onClick={() => void keep()}><FolderInput size={14} /></button>
+            <button type="button" className="icon" data-action="script-reveal" title="Open in external editor" aria-label="Open in external editor" disabled={!s.file} onClick={() => void reveal()}><ExternalLink size={14} /></button>
+            <button type="button" className="icon" data-action="script-delete" title={project ? 'Delete from the project (Undo brings it back)' : 'Delete from Mine'} aria-label={project ? 'Delete from the project (Undo brings it back)' : 'Delete from Mine'} disabled={!s.file && !project} onClick={() => void (project ? deleteFromProject() : deleteScript())}><Trash2 size={14} /></button>
+            <button type="button" className={`icon${s.terminalOpen ? ' on' : ''}`} title="Show or hide the terminal" aria-label="Show or hide the terminal" onClick={() => useScripting.setState({ terminalOpen: !s.terminalOpen })}><PanelBottom size={14} /></button>
           </>
         )}
       </div>

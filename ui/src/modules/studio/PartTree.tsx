@@ -25,6 +25,8 @@ import { EditBodyForm } from './PartBodyForm';
 import { EditPanelForm } from './PanelBodyForm';
 import type { PanelInfo } from './panels';
 import { FreeBodyForm } from './PartFreeForm';
+import { EditRoundForm } from './PartRoundForm';
+import { isRoundBody } from './roundBodyModel';
 import { enterPartCage } from './subdStore';
 import { PartSteps } from './PartSteps';
 import { enterPartSketch } from './PartSketchEdit';
@@ -101,13 +103,14 @@ function BodyItem({ tree, entry, index, count, sketches }: { tree: PartTree; ent
         {mode && <span className={`badge small${mode === 'cutter' ? ' cutter' : ''}`} data-part-body-mode={mode}>{mode === 'join' ? 'Join' : mode === 'cutter' ? 'Cutter' : mode === 'driving' ? 'Driving body' : 'Cut'}</span>}
         {entry.step.when != null && <span className="muted small">made when <span data-no-i18n>{entry.step.when}</span></span>}
         <span className="grow" />
-        <button type="button" className={`icon mini${editing ? ' on' : ''}`} data-part-body-edit={name} title="Change the body: its operation, depth, material" onClick={() => setEditing((e) => !e)}><Pencil size={11} /></button>
-        <button type="button" className="icon mini" title="Earlier" disabled={index === 0} onClick={() => void send('studio.movePartBody', { partId: tree.id, name, to: index - 1 })}><ArrowUp size={11} /></button>
-        <button type="button" className="icon mini" title="Later" disabled={index >= count - 1} onClick={() => void send('studio.movePartBody', { partId: tree.id, name, to: index + 1 })}><ArrowDown size={11} /></button>
-        <button type="button" className="icon mini" data-part-body-remove={name} title="Remove the body" onClick={() => void send('studio.removePartBody', { partId: tree.id, name })}><X size={11} /></button>
+        <button type="button" className={`icon mini${editing ? ' on' : ''}`} data-part-body-edit={name} title="Change the body: its operation, depth, material" aria-label="Change the body: its operation, depth, material" onClick={() => setEditing((e) => !e)}><Pencil size={11} /></button>
+        <button type="button" className="icon mini" title="Earlier" aria-label="Earlier" disabled={index === 0} onClick={() => void send('studio.movePartBody', { partId: tree.id, name, to: index - 1 })}><ArrowUp size={11} /></button>
+        <button type="button" className="icon mini" title="Later" aria-label="Later" disabled={index >= count - 1} onClick={() => void send('studio.movePartBody', { partId: tree.id, name, to: index + 1 })}><ArrowDown size={11} /></button>
+        <button type="button" className="icon mini" data-part-body-remove={name} title="Remove the body" aria-label="Remove the body" onClick={() => void send('studio.removePartBody', { partId: tree.id, name })}><X size={11} /></button>
       </li>
       {editing && entry.body && <li className="form">{free
         ? <FreeBodyForm tree={tree} body={entry.body} name={name} onDone={() => setEditing(false)} />
+        : isRoundBody(entry.body) ? <EditRoundForm tree={tree} body={entry.body} name={name} onDone={() => setEditing(false)} />
         : entry.body.op === 'panel' ? <EditPanelForm tree={tree} body={entry.body as PanelInfo} name={name} onDone={() => setEditing(false)} />
         : <EditBodyForm tree={tree} body={entry.body} sketch={entry.sketch} name={name} onDone={() => setEditing(false)} />}</li>}
       {free && <li className="nested"><button type="button" className="link" data-part-body-shape={name} title="Pull the points of the body's cage in 3D" onClick={() => void enterPartCage(tree.id, name)}><PenTool size={12} />Edit shape</button></li>}
@@ -116,7 +119,7 @@ function BodyItem({ tree, entry, index, count, sketches }: { tree: PartTree; ent
   );
 }
 
-const OP_LABEL: Record<string, string> = { extrude: 'Extrude', revolve: 'Revolve', sweep: 'Sweep', loft: 'Loft', panel: 'Panel' };
+const OP_LABEL: Record<string, string> = { extrude: 'Extrude', revolve: 'Revolve', sweep: 'Sweep', loft: 'Loft', panel: 'Panel', sphere: 'Sphere', torus: 'Torus' };
 
 /** The browser: the origin planes, the bodies in order with their sketch under each, the steps, the elements. */
 export function PartTreePanel() {

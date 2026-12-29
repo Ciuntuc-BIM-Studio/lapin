@@ -1,6 +1,6 @@
 /** Save as symbol… (docs/plan-user-extensibility.md §3): the name, category and scale of the symbol made from the drafting chosen. */
 
-import { backdropClose } from '../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../shell/Dialog';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { notify, select, useUi } from '../../../app/store';
@@ -37,8 +37,8 @@ export function SaveSymbolDialog() {
 
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog tpl-save" role="dialog" aria-label="Save as symbol" data-dialog="save-symbol" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Save as symbol</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+      <div data-enter="own" className="dialog tpl-save" role="dialog" aria-label="Save as symbol" data-dialog="save-symbol" onClick={(e) => e.stopPropagation()}>
+        <header className="dialog-head"><span className="panel-title">Save as symbol</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <label className="doc-info-row"><span className="muted small">Name</span>
             <input autoFocus value={name} onChange={(e) => setName(e.target.value)} data-field="sy-save-name" data-no-i18n onKeyDown={(e) => { if (e.key === 'Enter') void go(); }} /></label>
@@ -52,11 +52,9 @@ export function SaveSymbolDialog() {
             </select></label>
           <label className="row"><input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} data-field="sy-save-replace" />Replace the drafting with the symbol</label>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={!name.trim() || busy} onClick={() => void go()} data-field="sy-save-go">Save</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Save', disabled: !name.trim() || busy, onClick: () => void go(), 'data-field': 'sy-save-go' }} />
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
  * The status bar's chips of Send to renderer (docs/plan-render-bridge.md R3): one per render link, "Twinmotion · house.render.glb ·
  * 12:03", spinning while the file is written, in the error colour when it could not be (the message as its tooltip), with a
  * warning when elements changed storey at the last write (the renderer resets what was changed on them). A click opens its
- * menu: Write now, Edit…, Rename materials in renderer…, Show in folder, Open in Twinmotion / D5, Stop.
+ * menu: Write now, Edit…, Rename materials in renderer…, Show in folder, Open in Twinmotion / D5 / Godot, Stop.
  * The links are asked of the engine when the project opens and whenever a link node changes (made, changed, removed, undone);
  * each write's state comes as a `render.linkState` event.
  */
@@ -56,8 +56,11 @@ function chipMenu(link: RenderLinkDto, x: number, y: number, available: boolean)
     { label: 'Rename materials in renderer…', disabled: !available, onSelect: () => void renameMaterials(link) },
     { label: 'Show in folder', disabled: !desktop, onSelect: () => void openPath(folderOf(link.path)) },
   ];
+  // Godot: Lapin's viewer project beside the file, opened with the program the system gives project.godot (Godot).
+  if (link.target === 'godot')
+    items.push({ label: 'Open in Godot', disabled: !desktop || !link.viewer || !useRenderLinks.getState().states[link.id]?.exists, onSelect: () => { if (link.viewer) void openPath(link.viewer); } });
   // The file opened with the program the system gives its kind: Twinmotion or D5 when they are that program.
-  if (link.target !== 'other')
+  else if (link.target !== 'other')
     items.push({ label: link.target === 'd5' ? 'Open in D5 Render' : 'Open in Twinmotion', disabled: !desktop || !useRenderLinks.getState().states[link.id]?.exists, onSelect: () => void openPath(link.path) });
   items.push({ label: 'Stop', onSelect: () => void execute('render.unlink', { id: link.id }).then((r) => { if (r) notify(phrase('Stopped: the file stays where it is.')); }) });
   openContextMenu(x, y, items);

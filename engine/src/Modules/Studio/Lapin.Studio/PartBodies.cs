@@ -14,9 +14,9 @@ namespace Lapin.Studio;
 /// </summary>
 public static class PartBodies
 {
-    public static readonly string[] Ops = ["extrude", "revolve", "sweep", "loft", PartSubD.Op, PartPanels.Op, PartMesh.Op, PartSculptural.BraidOp, PartSculptural.CarveOp, PartSculptural.ReliefOp];
+    public static readonly string[] Ops = ["extrude", "revolve", "sweep", "loft", PartSubD.Op, PartPanels.Op, PartMesh.Op, PartSculptural.BraidOp, PartSculptural.CarveOp, PartSculptural.ReliefOp, PartPrimitives.Sphere, PartPrimitives.Torus];
     /// <summary>The numbers of a body that may be formulas (its depth and condition aside).</summary>
-    internal static readonly string[] BodyNumbers = ["angle", "taper", "twist", "scaleEnd", "rise", "turns", "thickness", "strands", "pitch", "amplitude", "profileWidth", "profileHeight", "toolDiameter", "vAngle", "startDepth", "midDepth", "endDepth", "rampFraction", "width", "height", "baseThickness", "maxDepth", "borderFade", "cylinderRadius", "dogboneRadius"];
+    internal static readonly string[] BodyNumbers = ["angle", "taper", "twist", "scaleEnd", "twistSteps", "rise", "turns", "thickness", "strands", "pitch", "amplitude", "profileWidth", "profileHeight", "toolDiameter", "vAngle", "startDepth", "midDepth", "endDepth", "rampFraction", "width", "height", "baseThickness", "maxDepth", "borderFade", "cylinderRadius", "dogboneRadius", "radius", PartPrimitives.TubeKey];
     /// <summary>
     /// <c>cutter</c> (decision 1233, docs/plan-cutter-bodies.md): a negative body, never part of the part's own body, taken away from
     /// the other Studio solids and parts of the part's assembly (its group) that it reaches, as a door cuts its wall.
@@ -32,6 +32,15 @@ public static class PartBodies
     public const string Driving = PartPanels.Driving;
     /// <summary>A body's <c>holes</c> when every closed outline inside its own is one.</summary>
     public const string AutoHoles = "auto";
+
+    /// <summary>
+    /// <c>{op: "union", of?: [names]}</c> (the Sagrada Família's finding 9, decision 4367): a step of the part that unites its bodies
+    /// named (every body of its own when <c>of</c> is left out) into the first of them, each touching face sunk a hair into what it
+    /// joins (<see cref="Flush.Sunk"/>) so the one body comes out closed; a name united stands for that body in the steps after.
+    /// Bodies built as an intersection of two (a section turned one way and the other) are united so after both were made, where a
+    /// <c>join</c> would have been cut by the intersection that follows. The first body's material is the body's.
+    /// </summary>
+    public const string Union = "union";
 
     /// <summary>The numbers of a step that may be formulas.</summary>
     internal static readonly string[] StepNumbers = ["distance", "radius", "thickness", "count", "rows", "levels", "angle", "scaleX", "scaleY", "startT", "endT", "repeat", "uRepeat", "vRepeat", "heightScale"];
@@ -190,6 +199,8 @@ public static class PartBodies
         // A fixed body (decision 3805, stage U7): its triangles as kept, moved by its own offset.
         if (PartMesh.Is(b)) return [new(name, material, own.Length < 1e-12 ? PartMesh.Build(b, name) : SolidBuilder.Translate(PartMesh.Build(b, name), own), null)];
         if (PartSculptural.IsSculpturalOp(b)) return PartSculptural.BuildBody(def, b, values, name, _booleans);
+        // A sphere or a torus (the Christmas model's gap 3): no outline, its numbers and its offset.
+        if (PartPrimitives.Is(b)) return [new(name, material, PartPrimitives.Build(b, values, name, own), null)];
         double Number(string key, double none = 0) => b[key] == null ? none : Parts.Eval(b[key], values, $"{name}'s {key}");
         var (outlines, plane, off, sketch) = Source(def, b, values, name);
         var (u, v, n) = Parts.Frame(plane);
@@ -231,7 +242,7 @@ public static class PartBodies
                 case "sweep":
                 {
                     var (line, up) = PartPaths.Of(def, b, values, name, own);
-                    var change = new Solids.SweepShape(Number("twist"), Number("scaleEnd", 1), Number("rise"), Number("turns", 1));
+                    var change = new Solids.SweepShape(Number("twist"), Number("scaleEnd", 1), Number("rise"), Number("turns", 1)) { Upright = Flag(b["upright"]) };
                     var swept = Solids.FollowMe(W(outer), [.. holes.Select(h => (IReadOnlyList<Vec3>)W(h))], line, change, up);
                     Corners(0, p => p);
                     o.Add(new(name, material, swept.Solid ?? throw new CommandException($"{name}: {swept.Problem}"), null));
@@ -239,6 +250,9 @@ public static class PartBodies
                 }
                 case "loft":
                 {
+                    // Every profile, inline ({points, plane?, offset?}) or a sketch, stands at the body's own offset plus its own: its
+                    // offset is from the body's (Sagrada finding 8). match: "index" lines them up corner to corner, "length" by length, none
+                    // (auto) corner to corner when every profile has as many corners (decisions 4352, 4354).
                     var rings = new List<IReadOnlyList<Vec2>> { outer };
                     var worlds = new List<Func<Vec2, Vec3>> { World };
                     foreach (var entry in b["profiles"] as JsonArray ?? [])
@@ -248,8 +262,7 @@ public static class PartBodies
                             var pPlane = (string?)po["plane"] ?? plane;
                             var (su, sv, _) = Parts.Frame(pPlane);
                             var so = own + Parts.Offset(po["offset"], values, name);
-                            var pts = (po["points"] as JsonArray ?? []).OfType<JsonArray>()
-                                .Select(p => new Vec2(Parts.Eval(p[0], values, $"{name}'s profile"), Parts.Eval(p[1], values, $"{name}'s profile"))).ToList();
+                            var pts = CornerRing(po["points"], values, $"{name}'s profile");
                             if (pts.Count < 3) throw new CommandException($"{name}: an inline profile needs at least three corners.");
                             rings.Add(pts);
                             worlds.Add(q => so + su * q.X + sv * q.Y);
@@ -262,7 +275,8 @@ public static class PartBodies
                         rings.Add(PartSketches.Outlines(PartSketches.Solved(s, values), new JsonObject { ["holes"] = AutoHoles }, name)[0].Outer);
                         worlds.Add(q => so2 + su2 * q.X + sv2 * q.Y);
                     }
-                    var lofted = Solids.LoftThrough(rings, worlds, smooth: Flag(b["smooth"]));
+                    var match = Solids.MatchOf((string?)b["match"]) ?? throw new CommandException($"{name}: {Solids.MatchProblem}");
+                    var lofted = Solids.LoftThrough(rings, worlds, smooth: Flag(b["smooth"]), match: match);
                     Corners(0, p => p);
                     o.Add(new(name, material, lofted.Solid ?? throw new CommandException($"{name}: {lofted.Problem}"), null));
                     break;
@@ -279,28 +293,21 @@ public static class PartBodies
                     var start = Flag(b["symmetric"]) ? -depth / 2 : 0;
                     Solid? Prismatic(IReadOnlyList<Vec2> ring, IEnumerable<IReadOnlyList<Vec2>> inner, double s0, double s1) =>
                         Prism.Extrude([.. W(ring).Select(p => p + n * s0)], [.. inner.Select(h => (IReadOnlyList<Vec3>)W(h).Select(p => p + n * s0).ToList())], n * (s1 - s0), "part");
-                    var (taper, twist) = (Number("taper"), Number("twist"));
-                    if (taper != 0 || twist != 0)
+                    var change = new Solids.ExtrusionChange(Number("taper"), Number("twist"), Number("scaleEnd", 1), TwistAbout(b, values, name), (int)Math.Round(Number("twistSteps")));
+                    if (change.Changes)
                     {
-                        if (Math.Abs(taper) >= 89) throw new CommandException($"{name}: a taper is less than 89°.");
-                        var slope = Math.Tan(taper * Math.PI / 180) * Math.Sign(depth);
-                        var mid = new Vec2((outer.Min(p => p.X) + outer.Max(p => p.X)) / 2, (outer.Min(p => p.Y) + outer.Max(p => p.Y)) / 2);
-                        // The outline at a depth: moved in by the taper (its holes out), turned about its middle by its share of the twist.
-                        IReadOnlyList<Vec2> Section(IReadOnlyList<Vec2> ring, bool hole, double s)
+                        if (change.Problem is { } why) throw new CommandException($"{name}: {why}");
+                        var taper = change.Taper;
+                        // The outline at a depth: moved in by the taper (its holes out), grown and turned about the twist's centre by their shares (decision 4348).
+                        var centre = change.Centre(outer);
+                        IReadOnlyList<Vec2> Section(IReadOnlyList<Vec2> ring, bool hole, double s) =>
+                            Solids.ChangedSection(ring, hole, s, start, depth, change, centre)
+                            ?? throw new CommandException($"{name}: the taper is too steep for its outline over this depth, its sides would meet.");
+                        Solid? Changing(IReadOnlyList<Vec2> ring, IReadOnlyList<IReadOnlyList<Vec2>> inner, double s0, double s1)
                         {
-                            var by = slope * (s - start) * (hole ? -1 : 1);
-                            IReadOnlyList<Vec2> r = ring;
-                            if (Math.Abs(by) > 1e-12)
-                            {
-                                r = Solids.Inset(ring, by) ?? throw new CommandException($"{name}: the taper is too steep for its outline over this depth, its sides would meet.");
-                                if (Polygon2.SignedArea(ring) < 0) r = [.. r.Reverse()];
-                            }
-                            var a = twist * Math.PI / 180 * (s - start) / depth;
-                            var (c, sn) = (Math.Cos(a), Math.Sin(a));
-                            return a == 0 ? r : [.. r.Select(p => new Vec2(mid.X + (p.X - mid.X) * c - (p.Y - mid.Y) * sn, mid.Y + (p.X - mid.X) * sn + (p.Y - mid.Y) * c))];
+                            var made = Solids.ExtrudeChanged(ring, inner, World, n, start, depth, s0, s1, change, centre);
+                            return made.Solid ?? throw new CommandException($"{name}: {made.Problem}");
                         }
-                        Solid? Changing(IReadOnlyList<Vec2> ring, IReadOnlyList<IReadOnlyList<Vec2>> inner, double s0, double s1) =>
-                            Solids.ExtrudeChanging(ring, inner, (p, s) => World(p) + n * s, n, s0, s1, twist * (s1 - s0) / depth, Section);
                         var changed = Changing(outer, [.. holes], start, start + depth) ?? throw new CommandException($"{name} could not be pushed so.");
                         var e = 0;
                         foreach (var ring in holes.Prepend(outer))
@@ -367,10 +374,113 @@ public static class PartBodies
         {
             var sketch = PartSketches.Find(def, (string?)b["sketch"]) ?? throw new CommandException($"{name}'s sketch is gone.");
             off += Parts.Offset(sketch["offset"], values, name);
-            return (PartSketches.Outlines(PartSketches.Solved(sketch, values), b, name), (string?)sketch["plane"] ?? "xy", off, sketch);
+            return ([.. PartSketches.Outlines(PartSketches.Solved(sketch, values), b, name).SelectMany(o => Holed(o.Outer, o.Holes, name))], (string?)sketch["plane"] ?? "xy", off, sketch);
         }
-        List<Vec2> Ring(JsonNode? pts) => [.. (pts as JsonArray ?? []).OfType<JsonArray>().Select(p => new Vec2(Parts.Eval(p[0], values, $"{name}'s corners"), Parts.Eval(p[1], values, $"{name}'s corners")))];
-        return ([(Ring(b["points"]), [.. (b["holes"] as JsonArray ?? []).Select(Ring).Where(h => h.Count >= 3)])], (string?)b["plane"] ?? "xy", off, null);
+        var outer = CornerRing(b["points"], values, $"{name}'s corners");
+        var holes = (b["holes"] as JsonArray ?? []).Select(h => CornerRing(h, values, $"{name}'s holes")).Where(h => h.Count >= 3).ToList();
+        return (Holed(outer, holes, name), (string?)b["plane"] ?? "xy", off, null);
+    }
+
+    /// <summary>
+    /// A body's own corners (<c>[[x, y] | [x, y, bulge]…]</c>, each number maybe a formula) as its outline: a corner's third number
+    /// (the Trei Ierarhi finding 11, decision 4457) bends the side from it to the next into an arc, as a profile's or a drafted
+    /// polyline's (DXF's bulge: tan of a quarter of the arc's turn, positive anticlockwise; 1 a half circle), laid by the one rule for
+    /// curves (<see cref="Chords"/>, <see cref="Bulge.Points"/>).
+    /// </summary>
+    internal static List<Vec2> CornerRing(JsonNode? pts, IReadOnlyDictionary<string, double> values, string what)
+    {
+        var given = (pts as JsonArray ?? []).OfType<JsonArray>().ToList();
+        var at = given.Select(p => new Vec2(Parts.Eval(p[0], values, what), Parts.Eval(p[1], values, what))).ToList();
+        if (!given.Any(p => p.Count > 2)) return at;
+        var o = new List<Vec2>();
+        for (var i = 0; i < at.Count; i++)
+        {
+            var side = Bulge.Points(at[i], at[(i + 1) % at.Count], given[i].Count > 2 ? Parts.Eval(given[i][2], values, what) : 0);
+            o.AddRange(side.Take(side.Count - 1));
+        }
+        return o;
+    }
+
+    /// <summary>Whether a corner reads: [x, y] or [x, y, bulge], the bulge a number (it is kept when the corners are made a sketch).</summary>
+    internal static bool CornerReads(JsonNode? p) =>
+        p is JsonArray { Count: 2 } || p is JsonArray { Count: 3 } c && c[2] is JsonValue v && v.TryGetValue<double>(out var x) && double.IsFinite(x);
+
+    /// <summary>Whether a corner bends the side after it.</summary>
+    internal static bool Bent(JsonNode? p) => p is JsonArray { Count: 3 } c && Json.Number(c[2]) is { } x && Math.Abs(x) > Bulge.Straight;
+
+    const double HoleTol = 1e-7;
+
+    /// <summary>
+    /// An outline and its holes as solids take them (the Trei Ierarhi finding 9, decision 4455): as they are when every hole lies
+    /// inside the outline clear of it and of the other holes; else the holes are taken out of the outline (a hole touching or crossing
+    /// its edge is a notch: a portal's opening down to its foot makes a U), which may leave several outlines. Refused, naming the body
+    /// and the hole, when nothing is left. A hole touching its outline was taken as an inner loop, and the body was not closed.
+    /// </summary>
+    internal static List<(List<Vec2> Outer, List<List<Vec2>> Holes)> Holed(List<Vec2> outer, List<List<Vec2>> holes, string name)
+    {
+        if (holes.Count == 0 || outer.Count < 3) return [(outer, holes)];
+        var clear = holes.All(h => Clear(h, outer) && Polygon2.Inside([[.. outer]], h[0]));
+        for (var a = 0; clear && a < holes.Count; a++)
+            for (var b = a + 1; clear && b < holes.Count; b++)
+                clear = Clear(holes[a], holes[b]) && !Polygon2.Inside([[.. holes[b]]], holes[a][0]) && !Polygon2.Inside([[.. holes[a]]], holes[b][0]);
+        if (clear) return [(outer, holes)];
+        var left = Subtract(outer, holes);
+        if (left.Count > 0) return left;
+        var whole = holes.FindIndex(h => Subtract(outer, [h]).Count == 0);
+        throw new CommandException(whole >= 0 ? $"{name}'s hole {whole + 1} covers its whole outline: nothing of the body is left."
+            : $"{name}'s holes together cover its whole outline: nothing of the body is left.");
+    }
+
+    static List<(List<Vec2> Outer, List<List<Vec2>> Holes)> Subtract(List<Vec2> outer, List<List<Vec2>> holes)
+    {
+        var segs = new List<RegionBooleans.Seg>();
+        void Add(List<Vec2> ring, int operand)
+        {
+            for (var i = 0; i < ring.Count; i++) segs.Add(new(ring[i], ring[(i + 1) % ring.Count], 0, operand));
+        }
+        Add(outer, 0);
+        for (var k = 0; k < holes.Count; k++) Add(holes[k], k + 1);
+        return [.. RegionBooleans.Apply(segs, holes.Count + 1, RegionBooleans.Op.Subtract)
+            .Where(r => r.Outer.Pts.Count >= 3)
+            .Select(r => (r.Outer.Pts, r.Holes.Select(h => h.Pts).Where(h => h.Count >= 3).ToList()))];
+    }
+
+    /// <summary>Whether no side of one ring comes within the tolerance of a side of the other (their boxes apart, nothing to look at).</summary>
+    static bool Clear(List<Vec2> p, List<Vec2> q)
+    {
+        static (double X0, double Y0, double X1, double Y1) Box(List<Vec2> r) => (r.Min(v => v.X), r.Min(v => v.Y), r.Max(v => v.X), r.Max(v => v.Y));
+        var (a, b) = (Box(p), Box(q));
+        if (a.X1 < b.X0 - HoleTol || b.X1 < a.X0 - HoleTol || a.Y1 < b.Y0 - HoleTol || b.Y1 < a.Y0 - HoleTol) return true;
+        for (var i = 0; i < p.Count; i++)
+        {
+            var (p0, p1) = (p[i], p[(i + 1) % p.Count]);
+            var (x0, x1, y0, y1) = (Math.Min(p0.X, p1.X) - HoleTol, Math.Max(p0.X, p1.X) + HoleTol, Math.Min(p0.Y, p1.Y) - HoleTol, Math.Max(p0.Y, p1.Y) + HoleTol);
+            for (var j = 0; j < q.Count; j++)
+            {
+                var (q0, q1) = (q[j], q[(j + 1) % q.Count]);
+                if (Math.Max(q0.X, q1.X) < x0 || Math.Min(q0.X, q1.X) > x1 || Math.Max(q0.Y, q1.Y) < y0 || Math.Min(q0.Y, q1.Y) > y1) continue;
+                if (Meet(p0, p1, q0, q1)) return false;
+            }
+        }
+        return true;
+    }
+
+    /// <summary>Whether two segments cross or come within the tolerance of each other.</summary>
+    static bool Meet(Vec2 a, Vec2 b, Vec2 c, Vec2 d)
+    {
+        double O(Vec2 p, Vec2 q, Vec2 r) => Vec2.Cross(q - p, r - p);
+        var (o1, o2, o3, o4) = (O(a, b, c), O(a, b, d), O(c, d, a), O(c, d, b));
+        if ((o1 > 0 && o2 < 0 || o1 < 0 && o2 > 0) && (o3 > 0 && o4 < 0 || o3 < 0 && o4 > 0)) return true;
+        return Polyline2.SegmentDistance(c, a, b) <= HoleTol || Polyline2.SegmentDistance(d, a, b) <= HoleTol
+            || Polyline2.SegmentDistance(a, c, d) <= HoleTol || Polyline2.SegmentDistance(b, c, d) <= HoleTol;
+    }
+
+    /// <summary>The point a changing extrusion grows and turns about, <c>twistAbout: [u, v]</c> on its sketch (decision 4348); null: its outline's middle.</summary>
+    internal static Vec2? TwistAbout(JsonObject b, IReadOnlyDictionary<string, double> values, string name)
+    {
+        if (b["twistAbout"] == null) return null;
+        if (b["twistAbout"] is not JsonArray { Count: 2 } at) throw new CommandException($"{name}'s twistAbout is the point it turns about, [u, v] on its sketch.");
+        return new Vec2(Parts.Eval(at[0], values, $"{name}'s twistAbout"), Parts.Eval(at[1], values, $"{name}'s twistAbout"));
     }
 
     /// <summary>What a revolved body turns about, on its sketch: the sketch's own u or v axis, an explicit {at, dir} / axisAt+axisDir, or a line of it.</summary>
@@ -500,6 +610,7 @@ public static class PartBodies
 
     static void Step(Result r, JsonObject f, int k, IReadOnlyDictionary<string, double> values)
     {
+        if ((string?)f["op"] == Union) { Unite(r, f, k); return; }
         var g = Evaluated(f, values, r, $"Step {k}");
         string? failed = null;
         var done = false;
@@ -512,15 +623,54 @@ public static class PartBodies
         if (failed != null && (!done || (string?)f["on"] != null)) r.Problems.Add($"Step {k} ({Features.Label(g)}): {failed}");
     }
 
-    /// <summary>A definition's steps checked: known, their numbers reading with the defaults, on a body of the part.</summary>
-    internal static JsonArray CheckSteps(JsonArray given, JsonArray bodies, IReadOnlyDictionary<string, double> defaults)
+    /// <summary>The names a union step unites, as given (none: every body of the part's own).</summary>
+    internal static List<string>? UnionOf(JsonObject f) => f["of"] is JsonArray of ? [.. of.Select(x => (string?)x ?? "")] : null;
+
+    /// <summary>A union step done: the bodies it names (or all the part's own) made one, in the first; told when it cannot be.</summary>
+    static void Unite(Result r, JsonObject f, int k)
+    {
+        var bodies = (UnionOf(f) is { } names ? names.SelectMany(n => r.Own(n)) : r.Items.Where(i => !i.IsCutter && !i.IsDriving)).Distinct().ToList();
+        if (bodies.Count < 2) return;
+        if (_booleans == null) { r.Problems.Add($"Step {k} (Union): it needs the boolean library (manifold), missing here."); return; }
+        var host = bodies[0];
+        // One at a time, each sunk into what is united so far: a section touching the one below it closes onto it.
+        foreach (var b in bodies.Skip(1))
+        {
+            if (_booleans.Union([host.Solid, Flush.Sunk(b.Solid, host.Solid)], host.Solid.Tag) is not { } one)
+            {
+                r.Problems.Add($"Step {k} (Union): „{b.Name}” could not be united with „{host.Name}”.");
+                continue;
+            }
+            host.Solid = SmoothBodies.Carry(one, [b.Solid]);
+            r.Items.Remove(b);
+            foreach (var (name, to) in r.Hosts.ToList()) if (string.Equals(to, b.Name, StringComparison.OrdinalIgnoreCase)) r.Hosts[name] = host.Name;
+            r.Hosts[b.Name] = host.Name;
+        }
+    }
+
+    /// <summary>
+    /// A definition's steps checked: known, their numbers reading with the defaults, on a body of the part; a union (the part's own
+    /// steps only, <paramref name="unions"/>) naming bodies of the part, two at least.
+    /// </summary>
+    internal static JsonArray CheckSteps(JsonArray given, JsonArray bodies, IReadOnlyDictionary<string, double> defaults, bool unions = true)
     {
         var names = bodies.OfType<JsonObject>().Select((b, i) => Parts.BodyName(b, i + 1)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var o = new JsonArray();
         foreach (var f in given.OfType<JsonObject>())
         {
             var op = (string?)f["op"] ?? "";
-            if (!Features.Ops.Contains(op)) throw new CommandException($"„{op}” is not a step ({string.Join(", ", Features.Ops)}).");
+            if (op == Union && unions)
+            {
+                if (UnionOf(f) is { } of)
+                {
+                    if (of.FirstOrDefault(n => !names.Contains(n)) is { } gone) throw new CommandException($"A union names „{gone}”, which is not a body of the part.");
+                    if (of.Distinct(StringComparer.OrdinalIgnoreCase).Count() < 2) throw new CommandException("A union unites two bodies of the part at least.");
+                }
+                if (f["when"] is { } cond) Parts.Eval(cond, defaults, "A step's condition");
+                o.Add((JsonNode)f.DeepClone());
+                continue;
+            }
+            if (!Features.Ops.Contains(op)) throw new CommandException($"„{op}” is not a step ({string.Join(", ", unions ? [.. Features.Ops, Union] : Features.Ops)}).");
             if ((string?)f["on"] is { } on && !names.Contains(on)) throw new CommandException($"A {op} is done on „{on}”, which the part has no more: remove the step first.");
             Evaluated(f, defaults, null, Features.Label(new JsonObject { ["op"] = op }));
             if (f["when"] is { } when) Parts.Eval(when, defaults, "A step's condition");

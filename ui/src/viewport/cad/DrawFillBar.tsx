@@ -52,7 +52,7 @@ export function DrawFillBar() {
       {kind !== 'none' && fill && (fill.background
         ? <>
           <ColourField value={fill.background} onChange={(v) => patch({ background: v })} />
-          <button type="button" className="icon mini" title={kind === 'solid' ? 'In the line\'s colour' : 'Transparent background'} onClick={() => patch({ background: null })}><X size={10} /></button>
+          <button type="button" className="icon mini" title={kind === 'solid' ? 'In the line\'s colour' : 'Transparent background'} aria-label={kind === 'solid' ? 'In the line\'s colour' : 'Transparent background'} onClick={() => patch({ background: null })}><X size={10} /></button>
         </>
         : <button type="button" className="cad-toggle" data-action="draw-fill-colour" title={kind === 'solid' ? 'A colour of its own (else the line\'s)' : 'An opaque background behind the hatch'}
           onClick={() => patch({ background: '#ffffff' })}>{kind === 'solid' ? 'Colour' : 'Mask'}</button>)}

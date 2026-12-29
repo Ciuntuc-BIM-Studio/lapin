@@ -61,7 +61,7 @@ export function subtractSteps(): Step {
     return more();
   };
   const more = (): Step => ({
-    prompt: tp('Select the shapes or elements to cut it with ({0} selected), Enter to subtract', String(useUi.getState().selected.length - 1)), want: 'pick',
+    prompt: tp('Select the shapes or elements to cut it with ({0} selected), Enter to subtract', String(useUi.getState().selected.length - 1)), want: 'pick', elementsIn3d: true,
     pick: (h) => take(h.id),
     pickElement: (id) => take(id),
     element: (id) => take(id),
@@ -78,7 +78,7 @@ export function subtractSteps(): Step {
   });
   const first = (id: string): Step => { useUi.setState({ selected: [id], selection: id }); return more(); };
   return {
-    prompt: t('Pick the shape or element to cut'), want: 'pick',
+    prompt: t('Pick the shape or element to cut'), want: 'pick', elementsIn3d: true,
     pick: (hit) => first(hit.id),
     pickElement: (id) => first(id),
     element: (id) => first(id),

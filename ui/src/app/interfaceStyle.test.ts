@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { applyInterfaceStyle, INTERFACE_STYLES, shouldAskInterfaceStyle, skipInterfaceStyle } from './interfaceStyle';
+import { applyInterfaceStyle, INTERFACE_STYLES, shouldAskInterfaceStyle, skipInterfaceStyle, smallWindow } from './interfaceStyle';
 import { DEFAULT_PREFS, INTERFACE_STYLE_IDS, readPrefs, usePrefs } from './prefs';
 import { initialSettings, useInterface, visibleTabIds, WORKSPACE_TABS } from './interface';
 import { useKeymap, withPreset as keysWithPreset, presetBindings, SKETCHUP } from './shortcuts';
@@ -23,6 +23,19 @@ describe('the interface style (issue #112)', () => {
     expect(shouldAskInterfaceStyle({})).toBe(false);
     // Skipping leaves everything as it was.
     expect(usePrefs.getState().interfaceStyle).toBeNull();
+    expect(useInterface.getState().preset).toBe('comfortable');
+  });
+
+  it('takes the Compact layout on a small window, only where the style is Comfortable (audit P28)', () => {
+    expect(smallWindow(1302, 710)).toBe(true);
+    expect(smallWindow(1526, 782)).toBe(true);
+    expect(smallWindow(1920, 1080)).toBe(false);
+    expect(smallWindow(1366, 900)).toBe(true);
+    applyInterfaceStyle('revit', { compact: true });
+    expect(useInterface.getState().preset).toBe('compact');
+    applyInterfaceStyle('sketchup', { compact: true });
+    expect(useInterface.getState().preset).toBe('flow');
+    applyInterfaceStyle('revit');
     expect(useInterface.getState().preset).toBe('comfortable');
   });
 

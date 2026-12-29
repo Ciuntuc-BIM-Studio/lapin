@@ -28,7 +28,7 @@ export function IdsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="IDS" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">IDS</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">IDS</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body cde"><IdsPanel /></div>
       </div>
     </div>
@@ -100,7 +100,7 @@ export function IdsPanel({ server, project }: { server?: string; project?: strin
               <FileText size={12} /> <b data-no-i18n>{f.title || f.name}</b> <code className="muted" data-no-i18n>{f.file}</code>
               <span className="muted">{f.specifications} <span>specifications</span></span>
               <span className="grow" />
-              <button type="button" className="icon" title="Remove this IDS file from the project" disabled={Boolean(busy)} onClick={() => void removeIdsFile(f.id)}><Trash2 size={12} /></button>
+              <button type="button" className="icon" title="Remove this IDS file from the project" aria-label="Remove this IDS file from the project" disabled={Boolean(busy)} onClick={() => void removeIdsFile(f.id)}><Trash2 size={12} /></button>
             </li>
           ))}
         </ul>

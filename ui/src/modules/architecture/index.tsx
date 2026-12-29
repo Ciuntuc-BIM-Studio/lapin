@@ -1,5 +1,7 @@
 /** Architecture: layered walls and their types, doors and windows, floors, roofs, rooms and their colours. */
 
+import { roomDividerGrips } from './roomDividerGrips';
+import { CurtainSystemCellsDialog } from './CurtainSystemCellsDialog';
 import { Armchair, ArrowDownToLine, Unlink, Magnet, PenTool, ArrowLeftRight, ArrowRightToLine, CornerDownRight, CornerUpRight, Layers3, Link2, Replace, Scissors, Settings2, Slash, Spline, Table2 } from 'lucide-react';
 import { AttachRoofIcon, CurtainWallIcon, CurvedWallIcon, DetachRoofIcon, DoorIcon, DormerIcon, RoofCutoutIcon, RoofIcon, RampIcon, RoofWindowIcon, SlabIcon, SlabOpeningIcon, StairIcon, WallIcon, WallTypesIcon, WindowIcon } from '../../icons';
 import type { Grip, GripView, LapinModule, RefLine, ToolDef, Vec2 } from '../../platform/module';
@@ -18,7 +20,7 @@ import { createScheduleOf } from '../../shell/fieldSchedule';
 import { activeStorey, execute, query, useSession } from '../../engine/session';
 import { cadLog, registerCommand, startCommand, type Step } from '../../viewport/cad/session';
 import type { Shape } from '../../viewport/cad/shapes';
-import { materialName, num, ofClass, relatingOf, typeLayers, typeOf, usageOf } from '../../engine/model';
+import { materialName, num, ofClass, relatingOf, typeLayers, typeOf, usageOf, usedLayers } from '../../engine/model';
 import { alongShift, anchorFor, shiftedAlong } from '../../platform/anchor';
 import { AnchorPicker } from '../../shell/AnchorPicker';
 import { fillFlips, fillGhost, flipFillHand, useFillHand, type PanelLike } from './fillPlacing';
@@ -27,7 +29,9 @@ import { pulldownTool, splitTool } from '../../shell/pulldown';
 import { gateGroup } from './gates/tools';
 import { GateSection } from './gates/GateSection';
 import { CLASS as GATE_CLASS, TYPE_CLASS as GATE_TYPE, gateGrips, overallOf, useGateTypesDialog } from './gates/gates';
-import { drawsFlipped, setJoinStyle, setRememberLine, setWallLine, setWallLineLayer, setWallLineOffset, toggleWallFlip, useWallPrefs, wallLineArgs, type WallLine } from './prefs';
+import { drawsFlipped, setJoinStyle, setRememberLine, setWallExterior, setWallLine, setWallLineLayer, setWallLineOffset, spaceFlipped, toggleWallFlip, useWallPrefs, wallExterior, wallLineArgs, type WallLine } from './prefs';
+import { follow, onToolDefault } from '../../app/toolDefaults';
+import { UseForNew } from '../../shell/UseForNew';
 import { LengthField } from '../../shell/cells';
 import { axisFromReference, referenceArc } from '../../viewport/wallReference';
 import { withJoinTargets } from './joinTarget';
@@ -55,7 +59,7 @@ import { Shell3D } from './shell/Shell3D';
 import { wallHeightGrip } from './wallHeightGrip';
 import { LayerEditDrawing, LayerEditPlan, LayerEditWatcher } from './LayerEditOverlays';
 import { RoofSection } from './RoofSection';
-import { roofSlopeGrips } from './roofEdges';
+import { roofOverhangGrips, roofSlopeGrips } from './roofEdges';
 import { roofOpeningGrips, roofOpeningRefs } from './roofOpeningGrips';
 import { DownpipeSection, downpipe, downpipeGrips } from './Downpipe';
 import { railing, railingGrips, railingRefs } from './Railing';
@@ -76,8 +80,10 @@ import { RoomSection, RoomViewSection } from './RoomSection';
 import { EgressDialog, EgressPropertySection, escapeCapacities } from './Egress';
 import { roomGrips, roomRefs } from './rooms';
 import { newElement, typedBy } from './NewElement';
+import { NO_TYPE, setNoTypeLayer, typeArgs, type NoTypeKind } from '../../app/noType';
 import { WallThumb, SlabThumb, JoineryThumb } from './Thumbs';
 import { isWallOpening, wallOpening, WallOpeningSection } from './WallOpening';
+import { headKind } from './openingShape';
 import { openingTool } from './openingTool';
 import { OpeningDims, OpeningDimsInView } from './TempDimensions';
 import { alongConstrain, joineryJambGrips, wallOpeningGrips } from './wallOpeningGrips';
@@ -93,7 +99,7 @@ import { finishEdges } from './slabEdgeFinish';
 import { WallSweepSection, WallSweepsOnWall, hasSweeps, revealSelected, sweepSelected, wallReveal, wallSweep, wallSweepSchedule } from './WallSweeps';
 import { ClosuresDialog, closuresTool } from './Closures';
 import { SkirtingSection, SkirtingTypesDialog, skirting, skirtingGrips, skirtingInRoom, skirtingSchedule, skirtingTypes } from './Skirtings';
-import { area, areaAdd, areaLegend, areaOutline, areaSchemes, areaSubtract } from './areaTools';
+import { area, areaAdd, areaLegend, areaOutline, areaSchemes, areaSubtract, buildingSummary } from './areaTools';
 import { areaGrips } from './areas';
 import { AreaSection, AreaViewSection, WallAreaRoleSection } from './AreaSection';
 import { colorLegend, room, roomColors, roomDivider, roomDividerArc, roomDividerCircle, roomDividerPolyline, roomDividerRectangle, roomDividers, roomOutline, roomTag, updateRooms } from './roomTools';
@@ -128,6 +134,7 @@ const StairTypesDialog = lazyPart(() => import('./StairTypesDialog').then((m) =>
 const CurtainSystemDialog = lazyPart(() => import('./CurtainSystems').then((m) => m.CurtainSystemDialog), { title: 'Curtain systems' });
 const CurtainWallDialog = lazyPart(() => import('./CurtainWallDialog').then((m) => m.CurtainWallDialog), { title: 'Curtain walls' });
 const AreaSchemesDialog = lazyPart(() => import('./AreaSchemesDialog').then((m) => m.AreaSchemesDialog), { title: 'Area schemes' });
+const BuildingSummaryDialog = lazyPart(() => import('./BuildingSummaryDialog').then((m) => m.BuildingSummaryDialog), { title: 'Building summary' });
 const RoomColorsDialog = lazyPart(() => import('./RoomColorsDialog').then((m) => m.RoomColorsDialog), { title: 'Room colours' });
 const OpeningDialog = lazyPart(() => import('./OpeningDialog').then((m) => m.OpeningDialog), { title: 'Wall opening' });
 const RoomFinishesDialog = lazyPart(() => import('./RoomFinishes').then((m) => m.RoomFinishesDialog), { title: 'Room finishes' });
@@ -160,22 +167,36 @@ function OriginalSolidsSection({ node }: { node: NodeDto }) {
 }
 const hidesSolids = (node: NodeDto) => [...useSession.getState().nodes.values()].some((n) => n.props.supersededBy === node.id);
 
+/**
+ * Create similar's type for a wall or a floor: its type, else No type with its own build-up's thickness and its core's material
+ * (forum chat, Akani 18.12.2026); a wall or floor with no layers of its own, the project's type as before.
+ */
+function similarType(n: NodeDto, kind: NoTypeKind): string | null {
+  const s = useSession.getState();
+  const type = typeOf(s, n.id);
+  if (type) return type.id;
+  const layers = usedLayers(s, n.id);
+  if (!layers.length) return null;
+  const core = layers.find((l) => l.core) ?? layers.reduce((a, b) => (b.thickness > a.thickness ? b : a));
+  setNoTypeLayer(kind, { thickness: layers.reduce((t, l) => t + l.thickness, 0), material: materialName(s, core.material) });
+  return NO_TYPE;
+}
+
 /** What every wall the Wall tool draws now takes: the type picked, the line it is drawn on, its join style, top and lean. */
 const wallArgs = (ctx: { storeyId: string }): Record<string, unknown> => {
-  const typeId = useUi.getState().wallTypeId;
   const prefs = useWallPrefs.getState();
-  return { storeyId: ctx.storeyId, joinStyle: prefs.joinStyle, ...wallLineArgs(prefs), ...(typeId ? { typeId } : {}), ...wallTopArgs(), ...wallSlantArgs() };
+  // Its type, or No type with the layer chosen in Tool Properties (forum chat, Akani 18.12.2026).
+  return { storeyId: ctx.storeyId, joinStyle: prefs.joinStyle, ...wallLineArgs(prefs), ...typeArgs(useUi.getState().wallTypeId, 'wall'), ...wallTopArgs(), ...wallSlantArgs() };
 };
 const wall: ToolDef = chainTool({
-  id: 'architecture.wall', label: 'Wall', icon: WallIcon, shortcut: 'WA', properties: newElement('IfcWallType', 'wallTypeId', 'wallTypes'), typed: typedBy('IfcWallType', 'wallTypeId', 'wallTypes', WallThumb),
+  id: 'architecture.wall', label: 'Wall', icon: WallIcon, shortcut: 'WA', properties: newElement('IfcWallType', 'wallTypeId', 'wallTypes', 'wall'), typed: typedBy('IfcWallType', 'wallTypeId', 'wallTypes', WallThumb, true),
   line: async (a, b, ctx) => {
     await ctx.execute('architecture.addWall', { ...wallArgs(ctx), x1: a.x, y1: a.y, x2: b.x, y2: b.y });
   },
   // An arc is drawn on the chosen line too (GitHub #63): its axis concentric with it.
   arc: async (a, b, p, ctx) => {
-    const typeId = useUi.getState().wallTypeId;
     const prefs = useWallPrefs.getState();
-    await ctx.execute('architecture.addWall', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, x3: p.x, y3: p.y, joinStyle: prefs.joinStyle, ...wallLineArgs(prefs), ...(typeId ? { typeId } : {}), ...wallTopArgs(), ...wallSlantArgs() });
+    await ctx.execute('architecture.addWall', { storeyId: ctx.storeyId, x1: a.x, y1: a.y, x2: b.x, y2: b.y, x3: p.x, y3: p.y, joinStyle: prefs.joinStyle, ...wallLineArgs(prefs), ...typeArgs(useUi.getState().wallTypeId, 'wall'), ...wallTopArgs(), ...wallSlantArgs() });
   },
   // Rectangle, Circle, Ellipse, Spline, Pick line, Pick shape, Between two lines (GitHub #68): walls all round or along, one step.
   extra: wallShapes(wallArgs),
@@ -208,6 +229,8 @@ const LINE_NAMES: Record<WallLine, string> = { core: 'Core centre', coreExterior
 function layerFaces(): { i: number; label: string }[] {
   const s = useSession.getState();
   const wanted = useUi.getState().wallTypeId;
+  // No type: one layer, no face between layers.
+  if (wanted === NO_TYPE) return [];
   const type = (wanted ? s.nodes.get(wanted) : undefined) ?? ofClass(s, 'IfcWallType')[0];
   const layers = type ? typeLayers(s, type.id) : [];
   const name = (l: (typeof layers)[number]) => l.name ?? materialName(s, l.material);
@@ -265,8 +288,9 @@ function WallLineOption() {
         {line === 'layer' && !faces.some((f) => f.i === lineLayer) && <option value={`layer:${lineLayer}`}>Layer face</option>}
         <option value="offset">Offset from the core centre</option>
       </select>
-      <button type="button" className={`btn small${drawsFlipped({ line, lineOffset, flipped }) ? ' on' : ''}`} data-action="wall-line-flip" aria-pressed={drawsFlipped({ line, lineOffset, flipped })} onClick={flipWallLine}
+      <button type="button" className={`btn small${spaceFlipped({ line, lineOffset, flipped }) ? ' on' : ''}`} data-action="wall-line-flip" aria-pressed={spaceFlipped({ line, lineOffset, flipped })} onClick={flipWallLine}
         title="Space: the same line on the other side of the wall (the exterior and interior faces swap, an offset changes sign); on the core centre, the wall mirrored across it (its exterior to the left). The wall's ghost shows where it will be built">Other side (Space)</button>
+      <WallExteriorOption />
       {line === 'offset' && (
         <LengthField metres={lineOffset} testId="wall-line-offset" style={{ width: 80 }} title="How far the line you click lies from the core's centre: positive to the left as you draw, negative to the right (the exterior)"
           onCommit={(m) => { if (m != null) { setWallLineOffset(m); useToolTick.setState((t) => ({ n: t.n + 1 })); } }} />
@@ -279,6 +303,27 @@ function WallLineOption() {
     </>
   );
 }
+
+/**
+ * The side the walls' exterior goes as drawn (forum topic 598, audit P11): Right, Lapin's way (draw round a building anticlockwise),
+ * or Left (clockwise), on whichever line they are drawn; Space on the core's centre changes it too. ★ Use for new keeps it with
+ * the project (audit P13), so every session of it starts so.
+ */
+function WallExteriorOption() {
+  const flipped = useWallPrefs((s) => s.flipped);
+  const side = wallExterior({ flipped });
+  return (
+    <>
+      <button type="button" className={`btn small${flipped ? ' on' : ''}`} data-action="wall-exterior" data-testid="wall-exterior" aria-pressed={flipped}
+        title="The side of the wall its exterior goes as you draw: on your right (draw round a building anticlockwise) or on your left (clockwise). The ghost shows its layers that way round"
+        onClick={() => { toggleWallFlip(); useToolTick.setState((t) => ({ n: t.n + 1 })); }}>{side === 'left' ? 'Exterior: left' : 'Exterior: right'}</button>
+      <UseForNew field="wallExterior" value={side} builtin="right" compact testId="wall-exterior-use-for-new" />
+    </>
+  );
+}
+
+// The Wall tool's exterior side follows the project's (audit P13): Left when the project keeps it, from each project opened.
+onToolDefault('wallExterior', follow<'right' | 'left'>(() => wallExterior(useWallPrefs.getState()), setWallExterior, 'right'));
 
 /** The old Curved wall: the Wall tool, in Arc. */
 const curvedWall: ToolDef = arcAlias({ id: 'architecture.curvedWall', label: 'Curved wall', icon: CurvedWallIcon, shortcut: 'WC' }, wall);
@@ -625,7 +670,7 @@ function contourGrips(command: string, withEdges = false) {
  */
 /** A ceiling: its outline, and its grid's origin and turn (report 184, decision 1271). */
 const ceilingGrips = (node: NodeDto): Grip[] => [...contourGrips('architecture.updateCeiling')(node), ...ceilingGridGrips(node, gridSpecOf(typeOf(useSession.getState(), node.id)))];
-const roofGrips = (node: NodeDto): Grip[] => [...contourGrips('architecture.updateRoof', true)(node), ...roofSlopeGrips(node), ...roofOpeningGrips(node)];
+const roofGrips = (node: NodeDto): Grip[] => [...contourGrips('architecture.updateRoof', true)(node), ...roofSlopeGrips(node), ...roofOverhangGrips(node), ...roofOpeningGrips(node)];
 const contourRefs = (node: NodeDto): RefLine[] => {
   const pts = fromPairs(node.props.contour);
   if (pts.length < 3) return [];
@@ -645,13 +690,27 @@ const contourRefs = (node: NodeDto): RefLine[] => {
 };
 
 /**
+ * The Attach tools' ghost in 3D (docs/plan-attach-to.md §4.3): the selected elements of these classes with their end on the
+ * element under the cursor, as `element.attachPreview` builds it (nothing written); none when nothing selected would attach.
+ */
+export function attachGhost(classes: string[], end: 'top' | 'bottom', entity: NodeDto): { query: string; args: Record<string, unknown> } | null {
+  const nodes = useSession.getState().nodes;
+  const ids = useUi.getState().selected.filter((id) => id !== entity.id && classes.includes(nodes.get(id)?.type ?? ''));
+  return ids.length ? { query: 'element.attachPreview', args: { ids, end, targets: [entity.id] } } : null;
+}
+
+/**
  * The selected walls rise to the underside of the element clicked, from any
  * storey, cut along it: a roof by its slopes, and any other body (a Studio
  * solid, a slab, a beam, an element imported from IFC) by its underside.
  */
 const attachRoof: ToolDef = {
   id: 'architecture.attachRoof', label: 'Attach to roof', icon: AttachRoofIcon, shortcut: 'AR',
-  gesture: { kind: 'pick', types: ['IfcRoof', 'IfcSlab', 'IfcBeam', 'IfcBuildingElementProxy', 'IfcCovering', 'IfcPlate', 'IfcMember', 'IfcBuildingElementPart', 'IfcStair', 'IfcRamp', 'IfcFooting', 'IfcColumn', 'IfcRailing'] },
+  gesture: {
+    kind: 'pick', types: ['IfcRoof', 'IfcSlab', 'IfcBeam', 'IfcBuildingElementProxy', 'IfcCovering', 'IfcPlate', 'IfcMember', 'IfcBuildingElementPart', 'IfcStair', 'IfcRamp', 'IfcFooting', 'IfcColumn', 'IfcRailing'],
+    // In 3D, the walls' new tops under the element the cursor is over, as the engine would build them.
+    hover3d: (entity) => attachGhost(['IfcWall', 'IfcCurtainWall'], 'top', entity),
+  },
   complete: async ({ entity }) => {
     const ids = useUi.getState().selected.filter((id) => ['IfcWall', 'IfcCurtainWall'].includes(useSession.getState().nodes.get(id)?.type ?? ''));
     if (!entity) return;
@@ -679,7 +738,8 @@ const detachRoof: ToolDef = {
 const BOTTOM_TARGETS = ['IfcSlab', 'IfcBeam', 'IfcFooting', 'IfcStair', 'IfcRamp', 'IfcRoof', 'IfcWall', 'IfcGeographicElement', 'IfcBuildingElementProxy', 'IfcCovering', 'IfcPlate', 'IfcMember', 'IfcBuildingElementPart', 'IfcColumn', 'IfcRailing'];
 const attachBottom: ToolDef = {
   id: 'architecture.attachBottom', label: 'Attach bottom', icon: ArrowDownToLine, shortcut: 'AB',
-  gesture: { kind: 'pick', types: BOTTOM_TARGETS },
+  // In 3D, the walls' new bottoms on the element the cursor is over (as if they stood on it alone), as the engine would build them.
+  gesture: { kind: 'pick', types: BOTTOM_TARGETS, hover3d: (entity) => attachGhost(['IfcWall'], 'bottom', entity) },
   complete: async ({ entity }) => {
     const ids = useUi.getState().selected.filter((id) => useSession.getState().nodes.get(id)?.type === 'IfcWall' && id !== entity?.id);
     if (!entity) return;
@@ -797,14 +857,14 @@ const joineryStyles: ToolDef = { id: 'architecture.joineryStyles', label: 'Door 
  * edges may be arcs (Space), or inside the walls clicked in (forum topic 97).
  */
 const slab: ToolDef = {
-  id: 'architecture.slab', label: 'Floor', icon: SlabIcon, shortcut: 'SB', properties: newElement('IfcSlabType', 'slabTypeId', 'slabTypes'), typed: typedBy('IfcSlabType', 'slabTypeId', 'slabTypes', SlabThumb),
+  id: 'architecture.slab', label: 'Floor', icon: SlabIcon, shortcut: 'SB', properties: newElement('IfcSlabType', 'slabTypeId', 'slabTypes', 'slab'), typed: typedBy('IfcSlabType', 'slabTypeId', 'slabTypes', SlabThumb, true),
   gesture: { kind: 'polygon', shapes: true },
   options: FloorShapeBar,
   space: toggleOutlineArcs,
   complete: async ({ points, arcs, ellipses }, ctx) => {
-    const typeId = useUi.getState().slabTypeId;
     const where = points.length === 1 ? { x: points[0].x, y: points[0].y } : { points: points.map((p) => [p.x, p.y]), ...(arcs ? { arcs } : {}), ...(ellipses ? { ellipses } : {}) };
-    await ctx.execute('architecture.addSlab', { storeyId: ctx.storeyId, ...where, ...(typeId ? { typeId } : {}) });
+    // Its type, or No type with the layer chosen in Tool Properties (forum chat, Akani 18.12.2026).
+    await ctx.execute('architecture.addSlab', { storeyId: ctx.storeyId, ...where, ...typeArgs(useUi.getState().slabTypeId, 'slab') });
   },
 };
 /** A roof: click the wall line's corners, then the first one again (or Enter); it sits on the storey's top, in the style picked. */
@@ -843,6 +903,22 @@ const outlineHolePart: ToolDef = {
     const host = selected.length === 1 ? useSession.getState().nodes.get(selected[0]) : undefined;
     const id = host && (host.type === 'IfcSlab' || host.type === 'LapinCeiling' || host.type === CURTAIN_SYSTEM) ? host.id : undefined;
     await ctx.execute('architecture.addOutlineHole', { storeyId: ctx.storeyId, points: points.map((p) => [p.x, p.y]), ...(arcs ? { arcs } : {}), ...(ellipses ? { ellipses } : {}), ...(id ? { id } : {}) });
+  },
+};
+/**
+ * Join roofs (in-app report #366, decision 4314): the selected roof is trimmed to the roof clicked, its main roof, where they
+ * meet, whatever the automatic pick would say; one undo step. The roof's Properties give the pick back (Automatic).
+ */
+const joinRoofs: ToolDef = {
+  id: 'architecture.joinRoofs', label: 'Join roofs', icon: AttachRoofIcon,
+  gesture: { kind: 'pick', types: ['IfcRoof'] },
+  complete: async ({ entity }) => {
+    const roof = useUi.getState().selected.map((id) => useSession.getState().nodes.get(id)).find((n) => n?.type === 'IfcRoof' && n.id !== entity?.id);
+    if (!entity) return;
+    if (!roof) { notify('Select the roof to trim first, then click the main roof it meets.'); return; }
+    await execute('architecture.joinRoofs', { roofId: roof.id, mainId: entity.id });
+    if (useSession.getState().error) return;
+    notify('Joined: the selected roof is trimmed to the roof clicked where they meet.');
   },
 };
 /** The roof configurator, on the roof selected (decision 231). */
@@ -937,7 +1013,7 @@ function stairCommand(library?: string, ramp = false): Step {
       preview: (c) => footprint('left', a, dirOf(a, c)),
       point: (b) => {
         const dir = dirOf(a, b);
-        const turns = (plans.left ?? plans.right)?.shape === 'l' || (plans.left ?? plans.right)?.shape === 'u';
+        const turns = ['l', 'u', 'square'].includes((plans.left ?? plans.right)?.shape ?? '');
         if (!turns) return place(a, dir, 'left');
         const side = (c: Vec2) => ((c.x - a.x) * dir.y - (c.y - a.y) * dir.x) > 0 ? 'right' : 'left';
         return {
@@ -1005,7 +1081,7 @@ const buildingElementTypes: ToolDef = pulldownTool('architecture.buildingElement
  * picked last, forum topic 296), the arrow opens the variants. The tools keep their ids, letters and places in Commands… and My tools.
  */
 const wallTools: ToolDef = splitTool('architecture.wallTools', [wall, curvedWall, wallFromSolids]);
-const roofTools: ToolDef = splitTool('architecture.roofTools', [roof, roofConfigurator]);
+const roofTools: ToolDef = splitTool('architecture.roofTools', [roof, roofConfigurator, joinRoofs]);
 // Join walls with its variants (the user's answer 10.12.2026): Mitre new corners and the capture distance keep their ids.
 const joinTools: ToolDef = splitTool('architecture.joinTools', [join, mitreNew, joinCapture]);
 /** Fillet & Chamfer dropdown (forum topic 296: selecting an item makes it the active tool). */
@@ -1023,6 +1099,7 @@ const curtainTools: ToolDef = pulldownTool('architecture.curtainTools', 'Curtain
 const attachRoofTools: ToolDef = pulldownTool('architecture.attachRoofTools', 'Attach to roof', attachRoof.icon, [attachRoof, detachRoof]);
 const attachBottomTools: ToolDef = pulldownTool('architecture.attachBottomTools', 'Attach bottom', attachBottom.icon, [attachBottom, detachBottom]);
 const areaEditTools: ToolDef = pulldownTool('architecture.areaTools', 'Area by outline', areaOutline.icon, [areaOutline, areaAdd, areaSubtract]);
+const areaReports: ToolDef = pulldownTool('architecture.areaReports', 'Area schemes', areaSchemes.icon, [areaSchemes, buildingSummary]);
 const slopeMarkTools: ToolDef = pulldownTool('architecture.slopeMarks', 'Level point', floorSlopePoint.icon, [floorSlopePoint, floorSlopeLine, floorSlopeArrow, floorSlopeRegion]);
 const entranceTools: ToolDef = pulldownTool('architecture.entranceTools', 'Entrance steps', entranceSteps.icon, [entranceSteps, entranceRamp]);
 const stairScheduleTools: ToolDef = pulldownTool('architecture.stairSchedules', 'Under-stair schedule', underStairSchedule.icon, [underStairSchedule, stairPiecesSchedule]);
@@ -1055,7 +1132,7 @@ const architecture: LapinModule = {
       { label: 'Joins', tools: [joinTools], small: [filletChamferTools, attachRoofTools, attachBottomTools, editLayers] },
       { label: 'Room', tools: [room], small: [roomOutline, roomDividers, updateRooms, roomTag, escapeCapacities, spaceLayoutTool, shellTool] },
       // Area plans (forum topic 385, decision 1192): areas of a scheme from the walls or drawn, the schemes, a legend.
-      { label: 'Area', tools: [area], small: [areaEditTools, areaSchemes, areaLegend] },
+      { label: 'Area', tools: [area], small: [areaEditTools, areaReports, areaLegend] },
       // Floor slopes and falls (forum topic 157, docs/plan-floor-slopes.md): drains, edge slopes, level points and lines, regions, a room's.
       { label: 'Slopes', tools: [floorDrain, floorEdgeSlope], small: [slopeRoom, floorChannel, slopeMarkTools] },
       { label: 'Circulation', tools: [stair, ramp, stairTypes], small: [...(sketchStairs() ? [stairBySketch] : []), entranceTools, underStair, stairScheduleTools] },
@@ -1129,9 +1206,9 @@ const architecture: LapinModule = {
   // A stair's railing selected on its own (forum topic 102): stairId#railing:left, by a click on it in a plan or in 3D.
   subSelectionPanels: { IfcStair: StairRailingPanel },
   subSelectionPick: { IfcStair: railingPick },
-  dialogs: { wallOpening: OpeningDialog, wallProfile: WallProfileDialog, curtainMembers: CurtainMembersDialog, curtainCells: CurtainCellsDialog, curtainGrid: CurtainGridDialog, roof: RoofDialog, roofCutout: RoofCutoutDialog, wallTypes: WallTypesDialog, closures: ClosuresDialog, slabTypes: SlabTypesDialog, joinery: JoineryDialog, joineryStyles: JoineryStylesDialog, stairTypes: StairTypesDialog, ceilingTypes: CeilingTypesDialog, skirtingTypes: SkirtingTypesDialog, roomFinishes: RoomFinishesDialog, curtainWalls: CurtainWallDialog, curtainSystems: CurtainSystemDialog, roomColors: RoomColorsDialog, areaSchemes: AreaSchemesDialog, roomTag: RoomTagDialog, underStair: UnderStairDialog, sunshades: SunshadeTypesDialog, balcony: BalconyDialog, gateTypes: GateTypesDialog, fieldSchedule: FieldScheduleDialog, fieldTemplates: FieldTemplatesDialog, wallFromSolids: WallFromSolidsDialog, slabEdgeFinish: SlabEdgeFinishDialog, exportEnergy: EnergyExportDialog, egress: EgressDialog },
+  dialogs: { wallOpening: OpeningDialog, wallProfile: WallProfileDialog, curtainMembers: CurtainMembersDialog, curtainCells: CurtainCellsDialog, curtainGrid: CurtainGridDialog, roof: RoofDialog, roofCutout: RoofCutoutDialog, wallTypes: WallTypesDialog, closures: ClosuresDialog, slabTypes: SlabTypesDialog, joinery: JoineryDialog, joineryStyles: JoineryStylesDialog, stairTypes: StairTypesDialog, ceilingTypes: CeilingTypesDialog, skirtingTypes: SkirtingTypesDialog, roomFinishes: RoomFinishesDialog, curtainWalls: CurtainWallDialog, curtainSystems: CurtainSystemDialog, curtainSystemCells: CurtainSystemCellsDialog, roomColors: RoomColorsDialog, areaSchemes: AreaSchemesDialog, buildingSummary: BuildingSummaryDialog, roomTag: RoomTagDialog, underStair: UnderStairDialog, sunshades: SunshadeTypesDialog, balcony: BalconyDialog, gateTypes: GateTypesDialog, fieldSchedule: FieldScheduleDialog, fieldTemplates: FieldTemplatesDialog, wallFromSolids: WallFromSolidsDialog, slabEdgeFinish: SlabEdgeFinishDialog, exportEnergy: EnergyExportDialog, egress: EgressDialog },
   // In "Edit layers" (forum topic 89) a wall's or floor's grips are its layers' edges.
-  grips: { IfcWall: withLayers(wallGrips), IfcDoor: joineryGrips, IfcWindow: joineryGrips, IfcCurtainWall: curtainGrips, [CURTAIN_SYSTEM]: contourGrips('architecture.updateCurtainSystem'), IfcSlab: withLayers(contourGrips('architecture.updateSlab')), LapinCeiling: ceilingGrips, IfcOpeningElement: openingGrips, IfcRoof: roofGrips, IfcSpace: roomGrips, LapinArea: areaGrips, LapinDownpipe: downpipeGrips, LapinRailing: (n: NodeDto, view?: GripView) => withContinue(railingGrips(n), n.id, railingLine(n), view), LapinSkirting: skirtingGrips, [SHADE]: sunshadeGrips, [BALCONY]: balconyGrips,
+  grips: { IfcVirtualElement: roomDividerGrips, IfcWall: withLayers(wallGrips), IfcDoor: joineryGrips, IfcWindow: joineryGrips, IfcCurtainWall: curtainGrips, [CURTAIN_SYSTEM]: contourGrips('architecture.updateCurtainSystem'), IfcSlab: withLayers(contourGrips('architecture.updateSlab')), LapinCeiling: ceilingGrips, IfcOpeningElement: openingGrips, IfcRoof: roofGrips, IfcSpace: roomGrips, LapinArea: areaGrips, LapinDownpipe: downpipeGrips, LapinRailing: (n: NodeDto, view?: GripView) => withContinue(railingGrips(n), n.id, railingLine(n), view), LapinSkirting: skirtingGrips, [SHADE]: sunshadeGrips, [BALCONY]: balconyGrips,
     [GATE_CLASS]: (n: NodeDto) => {
       const { nodes, relations } = useSession.getState();
       const kinds = (useSession.getState().info?.catalogs['architecture.gateKinds'] ?? []) as unknown as Parameters<typeof overallOf>[1];
@@ -1148,15 +1225,15 @@ const architecture: LapinModule = {
   grips3d: architectureGrips3d,
   references: { IfcWall: wallRefs, IfcCurtainWall: curtainRefs, [CURTAIN_SYSTEM]: contourRefs, IfcSlab: contourRefs, IfcOpeningElement: contourRefs, IfcRoof: (n) => [...contourRefs(n), ...roofOpeningRefs(n)], IfcSpace: roomRefs, LapinRailing: railingRefs },
   similar: {
-    IfcWall: (n) => { useUi.setState({ wallTypeId: typeOf(useSession.getState(), n.id)?.id ?? null }); setChainMode(wall.id, Math.abs(arcOf(n.props)?.rise ?? 0) > 1e-6 ? 'arc' : 'line'); activate(wall); },
-    IfcSlab: (n) => { useUi.setState({ slabTypeId: typeOf(useSession.getState(), n.id)?.id ?? null }); activate(slab); },
+    IfcWall: (n) => { useUi.setState({ wallTypeId: similarType(n, 'wall') }); setChainMode(wall.id, Math.abs(arcOf(n.props)?.rise ?? 0) > 1e-6 ? 'arc' : 'line'); activate(wall); },
+    IfcSlab: (n) => { useUi.setState({ slabTypeId: similarType(n, 'slab') }); activate(slab); },
     IfcDoor: (n) => { useUi.setState({ doorTypeId: typeOf(useSession.getState(), n.id)?.id ?? null }); activate(door); },
     IfcWindow: (n) => { useUi.setState({ windowTypeId: typeOf(useSession.getState(), n.id)?.id ?? null }); activate(window_); },
     // An opening alone in a wall: the Opening tool set to an opening of its shape and size; a floor's: set to a floor opening.
     IfcOpeningElement: (n) => {
       if (isWallOpening(n)) {
         const v = (k: string, d: number) => (typeof n.props[k] === 'number' ? (n.props[k] as number) : d);
-        const shape = (['segmental', 'elliptical', 'round', 'radiused', 'circle'] as const).find((k) => k === n.props.shape) ?? 'rect';
+        const shape = headKind(n.props.shape);
         useUi.setState({ openingSize: { width: v('width', 1), height: v('height', 2), sill: v('sill', 0), shape, rise: typeof n.props.rise === 'number' ? n.props.rise : null } });
         activate(aliasOf('architecture.wallOpening'));
       } else if (relatingOf(useSession.getState(), n.id, 'IfcRelVoidsElement')?.type === 'IfcSlab') activate(aliasOf('architecture.slabOpening'));

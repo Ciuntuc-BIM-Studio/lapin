@@ -173,13 +173,13 @@ async fn engine_url(engine: State<'_, Arc<Engine>>) -> Result<String, String> {
 }
 
 /// The kinds of file another instance opens on its own (`open_separately`, LAPIN_OPEN): a Lapin
-/// project, an IFC or a DXF, as the interface's startup file takes them.
-const PROJECT_FILES: &[&str] = &["lapin", "ifc", "ifczip", "ifcxml", "dxf"];
+/// project, an IFC, a DXF or a DWG, as the interface's startup file takes them.
+const PROJECT_FILES: &[&str] = &["lapin", "ifc", "ifczip", "ifcxml", "dxf", "dwg"];
 
 /// The documents the system may open with their own program (`open_path`): drawings, models,
 /// sheets, tables, pictures, text and archives; never a program, a script or an app bundle.
 const DOCUMENT_FILES: &[&str] = &[
-    "pdf", "lapin", "ifc", "ifczip", "ifcxml", "bcf", "bcfzip", "dxf", "dwg", "frag", "glb", "gltf", "fbx", "obj", "stl", "step", "stp",
+    "pdf", "lapin", "ifc", "ifczip", "ifcxml", "bcf", "bcfzip", "dxf", "dwg", "frag", "glb", "gltf", "fbx", "godot", "obj", "stl", "step", "stp",
     "e57", "las", "laz", "xlsx", "xls", "ods", "csv", "tsv", "docx", "doc", "odt", "pptx", "rtf", "png", "jpg", "jpeg", "gif",
     "webp", "tif", "tiff", "bmp", "svg", "txt", "md", "json", "xml", "html", "htm", "zip", "mp4", "mov", "webm",
 ];
@@ -877,11 +877,35 @@ fn ollama_cancel(id: u32, calls: State<'_, Arc<OllamaCalls>>) {
     calls.0.lock().unwrap().insert(id);
 }
 
-/// The port from the engine's ready line: `LAPIN_HOST_READY {"port":12345}`.
+/// The port from the engine's ready line: `LAPIN_HOST_READY {"port":12345,"window":"…"}`.
 fn ready_port(line: &str) -> Option<u16> {
+    ready_line(line).map(|(port, _)| port)
+}
+
+/// The port and the window token from the engine's ready line (decision 4800): the token, hex, only when it is one.
+fn ready_line(line: &str) -> Option<(u16, Option<String>)> {
     let json = line.strip_prefix("LAPIN_HOST_READY ")?;
     let v: serde_json::Value = serde_json::from_str(json.trim()).ok()?;
-    v.get("port")?.as_u64().and_then(|p| u16::try_from(p).ok())
+    let port = v.get("port")?.as_u64().and_then(|p| u16::try_from(p).ok())?;
+    let token = v.get("window").and_then(|t| t.as_str()).filter(|t| !t.is_empty() && t.chars().all(|c| c.is_ascii_hexdigit())).map(str::to_string);
+    Some((port, token))
+}
+
+/// The engine's address for this app's windows: with the window token, so only they give consent (trust a script, install an
+/// extension; decision 4800). Programs on this computer find the port, never the token.
+fn window_url(port: u16, token: Option<&str>) -> String {
+    match token {
+        Some(t) => format!("ws://127.0.0.1:{port}/ws?window={t}"),
+        None => format!("ws://127.0.0.1:{port}/ws"),
+    }
+}
+
+/// A line of the engine's output as the log keeps it: the ready line without its window token (the log is a file any program reads).
+fn log_safe(line: &str) -> String {
+    match ready_line(line) {
+        Some((port, Some(_))) => format!("LAPIN_HOST_READY {{\"port\":{port},\"window\":\"…\"}}"),
+        _ => line.to_string(),
+    }
 }
 
 fn host_binary() -> Result<PathBuf, String> {
@@ -1076,7 +1100,9 @@ fn spawn_engine(app: &AppHandle) -> Result<Child, String> {
         // The automatic port: the first free of 14912, 14913, … so programs on this computer find it (docs/python.md).
         .args(["--port", "auto", "--parent-pid", &std::process::id().to_string()])
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
+        .stderr(Stdio::piped())
+        // The engine makes its own window token (decision 4800): never one named from outside the app.
+        .env_remove("LAPIN_WINDOW_TOKEN");
     if safe_mode_on(app) {
         cmd.arg("--safe");
     }
@@ -1137,10 +1163,10 @@ fn run_engine(app: &AppHandle, engine: &Engine, restart: bool) -> Result<Duratio
     let started = Instant::now();
     let mut settled = false;
     for line in BufReader::new(stdout).lines().map_while(Result::ok) {
-        engine_log(&line);
+        engine_log(&log_safe(&line));
         if !settled {
-            if let Some(port) = ready_port(&line) {
-                let url = format!("ws://127.0.0.1:{port}/ws");
+            if let Some((port, token)) = ready_line(&line) {
+                let url = window_url(port, token.as_deref());
                 engine.settle(Ok(url.clone()));
                 if restart {
                     let _ = app.emit("engine-restarted", url);
@@ -1375,7 +1401,7 @@ pub fn run() {
 mod tests {
     use super::{
         gpu_switches, secret_key_allowed,
-        configured_ollama_port, file_of_kind, merged_settings, ollama_port_allowed, openable, read_lines, read_settings, ready_port,
+        configured_ollama_port, file_of_kind, merged_settings, ollama_port_allowed, openable, read_lines, read_settings, ready_line, ready_port, window_url, log_safe,
         os_release_name, safe_requested, system_info_from, write_atomic, Engine, PROJECT_FILES,
         desktop_log_dirs, engine_env, first_writable, spawn_hint, display_cards_in, pci_ids_names, DisplayCard,
     };
@@ -1607,6 +1633,19 @@ mod tests {
         assert_eq!(ready_port("LAPIN_HOST_READY {\"port\":0}"), Some(0));
         assert_eq!(ready_port("something else"), None);
         assert_eq!(ready_port("LAPIN_HOST_READY nonsense"), None);
+    }
+
+    /// Decision 4800: the window token goes into the windows' address and never into the log.
+    #[test]
+    fn the_window_token_goes_to_the_windows_and_not_the_log() {
+        let line = "LAPIN_HOST_READY {\"port\":51234,\"window\":\"ab12\"}";
+        assert_eq!(ready_port(line), Some(51234));
+        assert_eq!(ready_line(line), Some((51234, Some("ab12".to_string()))));
+        assert_eq!(window_url(51234, Some("ab12")), "ws://127.0.0.1:51234/ws?window=ab12");
+        assert_eq!(window_url(51234, None), "ws://127.0.0.1:51234/ws");
+        assert!(!log_safe(line).contains("ab12"));
+        assert_eq!(ready_line("LAPIN_HOST_READY {\"port\":1,\"window\":\"a b\"}"), Some((1, None)));
+        assert_eq!(log_safe("[engine] hello"), "[engine] hello");
     }
 
     /// Forum topic 406: the logs go to the first of the user's folders that takes them, never beside the program.

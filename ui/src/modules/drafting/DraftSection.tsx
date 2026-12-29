@@ -26,6 +26,8 @@ import { useLineTypes } from '../core/lineTypes/lineTypes';
 import { lineTypeNames, withCurrent } from '../core/lineTypes/lineTypeModel';
 import { ptStrict } from '../../platform/vec';
 import { TagFields } from './tag';
+import { PlacedByHandRow } from './labelsByHand';
+import { tp } from '../../viewport/cad/prompts';
 import { selectionWith } from '../../shell/params';
 import { CloudFields, KeyFields } from './sheetAnnotations';
 import { EXT_SUPPRESS, EXT_SUPPRESS_LABELS, extSuppressAttr } from '../core/dimensionLines';
@@ -271,7 +273,7 @@ function HatchFields({ node, hatch, field = 'hatch' }: { node: NodeDto; hatch: R
         {bg ? (
           <>
             <ColourField value={bg} onChange={(v) => set({ background: v })} />
-            <button type="button" className="icon mini" title={pattern.toUpperCase() === 'SOLID' ? "The line's colour" : 'Transparent background'} onClick={() => set({ background: null })}><X size={10} /></button>
+            <button type="button" className="icon mini" title={pattern.toUpperCase() === 'SOLID' ? "The line's colour" : 'Transparent background'} aria-label={pattern.toUpperCase() === 'SOLID' ? "The line's colour" : 'Transparent background'} onClick={() => set({ background: null })}><X size={10} /></button>
           </>
         ) : pattern.toUpperCase() === 'SOLID' ? (
           <button type="button" className="btn small" onClick={() => set({ background: '#ffffff' })}>Own colour</button>
@@ -421,6 +423,7 @@ function TextFields({ node }: { node: NodeDto }) {
   const [body, setBody] = useState(text);
   useEffect(() => setBody(text), [text]);
   const styles = useStyleBook();
+  const modelScale = typeof node.props.modelScale === 'number' && node.props.modelScale > 0 ? node.props.modelScale : null;
   return (
     <dl className="fields">
       <dt>Text</dt>
@@ -454,6 +457,16 @@ function TextFields({ node }: { node: NodeDto }) {
       <dt title="On the paper; empty: the text style's">Text height</dt>
       <dd><NumberField value={typeof node.props.textHeight === 'number' ? node.props.textHeight : null} blank placeholder="by style" suffix="mm" min={0.5} max={50}
         onCommit={(h) => set({ textHeight: h })} /></dd>
+      {/* On the paper (annotative: the same printed height at any scale) or in the model (in-app report #377). */}
+      <dt title="On the paper (annotative), a text keeps its printed height whatever the view's scale; in the model, it grows and shrinks with the drawing, as at the scale it was set at">Size</dt>
+      <dd className="row">
+        <select className="cell" data-field="text-size" value={modelScale ? 'model' : 'paper'}
+          onChange={(e) => void execute('drafting.setTextSize', { ids: alike(node), size: e.target.value })}>
+          <option value="paper">on the paper (annotative)</option>
+          <option value="model">in the model</option>
+        </select>
+        {modelScale && <span className="muted small" data-field="text-size-scale">{tp('as at 1:{0}', String(modelScale))}</span>}
+      </dd>
       <dt>Angle</dt><dd><Num value={typeof node.props.angle === 'number' ? node.props.angle : 0} onCommit={(a) => set({ angle: a })} suffix="°" /></dd>
       <dt title="Wrap lines at this width; empty: no wrapping">Width</dt><dd data-field="text-width"><LengthCell metres={typeof node.props.width === 'number' ? node.props.width : null} placeholder="auto" onCommit={(w) => set({ width: w && w > 0 ? w : null })} /></dd>
       {/* Its box's frame and background mask (GitHub issue 95), with the margin round its lines. */}
@@ -473,7 +486,7 @@ function TextFields({ node }: { node: NodeDto }) {
         {typeof node.props.background === 'string' && node.props.background ? (
           <>
             <ColourField value={node.props.background} onChange={(v) => set({ background: v })} />
-            <button type="button" className="icon mini" title="Transparent background" onClick={() => set({ background: null })}><X size={10} /></button>
+            <button type="button" className="icon mini" title="Transparent background" aria-label="Transparent background" onClick={() => set({ background: null })}><X size={10} /></button>
           </>
         ) : <button type="button" className="btn small" data-testid="text-mask" onClick={() => set({ background: '#ffffff' })}>Mask</button>}
       </dd>
@@ -483,6 +496,7 @@ function TextFields({ node }: { node: NodeDto }) {
           onCommit={(m) => set({ margin: m })} /></dd></>
       )}
       {at && <Point label="Position" p={at} />}
+      <PlacedByHandRow node={node} />
       {/* A leader note's arrow (decision 620): taken off, the text stays. */}
       {hasLeader(node.props) && (
         <><dt>Leader</dt><dd><button type="button" className="link" data-testid="text-leader-remove" onClick={() => void execute('element.update', { ids: [node.id], attrs: { leader: null } })}>remove</button></dd>

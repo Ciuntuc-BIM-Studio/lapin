@@ -43,10 +43,17 @@ class LapinWarning(UserWarning):
 class LapinError(Exception):
     """The engine refused a call (its message is the user's), or there is no engine to call."""
 
-    def __init__(self, message: str, method: str | None = None, name: str | None = None):
+    def __init__(self, message: str, method: str | None = None, name: str | None = None, reply: dict | None = None):
         super().__init__(message)
         self.method = method
         self.name = name
+        reply = reply or {}
+        #: The refusal's stable code ("not-found", "refused-pinned", …), when the engine gave one; None otherwise.
+        self.code: str | None = reply.get("code")
+        #: The ids of the elements the refusal is about (the one pinned, the host to select).
+        self.focus_ids: list[str] = list(reply.get("focusIds") or [])
+        #: What the window shows the user (no ids, no IFC class names); the message itself is the engine's text.
+        self.user_message: str | None = reply.get("userMessage")
 
 
 def _jsonable(o: Any) -> Any:
@@ -356,14 +363,16 @@ class Lapin:
             with self._pending_lock:
                 self._pending[id] = slot
             text = json.dumps({"id": id, "method": method, "params": params or {}}, default=_jsonable, separators=(",", ":"), ensure_ascii=False)
-            try:
-                self._ws.send_text(text)
-            except OSError as e:
-                with self._pending_lock:
-                    self._pending.pop(id, None)
-                raise LapinError(f"The engine closed ({e}).", method) from e
+            # Before the send, not after: the reader's thread may already be handling the engine's first progress when
+            # send_text returns, and a progress that arrives while no call is current is dropped.
             self._current = slot
             try:
+                try:
+                    self._ws.send_text(text)
+                except OSError as e:
+                    with self._pending_lock:
+                        self._pending.pop(id, None)
+                    raise LapinError(f"The engine closed ({e}).", method) from e
                 answered, silent = self._wait(slot, timeout, idle)
             finally:
                 self._current = None
@@ -377,7 +386,7 @@ class Lapin:
                 raise slot.error
             msg = slot.msg
             if msg.get("error"):
-                raise LapinError(msg["error"], method, (params or {}).get("command") or (params or {}).get("name"))
+                raise LapinError(msg["error"], method, (params or {}).get("command") or (params or {}).get("name"), msg)
             # What went wrong beside a call that still went through (a save that could not carry a damaged version part
             # over, the recovery journal not written): a Python warning each.
             for w in msg.get("warnings") or []:

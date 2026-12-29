@@ -26,6 +26,8 @@ import type { CapItem, NodeDto, RenderItem, SharedMesh } from '../engine/protoco
 import { activeStorey, engine, engineInBrowser, execute, query, useSession } from '../engine/session';
 import { num, storeys as storeysOf } from '../engine/model';
 import { chipText, cutZ, settingOf } from './storeys3d';
+import { ALIGN3D_TOOL } from './cad/align3dModel';
+import { ALIGN_PLANE_LOOK, alignWallOffer, type WallPlane } from './cad/align3dLines';
 import { showAllStoreys3d } from './storeys3dActions';
 import { everyLayerPatch, layers3dOf, layersChip, shownIn } from './layers3d';
 import { JointLayer, revealedJoints, withJoints, type JointSource } from './joints3d';
@@ -40,17 +42,18 @@ import { currentViewTheme, useViewTheme } from '../app/viewTheme';
 import { useDisplay } from '../app/display';
 import { usePaneField } from '../app/pane';
 import { findTool, overlays3d, subSelectionTag } from '../platform/modules';
+import { pickGhostGesture, setPickHover } from './pickGhost';
 import type { FaceHit, Vec2 } from '../platform/module';
 import { completeTool } from './tools';
 import { boxUv, boxUvSized, hasRelief, imageGrainUp, imageOf, imageTexture, orthophotos, orthoTexture, orthoUv, pictureOf, pictureUv, reliefOf, sizeOf, splitByFace, surfaceMaps, textureFor, textureOf, tileOf, whenImagesLoad, withRelief, type Face, type TextureKind } from './textures';
 import { edgesShown, lookOf } from './look';
 import { xrayLooks } from './xray';
-import { glassThrough, reflections, standardMaterial } from './materialLook';
-import { DIAGRAM_BACKGROUND, DIAGRAM_EDGES, diagramLooks, flatTextures } from './diagram';
+import { glassThrough, reflections, setRoomShare, standardMaterial, viewReflections } from './materialLook';
+import { DIAGRAM_BACKGROUND, DIAGRAM_EDGES, diagramLooks, flatTextures, hiddenLineLooks } from './diagram';
 import { setSilhouetteColour, silhouetteGeometry, SILHOUETTES } from './silhouettes';
 import { useDiagramSettings } from './diagramProject';
 import { memoryRatio, useGraphicsMemory } from './graphicsMemory';
-import { detailedVegetation, nightOf, Realism, sunColour, useCameraLook, useLiveLight, useRenderProfile, whiteBalanceKelvin } from './render3d';
+import { detailedVegetation, nightOf, Realism, skyLightShare, sunColour, useCameraLook, useLiveLight, useRenderProfile, whiteBalanceKelvin } from './render3d';
 import { skySettingsOf } from './skyScene';
 import { buildTraceScene, exposureFactor, resolutionOf, TraceMaterials, type TraceInput } from './pathTrace';
 import { encodePng, extensionOf, jpegComment, mimeOf, withJpegComment, type StillMeta } from './stillImage';
@@ -69,7 +72,7 @@ import { FrameSampler, jsHeapMb, setPerfSource, snapshotOf, usePerfStatus } from
 import { GpuTimer } from './perfProbe';
 import { PerformanceHud } from './PerformanceHud';
 import { glossySamples, ReflectionProbes, roomOfObject } from './probes3d';
-import { giActive, giBudget } from './roomLight';
+import { giActive, giBudget, nightJump } from './roomLight';
 import { RoomLight } from './roomLight3d';
 import { KeyPlan } from './KeyPlan';
 import { ViewCube3D } from './ViewCube3D';
@@ -122,7 +125,8 @@ import { InstanceLayer } from './instancing';
 import { shownSelection, useExpansion } from '../platform/groups';
 import { useTagHover } from './tagTarget';
 import { preselectionColour, selectionColour, useHighlight } from '../app/highlight';
-import { pickByMods, pickRegion } from '../platform/assemblies';
+import { noteHitPart, pickByMods, pickRegion } from '../platform/assemblies';
+import { takesPick, useSelectFilter } from '../app/selectFilter';
 import { meshFaceOutline } from './meshFaceOutline';
 import { dragAction, modsOf, regionMode, regionSelection, wheelFactor, zoomsToCursor, type Mods } from '../app/navStyle';
 import { clickAddsNow, currentNavStyle } from '../app/navStyleStore';
@@ -136,6 +140,7 @@ import { resetTemporary, temporaryOn, useTemporary } from './temporary';
 import { place, placedBox } from '../engine/instances';
 import { fineShown, useFineBodies } from './fineBodies';
 import { disposeUnderlays, sameSources, underlayGroup, underlaySources, type UnderlayBatch } from './underlays3d';
+import { LinkedModelsLayer, linksKey, separateLinks, type LinkMeshes } from './linkedModels3d';
 import { PointCloudLayer, type Hierarchy, type Tile } from './pointClouds3d';
 import { SplatLayer, underlayLines, type SplatPage } from './splats3d';
 import { openCrop, startCalibrate } from '../modules/core/cloudCalibrate';
@@ -155,6 +160,7 @@ import { orbitAbout, orbitAngles, orbitPivot, orbitSpeedAt, orthoZoomShift, zoom
 import { motionOf, spaceNavBusy, still, useSpaceNav } from './spaceNav';
 import { navigationClaimed, type Box6, type Vec3 as NavVec3, type ViewNavigator } from './navProviders';
 import { useNavigator3d } from './useViewNavigator';
+import { Docked } from '../shell/OverlayDock';
 
 const CLEAR = { paper: 0xf3efe7, graphite: 0x1c1b19, classic: 0xffffff, contrast: 0xffffff } as const;
 /** How often the instances' copies are chosen again while the camera moves (ms). */
@@ -163,6 +169,10 @@ const LOD_EVERY = 150;
 const GRID = { paper: [0xb5532d, 0xd6cebf], graphite: [0xe07a4f, 0x34312c], classic: [0x0067c0, 0xd0d0d0], contrast: [0x003f9e, 0x9a9a9a] } as const;
 /** The edges' one material, shared by every element (highlights and looks change only the faces'). */
 const EDGES_COLOUR = 0x1e2a3a;
+/** Hidden line: a white page, black edges, and an even light on white faces that leaves them white (intensity: π, the light a white surface returns whole). */
+const HIDDEN_LINE_BACKGROUND = 0xffffff;
+const HIDDEN_LINE_EDGES = 0x000000;
+const HIDDEN_LINE_LIGHT = Math.PI;
 const EDGES = new THREE.LineBasicMaterial({ color: EDGES_COLOUR });
 EDGES.userData.shared = true;
 /** CAD linework's materials, one a colour (a DXF's lines keep their layer's), shared like the edges'. */
@@ -376,7 +386,8 @@ function meshOf(item: RenderItem): THREE.Group {
     const src = !copy && p.of ? refSource(p.of, meshes) : null;
     if (src) { const at = new THREE.Group(); placeCopy(at, p.of!.matrix); into.add(at); into = at; }
     const d = src ?? p;
-    const shared = !!copy || !!src;
+    // A copy's part laid with its own texture coordinates (a reveal, GitHub #340) keeps its faces' geometry its own.
+    const shared = (!!copy && !copy.ownUv.has(p)) || !!src;
     const soft = d.soft;
     const sg = shared && soft ? sharedGeometry(soft, 'silhouettes', () => silhouetteGeometry(soft)!) : silhouetteGeometry(soft);
     // A reference draws its mesh's finest level alone: its copies are instanced by the merged drawing, which draws the finest only
@@ -479,14 +490,20 @@ function capsOf(item: CapItem): THREE.Group {
   if (hatch.length) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(hatch), 3));
-    group.add(new THREE.LineSegments(g, HATCH));
+    const lines = new THREE.LineSegments(g, HATCH);
+    lines.raycast = NO_RAYCAST;
+    group.add(lines);
   }
   if (edges.length) {
     const mat = new LineMaterial({ color: 0x1e2a3a, linewidth: CAP_EDGE_PX });
     const lines = new LineSegments2(new LineSegmentsGeometry().setPositions(edges), mat);
     lines.onBeforeRender = (renderer) => { renderer.getSize(mat.resolution); };
+    lines.raycast = NO_RAYCAST;
     group.add(lines);
   }
+  // A cap picks as its element (forum topic 639): a click or the cursor on the cut face takes the element it closes. Marked,
+  // so the face tools (which act on an element's own faces) pass over it; its lines pick nothing.
+  for (const c of group.children) if ((c as THREE.Mesh).isMesh) c.userData.cap = true;
   return group;
 }
 
@@ -652,8 +669,12 @@ function meshFaceOfHit(hit: THREE.Intersection): FaceDto | null {
   return face;
 }
 
-/** A face lit up: its outline filled, a hair off it towards the viewer, and drawn round. */
-function faceMesh(face: FaceDto): THREE.Object3D {
+/**
+ * A face lit up: its outline filled, a hair off it towards the viewer, and drawn round. Align's planes (`through`: drawn over
+ * the model, report 390 follow-up, decision 4911): the one a click takes filled stronger and drawn round with a thick solid line,
+ * the other candidates (`light`) filled faintly with a thinner solid line, both seen through the wall they lie in.
+ */
+function faceMesh(face: FaceDto, light = false, through = false): THREE.Object3D {
   const n = new THREE.Vector3(face.normal[0], face.normal[1], face.normal[2]).normalize();
   const pts = face.outline.map((p) => new THREE.Vector3(p[0], p[1], p[2]).addScaledVector(n, 0.004));
   const seed = Math.abs(n.x) < 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
@@ -664,8 +685,20 @@ function faceMesh(face: FaceDto): THREE.Object3D {
   const geo = new THREE.BufferGeometry().setFromPoints(pts);
   geo.setIndex(tris.flat());
   const group = new THREE.Group();
-  group.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: selectionColour(), transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false })));
-  group.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: selectionColour() })));
+  const look = ALIGN_PLANE_LOOK[light ? 'other' : 'pick'];
+  const fill = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: selectionColour(), transparent: true, opacity: through || light ? look.fill : 0.45, side: THREE.DoubleSide, depthWrite: false, depthTest: !through }));
+  group.add(fill);
+  if (through || light) {
+    // A line of so many screen pixels, whatever the zoom (WebGL's own lines are one pixel thin).
+    const seg: number[] = [];
+    pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; seg.push(p.x, p.y, p.z, q.x, q.y, q.z); });
+    const mat = new LineMaterial({ color: new THREE.Color(selectionColour()).getHex(), linewidth: look.linePx, transparent: look.line < 1, opacity: look.line, depthTest: !through });
+    const edge = new LineSegments2(new LineSegmentsGeometry().setPositions(seg), mat);
+    edge.onBeforeRender = (renderer) => { renderer.getSize(mat.resolution); };
+    edge.raycast = NO_RAYCAST;
+    if (through) { fill.renderOrder = light ? 8 : 9; edge.renderOrder = light ? 9 : 10; }
+    group.add(edge);
+  } else group.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: selectionColour() })));
   // The tool's arrow (Panel grain's edge, Rotate grain's grain): thick, a bright core on a dark halo, on top of everything (faceArrow.ts).
   const arrow = face.arrow?.length ? faceArrow(face.arrow, n) : null;
   if (arrow) group.add(arrow);
@@ -815,6 +848,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
   const vegAsked = useRef(new WeakSet<RenderItem>());
   /** The point clouds linked, streamed by the camera (pointClouds3d.ts). */
   const cloudLayer = useRef<PointCloudLayer | null>(null);
+  // Linked projects held apart (docs/plan-federation-chunks.md, S2): their sources' 3D, shared by every link of one.
+  const linkedLayer = useRef<LinkedModelsLayer | null>(null);
   /** The Gaussian splat clouds linked, drawn by Lapin's own renderer (splats3d.ts). */
   const splatLayer = useRef<SplatLayer | null>(null);
   const cloudKeyRef = useRef('[]');
@@ -839,7 +874,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
   /** The query that names the face under the cursor for the face tool on. */
   const faceQuery = useRef('core.faceAt');
   const clearFace = useRef<() => void>(() => undefined);
-  const [faceLabel, setFaceLabel] = useState<{ text: string; x: number; y: number } | null>(null);
+  const [faceLabel, setFaceLabel] = useState<{ text: string; kind?: string; x: number; y: number } | null>(null);
   /** The reference plane under the cursor (no tool on), drawn stronger. */
   const [planeHover, setPlaneHover] = useState<string | null>(null);
   const planeHoverRef = useRef<string | null>(null);
@@ -891,8 +926,12 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     if (!g) {
       for (const h of pickHandlers) if (h(nodeId ?? null, part)) return;
       const node = nodeId ? useSession.getState().nodes.get(nodeId) : undefined;
+      // An element of a link held apart (linkId#GlobalId): selected by its key, read-only, shown by Properties.
+      if (!node && nodeId && linkedLayer.current?.isKey(nodeId)) { pickByMods(nodeId, mods, currentNavStyle(), clickAddsNow()); return; }
       // A part its module selects on its own (a stair's railing, forum topic 102): owner#tag, as a grid's axis.
-      const tag = node && part ? subSelectionTag(node, part) : null;
+      // At the part level (the Select menu, forum topic 643), any part with a key: a connection's bolt, a roof's timber member.
+      noteHitPart(node?.id, part);
+      const tag = node && part ? subSelectionTag(node, part) ?? (useSelectFilter.getState().level === 'part' ? `part:${part}` : null) : null;
       pickByMods(node && pickable(node) ? (tag ? `${node.id}#${tag}` : node.id) : null, mods, currentNavStyle(), clickAddsNow());
       return;
     }
@@ -929,8 +968,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     rendererRef.current = renderer;
     // Help → About and reports read the graphics from this context rather than making one of their own (diagnostics.ts).
     setViewportGl(renderer.getContext());
-    // The room metals and glossy faces reflect (materialLook.ts), made once.
-    reflections(renderer);
+    // The room metals and glossy faces reflect (materialLook.ts): this renderer's own, the one the view's materials take.
+    viewReflections(renderer);
     el.appendChild(renderer.domElement);
     THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
     const s = new THREE.Scene();
@@ -1151,7 +1190,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     /** The view's own pick at a point of the screen, set once picking is set up below (the camera api's probe). */
     let probeAt: CameraApi['probe'] | null = null;
     const api: CameraApi = {
-      probe: (x, y) => probeAt?.(x, y) ?? { hit: null, ray: { origin: [0, 0, 0], dir: [0, 0, -1] } },
+      probe: (x, y, o) => probeAt?.(x, y, o) ?? { hit: null, ray: { origin: [0, 0, 0], dir: [0, 0, -1] } },
       orbitTo: (part, animate = true) => flyTo({ ...pose(), ...part }, animate),
       lookAt: (p) => { const at = cam.position; flyTo(poseOf({ x: at.x, y: at.y, z: at.z }, p), false); },
       moveTo: (p) => { const cur = pose(); const dx = p.x - cam.position.x, dy = p.y - cam.position.y; flyTo({ ...cur, target: { x: cur.target.x + dx, y: cur.target.y + dy, z: cur.target.z } }, false); },
@@ -1369,15 +1408,23 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       c.left = -radius; c.right = radius; c.top = radius; c.bottom = -radius; c.near = 0.1; c.far = radius * 4;
       c.updateProjectionMatrix();
     };
+    // Hidden line (View → Display → Hidden line): no sun, no shadows, one even light on white faces, so only the black edges draw the model.
+    const flat = () => useUi.getState().visualStyle === 'hidden';
+    const flatLight = () => { sun.intensity = 0; sun.castShadow = false; hemi.color.setHex(0xffffff); hemi.groundColor.setHex(0xffffff); hemi.intensity = HIDDEN_LINE_LIGHT; };
     const aimSun = () => {
       const { dir } = useSunlight.getState();
       const spec = realism.spec;
       // After sunset (medium and realistic): the exposure opens, the sky's light fades, the lamps light the rooms (render3d.ts, nightOf).
       const night = dir ? nightOf((Math.asin(Math.max(-1, Math.min(1, dir[2]))) * 180) / Math.PI) : 0;
+      const nightBefore = realism.night;
       realism.setNight(night);
       realism.setSun(dir);
       probes.stale();
-      roomLight.stale();
+      // Day to night or back: the bounced light from nothing (kept, its second pass carried the day's light into the night).
+      if (nightJump(nightBefore, realism.night)) roomLight.restart(); else roomLight.stale();
+      // The soft room metals, glass and glossy faces reflect fades with the night, as the sky's light does (one uniform: no
+      // material changes).
+      setRoomShare(skyLightShare(realism.night, realism.gain));
       placeGround();
       fitted = '';
       // The diagram's light is neutral and even: a white fill from every side (a face turned from the sun is about three quarters as bright as a lit one), the sun a lesser share.
@@ -1386,6 +1433,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         sun.castShadow = false; sun.intensity = spec.diagram ? 0.9 : 1.6; hemi.intensity = spec.diagram ? 2.6 : spec.skyLight ? 1.2 : 2.2;
         sun.color.set(0xffffff);
         sun.position.set(20, -30, 40); sun.target.position.set(0, 0, 0);
+        if (flat()) flatLight();
         invalidate.current();
         return;
       }
@@ -1417,12 +1465,15 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       cascShadow.bias = -0.0005;
       cascShadow.normalBias = 0.02;
       fitShadow();
+      if (flat()) flatLight();
       traceDirty.current();
       invalidate.current();
     };
     // A profile chosen: its passes, glass letting light through or not, the sun's light and shadows again.
     const applyProfile = () => {
-      const { profile } = useRenderProfile.getState();
+      // Hidden line is drawn as the Drawing display (no shade in corners, no sky): the profile chosen is kept for when it ends.
+      const hidden = flat();
+      const profile = hidden ? 'drawing' : useRenderProfile.getState().profile;
       realism.setProfile(profile);
       probes.configure(probeBudget(profile, weak));
       roomLight.configure(giBudget(profile, weak), useLiveLight.getState().bounce);
@@ -1430,17 +1481,19 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       glassThrough(s, realism.spec.glass);
       // The roughness and occlusion maps in the medium and realistic views; the drawing keeps its flat look (docs/plan-render.md, S1).
       surfaceMaps(s, profile === 'medium' || profile === 'realistic');
-      flatTextures(s, profile === 'diagram');
+      flatTextures(s, profile === 'diagram' || hidden);
       // The diagram's light background and light edges (viewport/diagram.ts); the other displays keep the theme's.
-      rendererRef.current?.setClearColor(profile === 'diagram' ? DIAGRAM_BACKGROUND : CLEAR[currentViewTheme()]);
-      EDGES.color.setHex(profile === 'diagram' ? DIAGRAM_EDGES : EDGES_COLOUR);
-      setSilhouetteColour(profile === 'diagram' ? DIAGRAM_EDGES : EDGES_COLOUR);
+      rendererRef.current?.setClearColor(hidden ? HIDDEN_LINE_BACKGROUND : profile === 'diagram' ? DIAGRAM_BACKGROUND : CLEAR[currentViewTheme()]);
+      EDGES.color.setHex(hidden ? HIDDEN_LINE_EDGES : profile === 'diagram' ? DIAGRAM_EDGES : EDGES_COLOUR);
+      setSilhouetteColour(hidden ? HIDDEN_LINE_EDGES : profile === 'diagram' ? DIAGRAM_EDGES : EDGES_COLOUR);
       invalidate.current();
       aimSun();
       fetchLights();
       traceDirty.current();
     };
     const unprofile = useRenderProfile.subscribe(applyProfile);
+    let styleSeen = useUi.getState().visualStyle === 'hidden';
+    const unhidden = useUi.subscribe((st) => { if ((st.visualStyle === 'hidden') !== styleSeen) { styleSeen = st.visualStyle === 'hidden'; applyProfile(); } });
     const unlook = useCameraLook.subscribe(() => { realism.applyLook(); repaintTrace.current(); invalidate.current(); });
     let liveShadows = useLiveLight.getState().shadows;
     const unlive = useLiveLight.subscribe(() => { if (useLiveLight.getState().shadows !== liveShadows) { liveShadows = useLiveLight.getState().shadows; aimSun(); } realism.applyGlow(); roomLight.configure(giBudget(useRenderProfile.getState().profile, weak), useLiveLight.getState().bounce); invalidate.current(); });
@@ -1489,6 +1542,9 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       (window as unknown as { __lapinRedraw?: () => void }).__lapinRedraw = () => invalidate.current();
       // The renderer, for the probes that count a frame's draws by object (perf-3d-view.mjs PERF_PROBE).
       (window as unknown as { __lapinRenderer?: THREE.WebGLRenderer }).__lapinRenderer = renderer;
+      // The rooms' reflection probes and bounced light, for the checks that read their pictures and uniforms.
+      (window as unknown as { __lapinProbes?: ReflectionProbes }).__lapinProbes = probes;
+      (window as unknown as { __lapinRoomLight?: RoomLight }).__lapinRoomLight = roomLight;
     }
     merged.current = mergedLayer;
     // Help → About and the reports: what the view merges, what it draws alone and why, a frame's time (decision 2344).
@@ -1556,6 +1612,10 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     s.userData.pointClouds = clouds;
     cloudLayer.current = clouds;
     clouds.sync(JSON.parse(cloudKeyRef.current));
+    const linked = new LinkedModelsLayer((id) => query<LinkMeshes>('link.meshes', { id }), () => invalidate.current());
+    s.add(linked.group);
+    linkedLayer.current = linked;
+    void linked.sync(separateLinks(useSession.getState().nodes));
     // Gaussian splats (docs/plan-gaussian-splats.md): the splat links drawn as splats, their Gaussians asked for page by page.
     const splats = new SplatLayer({
       status: (id) => query('pointcloud.status', { id }),
@@ -1979,6 +2039,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     const bakes = new StillWork();
     let stillOwed = false;
     let bakedLast = false;
+    /** Whether the bounced light was baking at the last frame that baked (its end takes the reflections again). */
+    let giBakedLast = false;
     let appliedScale = 1;
     // The screen's density, lowered on a large window to what the graphics memory budget buys (graphicsMemory.ts), before the moving scale.
     const fullRatio = () => memoryRatio(window.devicePixelRatio, el.clientWidth, el.clientHeight, realism.profile, useGraphicsMemory.getState().mode);
@@ -2060,6 +2122,11 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       if (bakeNow && !bakedLast) captureList = null;
       const baking = probes.on && !tracing && probes.step([eye.x, eye.y, eye.z], prepareCapture, !bakeNow);
       const giBaking = !tracing && roomLight.step([eye.x, eye.y, eye.z], giWanted, prepareBounce, !bakeNow);
+      // A reflection probe takes the room as it is lit now, its bounced light included; while that is baked again its old light
+      // is shown, so the probes baked meanwhile took the old one (the day's, at night): taken again once it is done.
+      const retake = bakeNow && giBakedLast && !giBaking && probes.on;
+      if (retake) probes.stale();
+      if (bakeNow) giBakedLast = giBaking;
       bakedLast = baking || giBaking;
       if (!traceFrame()) {
         const sm = perf;
@@ -2103,7 +2170,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       }
       // More to bake: another frame, which is no change of the model (decision 3552: invalidate had the merged drawing compare
       // every element's state on each baking frame, 30 ms on the stress tower, and the shadows drawn again).
-      if (baking || giBaking) schedule();
+      if (baking || giBaking || retake) schedule();
       // A moving frame's time, from when it was asked for (or the last frame drawn, if later) to now: what the screen waited.
       const t1 = performance.now();
       frameAvg = frameAvg ? frameAvg * 0.9 + (t1 - t0) * 0.1 : t1 - t0;
@@ -2171,23 +2238,29 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     const ray = new THREE.Raycaster();
     // What the ray meets first among the elements shown (decision 498: not those hidden, nor their hidden layers, nor what a
     // section box, a section or the storeys' cut takes away).
-    const pickAt = (keep: (h: THREE.Intersection) => boolean = () => true) => {
+    // withLinked: the links held apart too (a click's; their merged batches are not ray-cast while the pointer only moves).
+    const pickAt = (keep: (h: THREE.Intersection) => boolean = () => true, withLinked = false) => {
       const meshes: THREE.Object3D[] = [];
       for (const { object } of live.values()) if (object.visible) meshes.push(object);
       meshes.push(...layer.pickables());
+      if (withLinked) meshes.push(...(linkedLayer.current?.pickables() ?? []));
       // The reference planes' quads pick as elements (a click selects the plane) while no tool is on.
       const refPlanes = s.getObjectByName('ref-planes');
       if (refPlanes?.visible && !useUi.getState().tool) for (const c of refPlanes.children) if (c.userData.refPlane) meshes.push(c);
       // The openings' voids pick as their openings (View → Opening voids, decision 289), while no tool is on.
       const voids = s.getObjectByName(VOIDS_GROUP);
       if (voids && !useUi.getState().tool) for (const c of voids.children) if (c.userData.openingVoid) meshes.push(c);
+      // The caps where a section box, a section or the storeys' cut closes an element pick as that element (forum topic 639):
+      // one group per cut element, kept by element, so this is the cut elements' own meshes, never a search of the model.
+      for (const g of caps.current.values()) if (g.visible) meshes.push(g);
       const planes = renderer.clippingPlanes ?? [];
       // Lines are met within a few pixels of the cursor, as far off as the camera looks.
       ray.params.Line = { threshold: lineThreshold(cam, ray) };
       return ray.intersectObjects(meshes, true).find((h) => nodeOfHit(h) && seenHit(h, planes) && keep(h));
     };
     /** The element a hit is on: its own mesh's, or the instance's. */
-    const nodeOfHit = (h: THREE.Intersection | undefined) => (h ? (h.object.userData.nodeId as string | undefined) ?? layer.nodeOf(h) : undefined);
+    // A linked element held apart: its key, linkId#GlobalId (docs/plan-federation-chunks.md, S2b).
+    const nodeOfHit = (h: THREE.Intersection | undefined) => (h ? (h.object.userData.nodeId as string | undefined) ?? layer.nodeOf(h) ?? linkedLayer.current?.keyOf(h) ?? undefined : undefined);
     /** Every element the ray meets, nearest first, each once (with its nearest hit): what Tab cycles through (in-app report #223). */
     const hitsAt = (): THREE.Intersection[] => {
       const first = pickAt();
@@ -2195,6 +2268,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       const meshes: THREE.Object3D[] = [];
       for (const { object } of live.values()) if (object.visible) meshes.push(object);
       meshes.push(...layer.pickables());
+      for (const g of caps.current.values()) if (g.visible) meshes.push(g);
       const planes = renderer.clippingPlanes ?? [];
       const seen = new Set<string>();
       const out: THREE.Intersection[] = [];
@@ -2213,10 +2287,12 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       const r = renderer.domElement.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), cam);
     };
-    probeAt = (x, y) => {
+    probeAt = (x, y, o) => {
       rayAt(x, y);
-      // What a placement stands on: the ground, not a platform's unseen face laid over it (issue #306).
-      const h = pickAt((hit) => !hit.object.userData.over);
+      // What a placement stands on: the ground, not a platform's unseen face laid over it (issue #306); with skipAnnotations, the
+      // face under a line drawn on it (docs/plan-studio-move-edges.md S3).
+      const nodes = o?.skipAnnotations ? useSession.getState().nodes : null;
+      const h = pickAt((hit) => !hit.object.userData.over && !(nodes && nodes.get(nodeOfHit(hit) ?? '')?.type === 'IfcAnnotation'));
       const id = nodeOfHit(h);
       return { hit: h && id ? { nodeId: id, ...faceHit(h) } : null, ray: { origin: ray.ray.origin.toArray(), dir: ray.ray.direction.toArray() } };
     };
@@ -2232,16 +2308,27 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         rayAt(at.x, at.y);
         const types = g && 'types' in g ? g.types : undefined;
         const nodes = useSession.getState().nodes;
-        const ids = hitsAt().map((h) => nodeOfHit(h)!);
+        const keep = plainKeep();
+        const ids = hitsAt().filter((h) => !keep || keep(h)).map((h) => nodeOfHit(h)!);
         return types ? ids.filter((id) => { const n = nodes.get(id); return !!n && takesType(types, n.type); }) : ids;
       },
       tol: () => CYCLE_3D_TOL,
       take: () => { if (pointer) clickAt(pointer.x, pointer.y, { shift: false, ctrl: false, alt: false }); },
     };
+    /**
+     * What the plain selection may take (no tool, no command): what the selection filter lets it (the Select menu in the status bar,
+     * forum topic 643), what it leaves out passed over to what lies behind; undefined while a tool or a command picks.
+     */
+    const plainKeep = (): ((h: THREE.Intersection) => boolean) | undefined => {
+      if (useUi.getState().tool || useCad.getState().step) return undefined;
+      const f = useSelectFilter.getState(), nodes = useSession.getState().nodes;
+      return (h) => takesPick(nodeOfHit(h), nodes, f);
+    };
     /** A click at a point of the canvas: what is under it (Tab's lit candidate, if any), handed to the view's click. */
     const clickAt = (x: number, y: number, mods: Mods) => {
       rayAt(x, y);
-      let hit = pickAt();
+      const keep = plainKeep();
+      let hit = pickAt(keep, !findTool(useUi.getState().tool)?.gesture && (!keep || useSelectFilter.getState().linked));
       const lit = cycledId(usePickCycle.getState().cycle, CYCLE_3D, { x, y }, CYCLE_3D_TOL);
       if (lit) hit = hitsAt().find((h) => nodeOfHit(h) === lit) ?? hit;
       // A tool that does not take a platform (one for the terrain) gets what lies under the platform's unseen face (issue #306).
@@ -2256,7 +2343,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         nodeId: nodeOfHit(hit) ?? null,
         ground: g ? { x: Math.round(g.x * 20) / 20, y: Math.round(g.y * 20) / 20 } : null,
         mods,
-        face: hit ? withMeshOutline(faceHit(hit), hit) : undefined,
+        // A cap names its element, not a face of it (forum topic 639).
+        face: hit && !hit.object.userData.cap ? withMeshOutline(faceHit(hit), hit) : undefined,
         part: partOfHit(hit),
         ray: { origin: ray.ray.origin.toArray(), dir: ray.ray.direction.toArray() },
       });
@@ -2299,9 +2387,10 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     let hoverKey = '';
     // Each face asked for is numbered: only the latest answer is shown, and none once the view is gone (-1).
     let faceAsk = 0;
-    const showFace = (face: FaceDto | null) => {
+    const showFace = (face: FaceDto | null, others: FaceDto[] = [], through = false) => {
       for (const c of [...faceGroup.children]) { faceGroup.remove(c); dispose(c); }
-      if (face) faceGroup.add(faceMesh(face));
+      for (const o of others) faceGroup.add(faceMesh(o, true, true));
+      if (face) faceGroup.add(faceMesh(face, false, through));
       invalidate.current();
     };
     clearFace.current = () => { hoverKey = ''; showFace(null); };
@@ -2323,10 +2412,13 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         const preOn = useHighlight.getState().preselect && !useUi.getState().tool;
         if (!planesOn && planeHoverRef.current) { planeHoverRef.current = null; setPlaneHover(null); renderer.domElement.style.cursor = ''; }
         if (!preOn) setHoverEl(null);
-        if (!planesOn && !preOn) return;
+        // A pick tool with a ghost in 3D (an Attach tool): the element under the cursor, for the ghost to ask of the engine.
+        const ghostOn = !!pickGhostGesture();
+        if (!ghostOn) setPickHover(null);
+        if (!planesOn && !preOn && !ghostOn) return;
         // The whole model is asked at most a dozen times a second: a heavy model is not walked on every move.
         const now = performance.now();
-        if (preOn && !planesOn && now - lastHover < 80) return;
+        if ((preOn || ghostOn) && !planesOn && now - lastHover < 80) return;
         lastHover = now;
         hoverFrame = requestAnimationFrame(() => {
           hoverFrame = 0;
@@ -2334,7 +2426,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
           ray.setFromCamera(new THREE.Vector2(((at.x - r.left) / r.width) * 2 - 1, -((at.y - r.top) / r.height) * 2 + 1), cam);
           // The quads first (few): only when one is under the cursor is the whole model asked whether it stands in front.
           const onQuad = planesOn && ray.intersectObjects(planes!.children.filter((c) => c.userData.refPlane), false).length > 0;
-          const hit = onQuad || preOn ? pickAt() : undefined;
+          const hit = onQuad || preOn || ghostOn ? pickAt(preOn ? plainKeep() : undefined) : undefined;
+          if (ghostOn) setPickHover(hit && !hit.object.userData.refPlane && !hit.object.userData.openingVoid ? nodeOfHit(hit) ?? null : null);
           if (planesOn) {
             const id = hit?.object.userData.refPlane ? nodeOfHit(hit) ?? null : null;
             if (id !== planeHoverRef.current) { planeHoverRef.current = id; setPlaneHover(id); }
@@ -2348,25 +2441,38 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         hoverFrame = 0;
         const r = renderer.domElement.getBoundingClientRect();
         ray.setFromCamera(new THREE.Vector2(((at.x - r.left) / r.width) * 2 - 1, -((at.y - r.top) / r.height) * 2 + 1), cam);
-        const hit = pickAt();
+        // A face tool acts on an element's own faces: a cap (the cut, not a face of the element) is passed over.
+        const hit = pickAt((h) => !h.object.userData.cap);
         const id = nodeOfHit(hit);
         const node = id ? useSession.getState().nodes.get(id) : undefined;
         const ask = ++faceAsk;
         if (!hit || !node || !takesType(types, node.type)) { if (hoverKey) { hoverKey = ''; showFace(null); setFaceLabel(null); } return; }
         const f = faceHit(hit);
-        void engine.call<FaceDto | null>('doc.query', { name: faceQuery.current, args: { id: node.id, point: f.point, normal: f.normal } }).then((named) => {
+        void engine.call<FaceDto | null>('doc.query', { name: faceQuery.current, args: { id: node.id, point: f.point, normal: f.normal } }).then(async (named) => {
           if (ask !== faceAsk || faceTypes.current !== types) return;
           // No face the engine names (a mesh): the flat face the triangle lies on, from its coplanar neighbours (plan §4).
-          const face = named ?? (faceQuery.current === 'core.faceAt' ? meshFaceOfHit(hit) : null);
+          let face = named ?? (faceQuery.current === 'core.faceAt' ? meshFaceOfHit(hit) : null);
+          // Align: a wall's other planes (centreline, reference line, core faces) lit lightly; the one a click takes strong, named (report 390).
+          let others: FaceDto[] = [], planeLabel: string | null = null;
+          if (useUi.getState().tool === ALIGN3D_TOOL) {
+            const offer = await alignWallOffer(node, f);
+            if (ask !== faceAsk || faceTypes.current !== types) return;
+            if (offer) {
+              const flat = (p: WallPlane): FaceDto => ({ normal: p.plane.normal, outline: p.outline });
+              others = offer.others.map(flat);
+              if (offer.pick) { face = flat(offer.pick); planeLabel = offer.label; }
+            }
+          }
           // A named face keys by its role; a body's flat face (no role) by its plane and outline.
           const key = face ? `${node.id}/${face.role ?? `${face.normal.map((v) => v.toFixed(4)).join(',')}:${face.outline.length}:${face.outline[0]?.map((v) => v.toFixed(4)).join(',')}`}${face.arrow ? `|${face.label ?? ''}` : ''}` : '';
-          if (key !== hoverKey) { hoverKey = key; showFace(face); }
-          setFaceLabel(face ? { text: face.label ? `${node.name} · ${face.label}` : node.name, x: at.x, y: at.y } : null);
+          const full = `${key}|${planeLabel ?? ''}|${others.length}`;
+          if (full !== hoverKey) { hoverKey = full; showFace(face, others, !!planeLabel); }
+          setFaceLabel(face ? planeLabel ? { text: `${node.name} · `, kind: planeLabel, x: at.x, y: at.y } : { text: face.label ? `${node.name} · ${face.label}` : node.name, x: at.x, y: at.y } : null);
         }).catch(() => undefined);
       });
     };
     renderer.domElement.addEventListener('pointermove', onMove);
-    const onLeave = () => { setHoverEl(null); pointer = null; setCycleSource(null, CYCLE_3D); };
+    const onLeave = () => { setHoverEl(null); setPickHover(null); pointer = null; setCycleSource(null, CYCLE_3D); };
     renderer.domElement.addEventListener('pointerleave', onLeave);
     // A double click on a reference plane opens its view; on a group's member, the group for editing (docs/groups.md).
     const onDouble = (e: MouseEvent) => {
@@ -2801,7 +2907,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         if (id && hit) { const f = faceHit(hit); setMenuPick({ id, point: f.point as [number, number, number], ...(f.normal ? { normal: f.normal as [number, number, number] } : {}) }); }
         const { selected } = useUi.getState();
         const { nodes, relations } = useSession.getState();
-        if (id && pickable(nodes.get(id)) && !shownSelection(selected, nodes, relations).has(id)) pickByMods(id, modsOf(e), currentNavStyle(), clickAddsNow());
+        if (id && pickable(nodes.get(id)) && takesPick(id, nodes) && !shownSelection(selected, nodes, relations).has(id)) pickByMods(id, modsOf(e), currentNavStyle(), clickAddsNow());
       }
       const ui = useUi.getState();
       // Near a point cloud's points (or a splat's centre): its own tools (G2 of docs/plan-gaussian-splats.md).
@@ -3025,7 +3131,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     return () => {
       unsunlight();
       unskyscene();
-      unprofile();
+      unprofile(); unhidden();
       unfit();
       unmemory();
       unlook();
@@ -3124,6 +3230,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       window.removeEventListener('blur', onWalkBlur);
       clouds.dispose();
       cloudLayer.current = null;
+      linked.dispose();
+      linkedLayer.current = null;
       splats.dispose();
       splatLayer.current = null;
       // The elements, the lights, the ground grid and the grid's axes.
@@ -3158,12 +3266,13 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
   // The view clears to the theme's paper or graphite; the grid lies on the active storey, shown or hidden by View → Grid (F7) as in plans.
   const theme = useViewTheme();
   const profileNow = useRenderProfile((st) => st.profile);
+  const visualStyleNow = useUi((st) => st.visualStyle);
   const gridShown = useDisplay((st) => st.grid);
   const elevation = elevationRef.current;
   const gridFixed = usePrefs((st) => (st.gridMode === 'fixed' ? st.gridStep : 0));
   const ucs3d = useLocation((st) => st.loc.ucs ? `${st.loc.ucs.x},${st.loc.ucs.y},${st.loc.ucs.angle}` : '');
   useEffect(() => {
-    rendererRef.current?.setClearColor(profileNow === 'diagram' ? DIAGRAM_BACKGROUND : CLEAR[theme]);
+    rendererRef.current?.setClearColor(visualStyleNow === 'hidden' ? HIDDEN_LINE_BACKGROUND : profileNow === 'diagram' ? DIAGRAM_BACKGROUND : CLEAR[theme]);
     const s = scene.current;
     const old = s?.getObjectByName('ground-grid');
     if (!s) return;
@@ -3173,7 +3282,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     grid.visible = gridShown;
     s.add(grid);
     invalidate.current();
-  }, [theme, profileNow, elevation, gridShown, gridFixed, ucs3d]);
+  }, [theme, profileNow, visualStyleNow, elevation, gridShown, gridFixed, ucs3d]);
 
   // The grid's axes, on the lowest storey: dash-dot lines with their labels at both ends.
   // Keyed on the grids and the lowest storey only, not on every diff.
@@ -3420,7 +3529,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     // The diagram display: its colours under the elements' own looks, then X-ray over them.
     const nodesNow = useSession.getState().nodes;
     const coloured = renderProfile === 'diagram' ? diagramLooks(looks, [...render.values()].map((r) => { const p = nodesNow.get(r.nodeId)?.props; return { id: r.nodeId, type: r.type, predefinedType: p?.predefinedType, covering: p?.covering }; }), diagram) : looks;
-    const seen = visualStyle === 'xray' ? xrayLooks(coloured, render.keys(), shown) : coloured;
+    const seen = visualStyle === 'xray' ? xrayLooks(coloured, render.keys(), shown) : visualStyle === 'hidden' ? hiddenLineLooks(coloured, render.keys()) : coloured;
     for (const [id, { item, object }] of live) {
       highlight(object, shown.has(id));
       look(object, seen[id]);
@@ -3453,7 +3562,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     const layer = instances.current;
     if (layer) { layer.sync(render, meshes); layer.restyle(seen, [...shown], visualStyle, layers); }
     // New materials (a rebuilt element) lose their pictures too in the diagram display.
-    flatTextures(s, renderProfile === 'diagram');
+    flatTextures(s, renderProfile === 'diagram' || visualStyle === 'hidden');
     // The merged drawing follows: elements added or rebuilt merged a moment later, the others compared on the next frame.
     merged.current?.sync(live);
     jointsDirty.current();
@@ -3523,13 +3632,14 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     if (!preselect && hover3dRef.current) { hover3dRef.current = null; setHover3d(null); }
     const pre = cycle3d ?? (preselect ? hover3d : null);
     const ids = pre ? [...shownSelection([pre])].filter((id) => !shownSelection(selected).has(id)) : [];
-    const objects = ids.map((id) => items.current.get(id)?.object).filter((o) => !!o) as THREE.Object3D[];
+    // Its caps lit with it (forum topic 639), so the cut face under the cursor shows which element a click takes.
+    const objects = ids.flatMap((id) => [items.current.get(id)?.object, caps.current.get(id)]).filter((o) => !!o) as THREE.Object3D[];
     if (!objects.length) return;
     for (const o of objects) highlight(o, true, preselectionColour(), 0.3);
     invalidate.current();
     return () => {
       const now = shownSelection(useUi.getState().selected);
-      for (const id of ids) { const o = items.current.get(id)?.object; if (o) highlight(o, now.has(id)); }
+      for (const id of ids) for (const o of [items.current.get(id)?.object, caps.current.get(id)]) if (o) highlight(o, now.has(id));
       invalidate.current();
     };
   }, [hover3d, cycle3d, preselect, preColour, selColour, render, selected, looks, visualStyle]);
@@ -3574,6 +3684,12 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     const g = scene.current?.getObjectByName('cad-underlays');
     if (g) { g.visible = dxf3d; invalidate.current(); }
   }, [dxf3d]);
+
+  // Linked projects held apart, placed again when a link changes (moved, shown, halftone, read again).
+  const linkedKey = linksKey(separateLinks(nodes));
+  useEffect(() => { void linkedLayer.current?.sync(separateLinks(useSession.getState().nodes)).then(() => linkedLayer.current?.highlight(useUi.getState().selected)); }, [linkedKey]);
+  // Their selected elements lit.
+  useEffect(() => { linkedLayer.current?.highlight(selected); }, [selected]);
 
   // The clouds as their links and the 3D view's graphics say (its Point clouds tab, its set's or its style's: the engine resolves them).
   const [cloudRows, setCloudRows] = useState<Record<string, ViewCloud>>({});
@@ -3719,22 +3835,27 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       <div ref={host} className={`viewport${tool?.gesture || zoomAreaOn ? ' picking' : ''}`} data-testid="view3d" />
       <PerformanceHud />
       {lightBudget.total > 0 && (
-        <div className="lights-budget" data-testid="lights-budget" title="The lights drawn now: the nearest and brightest first, a few with shadows; a rendered image takes them all">
+        <Docked at="br" order={3} low>
+        <div data-overlay="lights-budget" className="lights-budget" data-testid="lights-budget" title="The lights drawn now: the nearest and brightest first, a few with shadows; a rendered image takes them all">
           <Lightbulb size={12} /><span>{`${lightBudget.drawn} / ${lightBudget.total} lights, ${lightBudget.shadowed} with shadows`}</span>
         </div>
+        </Docked>
       )}
       {!walkStart && !renderMode.on && <ViewZoom />}
       {!walkStart && !renderMode.on && <DisplayMenu3D />}
       {renderProfile !== 'drawing' && renderProfile !== 'diagram' && !walkStart && !renderMode.on && (
-        <button type="button" className="render-button" data-testid="render-button" onClick={() => setRendering(true)}
+        <Docked at="br" order={4}>
+        <button data-overlay="render-button" type="button" className="render-button" data-testid="render-button" onClick={() => setRendering(true)}
           title="Render this view as a photograph: light traced as it bounces, refining while the camera rests">
           <Aperture size={13} /><span>Render</span>
         </button>
+        </Docked>
       )}
       {zoomAreaBox && <svg className="region-3d"><rect className="select-box window" x={Math.min(zoomAreaBox.a.x, zoomAreaBox.b.x)} y={Math.min(zoomAreaBox.a.y, zoomAreaBox.b.y)} width={Math.abs(zoomAreaBox.b.x - zoomAreaBox.a.x)} height={Math.abs(zoomAreaBox.b.y - zoomAreaBox.a.y)} /></svg>}
       {regionDrag &&<svg className="region-3d">{<SelectRegion d={regionDrag} />}</svg>}
       {(sectionId || walkStart || box || storeysChip || layersText || regionOn || hiding || renderMode.on) && (
-        <div className="view3d-modes">
+        <Docked at="bc" order={2}>
+        <div className="view3d-modes" data-overlay="view3d-modes">
           {renderMode.on && (
             <span className="mode-chip render" data-testid="render-chip">
               <span>Render</span>
@@ -3828,8 +3949,9 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
             </span>
           )}
         </div>
+        </Docked>
       )}
-      {faceLabel && !onCanvasEdit && <div className="face-label" style={{ left: faceLabel.x + 14, top: faceLabel.y + 14 }}>{faceLabel.text}</div>}
+      {faceLabel && !onCanvasEdit && <div className="face-label" style={{ left: faceLabel.x + 14, top: faceLabel.y + 14 }}>{faceLabel.text}{faceLabel.kind && <span>{faceLabel.kind}</span>}</div>}
       <Grips3D camera={camRef} canvas={host} scene={scene} />
       {!walkStart && <SectionBox3D camera={camRef} canvas={host} />}
       {!walkStart && <AxisDrag3D camera={camRef} canvas={host} scene={scene} />}

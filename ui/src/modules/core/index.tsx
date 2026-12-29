@@ -5,7 +5,7 @@ import { LibraryImportHost } from '../../platform/ImportPreview';
 import { StoreySection } from './StoreySection';
 import { ImpactReview3D, ImpactReviewHost } from '../../viewport/ImpactReviewBar';
 import { toggleMethodPalette } from '../../shell/MethodPalette';
-import { toggleDrafts3d, toggleDragMove3d, toggleGizmo3d, toggleDxf3d, toggleDrillSelect, toggleGrid, toggleOrbitSelection, toggleZoomToCursor, useDisplay } from '../../app/display';
+import { toggleDrafts3d, toggleDragMove3d, cycleGizmoMode, setGizmoMode, toggleDxf3d, toggleDrillSelect, toggleGrid, toggleOrbitSelection, toggleZoomToCursor, useDisplay } from '../../app/display';
 import { measure } from './measure';
 import { calibrateTool } from './cloudCalibrate';
 import { Aperture, AlignHorizontalDistributeCenter, AlignStartVertical, Columns3, Columns3Cog, ArrowLeftRight, CornerDownRight, CopyPlus, Slash, Scale, Braces, Tags, Pin, PinOff, Printer, PackageOpen, AppWindow, Boxes, ListTree, ArrowRightLeft, Bot, Box, BoxSelect, Cable, ClipboardCheck, Cloud, CloudFog, Compass, Copy, CopyCheck, Eye, EyeOff, ScanEye, ListFilter, FileStack, FileText, Filter, FlipHorizontal2, Focus, FolderOpen, FolderTree, Frame, Gauge, Grid3x3, Group, Hash, History, Info, Keyboard, Library, Layers, Layers3, LayoutGrid, Link2, MapPin, MessageSquare, MessageSquareText, MousePointer2, Move, Move3d, Orbit, Palette, PanelBottomClose, PanelLeft, PanelsTopLeft, PenLine, PenTool, PencilRuler, Pipette, RotateCw, Ruler, Scissors, Send, Shapes, SlidersHorizontal, Square, Table2, SquareDashed, Star, SquareMinus, SquareSplitHorizontal, SunMedium, Trash2, Ungroup, Wand2, ZoomIn, Building2, ListChecks, FileCheck2, MoveDiagonal2 } from 'lucide-react';
@@ -19,6 +19,7 @@ import { toggleRendering } from '../../viewport/renderMode';
 import { nextVisualStyle, xraySwitched, xrayNotice, XRAY_NOTICE } from '../../app/visualStyle';
 import { ribbonTabs, similarFor } from '../../platform/modules';
 import { openPulldown, pulldownTool, splitTool } from '../../shell/pulldown';
+import { gizmoNotice } from '../../viewport/gizmoModel';
 import { PlaceCatalogDialog, openPlaceCatalog } from '../../shell/PlaceCatalog';
 import { corePlaceSources } from './placeSources';
 import { registerCommand, startCommand } from '../../viewport/cad/session';
@@ -51,6 +52,7 @@ import { SheetSection } from './SheetSection';
 import { DisciplinePicker } from './DisciplinePicker';
 import { Visibility3D, VisibilityDialog, openVisibility } from './VisibilityDialog';
 import { LinkedProjectsWatch, LinksDialog, LinksLook } from './LinksDialog';
+import { LinkedElementPanel } from './LinkedElementPanel';
 import { toggleClashMarks, toggleVoids2d, useClashMode } from './coordination/coordination';
 import { hasModule } from '../../platform/brand';
 import { openDocuments } from './documents/documents';
@@ -76,6 +78,8 @@ import { AutoJoinSection } from './AutoJoinSection';
 import { isPathElement } from './autoJoin';
 import { addToDetailSet, editSelectedGroup, groupSelection, makeComponent, makeUnit, removeFromGroup, ungroupSelection } from './groupTools';
 import { toggleRegion3d } from '../../viewport/select3d';
+import { AttachmentsSection, attachable } from './AttachmentsSection';
+import { PickGhost3D } from '../../viewport/pickGhost';
 import { hideHere, isolateHere, resetHere } from '../../viewport/viewTemporary';
 import { QuickSelectDialog } from './QuickSelectDialog';
 import { FindByIdDialog } from './FindByIdDialog';
@@ -525,8 +529,13 @@ const core: LapinModule = {
         { id: 'view.orbitSelection', label: 'Orbit around selection', icon: Orbit, run: () => { toggleOrbitSelection(); notify(useDisplay.getState().orbitSelection ? 'The 3D view orbits round the selection, or the point under the cursor.' : 'The 3D view orbits round its middle.'); } },
         // A selected element pressed, held still a moment and dragged in 3D moves, snapped (docs/plan-3d-modelling.md, report #104); off, the drag orbits.
         { id: 'view.dragMove3d', label: 'Drag to move in 3D', icon: Move, run: () => { toggleDragMove3d(); notify(useDisplay.getState().dragMove3d ? 'A selected element held still for a moment in 3D, then dragged, moves, snapped to the others.' : 'A drag in 3D orbits, even on the selection.'); } },
-        // The gizmo on the selection in 3D (in-app idea #322, forum topic 541; viewport/Gizmo3D.tsx): arrows, planes, rings, scale handles; off by default.
-        { id: 'view.gizmo3d', label: 'Gizmo', icon: Move3d, run: () => { toggleGizmo3d(); notify(useDisplay.getState().gizmo3d ? 'The selection in 3D shows a gizmo: arrows and squares move it, rings turn it, small cubes scale a Studio solid.' : 'The gizmo is hidden.'); } },
+        // The gizmo on the selection in 3D (in-app idea #322, forum topic 541; docs/plan-gizmo-universal.md): off, in Studio (the default) or always; Move, Copy and Rotate show their own handles whatever the mode.
+        splitTool('view.gizmoTools', [
+          { id: 'view.gizmo3d', label: 'Gizmo: next mode', icon: Move3d, run: () => { cycleGizmoMode(); notify(gizmoNotice(useDisplay.getState().gizmoMode)); } },
+          { id: 'view.gizmoOff', label: 'Gizmo: off', icon: Move3d, run: () => { setGizmoMode('off'); notify(gizmoNotice('off')); } },
+          { id: 'view.gizmoStudio', label: 'Gizmo: in Studio', icon: Move3d, run: () => { setGizmoMode('studio'); notify(gizmoNotice('studio')); } },
+          { id: 'view.gizmoAlways', label: 'Gizmo: always', icon: Move3d, run: () => { setGizmoMode('always'); notify(gizmoNotice('always')); } },
+        ]),
         // Drill-down picking (platform/assemblies.ts): a part picks its whole first, then a level deeper each click; off by default, kept on this computer.
         { id: 'view.drillSelect', label: 'Drill into assemblies', icon: ListTree, run: () => { toggleDrillSelect(); notify(useDisplay.getState().drillSelect ? 'A click picks the whole first, then its parts one level at a time; Esc steps back up.' : 'A click picks the element under the cursor (a group\'s member, its group).'); } },
         // The drawing methods palette (forum topic 352, decision 1021): a drawing tool's methods as icons over the view; kept on this computer.
@@ -611,12 +620,15 @@ const core: LapinModule = {
   },
   references: { LapinView: (n) => [...sectionRefs(n), ...sectionFarLine(n)] },
   placeSources: corePlaceSources,
+  // An element of a link held apart, selected by its key (linkId#GlobalId): read-only, from its source (docs/plan-federation-chunks.md, S2b).
+  subSelectionPanels: { LapinLink: LinkedElementPanel },
   dialogs: { classLayers: ClassLayersDialog, insetPick: InsetPickDialog, placeCatalog: PlaceCatalogDialog, components: ComponentsDialog, importIfc: ImportIfcDialog, materials: MaterialsDialog, standards: StandardsDialog, materialStandards: MaterialStandardsDialog, materialGraphicsSets: MaterialGraphicsSetsDialog, hatchPatterns: HatchPatternsDialog, visibility: VisibilityDialog, viewRange: ViewRangeDialog, objectStyles: ObjectStylesDialog, dxfStandards: DxfStandardsDialog, location: LocationDialog, cutOrder: CutOrderDialog, moveToStorey: MoveToStoreyDialog, copyToStoreys: CopyToStoreysDialog, newLevels: NewLevelsDialog, levels: LevelsDialog, shopDrawing: ShopDrawingDialog, browserSets: BrowserSetsDialog, links: LinksDialog, versions: VersionsDialog, remote: RemoteDialog, remoteSave: SaveToServerDialog, remoteClone: OpenFromServerDialog, cdeAdmin: CdeAdminDialog, mapTypes: MapTypesDialog, fieldAliases: FieldAliasesDialog, markRules: MarkRulesDialog, typePacks: TypePacksDialog, projectTypes: ProjectTypesDialog, planStoreys: PlanStoreysDialog, viewSettings: ViewSettingsDialog, viewStyles: ViewStylesDialog, exportMesh: ExportMeshDialog, sendToRenderer: SendToRendererDialog, sendToBlender: SendToBlenderDialog, exportHtml: ExportHtmlDialog, connectAgent: ConnectAgentDialog, projectFolder: ProjectFolderDialog, references: ReferencesDialog, cdeIssue: IssueDialog, publish: PublishDialog, documents: DocumentsDialog, documentTemplates: TemplatesDialog, titleBlocks: TitleBlocksDialog, symbols: SymbolsDialog, rules: RulesDialog, classifications: ClassificationsDialog, importTable: ImportTableDialog, saveSymbol: SaveSymbolDialog, saveHatch: SaveHatchDialog, projectInfo: ProjectInfoDialog, cdeCheck: CheckDialog, ids: IdsDialog, remarks: RemarksDialog, cdeRemarks: SheetRemarksDialog, displayQuality: DisplayQualityDialog, displayPrecision: DisplayPrecisionDialog, sunDefaults: SunDefaultsDialog, render: RenderDialog, renderMovie: RenderMovieDialog, renderQueue: RenderQueueDialog, [TEMP_DIM_DIALOG]: TempDimPropertiesDialog, sun: SunDialog, exportExchange: ExchangeExportDialog, exportSelection: ExportSelectionDialog, exportJg: JgExportDialog, sections: SectionsDialog, coordination: CoordinationDialog, profiles: ProfilesDialog, profileLibraries: ProfileLibrariesDialog, quickSelect: QuickSelectDialog, findById: FindByIdDialog, purgePlanes: PurgePlanesDialog, fieldsInspector: FieldsInspectorDialog, elementGraphics: ElementGraphicsDialog, thermalSettings: ThermalSettingsDialog },
   background: CoreBackground,
   // Angular temporary dimensions (decision 738): the angle a straight wall or beam selected makes where it meets another, and the segment's while one is drawn.
   planOverlays: [AngleDims],
   // A level move under review (forum topic 404): where the reshaped elements would stand.
-  overlays3d: [ImpactReview3D, Align3DReference],
+  // A pick tool's ghost in 3D (an Attach tool: the ends as the engine would build them on the element under the cursor).
+  overlays3d: [ImpactReview3D, Align3DReference, PickGhost3D],
   propertySections: [
     { id: 'group', label: 'Group', classes: ['IfcGroup'], component: GroupSection },
     // A linked DXF selected in a plan (in-app report #274): its placement, display, layers and file.
@@ -627,6 +639,8 @@ const core: LapinModule = {
     { id: 'light', label: 'Light', classes: ['*'], shows: isLightish, component: LightSection },
     // U-value and R from the layers (EN ISO 6946; issue #67).
     { id: 'thermal', label: 'Thermal', classes: THERMAL_CLASSES, component: ThermalSection },
+    // What its top and bottom are attached to (docs/plan-attach-to.md §4.4), the classes that attach the engine's.
+    { id: 'attachments', label: 'Attached', classes: ['*'], shows: (n) => attachable(n.type), component: AttachmentsSection },
     { id: 'array', label: 'Array', classes: ['*'], shows: (n) => arrayOf(n, useSession.getState().nodes) !== null, component: ArraySection },
     // Each end joining automatically or not (the forum's topic #50, decision 546).
     // Structural (load-bearing), ticked, cleared or by rule (docs/plan-structural-usage.md, decision 866).

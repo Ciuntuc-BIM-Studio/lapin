@@ -37,21 +37,31 @@ function storedRemember(): boolean {
 
 /**
  * `remember`: the walls drawn keep the line they were drawn on as their reference line (forum topic 159; ticked by default; unticked: placed by it only).
- * `flipped`: drawn on the core's centre, the walls come mirrored across it, their exterior to the left as drawn (Space, forum topic 238); for
- * this session only.
+ * `flipped`: the walls come with their exterior on the left as drawn, mirrored so the line clicked stays the line chosen (Space on the
+ * core's centre, forum topic 238; on any line the bar's Exterior button, forum topic 598, audit P11); for this session, unless the
+ * project keeps Exterior: left for new walls (★ Use for new, audit P13: `wallExterior`), which each project opened starts from.
  */
 export const useWallPrefs = create<{ joinStyle: JoinStyle; line: WallLine; lineOffset: number; lineLayer: number; remember: boolean; flipped: boolean }>(() => ({ joinStyle: stored(), line: storedLine(), lineOffset: storedOffset(), lineLayer: storedLayer(), remember: storedRemember(), flipped: false }));
 
 /** Whether the line is the core's centre (an offset of 0 too): it has no other side, so Space mirrors the wall across it instead (forum topic 238). */
 export const onCoreCentre = (line: WallLine, lineOffset: number): boolean => line === 'core' || (line === 'offset' && Math.abs(lineOffset) < 1e-9);
 
-/** Whether the walls drawn now come mirrored across their axis: flipped by Space while drawn on the core's centre. */
-export const drawsFlipped = (p: { line: WallLine; lineOffset: number; flipped?: boolean }): boolean => !!p.flipped && onCoreCentre(p.line, p.lineOffset);
+/** Whether the walls drawn now come mirrored, their exterior on the left as drawn, on whichever line they are drawn (forum topic 598). */
+export const drawsFlipped = (p: { line: WallLine; lineOffset: number; flipped?: boolean }): boolean => !!p.flipped;
 
-/** Space on the core's centre: the walls drawn next come mirrored across it (or back). */
+/** Whether Space has mirrored the walls on the core's centre (its Other side button lit): the core's centre has no other side. */
+export const spaceFlipped = (p: { line: WallLine; lineOffset: number; flipped?: boolean }): boolean => !!p.flipped && onCoreCentre(p.line, p.lineOffset);
+
+/** The exterior side the walls drawn next have, as drawn: `right` (draw anticlockwise round a building) or `left` (clockwise). */
+export const wallExterior = (p: { flipped?: boolean }): 'right' | 'left' => (p.flipped ? 'left' : 'right');
+
+/** Space on the core's centre, and the bar's Exterior button: the walls drawn next come mirrored (or back). */
 export function toggleWallFlip(): void {
   useWallPrefs.setState((p) => ({ flipped: !p.flipped }));
 }
+
+/** The exterior side set (a project's default for new walls when it opens). */
+export const setWallExterior = (side: 'right' | 'left'): void => useWallPrefs.setState({ flipped: side === 'left' });
 
 export function setWallLine(line: WallLine): void {
   useWallPrefs.setState({ line });
@@ -76,9 +86,10 @@ export function setRememberLine(remember: boolean): void {
 
 /** What addWall is told of the line chosen: nothing for the core's centre (but `flip` when Space mirrored it), the line, and whether the wall keeps it. */
 export function wallLineArgs(p: { line: WallLine; lineOffset: number; lineLayer?: number; remember: boolean; flipped?: boolean }): Record<string, unknown> {
-  if (onCoreCentre(p.line, p.lineOffset)) return drawsFlipped(p) ? { flip: true } : {};
+  const flip = drawsFlipped(p) ? { flip: true } : {};
+  if (onCoreCentre(p.line, p.lineOffset)) return flip;
   const reference = p.line === 'offset' ? { kind: 'offset', offset: p.lineOffset } : p.line === 'layer' ? { kind: 'layer', layer: p.lineLayer ?? 1 } : p.line;
-  return { reference, ...(p.remember ? { rememberReference: true } : {}) };
+  return { reference, ...(p.remember ? { rememberReference: true } : {}), ...flip };
 }
 
 export function setJoinStyle(joinStyle: JoinStyle): void {

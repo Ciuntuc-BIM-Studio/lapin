@@ -21,6 +21,8 @@ import { refreshScopeHidden } from '../../../platform/scopeHidden';
 import { builtIds, useBuiltModel } from './builtModel';
 import { addGroupKind } from '../../../platform/groups';
 import { useUi } from '../../../app/store';
+import { confirmAction } from '../../../shell/prompts';
+import type { NodeDto } from '../../../engine/protocol';
 import { t } from '../../../i18n';
 import { createPreview, type Preview, type PreviewStatus } from './preview';
 import { followAction, readShow, showAction, storeyIndex, type ShowRequest } from './show';
@@ -515,6 +517,18 @@ export const SHELL_TAB: RibbonTabDef = {
   ],
 };
 
+/**
+ * Delete shell, keep what it built (architecture.deleteShell, one undo step; decision 3811): asked first, the shell is taken
+ * away and its group exploded, its elements plain Lapin elements; plain Delete would take the elements away instead.
+ */
+export async function deleteShellOf(group: NodeDto): Promise<void> {
+  const id = shellGroupShell(group);
+  const shell = id ? useSession.getState().nodes.get(id) : undefined;
+  if (!id || !shell) return;
+  if (!(await confirmAction('Delete the shell „{name}”? What it built stays, as plain elements no longer in its group. Undo brings the shell back.', { name: shell.name }))) return;
+  await execute('architecture.deleteShell', { id });
+}
+
 let registered = false;
 /** Tab: on an element a shell built, its edit mode; in edit mode, leave it applying. */
 export function registerShellKeys(): void {
@@ -530,6 +544,7 @@ export function registerShellKeys(): void {
     ungroupLabel: 'Explode',
     ungroupConfirm: 'Explode „{name}”? Its elements become plain Lapin elements, no longer the shell\'s: building the shell again makes new ones, so move or delete these first.',
     classless: true,
+    remove: { label: 'Delete shell, keep what it built', title: 'The shell taken away: what it built stays, plain elements out of its group (Undo brings the shell back)', run: deleteShellOf },
   });
   tabHandlers.add(() => {
     const target = document.activeElement as HTMLElement | null;
@@ -759,7 +774,7 @@ function RoomsPanel() {
               <span className="shell-swatch" style={{ background: roomColour(p.id, p.kind) }} />
               <span className="grow" data-no-i18n>{p.name}</span>
               <span className="small" data-no-i18n>{here.toFixed(1)}{p.target ? ` / ${p.target}` : ''} m²{ok == null ? '' : ok ? ' ✓' : ' ✗'}</span>
-              <button type="button" className="btn small icon" title={t('Take it off the programme')} onClick={() => void shellOp({ op: 'deleteRoom', id: p.id })} data-testid={`shell-room-delete-${p.id}`}><X size={11} /></button>
+              <button type="button" className="btn small icon" title={t('Take it off the programme')} aria-label={t('Take it off the programme')} onClick={() => void shellOp({ op: 'deleteRoom', id: p.id })} data-testid={`shell-room-delete-${p.id}`}><X size={11} /></button>
             </div>
             {p.bands?.[storey.storeyId] && read.atticLimits && (
               <div className="shell-room-bands small muted" style={{ paddingLeft: 22 }} data-testid={`shell-room-bands-${p.id}`} title={t('Its floor by clear height, and what its net area counts')}>
@@ -934,7 +949,7 @@ function ShellChecks() {
           {rows.map((r, i) => (
             <li key={`n${i}`} className={r.check ? (r.check.ok ? 'ok' : 'bad') : 'bad'} title={r.check?.why ?? r.line} data-check={r.check?.kind ?? 'need'} data-need={i}>
               <span data-no-i18n>{r.check ? (r.check.ok ? '✓' : '✗') : '?'} {needSentence(r.line, programme)}</span>
-              <button type="button" className="btn small icon" title={t('Remove')} onClick={() => setNeeds(lines.filter((_, k) => k !== i))} data-testid={`shell-need-remove-${i}`}><X size={10} /></button>
+              <button type="button" className="btn small icon" title={t('Remove')} aria-label={t('Remove')} onClick={() => setNeeds(lines.filter((_, k) => k !== i))} data-testid={`shell-need-remove-${i}`}><X size={10} /></button>
               {r.check && !r.check.ok && <div className="muted" data-no-i18n>{r.check.why}</div>}
             </li>
           ))}
@@ -953,7 +968,7 @@ function ShellChecks() {
             <span className="grow muted">{read.atticLimits.own ? t('Your limits (m)') : t('Lapin\'s indicative limits (m)')}</span>
             <ParamInput value={read.atticLimits.low} onSet={(v) => void shellOp({ op: 'attic', low: v })} testId="shell-attic-low" />
             <ParamInput value={read.atticLimits.high} onSet={(v) => void shellOp({ op: 'attic', high: v })} testId="shell-attic-high" />
-            {read.atticLimits.own && <button type="button" className="btn small icon" title={t('Back to Lapin\'s indicative limits')} onClick={() => void shellOp({ op: 'attic', low: null, high: null })} data-testid="shell-attic-limits-reset"><RotateCcw size={11} /></button>}
+            {read.atticLimits.own && <button type="button" className="btn small icon" title={t('Back to Lapin\'s indicative limits')} aria-label={t('Back to Lapin\'s indicative limits')} onClick={() => void shellOp({ op: 'attic', low: null, high: null })} data-testid="shell-attic-limits-reset"><RotateCcw size={11} /></button>}
           </div>
           {read.atticLimits.count && (
             <div title={t('The share of each band a room\'s net area counts, 0 to 1: Lapin\'s indicative rule leaves the low band out and counts the reduced band in full. Check your local rule.')}>
@@ -963,7 +978,7 @@ function ShellChecks() {
               <ParamInput value={read.atticLimits.count.low} onSet={(v) => void shellOp({ op: 'attic', count: { low: v, reduced: read.atticLimits!.count!.reduced } })} testId="shell-attic-count-low" />
               <span className="muted" data-no-i18n>{read.atticLimits.low.toFixed(2)}–{read.atticLimits.high.toFixed(2)}</span>
               <ParamInput value={read.atticLimits.count.reduced} onSet={(v) => void shellOp({ op: 'attic', count: { low: read.atticLimits!.count!.low, reduced: v } })} testId="shell-attic-count-reduced" />
-              {read.atticLimits.count.own && <button type="button" className="btn small icon" title={t('Back to Lapin\'s indicative rule')} onClick={() => void shellOp({ op: 'attic', count: null })} data-testid="shell-attic-count-reset"><RotateCcw size={11} /></button>}
+              {read.atticLimits.count.own && <button type="button" className="btn small icon" title={t('Back to Lapin\'s indicative rule')} aria-label={t('Back to Lapin\'s indicative rule')} onClick={() => void shellOp({ op: 'attic', count: null })} data-testid="shell-attic-count-reset"><RotateCcw size={11} /></button>}
               </div>
             </div>
           )}
@@ -980,7 +995,7 @@ function ShellChecks() {
             {rel === 'facade' ? COMPASS.map((c) => <option key={c} value={c} data-no-i18n>{c}</option>) : <>{roomOptions}<option value="outside">{t('outside')}</option></>}
           </select>
           <button type="button" className="btn small primary" disabled={!needLine(na, rel, nb)} onClick={addNeed} data-testid="shell-need-save"><Plus size={12} />{t('Add')}</button>
-          <button type="button" className="btn small icon" onClick={() => setAdding(false)} title={t('Cancel')}><X size={11} /></button>
+          <button type="button" className="btn small icon" onClick={() => setAdding(false)} title={t('Cancel')} aria-label={t('Cancel')}><X size={11} /></button>
         </div>
       ) : <button type="button" className="btn small" onClick={() => setAdding(true)} disabled={programme.length === 0} data-testid="shell-need-add"><Plus size={12} />{t('Add a need…')}</button>}
       <details className="small shell-advanced" data-testid="shell-needs-advanced">
@@ -1207,6 +1222,7 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     const up = () => {
       window.removeEventListener('pointermove', move, true);
       window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', c1, true);
       const d = current;
       setDrag(null);
       if (!d?.at) return;
@@ -1215,6 +1231,9 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     };
     window.addEventListener('pointermove', move, true);
     window.addEventListener('pointerup', up, true);
+    // A pointer the system cancelled (pen, touch, an OS gesture) ends the drag without doing it.
+    const c1 = () => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', c1, true); setDrag(null); };
+    window.addEventListener('pointercancel', c1, true);
   };
   const roomsStep = st.step === 'rooms';
   const reach = 12 * px, min = 20 * px;
@@ -1230,11 +1249,15 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     const up = (ev: PointerEvent) => {
       window.removeEventListener('pointermove', move, true);
       window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', c2, true);
       setKdrag(null);
       done(pts, ev);
     };
     window.addEventListener('pointermove', move, true);
     window.addEventListener('pointerup', up, true);
+    // A pointer the system cancelled (pen, touch, an OS gesture) ends the drag without doing it.
+    const c2 = () => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', c2, true); setKdrag(null); };
+    window.addEventListener('pointercancel', c2, true);
   };
   // A line drawn: a knife on this storey (on every storey with Advanced's switch), selected once made.
   const addKnife = (k: NonNullable<ReturnType<typeof knifeFromStroke>>) => {
@@ -1293,6 +1316,7 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
       const dup = (ev: PointerEvent) => {
         window.removeEventListener('pointermove', dmove, true);
         window.removeEventListener('pointerup', dup, true);
+        window.removeEventListener('pointercancel', c3, true);
         setKdrag(null);
         if (dcur?.kind !== 'diagonal' || !dcur.p) { tap(ev); return; }
         const r = diagonalDrop(k, grip, p0, dcur.p, s, 12 * px);
@@ -1300,6 +1324,9 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
       };
       window.addEventListener('pointermove', dmove, true);
       window.addEventListener('pointerup', dup, true);
+      // A pointer the system cancelled (pen, touch, an OS gesture) ends the drag without doing it.
+      const c3 = () => { window.removeEventListener('pointermove', dmove, true); window.removeEventListener('pointerup', dup, true); window.removeEventListener('pointercancel', c3, true); setKdrag(null); };
+      window.addEventListener('pointercancel', c3, true);
       return;
     }
     let cur: KnifeDrag = { kind: 'move', knife: k, p: null, alt: e.altKey };
@@ -1312,6 +1339,7 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     const up = (ev: PointerEvent) => {
       window.removeEventListener('pointermove', move, true);
       window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointercancel', c4, true);
       setKdrag(null);
       if (cur?.kind !== 'move' || !cur.p) { tap(ev); return; }
       const op = knifeDrop(k, cur.p, read.axes, cur.alt, 12 * px);
@@ -1319,6 +1347,9 @@ function ShellEdit({ toScreen, toWorld, scale, view }: PlanOverlayProps) {
     };
     window.addEventListener('pointermove', move, true);
     window.addEventListener('pointerup', up, true);
+    // A pointer the system cancelled (pen, touch, an OS gesture) ends the drag without doing it.
+    const c4 = () => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', c4, true); setKdrag(null); };
+    window.addEventListener('pointercancel', c4, true);
   };
   // A line pressed in Rooms (a boundary piece, or a line with no piece): a click selects the line drawn there and opens the
   // boundary menu (Shift: the whole boundary, decision 3846); a stroke from it draws a new line, a T; the line selected, dragged,

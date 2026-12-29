@@ -53,16 +53,19 @@ public static class DxfXrefs
 
     /// <summary>
     /// Where the file lands: its unit (<c>auto</c>: the file's, else a guess, as the import reads it), where its origin goes (m),
-    /// its turn (°) and an extra factor; or <see cref="Map"/>: by its map coordinates through the project's survey point.
+    /// its turn (°) and an extra factor; or <see cref="Map"/>: by its map coordinates through the project's survey point, read
+    /// in <see cref="Crs"/> (the system the user confirmed or named, converted into the project's; none: the project's own).
     /// </summary>
-    public sealed record Placing(string Units, Vec2 At, double Rotation, double Scale, bool Map)
+    public sealed record Placing(string Units, Vec2 At, double Rotation, double Scale, bool Map, string? Crs = null)
     {
         public static readonly Placing Default = new("auto", default, 0, 1, false);
 
-        public JsonObject ToJson() => new()
+        public JsonObject ToJson()
         {
-            ["units"] = Units, ["at"] = new JsonArray(Math.Round(At.X, 9), Math.Round(At.Y, 9)), ["rotation"] = Math.Round(Rotation, 9), ["scale"] = Scale, ["map"] = Map,
-        };
+            var o = new JsonObject { ["units"] = Units, ["at"] = new JsonArray(Math.Round(At.X, 9), Math.Round(At.Y, 9)), ["rotation"] = Math.Round(Rotation, 9), ["scale"] = Scale, ["map"] = Map };
+            if (Crs != null) o["crs"] = Crs;
+            return o;
+        }
 
         public static Placing Of(JsonObject? o, Placing? was = null)
         {
@@ -77,7 +80,10 @@ public static class DxfXrefs
             var scale = Json.Number(o["scale"]) ?? w.Scale;
             if (!(scale > 0) || !double.IsFinite(scale)) throw new CommandException("The scale factor must be positive.");
             var map = o["map"] is JsonValue mv && mv.TryGetValue<bool>(out var mb) ? mb : w.Map;
-            return new Placing(units, o["at"] != null ? Args.PointOf(o["at"]) : w.At, Json.Number(o["rotation"]) ?? w.Rotation, scale, map);
+            // The drawing's coordinate system (forum topic 645): one Lapin knows, null or "" none (the project's).
+            var crs = !o.ContainsKey("crs") ? w.Crs
+                : (string?)o["crs"] is { Length: > 0 } c ? GeoRef.Get(c)?.Id ?? throw new CommandException($"„{c}” is not a coordinate system Lapin knows (Manage → Location lists them).") : null;
+            return new Placing(units, o["at"] != null ? Args.PointOf(o["at"]) : w.At, Json.Number(o["rotation"]) ?? w.Rotation, scale, map, crs);
         }
 
         /// <summary>Metres per drawing unit: the one chosen, else the file's (or a guess), and whether it was guessed.</summary>
@@ -93,11 +99,34 @@ public static class DxfXrefs
     {
         (factor, guessed) = p.FactorOf(doc);
         if (!p.Map) return Affine.Scale(factor * p.Scale, factor * p.Scale).Then(Affine.Rotate(p.Rotation)).Then(Affine.Translate(p.At));
-        if (!GeoRef.Georeferenced(m)) throw new CommandException("The project is not tied to the map: tie it first (Manage → Location), or place the drawing by its origin.");
-        var o = GeoRef.ToPlan(m, 0, 0);
-        var ex = GeoRef.ToPlan(m, 1, 0) - o;
-        var ny = GeoRef.ToPlan(m, 0, 1) - o;
-        return Affine.Scale(factor, factor).Then(new Affine(ex.X, ny.X, ex.Y, ny.Y, o.X, o.Y));
+        if (!GeoRef.Georeferenced(m)) throw new CommandException(NotTied);
+        var frame = Affine.Scale(factor, factor);
+        // In another system than the project's: carried by the similarity nearest the conversion over its extents, as the import carries it.
+        var project = Location.Crs(m);
+        if (p.Crs is { } from && project != null && from != project && GeoRef.Get(from) != null && GeoRef.Get(project) != null && DxfImport.Extents(doc) is { } x)
+        {
+            var (sim, _) = GeoChecks.LocalSimilarity(from, project, (x.Min.X * factor, x.Min.Y * factor), (x.Max.X * factor, x.Max.Y * factor));
+            frame = frame.Then(new Affine(sim.A, sim.B, sim.C, sim.D, sim.Tx, sim.Ty));
+        }
+        return frame.Then(DxfImport.MapToPlan(m));
+    }
+
+    const string NotTied = "The project is not tied to the map: tie it first (Manage → Location), or place the drawing by its origin.";
+
+    /// <summary>
+    /// A link by the map's coordinates checked as the DXF import checks its drawing (forum topic 645, decision 4912,
+    /// <see cref="GeoChecks.Assess"/>): a drawing in no system the caller names, or one that would land more than 50 km from
+    /// the survey point, is refused unless the user confirmed it (<c>confirm</c>); the system it is read in is kept on the link
+    /// (the one named, else the one the check settled on). A link placed by its origin is asked nothing.
+    /// </summary>
+    static Placing Checked(IModelView m, DxfDocument doc, Placing p, JsonObject a)
+    {
+        if (!p.Map) return p;
+        if (!GeoRef.Georeferenced(m)) throw new CommandException(NotTied);
+        var (factor, _) = p.FactorOf(doc);
+        var check = GeoChecks.Assess(m, p.Crs, DxfImport.MapSample(DxfImport.Extents(doc), factor));
+        if (check.NeedsConfirm && !GeoChecks.Confirmed(a)) throw GeoChecks.Refusal(check);
+        return p with { Crs = p.Crs ?? (check.Status == "local" ? null : check.From) };
     }
 
     // ------------------------------------------------------------ the file
@@ -152,7 +181,7 @@ public static class DxfXrefs
     static DxfDocument Read(byte[] bytes)
     {
         DxfDocument doc;
-        try { doc = DxfReader.Read(bytes); }
+        try { doc = DrawingFiles.Read(bytes); }
         catch (InvalidDataException e) { throw new CommandException(e.Message); }
         if (doc.Sections == 0 && !doc.Ended) throw new CommandException("This file is not a DXF Lapin can read: it has no DXF sections (HEADER, ENTITIES…).");
         return doc;
@@ -721,14 +750,15 @@ public static class DxfXrefs
         }
         else
         {
-            path = Path.GetFullPath(HostFiles.Check((string?)a["path"] ?? throw new CommandException("Which DXF file?")));
+            path = Path.GetFullPath(HostFiles.Check((string?)a["path"] ?? throw new CommandException("Which DXF or DWG file?")));
             if (!File.Exists(path)) throw new CommandException($"There is no file at {path}.");
             name = Path.GetFileName(path);
         }
         var placing = Placing.Of(a);
         // Read now: a file that is no DXF is refused before anything is made.
         var bytes = data ?? File.ReadAllBytes(path!);
-        DocOf(key ?? KeyOfPath(path!), () => bytes);
+        var doc = DocOf(key ?? KeyOfPath(path!), () => bytes);
+        placing = Checked(ctx.Model, doc, placing, a);
         if (data != null) _bytes[key!] = data;
         var link = Links.Create(ctx, Kind, name, path, placing.ToJson());
         var attrs = link.CloneAttrs();
@@ -765,8 +795,8 @@ public static class DxfXrefs
             var link = Links.Require(ctx.Model, (string?)a["id"]);
             if (!Is(link)) throw new CommandException("That link is not a linked DXF.");
             var attrs = link.CloneAttrs();
-            if (a["units"] != null || a["at"] != null || a["rotation"] != null || a["scale"] != null || a["map"] != null)
-                attrs["options"] = Placing.Of(a, PlacingOf(link)).ToJson();
+            var was = PlacingOf(link);
+            var placing = a["units"] != null || a["at"] != null || a["rotation"] != null || a["scale"] != null || a["map"] != null || a.ContainsKey("crs") ? Placing.Of(a, was) : was;
             if (a["layersOff"] is JsonArray off) attrs["layersOff"] = off.DeepClone();
             if (a["print"] is JsonValue pv && pv.TryGetValue<bool>(out var print)) attrs["print"] = print;
             if ((string?)a["storeyId"] is { } sid)
@@ -791,6 +821,9 @@ public static class DxfXrefs
                 _bytes[key] = bytes;
                 attrs["key"] = key;
             }
+            // Turned to the map, or its system changed: asked as a new link is (decision 4912).
+            if (placing.Map && (!was.Map || placing.Crs != was.Crs)) placing = Checked(ctx.Model, DocumentOf(link.With(attrs: attrs), ctx.Query.ProjectPath, out _), placing, a);
+            if (placing != was) attrs["options"] = placing.ToJson();
             ctx.Replace(link.With(attrs: attrs));
             return null;
         });
@@ -807,10 +840,25 @@ public static class DxfXrefs
             var view = StoreyPlans.Of(ctx.Model, storeyId)?.Id ?? StoreyPlans.Prefix + storeyId;
             double? units = double.TryParse(p.Units, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) && n > 0 ? n : DxfUnits.Factor(p.Units);
             var layers = off.Count == 0 ? null : doc.Layers.Keys.Concat(DxfImport.Walk(doc, Affine.Identity).Select(x => x.Layer)).Where(l => !off.Contains(l)).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var o = new DxfImportOptions(view, units, p.At, p.Rotation, false, p.Scale, layers, Map: p.Map);
+            // Its system as the link was confirmed in (decision 4912): not asked again.
+            var o = new DxfImportOptions(view, units, p.At, p.Rotation, false, p.Scale, layers, Map: p.Map, Crs: p.Crs, Confirm: true);
             var result = DxfImport.Import(ctx, doc, o, link.Str("file") ?? link.Name + ".dxf");
             ctx.Remove(link.Id);
             return result;
+        });
+
+        // What placing a linked DXF by the map would read its coordinates in, and whether the user must confirm it (decision 4912):
+        // {id, crs?, units?} → the check (GeoChecks.Assess), as dxfInfo's map.geo for a file not yet linked.
+        r.Query("xrefGeo", (q, a) =>
+        {
+            var link = Links.Require(q.Model, (string?)a["id"]);
+            if (!Is(link)) throw new CommandException("That link is not a linked DXF.");
+            var doc = DocumentOf(link, q.ProjectPath, out _);
+            var asked = new JsonObject { ["map"] = true };
+            foreach (var k in new[] { "units", "crs" }) if (a[k] != null) asked[k] = a[k]!.DeepClone();
+            var p = Placing.Of(asked, PlacingOf(link));
+            var (factor, _) = p.FactorOf(doc);
+            return GeoChecks.Assess(q.Model, p.Crs, DxfImport.MapSample(DxfImport.Extents(doc), factor)).ToJson();
         });
 
         // The linked DXFs on a level (or all of them), with their stores' indexes: what the plan asks its tiles by.

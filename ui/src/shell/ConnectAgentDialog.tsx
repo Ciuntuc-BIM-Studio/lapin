@@ -66,7 +66,7 @@ export function ConnectAgentDialog({ onClose }: { onClose: () => void }) {
       <div className="dialog">
         <header className="dialog-head">
           <span className="panel-title">Connect an AI agent</span>
-          <button type="button" className="icon" onClick={onClose} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={onClose} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <p>Connect an AI agent (Claude Code, Claude Desktop, Gemini CLI or any other MCP client) to the Lapin that is open now. The agent drives the model through the same commands as the interface: its edits show at once, and each one is one undo step.</p>

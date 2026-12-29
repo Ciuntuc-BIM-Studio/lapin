@@ -170,6 +170,7 @@ public static class CurtainCells
         });
 
         // A door type made for curtain walls: {leaves 1 | 2, operation swing | sliding, width, height, glazed (default true), frameSection?, name?}.
+        // catalogue description: A door type for curtain walls: {leaves 1 | 2, operation swing | sliding, width, height, glazed (default true), frameSection?, name?} → {id}.
         r.Command("createCurtainDoorType", "New curtain wall door type", (ctx, a) => new JsonObject { ["id"] = CreateDoorType(ctx, a).Id });
 
         // {id (the curtain wall), keys (its cells), typeId? | door? (a new type's createCurtainDoorType terms), fit?, align?, offset?, onSill?}:
@@ -177,6 +178,7 @@ public static class CurtainCells
         r.Command("addCurtainDoor", "Curtain wall door", (ctx, a) => AddFills(ctx, a, door: true));
 
         // A window type made for curtain walls (forum topic 380): {lights 1 | 2, operation (a window's: fixed, side-left, tilt-turn-left…), width, height, frameSection?, name?}.
+        // catalogue description: A window type for curtain walls (forum topic 380): {lights 1 | 2, operation (a window's: fixed, side-left, tilt-turn-left…), width, height, …} → {id}.
         r.Command("createCurtainWindowType", "New curtain wall window type", (ctx, a) => new JsonObject { ["id"] = CreateWindowType(ctx, a).Id });
 
         // {id, keys, typeId? | window? (createCurtainWindowType's terms; reuse: the type made once for those terms, forum topic 420 U3), fit?, align?,

@@ -20,7 +20,7 @@ function link(id: string, target: RenderLinkDto['target'], extra: Partial<Render
 describe('Send to renderer: the dialog', () => {
   it('offers D5 only when an extension registered FBX', () => {
     const without = targetChoices(GLB);
-    expect(without.map((c) => [c.id, c.enabled])).toEqual([['twinmotion', true], ['d5', false], ['other', true]]);
+    expect(without.map((c) => [c.id, c.enabled])).toEqual([['twinmotion', true], ['d5', false], ['godot', true], ['other', true]]);
     expect(without[1].reason).toBe('Needs the FBX extension');
     expect(targetChoices(WITH_FBX).every((c) => c.enabled)).toBe(true);
     expect(planSend({ available: true, links: [], formats: GLB, target: 'd5', path: '/p/h.fbx', newLink: false, options: OPTIONS }).kind).toBe('unavailable');

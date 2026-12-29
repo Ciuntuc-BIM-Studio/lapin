@@ -179,6 +179,8 @@ public class Ec2SpainGuideTests
         // order. Lapin holds C at 0.7 (the value the guide itself takes when rm is unknown, its A's default), so its
         // λlim = 14.5 and the column is slender: it adds M2 by nominal curvature (5.7.6, pages 67-68) where the guide's own
         // C would not. That C is a profile's or the check's to compute, and Lapin's does not.
+        // M2 is at the minimum steel, which counts fyc,d ≤ 400 MPa (eq. 9.14): 0.1 × 1000/400 = 2.5 cm², so ω = As fyd/(Ac fcd) =
+        // 0.060, Kr = (1 + ω − n)/(1 + ω − 0.4) = 0.764, and M2 = N Kr (εyd/(0.45 d)) l0²/10 with d = 254 mm = 13.09 kN·m.
         var member = new ConcreteMember(0.3, 0.3, 3.0, true, C30, 3.0, 3.0);
         var (checks, _) = ConcreteMembers.Check(member, [Set(3.0, x => -30 + 20 * x, _ => -1000)]);
         var column = Get(checks, "concrete.column");
@@ -187,7 +189,7 @@ public class Ec2SpainGuideTests
         Assert.Equal(34.641, V(column, "λ (strong)"), 3);
         Assert.Equal(14.4629, V(column, "λlim"), 4);
         Assert.Equal(55.79, 20 * 0.7 * 1.1 * 2.7 / Math.Sqrt(0.555556), 2);
-        Assert.Equal(13.06, V(column, "M2 (strong)"), 2);
+        Assert.Equal(13.09, V(column, "M2 (strong)"), 2);
         Assert.True(V(column, "M2 (strong)") > 0);
         Assert.Contains("Slender", column.Note);
     }
@@ -572,15 +574,28 @@ public class Ec2SpainGuideTests
     {
         // Every NDP the guide prints is the EN 1992-1-1 recommended value except cot θ's upper bound (2, not 2.5, §6.2.2 page 71)
         // and Table 7.1.1.a's wmax of the aggressive classes (0.2 mm for XS1, XS2, XD1-XD3 and XA1; 0.1 mm for XS3 and XA2;
-        // XA3, which the table does not print, 0.1 mm) and the least bar of a footing (12 mm, not 8, §9.6 page 148). The values the guide is silent on (the creep coefficient, the tie force,
+        // XA3, which the table does not print, 0.1 mm), the least bar of a footing (12 mm, not 8, §9.6 page 148) and the span/depth factors of §7.2.2
+        // (the root of 310/σs and Table 7.2.2.a, whose values Ec2SpainGuideDeflectionOmittedTests owns). The values the guide is silent on (the creep coefficient, the tie force,
         // the flange shear coefficients, the axial stress's k1, αct) stay the recommended ones, so nothing is invented for Spain.
+        // The cover's values are the recommended ones too (§1.3 pages 6-7), except that Table 4.4N is not the guide's own: it reads
+        // cmin,dur from Tables 4.1.3.a and b by cement and fck, which Lapin does not hold (Ec2SpainGuideExposureCoverTests).
         var expected = ConcreteNdp.RecommendedProfile with
         {
             Name = "es", Label = "Código Estructural, Anejo 19 (Spain)", Norm = "CodE A19",
             CotThetaMax = 2.0,
             WmaxXd1 = 0.2, WmaxXd2 = 0.2, WmaxXd3 = 0.2, WmaxXs1 = 0.2, WmaxXs2 = 0.2, WmaxXs3 = 0.1,
             WmaxXa1 = 0.2, WmaxXa2 = 0.1, WmaxXa3 = 0.1,
-            FootingBarMin = 12,
+            // The column's fyc,d cap (eq. 9.14, page 144), the wall's horizontal share of Ac (eq. 9.20, page 147), its reduction in the
+            // upper part of a tall wall (eq. 9.21, page 147) and Tables 7.1.3.a and 7.1.3.b (page 108).
+            ColumnFycdMax = 400, WallHorizontalRatioB400 = 0.004, WallHorizontalRatioB500 = 0.0032, WallHorizontalThicknessMax = 0.5,
+            WallHorizontalRatioReduced = 0.002,
+            CrackControlTables = CrackControlTables.Spain,
+            FootingBarMin = 12, CoverStructuralClasses = 0,
+            SteelStressExponent = 0.5, SpanDepthTable = SpanDepthTable.Spain,
+            // The fire rows read CTE DB SI's tables, as the guide's §4.2 copies them.
+            FireTablesCte = true,
+            // The flat slab's strip shares of Table 5.5.2.a (page 60).
+            FlatSlabShares = new FlatSlabStripShares(0.75, 0.25, 1.00, 0.20, 0.60, 0.40),
         };
         Assert.Equal(expected, Es);
     }

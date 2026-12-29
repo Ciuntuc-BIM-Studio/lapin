@@ -8,7 +8,7 @@
  * tab lists the openings' voids; Settings holds which openings are voids, their offset, the clearance, empty voids.
  */
 
-import { backdropClose } from '../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../shell/Dialog';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Cloud, Download, Eye, FileText, Hammer, MessageSquareText, Play, X } from 'lucide-react';
 import { notify, useUi } from '../../../app/store';
@@ -150,8 +150,8 @@ export function CoordinationPanel() {
                   </p>
                   {report.stale && <p className="error-text" role="status" data-testid="clash-stale">Out of date: the model has changed since this run. Run the check again.</p>}
                   <div className="row coordination-tools">
-                    <button type="button" className="btn small" data-testid="clash-prev" disabled={groups.length === 0} onClick={() => go(step(groups, current, -1))} title="Previous clash"><ChevronLeft size={13} /></button>
-                    <button type="button" className="btn small" data-testid="clash-next" disabled={groups.length === 0} onClick={() => go(step(groups, current, 1))} title="Next clash"><ChevronRight size={13} /></button>
+                    <button type="button" className="btn small" data-testid="clash-prev" disabled={groups.length === 0} onClick={() => go(step(groups, current, -1))} title="Previous clash" aria-label="Previous clash"><ChevronLeft size={13} /></button>
+                    <button type="button" className="btn small" data-testid="clash-next" disabled={groups.length === 0} onClick={() => go(step(groups, current, 1))} title="Next clash" aria-label="Next clash"><ChevronRight size={13} /></button>
                     <label className="check-line"><input type="checkbox" data-testid="clash-alone" style={{ width: 'auto', marginRight: 6 }} checked={alone} onChange={(e) => { setAlone(e.target.checked); if (!e.target.checked) resetTemporary(); }} /> <span>alone in 3D</span></label>
                     <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={show.fixed} onChange={(e) => setShow({ ...show, fixed: e.target.checked })} /> <span>show resolved</span></label>
                     <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={show.ignored} onChange={(e) => setShow({ ...show, ignored: e.target.checked })} /> <span>show ignored</span></label>
@@ -250,7 +250,7 @@ export function CoordinationPanel() {
             </dl>
           )}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <button type="button" className="btn primary" data-testid="clash-run" disabled={busy || !valid} onClick={() => void run()}><Play size={13} /> Run clash check</button>
           <button type="button" className="btn" data-testid="clash-marks" onClick={() => void marks()} title="The view in front marks the open clashes with red clouds and their numbers, on the screen only (View → Clash marks)"><Cloud size={13} /> Mark in view</button>
           <button type="button" className="btn" data-testid="clash-bcf" disabled={busy || !report || open === 0} onClick={() => void bcf()} title="Each open clash a remark of type Clash with its viewpoint, sent as a BCF file (run again: the same remarks updated)"><MessageSquareText size={13} /> BCF</button>
@@ -259,7 +259,7 @@ export function CoordinationPanel() {
           <button type="button" className="btn" onClick={() => { void keep(); useUi.setState({ openingVoids: true, view: '3d', dialog: null }); }}><Eye size={13} /> Voids in 3D</button>
           <span className="grow" />
           <button type="button" className="btn" onClick={close}>Done</button>
-        </footer>
+        </DialogFooter>
     </>
   );
 }
@@ -269,7 +269,7 @@ export function CoordinationDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide coordination" role="dialog" aria-label="Clash check" data-testid="coordination-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Clash check</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Clash check</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <CoordinationPanel />
       </div>
     </div>

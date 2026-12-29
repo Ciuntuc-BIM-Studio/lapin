@@ -296,7 +296,7 @@ public sealed partial class StructuralProblem
         var zoneByLoad = rep.UserLoads.Where(l => l.Zone != null).ToDictionary(l => l.Entity.Id, l => l.Zone!);
         foreach (var c in rep.Cases)
         {
-            var zones = c.Variable ? rep.Zones(c) : [];
+            var zones = rep.Zones(c);
             // A zoned case's sub-cases: the case itself (its whole-case loads, the self weight) and one per zone; else the case alone.
             var subs = new Dictionary<string, MappedCase>();
             MappedCase Sub(string subId)

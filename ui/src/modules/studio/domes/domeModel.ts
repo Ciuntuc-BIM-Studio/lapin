@@ -76,6 +76,7 @@ export const DOME_GROUPS: DomeGroup[] = [
       { key: 'glassMaterial', label: 'Glass', kind: 'text' },
       { key: 'opaqueMaterial', label: 'Opaque panel', kind: 'text' },
       { key: 'markOffPlane', label: 'Mark panels off their plane', kind: 'bool' },
+      { key: 'ventOpen', label: 'Vents open (°)', kind: 'number', min: 0, max: 75 },
     ],
   },
   {

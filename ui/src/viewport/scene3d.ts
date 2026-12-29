@@ -78,6 +78,40 @@ export function hitAt(scene: THREE.Scene | null, ray: Ray3, skip?: ReadonlySet<s
   return { point: { x: h.point.x, y: h.point.y, z: h.point.z }, normal: n ? { x: n.x, y: n.y, z: n.z } : null, nodeId: h.object.userData.nodeId as string };
 }
 
+/**
+ * The linework under a client point (the shapes drafted on a view's plane, drawn in 3D: decision 312), within `tol` px of one of
+ * its lines on the screen, the nearest; only those `accept` takes (forum topic 613: SWEEP's profile picked in 3D on whatever plane
+ * it was drawn). Null when there is none.
+ */
+export function lineworkAt(v: ViewRefs, x: number, y: number, accept: (id: string) => boolean, tol = 8): string | null {
+  const r = v.canvas.current?.getBoundingClientRect();
+  const scene = v.scene.current;
+  if (!r || !scene) return null;
+  const project = projector(v);
+  const cur = { x: x - r.left, y: y - r.top };
+  const a = new THREE.Vector3(), b = new THREE.Vector3();
+  let best: string | null = null, gap = tol;
+  scene.traverseVisible((o) => {
+    const l = o as THREE.LineSegments;
+    const id = l.userData?.nodeId as string | undefined;
+    if (!l.isLineSegments || typeof l.userData.linework !== 'string' || !id || !accept(id)) return;
+    const pos = l.geometry?.getAttribute('position');
+    if (!pos) return;
+    for (let k = 0; k + 1 < pos.count; k += 2) {
+      a.fromBufferAttribute(pos, k).applyMatrix4(l.matrixWorld);
+      b.fromBufferAttribute(pos, k + 1).applyMatrix4(l.matrixWorld);
+      if (!kept(a) && !kept(b)) continue;
+      const p = project({ x: a.x, y: a.y, z: a.z }), q = project({ x: b.x, y: b.y, z: b.z });
+      if (!p || !q) continue;
+      const dx = q.x - p.x, dy = q.y - p.y, len2 = dx * dx + dy * dy;
+      const t = len2 < 1e-9 ? 0 : Math.max(0, Math.min(1, ((cur.x - p.x) * dx + (cur.y - p.y) * dy) / len2));
+      const d = Math.hypot(p.x + dx * t - cur.x, p.y + dy * t - cur.y);
+      if (d < gap) { gap = d; best = id; }
+    }
+  });
+  return best;
+}
+
 /** Where the ray meets the horizontal plane at `z`, in front of the camera; null when it runs away from it. */
 export function onLevel(ray: Ray3, z: number): Vec3 | null {
   if (Math.abs(ray.dir.z) < 1e-9) return null;

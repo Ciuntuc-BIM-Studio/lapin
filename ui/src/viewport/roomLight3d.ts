@@ -320,6 +320,15 @@ export class RoomLight {
   /** The light changed (a lamp, the sun in the 'all' mode, the night, the model): every room baked again, its light shown meanwhile. */
   stale(): void { this.queue.stale(); }
 
+  /**
+   * The light changed a lot (roomLight.ts nightJump: day to night or back): every room let go and baked from nothing, none
+   * shown until baked. Baked over its old light instead, the second pass would carry the old light into the new one.
+   */
+  restart(): void {
+    for (let i = 0; i < this.slots.length; i++) if (this.slots[i] != null) { this.queue.set(i, null); this.slots[i] = null; }
+    ROOM_UNIFORMS.lapinGI[0] = 0;
+  }
+
   stats(): GiStats {
     const c = this.queue.counts();
     return { rooms: this.slots.filter((k) => k != null).length, baked: c.baked, waiting: c.waiting, on: this.active };

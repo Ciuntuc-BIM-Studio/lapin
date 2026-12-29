@@ -159,17 +159,17 @@ public sealed class PartTreeTests
         Assert.Equal("lapinpart", (string)parsed["format"]!);
         Assert.Equal(1, (int)parsed["version"]!);
         var g = F();
-        var copy = (string)g.Run("studio.importPart", new JsonObject { ["text"] = text })!["id"]!;
+        var copy = (string)g.Run("library.import", new JsonObject { ["text"] = text })!["id"]!;
         Assert.Equal("Bracket", g.Model.Get(copy)!.Name);
         Assert.Equal("m", (string)g.Model.Get(copy)!.Attrs["def"]!["params"]![0]!["unit"]!);
-        // A .lapinfamily's text, as the families' export writes it.
-        var family = (string)f.Session.Query("studio.exportFamily", new JsonObject { ["id"] = part })!["text"]!;
+        // A .lapinfamily's text, as the families' export wrote it (before the command triage of 24.12.2026): still read as a part.
+        var family = (string)Parts.FileText(f.Model.Get(part)!, Families.FileFormat, 1, ".lapinfamily")["text"]!;
         Assert.Equal("lapin-family", (string)JsonNode.Parse(family)!["format"]!);
-        var fromFamily = (string)g.Run("studio.importPart", new JsonObject { ["text"] = family })!["id"]!;
+        var fromFamily = (string)g.Run("library.import", new JsonObject { ["text"] = family })!["id"]!;
         var placed = (string)g.Run("studio.placePart", new JsonObject { ["typeId"] = fromFamily, ["storeyId"] = g.Storey, ["at"] = J(0, 0) })!["id"]!;
         Assert.Equal((0.4 * 0.02 + 0.28 * 0.02) * 0.1, Volume(g, placed), 9);
-        Assert.Throws<CommandException>(() => g.Run("studio.importPart", new JsonObject { ["text"] = "{\"format\":\"lapintypes\"}" }));
-        Assert.Throws<CommandException>(() => g.Run("studio.importPart", new JsonObject { ["text"] = "{\"format\":\"lapinpart\",\"version\":99,\"def\":{}}" }));
+        Assert.Throws<CommandException>(() => g.Run("library.import", new JsonObject { ["text"] = "{\"format\":\"lapintypes\"}" }));
+        Assert.Throws<CommandException>(() => g.Run("library.import", new JsonObject { ["text"] = "{\"format\":\"lapinpart\",\"version\":99,\"def\":{}}" }));
     }
 
     [Fact]
@@ -204,8 +204,8 @@ public sealed class PartTreeTests
         Assert.Equal(0.4, min.Y, 6); Assert.Equal(1, max.Y, 6);
         Assert.Equal(0.25, min.Z, 6); Assert.Equal(0.57, max.Z, 6);
         Assert.Equal((0.6 * 0.02 + 0.28 * 0.02) * 0.1 + 0.6 * 0.1 * 0.02, Volume(f, objectId), 9);
-        // The family commands still work on it.
-        f.Run("studio.setFamilyValues", new JsonObject { ["ids"] = J(objectId), ["values"] = new JsonObject { ["HasShelf"] = null } });
+        // The part commands work on it.
+        f.Run("studio.setPartValues", new JsonObject { ["ids"] = J(objectId), ["values"] = new JsonObject { ["HasShelf"] = null } });
         Assert.Single(f.Session.Geometry(objectId)!.Parts);
         Assert.Single(f.Session.Query("studio.families", new JsonObject())!["families"]!.AsArray());
 

@@ -25,7 +25,7 @@ import { openTypeDialog } from '../../shell/typeToEdit';
 import { DimRefChoice } from '../../viewport/LineTempDims';
 import { MemberDims } from './MemberTempDims';
 import { BeamToolProperties, ColumnToolProperties } from './toolProps';
-import { BeamOffsetOption, BeamSlopeOption, ColumnLeanOption, ColumnOffsetOption, ColumnTopClickOption, beamArgs, columnArgs, columnLeanArgs, columnTopArgs, useColumnTopClick } from './beamOptions';
+import { BeamOffsetOption, BeamSlopeOption, ColumnLeanOption, ColumnOffsetOption, ColumnTopClickOption, ColumnTopOffsetOption, beamArgs, columnArgs, columnLeanArgs, columnTopArgs, useColumnTopClick } from './beamOptions';
 import { PileCapOption, PileOffsetOption, capArgs, pileArgs, setPilePrefs, usePilePrefs } from './pileOptions';
 import { underFootingsArgs, underFootingsIds } from './piles';
 import { ask, numberField } from '../../shell/AskBox';
@@ -49,7 +49,7 @@ const column: ToolDef = {
       : { kind: 'point', ghost: columnGhost };
   },
   mode: () => (useColumnTopClick.getState().on ? 'top' : 'point'),
-  options: () => <><TypeOption kind="column" /><ColumnOffsetOption /><ColumnLeanOption /><ColumnTopClickOption /><AnchorPicker tool={COLUMN_TOOL} kind="box" /><DimRefChoice /></>,
+  options: () => <><TypeOption kind="column" /><ColumnOffsetOption /><ColumnTopOffsetOption /><ColumnLeanOption /><ColumnTopClickOption /><AnchorPicker tool={COLUMN_TOOL} kind="box" /><DimRefChoice /></>,
   // The bar's Lean and Towards (docs/plan-slanted-members.md S3): the column leans from its base point; a top clicked gives both.
   complete: async ({ points: [c, top] }, ctx) => {
     const p = columnInsertion(c);

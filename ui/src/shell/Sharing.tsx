@@ -5,7 +5,7 @@
  * opens on, the participants in the top bar, and a guest's bar with Leave.
  */
 
-import { backdropClose } from './Dialog';
+import { backdropClose, DialogFooter } from './Dialog';
 import { useEffect, useState } from 'react';
 import { Copy, LogOut, Users, X } from 'lucide-react';
 import { useUi, notify } from '../app/store';
@@ -14,6 +14,7 @@ import { BLOCKED_HERE, blockedHere, invitation, isGuest, join, leave, parseJoin,
 import { activeStorey, engineInBrowser } from '../engine/session';
 import { setPrefs, usePrefs } from '../app/prefs';
 import { prefsStart } from '../modules/core/firmFolders';
+import { Docked } from './OverlayDock';
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?';
 
@@ -63,8 +64,8 @@ export function ShareDialog() {
   const unreachable = error?.endsWith(UNREACHABLE_HINT) ? error.slice(0, -UNREACHABLE_HINT.length).trim() : null;
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog share-dialog" role="dialog" aria-label="Share session" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Share session</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+      <div data-enter="own" className="dialog share-dialog" role="dialog" aria-label="Share session" onClick={(e) => e.stopPropagation()}>
+        <header className="dialog-head"><span className="panel-title">Share session</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {!status?.active ? (
             <>
@@ -102,12 +103,12 @@ export function ShareDialog() {
                       {lan.addresses.length > 1
                         ? <select value={picked} data-field="share-lan-address" onChange={(e) => setPicked(Number(e.target.value))}>{lan.addresses.map((a, i) => <option key={a.address} value={i} data-no-i18n>{a.address}:{lan.port} ({a.interface})</option>)}</select>
                         : <input readOnly data-no-i18n value={`${here?.address}:${lan.port}`} onFocus={(e) => e.target.select()} />}
-                      <button type="button" className="icon" title="Copy the address" onClick={() => copy(`${here?.address}:${lan.port}`, 'The address')}><Copy size={14} /></button>
+                      <button type="button" className="icon" title="Copy the address" aria-label="Copy the address" onClick={() => copy(`${here?.address}:${lan.port}`, 'The address')}><Copy size={14} /></button>
                     </dd>
                     <dt>Code</dt>
-                    <dd className="share-secret"><input readOnly data-field="share-code" value={status!.code ?? ''} onFocus={(e) => e.target.select()} /><button type="button" className="icon" title="Copy the code" onClick={() => copy(status!.code ?? '', 'The code')}><Copy size={14} /></button></dd>
+                    <dd className="share-secret"><input readOnly data-field="share-code" value={status!.code ?? ''} onFocus={(e) => e.target.select()} /><button type="button" className="icon" title="Copy the code" aria-label="Copy the code" onClick={() => copy(status!.code ?? '', 'The code')}><Copy size={14} /></button></dd>
                     <dt>Invitation</dt>
-                    <dd className="share-secret"><input readOnly value={here?.invitation ?? ''} onFocus={(e) => e.target.select()} /><button type="button" className="icon" title="Copy the invitation: the address and the code in one" onClick={() => copy(here?.invitation ?? '', 'The invitation')}><Copy size={14} /></button></dd>
+                    <dd className="share-secret"><input readOnly value={here?.invitation ?? ''} onFocus={(e) => e.target.select()} /><button type="button" className="icon" title="Copy the invitation: the address and the code in one" aria-label="Copy the invitation: the address and the code in one" onClick={() => copy(here?.invitation ?? '', 'The invitation')}><Copy size={14} /></button></dd>
                   </dl>
                 )}
               {lan.addresses.length > 1 && <p className="muted small">This computer is on several networks: give the address of the one the others are on.</p>}
@@ -119,9 +120,9 @@ export function ShareDialog() {
               <p className="muted small">Send the link to whoever joins from a browser, or the code to whoever joins from Lapin (Join session…). Anyone with them can join until you stop sharing.</p>
               <dl className="fields">
                 <dt>Link</dt>
-                <dd className="share-secret"><input readOnly value={status.link ?? ''} onFocus={(e) => e.target.select()} /><button type="button" className="icon" title="Copy the link" onClick={() => copy(status.link ?? '', 'The link')}><Copy size={14} /></button></dd>
+                <dd className="share-secret"><input readOnly value={status.link ?? ''} onFocus={(e) => e.target.select()} /><button type="button" className="icon" title="Copy the link" aria-label="Copy the link" onClick={() => copy(status.link ?? '', 'The link')}><Copy size={14} /></button></dd>
                 <dt>Code</dt>
-                <dd className="share-secret"><input readOnly value={status.code ?? ''} onFocus={(e) => e.target.select()} /><button type="button" className="icon" title="Copy the code" onClick={() => copy(status.code ?? '', 'The code')}><Copy size={14} /></button></dd>
+                <dd className="share-secret"><input readOnly value={status.code ?? ''} onFocus={(e) => e.target.select()} /><button type="button" className="icon" title="Copy the code" aria-label="Copy the code" onClick={() => copy(status.code ?? '', 'The code')}><Copy size={14} /></button></dd>
               </dl>
               <People participants={participants} guests={guests} call={call} />
             </>
@@ -138,12 +139,9 @@ export function ShareDialog() {
             </div>
           )}
         </div>
-        <footer className="dialog-foot">
-          {status?.active
-            ? <button type="button" className="btn" disabled={busy} onClick={() => void call('share.stop')}>Stop sharing</button>
-            : <button type="button" className="btn primary" disabled={busy || !name.trim()} onClick={start}>{busy ? 'Opening…' : 'Share'}</button>}
-          <button type="button" className="btn" onClick={close}>Close</button>
-        </footer>
+        <DialogFooter mode="commit" onClose={close} cancel={{ label: 'Close', onClick: close }}
+          extra={status?.active ? <button type="button" className="btn" disabled={busy} onClick={() => void call('share.stop')}>Stop sharing</button> : undefined}
+          primary={status?.active ? undefined : { label: busy ? 'Opening…' : 'Share', disabled: busy || !name.trim(), onClick: start }} />
       </div>
     </div>
   );
@@ -184,8 +182,8 @@ export function JoinDialog() {
   const close = () => useUi.setState({ dialog: null });
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog" role="dialog" aria-label="Join session" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Join session</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+      <div data-enter="own" className="dialog" role="dialog" aria-label="Join session" onClick={(e) => e.stopPropagation()}>
+        <header className="dialog-head"><span className="panel-title">Join session</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Paste the link or the code the host sent you. You work in their project, on their computer: what you draw is theirs, and you undo only your own edits.</p>
           <dl className="fields">
@@ -197,10 +195,8 @@ export function JoinDialog() {
           {text && !inv && <p className="error-text">{address.trim() ? 'That is not an address and a code: check them with the host.' : 'That is not an invitation: ask the host for the link again.'}</p>}
           {blocked && <p className="error-text" role="alert">{BLOCKED_HERE}</p>}
         </div>
-        <footer className="dialog-foot">
-          <button type="button" className="btn primary" disabled={!inv || blocked || !name.trim()} onClick={() => inv && join(inv, name)} data-i18n-ctx="session">Join</button>
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-        </footer>
+        <DialogFooter mode="commit" onClose={close}
+          primary={{ label: 'Join', disabled: !inv || blocked || !name.trim(), onClick: () => inv && join(inv, name), 'data-i18n-ctx': 'session' }} />
       </div>
     </div>
   );
@@ -244,11 +240,11 @@ export function Participants() {
   return (
     <span className="participants" aria-label="In the session">
       {participants.map((p) => (
-        <button type="button" key={p.id} className={`participant${p.id === me ? ' me' : ''}`} onClick={() => p.id !== me && follow(p)} title={`${p.name}${p.id === me ? ' (you)' : ''}${p.host ? ' · host' : ` · ${p.role}`}`}>
+        <button type="button" key={p.id} className={`participant${p.id === me ? ' me' : ''}`} onClick={() => p.id !== me && follow(p)} title={`${p.name}${p.id === me ? ' (you)' : ''}${p.host ? ' · host' : ` · ${p.role}`}`} aria-label={`${p.name}${p.id === me ? ' (you)' : ''}${p.host ? ' · host' : ` · ${p.role}`}`}>
           <Avatar p={p} />
         </button>
       ))}
-      {!isGuest() && <button type="button" className="icon mini" title="Share session" onClick={() => useUi.setState({ dialog: 'share' })}><Users size={14} /></button>}
+      {!isGuest() && <button type="button" className="icon mini" title="Share session" aria-label="Share session" onClick={() => useUi.setState({ dialog: 'share' })}><Users size={14} /></button>}
     </span>
   );
 }
@@ -262,21 +258,23 @@ export function GuestBar() {
   if (ended) {
     return (
       <div className="dialog-backdrop">
-        <div className="dialog" role="alertdialog" aria-label="Session ended">
+        <div data-enter="own" className="dialog" role="alertdialog" aria-label="Session ended">
           <header className="dialog-head"><span className="panel-title">The session ended</span></header>
           <div className="dialog-body"><p>{ended}</p></div>
-          <footer className="dialog-foot"><button type="button" className="btn primary" onClick={leave}>Back to Lapin</button></footer>
+          <DialogFooter><button type="button" className="btn primary" onClick={leave}>Back to Lapin</button></DialogFooter>
         </div>
       </div>
     );
   }
   return (
-    <div className="guest-bar" role="status">
+    <Docked at="bc" order={6}>
+    <div data-overlay="guest-bar" className="guest-bar" role="status">
       <Users size={13} />
       {welcome ? <span>In {welcome.host}'s session{welcome.role === 'viewer' ? ', to look' : ''}</span> : <span>Joining {invitation() ? 'the session' : ''}…</span>}
       {!connected && welcome && <span className="muted">· reconnecting…</span>}
       <button type="button" className="link small" onClick={leave}><LogOut size={12} /> Leave</button>
     </div>
+    </Docked>
   );
 }
 

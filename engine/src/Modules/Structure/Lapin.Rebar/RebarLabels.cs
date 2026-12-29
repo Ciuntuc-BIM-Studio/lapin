@@ -239,15 +239,31 @@ public sealed record LabelFacts(string Count, double Diameter, string? Step, dou
 /// the leader's elbow, and a distribution's string offset (paper mm, signed, from the bars' edge on the string's side). Kept as
 /// <c>{at, elbow, offset}</c> on a bar's or a distribution's <c>label</c>, and on the view for generated labels; an old <c>[x, y]</c> is the point alone.
 /// </summary>
+/// <remarks>
+/// Kept where the place is, so per view (GitHub #334, #337; decisions 4750, 4751): the text's own <see cref="Direction"/> in this view
+/// (over the style's), and on a string, the text slid along it (<see cref="Slide"/>, paper mm from its middle) or put beside it
+/// (<see cref="Text"/>, a point of the view, joined to the string by a leader with a shoulder under the text).
+/// </remarks>
 public sealed record LabelPlace(Vec2? At, Vec2? Elbow, double? Offset)
 {
     public static readonly LabelPlace None = new(null, null, null);
-    public bool IsEmpty => At == null && Elbow == null && Offset == null;
+    /// <summary>How the text runs in this view: horizontal, along, or angle:&lt;degrees&gt;; null: the style's.</summary>
+    public string? Direction { get; init; }
+    /// <summary>A string's text slid along the string, paper mm from its middle (signed, as the text reads); null: centred.</summary>
+    public double? Slide { get; init; }
+    /// <summary>A string's text put beside it: where it starts; null: on the string.</summary>
+    public Vec2? Text { get; init; }
+    public bool IsEmpty => At == null && Elbow == null && Offset == null && Direction == null && Slide == null && Text == null;
 
     public static LabelPlace? From(JsonNode? n) => n switch
     {
         JsonArray a => new LabelPlace(Rebars.P(a), null, null),
-        JsonObject o => new LabelPlace(o["at"] is JsonArray at ? Rebars.P(at) : null, o["elbow"] is JsonArray el ? Rebars.P(el) : null, Json.Number(o["offset"])),
+        JsonObject o => new LabelPlace(o["at"] is JsonArray at ? Rebars.P(at) : null, o["elbow"] is JsonArray el ? Rebars.P(el) : null, Json.Number(o["offset"]))
+        {
+            Direction = (string?)o["direction"] is { } d && (LabelStyle.Directions.Contains(d) || LabelStyle.AngleOf(d) != null) ? d : null,
+            Slide = Json.Number(o["slide"]),
+            Text = o["text"] is JsonArray tx ? Rebars.P(tx) : null,
+        },
         _ => null,
     };
 
@@ -257,14 +273,17 @@ public sealed record LabelPlace(Vec2? At, Vec2? Elbow, double? Offset)
         if (At is { } at) o["at"] = Rebars.J(at);
         if (Elbow is { } elbow) o["elbow"] = Rebars.J(elbow);
         if (Offset is { } off) o["offset"] = off;
+        if (Direction is { } d) o["direction"] = d;
+        if (Slide is { } sl) o["slide"] = sl;
+        if (Text is { } tx) o["text"] = Rebars.J(tx);
         return o;
     }
 
     /// <summary>A command's fields written over what is kept (an old array first made an object): a point or a number sets, null takes away.</summary>
     public static void Write(JsonObject into, JsonObject a)
     {
-        foreach (var k in new[] { "at", "elbow" })
-            if (a.ContainsKey(k)) { if (a[k] is JsonArray) into[k] = Rebars.J(Args.Point(a[k], k == "at" ? "the label's point" : "the leader's elbow")); else into.Remove(k); }
+        foreach (var k in new[] { "at", "elbow", "text" })
+            if (a.ContainsKey(k)) { if (a[k] is JsonArray) into[k] = Rebars.J(Args.Point(a[k], k == "at" ? "the label's point" : k == "elbow" ? "the leader's elbow" : "the text's point")); else into.Remove(k); }
         if (a.ContainsKey("offset"))
         {
             if (Json.Number(a["offset"]) is { } off)
@@ -273,6 +292,32 @@ public sealed record LabelPlace(Vec2? At, Vec2? Elbow, double? Offset)
                 into["offset"] = Math.Round(off, 2);
             }
             else into.Remove("offset");
+        }
+        if (a.ContainsKey("slide"))
+        {
+            if (Json.Number(a["slide"]) is { } sl)
+            {
+                if (!(sl >= -1000 && sl <= 1000)) throw new CommandException("The text slides at most 1000 mm along its string.");
+                into["slide"] = Math.Round(sl, 2);
+            }
+            else into.Remove("slide");
+        }
+        if (a.ContainsKey("direction"))
+        {
+            if ((string?)a["direction"] is { } d)
+            {
+                if (LabelStyle.AngleOf(d) is { } deg)
+                {
+                    if (!double.IsFinite(deg)) throw new CommandException("The text runs horizontal, along the bars, or at an angle (angle:30).");
+                    // Kept as it reads, between -90° and 90°.
+                    var r = ((deg % 180) + 180) % 180;
+                    if (r > 90 + 1e-9) r -= 180;
+                    d = "angle:" + Math.Round(r, 2).ToString(CultureInfo.InvariantCulture);
+                }
+                else if (!LabelStyle.Directions.Contains(d)) throw new CommandException("The text runs horizontal, along the bars, or at an angle (angle:30).");
+                into["direction"] = d;
+            }
+            else into.Remove("direction");
         }
     }
 }
@@ -397,7 +442,27 @@ public static class RebarLabels
             mk.Text(new PenText(at, r.Text, st.TextHeight, angle, anchor, "middle"), r.Color);
         }
         mk.Snaps.Add(at);
+        Turn(c, st, r, data, at, u, angle, balloon ? r0 + 1.0 * c.Mm : 0);
         return data;
+    }
+
+    /// <summary>
+    /// What the interface is told to turn a label in this view (GitHub #334, decision 4750): the text's angle as it reads, the bars'
+    /// direction as seen (to snap to along), and a handle past the text's end, turned about <paramref name="at"/>.
+    /// </summary>
+    static void Turn(ViewContext c, RebarSettings st, LabelRequest r, JsonObject data, Vec2 at, Vec2 u, double angle, double lead)
+    {
+        var reach = lead + (r.Text.Length * st.TextHeight * 0.6 + 2) * c.Mm;
+        data["angle"] = Math.Round(angle, 4);
+        if (r.Along is { } along)
+        {
+            var a = along;
+            if (a.X < -1e-9 || (Math.Abs(a.X) < 1e-9 && a.Y < 0)) a = -a;
+            data["along"] = Math.Round(Math.Atan2(a.Y, a.X) * 180 / Math.PI, 4);
+        }
+        data["turn"] = Rebars.J(at + u * reach);
+        data["pivot"] = Rebars.J(at);
+        if (r.Placed?.Direction is { } d) data["direction"] = d;
     }
 
     /// <summary>
@@ -438,13 +503,43 @@ public static class RebarLabels
             EndMark(c, mk, r, r.Style.StartSymbol, sp.Path.At(0, y), -sp.Path.TangentAt(0), sp.Path.TangentAt(0));
             EndMark(c, mk, r, r.Style.EndSymbol, sp.Path.At(length, y), sp.Path.TangentAt(length), sp.Path.TangentAt(length));
         }
-        // The text above the line as it reads (left to right), a millimetre off it, centred on its middle.
+        // The text above the line as it reads (left to right), a millimetre off it, centred on its middle, or slid along the string
+        // (GitHub #337, decision 4751: the string drawn on under it when it runs past an end), or put beside it.
         var u = tangent;
         if (u.X < -1e-9 || (Math.Abs(u.X) < 1e-9 && u.Y < 0)) u = -u;
         var angle = Math.Atan2(u.Y, u.X) * 180 / Math.PI;
         var lineMid = sp.Path.At(mid, y);
-        var textAt = lineMid + u.Perp * (1.0 * c.Mm);
+        var halfText = r.Text.Length * st.TextHeight * 0.3 * c.Mm;
+        var slide = place.Slide ?? 0;
+        var textAt = lineMid + u * (slide * c.Mm) + u.Perp * (1.0 * c.Mm);
         var data = new JsonObject();
+        PenText text;
+        if (place.Text is { } free)
+        {
+            // Beside the string: the text from its point, as it reads in this view (horizontal unless turned), on a shoulder, the
+            // leader from the string's nearest point to the shoulder's nearer end.
+            var (fu, fangle, _) = Reading(r, place.Direction ?? "horizontal");
+            var shoulderEnd = free + fu * (2 * halfText);
+            mk.Line(free, shoulderEnd, RebarShapes.AnnotationLayer, LeaderWidth, r.Color);
+            var onLine = RebarModule.Nearest(line, free, line[0]);
+            var near = (onLine - free).Length <= (onLine - shoulderEnd).Length ? free : shoulderEnd;
+            if ((near - onLine).Length > 1e-9) mk.Line(onLine, near, RebarShapes.AnnotationLayer, LeaderWidth, r.Color);
+            text = new PenText(free + fu.Perp * (1.0 * c.Mm), r.Text, st.TextHeight, fangle, "start", "bottom");
+            data["text"] = Rebars.J(free);
+            Turn(c, st, r, data, free, fu, fangle, 0);
+        }
+        else
+        {
+            text = new PenText(textAt, r.Text, st.TextHeight, angle, "middle", "bottom");
+            if (Math.Abs(slide) > 1e-9)
+            {
+                var sign = Math.Sign(slide);
+                var reach = lineMid + u * (slide * c.Mm + sign * halfText);
+                var end = Vec2.Dot(line[^1] - lineMid, u) * sign >= Vec2.Dot(line[0] - lineMid, u) * sign ? line[^1] : line[0];
+                if (Vec2.Dot(reach - end, u) * sign > 1e-9) mk.Line(end, reach, RebarShapes.AnnotationLayer, LeaderWidth, r.Color);
+            }
+            data["text"] = Rebars.J(textAt);
+        }
         Vec2 at;
         if (balloon)
         {
@@ -452,15 +547,20 @@ public static class RebarLabels
             Balloon(mk, st, at, r0, r.Balloon, r.Color);
             var target = RebarModule.Nearest(line, place.Elbow ?? at, line[0]);
             Leader(mk, c, r, at, r0, place.Elbow, [target], data);
-            mk.Text(new PenText(textAt, r.Text, st.TextHeight, angle, "middle", "bottom"), r.Color);
+            mk.Text(text, r.Color);
+        }
+        else if (place.Text != null)
+        {
+            at = place.Text.Value;
+            mk.Text(text, r.Color);
         }
         else
         {
             at = place.At ?? textAt;
-            mk.Text(new PenText(at, r.Text, st.TextHeight, angle, "middle", "bottom"), r.Color);
+            mk.Text(place.At != null ? text with { At = at } : text, r.Color);
         }
         data["at"] = Rebars.J(at);
-        data["string"] = new JsonObject { ["mid"] = Rebars.J(lineMid), ["dir"] = Rebars.J(perp * up), ["offset"] = Math.Round(offset, 2), ["mm"] = c.Mm };
+        data["string"] = new JsonObject { ["mid"] = Rebars.J(lineMid), ["dir"] = Rebars.J(perp * up), ["offset"] = Math.Round(offset, 2), ["mm"] = c.Mm, ["along"] = Rebars.J(u), ["slide"] = Math.Round(slide, 2) };
         mk.Snaps.Add(at);
         mk.Snaps.AddRange(line);
         return data;
@@ -534,10 +634,12 @@ public static class RebarLabels
     }
 
     /// <summary>The text's direction as seen: along the bars when they have one, else horizontal; readable left to right.</summary>
-    static (Vec2 U, double Angle, bool Horizontal) Reading(LabelRequest r)
+    /// <remarks>The direction is the view's own when the user turned the label there (GitHub #334), else the style's.</remarks>
+    static (Vec2 U, double Angle, bool Horizontal) Reading(LabelRequest r, string? direction = null)
     {
-        var u = LabelStyle.AngleOf(r.Style.Direction) is { } deg ? new Vec2(Math.Cos(deg * Math.PI / 180), Math.Sin(deg * Math.PI / 180))
-            : r.Style.Direction == "along" && r.Along is { } along ? along : new Vec2(1, 0);
+        direction ??= r.Placed?.Direction ?? r.Style.Direction;
+        var u = LabelStyle.AngleOf(direction) is { } deg ? new Vec2(Math.Cos(deg * Math.PI / 180), Math.Sin(deg * Math.PI / 180))
+            : direction == "along" && r.Along is { } along ? along : new Vec2(1, 0);
         if (u.X < -1e-9 || (Math.Abs(u.X) < 1e-9 && u.Y < 0)) u = -u;
         var angle = Math.Atan2(u.Y, u.X) * 180 / Math.PI;
         return (u, angle, Math.Abs(angle) < 1e-9);

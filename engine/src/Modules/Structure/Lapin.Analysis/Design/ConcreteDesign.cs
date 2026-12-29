@@ -22,6 +22,7 @@ public sealed record ConcreteValues(double Fck, double Fyk = 500e6, double Cover
     public double Fyd => Fyk / GammaS / 1000;
     public double FckMpa => Fck / 1e6;
     public double FykMpa => Fyk / 1e6;
+    public double FydMpa => Fyk / GammaS / 1e6;
     /// <summary>fctm (MPa), EN 1992-1-1 Table 3.1: 0.30 fck^(2/3) up to C50/60.</summary>
     public double Fctm => FckMpa <= 50 ? 0.30 * Math.Pow(FckMpa, 2.0 / 3) : 2.12 * Math.Log(1 + (FckMpa + 8) / 10);
     /// <summary>fctd (MPa), 3.1.6(2)P: αct fctk,0.05/γc, with fctk,0.05 = 0.7 fctm (Table 3.1).</summary>
@@ -112,6 +113,33 @@ public static class ConcreteDesign
     public static double MinAs(double b, double d, ConcreteValues c) => Math.Max(c.Ndp.AsMinRatio * c.Fctm / c.FykMpa, c.Ndp.AsMinFloor) * b * d;
 
     /// <summary>
+    /// fyc,d (kN/m²), the strength a column's least longitudinal steel counts in As,min = 0.1 NEd/fyc,d (9.5.2(2)): fyd, at most the
+    /// profile's <see cref="ConcreteNdp.ColumnFycdMax"/>.
+    /// </summary>
+    public static double ColumnFycd(ConcreteValues c) => c.Ndp.ColumnFycdMax is { } cap ? Math.Min(c.Fyd, cap * 1000) : c.Fyd;
+
+    /// <summary>
+    /// A wall's least horizontal steel (m² a metre of height, both faces together) of thickness t (m) where the profile states a share of
+    /// Ac in place of 9.6.3(1)'s rule (<see cref="ConcreteNdp.WallHorizontalRatioB400"/> under fyk 500 MPa,
+    /// <see cref="ConcreteNdp.WallHorizontalRatioB500"/> from it); null where it states none.
+    /// </summary>
+    public static double? WallHorizontalMin(double t, ConcreteValues c) =>
+        (c.FykMpa < 500 ? c.Ndp.WallHorizontalRatioB400 : c.Ndp.WallHorizontalRatioB500) is { } ratio
+            ? ratio * Math.Min(t, c.Ndp.WallHorizontalThicknessMax ?? t)
+            : null;
+
+    /// <summary>
+    /// <see cref="WallHorizontalMin"/> at a height z (m) above the wall's base, of a wall h (m) high: where the profile states a reduced
+    /// share (9.21), the upper part above max(h/2, 2.5 m) takes it instead. Null where the profile states no share at all.
+    /// </summary>
+    public static double? WallHorizontalMinAt(double t, ConcreteValues c, double z, double h)
+    {
+        var full = WallHorizontalMin(t, c);
+        if (full is null || c.Ndp.WallHorizontalRatioReduced is not { } reduced) return full;
+        return z > Math.Max(h / 2, 2.5) ? reduced * Math.Min(t, c.Ndp.WallHorizontalThicknessMax ?? t) : full;
+    }
+
+    /// <summary>
     /// VRd,c (kN), 6.2.2(1) eq. 6.2a/b: [CRd,c k (100 ρl fck)^(1/3) + k1 σcp] bw d ≥ (vmin + k1 σcp) bw d, with k1 the profile's
     /// 0.15 and σcp (MPa, compression positive, at most 0.2 fcd) the section's axial stress. σcp is nought for a section with no
     /// axial force, and a member in net tension loses resistance with it; the result never drops below zero.
@@ -173,6 +201,60 @@ public static class ConcreteDesign
     public static double VRdMax(double bw, double d, double cotTheta, ConcreteValues c) => bw * 0.9 * d * Nu1(c) * c.Fcd / (cotTheta + 1 / cotTheta);
 
     /// <summary>
+    /// The thin wall a solid rectangle resists torsion with (6.3.2(1)): tef = A/u, at least twice the distance from a face to the
+    /// longitudinal bars' axis; Ak the area inside the walls' centre lines and uk its perimeter (m, m², m). Null where such a wall
+    /// is as thick as the section.
+    /// </summary>
+    public static (double Tef, double Ak, double Uk)? ThinWall(double b, double h, ConcreteValues c)
+    {
+        var tef = Math.Max(b * h / (2 * (b + h)), 2 * c.Edge);
+        return tef < Math.Min(b, h) ? (tef, (b - tef) * (h - tef), 2 * (b + h - 2 * tef)) : null;
+    }
+
+    /// <summary>The largest spacing of torsion links (m), 9.2.3(3): u/8 of the outer perimeter, 9.2.2(6)'s 0.75 d and the smaller side.</summary>
+    public static double TorsionLinkSpacing(double b, double h, double d) => Math.Min(Math.Min((b + h) / 4, 0.75 * d), Math.Min(b, h));
+
+    /// <summary>A solid rectangle's section in torsion with its shear (6.3.2), both at one strut angle (6.3.2(2)).</summary>
+    /// <param name="Tef">The wall's thickness (m).</param>
+    /// <param name="Ak">The area inside the wall's centre line (m²).</param>
+    /// <param name="Uk">That line's length (m).</param>
+    /// <param name="TRdc">The torsional cracking moment (kN·m), 6.31: τ = fctd in eq. 6.26.</param>
+    /// <param name="TRdMax">The struts' resistance to torsion alone (kN·m) at <paramref name="CotTheta"/>, eq. 6.30.</param>
+    /// <param name="VRdMax">Their resistance to shear alone (kN) at the same angle, eq. 6.9.</param>
+    /// <param name="CotTheta">The largest cot θ in the profile's range that eq. 6.29 allows.</param>
+    /// <param name="AtS">The torsion's steel in one leg of the closed link (m²/m).</param>
+    /// <param name="AslSum">The torsion's longitudinal steel all round (m²), eq. 6.28.</param>
+    /// <param name="AswS">The link's two legs together (m²/m), shear and torsion, at least ρw,min.</param>
+    /// <param name="Utilisation">Eq. 6.29 at the least cot θ: over 1 the section is too small, and no steel is given.</param>
+    /// <param name="MinimumOnly">Eq. 6.31 holds: minimum reinforcement only.</param>
+    public sealed record TorsionReading(double Tef, double Ak, double Uk, double TRdc, double TRdMax, double VRdMax, double CotTheta, double AtS, double AslSum, double AswS, double Utilisation, bool MinimumOnly);
+
+    /// <summary>
+    /// Torsion TEd (kN·m) with the shear VEd (kN) on a solid rectangle b × h, whose shear takes bw, d and VRd,c (6.3.2);
+    /// null where the section has no <see cref="ThinWall"/>.
+    /// </summary>
+    public static TorsionReading? Torsion(double tEd, double vEd, double vRdc, double b, double h, double bw, double d, ConcreteValues c)
+    {
+        if (ThinWall(b, h, c) is not { } wall) return null;
+        var (tef, ak, uk) = wall;
+        var (t, v) = (Math.Abs(tEd), Math.Abs(vEd));
+        var (low, high) = (c.Ndp.CotThetaMin, c.Ndp.CotThetaMax);
+        double TMax(double cot) => 2 * Nu1(c) * c.Fcd * ak * tef / (cot + 1 / cot);
+        var tRdc = 2 * ak * tef * c.Fctd * 1000;
+        var u = t / TMax(low) + v / VRdMax(bw, d, low, c);
+        // Both resistances of 6.29 fall as 1/(cot θ + tan θ), so the struts allow cot θ + tan θ up to (low + 1/low)/u.
+        var sum = (low + 1 / low) / u;
+        var cotT = u > 1 ? low : sum >= high + 1 / high ? high : Math.Clamp((sum + Math.Sqrt(Math.Max(0, sum * sum - 4))) / 2, low, high);
+        var minimum = u <= 1 && vRdc > 0 && t / tRdc + v / vRdc <= 1;
+        var designed = u <= 1 && !minimum;
+        var atS = designed ? t / (2 * ak * c.Fyd * cotT) : 0;
+        var asl = designed ? t * uk * cotT / (2 * ak * c.Fyd) : 0;
+        var least = c.Ndp.RhoWMin * Math.Sqrt(c.FckMpa) / c.FykMpa * bw;
+        var aswS = designed ? Math.Max(least, v / (0.9 * d * c.Fyd * cotT) + 2 * atS) : minimum ? least : 0;
+        return new TorsionReading(tef, ak, uk, tRdc, TMax(cotT), VRdMax(bw, d, cotT, c), cotT, atS, asl, aswS, u, minimum);
+    }
+
+    /// <summary>
     /// The web–flange shear of a T-beam (6.2.4): the longitudinal shear stress vEd at the junction between one side of the flange
     /// and the web, the transverse reinforcement 6.2.4(4) asks where 6.2.4(6) does not excuse it, and the strut's capacity. The
     /// flange force grows with the bending moment as M/z, its share of one overhang b_i/beff, so over the length — dM/dx being
@@ -211,6 +293,52 @@ public static class ConcreteDesign
         return rho <= rho0
             ? k * (11 + 1.5 * sq * rho0 / rho + 3.2 * sq * Math.Pow(rho0 / rho - 1, 1.5))
             : k * (11 + 1.5 * sq * rho0 / Math.Max(1e-9, rho - rho2) + sq / 12 * Math.Sqrt(rho2 / rho0));
+    }
+
+    /// <summary>
+    /// σsu (MPa), the steel stress the quasi-permanent moment gives where the ultimate moment would take the steel to fyd, on the
+    /// worked examples' approximation σsu = fyd Mqp/MEd (the CCIP's Figure C3 reads it from gk/qk and ψ2; the JRC's §3.3.1.4 writes it so):
+    /// one lever arm for both moments, which the cracked section's own would not give exactly.
+    /// </summary>
+    public static double SteelStressSu(double fydMpa, double mqp, double med) => fydMpa * mqp / med;
+
+    /// <summary>
+    /// σs (MPa) of 7.4.2(2) eq. 7.17 as the worked examples write it, σs = σsu (As,req/As,prov)/δ: the steel stress under the
+    /// quasi-permanent load, from the stress it has at ultimate σsu, the steel the bending needs against the steel provided and the
+    /// ratio δ of the moment after redistribution to the one before (1 where none is made).
+    /// </summary>
+    public static double ServiceSteelStress(double sigmaSu, double asReq, double asProv, double delta = 1.0) =>
+        sigmaSu * (asReq / asProv) / delta;
+
+    /// <summary>
+    /// σs (MPa) where the quasi-permanent moment is not known: 7.4.2(2)'s conservative estimate 310/σs = 500/(fyk As,req/As,prov), which
+    /// takes σs = 310 (fyk/500) As,req/As,prov. With no bars given (As,prov nought) As,prov is As,req.
+    /// </summary>
+    public static double SteelStressEq717(double fykMpa, double asReq, double asProv) =>
+        310 * (fykMpa / 500) * (asProv > 0 ? asReq / asProv : 1);
+
+    /// <summary>
+    /// F3 of 7.4.2(2): (310/σs)^e, e the profile's exponent (1 in EN 1992-1-1, ½ in the guide of Spain), held to the profile's ceiling
+    /// where it has one (1.5 in the UK annex). EN sets no floor, so a σs over 310 lowers the limit.
+    /// </summary>
+    public static double SteelStressFactor(double sigmaS, ConcreteNdp ndp)
+    {
+        var f = sigmaS > 0 ? Math.Pow(310 / sigmaS, ndp.SteelStressExponent) : double.PositiveInfinity;
+        return ndp.SteelStressFactorMax is { } max ? Math.Min(f, max) : f;
+    }
+
+    /// <summary>F1 of 7.4.2(2): the profile's factor (0.8) where a flange is wider than three webs (the profile's ratio); a flange of exactly three is not.</summary>
+    public static double WideFlangeFactor(double flangeOverWeb, ConcreteNdp ndp) =>
+        flangeOverWeb > ndp.RibWideFlangeRatio + 1e-9 ? ndp.RibWideFlangeFactor : 1.0;
+
+    /// <summary>
+    /// F2 of 7.4.2(2): 7/leff (m) for a beam or slab other than a flat slab spanning over 7 m, and 8.5/leff for a flat slab spanning over
+    /// 8.5 m, where it carries partitions liable to be damaged by the deflection; 1 without them.
+    /// </summary>
+    public static double LongSpanFactor(double leff, bool flatSlab, bool partitions)
+    {
+        var limit = flatSlab ? 8.5 : 7.0;
+        return partitions && leff > limit ? limit / leff : 1.0;
     }
 
     /// <summary>

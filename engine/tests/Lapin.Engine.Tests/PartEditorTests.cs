@@ -71,6 +71,8 @@ public sealed class PartEditorTests
         f.Wall(-3, 0.2, 3, 0.2, height: 3);
         var id = (string)f.Run("studio.openPartEditor", O(("typeId", part), ("storeyId", f.Storey)))!["id"]!;
         Assert.Equal(0.4, Volume(f, id), 6);
+        // A copy placed there is cut by the wall when the project asks for its parts to be cut (decision 4334).
+        f.Run("cutOrder.set", O(("partsCut", true)));
         Assert.True(Volume(f, Place(f, part)) < 0.39);
     }
 

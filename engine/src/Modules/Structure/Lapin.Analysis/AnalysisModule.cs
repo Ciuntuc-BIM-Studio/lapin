@@ -328,7 +328,7 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
             var only = a["only"] is null ? null : (string?)a["only"] is { } o && OneWay.Choices.Contains(o) ? o : throw new CommandException("Only is tension, compression or null.");
             foreach (var id in ids)
             {
-                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
                 if (UserLoads.Classes.Contains(e.Class) || e.Class == LoadCases.Class || e.Class == UserCombinations.Class) throw new CommandException("Only a bar works one way.");
                 var attrs = e.CloneAttrs();
                 if (only != null) attrs[OneWay.Key] = only; else attrs.Remove(OneWay.Key);
@@ -351,7 +351,7 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
             if (ids.Count == 0) throw new CommandException(a.ContainsKey("purlins") ? "No framed roof names its purlins." : "Select the bars.");
             foreach (var id in ids)
             {
-                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
                 if (UserLoads.Classes.Contains(e.Class) || e.Class == LoadCases.Class || e.Class == UserCombinations.Class) throw new CommandException("Only a bar is braced by sheeting.");
                 if (SheetingSettings.Of(e) == on) continue;
                 var attrs = e.CloneAttrs();
@@ -394,8 +394,12 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
         // {id?}: the reinforcement the concrete bars and surfaces need, with what their types provide.
         r.Query("reinforcement", (q, a) => Design.DesignRun.Of(q).ReinforcementJson((string?)a["id"]));
         r.Query("designOptions", (q, _) => Design.DesignSettings.ToJson(q.Model));
+        // {fck | material, thickness, nodes, struts, ties}: a plane strut-and-tie model the caller gives, checked (6.5).
+        // catalogue description: A plane strut-and-tie model you give, checked to EN 1992-1-1 6.5: each member's force by equilibrium, and every strut, tie, node, anchorage and bearing.
+        r.Query("strutAndTie", (q, a) => Design.StrutAndTie.Check(q.Model, a));
         // {ids?, ky?, kz?, lcrY?, lcrZ?, llt?, serviceClass?, system?} on elements, {serviceClass?, cover?, bar?, stirrup?, fyk?, fvk0?, gammaM?}
-        // or {steelInteraction?: A | B, snowDuration?: short | medium} on the project; null back to the default. One undo step.
+        // or {steelInteraction?: A | B, snowDuration?: short | medium, coverFrom?: setting | design, coverControl?, concreteQuality?, workingLife?, aggregate?, coverDurability?}
+        // on the project; null back to the default. One undo step.
         r.Command("setDesign", "Design values", (ctx, a) => { Design.DesignSettings.Write(ctx, a); return null; });
 
         // {ids, axial: true | false | null}: whether the bars work axially only (a rod, a tie: pinned at their ends, their weight
@@ -408,7 +412,7 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
             bool? axial = a["axial"] is null ? null : a["axial"] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : throw new CommandException("Axial is true, false or null.");
             foreach (var id in ids)
             {
-                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
                 if (UserLoads.Classes.Contains(e.Class) || e.Class == LoadCases.Class) throw new CommandException("Only a bar works axially.");
                 var attrs = e.CloneAttrs();
                 if (axial is { } x) attrs[FrameReleases.AxialKey] = x; else attrs.Remove(FrameReleases.AxialKey);
@@ -429,7 +433,7 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
             var (ri, rj) = (End(a["i"], "i"), End(a["j"], "j"));
             foreach (var id in ids)
             {
-                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
                 if (UserLoads.Classes.Contains(e.Class) || e.Class == LoadCases.Class) throw new CommandException("Releases are a bar's.");
                 var attrs = e.CloneAttrs();
                 var own = attrs[FrameReleases.Key] as JsonObject is { } had ? (JsonObject)had.DeepClone() : new JsonObject();
@@ -572,21 +576,21 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
         var rep = LoadsReport.Compute(query, options);
         var (combinations, _) = Combinations.Of(rep, query.Model);
         // The active ones; a seismic one is not written (AEd is no load case).
-        // A pattern-loaded case (variable, with loads in its zones) is written as the case (its whole-case loads) and one load
-        // case per zone (caseId:zone, its code naming the zone) holding that zone's loads, so each arrangement's combination
-        // names the zones it loads.
+        // A zoned case (variable: its arrangements; permanent: its per-span factors, EN 1990 part 2) is written as the case (its
+        // whole-case loads) and one load case per zone (caseId:zone, its code naming the zone) holding that zone's loads, so each
+        // combination names the zones it loads. A moving load's positions are the variable cases' only.
         var cases = new List<StructuralLoadCaseData>();
         var zoneOf = new Dictionary<string, string>();
         foreach (var c in rep.Cases)
         {
             cases.Add(new StructuralLoadCaseData(c.Id, c.Code, c.Name, c.ActionType, c.ActionSource, c.SelfWeight));
-            if (!c.Variable) continue;
             foreach (var z in rep.Zones(c))
                 cases.Add(new StructuralLoadCaseData(SubCases.Of(c.Id, z), SubCases.Of(c.Code, z), $"{c.Name} ({z})", c.ActionType, c.ActionSource, false));
+            if (!c.Variable) continue;
             for (var i = 0; i < rep.MovingPositions(c).Count; i++)
                 cases.Add(new StructuralLoadCaseData(SubCases.OfPosition(c.Id, i), SubCases.Of(c.Code, SubCases.Position(i)), $"{c.Name} ({SubCases.Position(i)})", c.ActionType, c.ActionSource, false));
         }
-        var zoned = rep.Cases.Where(c => c.Variable && rep.Zones(c).Count > 0).Select(c => c.Id).ToHashSet();
+        var zoned = rep.Cases.Where(c => rep.Zones(c).Count > 0).Select(c => c.Id).ToHashSet();
         foreach (var l in rep.UserLoads.Where(l => l.Zone != null && l.CaseId != null && zoned.Contains(l.CaseId)))
             zoneOf[l.Entity.Id] = SubCases.Of(l.CaseId!, l.Zone!);
         var actions = new List<StructuralActionData>();

@@ -160,7 +160,9 @@ public static class DraftMeasures
         // On its polyline's layer in DXF, so the layer turned off there takes them with it.
         var layer = e.Str("layer") ?? "0";
         var gap = style.TextGap * mm;
-        string Len(double v) => Standards.FormatDimension(v, style.Unit, style.Precision, style.SuppressesZeros);
+        string Len(double v) => Standards.FormatDimension(v, style);
+        // Raised millimetres (forum topic 625) as smaller digits lifted.
+        void Put(PenText t, string colour) { foreach (var piece in style.RaisesMillimetres ? RaisedDigits.Pieces(t, mm) : [t]) mk.Text(piece, colour); }
         PenText T(Vec2 at, string words, double angle, string baseline) => new(at, words, text.Height, angle, "middle", baseline, text.Bold, text.Font, text.Italic) { Layer = layer };
         // A value a gap off a line, on its up side (sign +1) or under it (−1), standing on its baseline as a dimension's does.
         var h = text.Height * mm;
@@ -189,11 +191,11 @@ public static class DraftMeasures
             if (s.Length) lines.Add(Words(s.LengthText, LengthClosed, Len(Geo.Length(p))));
             if (lines.Count == 0) return;
             var at = InsidePoint(flat.Pts);
-            if (lines.Count == 1) mk.Text(T(at, lines[0], 0, "middle"), ink);
+            if (lines.Count == 1) Put(T(at, lines[0], 0, "middle"), ink);
             else
             {
-                mk.Text(T(at + new Vec2(0, gap / 2), lines[0], 0, "bottom"), ink);
-                mk.Text(T(at - new Vec2(0, gap / 2 + h), lines[1], 0, "bottom"), ink);
+                Put(T(at + new Vec2(0, gap / 2), lines[0], 0, "bottom"), ink);
+                Put(T(at - new Vec2(0, gap / 2 + h), lines[1], 0, "bottom"), ink);
             }
         }
         else if (s.Length)
@@ -205,7 +207,7 @@ public static class DraftMeasures
             var deg = Standards.ReadableUpDeg(Math.Atan2(b.Y - a.Y, b.X - a.X) * 180 / Math.PI);
             var up = new Vec2(-Math.Sin(deg * Math.PI / 180), Math.Cos(deg * Math.PI / 180));
             var sign = away.TryGetValue(i, out var taken) ? -taken : -1.0;
-            mk.Text(T(Off(at, up, sign), Words(s.LengthText, LengthOpen, Len(total)), deg, "bottom"), ink);
+            Put(T(Off(at, up, sign), Words(s.LengthText, LengthOpen, Len(total)), deg, "bottom"), ink);
         }
     }
 

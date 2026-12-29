@@ -86,7 +86,7 @@ interface CeilingLayerRow { material: string; thickness: number; core: boolean; 
 
 /** The ceiling's layers from the top down, as `createCeilingType` and `updateCeilingType` take them. */
 function ceilingLayersJson(rows: readonly CeilingLayerRow[]): Record<string, unknown>[] {
-  return rows.map((r) => ({ ...(r.rest ?? {}), material: r.material.trim(), thickness: r.thickness, core: r.core, ...flagsJson({ category: r.category, down: false, up: false }, false) }));
+  return rows.map((r) => ({ ...(r.rest ?? {}), material: r.material.trim(), thickness: r.thickness, core: r.core, ...flagsJson({ category: r.category, down: false, up: false, wraps: false }, false) }));
 }
 
 /** The project's ceiling types, one being edited. */
@@ -131,7 +131,7 @@ export function CeilingTypesDialog() {
       <div className="dialog">
         <header className="dialog-head">
           <span className="panel-title">Ceiling types</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <ul className="type-list">

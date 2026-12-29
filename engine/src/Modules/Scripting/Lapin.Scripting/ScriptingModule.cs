@@ -132,7 +132,7 @@ public sealed class ScriptingModule : ILapinModule, IPackageTexts, IDrivenElemen
                 : All(ctx.Model).FirstOrDefault(x => string.Equals(x.Name, ((string?)a["name"])?.Trim(), StringComparison.OrdinalIgnoreCase))
                   ?? throw new CommandException($"The project has no script „{(string?)a["name"]}”.");
             var ids = Names(a["ids"], 10_000, "elements");
-            foreach (var x in ids) if (ctx.Model.Get((string)x!) == null) throw new CommandException($"There is no {x} to watch.");
+            foreach (var x in ids) if (ctx.Model.Get((string)x!) == null) throw Refusal.Gone((string?)x, detail: $"There is no {x} to watch.");
             var measures = Names(a["measures"], 100, "measures");
             var attrs = e.CloneAttrs();
             if (ids.Count == 0 && measures.Count == 0) attrs.Remove(WatchKey);
@@ -149,6 +149,7 @@ public sealed class ScriptingModule : ILapinModule, IPackageTexts, IDrivenElemen
         r.Query("madeBy", (q, a) => ScriptOutputs.MadeBy(q.Model, (string?)a["id"] ?? "", q.Services));
 
         // {source, cells: [id]}: what the cells' last runs made that was changed since by another step (the question before a run that replaces it).
+        // catalogue description: What a notebook's cells' last runs made that another step changed since (asked before a run that replaces it): {source, cells: [id]}. Nothing changes.
         r.Query("cellConflicts", (q, a) => ScriptOutputs.Edited(q.Model, Text((string?)a["source"], "notebook", ScriptOutputs.MaxSource),
             (a["cells"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>(), q.Services));
 

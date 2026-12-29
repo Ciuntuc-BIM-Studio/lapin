@@ -1,0 +1,184 @@
+/**
+ * A solid's edge, corner or line across a face being moved in the 3D view (docs/plan-studio-move-edges.md S3): which solid and
+ * what of it, the star the engine gave once (`studio.subStar`), the drag in hand (the base, what the cursor infers, the axis held,
+ * the value typed, which way faces fold), the engine's answer to the last dry run, and the move just dropped that a distance typed
+ * after the release changes. Begun from the pick's chip (Move), MOVE with a sub-selection, MOVEEDGE / MOVEVERTEX; each move is one
+ * `studio.moveSub`, one undo step. SubMove3D.tsx draws it and takes the mouse; the preview's rules are in subMove.ts.
+ */
+
+import { create } from 'zustand';
+import { execute, previewCommand, query, redo, undo, undoWorked, useSession } from '../../engine/session';
+import { notify, useUi } from '../../app/store';
+import type { Vec3 } from '../../viewport/camera';
+import type { Lock3, Snapped3 } from '../../viewport/snap3d';
+import { allPicked, movable, subMoveHook, useSubPick, type SubPick } from '../../viewport/subPick';
+import { moveArgs, type Fold, type MovePick, type Star, type V3 } from './subMove';
+
+export interface SubMoveJob {
+  id: string;
+  name: string;
+  /** What `studio.moveSub` is sent. */
+  picks: MovePick[];
+  /** The corners moved, in the model (an edge's two ends, a corner), and the lines imprinted first (a line across a face). */
+  corners: number[][];
+  lines: number[][][];
+  /** A line picked: its face's normal (moved within that plane it slides). */
+  lineNormal: number[] | null;
+  /** S4: the lines met at a ridge's end picked (imprinted, only the corners picked move), and the closed loops raised as plateaus. */
+  cuts: number[][][];
+  loops: number[][][];
+  /** What is moved: one corner, edge or line, or several picks (S4). */
+  kind: 'vertex' | 'edge' | 'line' | 'several';
+  /** Begun from the gizmo's arrow (S4): the button let go ends it, as a drag. */
+  drag?: boolean;
+  star: Star | null;
+  base: Vec3;
+  at: Snapped3 | null;
+  /** The planes the inference keeps (In the plane of a neighbouring face), when it is on: their normals. */
+  inPlane: V3[] | null;
+  lock: Lock3;
+  text: string;
+  fold: Fold;
+  /** Tab, or a value typed: the move no longer waits for the button, a click or Enter ends it. */
+  held?: boolean;
+  /** The engine's refusal of the move as it stands now (its dry run), and the move it answered. */
+  refused: string | null;
+  checked: string | null;
+}
+
+/** The move just dropped: its picks and vector, the model's version after it, and a value typed since. */
+export interface SubMoveAfter { id: string; picks: MovePick[]; by: V3; fold: Fold; at: Vec3; text: string; version: number }
+
+export const useSubMove = create<{ job: SubMoveJob | null; after: SubMoveAfter | null }>(() => ({ job: null, after: null }));
+
+export const subMoving = (): boolean => !!useSubMove.getState().job;
+export const endSubMove = (): void => useSubMove.setState({ job: null });
+
+type Movable = Extract<SubPick, { kind: 'vertex' | 'edge' | 'line' }>;
+
+/** The picks the engine takes for what the 3D view picked (one, or several Shift-clicked, S4); the corners and lines that move. */
+export function picksOf(given: Movable | readonly Movable[]): Pick<SubMoveJob, 'picks' | 'corners' | 'lines' | 'lineNormal' | 'kind' | 'cuts' | 'loops'> {
+  const list = Array.isArray(given) ? given : [given as Movable];
+  const o: Pick<SubMoveJob, 'picks' | 'corners' | 'lines' | 'lineNormal' | 'kind' | 'cuts' | 'loops'> = { picks: [], corners: [], lines: [], lineNormal: null, kind: list.length === 1 ? list[0]!.kind : 'several', cuts: [], loops: [] };
+  const cut = new Set<string>();
+  for (const p of list) {
+    if (p.kind === 'vertex') {
+      o.picks.push(p.draftId ? { kind: 'vertex', point: p.point, draftId: p.draftId } : { kind: 'vertex', point: p.point });
+      o.corners.push(p.point);
+      for (const l of p.lines ?? []) if (!cut.has(l.draftId)) { cut.add(l.draftId); o.cuts.push(l.points); }
+    } else if (p.kind === 'edge') {
+      o.picks.push({ kind: 'edge', a: p.a, b: p.b });
+      o.corners.push(...(p.chain ?? [p.a, p.b]));
+    } else {
+      o.picks.push({ kind: 'line', draftId: p.draftId });
+      (p.closed ? o.loops : o.lines).push(p.points);
+      o.lineNormal ??= p.normal;
+    }
+  }
+  return o;
+}
+
+/** Where the move starts from: a corner itself, the edge's or line's point nearest the pick. */
+function baseOf(p: Movable): Vec3 {
+  if (p.kind === 'vertex') return { x: p.point[0]!, y: p.point[1]!, z: p.point[2]! };
+  const a = p.a, b = p.b, d = [b[0]! - a[0]!, b[1]! - a[1]!, b[2]! - a[2]!];
+  const l2 = d[0]! ** 2 + d[1]! ** 2 + d[2]! ** 2;
+  const t = l2 > 0 ? Math.max(0, Math.min(1, ((p.point[0]! - a[0]!) * d[0]! + (p.point[1]! - a[1]!) * d[1]! + (p.point[2]! - a[2]!) * d[2]!) / l2)) : 0;
+  return { x: a[0]! + d[0]! * t, y: a[1]! + d[1]! * t, z: a[2]! + d[2]! * t };
+}
+
+/** Why a pick cannot be moved, in the words the chip shows; null when it can. */
+export function refusedOf(p: Movable): string | null {
+  if (p.moveRefused) return p.moveRefused;
+  if (p.kind === 'line' && !p.across) return p.closed ? 'The loop does not lie inside a face of the solid: draw it within one, clear of its edges.' : 'The line does not reach the face\'s edges at both ends: draw it from edge to edge.';
+  return null;
+}
+
+/** How a move begun from the gizmo starts (S4): the axis held, the point it starts from, the button let go ends it. */
+export interface BeginOpts { lock?: Lock3; base?: Vec3; drag?: boolean }
+
+/**
+ * The move begun on what is picked (the chip's Move, M or MOVE with a sub-selection, MOVEEDGE / MOVEVERTEX, the gizmo): refused with
+ * the engine's reason when a pick carries one; else the star asked once, the drag from the (first) pick itself. Several picks
+ * (Shift-click, S4) move together, one `studio.moveSub`. Returns whether it began.
+ */
+export async function beginSubMove(given: SubPick | readonly SubPick[] | null = allPicked(useSubPick.getState()), opts: BeginOpts = {}): Promise<boolean> {
+  const list = (Array.isArray(given) ? given : given ? [given as SubPick] : []) as SubPick[];
+  if (!list.length || !list.every(movable)) { notify('Pick an edge, a vertex or a line across a face first: Select faces and edges, Edges or Vertices on.'); return false; }
+  const ms = list as Movable[];
+  for (const p of ms) { const why = refusedOf(p); if (why) { notify(why); return false; } }
+  const p = ms[0]!;
+  const what = picksOf(ms);
+  const job: SubMoveJob = { id: p.id, name: p.name, ...what, star: null, base: opts.base ?? baseOf(p), at: null, inPlane: null, lock: opts.lock ?? null, text: '', fold: 'auto', refused: null, checked: null, ...(opts.drag ? { drag: true } : {}) };
+  useUi.setState({ view: '3d', tool: null });
+  useSubMove.setState({ job, after: null });
+  const star = await query<Star>('studio.subStar', { id: p.id, picks: what.picks });
+  // Another move begun, or this one left, while the engine answered.
+  if (useSubMove.getState().job?.picks !== job.picks) return false;
+  if (!star || star.refused) {
+    endSubMove();
+    notify(star?.refused ?? useSession.getState().error ?? 'That cannot be moved.');
+    return false;
+  }
+  useSubMove.setState((s) => (s.job ? { job: { ...s.job, star } } : {}));
+  return true;
+}
+
+/** The engine's dry run of the move as it stands (§7: asked at most every 150 ms while the pointer rests): its refusal, or null. */
+export async function checkSubMove(by: V3): Promise<void> {
+  const job = useSubMove.getState().job;
+  if (!job) return;
+  const key = `${by.join(',')}|${job.fold}`;
+  if (job.checked === key) return;
+  const r = await previewCommand<{ problem?: string } | null>('studio.moveSub', moveArgs(job.id, job.picks, by, job.fold, true));
+  const s = useSubMove.getState().job;
+  if (!s || s.id !== job.id) return;
+  useSubMove.setState({ job: { ...s, refused: r && typeof r.problem === 'string' ? r.problem : null, checked: key } });
+}
+
+/** The move made: ONE `studio.moveSub`. The pick is let go (the body changed under it); a value typed next changes this move. */
+export async function commitSubMove(by: V3, typed: boolean): Promise<boolean> {
+  const job = useSubMove.getState().job;
+  if (!job) return false;
+  const pick = useSubPick.getState();
+  const kept = { picked: pick.picked, also: pick.also };
+  endSubMove();
+  useSubPick.setState({ picked: null, also: [], hover: null });
+  const r = await execute('studio.moveSub', moveArgs(job.id, job.picks, by, job.fold));
+  if (r === null) {
+    const e = useSession.getState().error;
+    if (e) notify(e);
+    // The move stays as it was (its pick, its typed value) unless another began meanwhile: refused, it is tried again, not thrown away.
+    if (!useSubMove.getState().job && !useSubPick.getState().picked) { useSubPick.setState(kept); useSubMove.setState({ job: { ...job, drag: false } }); }
+    return false;
+  }
+  if (!typed) {
+    const at = { x: job.base.x + by[0], y: job.base.y + by[1], z: job.base.z + by[2] };
+    useSubMove.setState({ after: { id: job.id, picks: job.picks, by, fold: job.fold, at, text: '', version: useSession.getState().version } });
+  }
+  return true;
+}
+
+/**
+ * The move just dropped made `to` instead (a distance typed after the release): undone and made again, so the two stay ONE undo
+ * step. When the model changed in between, nothing is redone (the picks may be gone).
+ */
+export async function redoSubMoveAs(to: V3): Promise<boolean> {
+  const a = useSubMove.getState().after;
+  useSubMove.setState({ after: null });
+  if (!a || useSession.getState().version !== a.version) return false;
+  // An undo the engine refused leaves the first move in place: no second move on top of it.
+  if (!(await undoWorked(undo))) { const e = useSession.getState().error; notify(e ?? 'The move could not be undone, so the typed distance was not applied.'); return false; }
+  const r = await execute('studio.moveSub', moveArgs(a.id, a.picks, to, a.fold));
+  if (r === null) {
+    const e = useSession.getState().error;
+    // The typed move failed after a good undo: the first move comes back, not lost.
+    await redo();
+    if (e) notify(e);
+    return false;
+  }
+  return true;
+}
+
+// MOVE with a sub-selection and MOVEEDGE / MOVEVERTEX in the command line begin it (viewport/cad/session.ts).
+subMoveHook.start = (p) => beginSubMove(p === useSubPick.getState().picked ? allPicked(useSubPick.getState()) : p);

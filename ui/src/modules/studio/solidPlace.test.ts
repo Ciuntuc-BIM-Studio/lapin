@@ -47,6 +47,16 @@ describe('SWEEP along edges of another element', () => {
       profileId: 'd1', pathRef: [{ id: 'slab', point: [3, 0.01, 0], normal: [0, 0, 1] }, { id: 'slab', point: [5.99, 2, 0], normal: [0, 0, 1] }], copy: true,
     });
   });
+
+  it('puts a library profile, or a drafted one turned, mirrored and moved, on the edges (forum topic 613)', () => {
+    const e = { id: 'slab', point: { x: 3, y: 0.01, z: 0 }, normal: { x: 0, y: 0, z: 1 } };
+    expect(edgeSweepArgs(null, [e], false, { library: { section: 'IPE 200' }, at: 'slid', turn: 90 })).toEqual({
+      profile: { section: 'IPE 200' }, pathRef: [{ id: 'slab', point: [3, 0.01, 0], normal: [0, 0, 1] }], profileTurn: 90,
+    });
+    expect(edgeSweepArgs('d1', [e], false, { at: 'square', mirror: true, across: 0.05, up: -0.02 })).toEqual({
+      profileId: 'd1', pathRef: [{ id: 'slab', point: [3, 0.01, 0], normal: [0, 0, 1] }], profileAt: 'square', profileMirror: true, profileShiftX: 0.05, profileShiftY: -0.02,
+    });
+  });
 });
 
 describe('the boolean words on the bodies of the part edited', () => {

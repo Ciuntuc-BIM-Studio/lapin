@@ -8,6 +8,7 @@ summary: Scena Twinmotion lub D5 Render nadąża za modelem: Lapin zapisuje jede
 
 - **Twinmotion** czyta plik GLB. Działa z Lapin bez niczego więcej.
 - **D5 Render** czyta plik FBX, który Lapin zapisuje przez bezpłatne **rozszerzenie FBX**. Bez niego D5 jest wyszarzony w oknie; **Zainstaluj ze sklepu** otwiera rozszerzenie w Plik → Rozszerzenia…, a potem wysyłasz do D5 ponownie.
+- **Godot** zapisuje ten sam GLB i obok niego własną przeglądarkę Lapin dla darmowego silnika Godot, która sama ponownie wczytuje model po każdym zapisie (zobacz [Wysyłanie do Godot](#wysyłanie-do-godot) niżej).
 - **Inny (GLB)** zapisuje ten sam GLB dla każdego innego programu, który wczytuje plik ponownie (Blender, przeglądarka internetowa 3D).
 
 Wyślij do renderera działa tylko w aplikacji desktopowej: przeglądarka nie ma pliku, który mogłaby utrzymywać aktualny. W przeglądarce użyj **Eksportuj 3D…** (zobacz [Import i eksport](import-export.md)).
@@ -55,7 +56,29 @@ Kliknij je, aby otworzyć jego menu:
 - **Edytuj…** otwiera okno na tym połączeniu.
 - **Zmień nazwy materiałów w rendererze…** nadaje plikowi obecne nazwy materiałów (zobacz wyżej).
 - **Pokaż w folderze** otwiera folder pliku.
-- **Otwórz w Twinmotion** lub **Otwórz w D5 Render** otwiera plik programem, którym twój komputer otwiera ten rodzaj pliku.
+- **Otwórz w Twinmotion** lub **Otwórz w D5 Render** otwiera plik programem, którym twój komputer otwiera ten rodzaj pliku. Dla połączenia z Godot **Otwórz w Godot** otwiera w Godot projekt przeglądarki Lapin.
 - **Zatrzymaj** usuwa połączenie. Plik zostaje tam, gdzie jest; renderer zachowuje swoją scenę.
 
 Połączenie jest częścią projektu: zapisuje się z nim, wraca przy otwarciu projektu i cofa się jak każda zmiana.
+
+## Wysyłanie do Godot
+
+[Godot](https://godotengine.org) to darmowy silnik gier o otwartym kodzie (MIT). Gdy jako renderer wybrano **Godot**, Lapin zapisuje GLB i obok niego mały własny projekt Godot: dla *Dom.render.glb* folder *Dom.render-godot*. Potrzebujesz Godot 4.4 lub nowszego, ze strony godotengine.org (Lapin go nie instaluje).
+
+1. Wyślij model do **Godot** jak wyżej, z zaznaczonym **Utrzymuj aktualny**.
+2. Otwórz plik *project.godot* z folderu w Godot (albo **Otwórz w Godot** w statusie połączenia) i naciśnij **Run** (<kbd>F5</kbd>).
+3. Pracuj w Lapin jak zwykle. Dopóki Lapin ma projekt otwarty, przeglądarka podąża za każdą zmianą w trakcie jej wprowadzania (przesunięta ściana, zmieniony materiał, usunięte drzwi), bez zapisywania: sama znajduje Lapin i pokazuje *Live with Lapin* pod plikiem w swoim panelu. Bez Lapin pokazuje plik i wczytuje go ponownie po każdym zapisie. W obu przypadkach kamera zostaje tam, gdzie była.
+
+Panel przeglądarki jest po lewej (<kbd>H</kbd> go ukrywa) i jest po angielsku:
+
+- **File**: plik, kiedy został wczytany ostatnio, ile ma obiektów i trójkątów; **Reload**, **Open…** (inny GLB), **Screenshot** (PNG obok pliku) i **Reload when Lapin saves**.
+- **View**: widoki z narożników, na wysokości oczu, z góry i **Frame**; kamery zapisanych widoków 3D, jeśli plik je zawiera; kąt widzenia i prędkość <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> (ruch) oraz <kbd>Q</kbd> <kbd>E</kbd> (w dół, w górę).
+- **Walk**: **Walk in first person** (albo <kbd>V</kbd>) stawia cię na nogi: z zewnątrz na gruncie przed tym, co pokazuje środek widoku; wewnątrz na podłodze, na którą patrzysz. Mysz rozgląda się, <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> chodzi, <kbd>Shift</kbd> biegnie, <kbd>Space</kbd> skacze, kliknięcie nazywa element pod krzyżykiem, a <kbd>V</kbd> lub <kbd>Esc</kbd> wychodzi. Podłogi cię niosą, a ściany zatrzymują; stopnie do 40 cm wchodzisz. Ustawiasz wysokość oczu i prędkość chodu; **Pass through doors and plants** pozwala przechodzić przez drzwi (domyślnie włączone); przy wyłączonym **Floors and walls** latasz przez wszystko (<kbd>E</kbd> <kbd>Q</kbd> w górę i w dół). **Carry a lantern** oświetla pomieszczenia wokół ciebie, gdy idziesz, dla modelu bez własnych świateł; światła modelu (wysłane z **światła modelu**) oświetlają go takimi, jakie są.
+- **Sun**: **Lapin's sun** bierze słońce zawarte w pliku (zaznacz **słońce** przy wysyłaniu); albo sam ustawiasz jego kierunek, wysokość, moc i temperaturę barwową oraz cienie.
+- **Sky and light**: ekspozycja, światło nieba, mgiełka, oświetlenie globalne, okluzja otoczenia, światło pośrednie i poświata.
+- **Ground**: płaszczyzna gruntu pod modelem (na szczycie terenu modelu, gdy go ma) i jej kolor.
+- **Storeys**: ukryj lub pokaż każdą kondygnację (nie przy **Płasko (bez kondygnacji)**).
+- **Element**: kliknij element, aby zobaczyć jego nazwę, GlobalId, klasę, typ i kondygnację; **Hide**, **Isolate** i **Show all**.
+- **Quality**: Fast, Balanced lub Best, dla wolniejszych lub szybszych komputerów.
+
+W widoku przeciągnij lewym przyciskiem, aby obracać, prawym lub środkowym, aby przesuwać, i kręć kółkiem, aby powiększać. To, co ustawisz w panelu, zostaje na następny raz. Lapin zapisuje skrypty przeglądarki od nowa, gdy nowszy Lapin przynosi nowszą przeglądarkę, chyba że sam je zmieniłeś; plik projektu i scenę możesz w Godot zmieniać, jak chcesz.

@@ -8,6 +8,7 @@ summary: Eine Twinmotion- oder D5-Render-Szene bleibt im Einklang mit dem Modell
 
 - **Twinmotion** liest eine GLB-Datei. Es funktioniert mit Lapin, so wie es ist.
 - **D5 Render** liest eine FBX-Datei, die Lapin über die kostenlose **FBX-Erweiterung** schreibt. Ohne sie ist D5 im Dialog ausgegraut; **Aus dem Store installieren** öffnet die Erweiterung unter Datei → Erweiterungen…, danach erneut an D5 senden.
+- **Godot** schreibt dieselbe GLB-Datei und daneben Lapins eigenen Viewer für die kostenlose Godot-Engine, der das Modell nach jedem Speichern von selbst neu lädt (siehe [An Godot senden](#an-godot-senden) unten).
 - **Andere (GLB)** schreibt dieselbe GLB-Datei für jedes andere Programm, das eine Datei neu lädt (Blender, ein Web-Viewer).
 
 An Renderer senden gibt es nur in der Desktop-App: der Browser hat keine Datei, die er aktuell halten könnte. Im Browser verwende stattdessen **3D exportieren…** (siehe [Import und Export](import-export.md)).
@@ -55,7 +56,29 @@ Klicke darauf für ihr Menü:
 - **Bearbeiten…** öffnet den Dialog auf dieser Verknüpfung.
 - **Materialien im Renderer umbenennen…** gibt der Datei die aktuellen Namen der Materialien (siehe oben).
 - **Im Ordner zeigen** öffnet den Ordner der Datei.
-- **In Twinmotion öffnen** oder **In D5 Render öffnen** öffnet die Datei mit dem Programm, mit dem dein Computer diese Art von Datei öffnet.
+- **In Twinmotion öffnen** oder **In D5 Render öffnen** öffnet die Datei mit dem Programm, mit dem dein Computer diese Art von Datei öffnet. Bei einer Verknüpfung zu Godot öffnet **In Godot öffnen** Lapins Viewer-Projekt in Godot.
 - **Stopp** entfernt die Verknüpfung. Die Datei bleibt, wo sie ist; der Renderer behält seine Szene.
 
 Eine Verknüpfung gehört zum Projekt: sie wird mit ihm gespeichert, kommt beim Öffnen zurück und wird wie jede Änderung rückgängig gemacht.
+
+## An Godot senden
+
+[Godot](https://godotengine.org) ist eine kostenlose Open-Source-Spiel-Engine (MIT). Ist **Godot** als Renderer gewählt, schreibt Lapin die GLB-Datei und daneben ein kleines eigenes Godot-Projekt: für *Haus.render.glb* den Ordner *Haus.render-godot*. Du brauchst Godot 4.4 oder neuer, von godotengine.org (Lapin installiert es nicht).
+
+1. Sende das Modell wie oben an **Godot**, mit angehaktem **Aktuell halten**.
+2. Öffne die *project.godot* des Ordners in Godot (oder **In Godot öffnen** im Status der Verknüpfung) und drücke **Run** (<kbd>F5</kbd>).
+3. Arbeite wie gewohnt in Lapin. Solange Lapin das Projekt geöffnet hat, folgt der Viewer jeder Änderung, während du sie machst (eine Wand verschoben, ein Material geändert, eine Tür gelöscht), ohne dass du speicherst: Er findet Lapin von selbst und zeigt in seinem Panel unter der Datei *Live with Lapin* an. Ohne Lapin zeigt er die Datei und lädt sie nach jedem Speichern neu. Die Kamera bleibt in beiden Fällen, wo sie war.
+
+Das Panel des Viewers liegt links (<kbd>H</kbd> blendet es aus) und ist auf Englisch:
+
+- **File**: die Datei, wann sie zuletzt geladen wurde, wie viele Objekte und Dreiecke sie hat; **Reload**, **Open…** (eine andere GLB-Datei), **Screenshot** (eine PNG-Datei neben der Datei) und **Reload when Lapin saves**.
+- **View**: die Eckansichten, Augenhöhe, von oben und **Frame**; die Kameras der gespeicherten 3D-Ansichten, wenn die Datei sie enthält; das Sichtfeld und die Geschwindigkeit von <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> (gehen) und <kbd>Q</kbd> <kbd>E</kbd> (runter, hoch).
+- **Walk**: **Walk in first person** (oder <kbd>V</kbd>) stellt dich auf die Füße: von außen auf den Boden vor dem, was die Mitte der Ansicht zeigt; innen auf den Boden, auf den du blickst. Die Maus steuert den Blick, <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> geht, <kbd>Shift</kbd> rennt, <kbd>Space</kbd> springt, ein Klick nennt das Element unter dem Fadenkreuz, und <kbd>V</kbd> oder <kbd>Esc</kbd> verlässt den Modus. Böden tragen dich und Wände halten dich auf; Stufen bis 40 cm steigst du hinauf. Du stellst Augenhöhe und Gehgeschwindigkeit ein; **Pass through doors and plants** lässt dich durch Türen gehen (standardmäßig an); mit ausgeschaltetem **Floors and walls** fliegst du durch alles (<kbd>E</kbd> <kbd>Q</kbd> hoch und runter). **Carry a lantern** beleuchtet die Räume um dich herum, während du gehst, für ein Modell ohne eigene Lichter; die Lichter des Modells (mit **Modelllichter** gesendet) beleuchten es, wie sie sind.
+- **Sun**: **Lapin's sun** übernimmt die Sonne, die die Datei enthält (hake beim Senden **die Sonne** an); oder stelle Richtung, Höhe, Stärke und Farbtemperatur selbst ein, dazu die Schatten.
+- **Sky and light**: Belichtung, Himmelslicht, Dunst, globale Beleuchtung, Umgebungsverdeckung, indirektes Licht und Leuchten.
+- **Ground**: eine Bodenfläche unter dem Modell (an der Oberkante des Geländes des Modells, wenn es eines hat) und ihre Farbe.
+- **Storeys**: jedes Geschoss ausblenden oder einblenden (nicht mit **Flach (ohne Geschosse)**).
+- **Element**: klicke auf ein Element, um seinen Namen, die GlobalId, Klasse, Typ und Geschoss zu sehen; **Hide**, **Isolate** und **Show all**.
+- **Quality**: Fast, Balanced oder Best, für langsamere oder schnellere Computer.
+
+In der Ansicht ziehst du mit der linken Taste zum Drehen, mit der rechten oder mittleren zum Verschieben und drehst am Rad zum Zoomen. Was du im Panel einstellst, bleibt für das nächste Mal erhalten. Lapin schreibt die Skripte des Viewers neu, wenn ein neueres Lapin einen neueren Viewer mitbringt, außer du hast sie selbst geändert; die Projektdatei und die Szene kannst du in Godot nach Belieben ändern.

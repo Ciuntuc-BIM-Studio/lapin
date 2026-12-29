@@ -13,6 +13,8 @@ namespace Lapin.Drafting.Cad;
 /// </summary>
 public sealed class DraftingImport : IDraftingImport
 {
+    public void Rescale(ICommandContext ctx, IReadOnlyList<string> ids, Vec2 centre, double factor) => DraftCommands.Rescale(ctx, ids, centre, factor);
+
     public string Layer(IEdit edit, string name, string? color = null, double? weight = null, string? lineType = null)
     {
         var layers = Drafts.Layers(edit.Model).ToList();
@@ -47,7 +49,7 @@ public sealed class DraftingImport : IDraftingImport
         Shape? shape = c.Kind switch
         {
             "line" when c.Points.Count >= 2 && (c.Points[1] - c.Points[0]).Length > 1e-9 => new Line(c.Points[0], c.Points[1]),
-            "polyline" when c.Points.Count >= 2 => new Polyline(c.Points, c.Closed && c.Points.Count >= 3),
+            "polyline" when c.Points.Count >= 2 => new Polyline(c.Points, c.Closed && c.Points.Count >= 3, c.Bulges),
             "circle" when c.Radius > 1e-9 => new Circle(c.Centre, c.Radius),
             "arc" when c.Radius > 1e-9 => new Arc(c.Centre, c.Radius, c.Start, c.End),
             "ellipse" when c.Radius > 1e-9 => new Ellipse(c.Centre, new Vec2(Math.Cos(c.Angle), Math.Sin(c.Angle)) * c.Radius, c.Ratio, c.Start, c.End),

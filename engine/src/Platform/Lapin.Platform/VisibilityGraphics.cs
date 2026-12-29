@@ -265,28 +265,45 @@ public sealed class VisibilityGraphics
     public bool HasGroupModes => (groupModes ??= GroupDisplay.Members(m, GroupRows)).Count > 0;
 
     /// <summary>Whether the view hides an element: the link hidden in this view, its category or IFC class hidden (the link's own when custom).</summary>
-    public bool Hides(Entity e)
+    public bool Hides(Entity e) => HiddenBy(e) != null;
+
+    /// <summary>
+    /// Why the view hides an element (<see cref="Hides"/> is whether it does: one rule for both, so what Properties says, decision
+    /// P18 of the audit of 24.12.2026, is what the drawings do): the first rule that hides it, and what it names (the category,
+    /// the IFC class, the filter's id, the layer); null when this resolver shows it. Kinds: <c>superseded</c>, <c>subject</c>,
+    /// <c>link</c>, <c>group</c>, <c>layer</c>, <c>class</c>, <c>category</c>, <c>hiddenIn3d</c>, <c>structure</c>, <c>subcategory</c>,
+    /// <c>finishes</c>, <c>filter</c>.
+    /// </summary>
+    public (string Kind, string? Detail)? HiddenBy(Entity e)
     {
         // Solids a layered wall was made of, kept hidden behind it (forum topic 101).
-        if (Superseded.Hidden(m, e)) return true;
+        if (Superseded.Hidden(m, e)) return ("superseded", null);
         // Outside the view's subject (decision 579): hidden, unless the view shows the rest faded.
-        if (!SubjectFaded && OutsideSubject(e)) return true;
-        if (LinkRow(e.Str(Links.Key)) is { } row && True(row["hidden"])) return true;
+        if (!SubjectFaded && OutsideSubject(e)) return ("subject", null);
+        if (LinkRow(e.Str(Links.Key)) is { } row && True(row["hidden"])) return ("link", e.Str(Links.Key));
         // Its group hidden, in the project or in this view (the Group Manager, in-app report #269).
-        if (GroupModeOf(e) == GroupDisplay.Hidden) return true;
+        if (GroupModeOf(e) == GroupDisplay.Hidden) return ("group", null);
         // On a layer switched off (decision 1400): hidden in every view, as its drafted shapes are.
-        if (e.Class != IfcClass.Annotation && e.Str(ClassLayers.ElementKey) is { } layer && (offLayers ??= ClassLayers.HiddenLayers(m)).Contains(layer)) return true;
+        if (e.Class != IfcClass.Annotation && e.Str(ClassLayers.ElementKey) is { } layer && (offLayers ??= ClassLayers.HiddenLayers(m)).Contains(layer)) return ("layer", layer);
         var g = RulesFor(e);
-        if (in3d ? GraphicsSets.Hides3d(g, e) : GraphicsSets.Hides(g, e)) return true;
+        if (GraphicsSets.Hides(g, e))
+        {
+            var (cats, classes) = GraphicsSets.Hidden(g);
+            if (classes.Contains(e.Class)) return ("class", e.Class);
+            return ("category", LineStyles.Chain(ReferenceLayers.CategoryOf(e)).FirstOrDefault(cats.Contains));
+        }
+        if (in3d && GraphicsSets.Hides3d(g, e)) return ("hiddenIn3d", ReferenceLayers.CategoryOf(e));
         // The cores of the load-bearing elements only (decision 500): a partition, a covering, a room's finish not drawn at all,
         // and with a wall left out its doors, windows and openings (decision 502).
-        if (Structure == "coreLoadBearing" && (!ViewStyles.BearsLoad(m, e) || HostOf(e) is { } host && !ViewStyles.BearsLoad(m, host))) return true;
+        if (Structure == "coreLoadBearing" && (!ViewStyles.BearsLoad(m, e) || HostOf(e) is { } host && !ViewStyles.BearsLoad(m, host))) return ("structure", null);
         // A reference all of one finish, insulation or membrane (a plaster part of a wall, a covering): hidden with its subcategory (decision 400).
-        if (HiddenSubs(e) is { } sub && ReferenceLayers.WholeSub(m, e) is { } whole && True(sub[whole]?["hidden"])) return true;
+        if (HiddenSubs(e) is { } sub && ReferenceLayers.WholeSub(m, e) is { } whole && True(sub[whole]?["hidden"])) return ("subcategory", whole);
         // The finishes the view's style leaves out in a view of its kind (topic #30): a reference that is all finish, a room's wall or floor finish.
-        if (FinishesHidden.Count > 0 && FinishOf(e) is { } fc && FinishesHidden.Contains(fc)) return true;
+        if (FinishesHidden.Count > 0 && FinishOf(e) is { } fc && FinishesHidden.Contains(fc)) return ("finishes", fc);
         // A filter that takes it and hides what it takes (the first that says, in the view's order).
-        return FilterRows(e).Select(r => r["hidden"]).FirstOrDefault(h => h is JsonValue) is { } hv && True(hv);
+        foreach (var (f, r) in FiltersOf(RulesFor(e)))
+            if (r["hidden"] is JsonValue hv && Takes(f, e)) return True(hv) ? ("filter", f.Id) : null;
+        return null;
     }
 
     Dictionary<string, Entity>? referenceHosts;

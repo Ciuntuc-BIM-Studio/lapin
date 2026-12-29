@@ -54,7 +54,8 @@ export interface CameraApi {
    * into account): the element, the point hit and the triangle's normal, or null over empty space; and the click's ray
    * (the selection filter's faces, edges and boundaries, decision 3222).
    */
-  probe?(x: number, y: number): { hit: { nodeId: string; point: number[]; normal?: number[] } | null; ray: { origin: number[]; dir: number[] } };
+  /** `skipAnnotations`: what lies under a line drawn on a face (a solid's face, picked by the selection filter through its lines). */
+  probe?(x: number, y: number, o?: { skipAnnotations?: boolean }): { hit: { nodeId: string; point: number[]; normal?: number[] } | null; ray: { origin: number[]; dir: number[] } };
 }
 
 export const useCamera = create<CameraState & { api: CameraApi | null }>(() => ({
