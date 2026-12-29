@@ -18506,6 +18506,9 @@ export const scenes = [
       await fov.click(); await fov.fill('60'); await fov.press('Enter');
       await t.wait(600);
       t.expect((await t.nodes()).find((n) => n.id === camera.id)?.props.camera?.fov === 60, 'the field of view is kept with the camera');
+    },
+  },
+  {
     // Lights placed for rendering (forum topic 660, decisions 5063-5066): a room at night with no fixture at all, lit by a spot
     // placed with light.place and aimed at a coffee table, and a point light in the far corner; the realistic view. The spot is
     // checked to carry its aim (rotation and tilt) and to be counted by the view's lights.

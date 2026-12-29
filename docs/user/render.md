@@ -14,7 +14,7 @@ Rendering needs the **Medium** or **Realistic** view (View → **Display quality
 
 ## The Render tab
 
-The **Render** tab gathers what a picture needs, as shortcuts: nothing moved from where it was. **Camera** and **Save 3D view**; **Sun and shadows** (the day, the hour and the sky) and **Place light** (point, spot and area lights, see [Lights placed for rendering](views.md#lights-placed-for-rendering)) under *Lighting*; **Materials**; **Render**, **Render settings**, **Panorama and video**, **Render queue** and **Display quality**; and, in the desktop app, **Send to renderer** and **Send to Blender** (see [Send to a renderer](send-to-renderer.md)).
+The **Render** tab gathers what a picture needs, as shortcuts: nothing moved from where it was. **Camera** and **Save 3D view**; **Sun and shadows** (the day, the hour and the sky) and the light button (point, spot and area lights, see [Lights placed for rendering](views.md#lights-placed-for-rendering)) under *Lighting*; **Materials**; **Render**, **Render settings**, **Panorama and video**, **Render queue** and **Display quality**; and, in the desktop app, **Send to renderer** and **Send to Blender** (see [Send to a renderer](send-to-renderer.md)).
 
 ![The Render tab](shots/render-tab.webp)
 
