@@ -19,7 +19,7 @@ import { WallTopFields } from './WallTop';
 import { openWallProfile } from './wallProfileBoard';
 import { WallReferenceField } from './WallReferenceField';
 import { openTypeDialog } from '../../shell/typeToEdit';
-import { END_TIP, EndShapeField, TOP_TIP, TopWrapField, topWrapOf, wallEndOf } from './EndShapeField';
+import { BOTTOM_TIP, END_TIP, EdgeShapeField, EndShapeField, TOP_TIP, bottomShapeOf, topShapeOf, wallEndOf } from './EndShapeField';
 import { WallLeanFields } from './WallLeanFields';
 import { WallTaperFields } from './WallTaperFields';
 import { WallDataButton } from './JoineryData';
@@ -152,11 +152,14 @@ export function WallLayers({ node }: { node: NodeDto }) {
               onCommit={(n) => void execute('architecture.setWallEndAngle', { ids: sameKind(node), end, angle: n ?? 0 })} /></dd>
           </Fragment>
         ))}
-        {/* Forum topic 426 (decision 1831): the finish capping its free top; empty: its type's. A straight wall's only. */}
+        {/* Forum topic 426 (decision 1831), GitHub #381 (decision 4993): its free top and bottom shaped; empty: its type's. A straight wall's only. */}
         {straight && <>
-          <dt title={TOP_TIP}>Wrap at top</dt>
-          <dd><TopWrapField inherit testId="wall-wrap-top" value={topWrapOf(node.props.wrapTop)} disabled={!node.editable}
-            onChange={(v) => void execute('architecture.updateWall', { id: node.id, wrapTop: v })} /></dd>
+          <dt title={TOP_TIP}>Shape at top</dt>
+          <dd><EdgeShapeField inherit testId="wall-wrap-top" value={topShapeOf(node.props)} disabled={!node.editable}
+            onChange={(v) => void execute('architecture.updateWall', { id: node.id, topShape: v })} /></dd>
+          <dt title={BOTTOM_TIP}>Shape at bottom</dt>
+          <dd><EdgeShapeField inherit bottom testId="wall-wrap-bottom" value={bottomShapeOf(node.props)} disabled={!node.editable}
+            onChange={(v) => void execute('architecture.updateWall', { id: node.id, bottomShape: v })} /></dd>
         </>}
         {/* In-app report #191: its lean from vertical (several walls at once); empty: its type's. A straight wall's only. */}
         {straight && <WallLeanFields node={node} type={type} />}

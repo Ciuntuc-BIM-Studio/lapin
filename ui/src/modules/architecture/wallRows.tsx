@@ -25,7 +25,7 @@ import { END_ANGLE_MAX, END_ANGLE_TIP, endAngleOf } from './wallEndAngle';
 import { ABOVE, StoreyOptions, UNCONNECTED, WALL_TOP_TIP, type WallTopNow } from './WallTop';
 import { openWallProfile } from './wallProfileBoard';
 import { argsOf, choiceOf, REFERENCE_TIP } from './WallReferenceField';
-import { END_TIP, EndShapeField, TOP_TIP, TopWrapField, topWrapOf, typeEndOf, wallEndOf } from './EndShapeField';
+import { BOTTOM_TIP, END_TIP, EdgeShapeField, EndShapeField, TOP_TIP, bottomShapeOf, topShapeOf, typeEndOf, wallEndOf } from './EndShapeField';
 import { batter, CutSelect, FromSelect, LEAN_CUT_TIP, LEAN_FROM_TIP, LEAN_TIP, leanValues } from './WallLeanFields';
 import { FACE_ALONG_TIP, FaceSelect, LayerSelect, PLUMB_TIP, TAPER_LAYER_TIP, TAPER_TIP, taperValues, WEDGE_TIP } from './WallTaperFields';
 import { WallDataButton } from './JoineryData';
@@ -411,17 +411,22 @@ function endAngleRow(end: 'start' | 'end'): ComponentType<PropRowProps> {
   };
 }
 
-/** Forum topic 426 (decision 1831): the finish capping its free top; empty: its type's. A straight wall's only. */
-function WrapTopRow({ node, name, d }: PropRowProps) {
-  const { straight } = useWall(node);
-  if (!straight) return null;
-  const own = topWrapOf(node.props.wrapTop);
-  const set = (v: unknown) => void execute('architecture.updateWall', { id: node.id, wrapTop: v });
-  return (
-    <PropRow d={d} name={name} title={TOP_TIP} differs={own != null} onReset={() => set(null)}>
-      <TopWrapField inherit testId="wall-wrap-top" value={own} disabled={!node.editable} onChange={set} />
-    </PropRow>
-  );
+/**
+ * Forum topic 426 (decision 1831), GitHub #381 (decision 4993): its free top or bottom wrapped or with its layers returned; empty:
+ * its type's. A straight wall's only.
+ */
+function edgeRow(bottom: boolean): ComponentType<PropRowProps> {
+  return function EdgeRow({ node, name, d }: PropRowProps) {
+    const { straight } = useWall(node);
+    if (!straight) return null;
+    const own = bottom ? bottomShapeOf(node.props) : topShapeOf(node.props);
+    const set = (v: unknown) => void execute('architecture.updateWall', { id: node.id, [bottom ? 'bottomShape' : 'topShape']: v });
+    return (
+      <PropRow d={d} name={name} title={bottom ? BOTTOM_TIP : TOP_TIP} differs={own != null} onReset={() => set(null)}>
+        <EdgeShapeField inherit bottom={bottom} testId={bottom ? 'wall-wrap-bottom' : 'wall-wrap-top'} value={own} disabled={!node.editable} onChange={set} />
+      </PropRow>
+    );
+  };
 }
 
 // ─── Construction: the taper (plan-wall-lean-taper L2) and the thickness along it (forum topic 336) ────
@@ -525,7 +530,7 @@ export const WALL_PROPERTIES: PropertyLayoutDef = {
     thickness: ThicknessRow, height: HeightRow, length: LengthRow, axisLength: AxisLengthRow, referenceLine: ReferenceLineRow, referenceOffset: ReferenceOffsetRow,
     arcRise: ArcRiseRow, lean: LeanRow, leanFrom: LeanFromRow, leanOpenings: LeanOpeningsRow, profile: ProfileRow, layersRun: LayersRunRow,
     top: TopRow, topOffset: TopOffsetRow, finishedFloor: FinishedFloorRow,
-    startShape: endShapeRow('start'), startAngle: endAngleRow('start'), endShape: endShapeRow('end'), endAngle: endAngleRow('end'), wrapTop: WrapTopRow,
+    startShape: endShapeRow('start'), startAngle: endAngleRow('start'), endShape: endShapeRow('end'), endAngle: endAngleRow('end'), wrapTop: edgeRow(false), wrapBottom: edgeRow(true),
     thicknessTop: ThicknessTopRow, thicknessEnd: ThicknessEndRow, taperFace: TaperFaceRow, taperLayer: TaperLayerRow,
     assemblyData: AssemblyDataRow,
   },

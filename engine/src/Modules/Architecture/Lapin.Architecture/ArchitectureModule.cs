@@ -1678,6 +1678,14 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 WallTopWrap.Set(attrs, a["wrapTop"]);
                 ctx.Replace(type = type.With(attrs: attrs));
             }
+            // topShape, bottomShape (GitHub #381, decision 4993): its walls' free top and bottom wrapped or returned ({shape, face?, layers?, free?}).
+            foreach (var (key, top) in new[] { ("topShape", true), ("bottomShape", false) })
+                if (a[key] is not null)
+                {
+                    var attrs = type.CloneAttrs();
+                    WallEdgeShapes.Set(attrs, top, WallEdgeShapes.Normalize(a[key], !top));
+                    ctx.Replace(type = type.With(attrs: attrs));
+                }
             // endShape (forum topic 396, decision 1280): the shape of its walls' free ends ({shape, …}: WallEndShapes).
             if (a["endShape"] is not null)
             {
@@ -1734,6 +1742,15 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                 WallTopWrap.Set(attrs, a["wrapTop"]);
                 ctx.Replace(current.With(attrs: attrs));
             }
+            // topShape, bottomShape (GitHub #381, decision 4993): null clears each (the top as wrapTop says, the bottom straight).
+            foreach (var (key, top) in new[] { ("topShape", true), ("bottomShape", false) })
+                if (a.ContainsKey(key))
+                {
+                    var current = ctx.Model.Get(type.Id)!;
+                    var attrs = current.CloneAttrs();
+                    WallEdgeShapes.Set(attrs, top, WallEdgeShapes.Normalize(a[key], !top));
+                    ctx.Replace(current.With(attrs: attrs));
+                }
             // endShape (forum topic 396, decision 1280): its walls' free ends; null clears it (straight, or as wrapEnds says).
             if (a.ContainsKey("endShape"))
             {
@@ -1966,6 +1983,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             if (a.ContainsKey("wrapEnds")) WallEndWraps.Set(attrs, a["wrapEnds"]);
             // Its own wrap at the top (forum topic 426, decision 1831; null: its type's again).
             if (a.ContainsKey("wrapTop")) WallTopWrap.Set(attrs, a["wrapTop"]);
+            // Its own top and bottom shapes (GitHub #381, decision 4993; null: its type's again, a top's own wrapTop cleared with it).
+            if (a.ContainsKey("topShape")) WallEdgeShapes.Set(attrs, true, WallEdgeShapes.Normalize(a["topShape"], false));
+            if (a.ContainsKey("bottomShape")) WallEdgeShapes.Set(attrs, false, WallEdgeShapes.Normalize(a["bottomShape"], true));
             // Its own end shapes (forum topic 396; {start?, end?}, a null end: its type's again).
             if (a[WallEndShapes.Key] is JsonObject shapes)
                 foreach (var (which, shape) in shapes.ToList())

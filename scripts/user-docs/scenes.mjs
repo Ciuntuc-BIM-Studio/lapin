@@ -1420,6 +1420,37 @@ export const scenes = [
     },
   },
   {
+    // A wall's free top and bottom shaped as its free ends (GitHub #381, decisions 4993-4996): on the right, a precast sandwich panel
+    // (an outer wythe ranked 50, insulation, a core ranked 60) whose wythe wraps its top and its bottom (set free: on a bearing pad),
+    // closing the insulation and stopping at the core; on the left, an insulated brick wall whose top returns both faces' layers, meeting
+    // on the core. Straight ends, so each wall's end shows its layers in elevation. In 3D, from their ends.
+    id: 'wall-top-bottom-shapes',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const panel = (await t.cmd('architecture.createWallType', { name: 'Sandwich panel 320', layers: [
+        { material: 'Concrete', thickness: 0.07, priority: 50 }, { material: 'Insulation', thickness: 0.1 }, { material: 'Concrete', thickness: 0.15, core: true, priority: 60 }],
+        topShape: { shape: 'wrap', face: 'first' }, bottomShape: { shape: 'wrap', face: 'first', free: true } })).id;
+      const brick = (await t.cmd('architecture.createWallType', { name: 'Insulated brick 385', layers: [
+        { material: 'Render', thickness: 0.02 }, { material: 'Insulation', thickness: 0.1 }, { material: 'Brick', thickness: 0.25, core: true }, { material: 'Plaster', thickness: 0.015 }],
+        topShape: { shape: 'return', face: 'both' } })).id;
+      const storeyId = await t.storey();
+      const a = (await t.cmd('architecture.addWall', { storeyId, typeId: panel, x1: 0, y1: 0, x2: 1.6, y2: 0, height: 1.2 })).id;
+      const b = (await t.cmd('architecture.addWall', { storeyId, typeId: brick, x1: 0, y1: 1.1, x2: 1.6, y2: 1.1, height: 1.2 })).id;
+      const walls = (await t.nodes()).filter((n) => n.id === a || n.id === b);
+      t.expect(walls.length === 2, 'both walls drawn');
+      const types = (await t.nodes()).filter((n) => n.id === panel || n.id === brick);
+      t.expect(types.every((n) => n.props.topShape?.shape), `both types shape their tops (${JSON.stringify(types.map((n) => n.props.topShape))})`);
+      t.expect(types.find((n) => n.id === panel)?.props.bottomShape?.free === true, 'the panel\'s bottom is set free');
+      await open3d(t);
+      // The key plan's card hidden, the camera close on the two ends.
+      await t.page.evaluate(() => { const k = document.querySelector('[data-testid=key-plan]'); const card = k?.parentElement; if (card) card.style.visibility = 'hidden'; });
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.4, pitch: -0.2, distance: 2.6, target: { x: 0, y: 0.45, z: 0.6 } }, false));
+      await t.wait(1800);
+      await t.shot('wall-top-bottom-shapes', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
     // The wall's finish layers in a reveal (GitHub #340, decision 4742): a wall plastered and skimmed inside, rendered outside; its
     // window's reveal turns the skim and the plaster inside, nested, and the render outside. The jamb in plan, every layer drawn.
     id: 'reveal-finish-layers',

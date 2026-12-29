@@ -10,7 +10,7 @@
         "Location": ["storey", "baseOffset", "baseElevation", "top", "topOffset", "finishedFloor", "pinned", "linkedTo"]
       },
       "Advanced": {
-        "Ends":                ["startShape", "startAngle", "endShape", "endAngle", "wrapTop"],
+        "Ends":                ["startShape", "startAngle", "endShape", "endAngle", "wrapTop", "wrapBottom"],
         "Joins":               ["@autoJoin", "cutPriority", "topUnderRoof"],
         "Construction":        ["thicknessTop", "thicknessEnd", "taperFace", "taperLayer", "@layerExtents"],
         "Sweeps and reveals":  ["@wallSweeps"],

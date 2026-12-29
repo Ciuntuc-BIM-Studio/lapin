@@ -553,8 +553,28 @@ public static partial class Walls
         var heights = variants.Count > 0 ? variants : [(double.NegativeInfinity, double.PositiveInfinity, Reach, wrap, new bool[2])];
         var planCut0 = PlanCutAbove(m, wall);
         // A finish wrapped over a free top (forum topic 426, decision 1831): that layer caps the top, the others stop its thickness under it.
-        var cap = WallTopWrap.Of(m, wall, bands, extents, z, height, roofTop != null || built > height + 1e-9 || WallTopPlanes.Of(wall) != null, Start(wall), End(wall), problems);
-        bool Capped(Band b) => cap is { } c && b.Index != c.Band && b.Z1 == null;
+        // Its free top and bottom shaped as free ends are (GitHub #381, decisions 4993-4996): wrapped or returned layers, the
+        // others stopping their thickness short of the edge; the old wrap at the top (decision 1831) is the top's wrap.
+        var edges = new[]
+        {
+            WallEdgeShapes.Of(m, wall, true, bands, extents, z, height, roofTop != null || built > height + 1e-9 || WallTopPlanes.Of(wall) != null, Start(wall), End(wall), problems),
+            WallEdgeShapes.Of(m, wall, false, bands, extents, z, height, bottom != null, Start(wall), End(wall), problems),
+        }.OfType<WallEdgeShapes.Edge>().ToList();
+        // The layers turned over an edge, each made one body with its layer once built (the outer one round the corner with an end's).
+        var edgeKeys = new HashSet<(string Key, string? Material)>();
+        // A band's footprint between two lines along the wall (where both faces' turns meet inside it).
+        List<IReadOnlyList<Vec2>> AcrossBetween(IReadOnlyList<Vec2> fp, double y0, double y1)
+        {
+            Func<Vec2, double> Side(double y, bool keepAbove)
+            {
+                var a = P(0, y);
+                var d = P(1, y) - a;
+                var sign = Math.Sign(Vec2.Cross(d, P(0, y + 1) - a)) * (keepAbove ? 1 : -1);
+                return q => sign * Vec2.Cross(d, q - a);
+            }
+            var r = Polygon2.ClipHalf(Polygon2.ClipHalf(fp, Side(y0, true), 1e-12), Side(y1, false), 1e-12);
+            return r.Count >= 3 && Math.Abs(Polygon2.SignedArea(r)) > 1e-9 ? [r] : [];
+        }
         foreach (var band in bands)
         {
             if (!(band.To - band.From > 1e-9)) continue;
@@ -584,12 +604,34 @@ public static partial class Walls
                     // Under a roof a layer going up to it follows it, its top extent moving the roof's cut (stage 3).
                     var (below, above) = HeightExtents(extents, band, height, roofTop != null);
                     if (drop > 0 && (band.Z0 ?? 0) <= 1e-9) below += drop;
-                    // Under a cap over the top, its thickness short of it; the cap over this band's footprint.
-                    if (Capped(band))
+                    // At a shaped top or bottom (GitHub #381): short of the edge by the layers turned over it, those layers over its
+                    // footprint, each as thick as it is and set back by the ones outside it; where both faces' turns meet inside the
+                    // band, it stops short as each side's do (its deepest for its body, the rest of it on the other side).
+                    foreach (var edge in edges)
                     {
-                        above -= cap!.Value.T;
-                        if (Within(height - cap.Value.T, height) is var (k0, k1) && Prism.ExtrudeFootprint(footprint, z + k0, k1 - k0, cap.Value.Name) is { } over)
-                            parts.Add(Cut(new GeometryPart(cap.Value.Name, Materials.ColorOf(m, cap.Value.Material), over, cap.Value.Material, $"layer:{cap.Value.Band}"), k0, k1, gapBodies: gapBodies));
+                        var regions = edge.Of(band);
+                        if (regions.Count == 0) continue;
+                        var most = regions.Max(r => r.Short);
+                        if (edge.Top) above -= most; else below -= most;
+                        void Over(IReadOnlyList<Vec2> fp, Band of, double offset, double t)
+                        {
+                            var (e0, e1) = edge.Top ? (height - offset - t, height - offset) : (offset, offset + t);
+                            if (Within(e0, e1) is not var (k0, k1)) return;
+                            var zoned = of.Core && zones.Count > 0 ? (edge.Top ? zones[^1] : zones[0]).Zone : null;
+                            var material = zoned?.Material ?? (of.Parts is { Count: > 0 } ps ? (edge.Top ? ps[^1] : ps[0]).Material : of.Material);
+                            var name = zoned?.Name ?? of.Name;
+                            var key = zoned != null ? "zone:" + zoned.Key : $"layer:{of.Index}";
+                            if (Prism.ExtrudeFootprint(fp, z + k0, k1 - k0, name) is not { } solid) return;
+                            parts.Add(Cut(new GeometryPart(name, Materials.ColorOf(m, material), solid, material, key), k0, k1, isCore: of.Core, gapBodies));
+                            edgeKeys.Add((key, material));
+                        }
+                        foreach (var r in regions)
+                            foreach (var fp in regions.Count == 1 ? [footprint] : AcrossBetween(footprint, r.From, r.To))
+                            {
+                                if (most - r.Short > 1e-9) Over(fp, band, r.Short, most - r.Short);
+                                foreach (var t in r.Over)
+                                    if (bands.FirstOrDefault(b => b.Index == t.Band) is { } turned && turned.To - turned.From > 1e-9) Over(fp, turned, t.Offset, t.T);
+                            }
                     }
                     if (band.Core && zones.Count > 0)
                     {
@@ -646,8 +688,9 @@ public static partial class Walls
             // A layer built in two heights (an end free over a lower wall): each piece one body with the one under it.
             if (heights.Count > 1 && booleans != null) MergeHeights(parts, first, booleans);
         }
-        // The cap one body with its layer (decision 1831).
-        if (cap is { } capped && booleans != null) MergeTouching(parts, $"layer:{capped.Band}", capped.Material, booleans);
+        // A layer turned over a shaped top or bottom one body with its layer (decisions 1831, 4993).
+        if (booleans != null)
+            foreach (var (key, material) in edgeKeys) MergeTouching(parts, key, material, booleans);
         // A cased end (forum topic 396): the casing across the end, and over the faces when it has legs, the wall's whole height.
         // Over a lower wall joined at an end (decision 1830), the casing of that end from the lower wall's top up.
         var casings = new List<(int End, List<Vec2> Outline, string? Material, double Z0, double Z1)>();

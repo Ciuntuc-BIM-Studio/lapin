@@ -13,7 +13,7 @@ const registry = mergeRegistries(registryOf(shellProperties), registryOf(archite
 const WALL_ROWS = new Set([
   'layer', 'storey', 'baseOffset', 'baseElevation', 'pinned', 'linkedTo',
   'type', 'buildUp', 'ownMaterial', 'thickness', 'height', 'length', 'axisLength', 'referenceLine', 'referenceOffset', 'arcRise', 'lean', 'leanFrom', 'leanOpenings', 'profile', 'layersRun',
-  'top', 'topOffset', 'finishedFloor', 'startShape', 'startAngle', 'endShape', 'endAngle', 'wrapTop', 'thicknessTop', 'thicknessEnd', 'taperFace', 'taperLayer', 'assemblyData',
+  'top', 'topOffset', 'finishedFloor', 'startShape', 'startAngle', 'endShape', 'endAngle', 'wrapTop', 'wrapBottom', 'thicknessTop', 'thicknessEnd', 'taperFace', 'taperLayer', 'assemblyData',
 ]);
 /** A wall's sections today (its Wall section, the core's layer and joins, the architecture's, other modules'). */
 const WALL_SECTIONS = ['wall', 'autoJoin', 'layerExtents', 'wallSweeps', 'paintedFinishes', 'areaRole', 'woodWall', 'earthChecks', 'elementPhase'];

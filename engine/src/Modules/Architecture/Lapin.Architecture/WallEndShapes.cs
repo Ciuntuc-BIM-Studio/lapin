@@ -340,77 +340,12 @@ public static class WallEndShapes
             if (d * 4 > length + 1e-9) throw new CommandException($"The {what} ({Mm(d)}) is more than a quarter of the wall's length.");
         }
 
-        // One face's turns reaching across to reach, putting the bands within it back by offset.
-        Across Single(bool low, double reach, double offset) => low ? new Across(reach, double.PositiveInfinity, offset, 0) : new Across(double.NegativeInfinity, reach, 0, offset);
-        static Across Meeting(double meet, double low, double high) => new(meet, meet, low, high);
-
         switch (s.Kind)
         {
             case Wrap or Return:
             {
-                var thick = bands.Where(b => b.To - b.From > 1e-9).OrderBy(b => b.Index).ToList();
-                if (thick.Count < 2) throw new CommandException("A wall of one layer has nothing to turn its end.");
-                // Layers marked to wrap (decision 4740): the marked ones turn, from the face inwards; else as the shape says.
-                var marked = thick.Any(b => b.Wraps);
-                var want = s.Kind == Return ? s.Layers ?? int.MaxValue : marked ? int.MaxValue : 1;
-                // A number of layers given may take the core in (GitHub #380, decision 4938); "every layer" stops at it, as before.
-                var coreTurns = s.Kind == Return && s.Layers != null;
-                // A face's turns, and how far across they reach: the other face, or the first layer past them ranked as high as the
-                // highest of them when that is a core's rank or more (decision 4938: the layers' priorities, as at a join).
-                (List<Turn> Turns, double Reach) Side(bool lastFace)
-                {
-                    var ordered = lastFace ? Enumerable.Reverse(thick).ToList() : thick;
-                    var low = Math.Abs(ordered[0].From - yMin) < 1e-9;
-                    if (!low && Math.Abs(ordered[0].To - yMax) >= 1e-9) throw new CommandException("Its face's outer layer is not on the face.");
-                    var turns = new List<Turn>();
-                    var offset = 0.0;
-                    var rank = int.MinValue;
-                    var k = 0;
-                    for (; k < ordered.Count; k++)
-                    {
-                        var b = ordered[k];
-                        if (turns.Count >= want || b.Core && !coreTurns || b.Z0 != null || b.Z1 != null || marked && !b.Wraps) break;
-                        turns.Add(new Turn(b.Index, offset, b.To - b.From, low));
-                        offset += b.To - b.From;
-                        rank = Math.Max(rank, b.Rank);
-                    }
-                    var reach = low ? yMax : yMin;
-                    if (turns.Count > 0 && rank >= Layers.CoreRank)
-                        for (; k < ordered.Count; k++)
-                            if (ordered[k].Rank >= rank) { reach = low ? ordered[k].From : ordered[k].To; break; }
-                    return (turns, reach);
-                }
-                if (s.Face != Both)
-                {
-                    var (turns, reach) = Side(s.Face == WallEndWraps.Last);
-                    if (turns.Count == 0) throw new CommandException(marked
-                        ? "Its face's outer layer is not marked to wrap, or is the core: nothing turns the end."
-                        : "Its face's outer layer is the core, or of a height of its own: nothing turns the end.");
-                    var offset = turns.Sum(t => t.T);
-                    Fits(offset, "turned layers' thickness");
-                    return new Built(s, offset, turns, [], null, null, null, Single(turns[0].Low, reach, offset));
-                }
-                var (first, last) = (Side(false), Side(true));
-                if (first.Turns.Count + last.Turns.Count == 0) throw new CommandException(marked
-                    ? "Neither face's outer layer is marked to wrap: nothing turns the end."
-                    : "Both faces' outer layers are the core, or of a height of their own: nothing turns the end.");
-                // One face turning alone turns across the wall, as when it is named.
-                if (first.Turns.Count == 0 || last.Turns.Count == 0)
-                {
-                    var (one, reach) = first.Turns.Count > 0 ? first : last;
-                    Fits(one.Sum(t => t.T), "turned layers' thickness");
-                    return new Built(s, one.Sum(t => t.T), one, [], null, null, null, Single(one[0].Low, reach, one.Sum(t => t.T)));
-                }
-                // Both: each face's turns go across to the middle of what the two leave between them, and meet there, unless a layer
-                // ranked higher stops either face's short of it (decision 4938): then each reaches its own stop, or they meet between.
-                var lowSide = first.Turns[0].Low ? first : last;
-                var highSide = first.Turns[0].Low ? last : first;
-                var (sLow, sHigh) = (lowSide.Turns.Sum(t => t.T), highSide.Turns.Sum(t => t.T));
-                Fits(Math.Max(sLow, sHigh), "turned layers' thickness");
-                var across = lowSide.Reach <= highSide.Reach + 1e-9
-                    ? new Across(lowSide.Reach, highSide.Reach, sLow, sHigh)
-                    : Meeting(Math.Clamp((yMin + sLow + yMax - sHigh) / 2, highSide.Reach, lowSide.Reach), sLow, sHigh);
-                return new Built(s, Math.Max(sLow, sHigh), [.. first.Turns, .. last.Turns], [], null, null, null, across);
+                var (turns, offset, across) = Turned(s, bands, yMin, yMax, "end", d => Fits(d, "turned layers' thickness"));
+                return new Built(s, offset, turns, [], null, null, null, across);
             }
             case Chamfer:
             {
@@ -497,6 +432,85 @@ public static class WallEndShapes
             }
         }
         return new Built(s, 0, [], [], null, null, null);
+    }
+
+    /// <summary>
+    /// A wrap's or a return's turns across the wall's layers, from one face or both: the free ends' (decisions 862, 1280, 4740, 4938)
+    /// and, the same reckoning across the wall, a free top's and bottom's (GitHub #381, decision 4993). Each turn's band, how far it
+    /// is set back from the edge (the layers outside it), its thickness, its face; <c>Short</c>: how far the bands within the
+    /// turns' reach are put back; <c>Split</c>: how far each face's turns reach across. A turned layer ranked as a core (50 or more)
+    /// crosses the layers ranked under the highest turned and stops at the first ranked as high or higher (decision 4938), a plain
+    /// wrap's single layer as a return's (decision 4992); finishes and insulation turning alone go over all.
+    /// <paramref name="edge"/> names the edge in the messages (end, top, bottom); <paramref name="fits"/> refuses a depth too deep.
+    /// </summary>
+    /// <remarks><paramref name="plain"/>: neither the marks nor the priorities (the old wrap at the top, decision 1831, built as it was).</remarks>
+    internal static (List<Turn> Turns, double Short, Across Split) Turned(Spec s, IReadOnlyList<Walls.Band> bands, double yMin, double yMax, string edge, Action<double> fits, bool plain = false)
+    {
+        var thick = bands.Where(b => b.To - b.From > 1e-9).OrderBy(b => b.Index).ToList();
+        if (thick.Count < 2) throw new CommandException($"A wall of one layer has nothing to turn its {edge}.");
+        // Layers marked to wrap (decision 4740): the marked ones turn, from the face inwards; else as the shape says.
+        var marked = !plain && thick.Any(b => b.Wraps);
+        var want = s.Kind == Return ? s.Layers ?? int.MaxValue : marked ? int.MaxValue : 1;
+        // A number of layers given may take the core in (GitHub #380, decision 4938); "every layer" stops at it, as before.
+        var coreTurns = s.Kind == Return && s.Layers != null;
+        // A face's turns, and how far across they reach: the other face, or the first layer past them ranked as high as the
+        // highest of them when that is a core's rank or more (decision 4938: the layers' priorities, as at a join).
+        (List<Turn> Turns, double Reach) Side(bool lastFace)
+        {
+            var ordered = lastFace ? Enumerable.Reverse(thick).ToList() : thick;
+            var low = Math.Abs(ordered[0].From - yMin) < 1e-9;
+            if (!low && Math.Abs(ordered[0].To - yMax) >= 1e-9) throw new CommandException("Its face's outer layer is not on the face.");
+            var turns = new List<Turn>();
+            var offset = 0.0;
+            var rank = int.MinValue;
+            var k = 0;
+            for (; k < ordered.Count; k++)
+            {
+                var b = ordered[k];
+                if (turns.Count >= want || b.Core && !coreTurns || b.Z0 != null || b.Z1 != null || marked && !b.Wraps) break;
+                turns.Add(new Turn(b.Index, offset, b.To - b.From, low));
+                offset += b.To - b.From;
+                rank = Math.Max(rank, b.Rank);
+            }
+            var reach = low ? yMax : yMin;
+            if (turns.Count > 0 && rank >= Layers.CoreRank && !plain)
+                for (; k < ordered.Count; k++)
+                    if (ordered[k].Rank >= rank) { reach = low ? ordered[k].From : ordered[k].To; break; }
+            return (turns, reach);
+        }
+        // One face's turns reaching across to reach, putting the bands within it back by offset.
+        static Across Single(bool low, double reach, double offset) => low ? new Across(reach, double.PositiveInfinity, offset, 0) : new Across(double.NegativeInfinity, reach, 0, offset);
+        if (s.Face != Both)
+        {
+            var (turns, reach) = Side(s.Face == WallEndWraps.Last);
+            if (turns.Count == 0) throw new CommandException(marked
+                ? $"Its face's outer layer is not marked to wrap, or is the core: nothing turns the {edge}."
+                : $"Its face's outer layer is the core, or of a height of its own: nothing turns the {edge}.");
+            var offset = turns.Sum(t => t.T);
+            fits(offset);
+            return (turns, offset, Single(turns[0].Low, reach, offset));
+        }
+        var (first, last) = (Side(false), Side(true));
+        if (first.Turns.Count + last.Turns.Count == 0) throw new CommandException(marked
+            ? $"Neither face's outer layer is marked to wrap: nothing turns the {edge}."
+            : $"Both faces' outer layers are the core, or of a height of their own: nothing turns the {edge}.");
+        // One face turning alone turns across the wall, as when it is named.
+        if (first.Turns.Count == 0 || last.Turns.Count == 0)
+        {
+            var (one, reach) = first.Turns.Count > 0 ? first : last;
+            fits(one.Sum(t => t.T));
+            return (one, one.Sum(t => t.T), Single(one[0].Low, reach, one.Sum(t => t.T)));
+        }
+        // Both: each face's turns go across to the middle of what the two leave between them, and meet there, unless a layer
+        // ranked higher stops either face's short of it (decision 4938): then each reaches its own stop, or they meet between.
+        var lowSide = first.Turns[0].Low ? first : last;
+        var highSide = first.Turns[0].Low ? last : first;
+        var (sLow, sHigh) = (lowSide.Turns.Sum(t => t.T), highSide.Turns.Sum(t => t.T));
+        fits(Math.Max(sLow, sHigh));
+        if (lowSide.Reach <= highSide.Reach + 1e-9) return ([.. first.Turns, .. last.Turns], Math.Max(sLow, sHigh), new Across(lowSide.Reach, highSide.Reach, sLow, sHigh));
+        var meet = Math.Clamp((yMin + sLow + yMax - sHigh) / 2, highSide.Reach, lowSide.Reach);
+        var across = new Across(meet, meet, sLow, sHigh);
+        return ([.. first.Turns, .. last.Turns], Math.Max(sLow, sHigh), across);
     }
 
     static string Mm(double d) => (d * 1000).ToString("0.#", CultureInfo.InvariantCulture) + " mm";

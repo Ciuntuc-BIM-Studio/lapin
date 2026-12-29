@@ -46,7 +46,7 @@ export const layersSummary = (rows: readonly StackLayer[]): string[] => layerSum
 
 export interface WallSummaryInput {
   rows: readonly StackLayer[]; zones: readonly { name: string }[]; sweeps: readonly unknown[];
-  finishedFloor: number | null; endShape: { shape: string } | null; wrapTop: string | null;
+  finishedFloor: number | null; endShape: { shape: string } | null; topShape: { shape: string } | null; bottomShape: { shape: string } | null;
   lean: { lean: number | null }; taper: { thicknessTop: number | null };
 }
 

@@ -3,7 +3,8 @@
  * wall (its own, or as its type). The engine builds it in the wall's layers (`WallEndShapes`): straight, wrapped (one face's
  * finish caps the end, decision 862), layers returned (a face's layers turn the end one inside the other), chamfered, bullnose,
  * pointed, cased (a casing of its own material), or a drawn profile (Manage → Profiles, use Wall end). Joined ends are the join's,
- * up to the top of lower walls joined there (decision 1830). The wrap at the top (decision 1831) is here too.
+ * up to the top of lower walls joined there (decision 1830). The top and the bottom (decision 1831; GitHub #381, decision 4993) are here too:
+ * wrapped or with their layers returned, as the ends.
  */
 
 import { useSession } from '../../engine/session';
@@ -29,8 +30,13 @@ export interface EndShape {
 
 export const END_TIP = 'The shape of the wall at a free end (no wall joined there), built in its layers: in 3D, plans, sections and quantities. A joined end is the join\'s up to the top of the walls joined there, and shaped above them when they are lower.';
 
-/** Forum topic 426 (decision 1831): which face's outer layer caps a wall's free top. */
-export const TOP_TIP = 'A free top (a parapet, a free-standing wall) capped by the outer layer of one face, as thick as that layer; the other layers stop under it. Not under a roof, a floor or a wall standing on it.';
+/** Forum topic 426 (decision 1831), GitHub #381 (decision 4993): a wall's free top shaped as a free end. */
+export const TOP_TIP = 'The wall\'s free top (a parapet, a free-standing wall, a panel) shaped as a free end: one face\'s outer layer wrapped over it, or its layers returned one inside the other, keeping the layers\' priorities. Not under a roof, a floor or a wall standing on it.';
+
+/** GitHub #381 (decision 4993): a wall's free bottom shaped as a free end. */
+export const BOTTOM_TIP = 'The wall\'s free bottom shaped as a free end: wrapped, or its layers returned. Only where nothing is under it (no floor, no wall), unless On a bearing pad is ticked.';
+
+export const PAD_TIP = 'Shape the bottom whatever the wall stands on (a precast panel on a mortar bed or a bearing pad)';
 
 export type TopWrap = 'none' | 'first' | 'last';
 
@@ -39,17 +45,74 @@ export function topWrapOf(v: unknown): TopWrap | null {
   return v === 'none' || v === 'first' || v === 'last' ? v : null;
 }
 
-/** The wrap at a wall's top: `inherit` adds "As its type" (the value null), for a wall's own. */
-export function TopWrapField({ value, onChange, inherit, disabled, testId = 'wrap-top' }: {
-  value: TopWrap | null; onChange: (v: TopWrap | null) => void; inherit?: boolean; disabled?: boolean; testId?: string;
+/** GitHub #381 (decision 4993): a top's or a bottom's shape, as the free ends' wrap and return; `free`: a bottom shaped on a support. */
+export interface EdgeShape {
+  shape: 'straight' | 'wrap' | 'return';
+  face?: 'first' | 'last' | 'both';
+  layers?: number;
+  free?: boolean;
+}
+
+/** A stored `topShape` or `bottomShape` read back, else null (none set). */
+export function edgeShapeOf(v: unknown): EdgeShape | null {
+  if (!v || typeof v !== 'object') return null;
+  const s = (v as { shape?: unknown }).shape;
+  return s === 'straight' || s === 'wrap' || s === 'return' ? (v as EdgeShape) : null;
+}
+
+/** A wall's or a type's own top: its `topShape`, else its `wrapTop` as a wrap of that face, else null. */
+export function topShapeOf(props: Record<string, unknown> | undefined): EdgeShape | null {
+  if (!props) return null;
+  const own = edgeShapeOf(props.topShape);
+  if (own) return own;
+  const w = topWrapOf(props.wrapTop);
+  return w === 'none' ? { shape: 'straight' } : w ? { shape: 'wrap', face: w } : null;
+}
+
+/** A wall's or a type's own bottom: its `bottomShape`, else null. */
+export const bottomShapeOf = (props: Record<string, unknown> | undefined): EdgeShape | null => (props ? edgeShapeOf(props.bottomShape) : null);
+
+const EDGE_KINDS: { id: EdgeShape['shape']; label: string; tip: string }[] = [
+  { id: 'straight', label: 'Straight', tip: 'Each layer runs to the edge, as IFC lays it.' },
+  { id: 'wrap', label: 'Wrapped', tip: 'The outer layer of one face caps the edge; the other layers stop its thickness short.' },
+  { id: 'return', label: 'Layers returned', tip: 'The layers of one face turn the edge one inside the other, the outermost over all.' },
+];
+
+/**
+ * A wall's top or bottom shape (GitHub #381): straight, wrapped or layers returned, the face (or both), the number of layers, and
+ * for a bottom whether it is shaped on a support. `inherit` adds "As its type" (the value null), for a wall's own.
+ */
+export function EdgeShapeField({ value, onChange, inherit, disabled, bottom, testId }: {
+  value: EdgeShape | null; onChange: (v: EdgeShape | null) => void; inherit?: boolean; disabled?: boolean; bottom?: boolean; testId: string;
 }) {
+  const v = value;
+  const set = (patch: Partial<EdgeShape>) => { if (v) onChange({ ...v, ...patch }); };
+  const tip = EDGE_KINDS.find((k) => k.id === v?.shape)?.tip ?? (bottom ? BOTTOM_TIP : TOP_TIP);
   return (
-    <select data-testid={testId} title={TOP_TIP} value={value ?? (inherit ? '' : 'none')} disabled={disabled} onChange={(e) => onChange(e.target.value === '' ? null : e.target.value as TopWrap)}>
-      {inherit && <option value="">As its type</option>}
-      <option value="none">Not wrapped</option>
-      <option value="first">Layer 1's face (R)</option>
-      <option value="last">Last layer's face (L)</option>
-    </select>
+    <span className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
+      <select data-testid={testId} title={tip} value={v?.shape ?? (inherit ? '' : 'straight')} disabled={disabled}
+        onChange={(e) => onChange(e.target.value === '' ? null : e.target.value === 'straight' ? { shape: 'straight' } : { shape: e.target.value as EdgeShape['shape'], face: v?.face ?? 'first', ...(v?.free && { free: true }) })}>
+        {inherit && <option value="">As its type</option>}
+        {EDGE_KINDS.map((k) => <option key={k.id} value={k.id} title={k.tip}>{k.label}</option>)}
+      </select>
+      {v && v.shape !== 'straight' && (
+        <select data-testid={`${testId}-face`} title="Which face's layers turn the edge" value={v.face ?? 'first'} disabled={disabled} onChange={(e) => set({ face: e.target.value as 'first' | 'last' | 'both' })}>
+          <option value="first">Layer 1's face (R)</option>
+          <option value="last">Last layer's face (L)</option>
+          <option value="both" title={BOTH_TIP}>Both faces</option>
+        </select>
+      )}
+      {v?.shape === 'return' && (
+        <input type="number" min={1} step={1} style={{ width: 52 }} data-testid={`${testId}-layers`} title="How many layers of the face turn (empty: every one up to the core; a number may take the core in). A turned layer ranked as a core stops at the first layer ranked as high or higher" placeholder="all"
+          value={v.layers ?? ''} disabled={disabled} onChange={(e) => set({ layers: e.target.value === '' ? undefined : Math.max(1, Math.round(Number(e.target.value))) })} />
+      )}
+      {bottom && v && v.shape !== 'straight' && (
+        <label className="row" style={{ gap: 2 }} title={PAD_TIP}>
+          <input type="checkbox" data-testid={`${testId}-free`} checked={v.free === true} disabled={disabled} onChange={(e) => onChange({ ...v, free: e.target.checked || undefined })} />
+          On a bearing pad
+        </label>
+      )}
+    </span>
   );
 }
 

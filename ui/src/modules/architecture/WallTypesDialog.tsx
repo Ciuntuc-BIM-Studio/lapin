@@ -11,7 +11,7 @@
 
 import { leanValues, NO_LEAN, TypeLeanFields, type LeanValues } from './WallLeanFields';
 import { NO_TAPER, taperValues, TypeTaperFields, type TaperValues } from './WallTaperFields';
-import { END_TIP, EndShapeField, TOP_TIP, TopWrapField, topWrapOf, typeEndOf, type EndShape, type TopWrap } from './EndShapeField';
+import { BOTTOM_TIP, END_TIP, EdgeShapeField, EndShapeField, TOP_TIP, bottomShapeOf, topShapeOf, typeEndOf, type EdgeShape, type EndShape } from './EndShapeField';
 import { confirmAction } from '../../shell/prompts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, Columns3, Layers, List, PenLine, Plus, Trash2, X } from 'lucide-react';
@@ -107,7 +107,10 @@ const EXTEND_TIP = 'Whether the layer goes on into the floors\' layers ranked un
 const blank = (): Row[] => [layer('Render', 0.02), layer('Brick', 0.25, true), layer('Plaster', 0.015)];
 
 /** The editor as it is, kept while Materials is open (forum #45) and taken back when the dialog opens again. */
-interface Kept { editing: string | null; name: string; rows: Row[]; zones: ZoneRow[]; lintels: Rule; sweeps: TypeSweepRow[]; params?: Param[]; finishedFloor?: number | null; endShape?: EndShape | null; wrapTop?: TopWrap | null; lean?: LeanValues; taper?: TaperValues }
+/** A top or bottom shape to store: null for straight or none (GitHub #381). */
+const shaped = (v: EdgeShape | null | undefined): EdgeShape | null => (v && v.shape !== 'straight' ? v : null);
+
+interface Kept { editing: string | null; name: string; rows: Row[]; zones: ZoneRow[]; lintels: Rule; sweeps: TypeSweepRow[]; params?: Param[]; finishedFloor?: number | null; endShape?: EndShape | null; topShape?: EdgeShape | null; bottomShape?: EdgeShape | null; lean?: LeanValues; taper?: TaperValues }
 
 export function WallTypesDialog() {
   const nodes = useSession((s) => s.nodes);
@@ -131,7 +134,10 @@ export function WallTypesDialog() {
   const [finishedFloor, setFinishedFloor] = useState<number | null>(k0?.finishedFloor ?? null);
   // Which face's finish wraps its walls' free ends (report #192): null, none.
   const [endShape, setEndShape] = useState<EndShape | null>(k0?.endShape ?? null);
-  const [wrapTop, setWrapTop] = useState<TopWrap | null>(k0?.wrapTop ?? null);
+  const [topShape, setTopShape] = useState<EdgeShape | null>(k0?.topShape ?? null);
+  const [bottomShape, setBottomShape] = useState<EdgeShape | null>(k0?.bottomShape ?? null);
+  // The top and bottom as the type had them when opened: sent again only when changed, so an old wrap at the top stays the old one.
+  const loadedEdges = useRef<{ top: string; bottom: string }>({ top: 'null', bottom: 'null' });
   // Its walls' lean (plan-wall-lean-taper, L1): degrees from vertical, the level that stays put, how their openings stand.
   const [lean, setLean] = useState<LeanValues>(k0?.lean ?? NO_LEAN);
   // Its walls' taper (plan-wall-lean-taper, L2): the thickness at the top, the face that stays plumb, the layer that tapers.
@@ -162,10 +168,12 @@ export function WallTypesDialog() {
     const t = editing ? model.nodes.get(editing) : undefined;
     setDraft([]);
     setPensOpen(new Set());
-    if (!t) { setName(''); setRows(blank()); setZones([]); setLintels(DEFAULT_RULE); setSweeps([]); setFinishedFloor(null); setEndShape(null); setWrapTop(null); setLean(NO_LEAN); setTaper(NO_TAPER); return; }
+    if (!t) { setName(''); setRows(blank()); setZones([]); setLintels(DEFAULT_RULE); setSweeps([]); setFinishedFloor(null); setEndShape(null); setTopShape(null); setBottomShape(null); setLean(NO_LEAN); setTaper(NO_TAPER); return; }
     setFinishedFloor(typeof t.props.finishedFloor === 'number' ? t.props.finishedFloor : null);
     setEndShape(typeEndOf(t.props));
-    setWrapTop(topWrapOf(t.props.wrapTop));
+    setTopShape(topShapeOf(t.props));
+    setBottomShape(bottomShapeOf(t.props));
+    loadedEdges.current = { top: JSON.stringify(shaped(topShapeOf(t.props))), bottom: JSON.stringify(shaped(bottomShapeOf(t.props))) };
     setLean(leanValues(t.props));
     setTaper(taperValues(t.props));
     setSweeps(sweepRows(t.props.sweeps, (id) => materialName(model, id)));
@@ -189,7 +197,7 @@ export function WallTypesDialog() {
     if (await confirmAction(t('Reverse the order of the layers? Once the type is saved, its walls swap faces: what is exterior becomes interior.'))) setRows(reverseLayers(rows));
   };
   // Opening a material in Manage → Materials keeps all of this for the way back.
-  const hatchFrom = { kind: 'wallTypes', snapshot: (): Kept => ({ editing, name, rows, zones, lintels, sweeps, params: draft, finishedFloor, endShape, wrapTop, lean, taper }) };
+  const hatchFrom = { kind: 'wallTypes', snapshot: (): Kept => ({ editing, name, rows, zones, lintels, sweeps, params: draft, finishedFloor, endShape, topShape, bottomShape, lean, taper }) };
   const total = rows.reduce((s, r) => s + r.thickness, 0);
   // A layer's own height (report #44): from and up to, over the wall's base; empty, the whole height.
   const height = (v: number | null) => (v != null && v > 0 ? v : null);
@@ -237,9 +245,10 @@ export function WallTypesDialog() {
 
   const save = async () => {
     const sweepList = sweeps.map(sweepJson);
-    if (editing) await execute('architecture.updateWallType', { id: editing, name, layers, zones: zoneJson, lintels, sweeps: sweepList, finishedFloor, endShape: endShape && endShape.shape !== 'straight' ? endShape : null, wrapTop: wrapTop && wrapTop !== 'none' ? wrapTop : null, ...lean, ...taper });
+    if (editing) await execute('architecture.updateWallType', { id: editing, name, layers, zones: zoneJson, lintels, sweeps: sweepList, finishedFloor, endShape: endShape && endShape.shape !== 'straight' ? endShape : null, ...(JSON.stringify(shaped(topShape)) !== loadedEdges.current.top && { topShape: shaped(topShape) }), ...(JSON.stringify(shaped(bottomShape)) !== loadedEdges.current.bottom && { bottomShape: shaped(bottomShape) }), ...lean, ...taper });
+    if (editing) loadedEdges.current = { top: JSON.stringify(shaped(topShape)), bottom: JSON.stringify(shaped(bottomShape)) };
     else {
-      const r = await execute('architecture.createWallType', { name, layers, zones: zoneJson, lintels, sweeps: sweepList, ...(finishedFloor != null && { finishedFloor }), ...(endShape && endShape.shape !== 'straight' && { endShape }), ...(wrapTop && wrapTop !== 'none' && { wrapTop }), ...(lean.lean != null && lean), ...(taper.thicknessTop != null && taper), ...(draft.length ? { params: draftJson(draft) } : {}) }) as { id?: string } | null;
+      const r = await execute('architecture.createWallType', { name, layers, zones: zoneJson, lintels, sweeps: sweepList, ...(finishedFloor != null && { finishedFloor }), ...(endShape && endShape.shape !== 'straight' && { endShape }), ...(shaped(topShape) && { topShape }), ...(shaped(bottomShape) && { bottomShape }), ...(lean.lean != null && lean), ...(taper.thicknessTop != null && taper), ...(draft.length ? { params: draftJson(draft) } : {}) }) as { id?: string } | null;
       if (r?.id) { setDraft([]); setEditing(r.id); useUi.setState({ wallTypeId: r.id }); }
     }
     // The sweeps as saved, with the keys the engine gave the new ones: saved again, the walls keep the same sweeps.
@@ -263,7 +272,7 @@ export function WallTypesDialog() {
   );
   const previewOf = <TypePreview typeClass="IfcWallType" type={{ ...(editing ? { id: editing } : {}), name: name.trim() || 'Preview', layers, zones: zoneJson, lintels, sweeps: sweeps.map(sweepJson) }} highlight={hover} faces />;
   if (frameOn) {
-    const summaries = wallSummaries({ rows, zones, sweeps, finishedFloor, endShape, wrapTop, lean, taper });
+    const summaries = wallSummaries({ rows, zones, sweeps, finishedFloor, endShape, topShape, bottomShape, lean, taper });
     // A layer's other fields, under its row when its chevron is open: the same fields as the old table's columns.
     const layerDetails = (r: Row, i: number) => (
       <>
@@ -344,7 +353,8 @@ export function WallTypesDialog() {
         {group('geometry', 'floor', (<>
           <FrameRow label="Finished floor above base" title={FLOOR_TIP}><LengthField metres={finishedFloor} min={0} max={1} blank testId="type-finished-floor" title={FLOOR_TIP} onCommit={setFinishedFloor} /></FrameRow>
           <FrameRow label="Free ends" title={END_TIP}><EndShapeField testId="type-end-shape" value={endShape} onChange={setEndShape} /></FrameRow>
-          <FrameRow label="Wrap at top" title={TOP_TIP}><TopWrapField testId="type-wrap-top" value={wrapTop} onChange={setWrapTop} /></FrameRow>
+          <FrameRow label="Shape at top" title={TOP_TIP}><EdgeShapeField testId="type-wrap-top" value={topShape} onChange={setTopShape} /></FrameRow>
+          <FrameRow label="Shape at bottom" title={BOTTOM_TIP}><EdgeShapeField bottom testId="type-wrap-bottom" value={bottomShape} onChange={setBottomShape} /></FrameRow>
         </>))}
         {group('geometry', 'lean', (<><TypeLeanFields value={lean} onChange={setLean} /><TypeTaperFields value={taper} onChange={setTaper} layers={rows.map((r) => r.material)} /></>))}
         {group('geometry', 'top', editing ? <WallTypeTop typeId={editing} /> : <p className="muted small">Save the type to set where its walls go up to.</p>)}
@@ -412,8 +422,9 @@ export function WallTypesDialog() {
             <label className="field-line"><span className="eyebrow" title={FLOOR_TIP}>Finished floor above base</span><LengthField metres={finishedFloor} min={0} max={1} blank testId="type-finished-floor" title={FLOOR_TIP} onCommit={setFinishedFloor} /></label>
             {/* Forum topic 396 (decision 1280; in-app report #192's wrap): the shape of its walls' free ends. */}
             <div className="field-line"><span className="eyebrow" title={END_TIP}>Free ends</span><EndShapeField testId="type-end-shape" value={endShape} onChange={setEndShape} /></div>
-            {/* Forum topic 426 (decision 1831): the finish of one face capping its walls' free tops (a parapet, a free-standing wall). */}
-            <div className="field-line"><span className="eyebrow" title={TOP_TIP}>Wrap at top</span><TopWrapField testId="type-wrap-top" value={wrapTop} onChange={setWrapTop} /></div>
+            {/* Forum topic 426 (decision 1831), GitHub #381 (decision 4993): its walls' free tops and bottoms wrapped or returned. */}
+            <div className="field-line"><span className="eyebrow" title={TOP_TIP}>Shape at top</span><EdgeShapeField testId="type-wrap-top" value={topShape} onChange={setTopShape} /></div>
+            <div className="field-line"><span className="eyebrow" title={BOTTOM_TIP}>Shape at bottom</span><EdgeShapeField bottom testId="type-wrap-bottom" value={bottomShape} onChange={setBottomShape} /></div>
             {/* Forum topic 393 (decision 1281): how its walls' layers finish at their doors and windows (each may have its own). */}
             {editing && <div className="field-line"><span className="eyebrow" title={CLOSURE_TIP}>Openings&apos; closure</span>
               <ClosureField ids={[editing]} testId="type-closure" empty="The reveal as each door or window type says" value={(() => { const v = types.find((t) => t.id === editing)?.props.closureId; return typeof v === 'string' ? v : null; })()} /></div>}
