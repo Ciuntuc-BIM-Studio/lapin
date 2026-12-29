@@ -17,6 +17,10 @@ export const LO: Record<string, string> = {
   "In Studio (its tab, or Studio solids selected)": "ໃນ Studio (ແຖບຂອງມັນ ຫຼື ເລືອກວັດຖຸແຂງ Studio)",
   "On every selection": "ໃນທຸກການເລືອກ",
   "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "ຍ້າຍ, ສຳເນົາ ແລະ ໝຸນ ໃນມຸມມອງ 3D ສະແດງຈຸດຈັບຂອງຕົນເອງບໍ່ວ່າທ່ານຈະເລືອກແນວໃດຢູ່ນີ້: ຄລິກລູກສອນ, ສີ່ຫຼ່ຽມ ຫຼື ວົງແຫວນ ຫຼື ກົດ X, Y ຫຼື Z ເພື່ອເລືອກທິດທາງ.",
+  "Dimension value ({unit}){which}: „{moves}” moves, „{stays}” stays": "ຄ່າຂະໜາດ ({unit}){which}: „{moves}” ເຄື່ອນ, „{stays}” ຢູ່ຄືເກົ່າ",
+  "Dimension value ({unit}){which}: „{moves}” and what follows it move, „{stays}” stays": "ຄ່າຂະໜາດ ({unit}){which}: „{moves}” ແລະສິ່ງທີ່ຕາມມາເຄື່ອນ, „{stays}” ຢູ່ຄືເກົ່າ",
+  "Dimension value ({unit}){which}: „{moves}” moves": "ຄ່າຂະໜາດ ({unit}){which}: „{moves}” ເຄື່ອນ",
+  "A click on a dimension's value edits it; with an element selected at one of its ends, that element moves": "ຄລິກທີ່ຄ່າຂອງເສັ້ນບອກຂະໜາດເພື່ອແກ້ໄຂ; ເມື່ອເລືອກອົງປະກອບຢູ່ປາຍໜຶ່ງຂອງມັນ, ອົງປະກອບນັ້ນຈະເຄື່ອນ",
   "The door is wider than the car.": "ປະຕູກວ້າງກວ່າຫ້ອງໂດຍສານ.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "ລິຟບ້ານ (EN 81-41) ແລ່ນໄດ້ສູງສຸດ 0.15 m/s.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "ລິຟບ້ານ (EN 81-41) ບັນທຸກໄດ້ປະມານ 500 kg.",
@@ -14954,6 +14958,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "ເກີນ 0.3, ບໍ່ອະນຸຍາດ: ເສີມຄວາມແຂງຂອງໂຄງສ້າງ.",
 };
 export const LO_PATTERNS: Language['patterns'] = [
+  [/^Both ends of this segment hold on „(.+)”: it cannot move against itself\.$/, (m) => `ທັງສອງປາຍຂອງສ່ວນນີ້ຢຶດຢູ່ກັບ „${m[1]}”: ມັນບໍ່ສາມາດເຄື່ອນທຽບກັບຕົວມັນເອງໄດ້.`],
+  [/^„(.+)” is at neither end of this segment: select what one of its ends holds on, or nothing to drive it as before\.$/, (m) => `„${m[1]}” ບໍ່ຢູ່ປາຍໃດຂອງສ່ວນນີ້: ເລືອກສິ່ງທີ່ປາຍໜຶ່ງຂອງມັນຢຶດຢູ່ ຫຼືບໍ່ເລືອກຫຍັງເພື່ອປ່ຽນຄືເກົ່າ.`],
+  [/^„(.+)” belongs to a link: it is not moved from this project\.$/, (m) => `„${m[1]}” ເປັນຂອງລິ້ງ: ມັນບໍ່ຖືກຍ້າຍຈາກໂຄງການນີ້.`],
+  [/^„(.+)” is in the group „(.+)”: it moves with its group; ungroup it to move it alone\.$/, (m) => `„${m[1]}” ຢູ່ໃນກຸ່ມ „${m[2]}”: ມັນເຄື່ອນພ້ອມກຸ່ມຂອງມັນ; ຍົກເລີກກຸ່ມເພື່ອຍ້າຍມັນຢ່າງດຽວ.`],
+  [/^That would make segment (\d+) cross its neighbour: „(.+)” would pass the next point of the string\.$/, (m) => `ສ່ວນທີ ${m[1]} ຈະຕັດກັບສ່ວນທີ່ຢູ່ຕິດກັນ: „${m[2]}” ຈະຜ່ານຈຸດຕໍ່ໄປຂອງສາຍ.`],
+  [/^„(.+)” slides along its wall only: this dimension does not measure along „(.+)”\.$/, (m) => `„${m[1]}” ເລື່ອນໄດ້ຕາມຝາຂອງມັນເທົ່ານັ້ນ: ເສັ້ນບອກຂະໜາດນີ້ບໍ່ໄດ້ວັດຕາມ „${m[2]}”.`],
+  [/^„(.+)” would leave its wall „(.+)”: it would stand (\d+) mm past its end\.$/, (m) => `„${m[1]}” ຈະອອກຈາກຝາຂອງມັນ „${m[2]}”: ມັນຈະເກີນປາຍຝາ ${m[3]} mm.`],
   // Tools kept to a plan region (forum topic 635, decision 4781).
   [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `ຄລິກພາຍໃນຂອບເຂດແຜນຜັງ „${m[1]}”: ຫ້ອງຖືກຈຳກັດໄວ້ໃນນັ້ນ.`],
   [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `ຫ້ອງທີ່ພົບຢູ່ນັ້ນເກີນຂອບເຂດແຜນຜັງ „${m[1]}”: ປິດມັນພາຍໃນຂອບເຂດ ຫຼື ແຕ້ມມັນ.`],

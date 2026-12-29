@@ -15,6 +15,10 @@ export const TH: Record<string, string> = {
   "In Studio (its tab, or Studio solids selected)": "ในสตูดิโอ (แท็บของสตูดิโอ หรือเลือกโซลิดของสตูดิโอ)",
   "On every selection": "ทุกส่วนที่เลือก",
   "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "ย้าย คัดลอก และหมุน ในมุมมอง 3D แสดงจุดจับของตัวเองไม่ว่าคุณจะเลือกอะไรที่นี่: คลิกลูกศร สี่เหลี่ยม หรือวงแหวน หรือกด X, Y หรือ Z เพื่อเลือกทิศทาง.",
+  "Dimension value ({unit}){which}: „{moves}” moves, „{stays}” stays": "ค่ามิติ ({unit}){which}: „{moves}” ย้าย, „{stays}” อยู่ที่เดิม",
+  "Dimension value ({unit}){which}: „{moves}” and what follows it move, „{stays}” stays": "ค่ามิติ ({unit}){which}: „{moves}” และสิ่งที่ตามมาย้าย, „{stays}” อยู่ที่เดิม",
+  "Dimension value ({unit}){which}: „{moves}” moves": "ค่ามิติ ({unit}){which}: „{moves}” ย้าย",
+  "A click on a dimension's value edits it; with an element selected at one of its ends, that element moves": "คลิกที่ค่าของมิติเพื่อแก้ไข เมื่อเลือกองค์ประกอบไว้ที่ปลายด้านหนึ่งของมิติ องค์ประกอบนั้นจะย้าย",
   "The door is wider than the car.": "ประตูกว้างกว่าห้องโดยสาร.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "ลิฟต์บ้าน (EN 81-41) วิ่งได้ไม่เกิน 0.15 m/s.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "ลิฟต์บ้าน (EN 81-41) รับน้ำหนักได้ราว 500 kg.",
@@ -21077,6 +21081,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "เกิน 0.3 ไม่อนุญาต: เพิ่มความแข็งของโครงสร้าง.",
 };
 export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Both ends of this segment hold on „(.+)”: it cannot move against itself\.$/, (m) => `ปลายทั้งสองของส่วนนี้ยึดอยู่กับ „${m[1]}”: มันไม่สามารถเคลื่อนที่เทียบกับตัวเองได้`],
+  [/^„(.+)” is at neither end of this segment: select what one of its ends holds on, or nothing to drive it as before\.$/, (m) => `„${m[1]}” ไม่ได้อยู่ที่ปลายใดของส่วนนี้: เลือกสิ่งที่ปลายด้านหนึ่งยึดอยู่ หรือไม่เลือกอะไรเพื่อเปลี่ยนแบบเดิม`],
+  [/^„(.+)” belongs to a link: it is not moved from this project\.$/, (m) => `„${m[1]}” เป็นของลิงก์: จะไม่ถูกย้ายจากโครงการนี้`],
+  [/^„(.+)” is in the group „(.+)”: it moves with its group; ungroup it to move it alone\.$/, (m) => `„${m[1]}” อยู่ในกลุ่ม „${m[2]}”: มันย้ายไปพร้อมกลุ่ม; ยกเลิกกลุ่มเพื่อย้ายมันเพียงลำพัง`],
+  [/^That would make segment (\d+) cross its neighbour: „(.+)” would pass the next point of the string\.$/, (m) => `ส่วนที่ ${m[1]} จะตัดกับส่วนข้างเคียง: „${m[2]}” จะผ่านจุดถัดไปของสายมิติ`],
+  [/^„(.+)” slides along its wall only: this dimension does not measure along „(.+)”\.$/, (m) => `„${m[1]}” เลื่อนได้ตามผนังของมันเท่านั้น: มิตินี้ไม่ได้วัดตามแนว „${m[2]}”`],
+  [/^„(.+)” would leave its wall „(.+)”: it would stand (\d+) mm past its end\.$/, (m) => `„${m[1]}” จะออกนอกผนังของมัน „${m[2]}”: จะเลยปลายผนังไป ${m[3]} mm`],
   // Tools kept to a plan region (forum topic 635, decision 4781).
   [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `คลิกภายในขอบเขตแปลน „${m[1]}”: ห้องถูกจำกัดไว้ในนั้น.`],
   [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `ห้องที่พบที่นั่นเลยขอบเขตแปลน „${m[1]}”: ปิดมันภายในขอบเขต หรือวาดมัน.`],

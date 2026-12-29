@@ -79,6 +79,7 @@ import { isReferenceView, shownReferenceViews, useDrawings, referenceUseIn } fro
 import { isViewReference, nextTraceReference, referenceViews, storeysByHeight, toggleTrace, useTraceRef } from './traceReference';
 import { setUnderlay, setViewUnderlayStyle, tintMatrix, useUnderlay, useUnderlayStyle, viewUnderlayStyle, type UnderlayStyle } from './underlay';
 import { doubleClickEdit } from './doubleClickEdit';
+import { dimensionValueAt, editDimension } from './dimensionEdit';
 import { CadOverlay } from './cad/canvas';
 import { Crosshair } from './Crosshair';
 import { placeAlong, placeAlongStepped, useStepAlong } from '../platform/anchor';
@@ -882,6 +883,15 @@ export function PlanView() {
     if (step) { void feedPoint(clickPoint(step, raw, p), undefined, step.snap ? p : undefined); acquire(p); return; }
     if (tool?.gesture) acquire(p);
     if (!tool?.gesture) {
+      // A plain click on a dimension's value asks for it and keeps the selection: the element selected at one end of the
+      // segment moves, the other end stays (forum topic 404, post 8; decision 4947).
+      const value = !add && !leaf && !(mods && (mods.shift || mods.ctrl || mods.alt)) && !scope ? dimensionValueAt(raw, 12 / view.scale, drawing?.marks, nodes, useUi.getState().selected) : null;
+      if (value) {
+        const sel = useUi.getState().selected;
+        // One that cannot drive (no end held, a radius…) is selected as before.
+        void editDimension(value.id, undefined, { segment: value.segment, selected: sel }).then((taken) => { if (!taken) pickClick(value.id, { add, leaf }); });
+        return;
+      }
       // A member of a group picks the group (docs/groups.md); drilling, a part its wholes first (platform/assemblies.ts).
       const hitId = pick(raw, undefined, true)?.id;
       // A plain click on a side of what is already selected: its edge palette (forum topic 375), not the pick again.

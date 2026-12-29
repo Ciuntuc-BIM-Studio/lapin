@@ -17,6 +17,10 @@ export const ZH: Record<string, string> = {
   "In Studio (its tab, or Studio solids selected)": "在 Studio 中（其选项卡，或选中 Studio 实体）",
   "On every selection": "在每个选择上",
   "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "无论此处如何选择，3D 视图中的移动、复制和旋转都会显示各自的控制柄：单击箭头、方块或圆环，或按 X、Y 或 Z 来选择方向。",
+  "Dimension value ({unit}){which}: „{moves}” moves, „{stays}” stays": "尺寸值（{unit}）{which}：„{moves}” 移动，„{stays}” 不动",
+  "Dimension value ({unit}){which}: „{moves}” and what follows it move, „{stays}” stays": "尺寸值（{unit}）{which}：„{moves}” 及其后的对象移动，„{stays}” 不动",
+  "Dimension value ({unit}){which}: „{moves}” moves": "尺寸值（{unit}）{which}：„{moves}” 移动",
+  "A click on a dimension's value edits it; with an element selected at one of its ends, that element moves": "单击尺寸的数值即可编辑；若在其某一端选中了构件，则移动该构件",
   "The door is wider than the car.": "门比轿厢宽。",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "家用电梯（EN 81-41）速度最多 0.15 m/s。",
   "A home lift (EN 81-41) carries up to about 500 kg.": "家用电梯（EN 81-41）载重约 500 kg 以内。",
@@ -14892,6 +14896,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "超过 0.3，不允许：请加强结构刚度。",
 };
 export const ZH_PATTERNS: Language['patterns'] = [
+  [/^Both ends of this segment hold on „(.+)”: it cannot move against itself\.$/, (m) => `此段的两端都附着在 „${m[1]}” 上：它无法相对于自身移动。`],
+  [/^„(.+)” is at neither end of this segment: select what one of its ends holds on, or nothing to drive it as before\.$/, (m) => `„${m[1]}” 不在此段的任一端：请选择其某一端所附着的对象，或不选任何对象以照旧修改。`],
+  [/^„(.+)” belongs to a link: it is not moved from this project\.$/, (m) => `„${m[1]}” 属于链接：不会从本项目中移动。`],
+  [/^„(.+)” is in the group „(.+)”: it moves with its group; ungroup it to move it alone\.$/, (m) => `„${m[1]}” 在组 „${m[2]}” 中：它随组一起移动；解组后才能单独移动。`],
+  [/^That would make segment (\d+) cross its neighbour: „(.+)” would pass the next point of the string\.$/, (m) => `这样第 ${m[1]} 段会与相邻段交叉：„${m[2]}” 会越过尺寸串的下一个点。`],
+  [/^„(.+)” slides along its wall only: this dimension does not measure along „(.+)”\.$/, (m) => `„${m[1]}” 只能沿其墙体滑动：此尺寸并非沿 „${m[2]}” 测量。`],
+  [/^„(.+)” would leave its wall „(.+)”: it would stand (\d+) mm past its end\.$/, (m) => `„${m[1]}” 会离开其墙体 „${m[2]}”：将超出墙端 ${m[3]} mm。`],
   // Tools kept to a plan region (forum topic 635, decision 4781).
   [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `请在平面区域„${m[1]}”内部单击：房间限制在其中。`],
   [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `在那里找到的房间超出了平面区域„${m[1]}”：请在区域内将其封闭，或绘制它。`],

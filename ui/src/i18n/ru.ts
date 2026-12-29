@@ -17,6 +17,10 @@ export const RU: Record<string, string> = {
   "In Studio (its tab, or Studio solids selected)": "В Studio (его вкладка или выбраны тела Studio)",
   "On every selection": "При любом выборе",
   "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "Переместить, Копировать и Повернуть в 3D-виде показывают собственные ручки независимо от того, что вы выберете здесь: щёлкните стрелку, квадрат или кольцо либо нажмите X, Y или Z, чтобы выбрать направление.",
+  "Dimension value ({unit}){which}: „{moves}” moves, „{stays}” stays": "Значение размера ({unit}){which}: „{moves}” перемещается, „{stays}” остаётся",
+  "Dimension value ({unit}){which}: „{moves}” and what follows it move, „{stays}” stays": "Значение размера ({unit}){which}: „{moves}” и то, что за ним, перемещаются, „{stays}” остаётся",
+  "Dimension value ({unit}){which}: „{moves}” moves": "Значение размера ({unit}){which}: „{moves}” перемещается",
+  "A click on a dimension's value edits it; with an element selected at one of its ends, that element moves": "Щелчок по значению размера открывает его для правки; если на одном из его концов выбран элемент, перемещается этот элемент",
   "The door is wider than the car.": "Дверь шире кабины.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Домашний лифт (EN 81-41) движется не быстрее 0,15 м/с.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "Домашний лифт (EN 81-41) поднимает примерно до 500 кг.",
@@ -21062,6 +21066,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "выше 0.3, недопустимо: усильте жёсткость конструкции.",
 };
 export const RU_PATTERNS: Language['patterns'] = [
+  [/^Both ends of this segment hold on „(.+)”: it cannot move against itself\.$/, (m) => `Оба конца этого сегмента привязаны к „${m[1]}”: он не может сместиться относительно самого себя.`],
+  [/^„(.+)” is at neither end of this segment: select what one of its ends holds on, or nothing to drive it as before\.$/, (m) => `„${m[1]}” не находится ни на одном конце этого сегмента: выберите то, к чему привязан один из его концов, или ничего, чтобы изменить размер как раньше.`],
+  [/^„(.+)” belongs to a link: it is not moved from this project\.$/, (m) => `„${m[1]}” принадлежит связи: он не перемещается из этого проекта.`],
+  [/^„(.+)” is in the group „(.+)”: it moves with its group; ungroup it to move it alone\.$/, (m) => `„${m[1]}” входит в группу „${m[2]}”: он перемещается вместе с группой; разгруппируйте, чтобы переместить его отдельно.`],
+  [/^That would make segment (\d+) cross its neighbour: „(.+)” would pass the next point of the string\.$/, (m) => `Тогда сегмент ${m[1]} пересёк бы соседний: „${m[2]}” прошёл бы следующую точку цепочки.`],
+  [/^„(.+)” slides along its wall only: this dimension does not measure along „(.+)”\.$/, (m) => `„${m[1]}” скользит только вдоль своей стены: этот размер измеряет не вдоль „${m[2]}”.`],
+  [/^„(.+)” would leave its wall „(.+)”: it would stand (\d+) mm past its end\.$/, (m) => `„${m[1]}” вышел бы за пределы своей стены „${m[2]}”: он оказался бы на ${m[3]} мм за её концом.`],
   // Tools kept to a plan region (forum topic 635, decision 4781).
   [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `Щёлкните внутри области плана „${m[1]}”: помещение остаётся в ней.`],
   [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `Найденное там помещение выходит за область плана „${m[1]}”: замкните его внутри области или нарисуйте.`],

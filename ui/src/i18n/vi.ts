@@ -34,6 +34,10 @@ export const VI: Record<string, string> = {
   "In Studio (its tab, or Studio solids selected)": "Trong Studio (tab của Studio, hoặc khối đặc Studio được chọn)",
   "On every selection": "Trên mọi vùng chọn",
   "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "Di chuyển, Sao chép và Xoay trong chế độ xem 3D hiện tay nắm riêng của chúng dù bạn chọn gì ở đây: nhấp vào một mũi tên, một hình vuông hoặc một vòng, hoặc nhấn X, Y hay Z để chọn hướng.",
+  "Dimension value ({unit}){which}: „{moves}” moves, „{stays}” stays": "Giá trị kích thước ({unit}){which}: „{moves}” di chuyển, „{stays}” giữ nguyên",
+  "Dimension value ({unit}){which}: „{moves}” and what follows it move, „{stays}” stays": "Giá trị kích thước ({unit}){which}: „{moves}” và những gì theo sau di chuyển, „{stays}” giữ nguyên",
+  "Dimension value ({unit}){which}: „{moves}” moves": "Giá trị kích thước ({unit}){which}: „{moves}” di chuyển",
+  "A click on a dimension's value edits it; with an element selected at one of its ends, that element moves": "Nhấp vào giá trị của một kích thước để sửa nó; khi một phần tử được chọn ở một đầu của nó, phần tử đó di chuyển",
   "The door is wider than the car.": "Cửa rộng hơn cabin.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Thang gia đình (EN 81-41) chạy tối đa 0,15 m/s.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "Thang gia đình (EN 81-41) chở tối đa khoảng 500 kg.",
@@ -21101,6 +21105,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "trên 0.3, không được phép: hãy tăng độ cứng cho kết cấu.",
 };
 export const VI_PATTERNS: Language['patterns'] = [
+  [/^Both ends of this segment hold on „(.+)”: it cannot move against itself\.$/, (m) => `Cả hai đầu của đoạn này đều bám vào „${m[1]}”: nó không thể di chuyển so với chính nó.`],
+  [/^„(.+)” is at neither end of this segment: select what one of its ends holds on, or nothing to drive it as before\.$/, (m) => `„${m[1]}” không ở đầu nào của đoạn này: hãy chọn thứ mà một đầu của nó bám vào, hoặc không chọn gì để thay đổi như trước.`],
+  [/^„(.+)” belongs to a link: it is not moved from this project\.$/, (m) => `„${m[1]}” thuộc về một liên kết: nó không được di chuyển từ dự án này.`],
+  [/^„(.+)” is in the group „(.+)”: it moves with its group; ungroup it to move it alone\.$/, (m) => `„${m[1]}” ở trong nhóm „${m[2]}”: nó di chuyển cùng nhóm; hãy bỏ nhóm để di chuyển riêng nó.`],
+  [/^That would make segment (\d+) cross its neighbour: „(.+)” would pass the next point of the string\.$/, (m) => `Khi đó đoạn ${m[1]} sẽ cắt qua đoạn bên cạnh: „${m[2]}” sẽ vượt qua điểm kế tiếp của chuỗi.`],
+  [/^„(.+)” slides along its wall only: this dimension does not measure along „(.+)”\.$/, (m) => `„${m[1]}” chỉ trượt dọc theo tường của nó: kích thước này không đo dọc theo „${m[2]}”.`],
+  [/^„(.+)” would leave its wall „(.+)”: it would stand (\d+) mm past its end\.$/, (m) => `„${m[1]}” sẽ ra khỏi tường „${m[2]}” của nó: nó sẽ vượt quá đầu tường ${m[3]} mm.`],
   // Tools kept to a plan region (forum topic 635, decision 4781).
   [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `Nhấp vào bên trong vùng mặt bằng „${m[1]}”: phòng được giữ trong đó.`],
   [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `Phòng tìm thấy ở đó vượt ra ngoài vùng mặt bằng „${m[1]}”: hãy khép kín nó bên trong vùng, hoặc vẽ nó.`],

@@ -26,6 +26,10 @@ export const JA: Record<string, string> = {
   "In Studio (its tab, or Studio solids selected)": "Studioのみ(Studioのタブ、またはStudioソリッドの選択時)",
   "On every selection": "すべての選択",
   "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "3Dビューの移動、コピー、回転は、ここでの設定に関係なく独自のハンドルを表示します。矢印、四角形、リングをクリックするか、X、Y、Zを押して方向を選択してください。",
+  "Dimension value ({unit}){which}: „{moves}” moves, „{stays}” stays": "寸法値（{unit}）{which}：„{moves}” が移動し、„{stays}” はそのまま",
+  "Dimension value ({unit}){which}: „{moves}” and what follows it move, „{stays}” stays": "寸法値（{unit}）{which}：„{moves}” とその後に続くものが移動し、„{stays}” はそのまま",
+  "Dimension value ({unit}){which}: „{moves}” moves": "寸法値（{unit}）{which}：„{moves}” が移動",
+  "A click on a dimension's value edits it; with an element selected at one of its ends, that element moves": "寸法の値をクリックすると編集できます。その端のいずれかにある要素を選択していれば、その要素が移動します",
   "The door is wider than the car.": "戸がかごより広くなっています。",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "ホームエレベーター（EN 81-41）の速度は最大 0.15 m/s です。",
   "A home lift (EN 81-41) carries up to about 500 kg.": "ホームエレベーター（EN 81-41）の積載は約 500 kg までです。",
@@ -21408,6 +21412,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "0.3を超えると不可：構造の剛性を高めてください。",
 };
 export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Both ends of this segment hold on „(.+)”: it cannot move against itself\.$/, (m) => `このセグメントの両端が „${m[1]}” に付いています：自分自身に対しては移動できません。`],
+  [/^„(.+)” is at neither end of this segment: select what one of its ends holds on, or nothing to drive it as before\.$/, (m) => `„${m[1]}” はこのセグメントのどちらの端にもありません：端のいずれかが付いているものを選択するか、何も選択せずに従来どおり変更してください。`],
+  [/^„(.+)” belongs to a link: it is not moved from this project\.$/, (m) => `„${m[1]}” はリンクに属しています：このプロジェクトからは移動しません。`],
+  [/^„(.+)” is in the group „(.+)”: it moves with its group; ungroup it to move it alone\.$/, (m) => `„${m[1]}” はグループ „${m[2]}” に含まれています：グループと一緒に移動します。単独で移動するにはグループを解除してください。`],
+  [/^That would make segment (\d+) cross its neighbour: „(.+)” would pass the next point of the string\.$/, (m) => `セグメント ${m[1]} が隣と交差します：„${m[2]}” が寸法列の次の点を越えてしまいます。`],
+  [/^„(.+)” slides along its wall only: this dimension does not measure along „(.+)”\.$/, (m) => `„${m[1]}” は壁に沿ってのみスライドします：この寸法は „${m[2]}” に沿って測っていません。`],
+  [/^„(.+)” would leave its wall „(.+)”: it would stand (\d+) mm past its end\.$/, (m) => `„${m[1]}” が壁 „${m[2]}” からはみ出します：端から ${m[3]} mm 外に出てしまいます。`],
   // Tools kept to a plan region (forum topic 635, decision 4781).
   [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `平面図領域„${m[1]}”の内側をクリックしてください：部屋はその中に限定されます。`],
   [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `そこで見つかった部屋は平面図領域„${m[1]}”の外にはみ出します：領域内で閉じるか、描いてください。`],

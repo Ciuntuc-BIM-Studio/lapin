@@ -25,6 +25,10 @@ export const LT: Record<string, string> = {
   "In Studio (its tab, or Studio solids selected)": "Studijoje (jos skirtukas arba pasirinkti Studijos kietieji kūnai)",
   "On every selection": "Ant kiekvieno pasirinkimo",
   "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "Perkelti, Kopijuoti ir Pasukti 3D rodinyje rodo savo rankenėles, ką bepasirinktumėte čia: spustelėkite rodyklę, kvadratą ar žiedą arba paspauskite X, Y ar Z, kad pasirinktumėte kryptį.",
+  "Dimension value ({unit}){which}: „{moves}” moves, „{stays}” stays": "Matmens vertė ({unit}){which}: „{moves}” juda, „{stays}” lieka",
+  "Dimension value ({unit}){which}: „{moves}” and what follows it move, „{stays}” stays": "Matmens vertė ({unit}){which}: „{moves}” ir tai, kas eina po jo, juda, „{stays}” lieka",
+  "Dimension value ({unit}){which}: „{moves}” moves": "Matmens vertė ({unit}){which}: „{moves}” juda",
+  "A click on a dimension's value edits it; with an element selected at one of its ends, that element moves": "Spustelėjus matmens vertę, ji redaguojama; jei viename jo gale pasirinktas elementas, juda tas elementas",
   "The door is wider than the car.": "Durys platesnės už kabiną.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Namų liftas (EN 81-41) važiuoja ne greičiau kaip 0,15 m/s.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "Namų liftas (EN 81-41) kelia iki maždaug 500 kg.",
@@ -21037,6 +21041,13 @@ const LT5D_TAILS: Record<string, string> = {
 };
 
 export const LT_PATTERNS: Language['patterns'] = [
+  [/^Both ends of this segment hold on „(.+)”: it cannot move against itself\.$/, (m) => `Abu šio segmento galai laikosi „${m[1]}”: jis negali judėti savęs atžvilgiu.`],
+  [/^„(.+)” is at neither end of this segment: select what one of its ends holds on, or nothing to drive it as before\.$/, (m) => `„${m[1]}” nėra nė viename šio segmento gale: pasirinkite tai, ko laikosi vienas jo galų, arba nieko, kad keistumėte kaip anksčiau.`],
+  [/^„(.+)” belongs to a link: it is not moved from this project\.$/, (m) => `„${m[1]}” priklauso nuorodai: jis nekeliamas iš šio projekto.`],
+  [/^„(.+)” is in the group „(.+)”: it moves with its group; ungroup it to move it alone\.$/, (m) => `„${m[1]}” yra grupėje „${m[2]}”: jis juda su savo grupe; išgrupuokite, kad perkeltumėte jį vieną.`],
+  [/^That would make segment (\d+) cross its neighbour: „(.+)” would pass the next point of the string\.$/, (m) => `Tada segmentas ${m[1]} kirstų savo kaimyną: „${m[2]}” peržengtų kitą grandinės tašką.`],
+  [/^„(.+)” slides along its wall only: this dimension does not measure along „(.+)”\.$/, (m) => `„${m[1]}” slysta tik išilgai savo sienos: šis matmuo nematuoja išilgai „${m[2]}”.`],
+  [/^„(.+)” would leave its wall „(.+)”: it would stand (\d+) mm past its end\.$/, (m) => `„${m[1]}” išeitų iš savo sienos „${m[2]}”: jis būtų ${m[3]} mm už jos galo.`],
   // Tools kept to a plan region (forum topic 635, decision 4781).
   [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `Spustelėkite plano srities „${m[1]}” viduje: patalpa laikoma joje.`],
   [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `Ten rasta patalpa išeina už plano srities „${m[1]}”: uždarykite ją srities viduje arba nubraižykite.`],

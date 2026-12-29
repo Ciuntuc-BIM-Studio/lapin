@@ -484,7 +484,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             var view = Views.Find(ctx.Model, dim.Str("viewId") ?? "") ?? throw new CommandException("The dimension's view is gone.");
             var (drawing, spec, problem) = Views.Generate(ctx.Query, view);
             if (drawing == null || spec == null) throw new CommandException(problem ?? "The view cannot be drawn.");
-            Dimensions.Drive(ctx, dim, drawing, spec.Kind, value, (int)(Json.Number(a["segment"]) ?? 0));
+            // move (forum topic 404, decision 4947): the element selected, whose end alone moves.
+            Dimensions.Drive(ctx, dim, drawing, spec.Kind, value, (int)(Json.Number(a["segment"]) ?? 0), (string?)a["move"] is { Length: > 0 } mv ? mv : null);
             return null;
         });
 
@@ -761,9 +762,17 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             if (values.Count == 0) return null;
             var segment = Json.Number(a["segment"]) is { } sg ? Math.Clamp((int)sg, 0, values.Count - 1)
                 : a["at"] is JsonArray && Dimensions.Lay(dim, pts) is { } lay ? Dimensions.SegmentAt(lay, P(a["at"])) : 0;
-            var refs = Dimensions.Stations(dim).Select(s => s.Ref).ToList();
+            var stations = Dimensions.Stations(dim);
+            var refs = stations.Select(s => s.Ref).ToList();
+            // Who moves when the value is typed, with the element selected (move) or not, and why it cannot (forum topic 404, decision 4947).
+            var plan = Dimensions.PlanDrive(q.Model, stations, segment, (string?)a["move"] is { Length: > 0 } mv ? mv : null);
+            JsonNode Named(DimEndRef r) { var (id, name) = Dimensions.Shown(q.Model, r); return new JsonObject { ["id"] = id, ["name"] = name }; }
             return new JsonObject
             {
+                ["ends"] = new JsonArray(refs.Select(r => r == null ? null : (JsonNode)new JsonArray(Dimensions.EndIds(q.Model, r).Select(x => (JsonNode)x).ToArray())).ToArray()),
+                ["moves"] = new JsonArray(plan.Movers.GroupBy(r => Dimensions.Shown(q.Model, r).Id).Select(g => Named(g.First())).ToArray()),
+                ["stays"] = plan.Stays is { } st ? new JsonArray(Named(st)) : new JsonArray(),
+                ["refused"] = plan.Refused,
                 ["value"] = values[segment], ["values"] = new JsonArray(values.Select(v => (JsonNode)v).ToArray()), ["segment"] = segment, ["segments"] = values.Count,
                 ["orphan"] = orphan, ["driving"] = refs[segment] != null || refs[segment + 1] != null,
                 ["drives"] = new JsonArray(values.Select((_, i) => (JsonNode)(refs[i] != null || refs[i + 1] != null)).ToArray()),

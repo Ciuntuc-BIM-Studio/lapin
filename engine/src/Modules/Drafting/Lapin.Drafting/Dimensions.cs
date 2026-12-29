@@ -1105,13 +1105,82 @@ public static class Dimensions
     static string Key(DimEndRef r) => r.Kind switch { "grid" => $"{r.Element}:{r.Tag}", "vertex" => $"{r.Element}#{(int)r.S}", _ => r.Element };
 
     /// <summary>
+    /// The ids a selection holds an end's element by (forum topic 404, decision 4947): the element, a grid axis as the grid and
+    /// as its axis (<c>grid#tag</c>), an opening as itself and the door or window filling it.
+    /// </summary>
+    public static List<string> EndIds(IModelView m, DimEndRef r)
+    {
+        var ids = new List<string> { r.Element };
+        if (r.Kind == "grid") { ids.Add($"{r.Element}#{r.Tag}"); return ids; }
+        if (r.Kind == "vertex") return ids;
+        if (OpeningOf(m, r.Element) is { } o)
+        {
+            if (!ids.Contains(o.Id)) ids.Add(o.Id);
+            foreach (var fill in m.RelatedOf(o.Id, IfcClass.RelFillsElement)) if (!ids.Contains(fill.Id)) ids.Add(fill.Id);
+        }
+        return ids;
+    }
+
+    /// <summary>What an end shows the user as: a door or window rather than its opening, a grid's axis by its tag.</summary>
+    public static (string Id, string Name) Shown(IModelView m, DimEndRef r)
+    {
+        if (r.Kind == "grid") return ($"{r.Element}#{r.Tag}", $"Axis {r.Tag}");
+        var ids = EndIds(m, r);
+        var e = ids.Select(m.Get).OfType<Entity>().LastOrDefault(x => x.Class != IfcClass.OpeningElement) ?? m.Get(r.Element);
+        return (e?.Id ?? r.Element, e?.Name ?? r.Element);
+    }
+
+    /// <summary>
+    /// Who moves when a segment is driven (forum topic 404, decision 4947): with <paramref name="mover"/> (the element selected),
+    /// that end alone, the other staying (<c>Sign</c> −1: the first end moves); without, as before: the second end's element and
+    /// every later one held, else the first alone. <c>Refused</c> says why it cannot, before any value is typed.
+    /// </summary>
+    public sealed record DrivePlan(List<DimEndRef> Movers, int Sign, DimEndRef? Stays, string? Refused);
+
+    public static DrivePlan PlanDrive(IModelView m, IReadOnlyList<(Vec2 P, DimEndRef? Ref)> stations, int segment, string? mover)
+    {
+        if (segment < 0 || segment + 1 >= stations.Count) return new([], 1, null, "The dimension has no such segment.");
+        var refA = stations[segment].Ref;
+        var refB = stations[segment + 1].Ref;
+        if (mover == null)
+        {
+            if (refB != null)
+            {
+                var later = stations.Skip(segment + 1).Select(s => s.Ref).OfType<DimEndRef>().ToList();
+                var same = refA != null && later.Any(r => Key(r) == Key(refA));
+                return new(later, 1, refA, same ? "Both ends hold on the same element: it cannot move against itself." : null);
+            }
+            if (refA != null) return new([refA], -1, null, null);
+            return new([], 1, null, "Neither end holds on an element: there is nothing to move.");
+        }
+        var name = m.Get(mover)?.Name ?? mover;
+        var onA = refA != null && EndIds(m, refA).Contains(mover);
+        var onB = refB != null && EndIds(m, refB).Contains(mover);
+        if (onA && onB) return new([], 1, null, $"Both ends of this segment hold on „{name}”: it cannot move against itself.");
+        if (!onA && !onB) return new([], 1, null, $"„{name}” is at neither end of this segment: select what one of its ends holds on, or nothing to drive it as before.");
+        var r = onB ? refB! : refA!;
+        var stays = onB ? refA : refB;
+        foreach (var e in EndIds(m, r).Select(m.Get).OfType<Entity>())
+        {
+            if (Pins.Is(e)) return new([], 1, null, Pins.Message(e));
+            if (e.Str(Links.Key) != null) return new([], 1, null, $"„{e.Name}” belongs to a link: it is not moved from this project.");
+            if (Groups.Of(m, e.Id) is { } g) return new([], 1, null, $"„{e.Name}” is in the group „{g.Name}”: it moves with its group; ungroup it to move it alone.");
+        }
+        return new([r], onB ? 1 : -1, stays, null);
+    }
+
+    /// <summary>
     /// A string's segment driven to <paramref name="value"/>: what its second
     /// point holds on moves along the string, and so does what every later
     /// point holds on, so the other segments keep theirs (when the second point
-    /// is free, what the first holds on moves instead, alone). The stored
-    /// points follow: those that moved are kept where they went.
+    /// is free, what the first holds on moves instead, alone). With
+    /// <paramref name="mover"/> (the element selected: forum topic 404, decision
+    /// 4947), only the end that holds on it moves, the other staying; refused
+    /// when it is at neither end or both, pinned, linked or grouped, or when a
+    /// point would cross its neighbour. The stored points follow: those that
+    /// moved are kept where they went.
     /// </summary>
-    public static void Drive(ICommandContext ctx, Entity dim, ViewDrawing d, string viewKind, double value, int segment = 0)
+    public static void Drive(ICommandContext ctx, Entity dim, ViewDrawing d, string viewKind, double value, int segment = 0, string? mover = null)
     {
         var m = ctx.Model;
         var stations = Stations(dim);
@@ -1119,33 +1188,32 @@ public static class Dimensions
         var (pts, orphan) = Points(m, viewKind, dim, d);
         if (orphan) throw new CommandException("The dimension lost its element: free it first.");
         if (Along(dim, pts) is not { } u) throw new CommandException("The dimension measures nothing.");
+        var plan = PlanDrive(m, stations, segment, mover);
+        if (plan.Refused != null) throw new CommandException(plan.Refused);
         var signed = Vec2.Dot(pts[segment + 1] - pts[segment], u);
         var delta = value - Math.Abs(signed);
         if (Math.Abs(delta) < 1e-9) return;
         var dir = u * Math.Sign(signed == 0 ? 1 : signed);
-        var refA = stations[segment].Ref;
-        var refB = stations[segment + 1].Ref;
-        // The points that go: the second and every later one that holds on something; else the first alone.
-        var movers = new List<DimEndRef>();
-        var push = dir * delta;
-        if (refB != null) { for (var i = segment + 1; i < stations.Count; i++) if (stations[i].Ref is { } r) movers.Add(r); }
-        else if (refA != null) { movers.Add(refA); push = dir * -delta; }
-        else throw new CommandException("Neither end holds on an element: there is nothing to move.");
-        var anchor = refB != null ? refA : null;
-        var moved = new HashSet<string>();
-        foreach (var r in movers)
+        var push = dir * (delta * plan.Sign);
+        var keys = plan.Movers.Select(Key).ToHashSet();
+        // A point goes with what it holds on, an opening's with its wall too.
+        bool Goes(DimEndRef? r) => r != null && (keys.Contains(Key(r)) || (r.Kind == "opening" && HostOf(m, r.Element) is { } host && keys.Contains(host.Id)));
+        var next = stations.Select((s, i) => (P: Goes(s.Ref) ? pts[i] + push : pts[i], s.Ref)).ToList();
+        // No point may pass its neighbour: the string keeps its order.
+        for (var i = 0; i + 1 < pts.Count; i++)
         {
-            if (anchor != null && Key(anchor) == Key(r)) throw new CommandException("Both ends hold on the same element: it cannot move against itself.");
-            if (!moved.Add(Key(r))) continue;
-            Move(ctx, r, push);
+            var was = Vec2.Dot(pts[i + 1] - pts[i], u);
+            var now = Vec2.Dot(next[i + 1].P - next[i].P, u);
+            if (Math.Abs(was) > 1e-9 && (Math.Sign(now) != Math.Sign(was) || Math.Abs(now) < 1e-6))
+                throw new CommandException($"That would make segment {i + 1} cross its neighbour: „{Shown(m, plan.Movers[0]).Name}” would pass the next point of the string.");
         }
+        foreach (var r in plan.Movers.GroupBy(Key).Select(g => g.First())) Move(ctx, r, push);
         // The stored points as drawn now, those whose element moved where they went: they stay true for the grips.
-        var next = stations.Select((s, i) => (s.Ref is { } r && moved.Contains(Key(r)) ? pts[i] + push : pts[i], s.Ref)).ToList();
-        if (ctx.Model.Get(dim.Id) is { } now)
+        if (ctx.Model.Get(dim.Id) is { } now2)
         {
-            var attrs = now.CloneAttrs();
-            Write(attrs, next);
-            ctx.Replace(now.With(attrs: attrs));
+            var attrs = now2.CloneAttrs();
+            Write(attrs, next.Select(x => (x.P, x.Ref)).ToList());
+            ctx.Replace(now2.With(attrs: attrs));
         }
     }
 
@@ -1171,18 +1239,33 @@ public static class Dimensions
             Cad.Drafts.Set(ctx, draft!, Cad.Drafts.ShapeOf(draft!) is Cad.Line ? new Cad.Line(pts[0], pts[1]) : new Cad.Polyline(pts, ((Cad.Polyline)Cad.Drafts.ShapeOf(draft!)!).Closed));
             return;
         }
-        if (r.Kind == "opening")
+        // An opening, a door or a window slides along its wall (the wall stays: forum topic 404, decision 4947).
+        if (r.Kind == "opening" || (OpeningOf(ctx.Model, r.Element) is { } filled && HostOf(ctx.Model, filled.Id) != null))
         {
-            // An opening slides along its wall: what the string drives moves its place.
             var o = OpeningOf(ctx.Model, r.Element) ?? throw new CommandException("The dimension's opening is gone.");
-            var f = HostOf(ctx.Model, o.Id) is { } host ? Frame(host) : null;
-            if (f == null) throw new CommandException("The dimension's opening has no wall to slide along.");
+            var host = HostOf(ctx.Model, o.Id);
+            var f = host != null ? Frame(host) : null;
+            if (host == null || f == null) throw new CommandException("The dimension's opening has no wall to slide along.");
+            var shown = Shown(ctx.Model, r).Name;
+            foreach (var x in EndIds(ctx.Model, r).Select(ctx.Model.Get).OfType<Entity>()) if (Pins.Is(x)) throw Refusal.PinnedElement(x);
+            var s = Vec2.Dot(by, f.Value.U);
+            if (by.Length > 1e-9 && Math.Abs(s) < by.Length * (1 - 1e-6))
+                throw new CommandException($"„{shown}” slides along its wall only: this dimension does not measure along „{host.Name}”.");
+            var along = o.Num("along") + s;
+            // It must stay in its wall: its width from the plan's openings, its wall's length along its axis.
+            var width = ctx.Services.All<IWallOpenings>().SelectMany(w => w.Openings(ctx.Model)).FirstOrDefault(w => w.OpeningId == o.Id)?.Width ?? 0;
+            if (LengthOf(host) is { } length && (along - width / 2 < -1e-6 || along + width / 2 > length + 1e-6))
+            {
+                var past = Math.Max(-(along - width / 2), along + width / 2 - length);
+                throw new CommandException($"„{shown}” would leave its wall „{host.Name}”: it would stand {past * 1000:0} mm past its end.");
+            }
             var oa = o.CloneAttrs();
-            oa["along"] = o.Num("along") + Vec2.Dot(by, f.Value.U);
+            oa["along"] = along;
             ctx.Replace(o.With(attrs: oa));
             return;
         }
         var e = ctx.Model.Get(r.Element) ?? throw new CommandException("The dimension's element is gone.");
+        if (Pins.Is(e)) throw Refusal.PinnedElement(e);
         Placement.Transform(ctx, e, Placement2D.Move(by), new HashSet<string> { e.Id });
     }
 }

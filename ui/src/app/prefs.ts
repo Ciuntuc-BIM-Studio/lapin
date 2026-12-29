@@ -101,6 +101,11 @@ export interface Prefs {
   clickOutAccepts: boolean;
   /** A double click on an element opens its edit mode (forum topic 383, decision 1167): a floor's sketch, a roof's configurator…; off: only a group, a view and a dimension open as before. */
   doubleClickEdits: boolean;
+  /**
+   * A click on a permanent dimension's value asks for it (forum topic 404, post 8; decision 4947), the selection kept: with an
+   * element selected at one end of the segment, that element moves and the other end stays. Off: a double click, as before.
+   */
+  dimensionValueClick: boolean;
   /** Properties unfolds when something is selected or a tool with settings starts (report 185, decision 1272); off: it stays as the user left it. */
   openPropsOnSelect: boolean;
   /**
@@ -289,6 +294,7 @@ export const DEFAULT_PREFS: Prefs = {
   openingAlong: { from: 'start', point: 'centre' },
   clickOutAccepts: false,
   doubleClickEdits: true,
+  dimensionValueClick: true,
   openPropsOnSelect: true,
   tempDimRef: 'reference',
   tempDimRefChosen: false,
@@ -381,6 +387,7 @@ export function readPrefs(stored: unknown): Prefs {
     recordConstraintsDraft: o.recordConstraintsDraft === true,
     clickOutAccepts: o.clickOutAccepts === true,
     doubleClickEdits: o.doubleClickEdits !== false,
+    dimensionValueClick: o.dimensionValueClick !== false,
     openPropsOnSelect: o.openPropsOnSelect !== false,
     ...tempDimRefOf(o),
     tempDimOpeningRef: pick(o.tempDimOpeningRef, OPENING_DIM_REFS, d.tempDimOpeningRef),

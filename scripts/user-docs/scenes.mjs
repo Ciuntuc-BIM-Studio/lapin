@@ -1896,6 +1896,58 @@ export const scenes = [
     },
   },
   {
+    // Forum topic 404, post 8 (decision 4947): a window selected, a click on the value of a permanent dimension from its jamb to a
+    // wall keeps the selection, the question names what moves and what stays, the value typed slides the window along its wall
+    // and the walls stay.
+    id: 'dimension-value-click',
+    touches: ['architecture', 'drafting'],
+    async run(t) {
+      await t.fresh();
+      const storeyId = await t.storey();
+      const plan = `plan:${storeyId}`;
+      const wall = (await t.cmd('architecture.addWall', { storeyId, x1: 0, y1: 0, x2: 8, y2: 0 })).id;
+      const far = (await t.cmd('architecture.addWall', { storeyId, x1: 10, y1: -2, x2: 10, y2: 2 })).id;
+      const win = (await t.cmd('architecture.addWindow', { wallId: wall, along: 3, width: 1.2 })).id;
+      const dim = (await t.cmd('drafting.addDimension', { viewId: plan, pts: [[3.6, 0], [10, 0]], at: [6.8, 1.5] })).id;
+      await t.ui({ keyPlan: false });
+      await t.page.evaluate(async () => (await import('/src/viewport/zoom.ts')).zoomHost()?.zoomWindow({ x: -1, y: -3 }, { x: 11, y: 3 }));
+      await t.wait(800);
+      const info = async () => t.page.evaluate(async (id) => (await import('/src/engine/session.ts')).query('drafting.dimension', { id }), dim);
+      t.expect(JSON.stringify((await info()).holds) === '["opening","axis"]', `held on the window's jamb and the wall (${JSON.stringify((await info()).holds)})`);
+      await t.ui({ selection: win, selected: [win] });
+      await t.wait(700);
+      // Where its value is written: the drawing's mark for it.
+      const at = await t.page.evaluate(async ([view, id]) => {
+        const d = await (await import('/src/engine/session.ts')).query('view.drawing', { id: view });
+        return d.marks.find((m) => m.id === id)?.data?.texts?.[0];
+      }, [plan, dim]);
+      t.expect(Array.isArray(at), 'the dimension writes its value');
+      await t.speak();
+      const [vx, vy] = await t.planPoint(at[0], at[1]);
+      await t.page.mouse.click(vx, vy);
+      const ask = t.page.locator('.ask-box');
+      await ask.waitFor({ timeout: 10_000 });
+      const text = await ask.locator('.ask-message').innerText();
+      const winName = (await t.nodes()).find((n) => n.id === win)?.name, farName = (await t.nodes()).find((n) => n.id === far)?.name;
+      t.expect(text.includes(winName) && text.includes(farName), `the question names the window that moves and the wall that stays (${text})`);
+      t.expect(await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().selected.join()) === win, 'the window stays selected');
+      const [x0, y0] = await t.planPoint(-1, 3);
+      const [x1, y1] = await t.planPoint(11, -3);
+      const box = await ask.boundingBox();
+      const left = Math.min(x0, box.x - 8), top = Math.min(y0, box.y - 8);
+      await t.shot('dimension-value-click', { clip: { x: left, y: top, width: Math.max(x1, box.x + box.width + 8) - left, height: Math.max(y1, box.y + box.height + 8) - top } });
+      await ask.locator('input').first().fill('5400');
+      await ask.locator('.btn.primary').click();
+      await t.wait(900);
+      const after = await info();
+      t.expect(Math.abs(after.values[0] - 5.4) < 1e-6, `5400 to the wall (${after.values[0]})`);
+      const nodes = await t.nodes();
+      const farNow = nodes.find((n) => n.id === far), wallNow = nodes.find((n) => n.id === wall);
+      t.expect(Math.abs(farNow.props.start[0] - 10) < 1e-6 && Math.abs(wallNow.props.end[0] - 8) < 1e-6, 'the walls stayed: the window slid along its wall');
+      await t.ui({ selection: null, selected: [] });
+    },
+  },
+  {
     // Decision 738 (users: "angular temporary dimensions we can fix"): a wall meeting another at 60° shows the angle at the corner;
     // 90 typed turns it about the corner; the padlock makes a permanent angle held on both walls; while a chain of walls is drawn,
     // the angle to the previous piece.

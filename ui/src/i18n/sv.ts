@@ -15,6 +15,10 @@ export const SV: Record<string, string> = {
   "In Studio (its tab, or Studio solids selected)": "I Studio (dess flik, eller markerade Studio-solider)",
   "On every selection": "På varje markering",
   "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "Flytta, Kopiera och Rotera i 3D-vyn visar sina egna handtag oavsett vad du väljer här: klicka på en pil, en kvadrat eller en ring, eller tryck på X, Y eller Z för att välja riktning.",
+  "Dimension value ({unit}){which}: „{moves}” moves, „{stays}” stays": "Måttvärde ({unit}){which}: „{moves}” flyttas, „{stays}” stannar",
+  "Dimension value ({unit}){which}: „{moves}” and what follows it move, „{stays}” stays": "Måttvärde ({unit}){which}: „{moves}” och det som följer flyttas, „{stays}” stannar",
+  "Dimension value ({unit}){which}: „{moves}” moves": "Måttvärde ({unit}){which}: „{moves}” flyttas",
+  "A click on a dimension's value edits it; with an element selected at one of its ends, that element moves": "Ett klick på ett måtts värde redigerar det; med ett element markerat i någon av dess ändar flyttas det elementet",
   "The door is wider than the car.": "Dörren är bredare än korgen.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "En hemhiss (EN 81-41) går högst 0,15 m/s.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "En hemhiss (EN 81-41) bär upp till cirka 500 kg.",
@@ -21077,6 +21081,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "över 0.3, inte tillåtet: styva upp konstruktionen.",
 };
 export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Both ends of this segment hold on „(.+)”: it cannot move against itself\.$/, (m) => `Båda ändarna av detta segment håller fast vid „${m[1]}”: det kan inte flytta sig mot sig självt.`],
+  [/^„(.+)” is at neither end of this segment: select what one of its ends holds on, or nothing to drive it as before\.$/, (m) => `„${m[1]}” är inte i någon ände av detta segment: markera det som en av dess ändar håller fast vid, eller ingenting för att ändra det som förut.`],
+  [/^„(.+)” belongs to a link: it is not moved from this project\.$/, (m) => `„${m[1]}” hör till en länk: det flyttas inte från detta projekt.`],
+  [/^„(.+)” is in the group „(.+)”: it moves with its group; ungroup it to move it alone\.$/, (m) => `„${m[1]}” är i gruppen „${m[2]}”: det flyttas med sin grupp; dela upp gruppen för att flytta det ensamt.`],
+  [/^That would make segment (\d+) cross its neighbour: „(.+)” would pass the next point of the string\.$/, (m) => `Då skulle segment ${m[1]} korsa sin granne: „${m[2]}” skulle passera kedjans nästa punkt.`],
+  [/^„(.+)” slides along its wall only: this dimension does not measure along „(.+)”\.$/, (m) => `„${m[1]}” glider bara längs sin vägg: detta mått mäter inte längs „${m[2]}”.`],
+  [/^„(.+)” would leave its wall „(.+)”: it would stand (\d+) mm past its end\.$/, (m) => `„${m[1]}” skulle lämna sin vägg „${m[2]}”: det skulle stå ${m[3]} mm förbi dess ände.`],
   // Tools kept to a plan region (forum topic 635, decision 4781).
   [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `Klicka inom planområdet „${m[1]}”: rummet hålls i det.`],
   [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `Rummet som hittades där når utanför planområdet „${m[1]}”: stäng det inom området, eller rita det.`],

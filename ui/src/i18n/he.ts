@@ -31,6 +31,10 @@ export const HE: Record<string, string> = {
   "In Studio (its tab, or Studio solids selected)": "ב-Studio (הלשונית שלו, או גופי Studio נבחרים)",
   "On every selection": "בכל בחירה",
   "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "הזז, העתק וסובב בתצוגת 3D מציגים את הידיות שלהם בכל מקרה: לחץ על חץ, ריבוע או טבעת, או הקש X, Y או Z כדי לבחור את הכיוון.",
+  "Dimension value ({unit}){which}: „{moves}” moves, „{stays}” stays": "ערך מידה ({unit}){which}: „{moves}” זז, „{stays}” נשאר",
+  "Dimension value ({unit}){which}: „{moves}” and what follows it move, „{stays}” stays": "ערך מידה ({unit}){which}: „{moves}” ומה שאחריו זזים, „{stays}” נשאר",
+  "Dimension value ({unit}){which}: „{moves}” moves": "ערך מידה ({unit}){which}: „{moves}” זז",
+  "A click on a dimension's value edits it; with an element selected at one of its ends, that element moves": "לחיצה על ערך של מידה עורכת אותו; כשרכיב נבחר באחד מקצותיה, הרכיב הזה זז",
   "The door is wider than the car.": "הדלת רחבה מהתא.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "מעלית ביתית (EN 81-41) נוסעת לכל היותר 0.15 מ'/ש'.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "מעלית ביתית (EN 81-41) נושאת עד כ-500 ק\"ג.",
@@ -21175,6 +21179,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "מעל 0.3 אסור: חזק את המבנה.",
 };
 export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Both ends of this segment hold on „(.+)”: it cannot move against itself\.$/, (m) => `שני קצות המקטע הזה אחוזים ב-„${m[1]}”: הוא לא יכול לזוז ביחס לעצמו.`],
+  [/^„(.+)” is at neither end of this segment: select what one of its ends holds on, or nothing to drive it as before\.$/, (m) => `„${m[1]}” אינו באף קצה של המקטע הזה: בחרו את מה שאחד מקצותיו אחוז בו, או כלום כדי לשנות אותה כמו קודם.`],
+  [/^„(.+)” belongs to a link: it is not moved from this project\.$/, (m) => `„${m[1]}” שייך לקישור: הוא אינו מוזז מהפרויקט הזה.`],
+  [/^„(.+)” is in the group „(.+)”: it moves with its group; ungroup it to move it alone\.$/, (m) => `„${m[1]}” נמצא בקבוצה „${m[2]}”: הוא זז עם הקבוצה שלו; פרקו את הקבוצה כדי להזיז אותו לבד.`],
+  [/^That would make segment (\d+) cross its neighbour: „(.+)” would pass the next point of the string\.$/, (m) => `מקטע ${m[1]} היה חוצה את שכנו: „${m[2]}” היה עובר את הנקודה הבאה של השרשרת.`],
+  [/^„(.+)” slides along its wall only: this dimension does not measure along „(.+)”\.$/, (m) => `„${m[1]}” מחליק רק לאורך הקיר שלו: המידה הזו אינה מודדת לאורך „${m[2]}”.`],
+  [/^„(.+)” would leave its wall „(.+)”: it would stand (\d+) mm past its end\.$/, (m) => `„${m[1]}” היה יוצא מהקיר שלו „${m[2]}”: הוא היה עומד ${m[3]} מ"מ מעבר לקצהו.`],
   // Tools kept to a plan region (forum topic 635, decision 4781).
   [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `לחץ בתוך אזור התוכנית „${m[1]}”: החדר נשמר בתוכו.`],
   [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `החדר שנמצא שם חורג מאזור התוכנית „${m[1]}”: סגור אותו בתוך האזור, או שרטט אותו.`],

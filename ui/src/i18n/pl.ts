@@ -17,6 +17,10 @@ export const PL: Record<string, string> = {
   "In Studio (its tab, or Studio solids selected)": "W Studio (jego karta lub zaznaczone bryły Studio)",
   "On every selection": "Przy każdym zaznaczeniu",
   "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "Przesuń, Kopiuj i Obróć w widoku 3D pokazują własne uchwyty niezależnie od tego, co tu wybierzesz: kliknij strzałkę, kwadrat lub pierścień albo naciśnij X, Y lub Z, aby wybrać kierunek.",
+  "Dimension value ({unit}){which}: „{moves}” moves, „{stays}” stays": "Wartość wymiaru ({unit}){which}: „{moves}” się przesuwa, „{stays}” zostaje",
+  "Dimension value ({unit}){which}: „{moves}” and what follows it move, „{stays}” stays": "Wartość wymiaru ({unit}){which}: „{moves}” i to, co za nim, się przesuwają, „{stays}” zostaje",
+  "Dimension value ({unit}){which}: „{moves}” moves": "Wartość wymiaru ({unit}){which}: „{moves}” się przesuwa",
+  "A click on a dimension's value edits it; with an element selected at one of its ends, that element moves": "Kliknięcie wartości wymiaru pozwala ją edytować; gdy na jednym z jego końców jest zaznaczony element, przesuwa się ten element",
   "The door is wider than the car.": "Drzwi są szersze niż kabina.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Dźwig domowy (EN 81-41) jedzie najwyżej 0,15 m/s.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "Dźwig domowy (EN 81-41) unosi do ok. 500 kg.",
@@ -14907,6 +14911,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "powyżej 0.3, niedopuszczalne: usztywnij konstrukcję.",
 };
 export const PL_PATTERNS: Language['patterns'] = [
+  [/^Both ends of this segment hold on „(.+)”: it cannot move against itself\.$/, (m) => `Oba końce tego odcinka trzymają się „${m[1]}”: nie może przesunąć się względem samego siebie.`],
+  [/^„(.+)” is at neither end of this segment: select what one of its ends holds on, or nothing to drive it as before\.$/, (m) => `„${m[1]}” nie jest na żadnym końcu tego odcinka: zaznacz to, czego trzyma się jeden z jego końców, albo nic, by zmienić go jak dotąd.`],
+  [/^„(.+)” belongs to a link: it is not moved from this project\.$/, (m) => `„${m[1]}” należy do łącza: nie jest przesuwany z tego projektu.`],
+  [/^„(.+)” is in the group „(.+)”: it moves with its group; ungroup it to move it alone\.$/, (m) => `„${m[1]}” jest w grupie „${m[2]}”: przesuwa się ze swoją grupą; rozgrupuj, aby przesunąć go osobno.`],
+  [/^That would make segment (\d+) cross its neighbour: „(.+)” would pass the next point of the string\.$/, (m) => `Odcinek ${m[1]} przeciąłby wtedy sąsiedni: „${m[2]}” minąłby następny punkt łańcucha.`],
+  [/^„(.+)” slides along its wall only: this dimension does not measure along „(.+)”\.$/, (m) => `„${m[1]}” przesuwa się tylko wzdłuż swojej ściany: ten wymiar nie mierzy wzdłuż „${m[2]}”.`],
+  [/^„(.+)” would leave its wall „(.+)”: it would stand (\d+) mm past its end\.$/, (m) => `„${m[1]}” wyszedłby poza swoją ścianę „${m[2]}”: znalazłby się ${m[3]} mm za jej końcem.`],
   // Tools kept to a plan region (forum topic 635, decision 4781).
   [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `Kliknij wewnątrz obszaru rzutu „${m[1]}”: pomieszczenie pozostaje w nim.`],
   [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `Pomieszczenie znalezione tam wychodzi poza obszar rzutu „${m[1]}”: zamknij je wewnątrz obszaru albo je narysuj.`],

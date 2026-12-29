@@ -15,6 +15,10 @@ export const RO: Record<string, string> = {
   "In Studio (its tab, or Studio solids selected)": "În Studio (fila lui, sau solide Studio selectate)",
   "On every selection": "Pe orice selecție",
   "Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.": "Mută, Copiază și Rotește în vederea 3D își arată propriile mânere orice ai alege aici: dă clic pe o săgeată, un pătrat sau un inel, sau apasă X, Y ori Z, ca să alegi direcția.",
+  "Dimension value ({unit}){which}: „{moves}” moves, „{stays}” stays": "Valoarea cotei ({unit}){which}: „{moves}” se mută, „{stays}” rămâne",
+  "Dimension value ({unit}){which}: „{moves}” and what follows it move, „{stays}” stays": "Valoarea cotei ({unit}){which}: „{moves}” și ce urmează după el se mută, „{stays}” rămâne",
+  "Dimension value ({unit}){which}: „{moves}” moves": "Valoarea cotei ({unit}){which}: „{moves}” se mută",
+  "A click on a dimension's value edits it; with an element selected at one of its ends, that element moves": "Un clic pe valoarea unei cote o editează; cu un element selectat la unul din capetele ei, se mută acel element",
   "The door is wider than the car.": "Ușa e mai lată decât cabina.",
   "A home lift (EN 81-41) runs at 0.15 m/s at most.": "Un lift de casă (EN 81-41) merge cu cel mult 0,15 m/s.",
   "A home lift (EN 81-41) carries up to about 500 kg.": "Un lift de casă (EN 81-41) duce până la circa 500 kg.",
@@ -14854,6 +14858,13 @@ const S5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "peste 0.3, nepermis: rigidizează structura.",
 };
 export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Both ends of this segment hold on „(.+)”: it cannot move against itself\.$/, (m) => `Ambele capete ale acestui segment se țin de „${m[1]}”: nu se poate mișca față de el însuși.`],
+  [/^„(.+)” is at neither end of this segment: select what one of its ends holds on, or nothing to drive it as before\.$/, (m) => `„${m[1]}” nu e la niciun capăt al acestui segment: selectează ce ține unul din capetele lui, sau nimic, ca s-o modifici ca înainte.`],
+  [/^„(.+)” belongs to a link: it is not moved from this project\.$/, (m) => `„${m[1]}” aparține unei legături: nu se mută din acest proiect.`],
+  [/^„(.+)” is in the group „(.+)”: it moves with its group; ungroup it to move it alone\.$/, (m) => `„${m[1]}” e în grupul „${m[2]}”: se mută cu grupul lui; scoate-l din grup ca să-l muți singur.`],
+  [/^That would make segment (\d+) cross its neighbour: „(.+)” would pass the next point of the string\.$/, (m) => `Segmentul ${m[1]} și-ar încrucișa vecinul: „${m[2]}” ar trece de următorul punct al șirului.`],
+  [/^„(.+)” slides along its wall only: this dimension does not measure along „(.+)”\.$/, (m) => `„${m[1]}” alunecă doar de-a lungul peretelui său: cota aceasta nu măsoară în lungul lui „${m[2]}”.`],
+  [/^„(.+)” would leave its wall „(.+)”: it would stand (\d+) mm past its end\.$/, (m) => `„${m[1]}” ar ieși din peretele său „${m[2]}”: ar ajunge cu ${m[3]} mm dincolo de capătul lui.`],
   // Tools kept to a plan region (forum topic 635, decision 4781).
   [/^Click inside the plan region „(.+)”: the room is kept to it\.$/, (m) => `Dă clic în interiorul regiunii de plan „${m[1]}”: încăperea e ținută în ea.`],
   [/^The room found there reaches past the plan region „(.+)”: close it inside the region, or draw it\.$/, (m) => `Încăperea găsită acolo iese din regiunea de plan „${m[1]}”: închide-o în interiorul regiunii sau desenează-o.`],
