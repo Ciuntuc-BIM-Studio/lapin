@@ -1,6 +1,8 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  'Flatten the sea to 0 m': 'ปรับทะเลให้เรียบที่ 0 ม.',
+  'The elevation tiles hold no water mask, so every height below 0 m is set to 0 (including land that lies below sea level).': 'ไทล์ความสูงไม่มีมาสก์น้ำ ความสูงที่ต่ำกว่า 0 ม. ทั้งหมดจึงถูกตั้งเป็น 0 (รวมถึงพื้นดินที่อยู่ต่ำกว่าระดับน้ำทะเล).',
   "Gizmo: next mode": "ตัวจัดการ: โหมดถัดไป",
   "Gizmo: off": "ตัวจัดการ: ปิด",
   "Gizmo: in Studio": "ตัวจัดการ: ในสตูดิโอ",

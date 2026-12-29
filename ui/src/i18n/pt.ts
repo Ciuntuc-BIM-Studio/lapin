@@ -6092,6 +6092,8 @@ export const PT: Record<string, string> = {
   'Import': 'Importar',
   'Points from DXF': 'Pontos de DXF',
   'From map…': 'Do mapa…',
+  'Flatten the sea to 0 m': 'Aplainar o mar a 0 m',
+  'The elevation tiles hold no water mask, so every height below 0 m is set to 0 (including land that lies below sea level).': 'As peças de elevação não trazem máscara de água, então toda altura abaixo de 0 m passa a 0 (inclusive terra abaixo do nível do mar).',
   'DEM / GeoTIFF': 'MDE / GeoTIFF',
   'Heightmap': 'Mapa de alturas',
   'From point cloud': 'Da nuvem de pontos',

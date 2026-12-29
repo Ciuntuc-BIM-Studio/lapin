@@ -6094,6 +6094,8 @@ export const DA: Record<string, string> = {
   'Import': 'Importér',
   'Points from DXF': 'Punkter fra DXF',
   'From map…': 'Fra kort…',
+  'Flatten the sea to 0 m': 'Gør havet fladt ved 0 m',
+  'The elevation tiles hold no water mask, so every height below 0 m is set to 0 (including land that lies below sea level).': 'Højdefliserne har ingen vandmaske, så hver højde under 0 m sættes til 0 (også land, der ligger under havets overflade).',
   'DEM / GeoTIFF': 'DEM / GeoTIFF',
   'Heightmap': 'Højdekort',
   'From point cloud': 'Fra punktsky',

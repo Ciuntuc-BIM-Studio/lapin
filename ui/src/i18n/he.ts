@@ -17,6 +17,8 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  'Flatten the sea to 0 m': 'יישור הים ל-0 מ׳',
+  'The elevation tiles hold no water mask, so every height below 0 m is set to 0 (including land that lies below sea level).': 'אריחי הגובה אינם כוללים מסכת מים, ולכן כל גובה מתחת ל-0 מ׳ נקבע ל-0 (כולל יבשה שנמצאת מתחת לפני הים).',
   "Gizmo: next mode": "מניפולטור: המצב הבא",
   "Gizmo: off": "מניפולטור: כבוי",
   "Gizmo: in Studio": "מניפולטור: ב-Studio",

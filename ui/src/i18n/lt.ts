@@ -11,6 +11,8 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  'Flatten the sea to 0 m': 'Išlyginti jūrą iki 0 m',
+  'The elevation tiles hold no water mask, so every height below 0 m is set to 0 (including land that lies below sea level).': 'Aukščių plytelės neturi vandens kaukės, todėl kiekvienas aukštis žemiau 0 m tampa 0 (įskaitant sausumą žemiau jūros lygio).',
   "Gizmo: next mode": "Manipuliatorius: kitas režimas",
   "Gizmo: off": "Manipuliatorius: išjungtas",
   "Gizmo: in Studio": "Manipuliatorius: Studijoje",

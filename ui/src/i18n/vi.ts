@@ -20,6 +20,8 @@ import type { Language } from './index';
 /** The interface in Vietnamese: each English phrase as the interface shows it, and its Vietnamese. */
 
 export const VI: Record<string, string> = {
+  'Flatten the sea to 0 m': 'San phẳng biển về 0 m',
+  'The elevation tiles hold no water mask, so every height below 0 m is set to 0 (including land that lies below sea level).': 'Các ô độ cao không có mặt nạ nước, nên mọi độ cao dưới 0 m đều được đặt về 0 (kể cả đất nằm dưới mực nước biển).',
   "Gizmo: next mode": "Công cụ biến đổi: chế độ tiếp theo",
   "Gizmo: off": "Công cụ biến đổi: tắt",
   "Gizmo: in Studio": "Công cụ biến đổi: trong Studio",

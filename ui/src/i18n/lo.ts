@@ -6077,6 +6077,8 @@ export const LO: Record<string, string> = {
   'Import': 'ນຳເຂົ້າ',
   'Points from DXF': 'ຈຸດຕ່າງໆຈາກ DXF',
   'From map…': 'ຈາກແຜນທີ່…',
+  'Flatten the sea to 0 m': 'ປັບທະເລໃຫ້ເປັນ 0 ມ',
+  'The elevation tiles hold no water mask, so every height below 0 m is set to 0 (including land that lies below sea level).': 'ແຜ່ນຄວາມສູງບໍ່ມີ mask ຂອງນ້ຳ, ດັ່ງນັ້ນທຸກຄວາມສູງຕ່ຳກວ່າ 0 ມ ຈະຖືກຕັ້ງເປັນ 0 (ລວມທັງດິນທີ່ຢູ່ຕ່ຳກວ່າລະດັບນ້ຳທະເລ).',
   'DEM / GeoTIFF': 'DEM / GeoTIFF',
   'Heightmap': 'ແຜນທີ່ຄວາມສູງ',
   'From point cloud': 'ຈາກກຸ່ມຈຸດ',

@@ -6100,6 +6100,8 @@ export const RO: Record<string, string> = {
   'Import': 'Import',
   'Points from DXF': 'Puncte din DXF',
   'From map…': 'Din hartă…',
+  'Flatten the sea to 0 m': 'Aplatizează marea la 0 m',
+  'The elevation tiles hold no water mask, so every height below 0 m is set to 0 (including land that lies below sea level).': 'Dalele de elevație nu conțin o mască a apei, așa că orice înălțime sub 0 m devine 0 (inclusiv terenul aflat sub nivelul mării).',
   'DEM / GeoTIFF': 'DEM / GeoTIFF',
   'Heightmap': 'Hartă de înălțimi',
   'From point cloud': 'Din nor de puncte',

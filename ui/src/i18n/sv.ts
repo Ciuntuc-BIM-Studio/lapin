@@ -1,6 +1,8 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  'Flatten the sea to 0 m': 'Platta ut havet till 0 m',
+  'The elevation tiles hold no water mask, so every height below 0 m is set to 0 (including land that lies below sea level).': 'Höjdrutorna har ingen vattenmask, så varje höjd under 0 m sätts till 0 (även land som ligger under havsytan).',
   "Gizmo: next mode": "Manipulator: nästa läge",
   "Gizmo: off": "Manipulator: av",
   "Gizmo: in Studio": "Manipulator: i Studio",

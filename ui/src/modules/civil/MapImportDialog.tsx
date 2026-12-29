@@ -48,6 +48,7 @@ export function MapImportDialog() {
   const [wantTerrain, setWantTerrain] = useState(true);
   const [wantOrtho, setWantOrtho] = useState(true);
   const [wantBuildings, setWantBuildings] = useState(true);
+  const [flatSea, setFlatSea] = useState(false);
   const [maxError, setMaxError] = useState(0.25);
   const [maxPoints, setMaxPoints] = useState(3000);
   const [refineId, setRefineId] = useState('');
@@ -154,7 +155,7 @@ export function MapImportDialog() {
       let buildingCount = 0;
       if (wantTerrain) {
         setStatus('Downloading elevation tiles…');
-        const dem = await fetchTerrariumGrid(bounds, 256);
+        const dem = await fetchTerrariumGrid(bounds, 256, flatSea);
         setStatus('Building 3D terrain…');
         const r = await execute('civil.importDem', {
           width: dem.width,
@@ -341,6 +342,10 @@ export function MapImportDialog() {
               <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                 <span className="muted">Max points:</span>
                 <input type="number" min={100} max={15000} step={500} value={maxPoints} onChange={(e) => setMaxPoints(Math.max(100, Math.min(15000, Number(e.target.value) || 3000)))} style={{ width: 72 }} />
+              </label>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }} title="The elevation tiles hold no water mask, so every height below 0 m is set to 0 (including land that lies below sea level).">
+                <input type="checkbox" checked={flatSea} onChange={(e) => setFlatSea(e.target.checked)} data-testid="map-flat-sea" />
+                Flatten the sea to 0 m
               </label>
               {existingTerrains.length > 0 && (
                 <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>

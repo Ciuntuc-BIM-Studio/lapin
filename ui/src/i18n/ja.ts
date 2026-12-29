@@ -12,6 +12,8 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  'Flatten the sea to 0 m': '海を0 mに平らにする',
+  'The elevation tiles hold no water mask, so every height below 0 m is set to 0 (including land that lies below sea level).': '標高タイルには水域マスクがないため、0 m未満の標高はすべて0になります（海面より低い陸地も含みます）。',
   "Gizmo: next mode": "ギズモ: 次のモード",
   "Gizmo: off": "ギズモ: オフ",
   "Gizmo: in Studio": "ギズモ: Studio内",

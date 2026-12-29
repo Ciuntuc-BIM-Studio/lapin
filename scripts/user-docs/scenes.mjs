@@ -12908,6 +12908,58 @@ export const scenes = [
     },
   },
   {
+    // Site → Import → From map… with "Flatten the sea to 0 m" (in-app report #392). The tile servers are stood in for by
+    // synthetic tiles of a coast: a shallow sea floor to the west, a beach at 0 m, land rising to the east (no network).
+    id: 'map-import',
+    touches: ['civil'],
+    async run(t) {
+      await t.fresh();
+      await t.page.route(/s3\.amazonaws\.com\/elevation-tiles-prod\/terrarium\/|server\.arcgisonline\.com\//, async (route) => {
+        const url = route.request().url();
+        const m = /\/(\d+)\/(\d+)\/(\d+)(?:\.png)?$/.exec(url);
+        const [z, a, b] = m.slice(1).map(Number);
+        const terrarium = url.includes('terrarium');
+        const [x, y] = terrarium ? [a, b] : [b, a]; // the imagery's path is z/y/x
+        const b64 = await t.page.evaluate(([z, x, y, terrarium]) => {
+          const c = document.createElement('canvas'); c.width = c.height = 256;
+          const g = c.getContext('2d'); const img = g.createImageData(256, 256);
+          const mPerPx = 40075016 * Math.cos(44.4268 * Math.PI / 180) / (256 * 2 ** z);
+          const u0 = (26.1025 + 180) / 360;
+          for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
+            const e = (((x * 256 + i) / (256 * 2 ** z)) - u0) * 2 ** z * 256 * mPerPx; // metres east of the middle
+            const ripple = 0.3 * Math.sin(e / 7) * Math.cos(((y * 256 + j) % 4096) / 9);
+            const h = e < -30 ? -3 + 0.04 * (e + 30) : e < 0 ? -3 + 0.1 * (e + 30) : e < 20 ? 0.4 * (e / 20) + ripple * 0.2 : 0.4 + 0.1 * (e - 20) + ripple;
+            const o = (j * 256 + i) * 4;
+            if (terrarium) { const v = h + 32768; img.data[o] = Math.floor(v / 256); img.data[o + 1] = Math.floor(v) % 256; img.data[o + 2] = Math.floor((v - Math.floor(v)) * 256); }
+            else { const sea = h < 0; img.data[o] = sea ? 40 : 96 + Math.min(70, h * 3); img.data[o + 1] = sea ? 96 : 140; img.data[o + 2] = sea ? 150 : 70; }
+            img.data[o + 3] = 255;
+          }
+          g.putImageData(img, 0, 0);
+          return c.toDataURL('image/png').split(',')[1];
+        }, [z, x, y, terrarium]);
+        await route.fulfill({ status: 200, contentType: 'image/png', headers: { 'Access-Control-Allow-Origin': '*' }, body: Buffer.from(b64, 'base64') });
+      });
+      await t.button('Site', { exact: true });
+      await t.ui({ keyPlan: false });
+      await t.tool('civil.fromMap');
+      const dlg = '.dialog:has([data-testid=map-flat-sea])';
+      await t.page.locator(dlg).waitFor({ timeout: 10_000 });
+      const boxes = t.page.locator(`${dlg} input[type=checkbox]`);
+      await t.page.locator(`${dlg} [data-testid=map-flat-sea]`).waitFor({ timeout: 5000 });
+      // Terrain only: the photo and the OSM buildings are not what this picture is about.
+      await boxes.nth(1).uncheck();
+      await boxes.nth(2).uncheck();
+      await t.page.locator(`${dlg} [data-testid=map-flat-sea]`).check();
+      await t.wait(1500);
+      await t.shot('map-import', { of: dlg, pad: 0 });
+      await t.page.locator(`${dlg} [data-action=dialog-primary]`).click();
+      await t.until(async () => (await t.nodes()).some((n) => n.type === 'IfcGeographicElement' && /^Map terrain/.test(n.name ?? '') && n.props.points?.length > 20), 'a terrain from the map tiles');
+      const terrain = (await t.nodes()).find((n) => /^Map terrain/.test(n.name ?? ''));
+      const low = Math.min(...terrain.props.points.map((p) => (Array.isArray(p) ? p[2] : p.z)));
+      t.expect(low >= -1e-6, `the sea is flat at 0 m, lowest point ${low}`);
+    },
+  },
+  {
     // Texts on the paper or in the model (in-app report #377): two notes at 1:100, one set in the model; at 1:50 the annotative
     // one keeps its printed height, the model one grows with the drawing. Its properties show Size.
     id: 'text-size',

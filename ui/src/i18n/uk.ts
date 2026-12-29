@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  'Flatten the sea to 0 m': 'Вирівняти море до 0 м',
+  'The elevation tiles hold no water mask, so every height below 0 m is set to 0 (including land that lies below sea level).': 'У тайлах висот немає маски води, тому кожна висота нижче 0 м стає 0 (зокрема суходіл нижче рівня моря).',
   "Gizmo: next mode": "Маніпулятор: наступний режим",
   "Gizmo: off": "Маніпулятор: вимкнено",
   "Gizmo: in Studio": "Маніпулятор: у Studio",

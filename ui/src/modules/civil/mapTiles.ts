@@ -227,6 +227,17 @@ export function repairElevation(h: Float32Array, w: number, ht: number): number 
 }
 
 /**
+ * Sets every height below 0 m to 0 in place and returns how many it changed (optional "Flatten the sea to 0 m" of the map
+ * import, in-app report #392). The Terrarium tiles hold heights only, no water mask, so the sea is what lies below 0 m:
+ * their sea floor, and any land that really is below sea level. Run it after repairElevation, so a void is filled first.
+ */
+export function flattenSea(h: Float32Array): number {
+  let n = 0;
+  for (let i = 0; i < h.length; i++) if (h[i] < 0) { h[i] = 0; n++; }
+  return n;
+}
+
+/**
  * Resamples heights (not their RGB encoding) bilinearly: output pixel (i, j) of outW × outH covers the source rectangle
  * (sx, sy, sw, sh), in source pixels, as drawImage would crop and scale it. Blending the encoded bytes instead mixed R and G
  * across a byte boundary, so heights near 0 m (the sea: R 127 / G 255 against R 128 / G 0) and 256 m came out up to ±128 m
@@ -297,9 +308,9 @@ async function stitchTiles(win: ReturnType<typeof tileWindow>, urlFor: (z: numbe
 
 /**
  * Downloads AWS Terrarium elevation tiles for `bounds` and decodes them into heights in metres at the tiles' own pixels,
- * cleans voids and spikes (repairElevation), then crops and resamples the heights to at most `maxDim` a side.
+ * cleans voids and spikes (repairElevation), sets the heights below 0 m to 0 when `flatten` is on (flattenSea), then crops and resamples the heights to at most `maxDim` a side.
  */
-export async function fetchTerrariumGrid(bounds: GeoBounds, maxDim = 256): Promise<{
+export async function fetchTerrariumGrid(bounds: GeoBounds, maxDim = 256, flatten = false): Promise<{
   width: number;
   height: number;
   heightsF32: string;
@@ -316,6 +327,7 @@ export async function fetchTerrariumGrid(bounds: GeoBounds, maxDim = 256): Promi
   const px = stitch.getContext('2d')!.getImageData(x0, y0, cw, ch).data;
   const site = decodeTerrarium(px, cw * ch);
   const repaired = repairElevation(site, cw, ch);
+  if (flatten) flattenSea(site);
   const scale = Math.min(1, maxDim / Math.max(win.sw, win.sh));
   const width = Math.max(2, Math.round(win.sw * scale));
   const height = Math.max(2, Math.round(win.sh * scale));

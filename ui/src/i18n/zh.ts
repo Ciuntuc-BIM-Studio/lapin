@@ -6092,6 +6092,8 @@ export const ZH: Record<string, string> = {
   'Import': '导入',
   'Points from DXF': '来自 DXF 的点',
   'From map…': '从地图导入…',
+  'Flatten the sea to 0 m': '将海面压平到 0 米',
+  'The elevation tiles hold no water mask, so every height below 0 m is set to 0 (including land that lies below sea level).': '高程瓦片没有水体掩膜，因此所有低于 0 米的高度都会设为 0（包括低于海平面的陆地）。',
   'DEM / GeoTIFF': 'DEM / GeoTIFF',
   'Heightmap': '高度图',
   'From point cloud': '从点云生成',

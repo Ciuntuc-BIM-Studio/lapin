@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeTerrarium, repairElevation, resampleHeights } from './mapTiles';
+import { decodeTerrarium, flattenSea, repairElevation, resampleHeights } from './mapTiles';
 
 // In-app report #392: the map import's terrain on the Puget Sound coast (48.0125, -122.3114) had tall spikes and the sea
 // standing well above sea level. The tiles' RGB bytes were resampled before they were decoded, and the tiles' own void
@@ -113,5 +113,22 @@ describe('Terrarium elevation tiles (in-app report #392)', () => {
     const corner = Float32Array.from({ length: 81 }, (_, i) => ((i % w) >= 4 && Math.floor(i / w) >= 4 ? 70 : 10));
     expect(repairElevation(h, w, w)).toBe(0);
     expect(repairElevation(corner, w, w)).toBe(0);
+  });
+  // The Terrarium tiles carry no water mask: only heights, so "the sea" is the heights below 0 m.
+  it('flattens the sea: heights below 0 m become 0, land and a shore at 0 m stay', () => {
+    const h = Float32Array.from([-0.5, -40, 0, 0.5, 12.5, -0.01, NaN, 3]);
+    expect(flattenSea(h)).toBe(3);
+    expect([...h].map((v) => (Number.isNaN(v) ? 'nan' : v))).toEqual([0, 0, 0, 0.5, 12.5, 0, 'nan', 3]);
+  });
+
+  it('flattens after the repair, so a void line is never mistaken for a sea floor', () => {
+    const w = 7;
+    const h = Float32Array.from({ length: 49 }, (_, i) => 4 + 0.5 * (i % w));
+    h[24] = -2000; // a void in the source
+    h[0] = -3; // a real height below sea level
+    repairElevation(h, w, w);
+    expect(h[24]).toBeGreaterThan(3);
+    expect(flattenSea(h)).toBe(1);
+    expect(h[0]).toBe(0);
   });
 });

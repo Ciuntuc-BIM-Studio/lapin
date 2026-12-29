@@ -6951,6 +6951,8 @@ export const EL: Record<string, string> = {
   'Import': 'Εισαγωγή',
   'Points from DXF': 'Σημεία από DXF',
   'From map…': 'Από χάρτη…',
+  'Flatten the sea to 0 m': 'Επιπέδωση της θάλασσας στα 0 m',
+  'The elevation tiles hold no water mask, so every height below 0 m is set to 0 (including land that lies below sea level).': 'Τα πλακίδια υψομέτρου δεν έχουν μάσκα νερού, οπότε κάθε υψόμετρο κάτω από 0 m γίνεται 0 (και η γη που βρίσκεται κάτω από τη στάθμη της θάλασσας).',
   'DEM / GeoTIFF': 'DEM / GeoTIFF',
   'Heightmap': 'Χάρτης υψομέτρου',
   'From point cloud': 'Από νέφος σημείων',
