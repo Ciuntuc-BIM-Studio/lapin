@@ -203,16 +203,21 @@ function groundGrid(theme: keyof typeof GRID, z: number, step = 1, ucs: { x: num
 
 /** A surface's meshes in its material (its own image, or its texture tinted by its colour, per face when they differ) added to `group`. */
 /**
- * A part's faces in its material (addSurfaceIn), each mesh's material told the material's id (`userData.materialId`), so the path
- * tracer finds the faces of a material that shines from its whole surface (pathTrace.ts surfaceGlow, forum topic 660).
+ * A part's faces in its material (addSurfaceIn), each mesh told the material's id (`userData.materialId`), so the path tracer finds
+ * the faces of a material that shines from its whole surface (pathTrace.ts surfaceGlow, forum topic 660). Only a glowing material's
+ * THREE material is told too: a material's userData is part of the merge key (merged3d.ts materialKey), and would split the batches.
  */
 function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array, normals: Float32Array, indices: Int32Array, color: string, material?: string | null, grain?: ArrayLike<number> | null, shared = false, uv?: Float32Array | null) {
   const before = group.children.length;
   addSurfaceIn(group, nodeId, positions, normals, indices, color, material, grain, shared, uv);
   if (!material) return;
+  // Every mesh knows its material (not part of the merge key); a glowing material's own material too, for the instanced copies,
+  // whose meshes the tracer draws from the batch.
+  const light = useSession.getState().nodes.get(material)?.props.light as { emit?: string } | undefined;
   for (let i = before; i < group.children.length; i++) {
-    const m = (group.children[i] as THREE.Mesh).material;
-    if (m && !Array.isArray(m)) m.userData.materialId = material;
+    const mesh = group.children[i] as THREE.Mesh;
+    mesh.userData.materialId = material;
+    if (light?.emit === 'surface' && mesh.material && !Array.isArray(mesh.material)) mesh.material.userData.materialId = material;
   }
 }
 

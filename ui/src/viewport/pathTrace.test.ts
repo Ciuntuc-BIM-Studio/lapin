@@ -223,10 +223,14 @@ describe('a material shining from its whole surface (forum topic 660)', () => {
     other.userData.materialId = 'steel';
     const g = new THREE.Group();
     g.add(new THREE.Mesh(box(), lit), new THREE.Mesh(box(), other));
+    // A mesh told its material by its own userData (the view's way: its THREE material untouched, so batches still merge).
+    const told = new THREE.Mesh(box(), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    told.userData.materialId = 'glass';
+    g.add(told);
     const glow = surfaceGlow([bulb('a', 0.06)]);
     const { scene } = buildTraceScene({ roots: [g], glow });
     const mats = scene.children.filter((o) => (o as THREE.Mesh).isMesh).map((o) => (o as THREE.Mesh).material as THREE.MeshStandardMaterial);
-    expect(mats.map((m) => m.emissiveIntensity)).toEqual([glow.get('glass')!.intensity, 0]);
+    expect(mats.map((m) => m.emissiveIntensity)).toEqual([glow.get('glass')!.intensity, 0, glow.get('glass')!.intensity]);
   });
 });
 

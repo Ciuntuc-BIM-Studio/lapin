@@ -34,8 +34,8 @@ export interface TraceInput {
   lights?: readonly LightSourceDto[];
   profiles?: ReadonlyMap<string, LightProfileDto>;
   /**
-   * The materials that shine from their whole surface (forum topic 660), by the material's id (`userData.materialId` on the view's
-   * materials): their faces emit, their glow its colour and luminance in the view's units (surfaceGlow).
+   * The materials that shine from their whole surface (forum topic 660), by the material's id (`userData.materialId` on the view's meshes,
+   * or a glowing material's own for instanced copies): their faces emit, their glow its colour and luminance in the view's units (surfaceGlow).
    */
   glow?: ReadonlyMap<string, Glow>;
   /** A ground under the model (the realistic view's meadow, or a plain one), at this height; none where the model has terrain. */
@@ -248,8 +248,12 @@ export function buildTraceScene(input: TraceInput, materials = new TraceMaterial
   const stats: TraceStats = { meshes: 0, triangles: 0, materials: 0, lights: 0, clipped: 0 };
   const used = new Set<THREE.Material>();
   const box = new THREE.Box3();
-  const put = (geometry: THREE.BufferGeometry, material: THREE.Material | THREE.Material[], matrix: THREE.Matrix4, colour: THREE.Color | null, castShadow: boolean) => {
-    const glowOf = (m: THREE.Material) => (input.glow && typeof m.userData.materialId === 'string' ? input.glow.get(m.userData.materialId) ?? null : null);
+  const put = (geometry: THREE.BufferGeometry, material: THREE.Material | THREE.Material[], matrix: THREE.Matrix4, colour: THREE.Color | null, castShadow: boolean, materialId?: unknown) => {
+    // The mesh's material id, else its material's (an instanced batch's, told only when it glows).
+    const glowOf = (m: THREE.Material) => {
+      const id = typeof materialId === 'string' ? materialId : m.userData.materialId;
+      return input.glow && typeof id === 'string' ? input.glow.get(id) ?? null : null;
+    };
     const mats = (Array.isArray(material) ? material : [material]).map((m) => materials.of(m, colour, castShadow, glowOf(m)));
     let g = geometry;
     let world = matrix;
@@ -277,7 +281,7 @@ export function buildTraceScene(input: TraceInput, materials = new TraceMaterial
   };
   for (const root of input.roots) {
     root.updateWorldMatrix(true, true);
-    for (const mesh of meshesOf(root)) put(mesh.geometry, mesh.material, mesh.matrixWorld, null, mesh.castShadow);
+    for (const mesh of meshesOf(root)) put(mesh.geometry, mesh.material, mesh.matrixWorld, null, mesh.castShadow, mesh.userData.materialId);
   }
   for (const inst of input.instances ?? []) put(inst.geometry, inst.material, inst.matrix, inst.colour, true);
   if (input.ground) {
