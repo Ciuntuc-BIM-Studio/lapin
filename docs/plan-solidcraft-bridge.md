@@ -1,4 +1,4 @@
-# SolidCraft ↔ Lapin: parametric parts brought in as families (proposed 29.12.2026)
+# SolidCraft ↔ Lapin: parametric parts brought in as families (proposed 29.12.2026; the owner's answers the same day)
 
 The owner's decision (29.12.2026): "a bridge between SolidCraft and Lapin, so that elements made there come into Lapin as
 parametric; what is missing there for BIM, we configure in Lapin."
@@ -54,7 +54,9 @@ re-importing updates it in place.
 
 ## 3. What Lapin adds: the BIM side
 
-SolidCraft has no BIM meaning; the bridge asks for it once and remembers it:
+SolidCraft has no BIM meaning. **By default every component comes in as `IfcBuildingElementProxy`** (the owner's answer,
+29.12.2026), with its category *Generic models*, so an import asks nothing; the user **remaps it afterwards in Lapin**, on the
+part's type (one change for every instance), and the choice is kept as a translation profile for the next import:
 
 - **IFC class and predefined type** (IfcFurniture, IfcDoor, IfcMember, IfcPlate, IfcMechanicalFastener, IfcFlowTerminal…), the
   **Lapin category** and subcategory (for Visibility / Graphics, Object styles, schedules).
@@ -68,7 +70,10 @@ SolidCraft has no BIM meaning; the bridge asks for it once and remembers it:
 - **Hosting** where it applies (a fitting on a wall face, a door or window into a wall: the host system of `docs/plan-hosting.md`),
   insertion point and the axis that stands up.
 - **Translation profiles**: these choices saved by component name or part number, so the next import of the same part, or of a
-  library of them, asks nothing.
+  library of them, comes in already mapped; a part with no profile comes in as the proxy.
+- **Remapping later** never loses anything: the type's class, category, materials and properties change in Properties (or in a
+  table of the imported types, several at once), the part's GlobalIds and parameters stay, and an update from the source (SC4)
+  keeps the remapping.
 
 ## 4. Stages
 
@@ -80,21 +85,24 @@ SolidCraft has no BIM meaning; the bridge asks for it once and remembers it:
 | **SC3** | Features: sketches (lines, arcs, circles, rectangles, polygons, slots, splines where Lapin's sketch has them) with their constraints and dimensions into Lapin's constrained sketch; extrude (distance, to, thin, taper), revolve, sweep, loft, fillet, chamfer, shell, combine, mirror, patterns into the part's steps | The fidelity gate at the design's values and at two other values of each parameter (SolidCraft's body for them from the user's exports or the bench) |
 | **SC4** | Updating: re-importing a changed `.sc` updates its parts in place, GlobalIds and the BIM choices kept, parameters changed in Lapin kept as Lapin's overrides and listed when SolidCraft changed them too | Ids before and after, a changed and an unchanged component |
 | **SC5** | Lapin → SolidCraft (proposed): a Lapin part written as a SolidCraft script (`{"commands": [...]}`, the public command form), to detail or fabricate it there | The script replayed on the bench gives the part's volume |
-| **SC6** | Live evaluation (proposed, a store extension, not the open core): where the owner has `solidcraft-cli` installed, a component Lapin cannot translate is rebuilt by it at the family's values (`run --param … --out .step`), so every SolidCraft feature stays parametric in Lapin at the cost of the external program | Results cached per value set; nothing runs without the program |
+| **SC6** | Live evaluation through `solidcraft-cli` (rebuilding an untranslatable component at the family's values): **not now** (the owner's answer, 29.12.2026); kept here only as a possible later stage | — |
 
 Joints, motion, sheet-metal unfolding, weldment cut lists and SolidCraft's drawings are not taken: Lapin's own steel, timber and
 drawing modules cover what a building needs.
 
 ## 5. Where it lives
 
-An open module, `solidcraft` (MIT, Lapin's own code, no SolidCraft code or dependency), in `engine/src/Modules/Exchange/` with
-its UI in `ui/src/modules/solidcraft/`, File → Import → SolidCraft design…; the live evaluation of SC6 as a store extension. The
-guide gets a page (EN, RO) with its scene once SC1 is built.
+**A store extension, not in Lapin by default** (the owner's answer, 29.12.2026), on the model of Converge IFC (decision 952): a
+repository of its own, `../lapin-solidcraft`, with an engine half (`Lapin.SolidCraft`, through the extension contract) and a UI
+half (File → Import → SolidCraft design… once installed), Lapin's own MIT code with no SolidCraft code or dependency, published
+through `lapin-extensions`. lapin-pro gets only the generic hooks the extension needs (an import format registered by an
+extension, a part type built by an extension), if the contract does not already have them. Its user page lives with the
+extension.
 
 ## 6. Open questions for the owner
 
 1. Sample files: real `.sc` designs of the parts to be used (the on-disk keys of parameters, timeline entries, components and
    materials are not described in prose; reading them from real files is surer than from the Rust source).
-2. Which kinds of parts first (furniture, joinery, steel nodes, MEP equipment)? It sets the BIM defaults of §3.
-3. Open module (proposed) or a store extension?
-4. SC6 (SolidCraft's CLI as an optional evaluator, as an extension): yes or no.
+2. ~~Which kinds of parts first~~ answered: every part comes in as a proxy and is remapped in Lapin.
+3. ~~Open module or a store extension~~ answered: a store extension, not installed by default.
+4. ~~SC6~~ answered: not now.
