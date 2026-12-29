@@ -28,6 +28,69 @@ public static class GeoImportCommands
         return t;
     }
 
+    /// <summary>The points of a job an import takes: of the codes chosen (codes) and precise enough (maxSigmaZ, m); how many the code left out, and the names the precision did.</summary>
+    static (List<Rw5.Point> Taken, int ByCode, JsonArray BySigma) Rw5Taken(Rw5.Job job, JsonObject a)
+    {
+        // codes: a list of the codes to take (text; "" for points without one); anything else is refused, never read as "all".
+        HashSet<string>? codes = a["codes"] switch
+        {
+            null => null,
+            JsonArray arr => arr.Select(x => x is JsonValue v && v.TryGetValue<string>(out var c) ? c : throw new CommandException("The codes to take are a list of texts.")).ToHashSet(StringComparer.Ordinal),
+            _ => throw new CommandException("The codes to take are a list of texts."),
+        };
+        // maxSigmaZ: a length above 0 (m); none: every shot. A value that does not read is refused, not ignored.
+        double? maxSigmaZ = a["maxSigmaZ"] is null ? null
+            : Json.Number(a["maxSigmaZ"]) is { } ms && ms > 0 ? ms : throw new CommandException("The precision limit (maxSigmaZ) is a length above 0 m.");
+        var byCode = 0;
+        var bySigma = new JsonArray();
+        var taken = new List<Rw5.Point>();
+        foreach (var p in job.Points)
+        {
+            if (codes != null && !codes.Contains(p.Code)) { byCode++; continue; }
+            if (maxSigmaZ is { } lim && p.SigmaZ is { } sz && sz > lim) { bySigma.Add((JsonNode)p.Name); continue; }
+            taken.Add(p);
+        }
+        return (taken, byCode, bySigma);
+    }
+
+    /// <summary>
+    /// Where a job's points are: its grid's system when known (Grid), the one they are placed in (Crs; null: local coordinates),
+    /// whether that is from their raw GPS positions, and their coordinates in it.
+    /// </summary>
+    static (string? Grid, string? Crs, bool FromGps, List<(double X, double Y)> Where) Rw5Where(Rw5.Job job, List<Rw5.Point> taken, JsonObject a)
+    {
+        // Georeferenced or in local coordinates ("map" / "local"): asked when the job can be both, else as the job is. What
+        // instrument measured it does not say: only what the file holds does. A system is never guessed from the numbers.
+        var placement = (string?)a["placement"];
+        if (placement is not (null or "map" or "local")) throw new CommandException("The placement is map or local.");
+        var asked = (string?)a["crs"] is { Length: > 0 } c0 ? c0 : null;
+        if (asked != null && GeoRef.Get(asked) == null) throw new CommandException($"The coordinate system {asked} is not one Lapin knows.");
+        var grid = asked ?? (GeoRef.Get(job.Crs) != null ? job.Crs : null);
+        var crs = placement == "local" ? null : grid;
+        // A job on a local grid whose points all have their raw GPS position: placed from those, the heights the file's own.
+        var fromGps = placement == "map" && grid == null;
+        if (fromGps && (job.MapCrs == null || GeoRef.Get(job.MapCrs) == null))
+            throw new CommandException("The job names no known coordinate system and its points have no GPS positions: it can only be in local coordinates.");
+        if (fromGps) crs = job.MapCrs;
+        var where = taken.Select(p => { if (!fromGps) return (X: p.E, Y: p.N); var g = p.Gps!.Value; return GeoRef.FromWgs84(crs!, g.Lon, g.Lat); }).ToList();
+        return (grid, crs, fromGps, where);
+    }
+
+    /// <summary>
+    /// The check of the other georeferenced imports (<see cref="GeoChecks.Assess"/>) for a job's points. One placed in a system goes
+    /// through it as it is. One in local coordinates is never given a system guessed from its numbers: map-sized ones are read as the
+    /// project's own when it is on the map, so there it says how far they land, and "unknown" when nobody has said they are local.
+    /// </summary>
+    static GeoCheck Rw5Check(IModelView m, string? crs, List<(double X, double Y)> where, bool saidLocal)
+    {
+        if (crs != null) return GeoImport.Assess(m, crs, where);
+        var project = Location.Crs(m);
+        if (where.Count == 0 || !GeoRef.LooksLikeMap(where) || !GeoRef.Georeferenced(m) || Location.Survey(m) is not { } sv)
+            return new("local", null, null, project, GeoRef.Georeferenced(m), null);
+        var km = (GeoRef.ToPlan(m, where.Average(p => p.X), where.Average(p => p.Y)) - sv.At).Length / 1000;
+        return new(km > GeoImport.FarKm ? "inconsistent" : project != null && !saidLocal ? "unknown" : "ok", null, project, project, true, km);
+    }
+
     /// <summary>The surveyed elevation of ±0.00: the one given, else the first terrain's, else the lowest height rounded down to the metre.</summary>
     static double Datum(ICommandContext ctx, JsonObject a, IEnumerable<double> zs) =>
         Json.Number(a["datum"]) ?? ctx.Model.OfClass(IfcClass.GeographicElement).FirstOrDefault(Terrains.IsTerrain)?.NumOrNull("datum")
@@ -111,7 +174,7 @@ public static class GeoImportCommands
                 var grid = DemGrid(a);
                 return (grid.Crs, grid.SampleMapCoords());
             }
-            default: throw new CommandException("Which kind of file: dxfPoints, geoJson, cityJson, orthophoto or dem?");
+            default: throw new CommandException("Which kind of file: dxfPoints, geoJson, cityJson, orthophoto, dem or rw5?");
         }
     }
 
@@ -122,6 +185,16 @@ public static class GeoImportCommands
         // interface asks the user to confirm or choose the system when it is unknown or does not fit (GeoImport.Assess).
         r.Query("geoCheck", (q, a) =>
         {
+            // A GNSS job says where its points are by itself (kind rw5, with the import's codes, maxSigmaZ, placement and crs).
+            if ((string?)a["kind"] == "rw5")
+            {
+                var job = Rw5.Read(Rw5Text(a));
+                var (taken, _, _) = Rw5Taken(job, a);
+                var (_, crs, _, where) = Rw5Where(job, taken, a);
+                var rw = Rw5Check(q.Model, crs, where, (string?)a["placement"] == "local").ToJson();
+                rw["points"] = taken.Count;
+                return rw;
+            }
             var (fileCrs, sample) = GeoSample(q.Model, a);
             var o = GeoImport.Assess(q.Model, (string?)a["crs"] ?? fileCrs, sample).ToJson();
             o["points"] = sample.Count;
@@ -170,40 +243,9 @@ public static class GeoImportCommands
         r.Command("importRw5", "Terrain from GNSS job", (ctx, a) =>
         {
             var job = Rw5.Read(Rw5Text(a));
-            // codes: a list of the codes to take (text; "" for points without one); anything else is refused, never read as "all".
-            HashSet<string>? codes = a["codes"] switch
-            {
-                null => null,
-                JsonArray arr => arr.Select(x => x is JsonValue v && v.TryGetValue<string>(out var c) ? c : throw new CommandException("The codes to take are a list of texts.")).ToHashSet(StringComparer.Ordinal),
-                _ => throw new CommandException("The codes to take are a list of texts."),
-            };
-            // maxSigmaZ: a length above 0 (m); none: every shot. A value that does not read is refused, not ignored.
-            double? maxSigmaZ = a["maxSigmaZ"] is null ? null
-                : Json.Number(a["maxSigmaZ"]) is { } ms && ms > 0 ? ms : throw new CommandException("The precision limit (maxSigmaZ) is a length above 0 m.");
-            var byCode = 0;
-            var bySigma = new JsonArray();
-            var taken = new List<Rw5.Point>();
-            foreach (var p in job.Points)
-            {
-                if (codes != null && !codes.Contains(p.Code)) { byCode++; continue; }
-                if (maxSigmaZ is { } lim && p.SigmaZ is { } sz && sz > lim) { bySigma.Add((JsonNode)p.Name); continue; }
-                taken.Add(p);
-            }
+            var (taken, byCode, bySigma) = Rw5Taken(job, a);
             if (taken.Count < 3) throw new CommandException($"{taken.Count} point(s) of the job are left for the surface: a terrain needs three.");
-            // Georeferenced or in local coordinates ("map" / "local"): asked when the job can be both, else as the job is. What
-            // instrument measured it does not say: only what the file holds does. A system is never guessed from the numbers.
-            var placement = (string?)a["placement"];
-            if (placement is not (null or "map" or "local")) throw new CommandException("The placement is map or local.");
-            var asked = (string?)a["crs"] is { Length: > 0 } c0 ? c0 : null;
-            if (asked != null && GeoRef.Get(asked) == null) throw new CommandException($"The coordinate system {asked} is not one Lapin knows.");
-            var grid = asked ?? (GeoRef.Get(job.Crs) != null ? job.Crs : null);
-            var crs = placement == "local" ? null : grid;
-            // A job on a local grid whose points all have their raw GPS position: placed from those, the heights the file's own.
-            var fromGps = placement == "map" && grid == null;
-            if (fromGps && (job.MapCrs == null || GeoRef.Get(job.MapCrs) == null))
-                throw new CommandException("The job names no known coordinate system and its points have no GPS positions: it can only be in local coordinates.");
-            if (fromGps) crs = job.MapCrs;
-            var where = taken.Select(p => { if (!fromGps) return (X: p.E, Y: p.N); var g = p.Gps!.Value; return GeoRef.FromWgs84(crs!, g.Lon, g.Lat); }).ToList();
+            var (grid, crs, fromGps, where) = Rw5Where(job, taken, a);
             // Map-sized local numbers in a georeferenced project are read as that project's own coordinates: said.
             var asProject = crs == null && GeoRef.LooksLikeMap(where) && GeoRef.Georeferenced(ctx.Model);
             // Such numbers in a project with no place on the map give it one: its survey point, on the first point. Said too.
@@ -211,16 +253,18 @@ public static class GeoImportCommands
             // A surface that keeps its file's triangles does not cover points added to it: the survey is a terrain of its own there.
             if ((string?)a["terrainId"] is { } onto && ctx.Model.Get(onto) is { } t1 && Terrains.IsTerrain(t1) && Terrains.FacesOf(t1).Count > 0)
                 throw new CommandException(KeepsTriangles);
+            // Far from the project's survey point: refused until the user has checked it, as the other imports are (forum topic 645).
+            var check = Rw5Check(ctx.Model, crs, where, (string?)a["placement"] == "local");
             // A project whose survey point has no system (a local job set it): its numbers are this system's when they lie where the job
-            // does, and it is given the system; elsewhere they are another grid's, and the two cannot be put together.
+            // does, and it is given the system; elsewhere they are another grid's, and no confirmation puts the two together.
             if (crs != null && Location.Crs(ctx.Model) == null && GeoRef.Georeferenced(ctx.Model))
             {
+                if (check.Status == "inconsistent") throw new CommandException(OwnGrid);
                 var (e0, n0) = GeoRef.ToMap(ctx.Model, new Vec2(0, 0));
-                if (Math.Abs(e0 - where[0].X) > 100000 || Math.Abs(n0 - where[0].Y) > 100000)
-                    throw new CommandException("The project is on a local grid of its own: set its coordinate system in Manage → Location, or import the job in local coordinates.");
                 Location.Georeference(ctx, crs, e0, n0);
             }
-            var place = crs != null ? GeoImport.Placer(ctx, crs, where) : GeoImport.PlacerAsIs(ctx, where);
+            else if (check.Status == "inconsistent" && !GeoImport.Confirmed(a)) throw GeoChecks.Refusal(check);
+            var place = crs != null ? GeoImport.Placer(ctx, crs, where, confirm: true) : GeoImport.PlacerAsIs(ctx, where);
             var pts = taken.Select((p, i) => { var q = place(where[i].X, where[i].Y); return new Vec3(q.X, q.Y, p.Z); }).ToList();
             var result = Terrain(ctx, a, pts, (string?)a["name"] is { Length: > 0 } nm ? nm : job.Name is { Length: > 0 } jn ? jn : "Terrain from GNSS");
             result["leftByCode"] = byCode;
@@ -515,6 +559,8 @@ public static class GeoImportCommands
         }
         throw new CommandException("Give elevations as heights (number[]) or heightsF32 (base64 float32).");
     }
+
+    const string OwnGrid = "The project is on a local grid of its own: set its coordinate system in Manage → Location, or import the job in local coordinates.";
 
     const string KeepsTriangles = "This terrain keeps the triangles of the file it came from: its points cannot be replaced. Import the survey as a new terrain.";
 

@@ -56,6 +56,7 @@ public static class Rw5
     // about it: a GNSS job may be local, a total-station one may hang on control points of a national system.
     static readonly Regex Labelled = new(@"^(?:--)?\s*(?:User Defined|Coordinate System|Projection|Datum)\s*:\s*(.*)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex OtherDatum = new(@"\b(RDN\s*2008|ETR[SF]\s*\d*|ITRF\s*\d*|IGS\s*\d+|ED\s*50|NAD\s*\d+|Monte\s*Mario|Roma\s*(?:19)?40|Gauss|Boaga|Cassini|Bessel|Hayford|Pulkovo|Stereo)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex EtrsName = new(@"\bETRS[\s_-]*(?:19)?89\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex Shot = new(@"^(SS|TR|FD|FR),", RegexOptions.CultureInvariant);
     static readonly Regex Stat = new(@"^--(Nor|Eas|Elv) Avg:\s*[-\d.]+\s+SD:\s*([\d.]+)", RegexOptions.CultureInvariant);
     static readonly Regex FixedRe = new(@"^--Fixed Readings:\s*(\d+)\s+of\s+(\d+)", RegexOptions.CultureInvariant);
@@ -162,6 +163,11 @@ public static class Rw5
         var oneSystem = !saysLocal && systems.All(OnlyWgs84) && systems.Select(ZoneOf).OfType<string>().Distinct().Count() <= 1;
         if (crs is { } zn && wgs84 && oneSystem && !localized && int.TryParse(zn[..^1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var zone) && zone is >= 1 and <= 60)
             system = $"EPSG:{(zn[^1] == 'N' ? 32600 : 32700) + zone}";
+        // The same zone on ETRS89, every line that names a system saying so: EPSG:25828–25838, over Europe.
+        static bool OnlyEtrs89(string t) => EtrsName.IsMatch(t) && !Regex.Replace(EtrsName.Replace(Zone.Replace(t, " "), " "), @"UTM|User Defined|Coordinate System|Projection|Datum", " ", RegexOptions.IgnoreCase).Any(char.IsLetterOrDigit);
+        if (system == null && crs is { } ez && ez[^1] == 'N' && !localized && !saysLocal && systems.Count > 0 && systems.All(OnlyEtrs89)
+            && systems.Select(ZoneOf).OfType<string>().Distinct().Count() == 1 && int.TryParse(ez[..^1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var euro) && GeoRef.EtrsUtm(25800 + euro))
+            system = $"EPSG:{25800 + euro}";
         var all = order.Select(k => points[k]).ToList();
         // The file's own proof: a grid that is not where its raw GPS positions fall in the system it names is a local one, whatever
         // the header says (a base set on local coordinates). Datums differ by a metre or two at most; the middle difference counts.
