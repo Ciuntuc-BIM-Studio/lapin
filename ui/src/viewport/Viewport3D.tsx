@@ -25,7 +25,7 @@ import { viewSheetItems } from '../shell/browserFind';
 import type { CapItem, NodeDto, RenderItem, SharedMesh } from '../engine/protocol';
 import { activeStorey, engine, engineInBrowser, execute, query, useSession } from '../engine/session';
 import { num, storeys as storeysOf } from '../engine/model';
-import { chipText, cutZ, settingOf } from './storeys3d';
+import { chipText, cutZ, settingOf, view3dProps } from './storeys3d';
 import { ALIGN3D_TOOL } from './cad/align3dModel';
 import { ALIGN_PLANE_LOOK, alignWallOffer, type WallPlane } from './cad/align3dLines';
 import { showAllStoreys3d } from './storeys3dActions';
@@ -101,6 +101,7 @@ import { useFaceSketch } from './faceSketch';
 import { useAxisDrag } from './axisDrag';
 import { SectionBox3D } from './SectionBox3D';
 import { changed3d, key3d, recall3d, remember3d } from './viewState3d';
+import { DEFAULT_FOV, lensKey, poseKey, poseOfStored, type StoredCamera } from './storedCamera';
 import { RefPlanes3D, useRefPlaneDrag } from './RefPlanes3D';
 import { Location3D } from './Location3D';
 import { coreBounds, type Bounds } from './zoom';
@@ -1128,6 +1129,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     // (the orbit's change, every frame drawn), so what it draws and what a click picks are the same picture. Not while walking
     // (the walk aims the camera itself, the orbit's controls off).
     let twoPoint = false;
+    // The view's own field of view (decision 5040: a 3D view's camera, {3D}'s lens), what a walk's wider look gives back.
+    let baseFov = 45;
     const level = () => { if (twoPoint && cam === persp && controls.enabled) applyTwoPoint(persp, controls.target); };
     controls.addEventListener('change', level);
 
@@ -1210,6 +1213,19 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         if (twoPoint === on) return;
         twoPoint = on;
         if (on) level(); else clearTwoPoint(persp, controls.target);
+        publish();
+        invalidate.current();
+      },
+      setFov: (deg) => {
+        const fov = Math.max(5, Math.min(120, Number.isFinite(deg) ? deg : 45));
+        baseFov = fov;
+        if (walk) return;
+        if (Math.abs(persp.fov - fov) < 1e-9) return;
+        const p = pose();
+        persp.fov = fov;
+        persp.updateProjectionMatrix();
+        if (cam === orthoCam) orthoFrustum(p.distance);
+        level();
         publish();
         invalidate.current();
       },
@@ -2839,7 +2855,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         walk = null;
         controls.enabled = true;
         persp.near = 0.1;
-        persp.fov = 45;
+        persp.fov = baseFov;
         persp.updateProjectionMatrix();
         applyPose(back);
         if (wasOrtho) api.setOrtho(true);
@@ -3386,18 +3402,42 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
   // A saved 3D view opened: its camera (where it looks from, perspective or orthographic).
   const view3dId = usePaneField('view3dId');
   keyRef.current = key3d(view3dId);
+  // The view's camera as the project keeps it (a saved view's whole, {3D}'s lens alone; decision 5040): a change while the view is
+  // in front (Properties, a camera's grips in a plan beside it, an undo) moves the 3D view, only the part that changed (a new field
+  // of view keeps the orbit).
+  const storedCamera = useSession((st) => JSON.stringify((view3dId && view3dId !== '3d' ? st.nodes.get(view3dId)?.props.camera : view3dProps(st.nodes, '3d')?.camera) ?? null));
+  const lastCamera = useRef<{ view: string | null; camera: string } | null>(null);
+  // What the session kept for this view before the viewport came (read at its first render): once mounted, the viewport's own
+  // first frames are remembered too, and would pass for a kept camera before the stored one is applied.
+  const keptOnMount = useRef<ReturnType<typeof recall3d> | null>(null);
+  if (lastCamera.current === null && keptOnMount.current === null) keptOnMount.current = recall3d(key3d(view3dId)) ?? {};
+  // The camera's api comes once the view is set up (it may be after this effect first runs): the stored camera waits for it.
+  const cameraApi = useCamera((c) => c.api);
   useEffect(() => {
-    if (!view3dId) return;
-    // What this view had in this session (the viewport was away, or another 3D view was in front) comes before the saved camera.
-    const mine = recall3d(key3d(view3dId))?.pose;
-    if (mine) { const a = useCamera.getState().api; const k = recall3d(key3d(view3dId)); a?.setOrtho(Boolean(k?.ortho)); a?.setTwoPoint?.(Boolean(k?.twoPoint)); a?.orbitTo(mine, false); return; }
-    const cam = useSession.getState().nodes.get(view3dId)?.props.camera as { azimuth?: number; pitch?: number; distance?: number; target?: number[]; ortho?: boolean; twoPoint?: boolean } | undefined;
-    const api = useCamera.getState().api;
-    if (!cam || !api) return;
+    const api = cameraApi;
+    if (!api) return;
+    const before = lastCamera.current;
+    lastCamera.current = { view: view3dId ?? null, camera: storedCamera };
+    const cam = JSON.parse(storedCamera) as StoredCamera | null;
+    if (before && before.view === (view3dId ?? null)) {
+      if (before.camera === storedCamera || !cam) return;
+      const was = JSON.parse(before.camera) as StoredCamera | null;
+      if (lensKey(was) !== lensKey(cam)) { api.setFov?.(cam.fov ?? DEFAULT_FOV); api.setOrtho(Boolean(cam.ortho)); api.setTwoPoint?.(Boolean(cam.twoPoint)); }
+      const pose = poseOfStored(cam);
+      if (pose && poseKey(was) !== poseKey(cam)) api.orbitTo(pose, false);
+      return;
+    }
+    // Opened: its field of view; then what this view had in this session (the viewport was away, or another 3D view was in front) before the saved camera.
+    api.setFov?.(cam?.fov ?? DEFAULT_FOV);
+    const k = before ? recall3d(key3d(view3dId)) : keptOnMount.current ?? undefined;
+    if (k?.pose && view3dId) { api.setOrtho(Boolean(k.ortho)); api.setTwoPoint?.(Boolean(k.twoPoint)); api.orbitTo(k.pose, false); return; }
+    if (!view3dId || view3dId === '3d') { if (cam && !k?.pose) { api.setOrtho(Boolean(cam.ortho)); api.setTwoPoint?.(Boolean(cam.twoPoint)); } return; }
+    const pose = poseOfStored(cam);
+    if (!cam || !pose) return;
     api.setOrtho(Boolean(cam.ortho));
     api.setTwoPoint?.(Boolean(cam.twoPoint));
-    api.orbitTo({ azimuth: cam.azimuth ?? 0, pitch: cam.pitch ?? -0.5, distance: cam.distance ?? 30, target: { x: cam.target?.[0] ?? 0, y: cam.target?.[1] ?? 0, z: cam.target?.[2] ?? 0 } }, false);
-  }, [view3dId]);
+    api.orbitTo(pose, false);
+  }, [view3dId, storedCamera, cameraApi]);
 
   // A saved 3D view's section box: shown when the view opens, and again when an undo brings it back; {3D} starts without one.
   const keptBox = useSession((st) => (view3dId && view3dId !== '3d' ? JSON.stringify(st.nodes.get(view3dId)?.props.sectionBox ?? null) : 'none'));

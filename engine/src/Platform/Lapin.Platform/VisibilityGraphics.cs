@@ -36,7 +36,7 @@ public sealed class VisibilityGraphics
     public static readonly string[] LinkDisplays = ["host", "custom"];
 
     /// <summary>The annotation categories, by what owns a mark (stage B).</summary>
-    public static readonly string[] AnnotationCategories = ["dimensions", "texts", "tags", "roomTags", "grids", "levels", "sections", "elevations", "callouts", "refPlanes", "viewBoundaries", PlanRegions.Category, "legends", "symbols", "keys", SiteLevels, Supports];
+    public static readonly string[] AnnotationCategories = ["dimensions", "texts", "tags", "roomTags", "grids", "levels", "sections", "elevations", "callouts", "refPlanes", "viewBoundaries", PlanRegions.Category, Cameras.Category, "legends", "symbols", "keys", SiteLevels, Supports];
 
     /// <summary>
     /// The structural analysis' support symbols (decision 4302): the placed supports and those it derives from the foundations
@@ -346,7 +346,7 @@ public sealed class VisibilityGraphics
         IfcClass.Grid => "grids",
         IfcClass.BuildingStorey => "levels",
         IfcClass.Space => mk is { Under: false, Pick: false } ? "roomTags" : null,
-        Views.Class => e.Str("kind") switch { "section" => "sections", "elevation" => "elevations", "plane" => "refPlanes", _ => null },
+        Views.Class => e.Str("kind") switch { "section" => "sections", "elevation" => "elevations", "plane" => "refPlanes", "3d" => Cameras.Category, _ => null },
         "LapinInset" or Callouts.Class => "callouts",
         ViewBoundaries.Class => "viewBoundaries",
         _ => null,

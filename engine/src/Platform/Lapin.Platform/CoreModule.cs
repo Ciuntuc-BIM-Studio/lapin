@@ -125,6 +125,7 @@ public sealed class CoreModule : ILapinModule
         r.Service<IDeletion>(fills);
         // Sections and elevations moved in plan: a section with its cut, an elevation's marker alone (decision 460).
         r.Service<IElementPlacement>(new ViewMarkerPlacement());
+        r.Service<IElementPlacement>(new CameraPlacement());
         GraphicsSets.Register(r);
         ViewFilters.Register(r);
         BrowserSets.Register(r);

@@ -66,6 +66,8 @@ export const itemsOf = (i: ClassicItem): ClassicEntry[] => (typeof i.items === '
 
 /** The tabs that are not model-making: where each goes. Any other tab is a design tab. */
 const VIEW_TAB = 'view';
+/** The Render tab (forum topic 660, decision 5043): its shortcuts as View → Render, taken before the View tab's own groups. */
+const RENDER_TAB = 'render';
 const DOCUMENT_TABS = ['draft', 'annotate', 'construction'];
 const MANAGE_TAB = 'manage';
 /** The ribbon groups other menus take whole (by tab, then group). */
@@ -288,7 +290,10 @@ export function buildClassicMenus(who: Who, tabs: readonly RibbonTabDef[] = ribb
 
   // View: View's own groups, then the zoom and the display's switches of the registry.
   const viewTab = tab(VIEW_TAB);
+  const renderTab = tab(RENDER_TAB);
+  const renderSub = renderTab ? tabSub(renderTab, c) : null;
   const viewEntries: ClassicEntry[] = viewTab ? headed(viewTab.groups, c) : [];
+  if (renderSub) viewEntries.push(...(viewEntries.length ? [{ sep: true } as const] : []), renderSub);
   const zoom = VIEW_ZOOM.map((id) => commandItem(id, c)).filter((x): x is ClassicItem => !!x);
   const display = VIEW_DISPLAY.map((id) => commandItem(id, c)).filter((x): x is ClassicItem => !!x);
   if (zoom.length) viewEntries.push(...(viewEntries.length ? [{ sep: true } as const] : []), { head: 'Zoom' }, ...zoom);
@@ -298,7 +303,7 @@ export function buildClassicMenus(who: Who, tabs: readonly RibbonTabDef[] = ribb
   c.schedules = [];
   const design: ClassicEntry[] = [];
   for (const t of real) {
-    if (t.id === VIEW_TAB || t.id === MANAGE_TAB || DOCUMENT_TABS.includes(t.id)) continue;
+    if (t.id === VIEW_TAB || t.id === RENDER_TAB || t.id === MANAGE_TAB || DOCUMENT_TABS.includes(t.id)) continue;
     const s = tabSub(t, c);
     if (s) design.push(s);
   }

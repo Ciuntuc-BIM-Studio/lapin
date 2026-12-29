@@ -234,7 +234,7 @@ function FrontViewPanel() {
     return (
       <aside className="panel props" aria-label="Properties">
         <div className="panel-head"><span className="eyebrow">3D view</span><span className="panel-title" data-no-i18n>3D</span></div>
-        {propertySections('LapinView').filter((s) => s.id === 'viewSettings').map((s) => <Group key={s.id} id={s.id} label={s.label}><s.component node={view3d} /></Group>)}
+        {propertySections('LapinView').filter((s) => s.id === 'camera' || s.id === 'viewSettings').map((s) => <Group key={s.id} id={s.id} label={s.label}><s.component node={view3d} /></Group>)}
       </aside>
     );
   }

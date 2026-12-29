@@ -18464,6 +18464,51 @@ export const scenes = [
     },
   },
   {
+    // Cameras and the Render tab (forum topic 660, decisions 5040–5043): the tab of render shortcuts, a camera placed in plan by two
+    // clicks (its eye, its target) whose own 3D view opens, its symbol and grips in plan, and its Camera section in Properties.
+    id: 'render-cameras',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      await house(t);
+      await t.ui({ view: 'plan', keyPlan: false });
+      // The Render tab (under More ▾ at the guide's width: the current tab is always kept in sight).
+      await t.ui({ tab: 'render' });
+      await t.wait(500);
+      t.expect(await t.page.locator('.tab-strip [data-tab=render].on').count() === 1, 'the Render tab is in front');
+      for (const id of ['view.camera', 'view.saveView3d', 'view.sun', 'manage.materials', 'view.render', 'view.renderSettings']) t.expect(await t.page.locator(`.topbar [data-tip-tool="${id}"]`).count() > 0, `the Render tab has ${id}`);
+      await t.shot('render-tab', { of: '.topbar', pad: 0 });
+      // The Camera tool: a click where it stands, one where it looks.
+      await t.fit();
+      await t.page.locator('.topbar [data-tip-tool="view.camera"]').first().click();
+      await t.wait(300);
+      for (const [x, y] of [[11.2, 0.8], [8, 7]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(300); }
+      await t.wait(1500);
+      const ui = await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState());
+      const camera = (await t.nodes()).find((n) => n.type === 'LapinView' && n.props.cameraStorey);
+      t.expect(!!camera && ui.view === '3d' && ui.view3dId === camera.id, 'the camera is a saved 3D view, opened');
+      t.expect(camera?.name === 'Camera 1', 'named Camera 1');
+      await t.wait(1500);
+      const at = await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().position);
+      t.expect(Math.hypot(at.x - 11.2, at.y - 0.8) < 0.05 && Math.abs(at.z - 1.6) < 0.05, `the 3D view looks from the camera's eye (${at.x.toFixed(2)}, ${at.y.toFixed(2)}, ${at.z.toFixed(2)})`);
+      await t.shot('camera-view', { of: '[data-testid=view3d]', pad: 0 });
+      // In plan: its body, its cone and its target; selected, its grips and its Camera section.
+      await t.ui({ view: 'plan', keyPlan: false, tool: null });
+      await t.wait(800);
+      await t.fit();
+      await select(t, camera.id);
+      await t.wait(1000);
+      await t.shot('camera-plan', { of: '.view-area', pad: 0 });
+      t.expect(await t.page.locator('[data-testid=camera-section]').count() === 1, 'Properties show the camera');
+      await propsGroupShot(t, 'camera-properties', 'camera');
+      // Its field of view set in Properties: the camera keeps it.
+      const fov = t.page.locator('[data-field=camera-fov]').first();
+      await fov.click(); await fov.fill('60'); await fov.press('Enter');
+      await t.wait(600);
+      t.expect((await t.nodes()).find((n) => n.id === camera.id)?.props.camera?.fov === 60, 'the field of view is kept with the camera');
+    },
+  },
+  {
     // Rendering (docs/plan-render.md, S4): the 3D view path-traced. A brick house at noon in the realistic view, rendered
     // (the sky's light, the sun's soft shadows, the brick's relief); the Render dialog; a living room at dusk lit by its
     // lamps, the light bouncing off the walls and the ceiling. The house's roof sits on its walls

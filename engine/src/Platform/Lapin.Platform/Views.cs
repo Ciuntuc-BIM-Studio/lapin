@@ -449,6 +449,8 @@ public static class Views
         var src = Find(ctx.Model, id) ?? throw new CommandException("There is no such view.");
         var attrs = src.CloneAttrs();
         if (id == GraphicsSets.View3d) attrs["kind"] = "3d";
+        // {3D}'s lens alone is no camera of the copy's (decision 5040): the interface sets the camera it shows.
+        if (id == GraphicsSets.View3d && !Cameras.HasPose(attrs["camera"] as JsonObject)) attrs.Remove("camera");
         if (discipline is { Length: > 0 }) attrs["discipline"] = discipline;
         var copy = new Entity(ctx.NewId(), Class, name is { Length: > 0 } ? name : CopyName(ctx.Model, src.Name, Class), attrs);
         ctx.Add(copy);
@@ -1581,6 +1583,8 @@ public static class Views
             if (!print) marks.AddRange(RefPlaneMarks(ctx));
             // The view's named boundaries (decision 236), on the screen only.
             if (!print) marks.AddRange(ViewBoundaries.Marks(ctx));
+            // The cameras put on a plan's level (decision 5040), on the screen only.
+            if (!print) marks.AddRange(Cameras.Marks(ctx));
             // A plan's regions' outlines (decision 1661): on the screen, on paper when the plan prints them.
             marks.AddRange(PlanRegions.Marks(ctx));
             foreach (var source in q.Services.All<IViewAnnotations>())
@@ -2534,6 +2538,7 @@ public static class Views
         QuickSelect.Register(r);
         SectionMarkers.Register(r);
         ElevationMarkers.Register(r);
+        Cameras.Register(r);
         SectionHeads.Register(r);
         MarkDisplay.Register(r);
         SectionEnds.Register(r);
@@ -2579,13 +2584,24 @@ public static class Views
         });
 
         // A saved 3D view's camera: where it looks from.
+        // Part of one (forum topic 660, decision 5040): the eye and/or the target, the lens (fov, ortho, twoPoint, aspect), the rest
+        // kept (Cameras.Merge). {3D} ("3d") keeps its lens alone (fov, ortho, twoPoint), the session's pose its own.
         r.Command("view.setCamera", "View camera", (ctx, a) =>
         {
             var id = (string?)a["id"] ?? "";
-            if (id == GraphicsSets.View3d) throw new CommandException("The project's 3D view keeps no camera: save it as a 3D view of its own first.");
+            if (a["camera"] is not JsonObject given) throw new CommandException("A camera is {azimuth, pitch, distance, target: [x, y, z], ortho}.");
+            if (id == GraphicsSets.View3d)
+            {
+                var (view3d, write) = GraphicsSets.Target(ctx, id);
+                var a3 = view3d.CloneAttrs();
+                a3.Remove("kind");
+                if (Cameras.Lens(view3d.Attrs["camera"] as JsonObject, given) is { } lens) a3["camera"] = lens; else a3.Remove("camera");
+                write(a3);
+                return null;
+            }
             var v = ctx.Model.Get(id) is { Class: Class } x && x.Str("kind") == "3d" ? x : throw new CommandException("Not a 3D view.");
             var attrs = v.CloneAttrs();
-            attrs["camera"] = Camera(a["camera"]);
+            attrs["camera"] = Cameras.HasPose(given) ? Camera(given) : Cameras.Merge(v.Attrs["camera"] as JsonObject, given);
             // Saved from the 3D as it shows it (decision 1197): its drawing's faces with the camera, when given.
             if (a["surfaces"] != null) SetSurfaces(attrs, a["surfaces"]);
             ctx.Replace(v.With(attrs: attrs));

@@ -18,7 +18,7 @@ import { execute, activeStorey, query, useSession } from '../engine/session';
 import { browserScheduleKinds, newSchedule, useScheduleKinds } from '../modules/cost/schedules';
 import { ownPlanOf, storeyPlanView } from '../viewport/storeyPlan';
 import { num, storeys } from '../engine/model';
-import { useCamera } from '../viewport/camera';
+import { cameraNow, useCamera } from '../viewport/camera';
 import { forgetPose, key3d, savedPose } from '../viewport/viewState3d';
 import { disciplineOf, groupItems, implicitPlan, itemOf, setsOf, SHEETABLE, THREE_D, VIEW_DRAG, VIEWS_DRAG, pickRows, type BrowserItem, type BrowserSet } from './browserSets';
 import { IfcTree } from './IfcTree';
@@ -57,12 +57,8 @@ function loadCollapsed(): Set<string> {
   try { return new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '[]') as string[]); } catch { return new Set(); }
 }
 
-/** The camera as it is now, as a saved 3D view keeps it. */
-export function cameraNow(): Record<string, unknown> {
-  const c = useCamera.getState();
-  // Its field of view (degrees) and the window's proportion too: what a perspective placed on a sheet takes in (forum topic 91).
-  return { azimuth: c.azimuth, pitch: c.pitch, distance: c.distance, target: [c.target.x, c.target.y, c.target.z], ortho: c.ortho, fov: (c.fov * 180) / Math.PI, aspect: c.aspect, ...(c.twoPoint && !c.ortho ? { twoPoint: true } : {}) };
-}
+// The camera as it is now, as a saved 3D view keeps it (viewport/camera.ts since decision 5040: the Render tab's Save 3D view takes it too).
+export { cameraNow } from '../viewport/camera';
 
 const made = (r: unknown): string | null => (r as { id?: string } | null)?.id ?? null;
 
