@@ -429,11 +429,15 @@ public static class Thermal
     {
         foreach (var cls in new[] { IfcClass.Wall, IfcClass.WallType, IfcClass.Slab, IfcClass.SlabType, IfcClass.Roof }) AddFields(cls);
 
-        // An element's or a type's R and U (issue #67): its layers with λ and R, the case and its surface resistances, what is missing; null without layers.
+        // An element's or a type's R and U (issue #67): its layers with λ and R, the case and its surface resistances, what is missing, and its dynamic characteristics (dynamic); null without layers.
         r.Query("thermal.of", (q, a) =>
         {
             var e = q.Model.Get((string?)a["id"] ?? "") ?? throw new CommandException("Which element?");
-            return Of(q.Model, e)?.ToJson();
+            if (Of(q.Model, e) is not { } t) return null;
+            var o = t.ToJson();
+            // Its behaviour under a daily swing (EN ISO 13786, issue #290), from the same layers.
+            o["dynamic"] = ThermalDynamics.Of(t).ToJson();
+            return o;
         });
 
         // The surface resistances by case (the project's over Lapin's indicative ones) and whether Lapin's indicative λ fill in.
@@ -536,19 +540,23 @@ public static class Thermal
         DerivedFields.Add(cls, new("RValue", "Thermal resistance R, worked out (m²K/W)", (m, e) => Of(m, e) is { Complete: true } t ? DerivedFields.Number(t.RTotal) : null));
         DerivedFields.Add(cls, new("UValueMissing", "U-value: layers without λ", (m, e) => Of(m, e) is { Missing.Count: > 0 } t ? string.Join(", ", t.Missing) : null));
         DerivedFields.Add(cls, new("ThermalTransmittance", "Thermal transmittance U (typed, else worked out)", (m, e) => (Typed(m, e) ?? Of(m, e)?.U) is { } v ? N(v) : null));
+        ThermalDynamics.AddFields(cls);
     }
 }
 
 /// <summary>
 /// Pset_WallCommon / Pset_SlabCommon / Pset_RoofCommon's ThermalTransmittance: the U-value typed as a number on the element or its
-/// type (a wall type's data, forum topic 411), else the worked-out one when every layer has its λ.
+/// type (a wall type's data, forum topic 411), else the worked-out one when every layer has its λ. Beside it, in Lapin's own set, the
+/// dynamic characteristics of EN ISO 13786 (<see cref="ThermalDynamics"/>, issue #290), which IFC has no standard property for.
 /// </summary>
 public sealed class ThermalIfcSets : IIfcElementSets
 {
     public IEnumerable<IfcStandardSet> Sets(IModelView model, Entity element)
     {
         if (element.Class is not (IfcClass.Wall or IfcClass.Slab or IfcClass.Roof)) yield break;
-        if ((Thermal.Typed(model, element) ?? Thermal.Of(model, element)?.U) is not { } u) yield break;
-        yield return new IfcStandardSet($"Pset_{element.Class[3..]}Common", [new("ThermalTransmittance", "IFCTHERMALTRANSMITTANCEMEASURE", Math.Round(u, 4))]);
+        var t = Thermal.Of(model, element);
+        if ((Thermal.Typed(model, element) ?? t?.U) is { } u)
+            yield return new IfcStandardSet($"Pset_{element.Class[3..]}Common", [new("ThermalTransmittance", "IFCTHERMALTRANSMITTANCEMEASURE", Math.Round(u, 4))]);
+        if (t != null && ThermalDynamics.IfcSet(t) is { } dynamic) yield return dynamic;
     }
 }
