@@ -1,6 +1,8 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadLanguage, useLang } from '../../i18n';
-import { geoChoices, geoMessage, type GeoCheck } from './geoConfirm';
+import { confirmRw5, geoChoices, geoMessage, type GeoCheck } from './geoConfirm';
+import { useAsk } from '../../shell/AskBox';
+import * as session from '../../engine/session';
 
 const offered = [{ id: 'EPSG:3844', name: 'Pulkovo 1942(58) / Stereo 70' }, { id: 'EPSG:25830', name: 'ETRS89 / UTM zone 30N' }, { id: 'EPSG:25829', name: 'ETRS89 / UTM zone 29N' }];
 
@@ -34,5 +36,38 @@ describe('the coordinate system of a georeferenced file (forum topic 645)', () =
     const list = geoChoices(c, offered);
     expect(list.map((x) => x.value)).toEqual(['EPSG:25829', 'EPSG:25830', 'EPSG:3844']);
     expect(list[0].label).toBe('EPSG:25829 · ETRS89 / UTM zone 29N');
+  });
+});
+
+describe('a GNSS job (RW5) against the project (issue #293)', () => {
+  afterEach(() => { vi.restoreAllMocks(); useAsk.setState({ asking: null }); });
+  const check = (c: GeoCheck) => vi.spyOn(session, 'query').mockResolvedValue(c as never);
+  /** Answers the question once it is open: its message, after OK (true) or Cancel. */
+  const answer = async (ok: boolean) => {
+    await vi.waitFor(() => expect(useAsk.getState().asking).not.toBeNull());
+    const q = useAsk.getState().asking!;
+    q.resolve(ok ? {} : null);
+    return q;
+  };
+
+  it('far from the project: only the place is confirmed, no other system is offered', async () => {
+    check({ status: 'inconsistent', tied: true, fileCrs: 'EPSG:32632', project: 'EPSG:32632', from: 'EPSG:32632', distanceKm: 199.7 });
+    const yes = confirmRw5({ text: 'x' });
+    const q = await answer(true);
+    expect(q.message).toContain('200 km');
+    expect(q.fields).toHaveLength(0);
+    expect(await yes).toEqual({ confirm: true });
+    useAsk.setState({ asking: null });
+    const no = confirmRw5({ text: 'x' });
+    await answer(false);
+    expect(await no).toBeNull();
+  });
+
+  it('asks nothing near the project, or when the project is on a grid of its own (the import says why it cannot)', async () => {
+    check({ status: 'ok', tied: true });
+    expect(await confirmRw5({ text: 'x' })).toEqual({});
+    check({ status: 'inconsistent', tied: true, fileCrs: 'EPSG:32632', project: null, distanceKm: 4000 });
+    expect(await confirmRw5({ text: 'x' })).toEqual({});
+    expect(useAsk.getState().asking).toBeNull();
   });
 });

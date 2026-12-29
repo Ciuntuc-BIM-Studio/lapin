@@ -24,7 +24,7 @@ import { execute, query, useSession } from '../../engine/session';
 import { formatLength, levelUnit, parseLevel, unitName } from '../../engine/unitsStore';
 import { downloadLandXml, pickBinary, pickText, pickFiles } from './survey';
 import { datumOf } from './surveyPoints';
-import { confirmGeo } from './geoConfirm';
+import { confirmGeo, confirmRw5 } from './geoConfirm';
 import { TerrainSection } from './TerrainSection';
 import { breakline } from './breakline';
 import { FeatureLineSection } from './FeatureLineSection';
@@ -124,9 +124,12 @@ const terrainFromRw5: ToolDef = {
       const maxSigmaZ = limit.trim() === '' ? undefined : Number(limit.replace(',', '.'));
       // A finite length above 0: 1e309 reads as Infinity, which JSON sends as null (no limit), so it is refused here.
       if (maxSigmaZ !== undefined && !(Number.isFinite(maxSigmaZ) && maxSigmaZ > 0)) { notify('The precision limit is a length above 0 m (empty: keep all).'); return; }
+      const args = { text: file.text, ...(codes ? { codes } : {}), ...(placement ? { placement } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}) };
+      const geo = await confirmRw5(args);
+      if (!geo) return;
       if (projectId() !== startedIn) { notify('Another project was opened meanwhile: the job was not imported.'); return; }
       const storeyId = useUi.getState().storeyId;
-      const r = await execute('civil.importRw5', { text: file.text, ...(codes ? { codes } : {}), ...(placement ? { placement } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}), ...(storeyId ? { storeyId } : {}) }) as
+      const r = await execute('civil.importRw5', { ...args, ...geo, ...(storeyId ? { storeyId } : {}) }) as
         { points: number; leftByCode: number; leftBySigma: string[]; ellipsoidal?: boolean; localized?: boolean;
           placement: 'map' | 'local'; crs?: string; fromGps?: boolean; fileSystem?: string; asProject?: boolean; surveyPointSet?: boolean; unreduced?: number } | null;
       if (!r) return;
