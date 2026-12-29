@@ -426,6 +426,7 @@ public static class WallReference
             if (Stored(wall) is { } kept && Math.Abs(rise) < 1e-6)
             {
                 if (axis.IsArc) Straighten(ctx, paths, wall, kept);
+                Joins.RefreshKinds(ctx, paths, id);
                 continue;
             }
             if (Stored(wall) is { } r)
@@ -447,6 +448,8 @@ public static class WallReference
             var places = Openings.PlacesOnRecognised(ctx.Model, Joins.Of(ctx.Model, id).Select(j => Joins.Other(j, id)).Prepend(id));
             ctx.Replace(wall.With(attrs: attrs));
             if (moved) Joins.MoveEnds(ctx, paths, ctx.Model.Get(id)!, start, end);
+            // Its ends kept, its joins are not made again: an in-line join that is a corner now says so (in-app report #393).
+            Joins.RefreshKinds(ctx, paths, id);
             var now = ctx.Model.Get(id)!;
             foreach (var o in Openings.PlacedOn(ctx.Model, id)) Openings.CheckFits(ctx.Model, now, o.Along, o.Sill, o.Width, o.Height, o.Opening.Id);
             Openings.KeepPlaces(ctx, places);

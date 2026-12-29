@@ -2005,6 +2005,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
                     auto: a["autoJoin"] is not JsonValue aj || !aj.TryGetValue<bool>(out var autoJoin) || autoJoin);
             // Now above or below a wall it is joined to (its height or base changed; or joined so by an older build): that join goes.
             else Joins.DropStacked(ctx, Paths(ctx), wall.Id, levelsBefore);
+            // Its curve changed: an in-line join that is a corner now says so, and the other way (in-app report #393).
+            if (Math.Abs(rise - (wall.NumOrNull(PathCurve.Key) ?? 0)) > 1e-12) Joins.RefreshKinds(ctx, Paths(ctx), wall.Id);
             Openings.KeepPlaces(ctx, places);
             Openings.KeepFromEnds(ctx, drawn);
             return null;

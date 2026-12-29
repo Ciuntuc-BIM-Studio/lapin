@@ -487,9 +487,11 @@ public static class Joins
             ["relatingConnection"] = Name(relatingSide.Connection),
             ["relatedConnection"] = Name(relatedSide.Connection),
             ["kind"] = join.Kind.ToString(),
-            // In line (an arc running on along its tangent) a join has no style of its own: it keeps its corner's, so a wall bent
-            // into a half circle and made straight again is mitred as it was (GitHub #377).
-            ["style"] = join.Kind == JoinKind.Butt && existing != null ? StyleOf(existing) == JoinStyle.Mitre ? "mitre" : "butt" : join.Style == JoinStyle.Mitre ? "mitre" : "butt",
+            // In line (an arc running on along its tangent) a join has no style of its own: it keeps the corner's it would be, the
+            // one asked, else its own, else a new corner's (mitre), so a wall bent into a half circle and made straight again is
+            // mitred as it was (GitHub #377), and an arc split and one part made straight meets the other as a fresh corner does,
+            // not butted along a shallow angle (in-app report #393).
+            ["style"] = (join.Kind == JoinKind.Butt ? style ?? (existing != null ? StyleOf(existing) : JoinStyle.Mitre) : join.Style) == JoinStyle.Mitre ? "mitre" : "butt",
         };
         if (through != null) attrs[StopsOn] = true;
         if (asBodies) attrs[AsBodiesKey] = true;
@@ -873,6 +875,22 @@ public static class Joins
             return (other, trial.Kind, trial.Point);
         }
         return null;
+    }
+
+    /// <summary>
+    /// Brings each join of the element's stored kind up to date with what it is now (an in-line join between an arc's two parts
+    /// that became a corner when one was made straight, in-app report #393), leaving its ends, style and priority as they are.
+    /// </summary>
+    public static void RefreshKinds(IEdit edit, IPathElements paths, string id)
+    {
+        var m = edit.Model;
+        foreach (var r in Of(m, id).ToList())
+            if (Compute(m, r, paths, out _) is { } now && (string?)r.Attrs?["kind"] is { } kind && kind != now.Kind.ToString())
+            {
+                var attrs = (JsonObject)r.Attrs!.DeepClone();
+                attrs["kind"] = now.Kind.ToString();
+                edit.ReplaceRelation(r with { Attrs = attrs });
+            }
     }
 
     /// <summary>Works out these elements' joins again: still meeting, they are rewritten (axes to the crossing); not, they go.</summary>
