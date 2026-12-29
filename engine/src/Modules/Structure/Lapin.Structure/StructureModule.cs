@@ -69,6 +69,8 @@ public sealed class StructureModule : ILapinModule
         r.Service<IElementUpdate>(columnTops);
         r.Service<IStoreyCopy>(columnTops);
         r.Service<IProjectUpgrade>(new ColumnTopUpgrade());
+        // A level moved that would leave a column no height is refused (forum topic 404, decision 4983).
+        r.Service<ILevelHeights>(new ColumnLevelHeights());
         r.Geometry(IfcClass.Column, Columns.Geometry);
         r.Geometry(IfcClass.Beam, Beams.Geometry);
         r.Geometry(IfcClass.Pile, Piles.Geometry);

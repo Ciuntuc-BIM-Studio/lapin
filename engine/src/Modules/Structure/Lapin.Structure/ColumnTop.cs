@@ -213,3 +213,10 @@ public sealed class ColumnTopUpgrade : IProjectUpgrade
         return (changed ?? entities, relations);
     }
 }
+
+/// <summary>The columns a level leaves without a height (forum topic 404, decision 4983): their top level at or under their base.</summary>
+sealed class ColumnLevelHeights : ILevelHeights
+{
+    public IEnumerable<Entity> Collapsed(IModelView m) =>
+        m.OfClass(IfcClass.Column).Where(c => ColumnTop.Asked(m, c) is { } h && h < ColumnTop.MinHeight);
+}

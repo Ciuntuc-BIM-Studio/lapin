@@ -2056,6 +2056,10 @@ public static class Views
                 const string ink = "#222222";
                 // A symbol of the user's for the marker (the storey's own, else the project's): standing on the line's end, with the level's name and elevation.
                 var levelSymbol = SymbolSlots.SymbolFor(m, "levelHead", storey);
+                // Where the interface finds the level (forum topic 404, decision 4984): its line's ends and height in the view, its
+                // elevation, and each marker's label (its anchor point and side), so a click on the marker's number types a new one.
+                var labels = new JsonArray();
+                mk.Data = new JsonObject { ["level"] = new JsonObject { ["z"] = z, ["y"] = Math.Round(y, 6), ["x0"] = Math.Round(x0, 6), ["x1"] = Math.Round(x1, 6), ["labels"] = labels } };
                 foreach (var (x, left) in new[] { (x0, true), (x1, false) })
                 {
                     if (left ? !MarkDisplay.AtStart(ends) : !MarkDisplay.AtEnd(ends)) continue;
@@ -2084,6 +2088,7 @@ public static class Views
                         default: mk.Polyline([apex, lo, hi], true, "LEVEL", Pens.Default.Seen, ink); break;
                     }
                     var label = $"{storey.Name} {datum.Text(z, c.Book, plusAtZero: true)}";
+                    labels.Add((JsonNode)new JsonObject { ["at"] = new JsonArray(Math.Round(left ? x - w - 1.0 * c.Mm : x + w + 1.0 * c.Mm, 6), Math.Round(y + t * 0.2, 6)), ["side"] = left ? "start" : "end", ["height"] = text.Height });
                     mk.Text(left
                         ? new PenText(new Vec2(x - w - 1.0 * c.Mm, y + t * 0.2), label, text.Height, Anchor: "end", Font: text.Font)
                         : new PenText(new Vec2(x + w + 1.0 * c.Mm, y + t * 0.2), label, text.Height, Anchor: "start", Font: text.Font), "#555555");

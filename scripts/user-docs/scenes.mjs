@@ -14324,6 +14324,47 @@ export const scenes = [
     },
   },
   {
+    // A level moved in a section by its temporary distance and its marker's number (forum topic 404, plan-direct-editing T2,
+    // decisions 4983–4984): the walls and the column going up to it stretch, the storey under it keeps its top on it.
+    id: 'level-move-section',
+    touches: ['core', 'architecture', 'structure'],
+    async run(t) {
+      await t.fresh();
+      // The 3D review is the scene above's; here the move is made at once.
+      await t.page.evaluate(async () => (await import('/src/app/prefs.ts')).setPrefs({ reviewLevelMoves: 'off' }));
+      const { storey } = await house(t, { roof: false });
+      const first = await t.storey('First floor');
+      const col = (await t.cmd('structure.addColumn', { storeyId: storey, x: 4, y: 4 })).id;
+      await t.cmd('view.create', { kind: 'section', name: 'L-L', start: [4, -2], end: [4, 10], depth: 2 });
+      await openFromBrowser(t, 'L-L', 2500);
+      await t.ui({ keyPlan: false });
+      await t.fit();
+      // Out a little, so the level marks' names and elevations on the right are in the picture.
+      const box = await t.page.locator('[data-testid=drawing]').boundingBox();
+      await t.page.mouse.move(box.x + box.width * 0.45, box.y + box.height * 0.5);
+      for (let i = 0; i < 3; i++) { await t.page.mouse.wheel(0, 120); await t.wait(120); }
+      await select(t, first);
+      await t.wait(900);
+      const dims = t.page.locator('[data-testid=drawing] [data-testid=level-dims]');
+      t.expect(await dims.count() === 1, 'a level selected in a section shows its temporary distances');
+      const below = dims.locator('[data-dim="level:below"]');
+      t.expect(await below.count() === 1, 'the distance to the level below is shown');
+      t.expect(await dims.locator('[data-level-number]').count() >= 1, 'its marker\'s number can be clicked');
+      await t.shot('level-move-section', { of: '[data-testid=drawing]', pad: 0 });
+      await below.locator('[data-value-hit]').click();
+      await t.page.locator('[data-field=temp-dim]').fill('3300');
+      await t.page.locator('[data-field=temp-dim]').press('Enter');
+      await t.until(async () => Math.abs(((await t.nodes()).find((n) => n.id === first)?.props.elevation ?? 0) - 3.3) < 1e-6, 'the first floor up to +3.30');
+      const ground = (await t.nodes()).find((n) => n.id === storey);
+      t.expect(Math.abs((ground?.props.height ?? 0) - 3.3) < 1e-6, `the ground floor keeps its top on it (${ground?.props.height})`);
+      const top = async (id) => (await t.call('doc.query', { name: 'element.bounds', args: { id } }))?.max?.[2];
+      const h = await top(col).catch(() => null);
+      if (h != null) t.expect(Math.abs(h - 3.3) < 1e-3, `the column goes up with it (${h})`);
+      await t.wait(800);
+      await t.shot('level-move-section-after', { of: '[data-testid=drawing]', pad: 0 });
+    },
+  },
+  {
     id: 'levels',
     async run(t) {
       await t.fresh();

@@ -279,7 +279,24 @@ public sealed class CoreModule : ILapinModule
             if (Given(Json.Number(a["top"]), a["top"], "top") is { } top) attrs["height"] = TopToHeight(@base, top);
             else if (Given(Json.Number(a["height"]), a["height"], "height") is { } h) attrs["height"] = CheckHeight(h);
             else if (keepTop) attrs["height"] = TopToHeight(@base, oldTop);
+            // A level moved that would leave a wall or a column no height is refused, naming it (forum topic 404, decision 4983).
+            var collapsed = LevelMoves.Collapsed(ctx);
             ctx.Replace(s.With(name: (string?)a["name"], attrs: attrs));
+            LevelMoves.Refuse(ctx, collapsed);
+            return null;
+        });
+
+        // A level moved (forum topic 404, plan-direct-editing T2, decision 4983): {id, elevation | by (m), shift?: true}. Its marker's
+        // number typed in a section or an elevation, or a temporary distance to the level below or above. What stands on it goes with
+        // it, the storey under it keeps its top on it, walls and columns going up to it stretch or shrink (LevelMoves); the others stay
+        // where they are (its own top kept on the level above), or with shift the levels above move with it. Refused past a neighbour,
+        // or when a wall or a column would have no height. One undo step.
+        r.Command("storey.moveLevel", "Move level", (ctx, a) =>
+        {
+            var s = Spatial.Require(ctx.Model, (string?)a["id"], IfcClass.BuildingStorey);
+            var to = Given(Json.Number(a["elevation"]), a["elevation"], "elevation")
+                ?? (Given(Json.Number(a["by"]), a["by"], "elevation") is { } by ? s.Num("elevation") + by : throw new CommandException("Give the level's new elevation, or how far it moves."));
+            LevelMoves.Move(ctx, s, CheckLevel(to), a["shift"] is JsonValue sv && sv.TryGetValue<bool>(out var shift) && shift);
             return null;
         });
 
@@ -985,9 +1002,12 @@ public static class ElementTransform
             if (Math.Abs(levelRise) <= 1e-9) throw new CommandException("A level moves up or down only: drag it or move it in a section or an elevation, or type its elevation in Properties.");
         }
         var raisedLevels = new HashSet<string>();
-        if (!copy && Math.Abs(levelRise) > 1e-9)
+        IReadOnlySet<string>? collapsedBefore = null;
+        if (!copy && Math.Abs(levelRise) > 1e-9 && levels.Count > 0)
         {
             Pins.Refuse(levels);
+            collapsedBefore = LevelMoves.Collapsed(ctx);
+            var was = levels.ToDictionary(s => s.Id, s => s.Num("elevation"));
             foreach (var s in levels)
             {
                 var attrs = s.CloneAttrs();
@@ -995,6 +1015,8 @@ public static class ElementTransform
                 ctx.Replace(s.With(attrs: attrs));
                 raisedLevels.Add(s.Id);
             }
+            // The storey under a level moved keeps its top on it (forum topic 404, decision 4983), so what goes up to that top follows.
+            LevelMoves.FollowBelow(ctx, was, levelRise);
         }
         // What a module places in a host (a door in its opening, the opening in its wall) is not moved on its own like the rest.
         var hosting = ctx.Services.All<IHostedPlacement>().ToList();
@@ -1092,6 +1114,8 @@ public static class ElementTransform
             Arrays.Carried(ctx, inModel ?? t, copiedAll.Keys.ToHashSet(), copiedAll);
         }
         else Arrays.Carried(ctx, inModel ?? t, entities.Select(e => e.Id).Concat(groups).ToHashSet(), null);
+        // A level moved that would leave a wall or a column no height is refused, naming it (decision 4983).
+        if (collapsedBefore != null) LevelMoves.Refuse(ctx, collapsedBefore);
         return new Result(made, copies, twins) { Kept = kept, Moved = copy ? [] : entities.Select(e => e.Id).ToList() };
     }
 

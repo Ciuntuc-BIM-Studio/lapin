@@ -85,16 +85,15 @@ public sealed class LevelMoveImpactTests
     }
 
     [Fact]
-    public void A_top_that_would_fall_below_its_base_is_a_problem_even_when_the_wall_keeps_its_box()
+    public void A_top_that_would_fall_below_its_base_refuses_the_move_and_the_review_says_why()
     {
         var (f, ground, first) = TwoStoreys();
-        // Its top 2.5 m under the first floor: at 0.50. The first floor lowered to 2.40 puts the top under the base, and the
-        // wall stands at its own height (0.50 m), the same box: what it would say is the news.
-        var w = Wall(f, ground, 0, new JsonObject { ["topOffset"] = -2.5 });
+        // Its top 2.5 m under the first floor: at 0.50. The first floor lowered to 2.40 would put the top under the base:
+        // the move is refused, naming the wall (forum 404, decision 4983), so the review answers why and no impact.
+        Wall(f, ground, 0, new JsonObject { ["topOffset"] = -2.5 });
         var p = f.Session.PreviewImpact("storey.update", new JsonObject { ["id"] = first, ["elevation"] = 2.4 });
-        var item = Item(p, w)!;
-        Assert.Contains("below its base", (string)item["problem"]!);
-        Assert.Equal(1, (int)p["impact"]!["counts"]!["problem"]!);
+        Assert.Contains("would have no height", (string)p["problem"]!);
+        Assert.Null(p["impact"]);
     }
 
     [Fact]

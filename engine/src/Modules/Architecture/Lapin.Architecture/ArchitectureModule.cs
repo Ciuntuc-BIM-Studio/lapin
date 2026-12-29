@@ -210,6 +210,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         // A roof cut-out's back wall kept with it (decision 1155).
         r.Service<ICommandFollowUp>(new RoofCutouts.BackWalls());
         r.Service<IStoreyLevels>(new Levels());
+        // A level moved that would leave a wall no height is refused (forum topic 404, decision 4983).
+        r.Service<ILevelHeights>(new WallLevelHeights());
         r.Service<IStoreyCopy>(new StoreyCopies());
         r.Service<IElementFaces>(new ArchitectureFaces());
         r.Service<IElementParts>(new ArchitectureParts());

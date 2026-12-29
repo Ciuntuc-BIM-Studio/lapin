@@ -13,12 +13,14 @@ describe('The Column and Beam tools\' Tool Properties (docs/plan-3d-tab-362.md s
     expect(src).toMatch(/id: 'structure\.column'[\s\S]*?properties: ColumnToolProperties/);
     expect(src).toMatch(/id: 'structure\.beam'[^\n]*properties: BeamToolProperties/);
   });
-  it('show the column\'s base offset and the beam\'s top offset, end top and slope as set in the bar', () => {
+  it('show the column\'s base offset, top and top offset and the beam\'s top offset, end top and slope as set in the bar', () => {
     setColumnBaseOffset(-0.15);
     const col = renderToStaticMarkup(<ColumnToolProperties />);
     expect(col).toContain('Base offset');
     expect(col).toContain('Type');
-    expect(col).not.toContain('Top offset');
+    // Its Top (the storey it goes up to) and Top offset, as Properties' (report #391, decisions 4931, 4980).
+    expect(col).toContain('data-field="column-top-level"');
+    expect(col).toContain('Top offset');
     setBeamTopOffset(0.1);
     const beam = renderToStaticMarkup(<BeamToolProperties />);
     for (const t of ['Top offset', 'End top', 'Slope']) expect(beam).toContain(t);
