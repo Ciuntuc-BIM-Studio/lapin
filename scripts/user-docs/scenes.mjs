@@ -11011,6 +11011,24 @@ export const scenes = [
     },
   },
   {
+    // In-app report #391: two steel beams mitred at a 60° corner, each cut on the bisector.
+    id: 'structure-beam-mitre',
+    touches: ['structure'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const ipe = (await t.cmd('structure.createBeamType', { section: 'IPE 300' })).id;
+      await t.cmd('structure.addBeam', { storeyId: s, x1: 0, y1: 0, x2: 4, y2: 0, typeId: ipe });
+      await t.cmd('structure.addBeam', { storeyId: s, x1: 4, y1: 0, x2: 4 + 3 * Math.cos(Math.PI / 3), y2: 3 * Math.sin(Math.PI / 3), typeId: ipe });
+      const beams = (await t.nodes()).filter((n) => n.type === 'IfcBeam');
+      t.expect(beams.length === 2, 'two steel beams meeting at a corner');
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -0.6, pitch: -0.55, distance: 3.2, target: { x: 4, y: 0.3, z: 2.85 } }, false));
+      await t.wait(1500);
+      await t.shot('structure-beam-mitre-3d', { of: 'canvas', pad: 0 });
+    },
+  },
+  {
     // Slanted members S4 (decisions 3781, 4160–4162): a sloped beam's type stirrups square to its axis along its true length, a leaning
     // column's stirrups square to its tilted axis and its bars along it, hooked under its top; seen in a longitudinal section.
     id: 'rebar-sloped-beam',

@@ -171,7 +171,9 @@ Se salvează cu **Salvează tipul** (sau **Creează tipul**). Un piloț poate av
 
 **Duplică** de lângă nume copiază tipul ca „Nume 2” („IPE 300 (2)” când numele se termină cu un număr), iar **↑** **↓** îl mută în sus și în jos în listele tipurilor lui, ca la [Tipurile de pereți](walls.md#tipurile-de-pereți).
 
-Grinzile și fundațiile se îmbină singure unde se întâlnesc, un colț la 45°. O grindă trasată din axul unui stâlp în axul altuia se oprește la fețele stâlpilor; lungimea, volumul și etrierii ei numără deschiderea liberă dintre ele. **La 45°**, **Cap la cap** și **Inversează** (grupul **Îmbinări**, același care servește și pereții) schimbă cum se întâlnesc două grinzi sau două fundații. **Preia proprietățile** (<kbd>MA</kbd>) copiază tipul și setările unui element pe altele, iar **Creează similar** (<kbd>CS</kbd>) începe desenarea unui alt element de același tip.
+Grinzile și fundațiile se îmbină singure unde se întâlnesc, un colț la 45°. O grindă trasată din axul unui stâlp în axul altuia se oprește la fețele stâlpilor; lungimea, volumul și etrierii ei numără deschiderea liberă dintre ele. **La 45°**, **Cap la cap** și **Inversează** (grupul **Îmbinări**, același care servește și pereții) schimbă cum se întâlnesc două grinzi sau două fundații; la 45° taie ambele grinzi pe linia care împarte colțul în două, la orice unghi și oricare le-ar fi secțiunea (un dreptunghi de beton sau un profil metalic, inclusiv cele țevi), în 3D, în planuri și în secțiuni. **Preia proprietățile** (<kbd>MA</kbd>) copiază tipul și setările unui element pe altele, iar **Creează similar** (<kbd>CS</kbd>) începe desenarea unui alt element de același tip.
+
+![Două grinzi IPE tăiate pe bisectoare într-un colț de 60°](shots/structure-beam-mitre-3d.webp)
 
 Orice alt profil vine din biblioteci: **Dintr-o bibliotecă de profile…** caută în toate (vezi [Biblioteci de profile](profiles.md)).
 

@@ -620,6 +620,22 @@ public static class Beams
         return f with { Start = f.Start - u * (planes.Start?.Reach ?? 0), End = f.End + u * (planes.End?.Reach ?? 0) };
     }
 
+    /// <summary>
+    /// A joined beam's end planes (in-app report #391): plumb, through each end line of its plan footprint (a join's cut, a mitre's
+    /// bisector; square where it is free), keeping the side towards the beam; reach: how far past the axis's end the cut runs, and a little more.
+    /// </summary>
+    static (EndPlane Start, EndPlane End) JoinPlanes(IReadOnlyList<Vec2> fp, (Vec2 Point, EndCut Cut)?[] ends, Vec2 u, double z)
+    {
+        EndPlane One(Vec2 a, Vec2 b, double sign, EndCut? c)
+        {
+            var e = (b - a).Normalized();
+            var n = new Vec2(-e.Y, e.X);
+            if (Vec2.Dot(n, u) * sign < 0) n = -n;
+            return new EndPlane("join", a.At(z), new Vec3(n.X, n.Y, 0), Math.Max(0, Math.Max(c?.Left ?? 0, c?.Right ?? 0)) + 0.05);
+        }
+        return (One(fp[3], fp[0], 1, ends[0]?.Cut), One(fp[1], fp[2], -1, ends[1]?.Cut));
+    }
+
     /// <summary>A solid less the side of each plane its keep normal points away from, by the boolean library (a steel profile's ends, not convex).</summary>
     static Solid? CutByPlanes(Solid solid, (EndPlane? Start, EndPlane? End) planes, IServices? services, List<string> problems)
     {
@@ -707,6 +723,14 @@ public static class Beams
         // Its free ends cut square or level (decision 3780, S2): a join's cut and a column's face win, so only free ends are cut.
         var planes = slope != null ? EndPlanes(m, beam, slope, span, [ends[0] != null || Joins.JoinedEnds(m, beam)[0], ends[1] != null || Joins.JoinedEnds(m, beam)[1]], problems) : default;
         Solid? solid;
+        // A steel profile's joined ends (in-app report #391): the join's cut (a mitre, a butt, a T) as a plumb plane through the end
+        // of its plan footprint, the profile run on past it and cut there, as a rectangle's footprint is cut.
+        var joinedProfile = section.IsProfile && !c.IsArc && (ends[0] != null || ends[1] != null);
+        if (slope != null && joinedProfile && services?.Get<ISolidBooleans>() != null)
+        {
+            var (js, je) = JoinPlanes(fp, ends, (f.End - f.Start).Normalized(), Top(m, beam));
+            planes = (planes.Start ?? (ends[0] != null ? js : null), planes.End ?? (ends[1] != null ? je : null));
+        }
         if (slope != null && section.IsProfile)
         {
             // A steel profile along the slope (no roll): its section square to the axis is the plumb section stretched by 1 / cos α,
@@ -740,11 +764,31 @@ public static class Beams
             var u = (f.End - f.Start).Normalized();
             var side = new Vec3(-u.Y, u.X, 0);
             var mid = Top(m, beam) - section.Depth / 2;
-            Vec3 At(Vec2 p) => new Vec3(f.Start.X, f.Start.Y, mid) + side * (beam.Bool("flipped") ? -p.X : p.X) + new Vec3(0, 0, p.Y);
-            var ring = ownOutline.Select(At).ToList();
-            // A hollow section's inside runs through it (decision 268).
-            var holes = ownHoles.Select(h => (IReadOnlyList<Vec3>)h.Select(At).ToList()).ToList();
-            solid = Prism.Extrude(ring, holes, new Vec3(u.X, u.Y, 0) * (f.End - f.Start).Length, "beam");
+            // The profile swept along the axis from s0 to s1 (metres from the axis's start).
+            (List<Vec3> Ring, List<IReadOnlyList<Vec3>> Holes, Vec3 Run) Sweep(double s0, double s1)
+            {
+                var o = f.Start + u * s0;
+                Vec3 At(Vec2 p) => new Vec3(o.X, o.Y, mid) + side * (beam.Bool("flipped") ? -p.X : p.X) + new Vec3(0, 0, p.Y);
+                // A hollow section's inside runs through it (decision 268).
+                return (ownOutline.Select(At).ToList(), ownHoles.Select(h => (IReadOnlyList<Vec3>)h.Select(At).ToList()).ToList(), new Vec3(u.X, u.Y, 0) * (s1 - s0));
+            }
+            var length = (f.End - f.Start).Length;
+            var hollow = ownHoles.Count > 0;
+            if (joinedProfile && hollow && services?.Get<ISolidBooleans>() == null)
+                problems.Add("A hollow steel beam's joined ends need the boolean library (manifold), missing here: they are square.");
+            if (joinedProfile && (!hollow || services?.Get<ISolidBooleans>() != null))
+            {
+                // Joined, it runs a little past its footprint at both ends and is cut on the footprint's end lines.
+                var (ring, holes, run) = Sweep(fp.Min(p => Vec2.Dot(p - f.Start, u)) - 0.05, fp.Max(p => Vec2.Dot(p - f.Start, u)) + 0.05);
+                var (js, je) = JoinPlanes(fp, ends, u, mid);
+                solid = hollow ? Prism.Extrude(ring, holes, run, "beam") is { } whole ? CutByPlanes(whole, (js, je), services, problems) : null
+                    : Prism.ExtrudeClipped(ring, run, [(js.Point, js.Keep), (je.Point, je.Keep)], "beam");
+            }
+            else
+            {
+                var (ring, holes, run) = Sweep(0, length);
+                solid = Prism.Extrude(ring, holes, run, "beam");
+            }
         }
         else solid = Prism.ExtrudeFootprint(fp, Top(m, beam) - section.Depth, section.Depth, "beam");
         if (solid == null) return new ElementGeometry([], Diagnostics: ["The beam has no section."]);

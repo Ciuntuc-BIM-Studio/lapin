@@ -171,7 +171,9 @@ Saved with **Save type** (or **Create type**). A pile can have its own in **Prop
 
 **Duplicate** beside the name copies the type as „Name 2” („IPE 300 (2)” when the name ends in a number), and **↑** **↓** move it up and down the lists of its types, as in [Wall types](walls.md#wall-types).
 
-Beams and footings join by themselves where they meet, a corner as a mitre. A beam drawn from column axis to column axis stops at the columns' faces; its length, volume and stirrups count the clear span between them. **Mitre**, **Butt** and **Swap** (the **Joins** group, the same one that serves walls) change how two beams or two footings meet. **Match properties** (<kbd>MA</kbd>) copies one element's type and settings to others, and **Create similar** (<kbd>CS</kbd>) starts drawing another element of the same type.
+Beams and footings join by themselves where they meet, a corner as a mitre. A beam drawn from column axis to column axis stops at the columns' faces; its length, volume and stirrups count the clear span between them. **Mitre**, **Butt** and **Swap** (the **Joins** group, the same one that serves walls) change how two beams or two footings meet; a mitre cuts both beams on the line halving the corner, at any angle and whatever their section (a concrete rectangle or a steel profile, hollow ones included), in 3D, in plans and in sections. **Match properties** (<kbd>MA</kbd>) copies one element's type and settings to others, and **Create similar** (<kbd>CS</kbd>) starts drawing another element of the same type.
+
+![Two IPE beams mitred at a 60° corner](shots/structure-beam-mitre-3d.webp)
 
 Any other profile comes from the libraries: **From a profile library…** searches them all (see [Profile libraries](profiles.md)).
 
