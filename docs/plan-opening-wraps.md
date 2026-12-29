@@ -206,3 +206,46 @@ drawn and a typed closure are one thing.
     front. Done for a monoblock box the wall covers in front (decision 1832, forum topic 388): the head's finish (the reveal's or a
     closure's) lines only the covering's underside, from the face to the box's front, never the box; the box type's **Finish
     returned under the box** (on by default) turns it off. A box with no wall in front of it has no head finish on its side.
+
+## 7. Free tops and bottoms shaped as free ends (GitHub #381; proposed, decision 4939)
+
+**The request.** A wall type's **Free ends** offer straight, wrapped, layers returned (a number of layers, one face or both,
+the layers marked **Wraps**, the layers' priorities since decision 4938), chamfered, bullnose, pointed, cased and a drawn
+profile; **Wrap at top** offers only the outer layer of one face (decision 1831), and the bottom offers nothing. For precast
+concrete and CLT panels the top and the bottom edges need the same vocabulary: a sandwich panel's outer wythe returning over
+the insulation at its top and bottom, a chamfered or bullnosed precast edge, a CLT panel's edge cased by a board.
+
+**What exists.** `WallEndShapes` builds an end's shape in plan, from the layers' bands across the wall: how far each band
+stops short of the end, the turned bands' outlines round it (`Shaping.Corners`), half-planes and kept regions for the cut
+shapes, a casing part. `WallTopWrap` caps a free top by lowering every layer but the cap by the cap's thickness and running
+the cap over the whole width; it decides whether the top is free (no roof, attached body or own top planes; no floor sitting
+on it, no wall standing on it).
+
+**How.** One shape description for the three edges, `Spec` as today, read from `topShape` / `bottomShape` on the type and the
+wall (`wrapTop` stays read as `wrap` with its face, as `wrapEnds` is under the end shapes):
+
+1. *Top and bottom, wrap and return* (S1): the same `Side` reckoning as the ends (turns from the face, a number of layers that may
+   take the core in, the marks, the priorities, both faces meeting between), applied in the wall's height instead of its length:
+   each band's top (bottom) lowered (raised) by what turns outside it, the turned bands running on across to where their reach
+   stops. The wall is still built as today, layer by layer, the turned band's cross-section in height given the extra leg. Where a
+   shaped end meets a shaped top, the outer turned layer of the end and of the top is one body (as the wrap at top merges with
+   the wrapped ends today), the inner ones mitred at the corner.
+2. *Chamfer, bullnose, pointed* (S2): half-planes in the wall's vertical section, cutting every layer's extrusion along the axis
+   (a clip of each layer's solid by a prism; straight walls first).
+3. *Cased, custom profile* (S3): the casing as a part of its own (`top`, `bottom`), a drawn profile used for wall edges.
+4. *Curved and leaning walls* (S4), as for the ends and the wrap at top today.
+
+**When a bottom is free.** A top is shaped only when nothing covers it (today's rule). A precast panel stands on a mortar bed or a
+bearing pad on a floor, so a bottom shape would apply whatever the wall stands on: the user sets it on purpose, and Lapin does not
+judge the support. The floor's layers running under a wall whose layers extend down (`ExtendDown`) keep their rule; a bottom
+shape and **Extend down** on the same layer: the shape wins at that layer, and the Problems panel says so.
+
+**Questions for the user.**
+
+1. Which shapes at top and bottom: all of the free ends' (recommended, in the stages above), or only wrap and return?
+2. A shaped bottom applies on any support, as said above (recommended), or only where nothing is under the wall?
+3. Where a returned end meets a returned top, the outer layer as one body and the inner ones mitred (recommended), or the end's
+   layers over the top's?
+4. Is S1 alone (wrap and return at top and bottom) enough for the precast and CLT panels in view, with S2–S3 later?
+
+Nothing is built yet; IFC stays as for the ends (Lapin_Intent carries the shapes, the IFC layer set unchanged).
