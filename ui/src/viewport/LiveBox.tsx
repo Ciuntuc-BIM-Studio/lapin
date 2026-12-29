@@ -136,7 +136,7 @@ export function LiveBar({ inline }: { inline?: boolean }) {
     </label>
   );
   return (
-    <Docked at="tc" order={5} off={inline}>
+    <Docked at="tc" order={5} off={inline} medium={{ at: 'bc', order: 0 }}>
     <div ref={bar} className={`live-bar${inline ? ' inline' : ''}`} data-overlay={inline ? undefined : 'live-bar'} role="group" aria-label="Segment">
       {live.rect && <button type="button" className="live-mode" title={t('Space switches length and angle with width and height')} onClick={liveToggleMode}>{live.mode === 'rect' ? t('Width × Height') : t('Length ∠ Angle')}</button>}
       {live.measure ? <>

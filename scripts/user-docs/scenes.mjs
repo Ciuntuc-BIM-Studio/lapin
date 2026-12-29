@@ -22460,8 +22460,9 @@ export const scenes = [
     async run(t) {
       await t.fresh();
       await t.button('Architecture', { exact: true });
+      // (Drawn in the upper half: in a medium view the live bar and the prompt stand at the foot, with the zoom buttons over them.)
       await t.keys('w', 'a');
-      for (const [x, y] of [[-1, -1], [8, -1]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(200); }
+      for (const [x, y] of [[-1, 2], [8, 2]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(200); }
       await t.keys('Escape', 'Escape');
       // The first wall of a fresh engine can take a few seconds to land.
       let walls = [];

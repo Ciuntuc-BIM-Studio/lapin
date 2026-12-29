@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { DOCK_SLOTS, Docked, OverlayDocks, SQUEEZE_AT, pickHost, squeezes } from './OverlayDock';
+import { DOCK_SLOTS, Docked, OverlayDocks, MEDIUM_MAX, SQUEEZE_AT, isMedium, pickHost, squeezes } from './OverlayDock';
 
 const css = readFileSync(new URL('../theme.css', import.meta.url), 'utf8');
 
@@ -33,6 +33,16 @@ describe('the overlay docks (audit P25)', () => {
       expect(src, `${f} puts its card in a dock`).toMatch(/<Docked at="(tl|bl)"[^>]*>\s*<div data-overlay="[a-z-]+" className="sel-card/);
     }
     expect(css).not.toMatch(/^\.sel-card\.[a-z-]+ \{[^}]*(^|[;\s{])(position|left|right|top|bottom)\s*:/m);
+  });
+
+  it('moves the live bar and the tool prompt to the bottom edge in medium views (520-900 px), where the top banners lay over the plan', () => {
+    expect(css).toContain(`@container (max-width: ${MEDIUM_MAX}px)`);
+    expect([519, 520, 700, 900].map(isMedium)).toEqual([true, true, true, true]);
+    expect([901, 1000, 1600].map(isMedium)).toEqual([false, false, false]);
+    for (const f of ['viewport/LiveBox', 'shell/ViewportHud']) {
+      const src = readFileSync(new URL(`../${f}.tsx`, import.meta.url), 'utf8');
+      expect(src, `${f} moves to the bottom dock at medium widths`).toMatch(/<Docked at="tc"[^>]*medium=\{\{ at: 'bc'/);
+    }
   });
 
   it('squeezes a stack that passes its share of the view', () => {
