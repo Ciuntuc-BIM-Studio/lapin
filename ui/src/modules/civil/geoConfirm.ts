@@ -17,7 +17,7 @@ export type GeoKind = 'dxfPoints' | 'geoJson' | 'cityJson' | 'orthophoto' | 'dem
  * local coordinates), `{crs, confirm: true}` when the user confirmed or chose one, null when the user cancelled.
  */
 export async function confirmGeo(kind: GeoKind, args: Record<string, unknown>): Promise<Record<string, unknown> | null> {
-  let c: GeoCheck | null = null;
+  let c: GeoCheck | null;
   try { c = await query<GeoCheck>('civil.geoCheck', { kind, ...args }); } catch { c = null; }
   return askGeo(c);
 }

@@ -93,8 +93,10 @@ describe('Terrarium elevation tiles (in-app report #392)', () => {
     const before = Float32Array.from(h);
     expect(repairElevation(h, w, w)).toBe(17);
     for (let i = 0; i < h.length; i++) {
-      if (before[i] < -500) expect(h[i]).toBeGreaterThan(-1), expect(h[i]).toBeLessThan(22);
-      else expect(h[i]).toBe(before[i]);
+      if (before[i] < -500) {
+        expect(h[i]).toBeGreaterThan(-1);
+        expect(h[i]).toBeLessThan(22);
+      } else expect(h[i]).toBe(before[i]);
     }
   });
 
