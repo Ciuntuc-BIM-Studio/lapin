@@ -11011,6 +11011,26 @@ export const scenes = [
     },
   },
   {
+    // In-app report #391: a column's Top offset in Properties (from the top of its level, whatever its base) and in the Column tool's bar.
+    id: 'structure-column-top-offset',
+    touches: ['structure'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const id = (await t.cmd('structure.addColumn', { storeyId: s, x: 0, y: 0, baseOffset: -0.5, topOffset: 0 })).id;
+      await select(t, id);
+      await t.until(async () => (await t.page.locator('aside.props dt[title=topOffset]').count()) === 1, 'a column shows its Top offset in Properties (the class\'s fields, FieldRow)');
+      await t.page.locator('aside.props dt[title=topOffset]').scrollIntoViewIfNeeded();
+      await t.shot('structure-column-top-offset-properties', { of: 'aside.props', pad: 0 });
+      await t.ui({ selection: null, selected: [] });
+      await t.tool('structure.column');
+      await t.wait(600);
+      t.expect(await t.page.locator('[data-field=column-top-offset]').count() >= 1, 'the Column tool offers a Top offset');
+      await t.shot('structure-column-top-offset-tool', { of: '[data-testid=command-line]', pad: 0 });
+      await t.page.keyboard.press('Escape');
+    },
+  },
+  {
     // In-app report #391: two steel beams mitred at a 60° corner, each cut on the bisector.
     id: 'structure-beam-mitre',
     touches: ['structure'],

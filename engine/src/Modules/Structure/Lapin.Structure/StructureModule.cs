@@ -21,7 +21,9 @@ public sealed class StructureModule : ILapinModule
         r.Service<ITypeAssigner>(new TypeAssigner());
         r.Service<Lapin.Platform.Analysis.IAnalyticalElements>(new StructureAnalytical());
         FieldDescriptor priority = new("cutPriority", "Cut priority", "number", Min: 0, Max: 100);
-        r.Class(new(IfcClass.Column, "Column", [new("height", "Height (own)", "length", Min: 0.01), new("baseOffset", "Base offset", "length"), new("rotation", "Rotation", "angle"),
+        r.Class(new(IfcClass.Column, "Column", [new("height", "Height (own)", "length", Min: 0.01), new("baseOffset", "Base offset", "length"),
+            // Its top from the top of its level (in-app report #391): blank, it keeps its height.
+            new(Columns.TopOffsetKey, "Top offset", "length"), new("rotation", "Rotation", "angle"),
             // A leaning column (decision 3779, S3): degrees from vertical towards a plan direction; its ends level (blank) or square to its axis.
             new(ColumnLean.Key, "Lean", "angle", Min: 0, Max: ColumnLean.Max), new(ColumnLean.TowardKey, "Lean towards", "angle"),
             new(ColumnLean.BaseCutKey, "Base cut", "choice", Choices: ColumnLean.Cuts), new(ColumnLean.TopCutKey, "Top cut", "choice", Choices: ColumnLean.Cuts), priority], "#a8a8a8"));
@@ -122,6 +124,12 @@ public sealed class StructureModule : ILapinModule
             var attrs = new JsonObject { ["at"] = Place.Json2(Place.P(a, "x", "y")), ["rotation"] = Json.Number(a["rotation"]) ?? 0 };
             // The Column tool's Base offset (report #185), as Properties keeps it; 0 or none stores nothing, as before.
             if (Json.Number(a["baseOffset"]) is { } bo && bo != 0) attrs["baseOffset"] = bo;
+            // catalogue topOffset: where the column's top stands from the top of its storey (metres; left out, it keeps its height); its own height and its type's give way to it.
+            if (Json.Number(a["topOffset"]) is { } to)
+            {
+                attrs[Columns.TopOffsetKey] = to;
+                if (storey.Num("height", 3) + to - (Json.Number(attrs["baseOffset"]) ?? 0) < Columns.MinHeight) throw new CommandException("The column's top offset puts its top at or under its base.");
+            }
             // catalogue height: the column's own height (metres), in place of its type's or its storey's.
             if (Json.Number(a["height"]) is { } own) attrs["height"] = own > 0.01 ? own : throw new CommandException("A column's height must be over 1 cm.");
             // A leaning column (decision 3779, S3), stored as its angle and direction; or its top's plan point, worked out from its height.
@@ -134,7 +142,8 @@ public sealed class StructureModule : ILapinModule
             var (lean, toward) = (Json.Number(a["lean"]) ?? 0, Json.Number(a["leanToward"]) ?? 0);
             if (Json.Number(a["topX"]) is { } tx && Json.Number(a["topY"]) is { } ty)
             {
-                var height = Json.Number(attrs["height"]) ?? type.NumOrNull("height") ?? storey.Num("height", 3);
+                var height = Json.Number(attrs[Columns.TopOffsetKey]) is { } top ? storey.Num("height", 3) + top - (Json.Number(attrs["baseOffset"]) ?? 0)
+                    : Json.Number(attrs["height"]) ?? type.NumOrNull("height") ?? storey.Num("height", 3);
                 (lean, toward) = ColumnLean.FromTop(Place.P(a, "x", "y"), new Vec2(tx, ty), height);
             }
             if (lean < 0 || lean > ColumnLean.Max + 1e-9) throw new CommandException($"A column leans 0 to {ColumnLean.Max}° from vertical.");
@@ -695,7 +704,8 @@ sealed class Levels : IStoreyLevels
 {
     public IEnumerable<(string Key, bool FromTop)> LevelsOf(Entity e) => e.Class switch
     {
-        IfcClass.Column => [("baseOffset", false)],
+        // A column's top offset (in-app report #391) is from the storey's top, as a beam's is.
+        IfcClass.Column => e.Attrs[Columns.TopOffsetKey] is null ? [("baseOffset", false)] : [("baseOffset", false), (Columns.TopOffsetKey, true)],
         // A sloped beam's end height goes with its start's (decision 3784); a level beam has none to move.
         IfcClass.Beam => e.Attrs[Beams.TopEndKey] is null ? [("topOffset", true)] : [("topOffset", true), (Beams.TopEndKey, true)],
         IfcClass.Pile => [("topOffset", false)],

@@ -14633,6 +14633,7 @@ export const HE: Record<string, string> = {
   "Open it": "פתח אותה",
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "מיקום החלק העליון של הקורה ביחס לראש המפלס שלה (היכן שהמפלס שמעליה מתחיל): 0 מציב אותו שם, היסט שלילי מוריד אותו. כמו היסט עליון במאפיינים, מוגדר לפני ההצבה.",
   "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "מיקום בסיס העמוד ביחס למפלס שלו: 0 מציב אותו על המפלס, היסט שלילי מוריד אותו. כמו היסט בסיס במאפיינים, מוגדר לפני ההצבה.",
+  "Where the top of the column stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it; blank keeps the column its height. The same as the Top offset in Properties, set before placing.": "מיקום החלק העליון של העמוד ביחס לראש המפלס שלו (היכן שהמפלס שמעליו מתחיל): 0 מציב אותו שם, היסט שלילי מוריד אותו; ריק, העמוד שומר על גובהו. כמו היסט עליון במאפיינים, מוגדר לפני ההצבה.",
   "Select what to hide in the view first.": "בחר תחילה מה להסתיר בתצוגה.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "בחר תחילה מה להציג שוב (הצג מוסתרים מראה מה שהתצוגה מסתירה).",
   "Look in": "חפש ב",

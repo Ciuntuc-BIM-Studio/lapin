@@ -151,8 +151,26 @@ export function setColumnBaseOffset(metres: number | null): void {
   useColumnPrefs.setState({ baseOffset: v });
 }
 
-/** What addColumn is asked besides the point: the base offset when it is not 0. */
-export const columnArgs = (): Record<string, unknown> => { const { baseOffset } = useColumnPrefs.getState(); return baseOffset ? { baseOffset } : {}; };
+const COLUMN_TOP_KEY = 'lapin.column.topOffset';
+
+/**
+ * The Column tool's top offset (in-app report #391): where the column's top stands from the top of its level (where the level above
+ * starts), as the Properties panel's "Top offset" keeps it; null (blank) leaves the column its height, as before. Kept on this computer.
+ */
+export const useColumnTop = create<{ topOffset: number | null }>(() => ({ topOffset: readNullable(COLUMN_TOP_KEY) }));
+
+export function setColumnTopOffset(metres: number | null): void {
+  const v = typeof metres === 'number' && Number.isFinite(metres) ? metres : null;
+  keep(COLUMN_TOP_KEY, v);
+  useColumnTop.setState({ topOffset: v });
+}
+
+/** What addColumn is asked besides the point: the base offset when it is not 0, the top offset when one is set (0 included). */
+export const columnArgs = (): Record<string, unknown> => {
+  const { baseOffset } = useColumnPrefs.getState();
+  const { topOffset } = useColumnTop.getState();
+  return { ...(baseOffset ? { baseOffset } : {}), ...(topOffset != null ? { topOffset } : {}) };
+};
 
 /** The field in the Column tool's bar. */
 export function ColumnOffsetOption() {
@@ -162,6 +180,18 @@ export function ColumnOffsetOption() {
       title="Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.">
       <span>Base offset</span>
       <LengthCell metres={baseOffset} onCommit={setColumnBaseOffset} />
+    </label>
+  );
+}
+
+/** The Column tool's Top offset field (in-app report #391): blank keeps the column its height. */
+export function ColumnTopOffsetOption() {
+  const { topOffset } = useColumnTop();
+  return (
+    <label className={`cad-layer${topOffset != null ? ' on' : ''}`} data-field="column-top-offset" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+      title="Where the top of the column stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it; blank keeps the column its height. The same as the Top offset in Properties, set before placing.">
+      <span>Top offset</span>
+      <LengthCell metres={topOffset} onCommit={setColumnTopOffset} />
     </label>
   );
 }

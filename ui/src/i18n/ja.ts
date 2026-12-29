@@ -14741,6 +14741,7 @@ export const JA: Record<string, string> = {
   "Open it": "開く",
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "梁の上端が、そのレベルの上端（上のレベルが始まる位置）からどの位置にあるか：0でその位置に合わせ、負のオフセットで下げます。配置前に設定する、プロパティの上端オフセットと同じです。",
   "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "柱の下端が、そのレベルからどの位置にあるか：0でレベルの上に立て、負のオフセットで下げます。配置前に設定する、プロパティの下端オフセットと同じです。",
+  "Where the top of the column stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it; blank keeps the column its height. The same as the Top offset in Properties, set before placing.": "柱の上端が、そのレベルの上端（上のレベルが始まる位置）からどの位置にあるか：0でその位置に合わせ、負のオフセットで下げます。空欄なら柱は高さを保ちます。配置前に設定する、プロパティの上端オフセットと同じです。",
   "Select what to hide in the view first.": "先にビューで非表示にするものを選択してください。",
   "Select what to show again first (Reveal hidden shows what the view hides).": "先に再表示するものを選択してください（非表示を解除すると、ビューで非表示になっているものが表示されます）。",
   "Look in": "検索範囲",

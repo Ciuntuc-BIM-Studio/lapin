@@ -14641,6 +14641,7 @@ export const VI: Record<string, string> = {
   "Open it": "Mở",
   "Where the top of the beam stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it. The same as the Top offset in Properties, set before placing.": "Vị trí đỉnh dầm so với đỉnh cao độ của nó (nơi cao độ phía trên bắt đầu): 0 đặt nó ở đó, độ dịch chuyển âm hạ nó xuống. Giống Dịch chuyển đỉnh trong Thuộc tính, đặt trước khi đặt dầm.",
   "Where the base of the column stands from its level: 0 stands it on the level, a negative offset lowers it. The same as the Base offset in Properties, set before placing.": "Vị trí chân cột so với cao độ của nó: 0 đặt cột đứng trên cao độ, độ dịch chuyển âm hạ nó xuống. Giống Dịch chuyển chân trong Thuộc tính, đặt trước khi đặt cột.",
+  "Where the top of the column stands from the top of its level (where the level above starts): 0 puts it there, a negative offset lowers it; blank keeps the column its height. The same as the Top offset in Properties, set before placing.": "Vị trí đỉnh cột so với đỉnh cao độ của nó (nơi cao độ phía trên bắt đầu): 0 đặt nó ở đó, độ dịch chuyển âm hạ nó xuống; để trống thì cột giữ chiều cao của nó. Giống Dịch chuyển đỉnh trong Thuộc tính, đặt trước khi đặt cột.",
   "Select what to hide in the view first.": "Hãy chọn trước những gì cần ẩn trong khung nhìn.",
   "Select what to show again first (Reveal hidden shows what the view hides).": "Hãy chọn trước những gì cần hiện lại (Hiện các cấu kiện đã ẩn cho thấy những gì khung nhìn đang ẩn).",
   "Look in": "Tìm trong",
