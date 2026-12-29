@@ -81,6 +81,10 @@ public sealed class AnnotationPlacement : IElementPlacement
             case "TEXT" or DraftingTables.Predefined or DraftingTables.PartPredefined:
                 attrs["at"] = J(t.Point(P(attrs["at"])));
                 if (e.PredefinedType == "TEXT") attrs[LabelNudges.ByHandKey] = true;
+                // A leader note's arrow and bends are free points on its view: they go with it, so a copy is a note of its own
+                // (forum topic 655, decision 4953; drafting.transform carried them already, decision 620).
+                if (e.PredefinedType == "TEXT" && Texts.Leader(e) is { Count: > 0 } leader)
+                    attrs["leader"] = new JsonArray([.. leader.Select(p => (JsonNode)J(t.Point(p)))]);
                 var deg = Json.Number(attrs["angle"]) ?? 0;
                 var turned = t.Angle(deg * Math.PI / 180) * 180 / Math.PI;
                 // A text mirrored stays readable, as a symbol's and a DXF's do: never upside down (a component's mirrored instance, forum #224).
