@@ -9,12 +9,13 @@ import type { NodeDto } from '../engine/protocol';
 const root = join(__dirname, '../../..');
 
 describe('the texture sets Lapin ships (docs/plan-render.md, S1)', () => {
-  it('are the starter set: brick, concrete, plaster, wood floor, tiles, stone, metal, fabric, each with its colour and normal maps', () => {
-    expect(TEXTURE_SETS.map((s) => s.kind)).toEqual(['brick', 'concrete', 'plaster', 'wood', 'tiles', 'stone', 'metal', 'fabric']);
+  it('are the starter set: brick, concrete, plaster, wood floor, tiles, stone, metal, fabric, roof tiles, cladding, earth, gravel, each with its colour and normal maps', () => {
+    expect(TEXTURE_SETS.map((s) => s.kind)).toEqual(['brick', 'concrete', 'plaster', 'wood', 'tiles', 'stone', 'metal', 'fabric', 'roof', 'cladding', 'earth', 'gravel']);
     for (const s of TEXTURE_SETS) {
       expect(s.files.color, s.id).toBeDefined();
       expect(s.files.normal, s.id).toBeDefined();
-      expect(s.files.roughness, s.id).toBeDefined();
+      // The four the library added (forum topic 660) ship their colour and normal maps only, at 256 px: the rest comes at 2K.
+      if (TEXTURE_SETS.indexOf(s) < 8) expect(s.files.roughness, s.id).toBeDefined();
       expect(s.size.every((x) => x > 0), s.id).toBe(true);
       for (const f of Object.values(s.files)) expect(existsSync(join(root, f!.file)) && statSync(join(root, f!.file)).size === f!.bytes, f!.file).toBe(true);
     }

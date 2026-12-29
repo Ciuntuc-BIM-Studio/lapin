@@ -133,6 +133,8 @@ public sealed class CoreModule : ILapinModule
         ViewLinework.Register(r);
         Location.Register(r);
         DisplayQuality.Register(r);
+        // Photographed texture sets for the materials without their own, on in a new project (forum topic 660, decision 5083).
+        PhotoTextures.Register(r);
         // Whether the IFC exports write an IfcOwnerHistory (forum topic 387, issue 138).
         IfcOwnerHistorySetting.Register(r);
         ColourPalette.Register(r);
@@ -1224,7 +1226,7 @@ public static class Spatial
         var project = Project(edit.Model);
         if (project == null)
         {
-            project = new Entity(IdOf(edit, seed?.Project.Id), IfcClass.Project, seed?.Project.Name ?? "Project", new JsonObject { ["lengthUnit"] = "METRE", [ViewDetail.RevKey] = 1, [MaterialHatchUpgrade.RevKey] = MaterialHatchUpgrade.Rev, [ViewFilterUpgrade.RevKey] = ViewFilterUpgrade.Rev, [ViewStyles.StructureRevKey] = ViewStyles.StructureRev, [ViewStyles.FloorHatchRevKey] = ViewStyles.FloorHatchRev, [ViewStyles.FurnitureMaskRevKey] = ViewStyles.FurnitureMaskRev, [MaterialStandards.LookRevKey] = MaterialStandards.LookRev, [ProjectRevs.CurtainKeysKey] = ProjectRevs.CurtainKeys, [ProjectRevs.LoftMatchKey] = ProjectRevs.LoftMatch, [ProjectRevs.DimRulesKey] = ProjectRevs.DimRules, [ProjectRevs.PartCutsKey] = ProjectRevs.PartCuts, [ProjectRevs.TextureHatchKey] = ProjectRevs.TextureHatch });
+            project = new Entity(IdOf(edit, seed?.Project.Id), IfcClass.Project, seed?.Project.Name ?? "Project", new JsonObject { ["lengthUnit"] = "METRE", [ViewDetail.RevKey] = 1, [MaterialHatchUpgrade.RevKey] = MaterialHatchUpgrade.Rev, [ViewFilterUpgrade.RevKey] = ViewFilterUpgrade.Rev, [ViewStyles.StructureRevKey] = ViewStyles.StructureRev, [ViewStyles.FloorHatchRevKey] = ViewStyles.FloorHatchRev, [ViewStyles.FurnitureMaskRevKey] = ViewStyles.FurnitureMaskRev, [MaterialStandards.LookRevKey] = MaterialStandards.LookRev, [ProjectRevs.CurtainKeysKey] = ProjectRevs.CurtainKeys, [ProjectRevs.LoftMatchKey] = ProjectRevs.LoftMatch, [ProjectRevs.DimRulesKey] = ProjectRevs.DimRules, [ProjectRevs.PartCutsKey] = ProjectRevs.PartCuts, [ProjectRevs.TextureHatchKey] = ProjectRevs.TextureHatch, [PhotoTextures.Key] = true });
             edit.Add(project);
         }
         var site = edit.Model.OfClass(IfcClass.Site).FirstOrDefault();

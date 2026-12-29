@@ -11,7 +11,8 @@ import { notify } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { LengthField } from '../../shell/cells';
 import { reliefArgs } from '../../viewport/textures';
-import { fetchBytes, mapUrl, setArgs, setBytes, setKey, setOf, TEXTURE_SETS, type TextureSet } from '../../viewport/textureLibrary';
+import { fetchBytes, HD_MAPS, mapUrl, setArgs, setBytes, setKey, setOf, TEXTURE_SETS, type MapName, type TextureSet } from '../../viewport/textureLibrary';
+import { hdBlob, prefetchHd, useTextureFetch } from '../../viewport/textureHd';
 import { commitDecimalField } from '../../shell/parseDecimal';
 import { averageOfBitmap, imageAverage } from '../../viewport/imageAverage';
 
@@ -101,17 +102,29 @@ type Strengths = { normalStrength: number; bumpStrength: number; aoStrength: num
 
 /**
  * The texture sets Lapin ships (docs/plan-render.md, S1): a picture of each; a click lays the set's maps on the material in one
- * step (its colour, normal, roughness, occlusion and height maps, at the set's real tile size), copied into the project.
+ * step (its colour, normal, roughness, occlusion and height maps, at the set's real tile size), copied into the project at the
+ * size Lapin ships them. The library's higher resolution (forum topic 660, decision 5084) is fetched then into this computer's
+ * cache and used by the render, the project naming the set; Embed full resolution copies it into the project instead (larger, for
+ * a project that must render the same on a computer offline, or export them).
  */
 export function TextureSets({ materialId }: { materialId: string }) {
   const nodes = useSession((s) => s.nodes);
   const mat = nodes.get(materialId);
   const chosen = typeof mat?.props.textureSet === 'string' ? mat.props.textureSet : null;
   const [busy, setBusy] = useState<string | null>(null);
-  const apply = async (s: TextureSet) => {
+  const fetching = useTextureFetch((st) => st.fetching);
+  const colourName = typeof mat?.props.textureImage === 'string' ? nodes.get(mat.props.textureImage)?.name ?? '' : '';
+  const embeddedFull = / (2k|full)\.jpg$/i.test(colourName);
+  const apply = async (s: TextureSet, full = false) => {
     setBusy(s.id);
     try {
-      const args = await setArgs(s, [materialId], fetchBytes);
+      let maps: Partial<Record<MapName, Uint8Array>> | undefined;
+      if (full) {
+        maps = {};
+        for (const m of HD_MAPS) { const b = await hdBlob(s, m); if (b) maps[m] = new Uint8Array(await b.arrayBuffer()); }
+        if (!Object.keys(maps).length) { notify('The full resolution could not be fetched (offline?): the set stays as Lapin ships it.'); return; }
+      } else prefetchHd(s);
+      const args = await setArgs(s, [materialId], fetchBytes, undefined, maps);
       // The colour map's average colour (GitHub issue #236), kept with its image.
       const color = (args.maps as Record<string, { mime: string; data: string; average?: string }>).color;
       const average = color ? await imageAverage(color.mime, color.data) : null;
@@ -123,7 +136,7 @@ export function TextureSets({ materialId }: { materialId: string }) {
   };
   return (
     <div className="own-image texture-sets" data-testid="texture-sets">
-      <span className="eyebrow" title="Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project">Texture sets (3D, exports)</span>
+      <span className="eyebrow" title="Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project at the size Lapin ships; the render takes their full resolution from Lapin's library when it can">Texture sets (3D, exports)</span>
       <div className="texture-set-grid">
         {TEXTURE_SETS.map((s) => (
           <button key={s.id} type="button" className={`texture-set${chosen === setKey(s) ? ' on' : ''}`} data-set={s.id} disabled={busy != null}
@@ -137,6 +150,16 @@ export function TextureSets({ materialId }: { materialId: string }) {
         <div className="row">
           <span className="small muted">{setOf(chosen)?.name ?? chosen}</span>
           <button type="button" className="btn compact" data-action="texture-set-off" title="Take the set's maps off this material (its colour and drawn texture show again)" onClick={() => void execute('material.textures', { id: materialId, maps: {} })}><Trash2 size={13} />Take the maps off</button>
+        </div>
+      )}
+      {chosen && setOf(chosen)?.hd && (
+        <div className="row">
+          {embeddedFull
+            ? <span className="small muted" data-testid="texture-set-full">Full resolution in the project</span>
+            : <button type="button" className="btn compact" data-action="texture-set-embed" disabled={busy != null}
+                title="Copy the set's full-resolution maps (2K) into the project, so it renders the same on a computer offline and exports them; the project grows by a few megabytes. Without it the render fetches them from Lapin's library when it can"
+                onClick={() => { const s = setOf(chosen); if (s) void apply(s, true); }}>Embed full resolution</button>}
+          {fetching > 0 && <span className="small muted" data-testid="texture-fetching">Fetching higher-resolution textures…</span>}
         </div>
       )}
     </div>

@@ -10,6 +10,7 @@ import { X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { displayQualityOf, type DisplayQuality } from '../../viewport/lod';
+import { photoTexturesOn } from '../../viewport/photoTextures';
 import { setDiagram, useDiagram } from '../../viewport/diagram';
 import { SkyFields } from './SkyFields';
 import { setCameraLook, setLiveLight, setRenderProfile, useCameraLook, useLiveLight, useRenderProfile, type Bounce, type RenderProfile } from '../../viewport/render3d';
@@ -70,6 +71,7 @@ const MEMORY: { id: GraphicsMemoryMode; label: string; note: string }[] = [
 
 export function DisplayQualityDialog() {
   const quality = useSession((s) => displayQualityOf(s.nodes));
+  const photos = useSession((s) => photoTexturesOn(s.nodes));
   const profile = useRenderProfile((s) => s.profile);
   const look = useCameraLook();
   const live = useLiveLight();
@@ -104,6 +106,10 @@ export function DisplayQualityDialog() {
             </div>
           )}
           <p className="muted small">Kept on this computer. The sun is the 3D view’s, on the day and hour of View → Sun and shadows.</p>
+          <label className="quality-choice" title="The project's choice (one undo step), so everyone sharing it sees the same; on in a new project, off in one made before so it keeps the textures it showed">
+            <input type="checkbox" checked={photos} onChange={(e) => void execute('project.setPhotoTextures', { on: e.target.checked })} data-testid="photo-textures" />
+            <span><strong>Photographed textures</strong><span className="muted small">Materials without a texture of their own show photographed sets (brick, concrete, plaster, wood, tiles, stone, metal, earth, roof tiles, gravel), tinted to their colour. The render takes their full resolution from Lapin’s library when it can. The project’s choice.</span></span>
+          </label>
           {profile !== 'drawing' && (
             <dl className="fields" data-testid="camera-look">
               <dt title="Stops over the automatic exposure, which opens up after sunset so the lamps light the rooms">Exposure</dt>

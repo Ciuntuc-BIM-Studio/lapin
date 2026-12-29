@@ -399,6 +399,11 @@ export function imageSignature(url: string): string {
   return `${url.length}.${(h >>> 0).toString(36)}`;
 }
 
+/** Every image texture loaded, with its image's id (textureHd.ts swaps the library's higher resolution into them). */
+export function imageTextures(): [string, THREE.Texture][] {
+  return [...images].map(([k, t]) => [k.slice(0, k.indexOf('@')), t]);
+}
+
 /** Free the image textures whose image id `keep` refuses. */
 export function dropImageTextures(keep: (id: string) => boolean): void {
   for (const [k, t] of images) {
@@ -414,7 +419,8 @@ if (typeof useSession?.subscribe === 'function') {
   useSession.subscribe((st) => {
     if (st.nodes === lastNodes) return;
     lastNodes = st.nodes;
-    if (images.size) dropImageTextures((id) => st.nodes.has(id));
+    // The photographed textures' maps are the app's, not the project's: they stay (photoTextures.ts).
+    if (images.size) dropImageTextures((id) => st.nodes.has(id) || id.startsWith('photo:'));
   });
 }
 

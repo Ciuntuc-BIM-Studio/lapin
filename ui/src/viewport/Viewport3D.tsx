@@ -45,7 +45,9 @@ import { findTool, overlays3d, subSelectionTag } from '../platform/modules';
 import { pickGhostGesture, setPickHover } from './pickGhost';
 import type { FaceHit, Vec2 } from '../platform/module';
 import { completeTool } from './tools';
-import { boxUv, boxUvSized, hasRelief, imageGrainUp, imageOf, imageTexture, orthophotos, orthoTexture, orthoUv, pictureOf, pictureUv, reliefOf, sizeOf, splitByFace, surfaceMaps, textureFor, textureOf, tileOf, whenImagesLoad, withRelief, type Face, type TextureKind } from './textures';
+import { boxUv, boxUvSized, hasRelief, imageGrainUp, imageOf, imageTexture, imageTextures, orthophotos, orthoTexture, orthoUv, pictureOf, pictureUv, reliefOf, sizeOf, splitByFace, surfaceMaps, textureFor, textureOf, tileOf, whenImagesLoad, withRelief, type Face, type TextureKind } from './textures';
+import { photoOf, photoTexturesOn } from './photoTextures';
+import { disableHd, enableHd, useTextureFetch } from './textureHd';
 import { edgesShown, lookOf } from './look';
 import { xrayLooks } from './xray';
 import { glassThrough, reflections, setRoomShare, standardMaterial, viewReflections } from './materialLook';
@@ -261,10 +263,12 @@ function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array,
       }
       // How it renders (report #76): rough or glossy, metal, see-through, glowing; its texture's size and turn.
       const lk = lookOf(mat);
-      // The material's own image: on every face, untinted, at its size in metres.
-      const own = imageOf(mat, nodes);
+      // The material's own image: on every face, untinted, at its size in metres. Without one, a photographed texture set (forum
+      // topic 660, decision 5083: the project's default for its kind, or a set it names), laid on as an own image, tinted to its colour.
+      const photo = photoOf(mat, nodes);
+      const own = imageOf(mat, nodes) ?? photo?.own ?? null;
       // Its relief (a normal map, a bump map), on the faces' coordinates as its own image lies.
-      const relief = reliefOf(mat, nodes);
+      const relief = photo ? photo.relief : reliefOf(mat, nodes);
       const relieved = hasRelief(relief);
       if (own) {
         const up = imageGrainUp(mat);
@@ -277,7 +281,7 @@ function addSurface(group: THREE.Group, nodeId: string, positions: Float32Array,
           boxUvSized(g, own.width, own.height, lk.textureRotation, grain, up, uv);
           return g;
         });
-        const mesh = new THREE.Mesh(g, withRelief(standardMaterial(0xffffff, imageTexture(own), lk), relief, lk.normalStrength, lk.bumpStrength, undefined, lk.aoStrength));
+        const mesh = new THREE.Mesh(g, withRelief(standardMaterial(photo?.tint ?? 0xffffff, imageTexture(own), lk), relief, lk.normalStrength, lk.bumpStrength, undefined, lk.aoStrength));
         mesh.userData.nodeId = nodeId;
         mesh.castShadow = mesh.receiveShadow = true;
         group.add(mesh);
@@ -1765,6 +1769,16 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       if (host.current) { host.current.dataset.traceTriangles = String(stats.triangles); host.current.dataset.traceBvhMs = String(Math.round(bvh)); }
     };
     traceDirty.current = () => { if (useRenderMode.getState().on) { traceDirtyAt = performance.now(); invalidate.current(); } };
+    // The texture library's higher resolution while the render is on (forum topic 660, decision 5084): fetched or taken from the
+    // cache and swapped into the shown textures, the picture made again once they are in; the shipped ones back when it stops.
+    let hdOn = false;
+    let hdPending: Promise<number> | null = null;
+    const unhd = useRenderMode.subscribe((m) => {
+      if (m.on === hdOn) return;
+      hdOn = m.on;
+      if (m.on) hdPending = enableHd(imageTextures(), useSession.getState().nodes).then((n) => { if (n && hdOn) { traceKey = ''; traceDirtyAt = performance.now(); invalidate.current(); } return n; });
+      else { hdPending = null; if (disableHd()) invalidate.current(); }
+    });
     /** One frame of the render mode; false when the live view is to be drawn instead (moving, building, before the first sample). */
     const traceFrame = (): boolean => {
       const mode = useRenderMode.getState();
@@ -1825,6 +1839,9 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       // A camera of its own (a panorama's face, a frame of a video) and its own sun.
       const shotCam = job.shot ? cameraOf(job.shot, job.width / job.height) : null;
       if (job.sun !== undefined) setSunlight({ dir: job.sun });
+      // The texture library's higher resolution in before the picture (decision 5084): waited for once, a while at most, then the
+      // shipped maps; the scene is built again with them.
+      if (hdPending) { const n = await hdPending; hdPending = null; if (n) job = { ...job, same: false }; }
       if (job.same && tracer && tracerScene && !tracer.compiling) {
         // Only the camera and the sun changed since the last picture: the model is not built again, the sky is laid out anew.
         traceDirtyAt = 0;
@@ -3131,6 +3148,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     return () => {
       unsunlight();
       unskyscene();
+      unhd();
+      disableHd();
       unprofile(); unhidden();
       unfit();
       unmemory();
@@ -3333,8 +3352,12 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
   const render = useSession((st) => st.render);
   const lightBudget = useLightBudget();
   const renderMode = useRenderMode();
+  const texturesFetching = useTextureFetch((st) => st.fetching);
   const renderProfile = useRenderProfile((st) => st.profile);
   const diagram = useDiagramSettings();
+  // Whether the project shows photographed textures (forum topic 660, decision 5083).
+  const photos = useSession((st) => photoTexturesOn(st.nodes));
+  const lastPhotos = useRef<boolean | undefined>(undefined);
   const meshes = useSession((st) => st.meshes);
 
   // The reference planes (docs/plan-studio-thick.md): a translucent quad each, as large as the model on it, with its name;
@@ -3456,7 +3479,16 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     const s = scene.current;
     if (!s) return;
     const live = items.current;
-    const deps: unknown[] = [render, meshes, layers, expansion, looks, visualStyle, walking, capsShown, drafts3d, fineBodies.on, fineBodies.version, selColour, renderProfile, diagram, vegOn, vegVersion];
+    const deps: unknown[] = [render, meshes, layers, expansion, looks, visualStyle, walking, capsShown, drafts3d, fineBodies.on, fineBodies.version, selColour, renderProfile, diagram, vegOn, vegVersion, photos];
+    // The project's photographed textures turned on or off (decision 5083): every element's faces made again.
+    if (lastPhotos.current !== photos) {
+      if (lastPhotos.current !== undefined) {
+        for (const entry of live.values()) { s.remove(entry.object); dispose(entry.object); }
+        live.clear();
+        instances.current?.remake();
+      }
+      lastPhotos.current = photos;
+    }
     const last = lastStyle.current;
     // The selection changed and nothing else (docs/plan-performance.md, S1.8): only the elements it took or let go lit again, their
     // looks, styles and visibility as the last pass left them (a highlight is the emissive, a look the colour and opacity: apart).
@@ -3570,7 +3602,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     traceDirty.current();
     invalidate.current();
     lastStyle.current = { deps, shown, selected, seen };
-  }, [render, meshes, layers, selected, expansion, looks, visualStyle, walking, capsShown, drafts3d, fineBodies.on, fineBodies.version, selColour, renderProfile, diagram, vegOn, vegVersion, cuttersShown]);
+  }, [render, meshes, layers, selected, expansion, looks, visualStyle, walking, capsShown, drafts3d, fineBodies.on, fineBodies.version, selColour, renderProfile, diagram, vegOn, vegVersion, cuttersShown, photos]);
   // The joints the seams took away (GitHub #263, decision 3916): drawn again where every neighbour that took one is hidden (a
   // storey left out, a look, the cut taking it away wholly), so a wall over a hidden storey has its bottom edge, as the drawings.
   // One small line set of their own, worked out when the elements, their looks or the cut change: the merged batches stay as they are.
@@ -3863,6 +3895,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
                 : renderMode.phase === 'still' && renderMode.still ? `Image ${renderMode.still.width} × ${renderMode.still.height}: ${Math.round(renderMode.still.progress * 100)} %`
                 : renderMode.phase === 'denoising' ? 'Denoising…' : readout(renderMode.samples, renderMode.seconds)}</span>
               {renderMode.pickingFocus && <span className="mode-hint">Click what should be in focus</span>}
+              {texturesFetching > 0 && <span className="mode-hint" data-testid="render-textures-fetching" title="The texture sets' full resolution, from Lapin's library: the render goes on with the shipped ones and takes them as they come (kept on this computer for the next time)">Fetching higher-resolution textures…</span>}
               {renderMode.phase === 'still'
                 ? <button type="button" onClick={() => useRenderApi.getState().api?.cancel()} title="Stop the image">Stop</button>
                 : <button type="button" onClick={() => useUi.setState({ dialog: 'render' })} title="Resolution, samples, denoising, depth of field, exposure; save the image">Settings…</button>}

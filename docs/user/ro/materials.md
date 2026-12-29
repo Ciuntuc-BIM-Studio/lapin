@@ -116,7 +116,7 @@ Culoarea, grosimea, tipul de linie, opacitatea și halftone-ul hașurii, fundalu
 
 ## Seturi de texturi
 
-Fila Aspect 3D oferă opt **seturi de texturi**: materiale fotografiate, cu relieful lor, de la [ambientCG](https://ambientcg.com) (CC0, libere pentru orice folosință). Sunt cărămidă roșie, beton, tencuială, o pardoseală de lemn, plăci albe, pavele de piatră, oțel periat și textil.
+Fila Aspect 3D oferă douăsprezece **seturi de texturi**: materiale fotografiate, cu relieful lor, de la [ambientCG](https://ambientcg.com) (CC0, libere pentru orice folosință). Sunt cărămidă roșie, beton, tencuială, o pardoseală de lemn, plăci albe, pavele de piatră, oțel periat, textil, țigle de lut, placare din lemn, pământ și pietriș.
 
 Apasă pe o imagine ca să pui setul pe material. Într-un singur pas, anulat la fel, materialul primește cinci hărți:
 
@@ -130,7 +130,13 @@ Stau la mărimea reală a setului: cărămida are 2,4 × 1,2 m pe placă, deci c
 
 ![Materiale → Aspect 3D: seturile de texturi, cu Cărămidă roșie aleasă](shots/texture-sets.webp)
 
-Imaginile setului se copiază în proiect, câteva sute de kilobytes fiecare. Proiectul arată atunci la fel pe alt calculator și în browser, iar exporturile 3D și IFC le duc cu ele. Două materiale cu același set împart o singură copie. **Scoate hărțile** le ia pe toate cinci, iar culoarea și textura desenată a materialului se văd din nou.
+Imaginile setului se copiază în proiect la mărimea cu care le livrează Lapin, câteva sute de kilobytes fiecare. Proiectul arată atunci la fel pe alt calculator și în browser, iar exporturile 3D și IFC le duc cu ele. Două materiale cu același set împart o singură copie. **Scoate hărțile** le ia pe toate cinci, iar culoarea și textura desenată a materialului se văd din nou.
+
+**Rezoluție completă, la cerere.** Fiecare set există și la 2K (2048 de pixeli) în biblioteca online a Lapin. Lapin nu le livrează, ca aplicația să rămână mică: când alegi un set și când pornește o randare, Lapin preia hărțile 2K de culoare, normală și rugozitate ale seturilor din scenă, le verifică și le păstrează pe acest calculator, așa că vin de pe internet o singură dată. Cât timp vin, randarea arată *Se preiau texturi cu rezoluție mai mare…* și continuă cu hărțile livrate; fără internet le păstrează pe acestea. Vederea 3D obișnuită folosește mereu hărțile livrate (iau mult mai puțină memorie grafică). **Încorporează rezoluția completă**, sub seturi, copiază în schimb hărțile 2K în proiect, pentru un proiect care trebuie să se randeze la fel pe un calculator fără internet sau să le exporte la acea mărime; proiectul crește cu câțiva megaocteți.
+
+### Texturi fotografiate implicit
+
+Într-un proiect nou, materialele fără textură proprie arată în 3D și în randare un set fotografiat în locul texturii desenate de Lapin: cărămida, betonul, tencuiala, lemnul (o pardoseală, sau o placare când numele o spune), plăcile, piatra, metalul, pământul, țiglele, pietrișul și textilul își iau fiecare setul, colorat cu culoarea materialului, așa că o tencuială galbenă rămâne galbenă. Nimic nu se copiază în proiect. E alegerea proiectului: Vedere → **Calitate afișare** → **Texturi fotografiate** o oprește sau o pornește (un pas de anulare, la fel pentru toți cei care împart proiectul). Un proiect făcut înainte păstrează texturile desenate pe care le arăta până o bifezi. Un material cu imagine sau set propriu, sau cu *Fără textură*, îl păstrează.
 
 Hărțile se văd în vederile **Mediu** și **Realist** (Vedere → **Calitate afișare**). Vederea **Desen** își păstrează aspectul plat: imaginea de culoare și relieful, fără rugozitate și fără umbre. Vezi [Realist, cu soarele](views.md#realist-cu-soarele) pentru un zid de cărămidă sub un soare jos.
 

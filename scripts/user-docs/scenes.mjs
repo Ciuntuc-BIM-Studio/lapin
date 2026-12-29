@@ -30306,6 +30306,40 @@ export const scenes = [
     },
   },
   {
+    // The texture's origin follows the hatch's (forum topic 660, item 5; decisions 5080-5082): Texture follows the hatch under the
+    // hatch origin, and Align texture to hatch for a texture kept apart; the project's Photographed textures in Display quality
+    // (item 4, decision 5083).
+    id: 'texture-follows-hatch',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const type = (await t.cmd('architecture.createWallType', { name: 'Brick facade 365', layers: [
+        { material: 'Brick', thickness: 0.115 }, { material: 'Mineral wool', thickness: 0.1 }, { material: 'Concrete', thickness: 0.15, core: true },
+      ] })).id;
+      const wall = (await t.cmd('architecture.addWall', { storeyId: s, x1: 0, y1: 0, x2: 6, y2: 0, typeId: type })).id;
+      await t.cmd('element.setHatchOrigin', { id: wall, origin: [0.6, 0.15] });
+      // A layer kept apart with an origin of its own: Align texture to hatch shows.
+      await t.cmd('element.setTextureMap', { id: wall, part: 'layer:0', followHatch: false, origin: [0.2, 0] });
+      await t.wait(800);
+      await select(t, wall);
+      await t.wait(1200);
+      await propsTab(t, 'view');
+      const row = t.page.locator('[data-testid=hatch-origin]');
+      t.expect(await row.locator('[data-field=texture-follows-hatch]').count() === 1, 'the hatch origin has Texture follows the hatch');
+      t.expect(await row.locator('[data-action=align-texture-to-hatch]').count() === 1, 'a texture kept apart offers Align texture to hatch');
+      await row.scrollIntoViewIfNeeded();
+      await t.shot('texture-follows-hatch', { of: '[data-testid=hatch-origin]', pad: 10 });
+      await row.locator('[data-action=align-texture-to-hatch]').click();
+      await t.until(async () => await t.page.locator('[data-action=align-texture-to-hatch]').count() === 0, 'Align texture to hatch links the layer again');
+      // The project's photographed textures, in View → Display quality.
+      await t.tool('view.displayQuality');
+      await t.until(async () => await t.page.locator('[data-testid=photo-textures]').count() === 1, 'Display quality offers Photographed textures');
+      t.expect(await t.page.locator('[data-testid=photo-textures]').isChecked(), 'a new project has photographed textures on');
+      await t.page.locator('.dialog button[title="Close"]').first().click();
+    },
+  },
+  {
     // Where a view reads the material graphics (stages 2-5): the hatch origin in the panel and its grip, the view's minimum hatch
     // spacing, Small-scale cut and Material graphics set, the same in View styles, subcategory graphics and a filter's hatch in
     // Visibility/Graphics.

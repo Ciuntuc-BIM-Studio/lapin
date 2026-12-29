@@ -116,7 +116,7 @@ Hatch colour, weight, line type, opacity and halftone, the background and second
 
 ## Texture sets
 
-The 3D appearance tab offers eight **texture sets**: photographed materials with their relief, from [ambientCG](https://ambientcg.com) (CC0, free for any use). They are red brick, concrete, plaster, a wood floor, white tiles, stone setts, brushed steel and fabric.
+The 3D appearance tab offers twelve **texture sets**: photographed materials with their relief, from [ambientCG](https://ambientcg.com) (CC0, free for any use). They are red brick, concrete, plaster, a wood floor, white tiles, stone setts, brushed steel, fabric, clay roof tiles, wood cladding, earth and gravel.
 
 Click a picture to lay that set on the material. In one step, and one undo, the material takes five maps:
 
@@ -130,7 +130,13 @@ They lie at the set's real size: the brick is 2.4 × 1.2 m a tile, so the bricks
 
 ![Materials → 3D appearance: the texture sets, Red brick chosen](shots/texture-sets.webp)
 
-The set's pictures are copied into the project, a few hundred kilobytes each. The project then looks the same on another computer and in the browser, and the 3D exports and IFC carry them. Two materials with the same set share one copy. **Take the maps off** removes all five maps, and the material's colour and drawn texture show again.
+The set's pictures are copied into the project at the size Lapin ships them, a few hundred kilobytes each. The project then looks the same on another computer and in the browser, and the 3D exports and IFC carry them. Two materials with the same set share one copy. **Take the maps off** removes all five maps, and the material's colour and drawn texture show again.
+
+**Full resolution, on demand.** Every set also exists at 2K (2048 pixels) in Lapin's online library. Lapin does not ship them, so the app stays small: when you choose a set, and when a render starts, Lapin fetches the 2K colour, normal and roughness maps of the sets the scene shows, checks them, and keeps them on this computer, so they come from the internet only once. While they come the render shows *Fetching higher-resolution textures…* and goes on with the shipped maps; offline it simply keeps those. The live 3D view always uses the shipped maps (they take far less graphics memory). **Embed full resolution**, under the sets, copies the 2K maps into the project instead, for a project that must render the same on a computer without internet or export them at that size; the project grows by a few megabytes.
+
+### Photographed textures by default
+
+In a new project, materials without a texture of their own show a photographed set in 3D and in the render instead of the texture Lapin draws by itself: brick, concrete, plaster, wood (a floor, or cladding when its name says so), tiles, stone, metal, earth, roof tiles, gravel and fabric each take their set, tinted to the material's colour, so a yellow plaster stays yellow. Nothing is copied into the project. It is the project's choice: View → **Display quality** → **Photographed textures** turns it off or on (one step to undo, the same for everyone sharing the project). A project made before keeps the drawn textures it showed until you tick it. A material with its own image or set, or with *Texture none*, keeps it.
 
 The maps show in the **Medium** and **Realistic** views (View → Display quality). The **Drawing** view keeps its flat look: the colour picture and the relief, without the roughness and the shade. See [Realistic, with the sun](views.md#realistic-with-the-sun) for a brick wall under a low sun.
 

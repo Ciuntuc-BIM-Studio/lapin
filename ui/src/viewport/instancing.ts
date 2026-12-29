@@ -26,6 +26,7 @@ import { edgesShown, lookOf } from './look';
 import { standardMaterial } from './materialLook';
 import type { TraceInstance } from './pathTrace';
 import { boxUvSized, hasRelief, imageGrainUp, imageOf, imageTexture, reliefOf, sizeOf, textureOf, withRelief, type OwnImage, type Relief } from './textures';
+import { photoOf } from './photoTextures';
 
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0).elements;
 const FIRST = 64;
@@ -303,14 +304,16 @@ class Batch {
  * A part's maps (docs/plan-render.md, S1): its material's own image and its relief and surface maps, and the size they lie
  * at; null when it has none (then no texture coordinates are needed).
  */
-function mapsOf(part: RenderPart): { own: OwnImage | null; relief: Relief; size: [number, number]; rotation: number; up: boolean } | null {
+function mapsOf(part: RenderPart): { own: OwnImage | null; relief: Relief; size: [number, number]; rotation: number; up: boolean; tint: THREE.Color | null } | null {
   const nodes = useSession.getState().nodes;
   const mat = part.material ? nodes.get(part.material) : undefined;
   if (!mat) return null;
-  const own = imageOf(mat, nodes);
-  const relief = reliefOf(mat, nodes);
+  // Without an image of its own, a photographed texture set (forum topic 660, decision 5083), tinted to its colour.
+  const photo = photoOf(mat, nodes);
+  const own = imageOf(mat, nodes) ?? photo?.own ?? null;
+  const relief = photo ? photo.relief : reliefOf(mat, nodes);
   if (!own && !hasRelief(relief)) return null;
-  return { own, relief, size: own ? [own.width, own.height] : sizeOf(mat), rotation: lookOf(mat).textureRotation, up: imageGrainUp(mat) && (!!own || !textureOf(mat)) };
+  return { own, relief, size: own ? [own.width, own.height] : sizeOf(mat), rotation: lookOf(mat).textureRotation, up: imageGrainUp(mat) && (!!own || !textureOf(mat)), tint: photo?.tint ?? null };
 }
 
 function geometryOf(part: RenderPart): THREE.BufferGeometry {
@@ -338,7 +341,7 @@ function material(part: RenderPart, opacity: number): THREE.MeshStandardMaterial
 }
 
 /** The colour a part's instances start from: white under its own image, else its own. */
-const partColour = (part: RenderPart): THREE.Color => new THREE.Color(mapsOf(part)?.own ? '#ffffff' : part.color);
+const partColour = (part: RenderPart): THREE.Color => { const m = mapsOf(part); return m?.tint ? m.tint.clone() : new THREE.Color(m?.own ? '#ffffff' : part.color); };
 
 /** Every instance in the 3D view, by shared mesh. */
 export class InstanceLayer {
@@ -399,6 +402,12 @@ export class InstanceLayer {
       }
     if (changed) this.withCopies = null;
     return changed;
+  }
+
+  /** Every batch's parts made anew from its mesh, its instances kept (the project's photographed textures switched, decision 5083). */
+  remake(): void {
+    for (const b of this.batches.values()) b.rebuild(b.mesh);
+    this.restyle(this.last.looks, this.last.selected, this.last.style, this.last.layers);
   }
 
   /** What the last restyle drew with, for a relevel's own. */
