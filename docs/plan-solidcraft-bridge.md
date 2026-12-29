@@ -1,0 +1,100 @@
+# SolidCraft ↔ Lapin: parametric parts brought in as families (proposed 29.12.2026)
+
+The owner's decision (29.12.2026): "a bridge between SolidCraft and Lapin, so that elements made there come into Lapin as
+parametric; what is missing there for BIM, we configure in Lapin."
+
+SolidCraft (`github.com/tangency-labs/solidcraft`, MIT OR Apache-2.0; the name and logo under a separate brand licence, so
+Lapin names it and never shows its marks) is a parametric mechanical CAD in Rust, desktop and web: sketches with constraints,
+a feature timeline, parameters with expressions, components and joints, sheet metal, weldments. Lapin takes from it what a
+building needs: parametric parts (furniture, joinery, fittings, steel nodes, equipment), as Lapin families, with their BIM
+meaning (IFC class, category, materials, properties, plan symbols) given in Lapin.
+
+Sources read 29.12.2026: the repo's README, `docs/features.md`, `docs/design-container.md`, `docs/native-brep.md`,
+`crates/format/README.md`; docs.solidcraft.io guide pages getting-started, ui-tour, sketching, files, parameters, timeline-2d,
+features, cli-reference, mcp (part). No `.sc` sample was found in the repo; the JSON keys of `document.json` are not documented
+in prose (see §6).
+
+## 1. What a SolidCraft design is
+
+- **`.sc` is a ZIP** (`.scprt` and `.scasm` are the same bytes; `.solidcraft` legacy; plain `.json` also a design): `container.json`
+  (`"format": "solidcraft-container/1"`), `document.json` (the parametric document, `"format": "solidcraft/N"`, upgraded on open
+  by numbered migration steps), `blobs/<sha256>.<step|mesh|png|jpeg>` (imported payloads), and an optional, disposable
+  `cache/` (`model.json`, `bodies.bin`: every feature's B-rep, keyed to the document's SHA-256; `thumbnail.png` 512×384).
+- **The geometry rebuilds from the timeline** on open; the cache is used only when its key matches.
+- **The timeline**: ordered features, each an id, a name and a command with JSON parameters (`solid.extrude {distance, direction,
+  operation, to, thin, taper…}`), in groups, suppressible, with a rollback marker. `timeline.export_script` writes the design as a
+  replayable script: user parameters first, then units, rules, materials, then each feature with `timeline.add`, "same ids, names
+  and parameter names".
+- **Parameters**: model parameters (`d1`, `d2`…, every dimension and input) and user parameters (name, unit, expression,
+  comment, groups `servo.width`); units mm cm m in ft…, deg rad, g kg lb, areas and volumes; functions `sin … hypot`, `if(c, a,
+  b)`, comparisons `lt le gt ge eq ne`, operators `+ - * / ^ %`; text parameters; cycles reported; renames follow.
+- **Components**: inside one design (Fusion-like), or linked `.sc` files, with placements; a part used several times is one
+  component with occurrences. Joints and motion studies on top.
+- **Attributes**: a `metadata` object (`project`, `part_number`, `revision`, `author`, `organization`, `description`, `license`,
+  reverse-DNS keys for other tools), colours (feature > body > component), physical materials (name and density, carried into
+  STEP), body folders (STEP layers).
+- **Geometry kernel** `solidcore` (in-tree); B-rep schema 4 in an `SCBREP05` envelope, public in `docs/native-brep.md` (planes,
+  cylinders, cones, spheres, tori, sweeps, blends, B-splines and NURBS; pcurves; canonical ordering; millimetres, Z up).
+- **Headless**: `solidcraft-cli run <design> --param NAME=EXPR --out x.step`, `eval` (volume, area), `script` (design → replayable
+  script), `snapshot`; an MCP server.
+
+## 2. The approach
+
+**Native translation, checked against SolidCraft's own geometry; nothing of SolidCraft's runs inside Lapin.** Lapin reads
+`.sc` and `.json` designs after their published descriptions (CLAUDE.md: exchange formats written after public specifications,
+with no dependency) and translates each component into a **Lapin part** (the Parts editor's family: a sketch, steps,
+parameters, formulas), its parameters becoming the part's parameters and its expressions Lapin formulas. Every translation is
+checked against SolidCraft's evaluated body (its cache, or a STEP the user exported beside it): the same gate as the BIM bridge
+(`docs/plan-bim-bridge.md`) and IFC recognition, 1 mm on extents and 0.5 % on volume. What does not translate, or does not pass,
+comes in as a **reference body** (exact B-rep, named, with the reason), never as a wrong parametric part.
+
+A component that passes is a Lapin family like any other: its parameters edited in Properties, its type and instances, its
+quantities, its IFC export, its drawings from the engine. SolidCraft stays the place where its mechanical history is authored;
+re-importing updates it in place.
+
+## 3. What Lapin adds: the BIM side
+
+SolidCraft has no BIM meaning; the bridge asks for it once and remembers it:
+
+- **IFC class and predefined type** (IfcFurniture, IfcDoor, IfcMember, IfcPlate, IfcMechanicalFastener, IfcFlowTerminal…), the
+  **Lapin category** and subcategory (for Visibility / Graphics, Object styles, schedules).
+- **Materials**: SolidCraft's physical material names mapped to Lapin materials (a table kept as a project or library map, as the
+  BIM bridge's name maps), so hatches, quantities and the U-value follow Lapin's own.
+- **Properties**: SolidCraft's `metadata` (part number, revision, author, description) into a Lapin property set of its own
+  (`Lapin_Source`, never `Pset_`), and the user's choice of which parameters are **type** and which **instance** parameters, which
+  show in schedules and tags.
+- **Plan and section symbols per LOD** (`docs/plan-multiview-symbols.md`): the engine's cut by default; a symbol the user draws
+  for LOD 100/200 where the true cut is too busy at 1:100.
+- **Hosting** where it applies (a fitting on a wall face, a door or window into a wall: the host system of `docs/plan-hosting.md`),
+  insertion point and the axis that stands up.
+- **Translation profiles**: these choices saved by component name or part number, so the next import of the same part, or of a
+  library of them, asks nothing.
+
+## 4. Stages
+
+| Stage | What | Checked by |
+|---|---|---|
+| **SC0** | Samples and reading: the container (ZIP, limits, refusing ZIP64, traversal and duplicate names as SolidCraft does), `document.json` read by its format number, refusing a newer one with its number named; the list of components, parameters, features and metadata shown before importing | Real `.sc` files from the owner and designs made from the repo's MIT `examples/*.json` scripts on a local bench (the CLI never shipped) |
+| **SC1** | Reference import: each component's evaluated body (from `cache/bodies.bin`'s `SCBREP05` B-rep, else a STEP beside the file through Lapin's STEP import) as a static part type, occurrences as placed instances (instanced), names, colours, materials, folders; the BIM dialog of §3 with translation profiles | Extents, volumes and instance counts against the source |
+| **SC2** | Parameters: the user and model parameters into the part's parameters, expressions into Lapin formulas (`,` → `;`, `lt…ne` → comparisons, units, groups as prefixes); what a formula cannot say kept as a read-only value with the reason | Each parameter's value equal to SolidCraft's after translation |
+| **SC3** | Features: sketches (lines, arcs, circles, rectangles, polygons, slots, splines where Lapin's sketch has them) with their constraints and dimensions into Lapin's constrained sketch; extrude (distance, to, thin, taper), revolve, sweep, loft, fillet, chamfer, shell, combine, mirror, patterns into the part's steps | The fidelity gate at the design's values and at two other values of each parameter (SolidCraft's body for them from the user's exports or the bench) |
+| **SC4** | Updating: re-importing a changed `.sc` updates its parts in place, GlobalIds and the BIM choices kept, parameters changed in Lapin kept as Lapin's overrides and listed when SolidCraft changed them too | Ids before and after, a changed and an unchanged component |
+| **SC5** | Lapin → SolidCraft (proposed): a Lapin part written as a SolidCraft script (`{"commands": [...]}`, the public command form), to detail or fabricate it there | The script replayed on the bench gives the part's volume |
+| **SC6** | Live evaluation (proposed, a store extension, not the open core): where the owner has `solidcraft-cli` installed, a component Lapin cannot translate is rebuilt by it at the family's values (`run --param … --out .step`), so every SolidCraft feature stays parametric in Lapin at the cost of the external program | Results cached per value set; nothing runs without the program |
+
+Joints, motion, sheet-metal unfolding, weldment cut lists and SolidCraft's drawings are not taken: Lapin's own steel, timber and
+drawing modules cover what a building needs.
+
+## 5. Where it lives
+
+An open module, `solidcraft` (MIT, Lapin's own code, no SolidCraft code or dependency), in `engine/src/Modules/Exchange/` with
+its UI in `ui/src/modules/solidcraft/`, File → Import → SolidCraft design…; the live evaluation of SC6 as a store extension. The
+guide gets a page (EN, RO) with its scene once SC1 is built.
+
+## 6. Open questions for the owner
+
+1. Sample files: real `.sc` designs of the parts to be used (the on-disk keys of parameters, timeline entries, components and
+   materials are not described in prose; reading them from real files is surer than from the Rust source).
+2. Which kinds of parts first (furniture, joinery, steel nodes, MEP equipment)? It sets the BIM defaults of §3.
+3. Open module (proposed) or a store extension?
+4. SC6 (SolidCraft's CLI as an optional evaluator, as an extension): yes or no.
