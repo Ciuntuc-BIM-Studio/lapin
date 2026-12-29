@@ -18,7 +18,7 @@ export type GeoKind = 'dxfPoints' | 'geoJson' | 'cityJson' | 'orthophoto' | 'dem
  * local coordinates), `{crs, confirm: true}` when the user confirmed or chose one, null when the user cancelled.
  */
 export async function confirmGeo(kind: GeoKind, args: Record<string, unknown>): Promise<Record<string, unknown> | null> {
-  let c: GeoCheck | null = null;
+  let c: GeoCheck | null;
   try { c = await query<GeoCheck>('civil.geoCheck', { kind, ...args }); } catch { c = null; }
   return askGeo(c);
 }
@@ -32,7 +32,7 @@ export const RW5_FAR = "The job lands {km} km from the project's survey point. I
  * A project on a grid of its own (tied, no system) far from a georeferenced job asks nothing: the import says why it cannot.
  */
 export async function confirmRw5(args: Record<string, unknown>): Promise<Record<string, unknown> | null> {
-  let c: GeoCheck | null = null;
+  let c: GeoCheck | null;
   try { c = await query<GeoCheck>('civil.geoCheck', { kind: 'rw5', ...args }); } catch { c = null; }
   if (c?.status === 'inconsistent') {
     if (c.fileCrs && !c.project) return {};
