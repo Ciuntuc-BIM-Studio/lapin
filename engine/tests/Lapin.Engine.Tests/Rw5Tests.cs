@@ -477,4 +477,129 @@ public class Rw5Tests
         Assert.Equal(["1", "3"], job.Points.Select(p => p.Name));
         Assert.Null(job.Points[0].Fixed);
     }
+
+    static JsonArray Table(params (string Code, string Use)[] rows) => SurveyCodes.Rows(rows);
+    static List<Entity> Features(Fixture f) => f.Model.OfClass(SiteFeatures.Class).ToList();
+
+    [Fact]
+    public void The_projects_survey_codes_say_what_goes_into_the_surface_what_is_drawn_and_what_is_left_out()
+    {
+        var f = F();
+        // Capitals and spaces aside; a wall's shot is a feature, drawn with its height and out of the surface.
+        f.Run("civil.setSurveyCodes", new JsonObject { ["codes"] = Table(("SPOT Height ", "ground"), ("Wall", "feature")) });
+        var codes = (JsonArray)((JsonObject)f.Session.Query("civil.rw5Codes", new JsonObject { ["text"] = LandStar })!)["codes"]!;
+        Assert.Equal([("spot height", "ground"), ("wall", "feature")], codes.Select(c => ((string)c!["code"]!, (string?)c["use"]!)));
+        var r = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = LandStar, ["maxSigmaZ"] = 0.1 })!;
+        Assert.Equal(4, (int)r["points"]!);
+        Assert.Equal(0, (int)r["leftByCode"]!);
+        Assert.False(r.ContainsKey("unlistedCodes"));
+        var wall = Assert.Single(Features(f));
+        Assert.Equal((string)((JsonArray)r["features"]!)[0]!, wall.Id);
+        Assert.Equal(("5", "point", "wall"), (wall.Name, SiteFeatures.Kind(wall), (string?)wall.Attrs["properties"]!["code"]));
+        var at = Assert.Single(SiteFeatures.Points(wall));
+        var (e, n) = GeoRef.ToMap(f.Model, at.Xy);
+        Assert.Equal((600015.0, 5000015.0, 95.0), (Math.Round(e, 4), Math.Round(n, 4), at.Z));
+        Assert.DoesNotContain(Terrains.Points(f.Model.Get((string)r["id"]!)!), p => p.Z == 95);
+        // One undo step takes the terrain and the features away together.
+        f.Session.Undo();
+        Assert.Empty(Features(f));
+        Assert.Empty(f.Model.OfClass(IfcClass.GeographicElement));
+        // Left out: counted, not drawn. A code the table does not have goes into the surface, and that is said.
+        f.Run("civil.setSurveyCodes", new JsonObject { ["codes"] = Table(("wall", "ignore")) });
+        r = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = LandStar })!;
+        Assert.Equal((5, 1), ((int)r["points"]!, (int)r["leftByCode"]!));
+        Assert.Equal(["spot height"], ((JsonArray)r["unlistedCodes"]!).Select(x => (string)x!));
+        Assert.Empty(Features(f));
+    }
+
+    [Fact]
+    public void An_imports_own_uses_win_over_the_table_and_are_kept_when_asked()
+    {
+        var f = F();
+        f.Run("civil.setSurveyCodes", new JsonObject { ["codes"] = Table(("wall", "ground"), ("tree", "ignore")) });
+        JsonObject Args(bool remember) => new() { ["text"] = LandStar, ["uses"] = new JsonObject { ["spot height"] = "ground", ["wall"] = "feature" }, ["remember"] = remember };
+        f.Run("civil.importRw5", Args(false));
+        Assert.Single(Features(f));
+        Assert.Equal([("wall", "ground"), ("tree", "ignore")], SurveyCodes.Of(f.Model));
+        f.Run("civil.importRw5", Args(true));
+        Assert.Equal([("wall", "feature"), ("tree", "ignore"), ("spot height", "ground")], SurveyCodes.Of(f.Model));
+        // The codes to take, as before, leave the table aside.
+        var r = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = LandStar, ["codes"] = new JsonArray("spot height") })!;
+        Assert.Equal(1, (int)r["leftByCode"]!);
+        Assert.False(r.ContainsKey("features"));
+        // Refused: both at once, a use that is not one, a list.
+        foreach (var bad in new JsonObject[]
+        {
+            new() { ["codes"] = new JsonArray("wall"), ["uses"] = new JsonObject { ["wall"] = "ground" } },
+            new() { ["uses"] = new JsonObject { ["wall"] = "maybe" } },
+            new() { ["uses"] = new JsonArray("wall") },
+        })
+        {
+            bad["text"] = LandStar;
+            Assert.Throws<CommandException>(() => f.Run("civil.importRw5", bad));
+        }
+    }
+
+    [Fact]
+    public void Features_far_from_a_job_placed_by_its_positions_land_where_those_say()
+    {
+        // The base's own grid (1000, 1000), on the map from the raw positions: the feature too, never by its local numbers.
+        var text = Gnss(1000 - 600000, 1000 - 5000000) + "\n" + Shot("9", 600050, 5000040, "WALL");
+        var f = F();
+        var r = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = text, ["placement"] = "map", ["uses"] = new JsonObject { ["WALL"] = "feature" } })!;
+        Assert.True((bool)r["fromGps"]!);
+        var (e, n) = GeoRef.ToMap(f.Model, SiteFeatures.Points(Assert.Single(Features(f)))[0].Xy);
+        Assert.Equal((600050.0, 5000040.0), (Math.Round(e, 2), Math.Round(n, 2)));
+
+        static string Shot(string name, double e, double n, string code)
+        {
+            var (lon, lat) = GeoRef.ToWgs84("EPSG:32632", e, n);
+            return $"GPS,PN{name},LA{Dms(lat)},LN{Dms(lon)},EL150.0,--{code}\n" + FormattableString.Invariant($"--GS,PN{name},N {n + 1000 - 5000000:F4},E {e + 1000 - 600000:F4},EL107.0000,--{code}");
+        }
+    }
+
+    [Fact]
+    public void Survey_codes_go_to_another_project_as_a_preset_and_a_wrong_table_is_refused()
+    {
+        var f = F();
+        f.Run("civil.setSurveyCodes", new JsonObject { ["codes"] = Table(("quota", "ground"), ("però “muro”", "feature"), ("", "ignore")) });
+        var preset = (string)((JsonObject)f.Session.Query("civil.surveyCodes", new JsonObject())!)["preset"]!;
+        Assert.Contains("però “muro”", preset);   // readable, not escaped
+        var g = F();
+        g.Run("civil.setSurveyCodes", new JsonObject { ["codes"] = Table(("QUOTA", "ignore"), ("albero", "ground")) });
+        g.Run("civil.setSurveyCodes", new JsonObject { ["preset"] = "\uFEFF" + preset, ["merge"] = true });
+        Assert.Equal([("QUOTA", "ground"), ("albero", "ground"), ("però “muro”", "feature"), ("", "ignore")], SurveyCodes.Of(g.Model));
+        g.Run("civil.setSurveyCodes", new JsonObject { ["preset"] = preset });
+        Assert.Equal(SurveyCodes.Of(f.Model), SurveyCodes.Of(g.Model));
+        // None again; undo brings them back.
+        g.Run("civil.setSurveyCodes", new JsonObject { ["codes"] = null });
+        Assert.Empty(SurveyCodes.Of(g.Model));
+        g.Session.Undo();
+        Assert.Equal(3, SurveyCodes.Of(g.Model).Count);
+        foreach (var bad in new JsonObject[]
+        {
+            new(), new() { ["codes"] = "wall" }, new() { ["codes"] = Table(("a", "ground"), ("A ", "ignore")) }, new() { ["codes"] = Table(("a", "hidden")) },
+            new() { ["preset"] = "{}" }, new() { ["preset"] = "not json" }, new() { ["preset"] = "{\"lapinSurveyCodes\":2,\"codes\":[]}" },
+        })
+            Assert.Throws<CommandException>(() => g.Run("civil.setSurveyCodes", bad));
+        Assert.Equal(3, SurveyCodes.Of(g.Model).Count);
+    }
+
+    [Fact]
+    public void A_code_that_ends_in_a_star_is_every_code_that_begins_so()
+    {
+        // Control points each have a name of their own (here invented): one row says it for all, on this job and the next.
+        (string, string)[] table = [("PF/*", "ignore"), ("PF/7*", "feature"), ("pf/70", "ground"), ("wall", "feature")];
+        Assert.Equal(["ignore", "feature", "ground", "feature", null, null],
+            new[] { "pf/01/A", "PF/71", " PF/70 ", "WALL", "PF", "wall top" }.Select(c => SurveyCodes.UseOf(table, c)));
+        Assert.Equal("ground", SurveyCodes.UseOf([("*", "ground")], ""));
+        var f = F();
+        f.Run("civil.setSurveyCodes", new JsonObject { ["codes"] = Table(("PF/*", "ignore")) });
+        var text = LandStar + "\n--GS,PN7,N 5000900.0000,E 600900.0000,EL130.0000,--PF/01/A\n--GS,PN8,N 5000900.0000,E 599100.0000,EL131.0000,--PF/02/A";
+        var r = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = text })!;
+        Assert.Equal((6, 2), ((int)r["points"]!, (int)r["leftByCode"]!));
+        // Kept after an import: what the row says already adds none of its own.
+        f.Run("civil.importRw5", new JsonObject { ["text"] = text, ["remember"] = true, ["uses"] = new JsonObject { ["PF/01/A"] = "ignore", ["PF/02/A"] = "ignore", ["wall"] = "feature", ["spot height"] = "ground" } });
+        Assert.Equal([("PF/*", "ignore"), ("wall", "feature"), ("spot height", "ground")], SurveyCodes.Of(f.Model));
+    }
 }
