@@ -15094,6 +15094,19 @@ export const IT: Record<string, string> = {
   "Show the floating toolbar": "Mostra la barra degli strumenti mobile",
   // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
   "Width of the names": "Larghezza dei nomi", "Drag to change the width of the names · double-click: back to the default": "Trascina per cambiare la larghezza dei nomi · doppio clic: torna al predefinito", "My properties": "Le mie proprietà", "Hidden:": "Nascoste:", "Hide this row": "Nascondi questa riga", "Put it in My properties": "Mettila in Le mie proprietà", "Take it out of My properties": "Toglila da Le mie proprietà", "Put this panel back as it comes": "Rimetti questo pannello com’è fornito", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Contrassegna righe per Le mie proprietà, trascina una riga in un altro sottogruppo, nascondila o imposta il suo passo di trascinamento", "How far one drag step moves it (blank: the default)": "Di quanto la sposta un passo di trascinamento (vuoto: il predefinito)", "step": "passo", "Show it again": "Mostrala di nuovo", "Wall plates": "Arcarecci", "Deck and falls": "Supporto e pendenze",
+  // UI consistency U2 (forum 661)
+  "Move and copy": "Sposta e copia",
+  "Shape and edit": "Forma e modifica",
+  "Properties and type": "Proprietà e tipo",
+  "Arrange and group": "Disponi e raggruppa",
+  "View and visibility": "Vista e visibilità",
+  "Not offered": "Non offerti",
+  "Why fewer commands?": "Perché meno comandi?",
+  "Part of what is selected cannot be edited (a link, a reference or a locked element), so the commands that change it are not offered.": "Una parte di ciò che è selezionato non può essere modificata (un collegamento, un riferimento o un elemento bloccato), quindi i comandi che la cambiano non sono offerti.",
+  "Modify tab": "Scheda Modifica",
+  "Show the Modify tab when something is selected": "Mostra la scheda Modifica quando qualcosa è selezionato",
+  "Go to Modify when I select": "Vai a Modifica quando seleziono",
+  "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "Una scheda dopo le altre con ogni comando che si applica a ciò che è selezionato, in gruppi. Compare soltanto; la tua scheda resta davanti, a meno che tu scelga di andare a Modifica.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

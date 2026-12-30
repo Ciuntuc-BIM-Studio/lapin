@@ -21310,6 +21310,19 @@ export const TH: Record<string, string> = {
   "Show the floating toolbar": "แสดงแถบเครื่องมือลอย",
   // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
   "Width of the names": "ความกว้างของชื่อ", "Drag to change the width of the names · double-click: back to the default": "ลากเพื่อเปลี่ยนความกว้างของชื่อ · ดับเบิลคลิก: กลับเป็นค่าเริ่มต้น", "My properties": "คุณสมบัติของฉัน", "Hidden:": "ซ่อนอยู่:", "Hide this row": "ซ่อนแถวนี้", "Put it in My properties": "ใส่ใน คุณสมบัติของฉัน", "Take it out of My properties": "เอาออกจาก คุณสมบัติของฉัน", "Put this panel back as it comes": "คืนแผงนี้เป็นอย่างที่มาให้", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "ติดดาวแถวเพื่อใส่ใน คุณสมบัติของฉัน ลากแถวไปกลุ่มย่อยอื่น ซ่อนแถว หรือตั้งขนาดก้าวการลาก", "How far one drag step moves it (blank: the default)": "การลากหนึ่งก้าวเลื่อนได้เท่าไร (ว่าง: ค่าเริ่มต้น)", "step": "ก้าว", "Show it again": "แสดงอีกครั้ง", "Wall plates": "คานรองผนัง", "Deck and falls": "พื้นรองและความลาด",
+  // UI consistency U2 (forum 661)
+  "Move and copy": "ย้ายและคัดลอก",
+  "Shape and edit": "รูปทรงและการแก้ไข",
+  "Properties and type": "คุณสมบัติและประเภท",
+  "Arrange and group": "จัดเรียงและจัดกลุ่ม",
+  "View and visibility": "มุมมองและการมองเห็น",
+  "Not offered": "ไม่แสดงให้ใช้",
+  "Why fewer commands?": "ทำไมคำสั่งน้อยลง?",
+  "Part of what is selected cannot be edited (a link, a reference or a locked element), so the commands that change it are not offered.": "บางส่วนของสิ่งที่เลือกไม่สามารถแก้ไขได้ (ลิงก์ การอ้างอิง หรือองค์ประกอบที่ถูกล็อก) จึงไม่มีคำสั่งที่เปลี่ยนแปลงสิ่งนั้นให้ใช้.",
+  "Modify tab": "แท็บแก้ไข",
+  "Show the Modify tab when something is selected": "แสดงแท็บแก้ไขเมื่อเลือกบางสิ่ง",
+  "Go to Modify when I select": "ไปที่แก้ไขเมื่อฉันเลือก",
+  "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "แท็บที่อยู่ถัดจากแท็บอื่น รวมทุกคำสั่งที่ใช้กับสิ่งที่เลือก แบ่งเป็นกลุ่ม แท็บนี้เพียงปรากฏขึ้น แท็บของคุณเองยังอยู่ด้านหน้า เว้นแต่คุณเลือกให้ไปที่แก้ไข.",
 };
 
 /** Phrases with a number or a name in them. */

@@ -15126,6 +15126,19 @@ export const ZH: Record<string, string> = {
   "Show the floating toolbar": "显示浮动工具栏",
   // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
   "Width of the names": "名称列宽度", "Drag to change the width of the names · double-click: back to the default": "拖动以更改名称列的宽度 · 双击：恢复默认", "My properties": "我的属性", "Hidden:": "已隐藏：", "Hide this row": "隐藏此行", "Put it in My properties": "放入“我的属性”", "Take it out of My properties": "从“我的属性”中移除", "Put this panel back as it comes": "将此面板恢复为出厂状态", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "给行加星标放入“我的属性”，把行拖到另一个子组，隐藏它或设置其拖动步长", "How far one drag step moves it (blank: the default)": "一个拖动步长移动的量（空：默认）", "step": "步长", "Show it again": "重新显示", "Wall plates": "檩条", "Deck and falls": "基层与坡度",
+  // UI consistency U2 (forum 661)
+  "Move and copy": "移动和复制",
+  "Shape and edit": "形状和编辑",
+  "Properties and type": "属性和类型",
+  "Arrange and group": "排列和分组",
+  "View and visibility": "视图和可见性",
+  "Not offered": "不提供",
+  "Why fewer commands?": "为什么命令变少了？",
+  "Part of what is selected cannot be edited (a link, a reference or a locked element), so the commands that change it are not offered.": "所选内容的一部分无法编辑（链接、参考或已锁定的构件），因此不提供更改它的命令。",
+  "Modify tab": "“修改”选项卡",
+  "Show the Modify tab when something is selected": "选中内容时显示“修改”选项卡",
+  "Go to Modify when I select": "选择时转到“修改”",
+  "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "排在其他选项卡之后的一个选项卡，按组列出适用于所选内容的所有命令。它只是出现；除非你选择转到“修改”，否则你自己的选项卡仍排在前面。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

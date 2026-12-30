@@ -514,6 +514,17 @@ Când o alegere diferă de cea implicită, butonul e evidențiat și spune **Fil
 
 ![Un șurub al unei îmbinări metalice ales la nivelul Piesă, cu mărimea și clasa lui în proprietăți](shots/select-part-bolt.webp)
 
+## Tabul Modifică
+
+Selectează ceva și apare un tab **Modifică** după celelalte taburi, colorat deosebit ca taburile unui mod de editare. Conține fiecare comandă care se aplică la ce ai selectat, în grupuri: **Mutare și copiere** (Mută, Copiază, Rotește, Oglindește, Paralelă, Întinde, Scalează, Repetare, Creează similar, Copiază pe niveluri…), **Formă și editare** (ce oferă clasa însăși: Răstoarnă și Inversează direcția la pereți, Editează schița, Finisează marginile, Descompune…), **Proprietăți și tip** (Editează tipul…, Selectează similare, Selecții anterioare…), **Aranjare și grupare** (Creează grup, Salvează ca piesă…, Exportă obiectele selectate…), **Vedere și vizibilitate** (Ascunde, Izolează, Zoom pe selecție, Fă desen…) și **Șterge**. Tabul dispare când nu e nimic selectat.
+
+- Doar **apare**: tabul pe care ești rămâne în față, iar un clic pe **Modifică** îl deschide. Ca să se deschidă singur la fiecare selecție, bifează **Mergi la Modifică când selectez** în **Vizualizare → Interfață… → Tabul Modifică**; debifează acolo **Arată tabul Modifică când ceva e selectat** ca să nu-l ai.
+- O comandă care nu se aplică **nu e afișată**, nu estompată: Răstoarnă al unui perete nu apare la un stâlp, Paralelă dintr-un plan nu apare în 3D, iar nimic care modifică nu apare când o parte din selecție e o legătură, o referință sau un element blocat (o notă, **De ce mai puține comenzi?**, spune asta).
+- Meniul clic dreapta, meniul radial și Quad citesc aceeași listă, deci oferă aceleași comenzi ca tabul pentru aceeași selecție.
+- Tabul lucrează din clase și din vedere, nu din fiecare element, deci rămâne la fel de rapid cu o sută de mii de elemente selectate.
+
+![Tabul Modifică cu un perete selectat](shots/modify-tab.webp)
+
 ## Clic dreapta pe o selecție
 
 Un clic dreapta pe un element selectat (într-un plan, un desen sau în 3D) oferă ce se potrivește:

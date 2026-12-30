@@ -21278,6 +21278,19 @@ export const LT: Record<string, string> = {
   "Show the floating toolbar": "Rodyti slankiąją įrankių juostą",
   // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
   "Width of the names": "Pavadinimų plotis", "Drag to change the width of the names · double-click: back to the default": "Vilkite, kad pakeistumėte pavadinimų plotį · dukart spustelėkite: grįžti prie numatytojo", "My properties": "Mano savybės", "Hidden:": "Paslėpta:", "Hide this row": "Slėpti šią eilutę", "Put it in My properties": "Įtraukti į Mano savybes", "Take it out of My properties": "Pašalinti iš Mano savybių", "Put this panel back as it comes": "Grąžinti šį skydelį į pradinę būseną", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Pažymėkite eilutes žvaigždute Mano savybėms, nuvilkite eilutę į kitą pogrupį, paslėpkite ją arba nustatykite jos vilkimo žingsnį", "How far one drag step moves it (blank: the default)": "Kiek ją perkelia vienas vilkimo žingsnis (tuščia: numatytasis)", "step": "žingsnis", "Show it again": "Rodyti vėl", "Wall plates": "Remenys", "Deck and falls": "Pagrindas ir nuolydžiai",
+  // UI consistency U2 (forum 661)
+  "Move and copy": "Perkėlimas ir kopijavimas",
+  "Shape and edit": "Forma ir redagavimas",
+  "Properties and type": "Savybės ir tipas",
+  "Arrange and group": "Išdėstymas ir grupavimas",
+  "View and visibility": "Vaizdas ir matomumas",
+  "Not offered": "Nesiūlomos",
+  "Why fewer commands?": "Kodėl mažiau komandų?",
+  "Part of what is selected cannot be edited (a link, a reference or a locked element), so the commands that change it are not offered.": "Dalies pasirinkto objekto redaguoti negalima (nuoroda, atskaita ar užrakintas elementas), todėl komandos, kurios jį keičia, nesiūlomos.",
+  "Modify tab": "Skirtukas Keisti",
+  "Show the Modify tab when something is selected": "Rodyti skirtuką Keisti, kai kas nors pasirinkta",
+  "Go to Modify when I select": "Pasirinkus pereiti į Keisti",
+  "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "Skirtukas po kitų su visomis komandomis, taikomomis pasirinktam objektui, grupėmis. Jis tik atsiranda; jūsų skirtukas lieka priekyje, nebent pasirinktumėte pereiti į Keisti.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

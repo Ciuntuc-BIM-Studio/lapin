@@ -15133,6 +15133,19 @@ export const ES: Record<string, string> = {
   "Show the floating toolbar": "Mostrar la barra flotante",
   // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
   "Width of the names": "Ancho de los nombres", "Drag to change the width of the names · double-click: back to the default": "Arrastra para cambiar el ancho de los nombres · doble clic: volver al valor por defecto", "My properties": "Mis propiedades", "Hidden:": "Ocultas:", "Hide this row": "Ocultar esta fila", "Put it in My properties": "Ponerla en Mis propiedades", "Take it out of My properties": "Quitarla de Mis propiedades", "Put this panel back as it comes": "Devolver este panel a como viene", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Marca filas para Mis propiedades, arrastra una fila a otro subgrupo, ocúltala o fija su paso de arrastre", "How far one drag step moves it (blank: the default)": "Cuánto la mueve un paso de arrastre (vacío: el predeterminado)", "step": "paso", "Show it again": "Mostrarla de nuevo", "Wall plates": "Soleras", "Deck and falls": "Soporte y pendientes",
+  // UI consistency U2 (forum 661)
+  "Move and copy": "Mover y copiar",
+  "Shape and edit": "Forma y edición",
+  "Properties and type": "Propiedades y tipo",
+  "Arrange and group": "Organizar y agrupar",
+  "View and visibility": "Vista y visibilidad",
+  "Not offered": "No ofrecidos",
+  "Why fewer commands?": "¿Por qué menos comandos?",
+  "Part of what is selected cannot be edited (a link, a reference or a locked element), so the commands that change it are not offered.": "Una parte de lo seleccionado no se puede editar (un vínculo, una referencia o un elemento bloqueado), por lo que no se ofrecen los comandos que lo cambian.",
+  "Modify tab": "Pestaña Modificar",
+  "Show the Modify tab when something is selected": "Mostrar la pestaña Modificar cuando hay algo seleccionado",
+  "Go to Modify when I select": "Ir a Modificar al seleccionar",
+  "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "Una pestaña después de las demás con todos los comandos que se aplican a lo seleccionado, en grupos. Solo aparece; tu propia pestaña sigue delante, salvo que elijas ir a Modificar.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

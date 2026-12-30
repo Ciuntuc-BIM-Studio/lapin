@@ -15187,6 +15187,19 @@ export const LO: Record<string, string> = {
   "Show the floating toolbar": "ສະແດງແຖບເຄື່ອງມືລອຍ",
   // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
   "Width of the names": "ຄວາມກວ້າງຂອງຊື່", "Drag to change the width of the names · double-click: back to the default": "ລາກເພື່ອປ່ຽນຄວາມກວ້າງຂອງຊື່ · ກົດສອງຄັ້ງ: ກັບຄືນຄ່າເລີ່ມຕົ້ນ", "My properties": "ຄຸນສົມບັດຂອງຂ້ອຍ", "Hidden:": "ເຊື່ອງໄວ້:", "Hide this row": "ເຊື່ອງແຖວນີ້", "Put it in My properties": "ໃສ່ໃນ ຄຸນສົມບັດຂອງຂ້ອຍ", "Take it out of My properties": "ເອົາອອກຈາກ ຄຸນສົມບັດຂອງຂ້ອຍ", "Put this panel back as it comes": "ຄືນແຜງນີ້ເປັນຄືເດີມ", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "ໃສ່ດາວໃຫ້ແຖວເພື່ອໃສ່ໃນ ຄຸນສົມບັດຂອງຂ້ອຍ, ລາກແຖວໄປກຸ່ມຍ່ອຍອື່ນ, ເຊື່ອງມັນ ຫຼື ຕັ້ງຂັ້ນຕອນການລາກ", "How far one drag step moves it (blank: the default)": "ການລາກໜຶ່ງຂັ້ນຕອນເຄື່ອນມັນໄດ້ເທົ່າໃດ (ຫວ່າງ: ຄ່າເລີ່ມຕົ້ນ)", "step": "ຂັ້ນຕອນ", "Show it again": "ສະແດງອີກຄັ້ງ", "Wall plates": "ຄານຮອງຝາ", "Deck and falls": "ພື້ນຮອງ ແລະ ຄວາມຊັນ",
+  // UI consistency U2 (forum 661)
+  "Move and copy": "ຍ້າຍ ແລະ ສຳເນົາ",
+  "Shape and edit": "ຮູບຮ່າງ ແລະ ການແກ້ໄຂ",
+  "Properties and type": "ຄຸນສົມບັດ ແລະ ປະເພດ",
+  "Arrange and group": "ຈັດລຽງ ແລະ ຈັດກຸ່ມ",
+  "View and visibility": "ມຸມມອງ ແລະ ການເບິ່ງເຫັນ",
+  "Not offered": "ບໍ່ໄດ້ສະເໜີ",
+  "Why fewer commands?": "ເປັນຫຍັງຄຳສັ່ງຈຶ່ງໜ້ອຍກວ່າ?",
+  "Part of what is selected cannot be edited (a link, a reference or a locked element), so the commands that change it are not offered.": "ສ່ວນໜຶ່ງຂອງສິ່ງທີ່ເລືອກບໍ່ສາມາດແກ້ໄຂໄດ້ (ລິ້ງ, ການອ້າງອີງ ຫຼື ອົງປະກອບທີ່ລັອກ), ດັ່ງນັ້ນຄຳສັ່ງທີ່ປ່ຽນມັນຈຶ່ງບໍ່ໄດ້ສະເໜີ.",
+  "Modify tab": "ແຖບດັດແກ້",
+  "Show the Modify tab when something is selected": "ສະແດງແຖບດັດແກ້ເມື່ອເລືອກບາງສິ່ງ",
+  "Go to Modify when I select": "ໄປທີ່ດັດແກ້ເມື່ອຂ້ອຍເລືອກ",
+  "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "ແຖບທີ່ຢູ່ຖັດຈາກແຖບອື່ນ ມີທຸກຄຳສັ່ງທີ່ໃຊ້ກັບສິ່ງທີ່ເລືອກ ແບ່ງເປັນກຸ່ມ. ມັນພຽງແຕ່ປາກົດ; ແຖບຂອງເຈົ້າເອງຍັງຢູ່ທາງໜ້າ ເວັ້ນແຕ່ເຈົ້າເລືອກໄປທີ່ດັດແກ້.",
 };
 
 /** Phrases with a number or a name in them. */

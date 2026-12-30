@@ -31,6 +31,7 @@ import { t } from '../i18n';
 /** A tab's icon on the rail: the first tool's icon of its first group (a tab has none of its own). */
 function tabIcon(t: RibbonTabDef): ToolDef['icon'] {
   if (isMyTab(t.id)) return Star;
+  if (t.icon) return t.icon;
   return t.groups.flatMap((g) => g.tools)[0]?.icon ?? Star;
 }
 

@@ -69,6 +69,8 @@ export function InterfaceDialog() {
   const newFrame = useDialogFrames((f) => f.newFrame);
   const setNewFrame = useDialogFrames((f) => f.setNewFrame);
   const suggestOn = usePrefs((p) => p.suggestTools);
+  const modifyOn = usePrefs((p) => p.modifyTab);
+  const modifyGo = usePrefs((p) => p.modifyTabGo);
   const suggestNear = usePrefs((p) => p.suggestNearCursor);
   const iconColours = usePrefs((p) => p.iconColours);
   const compactProps = usePrefs((p) => p.compactProps);
@@ -167,6 +169,14 @@ export function InterfaceDialog() {
                 </div>
               )}
               <span className="muted small">A subtle tint on the stroke of the tools of a discipline (architecture, structure, mechanical, electrical, plumbing, civil); the general tools stay as they are, and the shapes do not change.</span>
+            </div>
+            <div className="part-row" data-testid="modify-tab-row">
+              <span className="part-label">Modify tab</span>
+              <div className="seg small" role="group" aria-label="Modify tab">
+                <label className="check small"><input type="checkbox" data-field="prefs-modifyTab" checked={modifyOn} onChange={(e) => setPrefs({ modifyTab: e.target.checked })} /> <span>Show the Modify tab when something is selected</span></label>
+                <label className="check small"><input type="checkbox" data-field="prefs-modifyTabGo" disabled={!modifyOn} checked={modifyGo} onChange={(e) => setPrefs({ modifyTabGo: e.target.checked })} /> <span>Go to Modify when I select</span></label>
+              </div>
+              <span className="muted small">A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.</span>
             </div>
             <div className="part-row" data-testid="suggest-row">
               <span className="part-label">Suggest tools</span>

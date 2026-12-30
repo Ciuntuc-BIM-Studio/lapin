@@ -21310,6 +21310,19 @@ export const SV: Record<string, string> = {
   "Show the floating toolbar": "Visa det flytande verktygsfältet",
   // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
   "Width of the names": "Namnens bredd", "Drag to change the width of the names · double-click: back to the default": "Dra för att ändra namnens bredd · dubbelklicka: tillbaka till standard", "My properties": "Mina egenskaper", "Hidden:": "Dolda:", "Hide this row": "Dölj den här raden", "Put it in My properties": "Lägg den i Mina egenskaper", "Take it out of My properties": "Ta bort den från Mina egenskaper", "Put this panel back as it comes": "Återställ panelen som den levereras", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Stjärnmärk rader för Mina egenskaper, dra en rad till en annan undergrupp, dölj den eller ställ in dess dragsteg", "How far one drag step moves it (blank: the default)": "Hur långt ett dragsteg flyttar den (tomt: standard)", "step": "steg", "Show it again": "Visa den igen", "Wall plates": "Syllar", "Deck and falls": "Underlag och fall",
+  // UI consistency U2 (forum 661)
+  "Move and copy": "Flytta och kopiera",
+  "Shape and edit": "Form och redigering",
+  "Properties and type": "Egenskaper och typ",
+  "Arrange and group": "Ordna och gruppera",
+  "View and visibility": "Vy och synlighet",
+  "Not offered": "Erbjuds inte",
+  "Why fewer commands?": "Varför färre kommandon?",
+  "Part of what is selected cannot be edited (a link, a reference or a locked element), so the commands that change it are not offered.": "En del av det markerade kan inte redigeras (en länk, en referens eller ett låst element), så kommandona som ändrar det erbjuds inte.",
+  "Modify tab": "Fliken Ändra",
+  "Show the Modify tab when something is selected": "Visa fliken Ändra när något är markerat",
+  "Go to Modify when I select": "Gå till Ändra när jag markerar",
+  "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "En flik efter de andra med alla kommandon som gäller det markerade, i grupper. Den visas bara; din egen flik ligger kvar främst om du inte väljer att gå till Ändra.",
 };
 
 /** Phrases with a number or a name in them. */

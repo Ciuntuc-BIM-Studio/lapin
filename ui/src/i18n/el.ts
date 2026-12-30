@@ -21253,6 +21253,19 @@ export const EL: Record<string, string> = {
   "Show the floating toolbar": "Εμφάνιση της κινητής γραμμής εργαλείων",
   // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
   "Width of the names": "Πλάτος ονομάτων", "Drag to change the width of the names · double-click: back to the default": "Σύρετε για να αλλάξετε το πλάτος των ονομάτων · διπλό κλικ: επαναφορά στην προεπιλογή", "My properties": "Οι ιδιότητές μου", "Hidden:": "Κρυμμένες:", "Hide this row": "Απόκρυψη αυτής της γραμμής", "Put it in My properties": "Προσθήκη στις Ιδιότητές μου", "Take it out of My properties": "Αφαίρεση από τις Ιδιότητές μου", "Put this panel back as it comes": "Επαναφορά του πίνακα όπως παραδίδεται", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Σημειώστε γραμμές με αστέρι για τις Ιδιότητές μου, σύρετε μια γραμμή σε άλλη υποομάδα, κρύψτε την ή ορίστε το βήμα σύρσιμου", "How far one drag step moves it (blank: the default)": "Πόσο τη μετακινεί ένα βήμα σύρσιμου (κενό: το προεπιλεγμένο)", "step": "βήμα", "Show it again": "Εμφάνιση ξανά", "Wall plates": "Στρωτήρες", "Deck and falls": "Υπόστρωμα και κλίσεις",
+  // UI consistency U2 (forum 661)
+  "Move and copy": "Μετακίνηση και αντιγραφή",
+  "Shape and edit": "Σχήμα και επεξεργασία",
+  "Properties and type": "Ιδιότητες και τύπος",
+  "Arrange and group": "Διάταξη και ομαδοποίηση",
+  "View and visibility": "Προβολή και ορατότητα",
+  "Not offered": "Δεν προσφέρονται",
+  "Why fewer commands?": "Γιατί λιγότερες εντολές?",
+  "Part of what is selected cannot be edited (a link, a reference or a locked element), so the commands that change it are not offered.": "Μέρος της επιλογής δεν μπορεί να επεξεργαστεί (ένας σύνδεσμος, μια αναφορά ή ένα κλειδωμένο στοιχείο), γι' αυτό οι εντολές που το αλλάζουν δεν προσφέρονται.",
+  "Modify tab": "Καρτέλα Τροποποίηση",
+  "Show the Modify tab when something is selected": "Εμφάνιση της καρτέλας Τροποποίηση όταν επιλέγεται κάτι",
+  "Go to Modify when I select": "Μετάβαση στην Τροποποίηση όταν επιλέγω",
+  "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "Μια καρτέλα μετά τις άλλες με κάθε εντολή που ισχύει για την επιλογή, σε ομάδες. Απλώς εμφανίζεται· η δική σας καρτέλα μένει μπροστά, εκτός αν επιλέξετε να μεταβείτε στην Τροποποίηση.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

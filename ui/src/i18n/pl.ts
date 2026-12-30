@@ -15133,6 +15133,19 @@ export const PL: Record<string, string> = {
   "Show the floating toolbar": "Pokaż pływający pasek narzędzi",
   // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
   "Width of the names": "Szerokość nazw", "Drag to change the width of the names · double-click: back to the default": "Przeciągnij, aby zmienić szerokość nazw · dwukrotne kliknięcie: wróć do domyślnej", "My properties": "Moje właściwości", "Hidden:": "Ukryte:", "Hide this row": "Ukryj ten wiersz", "Put it in My properties": "Dodaj do Moich właściwości", "Take it out of My properties": "Usuń z Moich właściwości", "Put this panel back as it comes": "Przywróć ten panel do stanu fabrycznego", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Oznacz wiersze gwiazdką dla Moich właściwości, przeciągnij wiersz do innej podgrupy, ukryj go lub ustaw jego krok przeciągania", "How far one drag step moves it (blank: the default)": "O ile przesuwa go jeden krok przeciągania (puste: domyślny)", "step": "krok", "Show it again": "Pokaż ponownie", "Wall plates": "Murłaty", "Deck and falls": "Deskowanie i spadki",
+  // UI consistency U2 (forum 661)
+  "Move and copy": "Przesuwanie i kopiowanie",
+  "Shape and edit": "Kształt i edycja",
+  "Properties and type": "Właściwości i typ",
+  "Arrange and group": "Układanie i grupowanie",
+  "View and visibility": "Widok i widoczność",
+  "Not offered": "Niedostępne",
+  "Why fewer commands?": "Dlaczego mniej poleceń?",
+  "Part of what is selected cannot be edited (a link, a reference or a locked element), so the commands that change it are not offered.": "Część zaznaczenia nie może być edytowana (łącze, odniesienie lub zablokowany element), więc polecenia, które ją zmieniają, nie są dostępne.",
+  "Modify tab": "Karta Modyfikuj",
+  "Show the Modify tab when something is selected": "Pokaż kartę Modyfikuj, gdy coś jest zaznaczone",
+  "Go to Modify when I select": "Przejdź do Modyfikuj po zaznaczeniu",
+  "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "Karta po pozostałych ze wszystkimi poleceniami dotyczącymi zaznaczenia, w grupach. Tylko się pojawia; Twoja własna karta zostaje na wierzchu, chyba że wybierzesz przejście do Modyfikuj.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

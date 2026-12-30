@@ -47,6 +47,7 @@ import { useNativeMenuActive } from './nativeMenuState';
 
 export { wheelAcross } from './wheelAcross';
 import { wheelAcross } from './wheelAcross';
+import { MODIFY_TAB_ID, useModifyTab } from './modifyTab';
 
 /** A command's first binding, as a menu shows it. */
 function Keys({ id }: { id: string }) {
@@ -308,6 +309,21 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
   );
 }
 
+/**
+ * The Modify tab's two habits: it is left when it goes (the selection empties) so the next selection does not land on it
+ * unasked, and, when the user chose "Go to Modify when I select", a selection from nothing goes to it.
+ */
+function useModifyTabFollow(): void {
+  const has = useUi((s) => s.selected.length > 0);
+  const on = usePrefs((p) => p.modifyTab);
+  const go = usePrefs((p) => p.modifyTabGo);
+  const scoped = useScope((s) => !!s.scope?.tab);
+  useEffect(() => {
+    if (!has || !on) { if (useUi.getState().tab === MODIFY_TAB_ID) useUi.setState({ tab: null }); return; }
+    if (go && !scoped && useUi.getState().tab !== MODIFY_TAB_ID) useUi.setState({ tab: MODIFY_TAB_ID });
+  }, [has, on, go, scoped]);
+}
+
 /** A My tools tab as the tab strip knows it; its band is MyToolsBand's. */
 const myTabDef = (id: string, label: string, order: number): RibbonTabDef => ({ id, label, groups: [], order });
 
@@ -324,14 +340,17 @@ export function useRibbonTabs(): { tabs: RibbonTabDef[]; own: RibbonTabDef[]; ta
   const [first, ...more] = tabList(mineTabs);
   // An edit scope's contextual tab (decision 3676) stands last, only while the scope is on.
   const contextual = useScope((st) => st.scope?.tab);
-  const tabs = [myTabDef(MY_TAB, first.label, -1), ...own, ...more.map((t, i) => myTabDef(t.id, t.label, 1000 + i)), ...(contextual ? [contextual] : [])];
   const tabId = useUi((s) => s.tab) ?? own[0]?.id;
+  // The Modify tab (U2): beside the others while something is selected; its groups are worked out only while it is the current tab.
+  const modify = useModifyTab(tabId);
+  const tabs = [myTabDef(MY_TAB, first.label, -1), ...own, ...more.map((t, i) => myTabDef(t.id, t.label, 1000 + i)), ...(modify ? [modify] : []), ...(contextual ? [contextual] : [])];
   return { tabs, own, tab: tabs.find((t) => t.id === tabId) ?? own[0] ?? tabs[0] };
 }
 
 export function Ribbon() {
   const workspace = useInterface((s) => s.workspace);
   const { tabs, tab } = useRibbonTabs();
+  useModifyTabFollow();
   // The ribbon docked at a side of the view (decision 1470): its tabs are the rail's (RibbonRail), the top keeps the brand and the commands.
   const side = useRibbonDock((d) => placeOf(d, workspace)) !== 'top';
   // The Classic menus instead of the ribbon (the Info bar layout's choice, app/classicMenus.ts): no tabs, no bands, the menus in their place.

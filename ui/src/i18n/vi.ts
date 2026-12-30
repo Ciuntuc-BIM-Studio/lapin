@@ -21332,6 +21332,19 @@ export const VI: Record<string, string> = {
   "Show the floating toolbar": "Hiện thanh công cụ nổi",
   // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
   "Width of the names": "Độ rộng của cột tên", "Drag to change the width of the names · double-click: back to the default": "Kéo để đổi độ rộng của cột tên · nhấp đúp: về mặc định", "My properties": "Thuộc tính của tôi", "Hidden:": "Đã ẩn:", "Hide this row": "Ẩn hàng này", "Put it in My properties": "Đưa vào Thuộc tính của tôi", "Take it out of My properties": "Bỏ khỏi Thuộc tính của tôi", "Put this panel back as it comes": "Trả bảng này về như ban đầu", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Gắn sao cho hàng để đưa vào Thuộc tính của tôi, kéo một hàng sang nhóm con khác, ẩn nó hoặc đặt bước kéo của nó", "How far one drag step moves it (blank: the default)": "Một bước kéo dịch nó bao xa (trống: mặc định)", "step": "bước", "Show it again": "Hiện lại", "Wall plates": "Xà gồ chân", "Deck and falls": "Lớp nền và độ dốc",
+  // UI consistency U2 (forum 661)
+  "Move and copy": "Di chuyển và sao chép",
+  "Shape and edit": "Hình dạng và chỉnh sửa",
+  "Properties and type": "Thuộc tính và loại",
+  "Arrange and group": "Sắp xếp và nhóm",
+  "View and visibility": "Hiển thị và khả năng hiển thị",
+  "Not offered": "Không được cung cấp",
+  "Why fewer commands?": "Tại sao có ít lệnh hơn?",
+  "Part of what is selected cannot be edited (a link, a reference or a locked element), so the commands that change it are not offered.": "Một phần của mục đã chọn không thể chỉnh sửa (liên kết, tham chiếu hoặc phần tử bị khóa), nên các lệnh thay đổi nó không được cung cấp.",
+  "Modify tab": "Tab Sửa đổi",
+  "Show the Modify tab when something is selected": "Hiện tab Sửa đổi khi có mục được chọn",
+  "Go to Modify when I select": "Chuyển đến Sửa đổi khi tôi chọn",
+  "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "Một tab sau các tab khác với mọi lệnh áp dụng cho mục đã chọn, theo nhóm. Nó chỉ xuất hiện; tab riêng của bạn vẫn ở phía trước trừ khi bạn chọn chuyển đến Sửa đổi.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

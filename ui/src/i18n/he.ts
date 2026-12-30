@@ -21410,6 +21410,19 @@ export const HE: Record<string, string> = {
   "Show the floating toolbar": "הצג את סרגל הכלים הצף",
   // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
   "Width of the names": "רוחב השמות", "Drag to change the width of the names · double-click: back to the default": "גררו כדי לשנות את רוחב השמות · לחיצה כפולה: חזרה לברירת המחדל", "My properties": "המאפיינים שלי", "Hidden:": "מוסתרים:", "Hide this row": "הסתר שורה זו", "Put it in My properties": "הוסף ל״המאפיינים שלי״", "Take it out of My properties": "הסר מ״המאפיינים שלי״", "Put this panel back as it comes": "החזר את החלונית למצבה המקורי", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "סמנו שורות בכוכב עבור ״המאפיינים שלי״, גררו שורה לתת-קבוצה אחרת, הסתירו אותה או קבעו את צעד הגרירה שלה", "How far one drag step moves it (blank: the default)": "בכמה צעד גרירה אחד מזיז אותה (ריק: ברירת המחדל)", "step": "צעד", "Show it again": "הצג שוב", "Wall plates": "קורות ראש קיר", "Deck and falls": "משטח ושיפועים",
+  // UI consistency U2 (forum 661)
+  "Move and copy": "הזזה והעתקה",
+  "Shape and edit": "צורה ועריכה",
+  "Properties and type": "מאפיינים וסוג",
+  "Arrange and group": "סידור וקיבוץ",
+  "View and visibility": "תצוגה ונראות",
+  "Not offered": "לא מוצעות",
+  "Why fewer commands?": "למה פחות פקודות?",
+  "Part of what is selected cannot be edited (a link, a reference or a locked element), so the commands that change it are not offered.": "חלק מהנבחר אינו ניתן לעריכה (קישור, הפניה או רכיב נעול), ולכן הפקודות שמשנות אותו אינן מוצעות.",
+  "Modify tab": "לשונית שנה",
+  "Show the Modify tab when something is selected": "הצג את לשונית שנה כשנבחר משהו",
+  "Go to Modify when I select": "עבור אל שנה כשאני בוחר",
+  "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "לשונית אחרי האחרות עם כל הפקודות שחלות על הנבחר, בקבוצות. היא רק מופיעה; הלשונית שלך נשארת בחזית, אלא אם תבחר לעבור אל שנה.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

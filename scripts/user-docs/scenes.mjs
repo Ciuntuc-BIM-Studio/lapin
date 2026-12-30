@@ -22696,6 +22696,43 @@ export const scenes = [
     },
   },
   {
+    // The Modify tab (docs/plan-ui-consistency.md, U2; forum topic 661): it appears beside the other tabs when something is selected, is not switched to, goes with the selection.
+    id: 'modify-tab',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      await t.keys('w', 'a');
+      for (const [x, y] of [[-1, 2], [8, 2]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(200); }
+      await t.keys('Escape', 'Escape');
+      let walls = [];
+      for (let i = 0; i < 40 && walls.length === 0; i++) { await t.wait(250); walls = (await t.nodes()).filter((n) => n.type === 'IfcWall'); }
+      t.expect(walls.length >= 1, 'a wall to select');
+      await t.ui({ selection: null, selected: [] });
+      await t.wait(300);
+      t.expect(await t.page.locator('.topbar .tab[data-tab="modify.selection"]').count() === 0, 'with nothing selected there is no Modify tab');
+      await select(t, walls[0].id);
+      await t.wait(400);
+      t.expect(await t.page.locator('.topbar .tab[data-tab="modify.selection"]').count() === 1, 'selecting a wall adds the Modify tab');
+      t.expect(await t.page.locator('.topbar .tab.on[data-tab="modify.selection"]').count() === 0, 'the tab you were on stays in front: Modify is added, not switched to');
+      await t.page.locator('.topbar .tab[data-tab="modify.selection"]').click();
+      await t.wait(400);
+      const tools = await t.page.locator('.topbar .band .tool').evaluateAll((els) => els.map((e) => (e.getAttribute('aria-label') || e.textContent || '').trim()));
+      t.expect(tools.some((x) => x.startsWith('Move')) && tools.some((x) => x.startsWith('Copy')) && tools.some((x) => x.startsWith('Delete')), `Modify holds Move, Copy and Delete (saw: ${tools.join(', ')})`);
+      t.expect(tools.some((x) => x.startsWith('Flip')), 'a wall also gets its own Flip');
+      await t.shot('modify-tab', { clip: { x: 0, y: 0, width: 1100, height: 190 } });
+      await t.ui({ selection: null, selected: [] });
+      await t.wait(400);
+      t.expect(await t.page.locator('.topbar .tab[data-tab="modify.selection"]').count() === 0 && await t.page.locator('.topbar .band').count() > 0, 'the tab goes with the selection and another tab takes the band');
+      // "Go to Modify when I select": off by default; on, a selection goes to the tab.
+      await t.page.evaluate(async () => { (await import('/src/app/prefs.ts')).setPrefs({ modifyTabGo: true }); });
+      await select(t, walls[0].id);
+      await t.wait(400);
+      t.expect(await t.page.locator('.topbar .tab.on[data-tab="modify.selection"]').count() === 1, 'with Go to Modify when I select, selecting opens the tab');
+      await t.page.evaluate(async () => { (await import('/src/app/prefs.ts')).setPrefs({ modifyTabGo: false }); });
+      await t.ui({ selection: null, selected: [] });
+    },
+  },
+  {
     // The ribbon docked at a side and the floating toolbar (decision 1470, forum topic 354 and the chat's point 2).
     id: 'ribbon-dock',
     touches: ['architecture'],

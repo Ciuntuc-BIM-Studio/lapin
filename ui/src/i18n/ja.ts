@@ -21643,6 +21643,19 @@ export const JA: Record<string, string> = {
   "Show the floating toolbar": "フローティングツールバーを表示",
   // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
   "Width of the names": "名前の幅", "Drag to change the width of the names · double-click: back to the default": "ドラッグして名前の幅を変更 · ダブルクリック: 既定に戻す", "My properties": "マイプロパティ", "Hidden:": "非表示:", "Hide this row": "この行を隠す", "Put it in My properties": "マイプロパティに入れる", "Take it out of My properties": "マイプロパティから外す", "Put this panel back as it comes": "このパネルを初期状態に戻す", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "行に星を付けてマイプロパティに入れる、行を別のサブグループへドラッグする、隠す、ドラッグの刻みを設定する", "How far one drag step moves it (blank: the default)": "1回のドラッグ刻みで動く量 (空: 既定)", "step": "刻み", "Show it again": "再表示", "Wall plates": "軒桁", "Deck and falls": "下地と勾配",
+  // UI consistency U2 (forum 661)
+  "Move and copy": "移動とコピー",
+  "Shape and edit": "形状と編集",
+  "Properties and type": "プロパティとタイプ",
+  "Arrange and group": "整理とグループ化",
+  "View and visibility": "表示と可視性",
+  "Not offered": "提供されないコマンド",
+  "Why fewer commands?": "なぜコマンドが少ないのですか？",
+  "Part of what is selected cannot be edited (a link, a reference or a locked element), so the commands that change it are not offered.": "選択の一部は編集できない（リンク、参照、またはロックされた要素）ため、それを変更するコマンドは表示されません。",
+  "Modify tab": "「修正」タブ",
+  "Show the Modify tab when something is selected": "何かを選択したときに「修正」タブを表示",
+  "Go to Modify when I select": "選択時に「修正」へ移動",
+  "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "ほかのタブの後ろに、選択したものに適用できるすべてのコマンドをグループ別に表示するタブです。表示されるだけで、「修正」へ移動を選ばない限り、独自のタブが前面に残ります。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

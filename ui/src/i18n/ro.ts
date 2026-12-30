@@ -15087,6 +15087,19 @@ export const RO: Record<string, string> = {
   "Show the floating toolbar": "Arată bara plutitoare",
   // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
   "Width of the names": "Lățimea numelor", "Drag to change the width of the names · double-click: back to the default": "Trage ca să schimbi lățimea numelor · dublu clic: înapoi la implicit", "My properties": "Proprietățile mele", "Hidden:": "Ascunse:", "Hide this row": "Ascunde acest rând", "Put it in My properties": "Pune-l în Proprietățile mele", "Take it out of My properties": "Scoate-l din Proprietățile mele", "Put this panel back as it comes": "Pune panoul înapoi cum vine", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Pune stele rândurilor pentru Proprietățile mele, trage un rând într-un alt subgrup, ascunde-l sau dă-i un pas de tragere", "How far one drag step moves it (blank: the default)": "Cât îl mută un pas de tragere (gol: cel implicit)", "step": "pas", "Show it again": "Arată-l din nou", "Wall plates": "Talpă", "Deck and falls": "Placă și pante",
+  // UI consistency U2 (forum 661)
+  "Move and copy": "Mută și copiază",
+  "Shape and edit": "Formă și editare",
+  "Properties and type": "Proprietăți și tip",
+  "Arrange and group": "Aranjează și grupează",
+  "View and visibility": "Vedere și vizibilitate",
+  "Not offered": "Neoferite",
+  "Why fewer commands?": "De ce mai puține comenzi?",
+  "Part of what is selected cannot be edited (a link, a reference or a locked element), so the commands that change it are not offered.": "O parte din ce este selectat nu poate fi editată (o legătură, o referință sau un element blocat), deci comenzile care o schimbă nu sunt oferite.",
+  "Modify tab": "Fila Modifică",
+  "Show the Modify tab when something is selected": "Arată fila Modifică când este ceva selectat",
+  "Go to Modify when I select": "Treci la Modifică când selectez",
+  "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "O filă după celelalte, cu toate comenzile care se aplică la ce este selectat, în grupuri. Doar apare; fila ta rămâne în față, dacă nu alegi să treci la Modifică.",
 };
 
 /** Phrases with a number or a name in them. */

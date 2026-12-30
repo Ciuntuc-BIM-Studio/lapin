@@ -21288,6 +21288,19 @@ export const UK: Record<string, string> = {
   "Show the floating toolbar": "Показати плаваючу панель",
   // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
   "Width of the names": "Ширина імен", "Drag to change the width of the names · double-click: back to the default": "Перетягніть, щоб змінити ширину імен · подвійне клацання: повернути типову", "My properties": "Мої властивості", "Hidden:": "Приховані:", "Hide this row": "Приховати цей рядок", "Put it in My properties": "Додати до «Моїх властивостей»", "Take it out of My properties": "Прибрати з «Моїх властивостей»", "Put this panel back as it comes": "Повернути панель до початкового вигляду", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Позначайте рядки зірочкою для «Моїх властивостей», перетягуйте рядок до іншої підгрупи, приховуйте його або задавайте крок перетягування", "How far one drag step moves it (blank: the default)": "На скільки його зсуває один крок перетягування (порожньо: типовий)", "step": "крок", "Show it again": "Показати знову", "Wall plates": "Мауерлати", "Deck and falls": "Основа та ухили",
+  // UI consistency U2 (forum 661)
+  "Move and copy": "Переміщення та копіювання",
+  "Shape and edit": "Форма та редагування",
+  "Properties and type": "Властивості та тип",
+  "Arrange and group": "Упорядкування та групування",
+  "View and visibility": "Вигляд і видимість",
+  "Not offered": "Не пропонуються",
+  "Why fewer commands?": "Чому менше команд?",
+  "Part of what is selected cannot be edited (a link, a reference or a locked element), so the commands that change it are not offered.": "Частину вибраного не можна редагувати (зв'язок, посилання або заблокований елемент), тому команди, що її змінюють, не пропонуються.",
+  "Modify tab": "Вкладка «Змінити»",
+  "Show the Modify tab when something is selected": "Показувати вкладку «Змінити», коли щось вибрано",
+  "Go to Modify when I select": "Переходити на «Змінити» під час вибору",
+  "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "Вкладка після інших з усіма командами, що стосуються вибраного, у групах. Вона лише з'являється; ваша власна вкладка залишається попереду, якщо ви не оберете перехід на «Змінити».",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

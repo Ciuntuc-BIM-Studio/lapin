@@ -15128,6 +15128,19 @@ export const DA: Record<string, string> = {
   "Show the floating toolbar": "Vis den flydende værktøjslinje",
   // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
   "Width of the names": "Navnenes bredde", "Drag to change the width of the names · double-click: back to the default": "Træk for at ændre navnenes bredde · dobbeltklik: tilbage til standard", "My properties": "Mine egenskaber", "Hidden:": "Skjulte:", "Hide this row": "Skjul denne række", "Put it in My properties": "Læg den i Mine egenskaber", "Take it out of My properties": "Fjern den fra Mine egenskaber", "Put this panel back as it comes": "Gendan panelet som det leveres", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Stjernemarkér rækker til Mine egenskaber, træk en række til en anden undergruppe, skjul den eller sæt dens trækketrin", "How far one drag step moves it (blank: the default)": "Hvor langt et trækketrin flytter den (tom: standard)", "step": "trin", "Show it again": "Vis den igen", "Wall plates": "Rem", "Deck and falls": "Underlag og fald",
+  // UI consistency U2 (forum 661)
+  "Move and copy": "Flyt og kopiér",
+  "Shape and edit": "Form og redigering",
+  "Properties and type": "Egenskaber og type",
+  "Arrange and group": "Arrangér og gruppér",
+  "View and visibility": "Visning og synlighed",
+  "Not offered": "Ikke tilbudt",
+  "Why fewer commands?": "Hvorfor færre kommandoer?",
+  "Part of what is selected cannot be edited (a link, a reference or a locked element), so the commands that change it are not offered.": "En del af det valgte kan ikke redigeres (et link, en reference eller et låst element), så de kommandoer, der ændrer det, tilbydes ikke.",
+  "Modify tab": "Fanen Redigér",
+  "Show the Modify tab when something is selected": "Vis fanen Redigér, når noget er valgt",
+  "Go to Modify when I select": "Gå til Redigér, når jeg vælger",
+  "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "En fane efter de andre med alle kommandoer, der gælder for det valgte, i grupper. Den vises kun; din egen fane forbliver forrest, medmindre du vælger at gå til Redigér.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -21288,6 +21288,19 @@ export const RU: Record<string, string> = {
   "Show the floating toolbar": "Показать плавающую панель",
   // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
   "Width of the names": "Ширина имён", "Drag to change the width of the names · double-click: back to the default": "Перетащите, чтобы изменить ширину имён · двойной щелчок: вернуть по умолчанию", "My properties": "Мои свойства", "Hidden:": "Скрытые:", "Hide this row": "Скрыть эту строку", "Put it in My properties": "Добавить в «Мои свойства»", "Take it out of My properties": "Убрать из «Моих свойств»", "Put this panel back as it comes": "Вернуть панель к исходному виду", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Отмечайте строки звёздочкой для «Моих свойств», перетаскивайте строку в другую подгруппу, скрывайте её или задавайте шаг перетаскивания", "How far one drag step moves it (blank: the default)": "На сколько её сдвигает один шаг перетаскивания (пусто: по умолчанию)", "step": "шаг", "Show it again": "Показать снова", "Wall plates": "Мауэрлаты", "Deck and falls": "Основание и уклоны",
+  // UI consistency U2 (forum 661)
+  "Move and copy": "Перемещение и копирование",
+  "Shape and edit": "Форма и редактирование",
+  "Properties and type": "Свойства и тип",
+  "Arrange and group": "Упорядочение и группировка",
+  "View and visibility": "Вид и видимость",
+  "Not offered": "Недоступны",
+  "Why fewer commands?": "Почему меньше команд?",
+  "Part of what is selected cannot be edited (a link, a reference or a locked element), so the commands that change it are not offered.": "Часть выбранного нельзя редактировать (связь, ссылку или заблокированный элемент), поэтому команды, которые её изменяют, не предлагаются.",
+  "Modify tab": "Вкладка «Изменить»",
+  "Show the Modify tab when something is selected": "Показывать вкладку «Изменить», когда что-то выбрано",
+  "Go to Modify when I select": "Переходить на «Изменить» при выборе",
+  "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "Вкладка после остальных со всеми командами, применимыми к выбранному, по группам. Она только появляется; ваша собственная вкладка остаётся впереди, если вы не выберете переход на «Изменить».",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

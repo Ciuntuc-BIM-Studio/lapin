@@ -172,6 +172,10 @@ export interface Prefs {
   propsNameWidth: number | null;
   /** The Properties panel as the user arranged it, per IFC class: only what differs from the default layout (My properties, moved and hidden rows, drag steps; decision 5181). */
   propsUser: Record<string, UserLayout>;
+  /** The Modify tab (docs/plan-ui-consistency.md, U2): a contextual tab beside the others while something is selected, with every command that applies. On by default; off keeps the ribbon as it was. */
+  modifyTab: boolean;
+  /** …and selecting something goes to it (for those who want the toolbar to become the context). Off by default: the tab only appears. */
+  modifyTabGo: boolean;
   /** The tints: `default`, or `safe` (told apart by people who see colour differently). */
   iconPalette: IconPalette;
   methodPalettePos: { x: number; y: number } | null;
@@ -327,6 +331,8 @@ export const DEFAULT_PREFS: Prefs = {
   compactProps: false,
   propsNameWidth: null,
   propsUser: {},
+  modifyTab: true,
+  modifyTabGo: false,
   iconPalette: 'default',
   methodPalettePos: null,
   tactileSounds: false,
@@ -420,6 +426,8 @@ export function readPrefs(stored: unknown): Prefs {
     compactProps: o.compactProps === true,
     propsNameWidth: readNameWidth(o.propsNameWidth),
     propsUser: readUserLayouts(o.propsUser),
+    modifyTab: o.modifyTab !== false,
+    modifyTabGo: o.modifyTabGo === true,
     iconColours: pick(o.iconColours, ['off', 'discipline'] as const, d.iconColours),
     iconPalette: pick(o.iconPalette, ['default', 'safe'] as const, d.iconPalette),
     methodPalettePos: palettePos(o.methodPalettePos),
