@@ -101,6 +101,8 @@ Platformele și pavajele au categorii proprii. **Platforme și șanțuri** face 
 
 **Săpătura și umplutura unei platforme.** Proprietățile unei platforme îi arată propria **Săpătură**, **Umplutură** și **Săpătură netă − umplutură**: pământul pe care îl ia deasupra cotei ei și umplutura pe care o aduce sub ea, în interiorul conturului și pe taluzuri, între cota ei și terenul așa cum era înainte de ea. Se recalculează la fiecare schimbare (altă cotă, altă pantă, alt contur) și sunt aceleași cifre ca setul terenului pentru ea; sunt și cantitățile ei (*Lapin_EarthworkQuantities*: *CutVolume*, *FillVolume*, *NetVolume*), așa că o listă a platformelor le arată, iar fișierul IFC le scrie pe platformă.
 
+**O platformă în secțiune.** O secțiune desenează terenul ca linia lui și o bandă de pământ sub ea, adâncă de 1 m. În jurul unei platforme care sapă în teren cu laturi verticale, banda continuă pe fiecare latură a gropii, lată cât e de adâncă, până la banda de sub fundul gropii, așa că secțiunea arată un singur corp de pământ în jurul gropii, ca în 3D.
+
 ![O platformă selectată peste terenul ei în 3D, cu conturul luminat](shots/site-platform-3d.webp)
 
 ![Proprietățile platformei: cota, pantele și propria săpătură, umplutură și diferența netă](shots/site-platform-earthwork.webp)
