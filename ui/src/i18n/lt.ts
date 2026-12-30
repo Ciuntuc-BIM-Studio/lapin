@@ -21276,6 +21276,8 @@ export const LT: Record<string, string> = {
   "Close the floating toolbar (Interface settings shows it again)": "Uždaryti slankiąją įrankių juostą (sąsajos nustatymai ją vėl parodo)",
   "Close the floating toolbar": "Uždaryti slankiąją įrankių juostą",
   "Show the floating toolbar": "Rodyti slankiąją įrankių juostą",
+  // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
+  "Width of the names": "Pavadinimų plotis", "Drag to change the width of the names · double-click: back to the default": "Vilkite, kad pakeistumėte pavadinimų plotį · dukart spustelėkite: grįžti prie numatytojo", "My properties": "Mano savybės", "Hidden:": "Paslėpta:", "Hide this row": "Slėpti šią eilutę", "Put it in My properties": "Įtraukti į Mano savybes", "Take it out of My properties": "Pašalinti iš Mano savybių", "Put this panel back as it comes": "Grąžinti šį skydelį į pradinę būseną", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Pažymėkite eilutes žvaigždute Mano savybėms, nuvilkite eilutę į kitą pogrupį, paslėpkite ją arba nustatykite jos vilkimo žingsnį", "How far one drag step moves it (blank: the default)": "Kiek ją perkelia vienas vilkimo žingsnis (tuščia: numatytasis)", "step": "žingsnis", "Show it again": "Rodyti vėl", "Wall plates": "Remenys", "Deck and falls": "Pagrindas ir nuolydžiai",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

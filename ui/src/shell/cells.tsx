@@ -12,13 +12,19 @@
  * commits once on release as a single undo step; integer fields stay whole.
  */
 
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { formatLength, unitLabel, useStandards } from '../engine/unitsStore';
 import { commitLength, commitNumber, commitValue, NO_COMMIT, type CommitRules } from './fieldCommit';
 import { parseSlope, slopeFrom, slopeIn, slopeMark, slopeText } from './slopeInput';
 import { usePrefs } from '../app/prefs';
 import { execute, useSession } from '../engine/session';
 import { isImeEnter } from './ime';
+
+/**
+ * A drag step the user chose for the row a field is in (Properties › Arrange, forum topic 571, decision 5181): in the row's unit,
+ * millimetres for a length. Null: the field's own step.
+ */
+export const ScrubStep = createContext<number | null>(null);
 
 export interface ScrubConfig {
   start: number;
@@ -142,8 +148,10 @@ export function LengthField({ metres, onCommit, placeholder, className, readOnly
   const u = useStandards((s) => s.units);
   const shown = typeof metres === 'number' ? formatLength(metres, u) : '';
   const scrubOn = usePrefs((p) => p.scrubFields);
+  const own = useContext(ScrubStep);
+  const stepM = own != null ? own / 1000 : 0.01;
   const scrub: ScrubConfig | undefined = scrubOn && typeof metres === 'number' && !readOnly ? {
-    start: metres, step: 0.01, fine: 0.001, coarse: 0.1, min: rules.min, max: rules.max,
+    start: metres, step: stepM, fine: stepM / 10, coarse: stepM * 10, min: rules.min, max: rules.max,
     format: (m) => formatLength(m, u),
     commit: (m) => onCommit(m),
   } : undefined;
@@ -156,8 +164,10 @@ export function LengthField({ metres, onCommit, placeholder, className, readOnly
 /** The one number field: sums allowed, a decimal comma too; the same commit rules as LengthField. */
 export function NumberField({ value, onCommit, suffix, placeholder, className, readOnly, title, style, testId, ...rules }: FieldProps & { value: number | null | undefined; onCommit: (n: number | null) => void; suffix?: string }) {
   const scrubOn = usePrefs((p) => p.scrubFields);
+  const own = useContext(ScrubStep);
+  const step = own ?? 1;
   const scrub: ScrubConfig | undefined = scrubOn && typeof value === 'number' && !readOnly ? {
-    start: value, step: 1, fine: 0.1, coarse: 10, min: rules.min, max: rules.max, integer: rules.integer,
+    start: value, step, fine: step / 10, coarse: step * 10, min: rules.min, max: rules.max, integer: rules.integer,
     format: (n) => String(n),
     commit: (n) => onCommit(n),
   } : undefined;

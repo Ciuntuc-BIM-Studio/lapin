@@ -15089,6 +15089,8 @@ export const DE: Record<string, string> = {
   "Close the floating toolbar (Interface settings shows it again)": "Die schwebende Werkzeugleiste schließen (Oberflächeneinstellungen zeigen sie wieder an)",
   "Close the floating toolbar": "Die schwebende Werkzeugleiste schließen",
   "Show the floating toolbar": "Die schwebende Werkzeugleiste anzeigen",
+  // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
+  "Width of the names": "Breite der Namen", "Drag to change the width of the names · double-click: back to the default": "Ziehen, um die Breite der Namen zu ändern · Doppelklick: zurück zum Standard", "My properties": "Meine Eigenschaften", "Hidden:": "Ausgeblendet:", "Hide this row": "Diese Zeile ausblenden", "Put it in My properties": "In „Meine Eigenschaften“ aufnehmen", "Take it out of My properties": "Aus „Meine Eigenschaften“ nehmen", "Put this panel back as it comes": "Dieses Panel wie ausgeliefert wiederherstellen", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Zeilen für „Meine Eigenschaften“ markieren, eine Zeile in eine andere Untergruppe ziehen, ausblenden oder ihre Ziehschrittweite setzen", "How far one drag step moves it (blank: the default)": "Wie weit ein Ziehschritt es verschiebt (leer: Standard)", "step": "Schritt", "Show it again": "Wieder anzeigen", "Wall plates": "Fußpfetten", "Deck and falls": "Schalung und Gefälle",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

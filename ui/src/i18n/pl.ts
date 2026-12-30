@@ -15131,6 +15131,8 @@ export const PL: Record<string, string> = {
   "Close the floating toolbar (Interface settings shows it again)": "Zamknij pływający pasek narzędzi (Ustawienia interfejsu pokazują go ponownie)",
   "Close the floating toolbar": "Zamknij pływający pasek narzędzi",
   "Show the floating toolbar": "Pokaż pływający pasek narzędzi",
+  // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
+  "Width of the names": "Szerokość nazw", "Drag to change the width of the names · double-click: back to the default": "Przeciągnij, aby zmienić szerokość nazw · dwukrotne kliknięcie: wróć do domyślnej", "My properties": "Moje właściwości", "Hidden:": "Ukryte:", "Hide this row": "Ukryj ten wiersz", "Put it in My properties": "Dodaj do Moich właściwości", "Take it out of My properties": "Usuń z Moich właściwości", "Put this panel back as it comes": "Przywróć ten panel do stanu fabrycznego", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Oznacz wiersze gwiazdką dla Moich właściwości, przeciągnij wiersz do innej podgrupy, ukryj go lub ustaw jego krok przeciągania", "How far one drag step moves it (blank: the default)": "O ile przesuwa go jeden krok przeciągania (puste: domyślny)", "step": "krok", "Show it again": "Pokaż ponownie", "Wall plates": "Murłaty", "Deck and falls": "Deskowanie i spadki",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

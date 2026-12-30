@@ -21641,6 +21641,8 @@ export const JA: Record<string, string> = {
   "Close the floating toolbar (Interface settings shows it again)": "フローティングツールバーを閉じる(インターフェース設定で再表示できます)",
   "Close the floating toolbar": "フローティングツールバーを閉じる",
   "Show the floating toolbar": "フローティングツールバーを表示",
+  // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
+  "Width of the names": "名前の幅", "Drag to change the width of the names · double-click: back to the default": "ドラッグして名前の幅を変更 · ダブルクリック: 既定に戻す", "My properties": "マイプロパティ", "Hidden:": "非表示:", "Hide this row": "この行を隠す", "Put it in My properties": "マイプロパティに入れる", "Take it out of My properties": "マイプロパティから外す", "Put this panel back as it comes": "このパネルを初期状態に戻す", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "行に星を付けてマイプロパティに入れる、行を別のサブグループへドラッグする、隠す、ドラッグの刻みを設定する", "How far one drag step moves it (blank: the default)": "1回のドラッグ刻みで動く量 (空: 既定)", "step": "刻み", "Show it again": "再表示", "Wall plates": "軒桁", "Deck and falls": "下地と勾配",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

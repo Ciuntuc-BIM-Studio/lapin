@@ -21330,6 +21330,8 @@ export const VI: Record<string, string> = {
   "Close the floating toolbar (Interface settings shows it again)": "Đóng thanh công cụ nổi (Cài đặt giao diện sẽ hiện lại)",
   "Close the floating toolbar": "Đóng thanh công cụ nổi",
   "Show the floating toolbar": "Hiện thanh công cụ nổi",
+  // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
+  "Width of the names": "Độ rộng của cột tên", "Drag to change the width of the names · double-click: back to the default": "Kéo để đổi độ rộng của cột tên · nhấp đúp: về mặc định", "My properties": "Thuộc tính của tôi", "Hidden:": "Đã ẩn:", "Hide this row": "Ẩn hàng này", "Put it in My properties": "Đưa vào Thuộc tính của tôi", "Take it out of My properties": "Bỏ khỏi Thuộc tính của tôi", "Put this panel back as it comes": "Trả bảng này về như ban đầu", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Gắn sao cho hàng để đưa vào Thuộc tính của tôi, kéo một hàng sang nhóm con khác, ẩn nó hoặc đặt bước kéo của nó", "How far one drag step moves it (blank: the default)": "Một bước kéo dịch nó bao xa (trống: mặc định)", "step": "bước", "Show it again": "Hiện lại", "Wall plates": "Xà gồ chân", "Deck and falls": "Lớp nền và độ dốc",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

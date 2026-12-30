@@ -15185,6 +15185,8 @@ export const LO: Record<string, string> = {
   "Close the floating toolbar (Interface settings shows it again)": "ປິດແຖບເຄື່ອງມືລອຍ (ການຕັ້ງຄ່າອິນເຕີເຟດຈະສະແດງຄືນ)",
   "Close the floating toolbar": "ປິດແຖບເຄື່ອງມືລອຍ",
   "Show the floating toolbar": "ສະແດງແຖບເຄື່ອງມືລອຍ",
+  // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
+  "Width of the names": "ຄວາມກວ້າງຂອງຊື່", "Drag to change the width of the names · double-click: back to the default": "ລາກເພື່ອປ່ຽນຄວາມກວ້າງຂອງຊື່ · ກົດສອງຄັ້ງ: ກັບຄືນຄ່າເລີ່ມຕົ້ນ", "My properties": "ຄຸນສົມບັດຂອງຂ້ອຍ", "Hidden:": "ເຊື່ອງໄວ້:", "Hide this row": "ເຊື່ອງແຖວນີ້", "Put it in My properties": "ໃສ່ໃນ ຄຸນສົມບັດຂອງຂ້ອຍ", "Take it out of My properties": "ເອົາອອກຈາກ ຄຸນສົມບັດຂອງຂ້ອຍ", "Put this panel back as it comes": "ຄືນແຜງນີ້ເປັນຄືເດີມ", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "ໃສ່ດາວໃຫ້ແຖວເພື່ອໃສ່ໃນ ຄຸນສົມບັດຂອງຂ້ອຍ, ລາກແຖວໄປກຸ່ມຍ່ອຍອື່ນ, ເຊື່ອງມັນ ຫຼື ຕັ້ງຂັ້ນຕອນການລາກ", "How far one drag step moves it (blank: the default)": "ການລາກໜຶ່ງຂັ້ນຕອນເຄື່ອນມັນໄດ້ເທົ່າໃດ (ຫວ່າງ: ຄ່າເລີ່ມຕົ້ນ)", "step": "ຂັ້ນຕອນ", "Show it again": "ສະແດງອີກຄັ້ງ", "Wall plates": "ຄານຮອງຝາ", "Deck and falls": "ພື້ນຮອງ ແລະ ຄວາມຊັນ",
 };
 
 /** Phrases with a number or a name in them. */

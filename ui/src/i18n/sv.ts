@@ -21308,6 +21308,8 @@ export const SV: Record<string, string> = {
   "Close the floating toolbar (Interface settings shows it again)": "Stäng det flytande verktygsfältet (Gränssnittsinställningar visar det igen)",
   "Close the floating toolbar": "Stäng det flytande verktygsfältet",
   "Show the floating toolbar": "Visa det flytande verktygsfältet",
+  // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
+  "Width of the names": "Namnens bredd", "Drag to change the width of the names · double-click: back to the default": "Dra för att ändra namnens bredd · dubbelklicka: tillbaka till standard", "My properties": "Mina egenskaper", "Hidden:": "Dolda:", "Hide this row": "Dölj den här raden", "Put it in My properties": "Lägg den i Mina egenskaper", "Take it out of My properties": "Ta bort den från Mina egenskaper", "Put this panel back as it comes": "Återställ panelen som den levereras", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Stjärnmärk rader för Mina egenskaper, dra en rad till en annan undergrupp, dölj den eller ställ in dess dragsteg", "How far one drag step moves it (blank: the default)": "Hur långt ett dragsteg flyttar den (tomt: standard)", "step": "steg", "Show it again": "Visa den igen", "Wall plates": "Syllar", "Deck and falls": "Underlag och fall",
 };
 
 /** Phrases with a number or a name in them. */

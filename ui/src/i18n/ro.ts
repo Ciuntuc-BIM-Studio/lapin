@@ -15085,6 +15085,8 @@ export const RO: Record<string, string> = {
   "Close the floating toolbar (Interface settings shows it again)": "Închide bara plutitoare (Setările interfeței o arată din nou)",
   "Close the floating toolbar": "Închide bara plutitoare",
   "Show the floating toolbar": "Arată bara plutitoare",
+  // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
+  "Width of the names": "Lățimea numelor", "Drag to change the width of the names · double-click: back to the default": "Trage ca să schimbi lățimea numelor · dublu clic: înapoi la implicit", "My properties": "Proprietățile mele", "Hidden:": "Ascunse:", "Hide this row": "Ascunde acest rând", "Put it in My properties": "Pune-l în Proprietățile mele", "Take it out of My properties": "Scoate-l din Proprietățile mele", "Put this panel back as it comes": "Pune panoul înapoi cum vine", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Pune stele rândurilor pentru Proprietățile mele, trage un rând într-un alt subgrup, ascunde-l sau dă-i un pas de tragere", "How far one drag step moves it (blank: the default)": "Cât îl mută un pas de tragere (gol: cel implicit)", "step": "pas", "Show it again": "Arată-l din nou", "Wall plates": "Talpă", "Deck and falls": "Placă și pante",
 };
 
 /** Phrases with a number or a name in them. */

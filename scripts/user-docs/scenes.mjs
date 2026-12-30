@@ -10304,8 +10304,8 @@ export const scenes = [
         await t.cmd('element.setIfcClass', { ids: [b1.id], predefinedType: 'DATAOUTLET' });
         await select(t, typeId);
         await t.wait(800);
-        await propsTab(t, 'data');
-        t.expect(await t.page.locator('aside.props [data-group=ifcClass]').count() === 1, 'Data / Info has the IFC group');
+        await propsTab(t, 'ifc');
+        t.expect(await t.page.locator('aside.props [data-group=ifcClass]').count() === 1, 'the IFC tab has the class group');
         await propsGroupShot(t, 'mep-ifc-class', 'ifcClass', { maxHeight: 420 });
         await propsGroupShot(t, 'mep-ifc-params', 'params', { maxHeight: 560 });
         await propsTab(t, 'model');
@@ -31049,6 +31049,56 @@ export const scenes = [
       t.expect(await page.locator('[data-testid=materials-back]').count() === 0, 'no way back is offered: the panel stays open');
       t.expect(await page.locator('aside.props').count() === 1, 'the Properties panel stays open');
       await t.ui({ dialog: null });
+    },
+  },
+  {
+    // The Properties panel in two columns, My properties and Arrange (forum topics 661 and 571, decisions 5180–5182): a roof's panel from its layout.
+    id: 'props-columns',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const { page } = t;
+      await t.ui({ keyPlan: false });
+      const storey = await t.storey();
+      const roof = await t.cmd('architecture.addRoof', { storeyId: storey, points: [[0, 0], [10, 0], [10, 6], [0, 6]] });
+      await open3d(t);
+      await select(t, roof.id);
+      await t.wait(1200);
+      await page.locator('aside.props [data-testid=props-columns]').waitFor({ timeout: 10_000 });
+      t.expect(await page.locator('aside.props [data-group="model.basic.Geometry"]').count() === 1, "the roof's Basic has its Geometry group");
+      const nameWidth = () => page.evaluate(() => JSON.parse(localStorage.getItem('lapin.prefs') ?? localStorage.getItem('lapin-prefs') ?? '{}').propsNameWidth ?? null);
+      // The divider dragged to the right: the names get more room, and it is remembered.
+      const sep = page.locator('[data-testid=props-columns-sep]');
+      const box = await sep.boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 60, box.y + box.height / 2, { steps: 6 });
+      await page.mouse.up();
+      await t.until(async () => (await page.locator('aside.props').first().evaluate((e) => e.style.getPropertyValue('--props-name-w'))) !== '', 'the divider sets the names\' width');
+      await t.wait(400);
+      await t.shot('props-columns', { of: 'aside.props', pad: 0, maxHeight: 560 });
+      // Double-click: back to the default.
+      await sep.dblclick();
+      await t.until(async () => (await page.locator('aside.props').first().evaluate((e) => e.style.getPropertyValue('--props-name-w'))) === '', 'a double-click brings the default back');
+      // A star on a row puts it in My properties, above Basic; the row stays in its place.
+      const pitch = page.locator('aside.props [data-group="model.basic.Geometry"] .props-item[data-prop=pitch]').first();
+      await pitch.hover();
+      await pitch.locator('[data-action=props-star]').click();
+      await t.until(async () => await page.locator('aside.props [data-testid=props-mine] [data-prop=pitch]').count() === 1, 'the starred pitch is under My properties');
+      t.expect(await pitch.count() === 1, 'and the row stays in its place');
+      await t.wait(400);
+      await t.shot('props-my-properties', { of: 'aside.props', pad: 0, maxHeight: 420 });
+      // Arrange: hide a row, then bring it back; Back to the default puts the panel as it comes.
+      await page.locator('[data-action=props-arrange]').click();
+      await page.locator('aside.props .props-item[data-prop=gableOverhang] [data-action=props-hide]').click();
+      await t.until(async () => await page.locator('aside.props .props-item[data-prop=gableOverhang]').count() === 0, 'a hidden row is gone from the panel');
+      await page.locator('[data-testid=props-hidden] .chip').first().click();
+      await t.until(async () => await page.locator('aside.props .props-item[data-prop=gableOverhang]').count() === 1, 'a click on it in Hidden brings it back');
+      await page.locator('[data-action=props-arrange-reset]').click();
+      await t.until(async () => await page.locator('aside.props [data-testid=props-mine]').count() === 0, 'Back to the default empties My properties');
+      await page.locator('[data-action=props-arrange]').click();
+      void nameWidth;
+      await t.ui({ keyPlan: true });
     },
   },
   {

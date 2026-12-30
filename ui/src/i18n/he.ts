@@ -21408,6 +21408,8 @@ export const HE: Record<string, string> = {
   "Close the floating toolbar (Interface settings shows it again)": "סגור את סרגל הכלים הצף (הגדרות הממשק מציגות אותו שוב)",
   "Close the floating toolbar": "סגור את סרגל הכלים הצף",
   "Show the floating toolbar": "הצג את סרגל הכלים הצף",
+  // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
+  "Width of the names": "רוחב השמות", "Drag to change the width of the names · double-click: back to the default": "גררו כדי לשנות את רוחב השמות · לחיצה כפולה: חזרה לברירת המחדל", "My properties": "המאפיינים שלי", "Hidden:": "מוסתרים:", "Hide this row": "הסתר שורה זו", "Put it in My properties": "הוסף ל״המאפיינים שלי״", "Take it out of My properties": "הסר מ״המאפיינים שלי״", "Put this panel back as it comes": "החזר את החלונית למצבה המקורי", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "סמנו שורות בכוכב עבור ״המאפיינים שלי״, גררו שורה לתת-קבוצה אחרת, הסתירו אותה או קבעו את צעד הגרירה שלה", "How far one drag step moves it (blank: the default)": "בכמה צעד גרירה אחד מזיז אותה (ריק: ברירת המחדל)", "step": "צעד", "Show it again": "הצג שוב", "Wall plates": "קורות ראש קיר", "Deck and falls": "משטח ושיפועים",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

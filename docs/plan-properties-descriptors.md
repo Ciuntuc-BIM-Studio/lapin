@@ -77,16 +77,19 @@ column of its own too (`WALL_LAYER_COLUMNS`). Floor types share the stack and ge
   / Info › Performance; area role to Data / Info › Identity; hatch alignment to 2D / View › Hatch; the dimension drawing behind
   Geometry's picture button. The panel's Dimensions and Placement groups are not drawn for a wall (their rows are in Basic).
 
+## Steps 3 and 4 (built 30.12.2026, decisions 5180–5183)
+
+- **Two columns** (`shell/props/columns.ts`, `ColumnsBar.tsx`): a slim bar above the rows (**Name** | **Value**) with the panel's one divider, dragged, moved by the arrow keys (Home or a double-click: the default) and kept in the preferences (`propsNameWidth`, a percentage between 25 and 65; unset: the 40 % the rows had). Every row of the panel reads it (`--props-name-w`: the descriptor rows, Compact Properties, the plain field lists). Under 260 px the panel stacks: a name above its value, the bar gone (a `data-stacked` set by a ResizeObserver). Compact Properties stays.
+- **My properties and Arrange** (`shell/props/userLayout.ts`, pure and tested; `DescriptorPanel.tsx`): a star on a row (hover, or all rows while arranging) puts it in **My properties** above Basic and leaves it where it is; **Arrange** drags a row to another sub-category, hides it (a **Hidden** list brings it back) or gives a length, number or angle its own drag step (`ScrubStep`, read by LengthField and NumberField when Drag to scrub is on); **Back to the default** empties the class's arrangement. Stored per IFC class in the preferences (`propsUser`: `myProperties`, `move`, `hide`, `step`), only the difference from the layout, so what a later build adds still arrives; an unknown name or sub-category is skipped with a console message, never an empty panel. Property names are the registry's, the ones the commands and Python use.
+- **Door, window, roof and floor layouts** (`modules/architecture/props/door.json`, `window.json`, `roof.json`, `slab.json`, the roof's registry `roofProperties.json`): the same Basic (General, Geometry, Location) as the wall, the class's own under Advanced (the roof's Structure, Wall plates, Deck and falls, Eaves, Gutters, Joins; the floor's Joins, Edges, Painted finishes; the door's Escape). The module's sections stand where the file names them (`@joinery`, `@roof`, `@slab`, `@floorSlopes`…); a field no row places goes to Advanced › More, a section no file places stays where it was. `classLayouts.test.ts` checks, for each class, that every engine field and every section is shown once and that the roof's registry labels are the engine's.
+- **An IFC tab**, the same for every class (not only those with layouts): the IFC class and predefined type, the property sets brought from an IFC file, the GlobalId and the type, moved from Data / Info. The tabs keep their names; this is the one added.
+
 ## What is next
 
-3. **My properties and moving rows**: a star on a row puts it in **My properties** above Basic (a shortcut; the row stays in its
-   place); **Move rows** drags a row to another sub-category. Both saved as a user file that holds only the delta
-   (`wall.user.json`: `myProperties`, `move`, `hide`, `step`), merged over the layout by the resolver (unknown names skipped with
-   a message, a property missing from the user file in its default place, **Back to default** always there). The drag step
-   (`step`) read by `scrubValue`.
-4. **Door, window, roof and slab layouts** (the proposal's `door.json`, `roof.json` as starting points, mapped onto the
-   properties Lapin has), then an **IFC tab** (`@ifc`: class and predefined type, GlobalId, the property sets) once enough
-   classes have layouts for a sixth tab to be the same for all; `@parameters` placed in Data.
+Later: a way to name the registry's properties in Python and the command catalogue (the same ids), a user file that can be copied between computers, layouts for the columns, beams, stairs and the other classes, and `@parameters` in Data.
+
+## Later
+
 5. Later: an **info palette** (Archicad's Info Box) read from the same registry with its own list (`wall.infobar.json`); the
    **Quad** (Shift+F12) could read the layouts first, as it already shows fields by class. Type dialogs (Wall types) from the
    same rows and sub-categories.

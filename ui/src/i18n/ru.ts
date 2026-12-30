@@ -21286,6 +21286,8 @@ export const RU: Record<string, string> = {
   "Close the floating toolbar (Interface settings shows it again)": "Закрыть плавающую панель (в настройках интерфейса её можно показать снова)",
   "Close the floating toolbar": "Закрыть плавающую панель",
   "Show the floating toolbar": "Показать плавающую панель",
+  // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
+  "Width of the names": "Ширина имён", "Drag to change the width of the names · double-click: back to the default": "Перетащите, чтобы изменить ширину имён · двойной щелчок: вернуть по умолчанию", "My properties": "Мои свойства", "Hidden:": "Скрытые:", "Hide this row": "Скрыть эту строку", "Put it in My properties": "Добавить в «Мои свойства»", "Take it out of My properties": "Убрать из «Моих свойств»", "Put this panel back as it comes": "Вернуть панель к исходному виду", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Отмечайте строки звёздочкой для «Моих свойств», перетаскивайте строку в другую подгруппу, скрывайте её или задавайте шаг перетаскивания", "How far one drag step moves it (blank: the default)": "На сколько её сдвигает один шаг перетаскивания (пусто: по умолчанию)", "step": "шаг", "Show it again": "Показать снова", "Wall plates": "Мауэрлаты", "Deck and falls": "Основание и уклоны",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

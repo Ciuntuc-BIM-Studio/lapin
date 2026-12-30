@@ -15253,6 +15253,8 @@ export const PT_PT: Record<string, string> = {
   "Close the floating toolbar (Interface settings shows it again)": "Fechar a barra de ferramentas flutuante (as definições da interface mostram-na de novo)",
   "Close the floating toolbar": "Fechar a barra de ferramentas flutuante",
   "Show the floating toolbar": "Mostrar a barra de ferramentas flutuante",
+  // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
+  "Width of the names": "Largura dos nomes", "Drag to change the width of the names · double-click: back to the default": "Arraste para mudar a largura dos nomes · duplo clique: voltar ao predefinido", "My properties": "As minhas propriedades", "Hidden:": "Ocultas:", "Hide this row": "Ocultar esta linha", "Put it in My properties": "Pô-la em As minhas propriedades", "Take it out of My properties": "Tirá-la de As minhas propriedades", "Put this panel back as it comes": "Repor este painel como vem de origem", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Marque linhas para As minhas propriedades, arraste uma linha para outro subgrupo, oculte-a ou defina o seu passo de arrasto", "How far one drag step moves it (blank: the default)": "Quanto um passo de arrasto a move (vazio: o predefinido)", "step": "passo", "Show it again": "Mostrar de novo", "Wall plates": "Frechais", "Deck and falls": "Suporte e inclinações",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

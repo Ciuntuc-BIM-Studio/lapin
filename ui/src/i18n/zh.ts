@@ -15124,6 +15124,8 @@ export const ZH: Record<string, string> = {
   "Close the floating toolbar (Interface settings shows it again)": "关闭浮动工具栏(在界面设置中可再次显示)",
   "Close the floating toolbar": "关闭浮动工具栏",
   "Show the floating toolbar": "显示浮动工具栏",
+  // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
+  "Width of the names": "名称列宽度", "Drag to change the width of the names · double-click: back to the default": "拖动以更改名称列的宽度 · 双击：恢复默认", "My properties": "我的属性", "Hidden:": "已隐藏：", "Hide this row": "隐藏此行", "Put it in My properties": "放入“我的属性”", "Take it out of My properties": "从“我的属性”中移除", "Put this panel back as it comes": "将此面板恢复为出厂状态", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "给行加星标放入“我的属性”，把行拖到另一个子组，隐藏它或设置其拖动步长", "How far one drag step moves it (blank: the default)": "一个拖动步长移动的量（空：默认）", "step": "步长", "Show it again": "重新显示", "Wall plates": "檩条", "Deck and falls": "基层与坡度",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

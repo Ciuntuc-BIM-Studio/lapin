@@ -21251,6 +21251,8 @@ export const EL: Record<string, string> = {
   "Close the floating toolbar (Interface settings shows it again)": "Κλείσιμο της κινητής γραμμής εργαλείων (οι ρυθμίσεις διεπαφής την εμφανίζουν ξανά)",
   "Close the floating toolbar": "Κλείσιμο της κινητής γραμμής εργαλείων",
   "Show the floating toolbar": "Εμφάνιση της κινητής γραμμής εργαλείων",
+  // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
+  "Width of the names": "Πλάτος ονομάτων", "Drag to change the width of the names · double-click: back to the default": "Σύρετε για να αλλάξετε το πλάτος των ονομάτων · διπλό κλικ: επαναφορά στην προεπιλογή", "My properties": "Οι ιδιότητές μου", "Hidden:": "Κρυμμένες:", "Hide this row": "Απόκρυψη αυτής της γραμμής", "Put it in My properties": "Προσθήκη στις Ιδιότητές μου", "Take it out of My properties": "Αφαίρεση από τις Ιδιότητές μου", "Put this panel back as it comes": "Επαναφορά του πίνακα όπως παραδίδεται", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Σημειώστε γραμμές με αστέρι για τις Ιδιότητές μου, σύρετε μια γραμμή σε άλλη υποομάδα, κρύψτε την ή ορίστε το βήμα σύρσιμου", "How far one drag step moves it (blank: the default)": "Πόσο τη μετακινεί ένα βήμα σύρσιμου (κενό: το προεπιλεγμένο)", "step": "βήμα", "Show it again": "Εμφάνιση ξανά", "Wall plates": "Στρωτήρες", "Deck and falls": "Υπόστρωμα και κλίσεις",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

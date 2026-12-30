@@ -9,13 +9,14 @@
 
 import type { NodeDto } from '../engine/protocol';
 
-export type PropsTab = 'model' | 'view' | 'data' | 'plan';
+export type PropsTab = 'model' | 'view' | 'data' | 'plan' | 'ifc';
 
 export const PROPS_TABS: readonly { id: PropsTab; label: string }[] = [
   { id: 'model', label: 'Model (3D)' },
   { id: 'view', label: '2D / View' },
   { id: 'data', label: 'Data / Info' },
   { id: 'plan', label: '4D / 5D' },
+  { id: 'ifc', label: 'IFC' },
 ];
 
 const VIEW_SECTIONS = new Set([
@@ -50,7 +51,8 @@ export function propsTabOf(sectionId: string): PropsTab {
   if (MODEL_SECTIONS.has(sectionId)) return 'model';
   if (VIEW_SECTIONS.has(sectionId) || k.includes('view') || k.includes('graphic') || k.includes('hatch') || k.includes('symbol') || k.includes('callout') || k.includes('titleblock')) return 'view';
   if (PLAN_SECTIONS.has(sectionId) || k.includes('phase') || k.includes('cost') || (k.includes('plan') && !k.includes('plant') && !k.includes('plane')) || k.includes('quant') || k.includes('sched') || k.includes('4d') || k.includes('5d')) return 'plan';
-  if (DATA_SECTIONS.has(sectionId) || k.includes('thermal') || k.includes('struct') || k.includes('analys') || k.includes('rebar') || k.includes('classif') || k.includes('ifc')) return 'data';
+  if (DATA_SECTIONS.has(sectionId) || k.includes('thermal') || k.includes('struct') || k.includes('analys') || k.includes('rebar') || k.includes('classif')) return 'data';
+  if (k.includes('ifc')) return 'ifc';
   return 'model';
 }
 

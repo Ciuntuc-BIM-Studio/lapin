@@ -10,6 +10,8 @@
  */
 
 import { create } from 'zustand';
+import { readUserLayouts, type UserLayout } from '../shell/props/userLayout';
+import { NAME_WIDTH_MAX, NAME_WIDTH_MIN } from '../shell/props/columns';
 import type { SnapMode } from '../viewport/cad/snaps';
 import { DEFAULT_SNAP_LOOK, readSnapLook, type SnapLook } from '../viewport/cad/snapLook';
 import { DIM_REFS, OPENING_DIM_REFS, type DimRef, type OpeningDimRef } from '../viewport/lineDims';
@@ -166,6 +168,10 @@ export interface Prefs {
   iconColours: IconColours;
   /** The compact Properties panel (forum topic 439, T5, decision 2660): rows of 18 px, groups that fold with a one-line summary, a dot and a reset where a value differs from its type. Off keeps the panel as it was (the default). */
   compactProps: boolean;
+  /** The Properties panel's divider between the names and the values, as a percentage of a row (forum topic 571, decision 5180); null: the panel's own default. Kept on this computer. */
+  propsNameWidth: number | null;
+  /** The Properties panel as the user arranged it, per IFC class: only what differs from the default layout (My properties, moved and hidden rows, drag steps; decision 5181). */
+  propsUser: Record<string, UserLayout>;
   /** The tints: `default`, or `safe` (told apart by people who see colour differently). */
   iconPalette: IconPalette;
   methodPalettePos: { x: number; y: number } | null;
@@ -319,6 +325,8 @@ export const DEFAULT_PREFS: Prefs = {
   suggestNearCursor: false,
   iconColours: 'off',
   compactProps: false,
+  propsNameWidth: null,
+  propsUser: {},
   iconPalette: 'default',
   methodPalettePos: null,
   tactileSounds: false,
@@ -410,6 +418,8 @@ export function readPrefs(stored: unknown): Prefs {
     suggestTools: o.suggestTools === true,
     suggestNearCursor: o.suggestNearCursor === true,
     compactProps: o.compactProps === true,
+    propsNameWidth: readNameWidth(o.propsNameWidth),
+    propsUser: readUserLayouts(o.propsUser),
     iconColours: pick(o.iconColours, ['off', 'discipline'] as const, d.iconColours),
     iconPalette: pick(o.iconPalette, ['default', 'safe'] as const, d.iconPalette),
     methodPalettePos: palettePos(o.methodPalettePos),
@@ -450,6 +460,11 @@ function tempDimRefOf(o: Partial<Record<keyof Prefs, unknown>>): Pick<Prefs, 'te
   const kept = DIM_REFS.includes(o.tempDimRef as DimRef) ? (o.tempDimRef as DimRef) : null;
   const chosen = 'tempDimRefChosen' in o ? o.tempDimRefChosen === true && kept != null : kept != null && kept !== 'core';
   return { tempDimRef: chosen && kept ? kept : DEFAULT_PREFS.tempDimRef, tempDimRefChosen: chosen };
+}
+
+/** The Properties divider: a percentage between the least and the most the names may take, else the default (null). */
+function readNameWidth(v: unknown): number | null {
+  return typeof v === 'number' && Number.isFinite(v) ? Math.min(NAME_WIDTH_MAX, Math.max(NAME_WIDTH_MIN, Math.round(v))) : null;
 }
 
 /** A palette's kept position: two finite numbers, else none. */

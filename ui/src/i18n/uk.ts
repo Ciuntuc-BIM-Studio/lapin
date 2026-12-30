@@ -21286,6 +21286,8 @@ export const UK: Record<string, string> = {
   "Close the floating toolbar (Interface settings shows it again)": "Закрити плаваючу панель (у налаштуваннях інтерфейсу її можна показати знову)",
   "Close the floating toolbar": "Закрити плаваючу панель",
   "Show the floating toolbar": "Показати плаваючу панель",
+  // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
+  "Width of the names": "Ширина імен", "Drag to change the width of the names · double-click: back to the default": "Перетягніть, щоб змінити ширину імен · подвійне клацання: повернути типову", "My properties": "Мої властивості", "Hidden:": "Приховані:", "Hide this row": "Приховати цей рядок", "Put it in My properties": "Додати до «Моїх властивостей»", "Take it out of My properties": "Прибрати з «Моїх властивостей»", "Put this panel back as it comes": "Повернути панель до початкового вигляду", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Позначайте рядки зірочкою для «Моїх властивостей», перетягуйте рядок до іншої підгрупи, приховуйте його або задавайте крок перетягування", "How far one drag step moves it (blank: the default)": "На скільки його зсуває один крок перетягування (порожньо: типовий)", "step": "крок", "Show it again": "Показати знову", "Wall plates": "Мауерлати", "Deck and falls": "Основа та ухили",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

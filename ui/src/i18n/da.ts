@@ -15126,6 +15126,8 @@ export const DA: Record<string, string> = {
   "Close the floating toolbar (Interface settings shows it again)": "Luk den flydende værktøjslinje (Grænsefladeindstillinger viser den igen)",
   "Close the floating toolbar": "Luk den flydende værktøjslinje",
   "Show the floating toolbar": "Vis den flydende værktøjslinje",
+  // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
+  "Width of the names": "Navnenes bredde", "Drag to change the width of the names · double-click: back to the default": "Træk for at ændre navnenes bredde · dobbeltklik: tilbage til standard", "My properties": "Mine egenskaber", "Hidden:": "Skjulte:", "Hide this row": "Skjul denne række", "Put it in My properties": "Læg den i Mine egenskaber", "Take it out of My properties": "Fjern den fra Mine egenskaber", "Put this panel back as it comes": "Gendan panelet som det leveres", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "Stjernemarkér rækker til Mine egenskaber, træk en række til en anden undergruppe, skjul den eller sæt dens trækketrin", "How far one drag step moves it (blank: the default)": "Hvor langt et trækketrin flytter den (tom: standard)", "step": "trin", "Show it again": "Vis den igen", "Wall plates": "Rem", "Deck and falls": "Underlag og fald",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

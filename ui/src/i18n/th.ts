@@ -21308,6 +21308,8 @@ export const TH: Record<string, string> = {
   "Close the floating toolbar (Interface settings shows it again)": "ปิดแถบเครื่องมือลอย (การตั้งค่าอินเทอร์เฟซจะแสดงอีกครั้ง)",
   "Close the floating toolbar": "ปิดแถบเครื่องมือลอย",
   "Show the floating toolbar": "แสดงแถบเครื่องมือลอย",
+  // The Properties panel's two columns, My properties and the roof, door, window and floor layouts (forum topics 661, 571; decisions 5180–5182).
+  "Width of the names": "ความกว้างของชื่อ", "Drag to change the width of the names · double-click: back to the default": "ลากเพื่อเปลี่ยนความกว้างของชื่อ · ดับเบิลคลิก: กลับเป็นค่าเริ่มต้น", "My properties": "คุณสมบัติของฉัน", "Hidden:": "ซ่อนอยู่:", "Hide this row": "ซ่อนแถวนี้", "Put it in My properties": "ใส่ใน คุณสมบัติของฉัน", "Take it out of My properties": "เอาออกจาก คุณสมบัติของฉัน", "Put this panel back as it comes": "คืนแผงนี้เป็นอย่างที่มาให้", "Star rows for My properties, drag a row to another sub-category, hide a row or set its drag step": "ติดดาวแถวเพื่อใส่ใน คุณสมบัติของฉัน ลากแถวไปกลุ่มย่อยอื่น ซ่อนแถว หรือตั้งขนาดก้าวการลาก", "How far one drag step moves it (blank: the default)": "การลากหนึ่งก้าวเลื่อนได้เท่าไร (ว่าง: ค่าเริ่มต้น)", "step": "ก้าว", "Show it again": "แสดงอีกครั้ง", "Wall plates": "คานรองผนัง", "Deck and falls": "พื้นรองและความลาด",
 };
 
 /** Phrases with a number or a name in them. */

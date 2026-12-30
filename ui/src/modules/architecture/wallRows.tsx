@@ -20,7 +20,12 @@ import { sameKind } from '../../shell/params';
 import { LengthField, NumberField } from '../../shell/cells';
 import { openTypeDialog } from '../../shell/typeToEdit';
 import { PropRow } from '../../shell/props/PropRow';
-import { registryOf } from '../../shell/props/descriptors';
+import { mergeRegistries, registryOf } from '../../shell/props/descriptors';
+import roofProperties from './props/roofProperties.json';
+import roofLayout from './props/roof.json';
+import doorLayout from './props/door.json';
+import windowLayout from './props/window.json';
+import slabLayout from './props/slab.json';
 import { END_ANGLE_MAX, END_ANGLE_TIP, endAngleOf } from './wallEndAngle';
 import { ABOVE, StoreyOptions, UNCONNECTED, WALL_TOP_TIP, type WallTopNow } from './WallTop';
 import { openWallProfile } from './wallProfileBoard';
@@ -516,7 +521,7 @@ function WallTools({ node }: { node: NodeDto }) {
 }
 
 /** The architecture module's properties (props/properties.json). */
-export const ARCHITECTURE_PROPERTIES = registryOf(architectureProperties);
+export const ARCHITECTURE_PROPERTIES = mergeRegistries(registryOf(architectureProperties), registryOf(roofProperties));
 
 /** The wall's panel: its layout, its rows, its tools; its Wall section (WallLayers) is what the rows stand in for. */
 export const WALL_PROPERTIES: PropertyLayoutDef = {
@@ -539,3 +544,17 @@ export const WALL_PROPERTIES: PropertyLayoutDef = {
 /** For a test: the names the wall's rows draw. */
 export const WALL_ROW_NAMES: readonly string[] = Object.keys(WALL_PROPERTIES.rows);
 
+
+/**
+ * The door, window, roof and floor panels (forum topic 571, step 4): the same Basic (General, Geometry, Location) as the wall's,
+ * the class's own under Advanced. Their rows are the shell's (layer, storey, offset, pinned, linked to) and the class's engine
+ * fields (the generic row); the module's sections stand in the sub-categories that name them (`@joinery`, `@roof`, `@slab`…).
+ * The core's Layer section is the General row. What no layout places shows where it did, so no field or section is lost.
+ */
+const ownLayer = { rows: {}, replaces: ['layer'] };
+export const CLASS_PROPERTIES: PropertyLayoutDef[] = [
+  { classes: ['IfcDoor'], layout: doorLayout, ...ownLayer },
+  { classes: ['IfcWindow'], layout: windowLayout, ...ownLayer },
+  { classes: ['IfcRoof'], layout: roofLayout, ...ownLayer },
+  { classes: ['IfcSlab'], layout: slabLayout, ...ownLayer },
+];
