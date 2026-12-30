@@ -303,7 +303,7 @@ public static class StepBreps
 
     /// <summary>
     /// A solid's faces (its outer shell's and its voids'), each read as the file has it, drawn approximately (an edge on a curve
-    /// Lapin does not read drawn straight; a B-spline face with holes drawn flat) or left out (a surface Lapin does not read), with why.
+    /// Lapin does not read drawn straight) or left out (a surface Lapin does not read), with why.
     /// </summary>
     static (int Faces, int Read, Dictionary<string, int> Approximated, Dictionary<string, int> Skipped) Fidelity(StepFile step, int solid)
     {
@@ -348,7 +348,6 @@ public static class StepBreps
                 if (!Curves.Contains(ck)) approximate ??= $"faces with an edge on {ck} drawn straight";
             }
         }
-        if (kind == "B_SPLINE_SURFACE_WITH_KNOTS" && bounds.Count > 1) approximate ??= "B-spline faces with holes drawn flat";
         return null;
     }
 
