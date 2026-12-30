@@ -15118,6 +15118,10 @@ export const RO: Record<string, string> = {
   "Storeys shown…": "Etaje afișate…",
   "Object styles…": "Stiluri de obiecte…",
   "Display: what the view draws, its range and settings, the object styles": "Afișare: ce desenează vederea, intervalul și setările ei, stilurile de obiecte",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "Aranjarea nouă",
+  "The arrangement from before": "Aranjarea de dinainte",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "Cea nouă are Fila Modifică și o singură Bară de selecție cu sugestiile ei; cea de dinainte nu are niciuna, ci bara cu șapte butoane și sugestiile pe bara plutitoare. Coloana de unelte și Properties compact sunt setări separate, mai jos.",
 };
 
 /** Phrases with a number or a name in them. */

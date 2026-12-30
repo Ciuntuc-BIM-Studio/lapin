@@ -15218,6 +15218,10 @@ export const LO: Record<string, string> = {
   "Storeys shown…": "ຊັ້ນທີ່ສະແດງ…",
   "Object styles…": "ແບບວັດຖຸ…",
   "Display: what the view draws, its range and settings, the object styles": "ການສະແດງ: ສິ່ງທີ່ມຸມມອງແຕ້ມ, ຊ່ວງ ແລະ ການຕັ້ງຄ່າຂອງມັນ, ແບບວັດຖຸ",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "ການຈັດວາງໃໝ່",
+  "The arrangement from before": "ການຈັດວາງເດີມ",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "ແບບໃໝ່ມີແຖບດັດແກ້ ແລະ ແຖບເຄື່ອງມືການເລືອກໜຶ່ງແຖບພ້ອມຄຳແນະນຳ; ແບບເດີມບໍ່ມີທັງສອງ, ມີແຖບເຄື່ອງມືເຈັດປຸ່ມ ແລະ ຄຳແນະນຳຢູ່ແຖບເຄື່ອງມືລອຍ. ຖັນເຄື່ອງມື ແລະ ຄຸນສົມບັດແບບກະທັດຮັດ ເປັນການຕັ້ງຄ່າແຍກຕ່າງຫາກຢູ່ດ້ານລຸ່ມ.",
 };
 
 /** Phrases with a number or a name in them. */

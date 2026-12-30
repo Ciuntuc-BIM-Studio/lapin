@@ -531,6 +531,10 @@ Select something and a **Modify** tab appears after the other tabs, coloured apa
 
 ![The Modify tab with a wall selected](shots/modify-tab.webp)
 
+## The arrangement from before
+
+The Modify tab and the merged selection toolbar are the new way; the way before stays one choice away for a while. **View → Interface… → Arrangement → The arrangement from before** removes the Modify tab and brings back the seven-button selection toolbar and the suggestions on the floating toolbar, apart; **The new arrangement** brings the new one back. Each part also has its own setting (**Modify tab**, **Selection toolbar**, **Classic bars**), so you can mix them. The **Tool column** and **Compact Properties** are separate settings in the same dialog and stay as they are in both arrangements.
+
 ## Right-click on a selection
 
 A right click on a selected element (in a plan, a drawing or the 3D view) offers what applies to it:

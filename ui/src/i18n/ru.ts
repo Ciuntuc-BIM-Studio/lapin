@@ -21319,6 +21319,10 @@ export const RU: Record<string, string> = {
   "Storeys shown…": "Показанные этажи…",
   "Object styles…": "Стили объектов…",
   "Display: what the view draws, its range and settings, the object styles": "Отображение: что рисует вид, его диапазон и настройки, стили объектов",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "Новое расположение",
+  "The arrangement from before": "Прежнее расположение",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "В новом есть Вкладка «Изменить» и одна Панель выбора с подсказками; в прежнем нет ни того, ни другого, зато есть панель из семи кнопок и подсказки на плавающей панели. Колонка инструментов и Компактные свойства — отдельные настройки ниже.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

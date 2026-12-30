@@ -22819,6 +22819,17 @@ export const scenes = [
       await t.wait(400);
       t.expect(await t.page.locator('.topbar .tab.on[data-tab="modify.selection"]').count() === 1, 'with Go to Modify when I select, selecting opens the tab');
       await t.page.evaluate(async () => { (await import('/src/app/prefs.ts')).setPrefs({ modifyTabGo: false }); });
+      // The arrangement from before (U7): one choice in View → Interface… takes the Modify tab and the merged toolbar away.
+      await t.tool('app.interface');
+      await t.page.locator('[data-action=arrangement-old]').click();
+      await t.page.locator('.interface-dialog .btn.primary').click();
+      await t.wait(400);
+      t.expect(await t.page.locator('.topbar .tab[data-tab="modify.selection"]').count() === 0, 'with the arrangement from before there is no Modify tab');
+      await t.tool('app.interface');
+      await t.page.locator('[data-action=arrangement-new]').click();
+      await t.page.locator('.interface-dialog .btn.primary').click();
+      await t.wait(400);
+      t.expect(await t.page.locator('.topbar .tab[data-tab="modify.selection"]').count() === 1, 'the new arrangement brings the Modify tab back');
       await t.ui({ selection: null, selected: [] });
     },
   },

@@ -21341,6 +21341,10 @@ export const TH: Record<string, string> = {
   "Storeys shown…": "ชั้นที่แสดง…",
   "Object styles…": "ลักษณะวัตถุ…",
   "Display: what the view draws, its range and settings, the object styles": "การแสดงผล: สิ่งที่มุมมองวาด ช่วงและการตั้งค่าของมุมมอง ลักษณะวัตถุ",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "การจัดเรียงแบบใหม่",
+  "The arrangement from before": "การจัดเรียงแบบเดิม",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "แบบใหม่มีแท็บแก้ไขและแถบเครื่องมือการเลือกหนึ่งแถบพร้อมคำแนะนำ แบบเดิมไม่มีทั้งสองอย่าง แต่มีแถบเครื่องมือเจ็ดปุ่มและคำแนะนำบนแถบเครื่องมือแบบลอย คอลัมน์เครื่องมือและคุณสมบัติแบบกะทัดรัดเป็นการตั้งค่าแยกต่างหากด้านล่าง.",
 };
 
 /** Phrases with a number or a name in them. */

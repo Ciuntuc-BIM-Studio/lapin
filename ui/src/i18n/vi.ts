@@ -21363,6 +21363,10 @@ export const VI: Record<string, string> = {
   "Storeys shown…": "Tầng hiển thị…",
   "Object styles…": "Kiểu đối tượng…",
   "Display: what the view draws, its range and settings, the object styles": "Hiển thị: những gì khung nhìn vẽ, phạm vi và cài đặt của nó, kiểu đối tượng",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "Cách bố trí mới",
+  "The arrangement from before": "Cách bố trí trước đây",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "Cách mới có Tab Sửa đổi và một Thanh công cụ vùng chọn kèm gợi ý; cách trước đây không có cả hai, mà có thanh công cụ bảy nút và gợi ý trên thanh công cụ nổi. Cột công cụ và Thuộc tính gọn là các cài đặt riêng ở bên dưới.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

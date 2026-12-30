@@ -21441,6 +21441,10 @@ export const HE: Record<string, string> = {
   "Storeys shown…": "קומות מוצגות…",
   "Object styles…": "סגנונות אובייקטים…",
   "Display: what the view draws, its range and settings, the object styles": "תצוגה: מה שהתצוגה מציירת, הטווח וההגדרות שלה, סגנונות האובייקטים",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "הסידור החדש",
+  "The arrangement from before": "הסידור הקודם",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "בחדש יש לשונית שנה וסרגל כלי בחירה אחד עם ההצעות שלו; בקודם אין אף אחד מהם, אלא סרגל בן שבעה כפתורים וההצעות בסרגל הצף. עמודת כלים ומאפיינים קומפקטיים הם הגדרות נפרדות למטה.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

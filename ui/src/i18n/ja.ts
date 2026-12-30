@@ -21674,6 +21674,10 @@ export const JA: Record<string, string> = {
   "Storeys shown…": "表示する階…",
   "Object styles…": "オブジェクトスタイル…",
   "Display: what the view draws, its range and settings, the object styles": "表示: ビューが描くもの、その範囲と設定、オブジェクトスタイル",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "新しい配置",
+  "The arrangement from before": "従来の配置",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "新しい配置には「修正」タブと、候補つきの選択ツールバーが1つあります。従来の配置にはどちらもなく、7つのボタンのツールバーと、フローティングツールバー上の候補があります。ツール列とコンパクトプロパティは、下にある個別の設定です。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

@@ -15125,6 +15125,10 @@ export const IT: Record<string, string> = {
   "Storeys shown…": "Piani mostrati…",
   "Object styles…": "Stili degli oggetti…",
   "Display: what the view draws, its range and settings, the object styles": "Visualizzazione: ciò che la vista disegna, il suo intervallo e le sue impostazioni, gli stili degli oggetti",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "La nuova disposizione",
+  "The arrangement from before": "La disposizione precedente",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "La nuova ha la Scheda Modifica e una Barra di selezione con i suoi suggerimenti; la precedente non ha né l'una né l'altra, ma la barra a sette pulsanti e i suggerimenti sulla barra mobile. La Colonna strumenti e le Proprietà compatte sono impostazioni a parte, più in basso.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

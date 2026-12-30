@@ -15164,6 +15164,10 @@ export const PL: Record<string, string> = {
   "Storeys shown…": "Pokazywane kondygnacje…",
   "Object styles…": "Style obiektów…",
   "Display: what the view draws, its range and settings, the object styles": "Wyświetlanie: co rysuje widok, jego zakres i ustawienia, style obiektów",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "Nowy układ",
+  "The arrangement from before": "Poprzedni układ",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "Nowy ma kartę Modyfikuj i jeden pasek zaznaczenia z podpowiedziami; poprzedni nie ma żadnego z nich, za to pasek z siedmioma przyciskami i podpowiedzi na pływającym pasku. Kolumna narzędzi i Zwarte właściwości to osobne ustawienia poniżej.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

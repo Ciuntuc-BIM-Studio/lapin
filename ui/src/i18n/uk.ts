@@ -21319,6 +21319,10 @@ export const UK: Record<string, string> = {
   "Storeys shown…": "Показані поверхи…",
   "Object styles…": "Стилі об'єктів…",
   "Display: what the view draws, its range and settings, the object styles": "Відображення: що малює вигляд, його діапазон і налаштування, стилі об'єктів",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "Нове розташування",
+  "The arrangement from before": "Попереднє розташування",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "У новому є Вкладка «Змінити» і одна Панель вибору з підказками; у попередньому немає ні того, ні іншого, натомість є панель із семи кнопок і підказки на плаваючій панелі. Колонка інструментів і Компактні властивості — окремі налаштування нижче.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

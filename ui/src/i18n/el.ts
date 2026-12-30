@@ -21284,6 +21284,10 @@ export const EL: Record<string, string> = {
   "Storeys shown…": "Εμφανιζόμενοι όροφοι…",
   "Object styles…": "Στυλ αντικειμένων…",
   "Display: what the view draws, its range and settings, the object styles": "Εμφάνιση: τι σχεδιάζει η προβολή, το εύρος και οι ρυθμίσεις της, τα στυλ αντικειμένων",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "Η νέα διάταξη",
+  "The arrangement from before": "Η προηγούμενη διάταξη",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "Η νέα έχει την Καρτέλα Τροποποίηση και μία Γραμμή εργαλείων επιλογής με τις προτάσεις της· η προηγούμενη δεν έχει κανένα από τα δύο, αλλά τη γραμμή εργαλείων με επτά κουμπιά και τις προτάσεις στην αιωρούμενη γραμμή εργαλείων. Η Στήλη εργαλείων και οι Συμπαγείς ιδιότητες είναι ξεχωριστές ρυθμίσεις παρακάτω.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

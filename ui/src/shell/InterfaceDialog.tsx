@@ -16,6 +16,7 @@ import { turnOnFlowExtras } from '../app/prefs';
 import { ribbonTabs } from '../platform/modules';
 import { setRibbonOpen, useRibbonOpen } from '../app/ribbonOpen';
 import { setPrefs, usePrefs, UI_TEXT_DEFAULT, UI_TEXT_MAX, UI_TEXT_MIN, UI_TEXT_STEP } from '../app/prefs';
+import { setArrangement, useArrangement } from '../app/arrangement';
 import { resetUiText, setUiTextSize } from '../app/uiTextSize';
 import { resetLearned } from '../app/toolSuggest';
 import { RAIL_PLACES, RIBBON_PLACES, allBarTools, barOf, clearFloatingBar, placeOf, railPlaceOf, setFloatingBarClosed, setRailPlace, setRibbonPlace, useRibbonDock, type RailPlace, type RibbonPlace } from '../app/ribbonDock';
@@ -72,6 +73,7 @@ export function InterfaceDialog() {
   const toolbarOn = usePrefs((p) => p.selectionToolbar);
   const classicBars = usePrefs((p) => p.classicBars);
   const quickEdge = usePrefs((p) => p.quickToolsEdge);
+  const arrangement = useArrangement();
   const modifyOn = usePrefs((p) => p.modifyTab);
   const modifyGo = usePrefs((p) => p.modifyTabGo);
   const suggestNear = usePrefs((p) => p.suggestNearCursor);
@@ -181,6 +183,14 @@ export function InterfaceDialog() {
                 </div>
               )}
               <span className="muted small">A subtle tint on the stroke of the tools of a discipline (architecture, structure, mechanical, electrical, plumbing, civil); the general tools stay as they are, and the shapes do not change.</span>
+            </div>
+            <div className="part-row" data-testid="arrangement-row">
+              <span className="part-label">Arrangement</span>
+              <div className="seg small" role="radiogroup" aria-label="Arrangement">
+                <button type="button" role="radio" aria-checked={arrangement === 'new'} data-action="arrangement-new" className={`seg-item${arrangement === 'new' ? ' on' : ''}`} onClick={() => setArrangement('new')}>The new arrangement</button>
+                <button type="button" role="radio" aria-checked={arrangement === 'old'} data-action="arrangement-old" className={`seg-item${arrangement === 'old' ? ' on' : ''}`} onClick={() => setArrangement('old')}>The arrangement from before</button>
+              </div>
+              <span className="muted small">The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.</span>
             </div>
             <div className="part-row" data-testid="modify-tab-row">
               <span className="part-label">Modify tab</span>

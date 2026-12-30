@@ -21341,6 +21341,10 @@ export const SV: Record<string, string> = {
   "Storeys shown…": "Visade våningar…",
   "Object styles…": "Objektstilar…",
   "Display: what the view draws, its range and settings, the object styles": "Visning: vad vyn ritar, dess intervall och inställningar, objektstilarna",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "Det nya upplägget",
+  "The arrangement from before": "Det tidigare upplägget",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "Det nya har Fliken Ändra och ett Markeringsverktygsfält med sina förslag; det tidigare har ingetdera, utan verktygsfältet med sju knappar och förslagen på det flytande verktygsfältet. Verktygskolumn och Kompakta egenskaper är egna inställningar nedan.",
 };
 
 /** Phrases with a number or a name in them. */
