@@ -4438,6 +4438,7 @@ button.cell-unit.unit-toggle:hover { color: var(--accent); }
 .tool-rail { flex: none; width: 36px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0 2px; background: var(--panel); min-height: 0; }
 .tool-rail.left { border-inline-end: 1px solid var(--rule); }
 .tool-rail.right { border-inline-start: 1px solid var(--rule); }
+.tool-rail.left.at-right { border-inline-end: 0; border-inline-start: 1px solid var(--rule); }
 .tool-rail-list { flex: 1; min-height: 0; width: 100%; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .tool-rail .slot { flex: none; width: 30px; height: 30px; background: transparent; border-color: transparent; }
 .tool-rail .slot:hover { border-color: var(--accent); background: var(--raised, var(--panel)); }

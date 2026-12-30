@@ -15107,6 +15107,12 @@ export const RO: Record<string, string> = {
   "Show it when something is selected": "Arat-o când ceva este selectat",
   "Classic bars (the old arrangement)": "Bare clasice (aranjarea veche)",
   "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "O mică bară de unelte lângă selecție: Mută, Copiază, Rotește, Oglindește, Șterge și Proprietăți, un separator, apoi uneltele pe care le apeși de obicei după aceea, numărate doar pe acest calculator (nu se trimite nimic). Click dreapta pe ea ca să adaugi, să elimini sau să reordonezi butoane și separatoare. Barele clasice readuc bara cu șapte butoane și sugestiile de pe bara plutitoare, separat.",
+  // UI consistency U4 (forum 661)
+  "Quick tools edge": "Marginea uneltelor rapide",
+  "At the left edge": "La marginea din stânga",
+  "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Bara uneltelor rapide stă la o margine a ferestrei, niciodată peste desen. Apare când uneltele rapide sunt setate ca bară.",
+  "Move the quick tools to the right edge": "Mută uneltele rapide la marginea din dreapta",
+  "Move the quick tools to the left edge": "Mută uneltele rapide la marginea din stânga",
 };
 
 /** Phrases with a number or a name in them. */

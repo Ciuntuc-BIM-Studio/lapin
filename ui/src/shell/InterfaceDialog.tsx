@@ -71,6 +71,7 @@ export function InterfaceDialog() {
   const suggestOn = usePrefs((p) => p.suggestTools);
   const toolbarOn = usePrefs((p) => p.selectionToolbar);
   const classicBars = usePrefs((p) => p.classicBars);
+  const quickEdge = usePrefs((p) => p.quickToolsEdge);
   const modifyOn = usePrefs((p) => p.modifyTab);
   const modifyGo = usePrefs((p) => p.modifyTabGo);
   const suggestNear = usePrefs((p) => p.suggestNearCursor);
@@ -143,6 +144,15 @@ export function InterfaceDialog() {
                   <button type="button" key={v} role="radio" aria-checked={railPlace === v} className={`seg-item${railPlace === v ? ' on' : ''}`} onClick={() => setRailPlace(s.workspace, v)}>{RAIL_PLACE_LABELS[v]}</button>
                 ))}
               </div>
+            </div>
+            <div className="part-row" data-testid="quick-edge-row">
+              <span className="part-label">Quick tools edge</span>
+              <div className="seg small" role="radiogroup" aria-label="Quick tools edge">
+                {([['left', 'At the left edge'], ['right', 'At the right edge']] as const).map(([v, label]) => (
+                  <button type="button" key={v} role="radio" aria-checked={quickEdge === v} className={`seg-item${quickEdge === v ? ' on' : ''}`} onClick={() => setPrefs({ quickToolsEdge: v })}>{label}</button>
+                ))}
+              </div>
+              <span className="muted small">The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.</span>
             </div>
             <div className="part-row" data-testid="floating-bar-row">
               <span className="part-label">Floating toolbar</span>

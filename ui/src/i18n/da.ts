@@ -15148,6 +15148,12 @@ export const DA: Record<string, string> = {
   "Show it when something is selected": "Vis den, når noget er markeret",
   "Classic bars (the old arrangement)": "Klassiske værktøjslinjer (det gamle layout)",
   "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "En lille værktøjslinje ved markeringen: Flyt, Kopiér, Rotér, Spejl, Slet og Egenskaber, en skillelinje, derefter de værktøjer, du normalt trykker på næste gang, talt kun på denne computer (der sendes intet). Højreklik på den for at tilføje, fjerne eller omarrangere knapper og skillelinjer. Klassiske værktøjslinjer bringer værktøjslinjen med syv knapper tilbage og forslagene på den flydende værktøjslinje, hver for sig.",
+  // UI consistency U4 (forum 661)
+  "Quick tools edge": "Placering af hurtigværktøjer",
+  "At the left edge": "Ved venstre kant",
+  "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Hurtigværktøjssøjlen står ved en vinduekant, aldrig over tegningen. Den vises, når Hurtigværktøjer er sat til en søjle.",
+  "Move the quick tools to the right edge": "Flyt hurtigværktøjerne til højre kant",
+  "Move the quick tools to the left edge": "Flyt hurtigværktøjerne til venstre kant",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -21298,6 +21298,12 @@ export const LT: Record<string, string> = {
   "Show it when something is selected": "Rodyti, kai kas nors pasirinkta",
   "Classic bars (the old arrangement)": "Klasikinės juostos (senasis išdėstymas)",
   "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Viena maža įrankių juosta prie pasirinkimo: Perkelti, Kopijuoti, Pasukti, Atspindėti, Ištrinti ir Savybės, skirtukas, tada įrankiai, kuriuos paprastai spaudžiate toliau, skaičiuojami tik šiame kompiuteryje (niekas nesiunčiama). Spustelėkite ją dešiniuoju pelės mygtuku, kad pridėtumėte, pašalintumėte ar pertvarkytumėte mygtukus ir skirtukus. Klasikinės juostos grąžina septynių mygtukų juostą ir pasiūlymus slankiojoje juostoje, atskirai.",
+  // UI consistency U4 (forum 661)
+  "Quick tools edge": "Greitųjų įrankių kraštas",
+  "At the left edge": "Kairiajame krašte",
+  "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Greitųjų įrankių juosta yra lango krašte, niekada ant brėžinio. Ji rodoma, kai greitieji įrankiai nustatyti kaip juosta.",
+  "Move the quick tools to the right edge": "Perkelti greituosius įrankius į dešinįjį kraštą",
+  "Move the quick tools to the left edge": "Perkelti greituosius įrankius į kairįjį kraštą",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

@@ -15146,6 +15146,12 @@ export const ZH: Record<string, string> = {
   "Show it when something is selected": "选中对象时显示",
   "Classic bars (the old arrangement)": "经典工具栏(旧的排列)",
   "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "选择对象旁的一个小工具栏:移动、复制、旋转、镜像、删除和属性,一条分隔线,然后是你通常接着点击的工具,仅在这台电脑上统计(不会发送任何内容)。右键单击它可添加、移除或重新排列按钮和分隔线。经典工具栏会恢复七个按钮的工具栏,以及浮动工具栏上的建议,二者分开。",
+  // UI consistency U4 (forum 661)
+  "Quick tools edge": "快捷工具的边缘",
+  "At the left edge": "在左边缘",
+  "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "快捷工具栏位于窗口边缘，绝不会压在图纸上。快捷工具设为工具栏时才会显示。",
+  "Move the quick tools to the right edge": "将快捷工具移到右边缘",
+  "Move the quick tools to the left edge": "将快捷工具移到左边缘",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

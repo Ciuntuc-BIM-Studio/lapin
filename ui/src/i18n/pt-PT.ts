@@ -15275,6 +15275,12 @@ export const PT_PT: Record<string, string> = {
   "Show it when something is selected": "Mostrá-la quando algo está selecionado",
   "Classic bars (the old arrangement)": "Barras clássicas (a disposição antiga)",
   "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Uma pequena barra de ferramentas junto à seleção: Mover, Copiar, Rodar, Espelhar, Eliminar e Propriedades, um separador e depois as ferramentas que costuma usar a seguir, contadas só neste computador (nada é enviado). Clique com o botão direito nela para adicionar, remover ou reordenar botões e separadores. As barras clássicas repõem a barra de sete botões e as sugestões na barra flutuante, em separado.",
+  // UI consistency U4 (forum 661)
+  "Quick tools edge": "Bordo das ferramentas rápidas",
+  "At the left edge": "No bordo esquerdo",
+  "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "A barra das ferramentas rápidas fica num bordo da janela, nunca sobre o desenho. Aparece quando as ferramentas rápidas estão definidas como barra.",
+  "Move the quick tools to the right edge": "Mover as ferramentas rápidas para o bordo direito",
+  "Move the quick tools to the left edge": "Mover as ferramentas rápidas para o bordo esquerdo",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

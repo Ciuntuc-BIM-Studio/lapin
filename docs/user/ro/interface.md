@@ -160,9 +160,11 @@ Cât e pornită o unealtă de desenare care are mai multe feluri de a desena, me
 
 Uneltele rapide sunt o bară de locuri la marginea din stânga a ferestrei, la stânga browserului proiectului (View → Interfață… poate plasa primele nouă plutind jos, peste vedere, sau le poate opri). Tastele <kbd>1</kbd>–<kbd>9</kbd> pornesc primele nouă; bara nu se oprește la nouă: arată câte locuri ai completat, atâtea câte încap pe înălțimea ferestrei, iar un buton **⋯** la capătul ei deschide restul într-un meniu. Uneltele de după a noua nu au tastă cu cifră. Încă patru stau după a noua, în fiecare spațiu de lucru: **Script** (editorul Python), **Grafuri**, **Text** (textul de adnotare) și **Tabel** (un tabel în vedere, ca cel din fila Desenare), dacă ediția ta le are; tooltip-urile lor arată numele și tastele (<kbd>TX</kbd>, <kbd>TT</kbd>). O bară pe care ai ales-o tu își păstrează uneltele; **Resetează uneltele rapide** le aduce înapoi. Fiecare spațiu de lucru are ale lui: pornesc așa cum le dă ediția ta, iar tu le alegi singur:
 
+![Bara de unelte rapide la marginea din dreapta](shots/quick-tools-edge.webp)
+
 - trage o unealtă din panglică pe un loc. O unealtă stă într-un singur loc, așa că îl lasă pe cel în care era;
 - trage un loc peste altul ca să le schimbi între ele;
-- clic dreapta pe un loc: **Alege o unealtă…**, **Golește acest loc** sau **Resetează uneltele rapide**;
+- clic dreapta pe un loc: **Alege o unealtă…**, **Golește acest loc**, **Resetează uneltele rapide** sau **Mută uneltele rapide la marginea din dreapta** (**View → Interface… → Quick tools edge** face același lucru; bara stă la o margine a ferestrei, niciodată peste desen);
 - **Tools → Quick tools…** stabilește locurile din liste (**Adaugă un loc** îi dă încă unul, până la 40), iar **Înapoi la cele ale ediției** le aduce înapoi pe cele ale ediției tale.
 - o unealtă care pune elemente de un tip (perete, ușă, placă, scară…) poate ține și unul dintre tipurile proiectului: îl alegi din meniul de clic dreapta al locului sau lângă unealtă în **Tools → Quick tools…**. Locul arată atunci numele tipului, iar apăsat pornește unealta cu tipul acela, așa că un loc poate ține pereții de cărămidă și altul compartimentările. Tipul e păstrat după nume: locul merge în orice proiect cu un tip cu acel nume, iar într-unul fără el unealta ia tipul ei curent.
 

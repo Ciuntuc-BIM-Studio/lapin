@@ -22696,6 +22696,24 @@ export const scenes = [
     },
   },
   {
+    // The Quick tools rail at a window edge of the user's choice, never over the drawing (docs/plan-ui-consistency.md, U4; forum topic 661).
+    id: 'quick-tools-edge',
+    touches: [],
+    async run(t) {
+      await t.fresh();
+      const side = async () => t.page.evaluate(() => { const r = document.querySelector('[data-testid=quick-rail]')?.getBoundingClientRect(); return r ? (r.left + r.right) / 2 > innerWidth / 2 ? 'right' : 'left' : 'none'; });
+      t.expect((await side()) === 'left', 'the quick tools stand at the left edge by default');
+      await t.page.evaluate(async () => { (await import('/src/app/prefs.ts')).setPrefs({ quickToolsEdge: 'right' }); });
+      await t.wait(400);
+      t.expect((await side()) === 'right', 'with the right edge chosen the rail stands there');
+      await t.shot('quick-tools-edge', { clip: { x: 900, y: 120, width: 540, height: 500 } });
+      await t.page.locator('[data-testid=quick-rail] .slot').first().click({ button: 'right' });
+      t.expect(await t.page.getByText('Move the quick tools to the left edge', { exact: true }).count() === 1, 'the rail\'s menu offers the other edge');
+      await t.keys('Escape');
+      await t.page.evaluate(async () => { (await import('/src/app/prefs.ts')).setPrefs({ quickToolsEdge: 'left' }); });
+    },
+  },
+  {
     // The merged selection toolbar (docs/plan-ui-consistency.md, U3; forum topic 661): fixed commands, a divider, suggestions; edited by right-click.
     id: 'selection-toolbar',
     touches: ['architecture'],

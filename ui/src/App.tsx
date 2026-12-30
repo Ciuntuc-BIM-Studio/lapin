@@ -711,6 +711,7 @@ function Workspace() {
       </div>
       </RibbonSide>
       <PartBoundary part="General tools rail" overlay><RightRail at="right" /></PartBoundary>
+      <PartBoundary part="Quick tools rail (right)" overlay><LeftRail at="right" /></PartBoundary>
       </div>
       <PartBoundary part="Floating toolbar" overlay><FloatingToolbar /></PartBoundary>
       <PartBoundary part="Suggested tools" overlay><SuggestNearCursor /></PartBoundary>

@@ -21352,6 +21352,12 @@ export const VI: Record<string, string> = {
   "Show it when something is selected": "Hiện khi có thứ gì được chọn",
   "Classic bars (the old arrangement)": "Thanh cổ điển (cách sắp xếp cũ)",
   "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Một thanh công cụ nhỏ cạnh vùng chọn: Di chuyển, Sao chép, Xoay, Đối xứng, Xóa và Thuộc tính, một đường phân cách, rồi đến các công cụ bạn thường bấm tiếp theo, chỉ được đếm trên máy tính này (không gửi gì đi). Nhấp chuột phải vào đó để thêm, gỡ hoặc sắp xếp lại các nút và đường phân cách. Thanh cổ điển đưa trở lại thanh công cụ bảy nút và các gợi ý trên thanh công cụ nổi, tách biệt.",
+  // UI consistency U4 (forum 661)
+  "Quick tools edge": "Cạnh của công cụ nhanh",
+  "At the left edge": "Ở cạnh trái",
+  "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Thanh công cụ nhanh nằm ở một cạnh cửa sổ, không bao giờ nằm trên bản vẽ. Thanh này hiện khi công cụ nhanh được đặt là thanh.",
+  "Move the quick tools to the right edge": "Chuyển công cụ nhanh sang cạnh phải",
+  "Move the quick tools to the left edge": "Chuyển công cụ nhanh sang cạnh trái",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

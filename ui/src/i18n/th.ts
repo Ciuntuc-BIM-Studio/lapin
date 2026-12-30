@@ -6305,7 +6305,7 @@ export const TH: Record<string, string> = {
   "In the command line": "ในบรรทัดคำสั่ง",
   "A button": "ปุ่ม",
   "Docked": "ยึดติด",
-  "Browser folds to a rail": "ตัวสำรวจพับเป็นแถบ",
+  "Browser folds to a rail": "ตัวสำรวจพับเป็นแถบ.",
   "Both fold": "พับทั้งสอง",
   "Property rows": "แถวคุณสมบัติ",
   "Normal": "ปกติ",
@@ -21330,6 +21330,12 @@ export const TH: Record<string, string> = {
   "Show it when something is selected": "แสดงเมื่อมีบางสิ่งถูกเลือก",
   "Classic bars (the old arrangement)": "แถบแบบคลาสสิก (การจัดวางแบบเดิม)",
   "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "แถบเครื่องมือเล็กๆ หนึ่งแถบข้างสิ่งที่เลือก: ย้าย, คัดลอก, หมุน, สะท้อน, ลบ และคุณสมบัติ, เส้นแบ่ง, แล้วตามด้วยเครื่องมือที่คุณมักกดต่อไป นับบนคอมพิวเตอร์เครื่องนี้เท่านั้น (ไม่มีการส่งข้อมูลใดๆ) คลิกขวาที่แถบเพื่อเพิ่ม นำออก หรือจัดลำดับปุ่มและเส้นแบ่งใหม่ แถบแบบคลาสสิกจะนำแถบเจ็ดปุ่มและคำแนะนำบนแถบเครื่องมือลอยกลับมา แยกจากกัน.",
+  // UI consistency U4 (forum 661)
+  "Quick tools edge": "ขอบของเครื่องมือด่วน",
+  "At the left edge": "ที่ขอบซ้าย",
+  "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "แถบเครื่องมือด่วนอยู่ที่ขอบหน้าต่าง ไม่เคยอยู่เหนือแบบ จะแสดงเมื่อตั้งเครื่องมือด่วนเป็นแถบ.",
+  "Move the quick tools to the right edge": "ย้ายเครื่องมือด่วนไปที่ขอบขวา",
+  "Move the quick tools to the left edge": "ย้ายเครื่องมือด่วนไปที่ขอบซ้าย",
 };
 
 /** Phrases with a number or a name in them. */

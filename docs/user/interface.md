@@ -162,9 +162,11 @@ While a drawing tool that has several ways of drawing is on, its methods float o
 
 The quick tools are a rail of slots at the window's far left edge, left of the project browser (View → Interface… can float the first nine at the bottom of the view instead, or turn them off). The keys <kbd>1</kbd>–<kbd>9</kbd> start the first nine; the rail is not limited to nine: it lists as many slots as you fill, as many as fit the window's height, and a **⋯** button at its foot opens the rest as a menu. The tools after the ninth have no number key. Four more stand after the ninth, for every workspace: **Script** (the Python editor), **Graphs**, **Text** (the annotation text) and **Table** (a table on the view, like the one on the Draft tab), when your edition has them; they have no number key, and their tooltips give their names and keys (<kbd>TX</kbd>, <kbd>TT</kbd>). A rail you set yourself keeps its tools as they are; **Reset quick tools** brings these back. Each workspace has its own: they start as your edition gives them, and you choose them yourself:
 
+![The quick tools rail at the right edge](shots/quick-tools-edge.webp)
+
 - drag a tool from the ribbon onto a slot. A tool stands in one slot only, so it leaves the one it was in;
 - drag one slot onto another to swap them;
-- right-click a slot: **Choose a tool…**, **Empty this slot** or **Reset quick tools**;
+- right-click a slot: **Choose a tool…**, **Empty this slot**, **Reset quick tools** or **Move the quick tools to the right edge** (**View → Interface… → Quick tools edge** does the same; the rail stands at a window edge, never over the drawing);
 - **Tools → Quick tools…** sets the slots from lists (**Add a slot** gives it one more, up to 40), and **Reset to the edition's** brings back your edition's own.
 - a tool that places elements of a type (a wall, a door, a floor, a stair…) can hold one of the project's types: choose it in the slot's right-click menu, or beside the tool in **Tools → Quick tools…**. The slot then shows the type's name, and pressing it starts the tool with that type, so one slot can hold the brick walls and another the partitions. The type is kept by its name: the slot works in every project with a type of that name, and in one without it the tool takes its current type.
 

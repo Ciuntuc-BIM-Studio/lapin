@@ -15207,6 +15207,12 @@ export const LO: Record<string, string> = {
   "Show it when something is selected": "ສະແດງເມື່ອມີບາງຢ່າງຖືກເລືອກ",
   "Classic bars (the old arrangement)": "ແຖບແບບດັ້ງເດີມ (ການຈັດວາງເກົ່າ)",
   "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "ແຖບເຄື່ອງມືນ້ອຍໜຶ່ງຢູ່ຂ້າງສິ່ງທີ່ເລືອກ: ຍ້າຍ, ສຳເນົາ, ໝຸນ, ພິກກະຈົກ, ລຶບ ແລະ ຄຸນສົມບັດ, ເສັ້ນແບ່ງ, ແລ້ວຕາມດ້ວຍເຄື່ອງມືທີ່ທ່ານມັກກົດຕໍ່ໄປ, ນັບຢູ່ໃນຄອມພິວເຕີນີ້ເທົ່ານັ້ນ (ບໍ່ມີຫຍັງຖືກສົ່ງ). ຄລິກຂວາໃສ່ມັນເພື່ອເພີ່ມ, ເອົາອອກ ຫຼື ຈັດລຽງປຸ່ມ ແລະ ເສັ້ນແບ່ງຄືນໃໝ່. ແຖບແບບດັ້ງເດີມຈະນຳແຖບເຈັດປຸ່ມ ແລະ ຄຳແນະນຳຢູ່ແຖບລອຍກັບຄືນມາ, ແຍກຈາກກັນ.",
+  // UI consistency U4 (forum 661)
+  "Quick tools edge": "ຂອບຂອງເຄື່ອງມືດ່ວນ",
+  "At the left edge": "ທີ່ຂອບຊ້າຍ",
+  "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "ແຖບເຄື່ອງມືດ່ວນຢູ່ທີ່ຂອບຂອງໜ້າຕ່າງ, ບໍ່ເຄີຍຢູ່ເທິງແບບ. ມັນສະແດງເມື່ອຕັ້ງເຄື່ອງມືດ່ວນເປັນແຖບ.",
+  "Move the quick tools to the right edge": "ຍ້າຍເຄື່ອງມືດ່ວນໄປຂອບຂວາ",
+  "Move the quick tools to the left edge": "ຍ້າຍເຄື່ອງມືດ່ວນໄປຂອບຊ້າຍ",
 };
 
 /** Phrases with a number or a name in them. */

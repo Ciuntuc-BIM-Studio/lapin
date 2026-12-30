@@ -21663,6 +21663,12 @@ export const JA: Record<string, string> = {
   "Show it when something is selected": "何かを選択したときに表示",
   "Classic bars (the old arrangement)": "従来のバー(以前の配置)",
   "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "選択の横に小さなツールバーを1つ表示します。移動、コピー、回転、鏡像、削除、プロパティ、区切り、続けてよく次に押すツールが並びます(このコンピューター上でのみ集計され、何も送信されません)。右クリックしてボタンや区切りを追加、削除、並べ替えできます。従来のバーでは、7つのボタンのツールバーと、フローティングツールバー上の提案が別々に戻ります。",
+  // UI consistency U4 (forum 661)
+  "Quick tools edge": "クイックツールの端",
+  "At the left edge": "左端",
+  "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "クイックツールのレールはウィンドウの端に置かれ、図面の上には表示されません。クイックツールをレールに設定すると表示されます。",
+  "Move the quick tools to the right edge": "クイックツールを右端に移動",
+  "Move the quick tools to the left edge": "クイックツールを左端に移動",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

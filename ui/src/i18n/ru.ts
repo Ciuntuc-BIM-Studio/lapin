@@ -21308,6 +21308,12 @@ export const RU: Record<string, string> = {
   "Show it when something is selected": "Показывать, когда что-то выбрано",
   "Classic bars (the old arrangement)": "Классические панели (прежнее расположение)",
   "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Одна небольшая панель инструментов рядом с выбранным объектом: Переместить, Копировать, Повернуть, Зеркало, Удалить и Свойства, разделитель, затем инструменты, которые вы обычно нажимаете следом, подсчитанные только на этом компьютере (ничего не отправляется). Щёлкните по ней правой кнопкой, чтобы добавить, убрать или переставить кнопки и разделители. Классические панели возвращают панель из семи кнопок и подсказки на плавающей панели, по отдельности.",
+  // UI consistency U4 (forum 661)
+  "Quick tools edge": "Край быстрых инструментов",
+  "At the left edge": "У левого края",
+  "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Панель быстрых инструментов стоит у края окна, никогда не поверх чертежа. Она показывается, когда быстрые инструменты настроены как панель.",
+  "Move the quick tools to the right edge": "Переместить быстрые инструменты к правому краю",
+  "Move the quick tools to the left edge": "Переместить быстрые инструменты к левому краю",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

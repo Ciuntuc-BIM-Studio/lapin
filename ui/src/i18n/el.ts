@@ -21273,6 +21273,12 @@ export const EL: Record<string, string> = {
   "Show it when something is selected": "Εμφάνιση όταν είναι επιλεγμένο κάτι",
   "Classic bars (the old arrangement)": "Κλασικές γραμμές (η παλιά διάταξη)",
   "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Μία μικρή γραμμή εργαλείων δίπλα στην επιλογή: Μετακίνηση, Αντιγραφή, Περιστροφή, Συμμετρία, Διαγραφή και Ιδιότητες, ένας διαχωριστής, και μετά τα εργαλεία που συνήθως πατάτε στη συνέχεια, μετρημένα μόνο σε αυτόν τον υπολογιστή (δεν στέλνεται τίποτα). Κάντε δεξί κλικ πάνω της για να προσθέσετε, να αφαιρέσετε ή να αναδιατάξετε κουμπιά και διαχωριστές. Οι κλασικές γραμμές επαναφέρουν τη γραμμή των επτά κουμπιών και τις προτάσεις στη μετακινούμενη γραμμή εργαλείων, ξεχωριστά.",
+  // UI consistency U4 (forum 661)
+  "Quick tools edge": "Άκρη των γρήγορων εργαλείων",
+  "At the left edge": "Στην αριστερή άκρη",
+  "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Η στήλη των γρήγορων εργαλείων βρίσκεται σε μια άκρη του παραθύρου, ποτέ πάνω από το σχέδιο. Εμφανίζεται όταν τα γρήγορα εργαλεία έχουν οριστεί ως στήλη.",
+  "Move the quick tools to the right edge": "Μετακίνηση των γρήγορων εργαλείων στη δεξιά άκρη",
+  "Move the quick tools to the left edge": "Μετακίνηση των γρήγορων εργαλείων στην αριστερή άκρη",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -21308,6 +21308,12 @@ export const UK: Record<string, string> = {
   "Show it when something is selected": "Показувати, коли щось вибрано",
   "Classic bars (the old arrangement)": "Класичні панелі (попереднє розташування)",
   "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Одна невелика панель інструментів біля вибраного: Перемістити, Копіювати, Повернути, Дзеркало, Видалити та Властивості, роздільник, потім інструменти, які ви зазвичай натискаєте далі, підраховані лише на цьому комп'ютері (нічого не надсилається). Клацніть по ній правою кнопкою, щоб додати, прибрати або переставити кнопки та роздільники. Класичні панелі повертають панель із семи кнопок і підказки на плаваючій панелі, окремо.",
+  // UI consistency U4 (forum 661)
+  "Quick tools edge": "Край швидких інструментів",
+  "At the left edge": "Біля лівого краю",
+  "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Панель швидких інструментів стоїть біля краю вікна, ніколи не поверх креслення. Вона показується, коли швидкі інструменти налаштовано як панель.",
+  "Move the quick tools to the right edge": "Перемістити швидкі інструменти до правого краю",
+  "Move the quick tools to the left edge": "Перемістити швидкі інструменти до лівого краю",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

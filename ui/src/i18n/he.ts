@@ -21430,6 +21430,12 @@ export const HE: Record<string, string> = {
   "Show it when something is selected": "הצג כשנבחר משהו",
   "Classic bars (the old arrangement)": "סרגלים קלאסיים (הסידור הישן)",
   "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "סרגל כלים קטן ליד הבחירה: הזז, העתק, סובב, שקף, מחק ומאפיינים, מחיצה, ואז הכלים שבדרך כלל תלחץ עליהם אחר כך, הנספרים במחשב זה בלבד (שום דבר לא נשלח). לחץ עליו לחיצה ימנית כדי להוסיף, להסיר או לסדר מחדש כפתורים ומפרידים. הסרגלים הקלאסיים מחזירים את סרגל שבעת הכפתורים ואת ההצעות בסרגל הכלים הצף, בנפרד.",
+  // UI consistency U4 (forum 661)
+  "Quick tools edge": "קצה הכלים המהירים",
+  "At the left edge": "בקצה השמאלי",
+  "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "פס הכלים המהירים עומד בקצה החלון, אף פעם לא מעל השרטוט. הוא מוצג כשהכלים המהירים מוגדרים כפס.",
+  "Move the quick tools to the right edge": "העבר את הכלים המהירים לקצה הימני",
+  "Move the quick tools to the left edge": "העבר את הכלים המהירים לקצה השמאלי",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

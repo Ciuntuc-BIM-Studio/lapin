@@ -196,6 +196,8 @@ export interface Prefs {
   selectionBar: string[] | null;
   /** The old arrangement (kept a release, docs/plan-ui-consistency.md): the selection toolbar with its seven fixed buttons, and Suggest tools on the floating toolbar, apart. Off: one merged toolbar. */
   classicBars: boolean;
+  /** The edge the docked Quick tools rail stands at (docs/plan-ui-consistency.md, U4): the left (default) or the right, beside the window's edge; never over the drawing. */
+  quickToolsEdge: 'left' | 'right';
   healthRadar: boolean;
   microTips: boolean;
   quickWalkSplit: boolean;
@@ -339,6 +341,7 @@ export const DEFAULT_PREFS: Prefs = {
   modifyTab: true,
   selectionBar: null,
   classicBars: false,
+  quickToolsEdge: 'left',
   modifyTabGo: false,
   iconPalette: 'default',
   methodPalettePos: null,
@@ -436,6 +439,7 @@ export function readPrefs(stored: unknown): Prefs {
     modifyTab: o.modifyTab !== false,
     selectionBar: readBar(o.selectionBar),
     classicBars: o.classicBars === true,
+    quickToolsEdge: o.quickToolsEdge === 'right' ? 'right' : 'left',
     modifyTabGo: o.modifyTabGo === true,
     iconColours: pick(o.iconColours, ['off', 'discipline'] as const, d.iconColours),
     iconPalette: pick(o.iconPalette, ['default', 'safe'] as const, d.iconPalette),

@@ -15153,6 +15153,12 @@ export const PL: Record<string, string> = {
   "Show it when something is selected": "Pokaż go, gdy coś jest zaznaczone",
   "Classic bars (the old arrangement)": "Klasyczne paski (stary układ)",
   "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Jeden mały pasek narzędzi przy zaznaczeniu: Przesuń, Kopiuj, Obróć, Lustro, Usuń i Właściwości, separator, a potem narzędzia, których zwykle używasz w następnej kolejności, liczone tylko na tym komputerze (nic nie jest wysyłane). Kliknij go prawym przyciskiem, aby dodać, usunąć lub zmienić kolejność przycisków i separatorów. Klasyczne paski przywracają pasek z siedmioma przyciskami i sugestie na pływającym pasku, osobno.",
+  // UI consistency U4 (forum 661)
+  "Quick tools edge": "Krawędź szybkich narzędzi",
+  "At the left edge": "Przy lewej krawędzi",
+  "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Pasek szybkich narzędzi stoi przy krawędzi okna, nigdy nad rysunkiem. Pojawia się, gdy szybkie narzędzia są ustawione jako pasek.",
+  "Move the quick tools to the right edge": "Przenieś szybkie narzędzia do prawej krawędzi",
+  "Move the quick tools to the left edge": "Przenieś szybkie narzędzia do lewej krawędzi",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

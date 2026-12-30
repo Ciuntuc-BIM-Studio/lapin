@@ -39,6 +39,11 @@ describe('the saved settings of the two old toolbars', () => {
     expect(readPrefs({ flowChosen: true, selectionToolbar: false })).toMatchObject({ selectionToolbar: false });
     expect(readPrefs({ flowChosen: true, selectionToolbar: true })).toMatchObject({ selectionToolbar: true, suggestTools: false });
   });
+  it('keep the Quick tools edge, the left by default', () => {
+    expect(readPrefs({}).quickToolsEdge).toBe('left');
+    expect(readPrefs({ quickToolsEdge: 'right' }).quickToolsEdge).toBe('right');
+    expect(readPrefs({ quickToolsEdge: 'top' }).quickToolsEdge).toBe('left');
+  });
   it('keep the list and the classic switch', () => {
     expect(readPrefs({})).toMatchObject({ selectionBar: null, classicBars: false });
     expect(readPrefs({ selectionBar: ['modify.move', D, 'app.delete'], classicBars: true })).toMatchObject({ selectionBar: ['modify.move', D, 'app.delete'], classicBars: true });

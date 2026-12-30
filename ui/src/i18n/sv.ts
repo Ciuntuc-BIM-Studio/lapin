@@ -21330,6 +21330,12 @@ export const SV: Record<string, string> = {
   "Show it when something is selected": "Visa det när något är markerat",
   "Classic bars (the old arrangement)": "Klassiska fält (den gamla uppsättningen)",
   "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Ett litet verktygsfält vid markeringen: Flytta, Kopiera, Rotera, Spegla, Ta bort och Egenskaper, en avdelare, sedan de verktyg du vanligtvis trycker på härnäst, räknade endast på den här datorn (inget skickas). Högerklicka på det för att lägga till, ta bort eller ordna om knappar och avdelare. Klassiska fält ger tillbaka verktygsfältet med sju knappar och förslagen i det flytande verktygsfältet, separat.",
+  // UI consistency U4 (forum 661)
+  "Quick tools edge": "Snabbverktygens kant",
+  "At the left edge": "Vid vänsterkanten",
+  "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Snabbverktygsraden står vid en fönsterkant, aldrig över ritningen. Den visas när Snabbverktyg är inställda på en rad.",
+  "Move the quick tools to the right edge": "Flytta snabbverktygen till högerkanten",
+  "Move the quick tools to the left edge": "Flytta snabbverktygen till vänsterkanten",
 };
 
 /** Phrases with a number or a name in them. */
