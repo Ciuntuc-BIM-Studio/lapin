@@ -14,6 +14,8 @@ import { hideHere, isolateHere } from '../viewport/viewTemporary';
 import { startCommand } from '../viewport/cad/session';
 import { toggleQuickWalk } from '../app/quickWalk';
 import { SectionIcon } from '../icons';
+import './selectionMenu'; // registers the selection's providers
+import { selectionCommandList } from './selectionCommands';
 
 export interface PieSector {
   id: string;
@@ -59,9 +61,9 @@ function runTool(id: string): void {
 }
 
 /** Pure sector builder (8 sectors around 360°), adapted to selection state; `command` names whose keys the sector shows. */
-export function pieSectors(hasSelection: boolean): PieSector[] {
+export function pieSectors(hasSelection: boolean, applies: (sector: string) => boolean = () => true): PieSector[] {
   if (hasSelection) {
-    return [
+    return ([
       { id: 'move', label: 'Move', command: 'modify.move', icon: Move, run: () => void startCommand('MOVE') },
       { id: 'copy', label: 'Copy', command: 'modify.copy', icon: Copy, run: () => void startCommand('COPY') },
       { id: 'rotate', label: 'Rotate', command: 'modify.rotate', icon: RotateCw, run: () => void startCommand('ROTATE') },
@@ -71,7 +73,7 @@ export function pieSectors(hasSelection: boolean): PieSector[] {
       { id: 'zoomSel', label: 'Zoom selection', command: 'app.zoomSelection', icon: Maximize, run: () => runCommand('app.zoomSelection') },
       // The Delete key's own command: a sheet's viewports, a roof window's grip and the dependents' question as it asks them.
       { id: 'delete', label: 'Delete', command: 'app.delete', icon: Trash2, run: () => runCommand('app.delete') },
-    ];
+    ] as PieSector[]).filter((s) => applies(s.id));
   }
   return [
     { id: 'wall', label: 'Wall', command: 'architecture.wall', icon: Box, run: () => runTool('architecture.wall') },
@@ -83,6 +85,13 @@ export function pieSectors(hasSelection: boolean): PieSector[] {
     { id: 'walk', label: 'Walk in 3D', icon: Footprints, run: toggleQuickWalk },
     { id: 'zoomFit', label: 'Zoom fit', command: 'app.zoomFit', icon: Maximize, run: () => runCommand('app.zoomFit') },
   ];
+}
+
+/** The sectors the one command list (selectionCommands.ts) has for the selection: Move, Copy and Rotate are those the Modify tools offer, Delete what can be deleted. */
+function appliesToSelection(): (sector: string) => boolean {
+  const tools = new Set(selectionCommandList(['modify', 'delete']).map((c) => c.item.label));
+  const need: Record<string, string> = { move: 'Move', copy: 'Copy', rotate: 'Rotate', delete: 'Delete' };
+  return (id) => !need[id] || tools.has(need[id]);
 }
 
 const RADIUS = 88;
@@ -101,7 +110,7 @@ export function PieMenu() {
   }, [open]);
 
   if (!open) return null;
-  const sectors = pieSectors(hasSelection);
+  const sectors = pieSectors(hasSelection, hasSelection ? appliesToSelection() : undefined);
   return (
     <div className="pie-backdrop" role="presentation" onPointerDown={(e) => { if (e.target === e.currentTarget) closePieMenu(); }}>
       <div className="pie-ring" role="menu" aria-label="Radial menu" data-testid="pie-menu" style={{ left: x, top: y }}>

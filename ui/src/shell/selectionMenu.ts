@@ -24,8 +24,11 @@ import { hideSelection, isolateSelection, resetTemporary, temporaryOn, useTempor
 import { useScope } from '../platform/scope';
 import type { MenuItem } from './ContextMenu';
 import type { NodeDto, RelationDto } from '../engine/protocol';
-import { bindingText } from '../app/commands';
-import { modifyItems } from './modifyMenu';
+import { bindingText, runCommand } from '../app/commands';
+import { modifyCommandItems } from './modifyMenu';
+import { registerSelectionProvider, menuItems, type CommandGroupId, type SelectionProvider } from './selectionCommands';
+import { createElement } from 'react';
+import { Trash2 } from 'lucide-react';
 import { offsetMenuItems } from '../viewport/outlineOffset';
 import { SCALE_IMAGE_TOOL, scalableTrace, startScaleImage } from '../modules/drafting/scaleImage';
 import { shapeOpItems } from '../modules/drafting/shapeBooleans';
@@ -288,16 +291,68 @@ export function designOptionItems(): MenuItem[] {
   return items;
 }
 
-export function selectionItems(): MenuItem[] {
+/** Copy to storeys… and Move to storey…, when something selected can be copied to another storey. */
+export function storeyItems(): MenuItem[] {
   const { selected } = useUi.getState();
-  const storeys: MenuItem[] = copyable(selected, useSession.getState().nodes).length ? [
+  return copyable(selected, useSession.getState().nodes).length ? [
     { label: 'Copy to storeys…', onSelect: () => useUi.setState({ dialog: 'copyToStoreys' }) },
     { label: 'Move to storey…', onSelect: () => useUi.setState({ dialog: 'moveToStorey' }) },
   ] : [];
-  const drawable = drawableElement(selected, useSession.getState().nodes);
-  // Its views (decision 579): those it has, opened, and the ones it can have, made (elementView.roles).
-  const shop: MenuItem[] = drawable ? [{ label: 'Make drawing…', onSelect: () => useUi.setState({ dialog: 'shopDrawing' }) }, { label: 'Element views…', onSelect: () => void openElementViews(drawable) }] : [];
-  return [...modifyItems(bindingText), ...offsetMenuItems(), ...letLabelsMoveItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...exportSelectionItems(), ...designOptionItems(), ...wallFromSolidsItems(), ...wallDirectionItems(), ...beamUnderItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...savePartItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
+}
+
+/** Make drawing… and Element views… for one element that can have them (decision 579): its views, those it has opened, those it can have made. */
+export function shopItems(): MenuItem[] {
+  const drawable = drawableElement(useUi.getState().selected, useSession.getState().nodes);
+  return drawable ? [{ label: 'Make drawing…', onSelect: () => useUi.setState({ dialog: 'shopDrawing' }) }, { label: 'Element views…', onSelect: () => void openElementViews(drawable) }] : [];
+}
+
+/** Zoom selection, for anything selected. */
+export function zoomSelectionItems(): MenuItem[] {
+  return useUi.getState().selected.length ? [{ label: 'Zoom selection', shortcut: bindingText('app.zoomSelection').split(', ')[0] || undefined, onSelect: () => runCommand('app.zoomSelection') }] : [];
+}
+
+/** Delete, for what can be edited (the Delete key's own command, which asks what depends on it). */
+export function deleteItems(): MenuItem[] {
+  const { selected } = useUi.getState();
+  const nodes = useSession.getState().nodes;
+  if (!selected.length || !selected.every((id) => nodes.get(id)?.editable)) return [];
+  return [{ label: 'Delete', shortcut: bindingText('app.delete').split(', ')[0] || undefined, icon: createElement(Trash2, { size: 14, strokeWidth: 1.5 }), onSelect: () => runCommand('app.delete') }];
+}
+
+/**
+ * The providers of the one command list (selectionCommands.ts), in the order the right-click menu has always had; each belongs to a
+ * group of the Modify tab. The right-click menu is the list's menu part.
+ */
+const provide = (id: string, group: CommandGroupId, items: () => MenuItem[], more: Partial<SelectionProvider> = {}) => registerSelectionProvider({ id, group, items, ...more });
+provide('modify', 'move', () => modifyCommandItems(bindingText), { submenu: 'Modify' });
+provide('offsetOutline', 'shape', offsetMenuItems);
+provide('letLabelsMove', 'arrange', letLabelsMoveItems);
+provide('scaleImage', 'shape', scaleImageItems);
+provide('group', 'arrange', groupItems);
+provide('storeys', 'move', storeyItems);
+provide('shop', 'view', shopItems);
+provide('export', 'arrange', exportSelectionItems);
+provide('options', 'type', designOptionItems);
+provide('wallFromSolids', 'shape', wallFromSolidsItems);
+provide('wallDirection', 'shape', wallDirectionItems);
+provide('beamUnder', 'shape', beamUnderItems);
+provide('finishEdges', 'shape', finishEdgesItems);
+provide('explodeRoof', 'shape', explodeRoofItems);
+provide('savePart', 'arrange', savePartItems);
+provide('createSimilar', 'move', createSimilarItems);
+provide('shapeOps', 'shape', shapeOpItems);
+provide('similar', 'type', similarItems);
+provide('editType', 'type', editTypeItems);
+provide('editSketch', 'shape', editSketchItems);
+provide('history', 'type', historyItems);
+// Not in the right-click menu (the 3D menu has Hide and Isolate of its own, and Delete is a key): the Modify tab and the Quad have them.
+provide('temporary', 'view', temporaryItems, { menu: false });
+provide('zoomSelection', 'view', zoomSelectionItems, { menu: false });
+provide('delete', 'delete', deleteItems, { menu: false });
+
+/** What the right-click menu offers for the selection: the one command list's menu part. */
+export function selectionItems(): MenuItem[] {
+  return menuItems();
 }
 
 /** Let it move with the others, on the right-click menu when the selection holds a text or a tag placed by hand. */
