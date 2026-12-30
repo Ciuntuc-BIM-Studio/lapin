@@ -8,7 +8,7 @@ import architectureProperties from '../../modules/architecture/props/properties.
 import wallLayout from '../../modules/architecture/props/wall.json';
 
 const registry = mergeRegistries(registryOf(shellProperties), registryOf(architectureProperties));
-const ROWS = new Set(['layer', 'storey', 'baseOffset', 'baseElevation', 'pinned', 'linkedTo', 'type', 'buildUp', 'ownMaterial', 'thickness', 'height', 'length', 'axisLength', 'referenceLine', 'referenceOffset', 'arcRise', 'lean', 'leanFrom', 'leanOpenings', 'profile', 'layersRun', 'top', 'topOffset', 'finishedFloor']);
+const ROWS = new Set(['layer', 'storey', 'baseOffset', 'baseElevation', 'pinned', 'linkedTo', 'type', 'buildUp', 'ownMaterial', 'thickness', 'height', 'length', 'axisLength', 'referenceLine', 'referenceOffset', 'arcRise', 'arcRadius', 'arcAngle', 'lean', 'leanFrom', 'leanOpenings', 'profile', 'layersRun', 'top', 'topOffset', 'finishedFloor']);
 const base = () => resolveLayout(wallLayout, registry, { rows: ROWS, sections: ['autoJoin'], fields: ['height', 'cutPriority'] });
 const names = (items: readonly LayoutItem[]) => items.map((i) => (i.kind === 'section' ? `@${i.id}` : i.name));
 const geometry = (r: ReturnType<typeof base>) => names(r.tabs.model?.main.basic?.find((g) => g.label === 'Geometry')?.items ?? []);

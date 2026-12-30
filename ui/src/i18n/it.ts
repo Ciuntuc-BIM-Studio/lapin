@@ -15153,6 +15153,12 @@ export const IT: Record<string, string> = {
   "In capitals": "In maiuscolo",
   "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Un campo data accetta un proprio modello dopo i due punti: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
   "Date pattern": "Modello di data",
+  // GitHub #387: a curved wall's radius and angle.
+  "Arc radius": "Raggio dell'arco",
+  "Arc angle": "Angolo dell'arco",
+  "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Il raggio dell'arco sulla linea di riferimento del muro (altrimenti sul suo asse). Digitane uno e il muro mantiene il centro e l'angolo: le estremità si avvicinano o si allontanano dal centro.",
+  "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "L'angolo descritto dall'arco del muro, in gradi. Digitane uno e il muro mantiene il centro e il raggio: la fine (l'inizio quando solo quello è libero) si sposta lungo il cerchio.",
+  "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Clic per digitare l'angolo dell'arco: il muro mantiene centro e raggio, l'estremità libera (altrimenti la fine) ruota lungo il cerchio",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

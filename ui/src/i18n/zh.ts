@@ -15185,6 +15185,12 @@ export const ZH: Record<string, string> = {
   "In capitals": "大写",
   "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "日期字段可在冒号后带上自己的模式：{sheet.date:yyMMdd}、{sheet.date:dd-MMM-yyyy:upper}。",
   "Date pattern": "日期模式",
+  // GitHub #387: a curved wall's radius and angle.
+  "Arc radius": "圆弧半径",
+  "Arc angle": "圆弧角度",
+  "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "圆弧在墙参照线处的半径（没有参照线时为轴线处）。输入一个值，墙保持圆心和角度不变：两端向圆心靠近或远离。",
+  "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "墙的圆弧所转过的角度，单位为度。输入一个值，墙保持圆心和半径不变：终点（仅起点空闲时为起点）沿圆移动。",
+  "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "点击输入圆弧角度：墙保持圆心和半径，其空闲端（否则为终点）沿圆转动",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

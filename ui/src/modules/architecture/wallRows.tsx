@@ -37,7 +37,7 @@ import { WallDataButton } from './JoineryData';
 import { FLOOR_TIP, REVERSE_TIP, THICKNESS_TIP, setLength } from './WallLayers';
 import { LayerTextureFields, LAYER_TEXTURE_TIP } from './LayerTextureFields';
 import { hasPartTextureMap, layerKey } from './layerTexture';
-import { ARC_RISE_TIP, AXIS_LENGTH_TIP, keepsReference, lengthRows, REFERENCE_LENGTH_TIP, referenceLengthField, shownArcRise, type ReferenceLength } from './wallReferenceLength';
+import { ARC_ANGLE_TIP, ARC_RADIUS_TIP, ARC_RISE_TIP, AXIS_LENGTH_TIP, keepsReference, lengthRows, REFERENCE_LENGTH_TIP, referenceLengthField, shownArcAngle, shownArcRadius, shownArcRise, type ReferenceLength } from './wallReferenceLength';
 import { keptReference } from '../../viewport/wallReference';
 import architectureProperties from './props/properties.json';
 import wallLayout from './props/wall.json';
@@ -271,6 +271,30 @@ function ArcRiseRow({ node, name, d }: PropRowProps) {
   return (
     <PropRow d={d} name={name} title={ARC_RISE_TIP} differs={node.editable && rise !== 0} onReset={() => set(0)}>
       <LengthField metres={rise} readOnly={!node.editable} testId="wall-arc-rise" title={ARC_RISE_TIP} onCommit={(v) => set(v ?? 0)} />
+    </PropRow>
+  );
+}
+
+/** Its arc radius (GitHub #387), at the reference line it keeps (else its axis): typed, the centre and the angle stay. A curved wall's only. */
+function ArcRadiusRow({ node, name, d }: PropRowProps) {
+  const radius = shownArcRadius(node);
+  if (radius == null) return null;
+  return (
+    <PropRow d={d} name={name} title={ARC_RADIUS_TIP}>
+      <LengthField metres={radius} min={1e-3} readOnly={!node.editable} testId="wall-arc-radius" title={ARC_RADIUS_TIP}
+        onCommit={(v) => { if (v != null) void execute('architecture.setWallArcRadius', { ids: sameKind(node), radius: v }); }} />
+    </PropRow>
+  );
+}
+
+/** Its arc angle (GitHub #387), degrees: typed, the centre and the radius stay, its end (else its start) moves along the circle. */
+function ArcAngleRow({ node, name, d }: PropRowProps) {
+  const angle = shownArcAngle(node);
+  if (angle == null) return null;
+  return (
+    <PropRow d={d} name={name} title={ARC_ANGLE_TIP}>
+      <NumberField value={Math.round(angle * 1e6) / 1e6} suffix="°" min={0.01} max={359.99} testId="wall-arc-angle" readOnly={!node.editable} title={ARC_ANGLE_TIP}
+        onCommit={(v) => { if (v != null) void execute('architecture.setWallArcAngle', { ids: sameKind(node), angle: v }); }} />
     </PropRow>
   );
 }
@@ -533,7 +557,7 @@ export const WALL_PROPERTIES: PropertyLayoutDef = {
   rows: {
     type: TypeRow, buildUp: BuildUpRow, ownMaterial: OwnMaterialRow,
     thickness: ThicknessRow, height: HeightRow, length: LengthRow, axisLength: AxisLengthRow, referenceLine: ReferenceLineRow, referenceOffset: ReferenceOffsetRow,
-    arcRise: ArcRiseRow, lean: LeanRow, leanFrom: LeanFromRow, leanOpenings: LeanOpeningsRow, profile: ProfileRow, layersRun: LayersRunRow,
+    arcRise: ArcRiseRow, arcRadius: ArcRadiusRow, arcAngle: ArcAngleRow, lean: LeanRow, leanFrom: LeanFromRow, leanOpenings: LeanOpeningsRow, profile: ProfileRow, layersRun: LayersRunRow,
     top: TopRow, topOffset: TopOffsetRow, finishedFloor: FinishedFloorRow,
     startShape: endShapeRow('start'), startAngle: endAngleRow('start'), endShape: endShapeRow('end'), endAngle: endAngleRow('end'), wrapTop: edgeRow(false), wrapBottom: edgeRow(true),
     thicknessTop: ThicknessTopRow, thicknessEnd: ThicknessEndRow, taperFace: TaperFaceRow, taperLayer: TaperLayerRow,

@@ -21347,6 +21347,12 @@ export const RU: Record<string, string> = {
   "In capitals": "Заглавными буквами",
   "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Поле даты принимает собственный образец после двоеточия: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
   "Date pattern": "Образец даты",
+  // GitHub #387: a curved wall's radius and angle.
+  "Arc radius": "Радиус дуги",
+  "Arc angle": "Угол дуги",
+  "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Радиус дуги по опорной линии стены (иначе по её оси). Введите значение, и стена сохранит центр и угол: её концы сместятся к центру или от него.",
+  "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "Угол, который описывает дуга стены, в градусах. Введите значение, и стена сохранит центр и радиус: её конец (её начало, когда свободно только оно) сместится по окружности.",
+  "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Щёлкните, чтобы ввести угол дуги: стена сохраняет центр и радиус, её свободный конец (иначе конец) поворачивается по окружности",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

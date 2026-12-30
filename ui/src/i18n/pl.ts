@@ -15192,6 +15192,12 @@ export const PL: Record<string, string> = {
   "In capitals": "Wielkimi literami",
   "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Pole daty przyjmuje własny wzorzec po dwukropku: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
   "Date pattern": "Wzorzec daty",
+  // GitHub #387: a curved wall's radius and angle.
+  "Arc radius": "Promień łuku",
+  "Arc angle": "Kąt łuku",
+  "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Promień łuku na linii odniesienia ściany (w przeciwnym razie na jej osi). Wpisz wartość, a ściana zachowa środek i kąt: jej końce przesuną się bliżej środka lub dalej od niego.",
+  "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "Kąt, który zakreśla łuk ściany, w stopniach. Wpisz wartość, a ściana zachowa środek i promień: jej koniec (jej początek, gdy tylko on jest wolny) przesunie się po okręgu.",
+  "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Kliknij, aby wpisać kąt łuku: ściana zachowuje środek i promień, jej wolny koniec (w przeciwnym razie koniec) obraca się po okręgu",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

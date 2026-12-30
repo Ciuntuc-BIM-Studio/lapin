@@ -15154,6 +15154,12 @@ export const FR: Record<string, string> = {
   "In capitals": "En majuscules",
   "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Un champ de date prend son propre motif après deux-points : {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
   "Date pattern": "Motif de date",
+  // GitHub #387: a curved wall's radius and angle.
+  "Arc radius": "Rayon de l'arc",
+  "Arc angle": "Angle de l'arc",
+  "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Le rayon de l'arc sur la ligne de référence du mur (sinon sur son axe). Saisissez-en un et le mur garde son centre et son angle : ses extrémités se rapprochent ou s'éloignent du centre.",
+  "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "L'angle que décrit l'arc du mur, en degrés. Saisissez-en un et le mur garde son centre et son rayon : sa fin (son début quand seul celui-ci est libre) se déplace sur le cercle.",
+  "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Cliquez pour saisir l'angle de l'arc : le mur garde son centre et son rayon, son extrémité libre (sinon sa fin) tourne sur le cercle",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

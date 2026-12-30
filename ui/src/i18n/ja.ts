@@ -21702,6 +21702,12 @@ export const JA: Record<string, string> = {
   "In capitals": "大文字で表示",
   "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "日付フィールドはコロンの後に独自のパターンを指定できます：{sheet.date:yyMMdd}、{sheet.date:dd-MMM-yyyy:upper}。",
   "Date pattern": "日付パターン",
+  // GitHub #387: a curved wall's radius and angle.
+  "Arc radius": "円弧の半径",
+  "Arc angle": "円弧の角度",
+  "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "壁の基準線での円弧の半径（基準線がなければ軸での半径）。入力すると、壁は中心と角度を保ち、両端が中心に近づくか離れます。",
+  "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "壁の円弧が回る角度（度）。入力すると、壁は中心と半径を保ち、終点（始点だけが自由なときは始点）が円に沿って動きます。",
+  "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "クリックして円弧の角度を入力: 壁は中心と半径を保ち、自由な端（なければ終点）が円に沿って回ります",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

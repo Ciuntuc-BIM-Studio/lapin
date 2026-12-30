@@ -67,3 +67,26 @@ describe('a curved wall\'s temporary dimensions (forum topic 399)', () => {
     expect([r6(p.x), r6(p.y)]).toEqual([10, 4.15]);
   });
 });
+
+describe('a curved wall\'s angle (GitHub #387)', () => {
+  it('reads the arc\'s sweep about the centre, from the start\'s direction round to the end\'s', () => {
+    const d = by(arcDims(host(), [], {}, 'faces'))['angle'];
+    expect(d.kind).toBe('angle');
+    expect(r6(d.value)).toBe(90);
+    // The quarter circle about (10, 0) runs from due west (π) clockwise to due north (π/2).
+    expect(r6(d.a)).toBe(r6(Math.PI));
+    expect(r6(d.b)).toBe(r6(Math.PI / 2));
+  });
+
+  it('turns its end, else its free start, and refuses a closed or empty arc', async () => {
+    const { angleEndMoves, angleToCommit } = await import('./arcDims');
+    const d = by(arcDims(host(), [], {}, 'faces'))['angle'];
+    expect(angleEndMoves(host())).toBe('end');
+    expect(angleEndMoves(host({ joins: { start: [], end: ['W'], path: [] } }))).toBe('start');
+    expect(angleEndMoves(host({ joins: { start: ['V'], end: ['W'], path: [] } }))).toBe('end');
+    expect(angleToCommit(d, 120)).toBe(120);
+    expect(angleToCommit(d, 90)).toBeNull();
+    expect(angleToCommit(d, 0)).toBeNull();
+    expect(angleToCommit(d, 360)).toBeNull();
+  });
+});

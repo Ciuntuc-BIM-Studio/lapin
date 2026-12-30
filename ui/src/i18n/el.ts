@@ -21312,6 +21312,12 @@ export const EL: Record<string, string> = {
   "In capitals": "Με κεφαλαία",
   "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Ένα πεδίο ημερομηνίας δέχεται δικό του μοτίβο μετά από άνω-κάτω τελεία: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
   "Date pattern": "Μοτίβο ημερομηνίας",
+  // GitHub #387: a curved wall's radius and angle.
+  "Arc radius": "Ακτίνα τόξου",
+  "Arc angle": "Γωνία τόξου",
+  "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Η ακτίνα του τόξου στη γραμμή αναφοράς του τοίχου (αλλιώς στον άξονά του). Πληκτρολογήστε μία και ο τοίχος κρατά το κέντρο και τη γωνία του: τα άκρα του πλησιάζουν ή απομακρύνονται από το κέντρο.",
+  "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "Η γωνία που διαγράφει το τόξο του τοίχου, σε μοίρες. Πληκτρολογήστε μία και ο τοίχος κρατά το κέντρο και την ακτίνα του: το τέλος του (η αρχή του, όταν μόνο αυτή είναι ελεύθερη) κινείται πάνω στον κύκλο.",
+  "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Κάντε κλικ για να πληκτρολογήσετε τη γωνία του τόξου: ο τοίχος κρατά το κέντρο και την ακτίνα του, το ελεύθερο άκρο του (αλλιώς το τέλος του) στρέφεται πάνω στον κύκλο",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

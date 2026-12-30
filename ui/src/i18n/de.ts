@@ -15150,6 +15150,12 @@ export const DE: Record<string, string> = {
   "In capitals": "In Großbuchstaben",
   "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Ein Datumsfeld nimmt nach einem Doppelpunkt sein eigenes Muster: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
   "Date pattern": "Datumsmuster",
+  // GitHub #387: a curved wall's radius and angle.
+  "Arc radius": "Bogenradius",
+  "Arc angle": "Bogenwinkel",
+  "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Der Radius des Bogens an der Bezugslinie der Wand (sonst an ihrer Achse). Geben Sie einen ein, und die Wand behält ihren Mittelpunkt und ihren Winkel: ihre Enden rücken zum Mittelpunkt hin oder von ihm weg.",
+  "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "Der Winkel, den der Bogen der Wand beschreibt, in Grad. Geben Sie einen ein, und die Wand behält ihren Mittelpunkt und ihren Radius: ihr Ende (ihr Anfang, wenn nur dieser frei ist) wandert auf dem Kreis.",
+  "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Klicken, um den Bogenwinkel einzugeben: die Wand behält Mittelpunkt und Radius, ihr freies Ende (sonst ihr Ende) dreht sich auf dem Kreis",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

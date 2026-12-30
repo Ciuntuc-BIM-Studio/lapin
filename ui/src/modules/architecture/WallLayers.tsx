@@ -26,7 +26,7 @@ import { WallDataButton } from './JoineryData';
 import { useEngineQuery } from '../../engine/useEngineQuery';
 import { LayerTextureFields, LAYER_TEXTURE_TIP } from './LayerTextureFields';
 import { hasPartTextureMap, layerKey } from './layerTexture';
-import { ARC_RISE_TIP, AXIS_LENGTH_TIP, keepsReference, lengthRows, REFERENCE_LENGTH_TIP, referenceLengthField, shownArcRise, type ReferenceLength } from './wallReferenceLength';
+import { ARC_ANGLE_TIP, ARC_RADIUS_TIP, ARC_RISE_TIP, AXIS_LENGTH_TIP, keepsReference, lengthRows, REFERENCE_LENGTH_TIP, referenceLengthField, shownArcAngle, shownArcRadius, shownArcRise, type ReferenceLength } from './wallReferenceLength';
 
 /** The finished floor field's tip, one phrase for the translations. */
 export const FLOOR_TIP = 'The top of the finished floor over this wall\'s base (0 to 1 m), where a window or door sill measured from the finished floor starts. Empty: its wall type\'s, else 0.';
@@ -126,6 +126,17 @@ export function WallLayers({ node }: { node: NodeDto }) {
         <dt title={ARC_RISE_TIP}>Arc rise</dt>
         <dd><LengthField metres={shownArcRise(node)} readOnly={!node.editable} testId="wall-arc-rise" title={ARC_RISE_TIP}
           onCommit={(v) => void execute('architecture.setWallArcRise', { ids: sameKind(node), rise: v ?? 0 })} /></dd>
+        {/* GitHub #387: a curved wall's radius (at its reference line, else its axis) and angle; typed, each keeps the centre. */}
+        {shownArcRadius(node) != null && <>
+          <dt title={ARC_RADIUS_TIP}>Arc radius</dt>
+          <dd><LengthField metres={shownArcRadius(node)} min={1e-3} readOnly={!node.editable} testId="wall-arc-radius" title={ARC_RADIUS_TIP}
+            onCommit={(v) => { if (v != null) void execute('architecture.setWallArcRadius', { ids: sameKind(node), radius: v }); }} /></dd>
+        </>}
+        {shownArcAngle(node) != null && <>
+          <dt title={ARC_ANGLE_TIP}>Arc angle</dt>
+          <dd><NumberField value={Math.round(shownArcAngle(node)! * 1e6) / 1e6} suffix="°" min={0.01} max={359.99} readOnly={!node.editable} testId="wall-arc-angle" title={ARC_ANGLE_TIP}
+            onCommit={(v) => { if (v != null) void execute('architecture.setWallArcAngle', { ids: sameKind(node), angle: v }); }} /></dd>
+        </>}
         {/* Its thickness (report #107): its type's build-up; a new one gives it the type with that thickness, made when the project has none. */}
         <dt title={own ? OWN_THICKNESS_TIP : THICKNESS_TIP}>Thickness</dt>
         {node.editable

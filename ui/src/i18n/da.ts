@@ -15187,6 +15187,12 @@ export const DA: Record<string, string> = {
   "In capitals": "Med store bogstaver",
   "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Et datofelt tager sit eget mønster efter et kolon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
   "Date pattern": "Datomønster",
+  // GitHub #387: a curved wall's radius and angle.
+  "Arc radius": "Buens radius",
+  "Arc angle": "Buens vinkel",
+  "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Buens radius ved væggens referencelinje (ellers ved dens akse). Skriv en, og væggen beholder sit centrum og sin vinkel: enderne flytter sig mod eller væk fra centrum.",
+  "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "Den vinkel væggens bue drejer, i grader. Skriv en, og væggen beholder sit centrum og sin radius: dens slutning (dens start, når kun den er fri) flytter sig langs cirklen.",
+  "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Klik for at skrive buens vinkel: væggen beholder sit centrum og sin radius, dens frie ende (ellers dens slutning) drejer langs cirklen",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

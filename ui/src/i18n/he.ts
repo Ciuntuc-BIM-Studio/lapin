@@ -21469,6 +21469,12 @@ export const HE: Record<string, string> = {
   "In capitals": "באותיות גדולות",
   "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "שדה תאריך מקבל תבנית משלו אחרי נקודתיים: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
   "Date pattern": "תבנית תאריך",
+  // GitHub #387: a curved wall's radius and angle.
+  "Arc radius": "רדיוס הקשת",
+  "Arc angle": "זווית הקשת",
+  "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "רדיוס הקשת בקו הייחוס של הקיר (אחרת בציר שלו). הקלד ערך והקיר שומר על המרכז ועל הזווית שלו: קצותיו מתקרבים אל המרכז או מתרחקים ממנו.",
+  "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "הזווית שקשת הקיר מקיפה, במעלות. הקלד ערך והקיר שומר על המרכז ועל הרדיוס שלו: הסוף שלו (ההתחלה, כשרק היא חופשית) נע לאורך המעגל.",
+  "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "לחץ כדי להקליד את זווית הקשת: הקיר שומר על המרכז והרדיוס שלו, הקצה החופשי (אחרת הסוף) מסתובב לאורך המעגל",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
