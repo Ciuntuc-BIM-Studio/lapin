@@ -95,6 +95,7 @@ The history of what was built, decision by decision, is in `docs/history.md`; th
 - Proposed (decisions 1660–1662): automatic dimensions on one line per side, room chains, dimension groups `docs/plan-dimension-chains.md`; plan regions (a part of a plan with its own view range) `docs/plan-plan-regions.md`; one host system, host snaps, EQ, a Host category `docs/plan-hosting.md`
 - Sections, site plans, rooms: `docs/sections.md`, `docs/site-plans.md`, `docs/rooms.md`, `docs/spec-site.md`
 - Escape routes (travel distances, dead ends, exit widths; proposed): `docs/plan-escape-routes.md`; wall type assembly data (built) and bridged layers in the U-value (proposed): `docs/plan-assembly-data.md`
+- UI consistency (a contextual Modify tab beside the tabs, one editable selection toolbar, fixed viewport places, two-column Properties; forum topic 661; proposed, decision 5140): `docs/plan-ui-consistency.md`
 - Trace & Reference (plan underlay with colour and opacity built; any-view reference, Trace toggle, contextual bar proposed): `docs/plan-trace-reference.md`
 - Visibility / Graphics, point clouds: `docs/plan-visibility-graphics.md`; native elements from scans and splats, guided by a local AI (proposed): `docs/plan-scan-to-bim.md`
 - Members from lines (trusses and frames drawn as lines, a profile per line, one assembly; M1 built, decision 3266): `docs/plan-members-from-lines.md`
