@@ -17,6 +17,8 @@ import { findCommand, useCad } from '../viewport/cad/session';
 import { FieldRow } from './PropertiesPanel';
 import { ToolTypePicker } from './ToolPropertiesPanel';
 import { mainFields } from './mainFields';
+import { selectionTag } from './selectionTag';
+import { t } from '../i18n';
 import { toolHint } from './ViewportHud';
 import { localPrompt } from '../viewport/cad/prompts';
 
@@ -105,15 +107,17 @@ function CommandInfo({ name, folded }: { name: string; folded: boolean }) {
 function SelectionInfo({ id, folded }: { id: string; folded: boolean }) {
   const node = useSession((s) => s.nodes.get(id));
   const info = useSession((s) => s.info);
-  const count = useUi((s) => s.selected.length);
+  const selected = useUi((s) => s.selected);
+  const count = selected.length;
+  const nodes = useSession((s) => s.nodes);
   if (!node) return null;
-  const cls = info?.nodeTypes.find((t) => t.type === node.type);
+  const tag = selectionTag(selected.map((i) => { const n = nodes.get(i); return n ? info?.nodeTypes.find((c) => c.type === n.type)?.label ?? n.type : ''; }).filter(Boolean));
+  const cls = info?.nodeTypes.find((c) => c.type === node.type);
   const fields = node.editable ? mainFields(cls?.fields, node.props, INFO_BAR_FIELDS) : [];
   return (
     <>
       <span className="info-bar-what">
-        <b data-i18n-ctx="class">{cls?.label ?? node.type}</b>
-        {count > 1 && <span className="muted" data-no-i18n> · {count}</span>}
+        {tag.kind === 'mixed' ? <b data-no-i18n>{count} {t('elements')}</b> : <><b data-i18n-ctx="class">{cls?.label ?? node.type}</b>{count > 1 && <span className="muted" data-no-i18n> · {count}</span>}</>}
         <span className="muted small" data-no-i18n> {node.name}</span>
       </span>
       {!folded && fields.length > 0 && <dl className="fields info-bar-fields">{fields.map((f) => <FieldRow key={f.key} node={node} field={f} />)}</dl>}

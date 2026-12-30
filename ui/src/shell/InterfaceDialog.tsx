@@ -18,7 +18,7 @@ import { setRibbonOpen, useRibbonOpen } from '../app/ribbonOpen';
 import { setPrefs, usePrefs, UI_TEXT_DEFAULT, UI_TEXT_MAX, UI_TEXT_MIN, UI_TEXT_STEP } from '../app/prefs';
 import { resetUiText, setUiTextSize } from '../app/uiTextSize';
 import { resetLearned } from '../app/toolSuggest';
-import { RAIL_PLACES, RIBBON_PLACES, allBarTools, barOf, clearFloatingBar, placeOf, railPlaceOf, setRailPlace, setRibbonPlace, useRibbonDock, type RailPlace, type RibbonPlace } from '../app/ribbonDock';
+import { RAIL_PLACES, RIBBON_PLACES, allBarTools, barOf, clearFloatingBar, placeOf, railPlaceOf, setFloatingBarClosed, setRailPlace, setRibbonPlace, useRibbonDock, type RailPlace, type RibbonPlace } from '../app/ribbonDock';
 import { bindingText } from '../app/commands';
 import { useDialogFrames } from './dialogFrameState';
 import { setProjectMapOpen, useProjectMapShown } from './projectMapState';
@@ -143,6 +143,7 @@ export function InterfaceDialog() {
             <div className="part-row" data-testid="floating-bar-row">
               <span className="part-label">Floating toolbar</span>
               <div className="seg small" role="group" aria-label="Floating toolbar">
+                <label className="check small"><input type="checkbox" data-field="floating-bar-shown" checked={!bar?.closed} onChange={(e) => setFloatingBarClosed(s.workspace, !e.target.checked)} /> Show the floating toolbar</label>
                 <span className="muted small">{bar && bar.tools.length > 0 ? '' : 'Right-click a ribbon tool → Add to the floating toolbar'}</span>
                 {bar && allBarTools(bar).length > 0 && <button type="button" className="btn" onClick={() => clearFloatingBar(s.workspace)}>Remove</button>}
               </div>

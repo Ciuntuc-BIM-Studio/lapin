@@ -1700,6 +1700,14 @@ button.mode-chip:hover { color: var(--accent); }
 .info-bar-what { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .info-bar-type { min-width: 180px; max-width: 280px; }
 .info-bar-options { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.info-bar-options > * { flex: none; }
+/* A tool's options are the command line's own components: they take the same compact look here (forum topic 661: the Wall tool's options stacked, their buttons full width). */
+.info-bar-options .cad-layer, .info-bar-options .cad-layer > span, .info-bar-options .btn { white-space: nowrap; }
+.info-bar-options .btn { display: inline-flex; width: auto; padding: 3px 8px; font-size: 11px; }
+.info-bar-options label.cad-layer, .info-bar-options span.cad-layer { max-width: none; }
+.info-bar-options span.cad-layer select { max-width: 220px; }
+.info-bar-options select.cad-layer { max-width: 260px; }
+.info-bar-options .cad-opt { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: none; }
 .info-bar-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .info-bar-fields dd { margin: 0 6px 0 0; }
 .info-bar-prompt { display: inline-flex; align-items: center; gap: 4px; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

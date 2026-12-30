@@ -6,6 +6,7 @@
  * prompt goes in the command line, the length and angle inputs.
  */
 
+import { layoutPartOn, useLayoutStyle } from '../../app/layoutStyle';
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboard, type PointerEvent as ReactPointer } from 'react';
 import { DrawFillBar } from './DrawFillBar';
 import { FILL_COMMANDS } from './drawFill';
@@ -51,6 +52,8 @@ export function CadPrompt({ inline }: { inline?: boolean }) {
   const thinLines = useDisplay((s) => s.thinLines);
   const view = useUi((s) => s.view);
   const promptHere = useInterface((s) => s.parts.prompt === 'commandLine');
+  // With the Info bar open, the tool's options stand there once (forum topic 661), not again here.
+  const optionsInBar = useLayoutStyle((s) => layoutPartOn(s, 'infoBar') && !s.infoBarFolded);
   useBindings();
   const layers = useLayers();
   useToolTick((s) => s.n); // Space while a tool is on changes what its hint says (a wall's line)
@@ -70,7 +73,7 @@ export function CadPrompt({ inline }: { inline?: boolean }) {
       {takeAll && <span className="cad-takeall" data-no-i18n>{t('All typing goes to the command line')} · {(bindingText('app.commandLine').split(', ')[0] || '`')} {t('or Esc to leave')}</span>}
       {promptHere && !takeAll && <LiveBar inline />}
       <span className="grow" />
-      {(() => { const Options = findTool(tool)?.options ?? (command ? findCommand(command)?.options : undefined); return Options ? <Options /> : null; })()}
+      {!optionsInBar && (() => { const Options = findTool(tool)?.options ?? (command ? findCommand(command)?.options : undefined); return Options ? <Options /> : null; })()}
       {/* The fill new shapes take, chosen before drawing (in-app report #226, decision 1124). */}
       {command && FILL_COMMANDS.has(command) && <DrawFillBar />}
       <button type="button" className={`cad-toggle${osnap ? ' on' : ''}`} data-testid="snap-toggle" title={`${t('Object snap')}${key('app.osnap')}: ${snaps}. ${t('Right click: which snaps')}`} onClick={() => useCad.setState({ osnap: !osnap })}

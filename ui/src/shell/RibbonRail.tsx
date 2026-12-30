@@ -22,7 +22,7 @@ import { openContextMenu } from './ContextMenu';
 import { usePrefs } from '../app/prefs';
 import { currentContext, suggest, useLearned } from '../app/toolSuggest';
 import {
-  EMPTY_BAR, activeItems, activeTab, addToFloatingBar, allBarTools, barOf, changeBar, clampBar, clearFloatingBar, dividerLabel, isDivider, placeOf, removeFromFloatingBar, setRibbonPlace, tabName, useRibbonDock,
+  EMPTY_BAR, activeItems, activeTab, addToFloatingBar, allBarTools, barOf, changeBar, clampBar, clearFloatingBar, dividerLabel, isDivider, placeOf, removeFromFloatingBar, setFloatingBarClosed, setRibbonPlace, tabName, useRibbonDock,
   withActiveTab, withDivider, withDividerName, withNewTab, withTabName, withoutBarItemAt, withoutTab,
 } from '../app/ribbonDock';
 import { ask, textField } from './AskBox';
@@ -145,6 +145,8 @@ export function FloatingToolbar() {
   const [over, setOver] = useState(false);
   const el = useRef<HTMLDivElement>(null);
   const suggested = useSuggested(kept ? allBarTools(kept) : []);
+  // Closed with its x: gone, tools kept (Interface settings → Floating toolbar shows it again).
+  if (kept?.closed) return null;
   // Pinned tools make the bar; with Suggest tools on it is there for the suggestions too.
   if (!kept && suggested.length === 0) return null;
   const bar = kept ?? EMPTY_BAR;
@@ -227,7 +229,7 @@ export function FloatingToolbar() {
         <button type="button" className="fb-btn" title={bar.collapsed ? 'Expand' : 'Collapse'} aria-label={bar.collapsed ? 'Expand' : 'Collapse'} onClick={() => changeBar(workspace, (b) => ({ ...b, collapsed: !b.collapsed }))}>
           {bar.collapsed ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
         </button>
-        <button type="button" className="fb-btn" title="Remove the floating toolbar" aria-label="Remove the floating toolbar" onClick={() => clearFloatingBar(workspace)}><X size={13} /></button>
+        <button type="button" className="fb-btn" title="Close the floating toolbar (Interface settings shows it again)" aria-label="Close the floating toolbar" onClick={() => setFloatingBarClosed(workspace, true)}><X size={13} /></button>
       </div>
       {!bar.collapsed && (
         <div className="fb-body">

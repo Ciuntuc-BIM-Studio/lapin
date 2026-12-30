@@ -15066,7 +15066,7 @@ export const scenes = [
       await pill.click();
       const pop = page.locator('[data-testid=quick-select-pop]');
       await pop.waitFor({ timeout: 5000 });
-      t.expect(await pop.locator('[data-select-filter]').count() === 5, 'the menu lists BIM elements, CAD drafting, annotations, linked and pinned elements');
+      t.expect(await pop.locator('[data-select-filter]').count() === 6, 'the menu lists BIM elements, CAD drafting, annotations, linked and pinned elements, and building elements before background references');
       t.expect(await pop.locator('[data-select-level]').count() === 7, 'and the selection levels: top, step in by clicks, levels 1 to 3, element, part');
       await pop.locator('[data-select-filter=annotation]').click();
       await t.wait(300);
@@ -22729,6 +22729,13 @@ export const scenes = [
       t.expect(await t.page.locator('[data-testid=floating-suggested] [aria-label=Rotate]').count() === 1, 'Suggest tools shows what follows the last tool, learned on this computer');
       await t.shot('floating-suggested', { clip: { x: 0, y: 0, width: 760, height: 420 } });
       await t.page.evaluate(async () => { (await import('/src/app/toolSuggest.ts')).resetLearned(); (await import('/src/app/prefs.ts')).setPrefs({ suggestTools: false }); });
+      // The x closes the bar where it stands, its tools kept; Interface settings shows it again (forum topic 661).
+      await t.page.locator('[data-testid=floating-toolbar] [aria-label="Close the floating toolbar"]').click();
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-testid=floating-toolbar]').count() === 0, 'the x closes the floating toolbar');
+      await t.page.evaluate(async () => { (await import('/src/app/ribbonDock.ts')).setFloatingBarClosed('all', false); });
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-testid=floating-toolbar] .tool').count() >= 1, 'shown again, it still holds its tool');
       // Back to the defaults for the scenes after.
       await t.page.evaluate(async () => { const m = await import('/src/app/ribbonDock.ts'); m.setRibbonPlace('all', 'top'); m.clearFloatingBar('all'); });
       await t.wait(300);
@@ -22756,6 +22763,9 @@ export const scenes = [
       await t.wait(400);
       t.expect(await t.page.locator('[data-testid=info-bar] [data-testid=info-bar-type]').count() === 1, 'the bar shows the Wall tool\'s type');
       t.expect(await t.page.locator('[data-testid=info-bar-prompt]').count() === 1, 'and the command line\'s prompt, which the command line still shows');
+      t.expect(await t.page.locator('[data-testid="chain-mode-architecture.wall"]').count() === 1, 'the tool\'s options stand in the bar once, not again in the command line (forum topic 661)');
+      const optionBox = await t.page.locator('[data-testid=info-bar] .info-bar-options .btn').first().boundingBox();
+      t.expect(!optionBox || optionBox.width < 220, 'the bar\'s buttons keep their own width, not the bar\'s');
       await t.shot('info-bar-tool', { clip: { x: 0, y: 0, width: 1280, height: 240 } });
       await t.keys('Escape');
       await t.keys('Escape');
