@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { glaserPaths, interfaceLabel, parseSigned, type CondensationCheck } from './thermal';
-import { caseChoice, fmtLambda, fmtMm, fmtMu, fmtPercent, fmtR, fmtSd, fmtU, fmtWhole, isIndicative, parseResistance, type Thermal, type ThermalLayer } from './thermal';
+import { caseChoice, fmtLambda, fmtMm, fmtMu, fmtPercent, fmtR, fmtSd, fmtShift, fmtU, fmtWhole, fmtYie, isIndicative, isMaterialData, parseResistance, type Thermal, type ThermalLayer } from './thermal';
 
 describe('thermal formatting', () => {
   it('shows U and R to three decimals', () => {
@@ -99,5 +99,22 @@ describe('the Glaser check (issue #262)', () => {
     expect(g.p.split(' ')).toHaveLength(3);
     expect(g.planes).toHaveLength(1);
     expect(g.planes[0].x).toBe(50);
+  });
+});
+
+describe('the dynamic characteristics (issue #290)', () => {
+  it('shows a time shift in hours and minutes, and never a small |Yie| as 0', () => {
+    expect(fmtShift(12.218)).toBe('12 h 13 min');
+    expect(fmtShift(5.999)).toBe('6 h 00 min');
+    expect(fmtShift(0)).toBe('0 h 00 min');
+    expect(fmtYie(0.02628)).toBe('0.026');
+    expect(fmtYie(0.00049)).toBe('< 0.001');
+    expect(fmtYie(0.0005)).toBe('0.001');
+    expect(fmtYie(0.000004914)).toBe('< 0.001');
+    expect(fmtYie(0)).toBe('< 0.001');
+  });
+  it('sends the user to the material\'s data for ρ, c and λ, not for studs', () => {
+    expect(['Brick (ρ)', 'Brick (c)', 'Brick (λ)'].every(isMaterialData)).toBe(true);
+    expect(isMaterialData('Wool (studs)')).toBe(false);
   });
 });

@@ -10,6 +10,7 @@ import { execute, query, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
 import { sameKind } from '../../shell/params';
 import { CondensationCheck } from './CondensationCheck';
+import { DynamicThermal } from './DynamicThermal';
 import { caseChoice, caseLabel, fmtLambda, fmtMm, fmtMu, fmtPercent, fmtR, fmtSd, fmtU, fmtWhole, isIndicative, type Thermal, type ThermalSettings } from './thermal';
 
 const INDICATIVE_TITLE = 'An indicative value of Lapin’s: check it.';
@@ -101,6 +102,7 @@ export function ThermalSection({ node }: { node: NodeDto }) {
       )}
       {t.indicative && <p className="muted small"><span>*</span> <span>Includes values that are Lapin’s indicative ones: check them.</span></p>}
       {t.notes.map((n, i) => <p key={i} className="muted small">{n}</p>)}
+      {t.dynamic && <DynamicThermal d={t.dynamic} />}
       <CondensationCheck node={node} />
       <button type="button" className="btn" data-field="thermal-settings" onClick={() => useUi.setState({ dialog: 'thermalSettings' })}>Surface resistances…</button>
     </section>
