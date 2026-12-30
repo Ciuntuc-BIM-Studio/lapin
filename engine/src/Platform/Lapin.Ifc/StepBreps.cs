@@ -100,6 +100,13 @@ public static class StepBreps
                             if (reversed) hole.T.ReverseInPlace();
                             mesh.Append(hole);
                         }
+                // Faced as the file says (each face its surface's way, by its sense); a file that is itself inconsistent (a face wound
+                // against its neighbours, a shell inside out) turned by the one repair extensions' parts get too, when it closes.
+                if (mesh != null && MeshOrientation.Outward(mesh.V, mesh.T).Triangles is { } outward)
+                {
+                    mesh.T.Clear();
+                    mesh.T.AddRange(outward);
+                }
                 meshes[id] = mesh;
             }
             var (faces, read, approx, skipped) = Fidelity(step, id);

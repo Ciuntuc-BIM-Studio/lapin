@@ -36,25 +36,38 @@ public sealed partial class IfcModel
             }).Where(l => l.Count >= 2).ToList();
             var outer = bounds.FindIndex(b => b.Type == "IFCFACEOUTERBOUND");
             if (outer > 0) (loops[0], loops[outer]) = (loops[outer], loops[0]);
-            var face = surface.Type switch
+            // ISO 10303-42 (IFC4 alike): a face faces the way its surface's normal does, the other way when its same_sense is false.
+            // A surface's own triangles face its normal (a plane's axis, a cylinder's or sphere's outside, a NURBS grid's u × v), so
+            // they are turned when the face's sense is false. A face drawn flat by its loops (one on a surface not read as itself)
+            // faces as its outer loop goes, already the face's own way: its sense is not applied again.
+            MeshBuilder face;
+            var bySurface = true;
+            switch (surface.Type)
             {
-                "IFCBSPLINESURFACEWITHKNOTS" or "IFCRATIONALBSPLINESURFACEWITHKNOTS" when loops.Count <= 1 => SplineGrid(surface),
-                "IFCSPHERICALSURFACE" or "IFCTOROIDALSURFACE" => Doubly(loops, surface),
-                "IFCCYLINDRICALSURFACE" or "IFCCONICALSURFACE" or "IFCSURFACEOFREVOLUTION" => Unrolled(loops, Axis2(surface[0])),
-                _ => Planar(loops),
-            };
-            if (!sameSense) face.T.ReverseInPlace();
+                case "IFCBSPLINESURFACEWITHKNOTS" or "IFCRATIONALBSPLINESURFACEWITHKNOTS" when loops.Count <= 1: face = SplineGrid(surface); break;
+                case "IFCSPHERICALSURFACE" or "IFCTOROIDALSURFACE": face = Doubly(loops, surface); break;
+                case "IFCCYLINDRICALSURFACE" or "IFCCONICALSURFACE" or "IFCSURFACEOFREVOLUTION": face = Unrolled(loops, Axis2(surface[0])); break;
+                case "IFCPLANE": face = Planar(loops, Axis2(surface[0]).Z); break;
+                default: face = Planar(loops); bySurface = false; break;
+            }
+            if (bySurface && !sameSense) face.T.ReverseInPlace();
             m.Append(face);
         }
         return m;
     }
 
-    static MeshBuilder Planar(List<List<Vec3>> loops)
+    /// <summary>
+    /// A flat face from its loops: wound about <paramref name="normal"/> (a plane's own, so the face faces its surface whichever way
+    /// its loops go), else about its outer loop's.
+    /// </summary>
+    static MeshBuilder Planar(List<List<Vec3>> loops, Vec3? normal = null)
     {
         var m = new MeshBuilder();
         if (loops.Count == 0 || loops[0].Count < 3) return m;
         var idx = loops.Select(l => l.Select(m.Add).ToArray()).ToList();
-        m.Polygon(idx[0], [.. idx.Skip(1)]);
+        if (normal is { } n && n.Length > 1e-12)
+            m.T.AddRange(Triangulator.Face(m.V, idx[0], [.. idx.Skip(1).Where(h => h.Length >= 3)], n.Normalized()));
+        else m.Polygon(idx[0], [.. idx.Skip(1)]);
         return m;
     }
 
