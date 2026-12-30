@@ -4375,16 +4375,16 @@ export const scenes = [
       await t.wait(600);
       // The covering's material (decision 328): the covering's own, made in the project, picked in the properties.
       t.expect(roof.props?.coveringMaterial && (await t.nodes()).some((n) => n.type === 'IfcMaterial' && n.name === roof.props.coveringMaterial), `the covering is made of a project material (${roof.props?.coveringMaterial})`);
-      t.expect(await t.page.locator('aside.props dt[title=coveringMaterial]').count() > 0, 'the properties show the covering material');
+      t.expect(await t.page.locator('aside.props :is(dt, .dframe-row)[title=coveringMaterial]').count() > 0, 'the properties show the covering material');
       // Only the fields that apply (decision 333): a framed roof shows its rafters' fields, not the deck's.
       const isFramed = !['flat', 'barrel'].includes(roof.props?.shape) && roof.props?.structure !== 'none';
       t.expect(isFramed, `the house's roof is framed (${roof.props?.shape}, ${roof.props?.structure})`);
-      t.expect(await t.page.locator('aside.props dt[title=deckThickness]').count() === 0, 'a framed roof hides the deck fields');
-      t.expect(await t.page.locator('aside.props dt[title=rafterSpacing]').count() > 0, 'a framed roof shows its rafters');
+      t.expect(await t.page.locator('aside.props :is(dt, .dframe-row)[title=deckThickness]').count() === 0, 'a framed roof hides the deck fields');
+      t.expect(await t.page.locator('aside.props :is(dt, .dframe-row)[title=rafterSpacing]').count() > 0, 'a framed roof shows its rafters');
       // Each beam's section with its tick to lay it flat (forum round 26.11.2026, R1).
-      t.expect(await t.page.locator('aside.props dt[title=plateFlat]').count() > 0, 'a framed roof shows the wall plate\'s lay-flat tick');
+      t.expect(await t.page.locator('aside.props :is(dt, .dframe-row)[title=plateFlat]').count() > 0, 'a framed roof shows the wall plate\'s lay-flat tick');
       // Where the wall plate goes (forum topic 367, decision 1099): past its gable ends, to the verge, out from the wall line.
-      for (const k of ['plateExtend', 'plateToVerge', 'plateOffset']) t.expect(await t.page.locator(`aside.props dt[title=${k}]`).count() > 0, `a framed roof shows the wall plate's ${k}`);
+      for (const k of ['plateExtend', 'plateToVerge', 'plateOffset']) t.expect(await t.page.locator(`aside.props :is(dt, .dframe-row)[title=${k}]`).count() > 0, `a framed roof shows the wall plate's ${k}`);
       await t.shot('roof-properties', { of: 'aside.props', pad: 0, maxHeight: 700 });
       t.expect((await t.nodes()).some((n) => n.type === 'IfcSlab'), 'a floor in the house');
       // The roof configurator (decision 231): the Swedish truss style picked, its framing seen in the section, applied.
@@ -4584,8 +4584,8 @@ export const scenes = [
       t.expect(node?.props?.deckMaterial === 'Reinforced concrete', `the flat roof has a deck of reinforced concrete (${node?.props?.deckMaterial})`);
       await select(t, roof.id);
       await t.wait(600);
-      t.expect(await t.page.locator('aside.props dt[title=deckThickness]').count() > 0, 'a flat roof shows its deck fields');
-      t.expect(await t.page.locator('aside.props dt[title=rafterSpacing]').count() === 0, 'a flat roof hides the rafters');
+      t.expect(await t.page.locator('aside.props :is(dt, .dframe-row)[title=deckThickness]').count() > 0, 'a flat roof shows its deck fields');
+      t.expect(await t.page.locator('aside.props :is(dt, .dframe-row)[title=rafterSpacing]').count() === 0, 'a flat roof hides the rafters');
       await t.cmd('view.create', { kind: 'section', name: 'R-R', start: [10.5, -1], end: [10.5, 9], scale: 20 });
       await openFromBrowser(t, 'R-R', 1500);
       await t.fit();
@@ -31075,6 +31075,9 @@ export const scenes = [
       await page.mouse.move(box.x + 60, box.y + box.height / 2, { steps: 6 });
       await page.mouse.up();
       await t.until(async () => (await page.locator('aside.props').first().evaluate((e) => e.style.getPropertyValue('--props-name-w'))) !== '', 'the divider sets the names\' width');
+      // The Geometry group at the top of the rows, under the Name | Value bar, for the picture.
+      const toGroup = (id) => page.locator(`aside.props [data-group="${id}"]`).first().evaluate((e) => { e.scrollIntoView({ block: 'start' }); document.querySelector('aside.props .props-content').scrollTop -= 30; });
+      await toGroup('model.basic.Geometry');
       await t.wait(400);
       await t.shot('props-columns', { of: 'aside.props', pad: 0, maxHeight: 560 });
       // Double-click: back to the default.
@@ -31086,6 +31089,7 @@ export const scenes = [
       await pitch.locator('[data-action=props-star]').click();
       await t.until(async () => await page.locator('aside.props [data-testid=props-mine] [data-prop=pitch]').count() === 1, 'the starred pitch is under My properties');
       t.expect(await pitch.count() === 1, 'and the row stays in its place');
+      await page.locator('aside.props .props-content').evaluate((e) => { e.scrollTop = 0; });
       await t.wait(400);
       await t.shot('props-my-properties', { of: 'aside.props', pad: 0, maxHeight: 420 });
       // Arrange: hide a row, then bring it back; Back to the default puts the panel as it comes.
