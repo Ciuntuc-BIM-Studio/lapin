@@ -54,6 +54,9 @@ export function pickHost(hosts: Record<number, Hosts>, where: { inPane: boolean;
   return (hosts[where.inPane ? where.pane : where.active] ?? hosts[where.active] ?? hosts[0])?.[at];
 }
 
+/** The height the foot's stacks share out: the view's, less the command line under them (never under 40 % of it). */
+export const footRoom = (viewHeight: number, lineHeight: number): number => Math.max(viewHeight - lineHeight, viewHeight * SQUEEZE_AT);
+
 /** Whether a stack of this natural height must give up its `low` slots in a view of that height. */
 export const squeezes = (stackHeight: number, viewHeight: number, share: number): boolean => stackHeight > viewHeight * share;
 
@@ -73,16 +76,19 @@ export function OverlayDocks() {
     const measure = () => {
       raf = 0;
       const H = area.clientHeight;
-      const check = (dock: HTMLElement, share: number) => {
+      const check = (dock: HTMLElement, share: number, height = H) => {
         const was = dock.hasAttribute('data-squeezed');
         if (was) dock.removeAttribute('data-squeezed');
-        const over = squeezes(dock.offsetHeight, H, share);
+        const over = squeezes(dock.offsetHeight, height, share);
         if (over) dock.setAttribute('data-squeezed', '');
         return over !== was;
       };
       const top = el.querySelector<HTMLElement>('.odock-top');
       if (top) check(top, 0.5);
-      for (const dock of el.querySelectorAll<HTMLElement>('.odock-bl,.odock-bc,.odock-br')) check(dock, SQUEEZE_AT);
+      // The foot's stacks stand above the command line, so their share is of what it leaves (a tall tool line over a short view).
+      const line = parseFloat(area.style.getPropertyValue('--cad-line-h')) || 0;
+      const room = footRoom(H, line);
+      for (const dock of el.querySelectorAll<HTMLElement>('.odock-bl,.odock-bc,.odock-br')) check(dock, SQUEEZE_AT, room);
     };
     const width = () => { const cs = getComputedStyle(el); return el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0); };
     const queue = () => { const w = width(); if (w > 0) setMedium(pane, isMedium(w)); if (!raf) raf = requestAnimationFrame(measure); };

@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { DOCK_SLOTS, Docked, OverlayDocks, MEDIUM_MAX, SQUEEZE_AT, isMedium, pickHost, squeezes } from './OverlayDock';
+import { DOCK_SLOTS, Docked, OverlayDocks, MEDIUM_MAX, SQUEEZE_AT, footRoom, isMedium, pickHost, squeezes } from './OverlayDock';
 
 const css = readFileSync(new URL('../theme.css', import.meta.url), 'utf8');
 
 describe('the overlay docks (audit P25)', () => {
+  it('shares out what a tall command line leaves of a short view, so the foot squeezes before it passes the view (the Missions pill left a 527 px view)', () => {
+    expect(footRoom(527, 0)).toBe(527);
+    expect(footRoom(527, 191)).toBe(336);
+    expect(footRoom(527, 500)).toBeCloseTo(527 * SQUEEZE_AT);
+    // The wall tool's line (191 px) under the plan with the replay, a notice and a hint on: 193 px of stack is over its 40 % of 336.
+    expect(squeezes(193, footRoom(527, 191), SQUEEZE_AT)).toBe(true);
+    expect(squeezes(193, 527, SQUEEZE_AT)).toBe(false);
+  });
+
   it('has a stack for each corner and edge of a view, and a bar across the top', () => {
     const html = renderToStaticMarkup(<OverlayDocks />);
     for (const at of DOCK_SLOTS) expect(html).toContain(`data-dock="${at}"`);
