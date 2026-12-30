@@ -106,6 +106,7 @@ import { actualScale, clampPlanScale, planMaxScale, boundsOf, coreBounds, cropCo
 import { useFlatNavigator } from './useViewNavigator';
 import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { ViewZoom } from './ViewZoom';
+import { DisplayMenu2D } from './DisplayMenu2D';
 import { DASHES, onPaper, planDetail, shownAt } from './planDetail';
 import { useLineTypes } from '../modules/core/lineTypes/lineTypes';
 import { arcFromCenterStartEnd, arcLength, arcOf, arcShape, arcTangentFrom, axisLine, circleFromTwoTangentsAndPoint, isArc, middle, riseThrough, tanTanThrough, tangentAt } from './arc';
@@ -1877,6 +1878,7 @@ export function PlanView() {
         </div>
       </Docked>
       <ViewZoom paper />
+      <DisplayMenu2D plan={true} />
       <KeyPlan mode="plan" frame={measured ? screenCorners(toWorld, size.w, size.h) : null} onLookAt={(p) => go({ ...view, cx: p.x, cy: p.y })} />
       <svg ref={svgRef} className={`plan-svg${canvasCursorClass({ gesture: tool?.gesture, placed: pts.length, hasTool: !!tool, stepWant: cadStep?.want, hasStep: !!cadStep, hovering: !!hoverId })}`} data-testid="plan" data-view={planViewAttr({ cx: view.cx, cy: view.cy, scale: view.scale, turn: rot })}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { drag.current = null; setBox(null); if (carrying()) carryEnd(); }}

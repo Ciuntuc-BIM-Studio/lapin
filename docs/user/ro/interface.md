@@ -529,6 +529,10 @@ Selectează ceva și apare un tab **Modifică** după celelalte taburi, colorat 
 
 ![Tabul Modifică cu un perete selectat](shots/modify-tab.webp)
 
+## Aranjarea de dinainte
+
+Tabul Modifică și bara de selecție unită sunt felul nou; felul de dinainte rămâne la o alegere distanță o vreme. **View → Interface… → Arrangement → The arrangement from before** scoate tabul Modifică și readuce bara de selecție cu șapte butoane și sugestiile pe bara plutitoare, separat; **The new arrangement** readuce felul nou. Fiecare parte are și setarea ei (**Modify tab**, **Selection toolbar**, **Classic bars**), deci le poți amesteca. **Coloana de unelte** și **Proprietățile compacte** sunt setări separate în același dialog și rămân cum sunt în ambele aranjări.
+
 ## Clic dreapta pe o selecție
 
 Un clic dreapta pe un element selectat (într-un plan, un desen sau în 3D) oferă ce se potrivește:

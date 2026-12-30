@@ -15213,6 +15213,15 @@ export const LO: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "ແຖບເຄື່ອງມືດ່ວນຢູ່ທີ່ຂອບຂອງໜ້າຕ່າງ, ບໍ່ເຄີຍຢູ່ເທິງແບບ. ມັນສະແດງເມື່ອຕັ້ງເຄື່ອງມືດ່ວນເປັນແຖບ.",
   "Move the quick tools to the right edge": "ຍ້າຍເຄື່ອງມືດ່ວນໄປຂອບຂວາ",
   "Move the quick tools to the left edge": "ຍ້າຍເຄື່ອງມືດ່ວນໄປຂອບຊ້າຍ",
+  // UI consistency U5 (forum 661)
+  "View settings…": "ການຕັ້ງຄ່າມຸມມອງ…",
+  "Storeys shown…": "ຊັ້ນທີ່ສະແດງ…",
+  "Object styles…": "ແບບວັດຖຸ…",
+  "Display: what the view draws, its range and settings, the object styles": "ການສະແດງ: ສິ່ງທີ່ມຸມມອງແຕ້ມ, ຊ່ວງ ແລະ ການຕັ້ງຄ່າຂອງມັນ, ແບບວັດຖຸ",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "ການຈັດວາງໃໝ່",
+  "The arrangement from before": "ການຈັດວາງເດີມ",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "ແບບໃໝ່ມີແຖບດັດແກ້ ແລະ ແຖບເຄື່ອງມືການເລືອກໜຶ່ງແຖບພ້ອມຄຳແນະນຳ; ແບບເດີມບໍ່ມີທັງສອງ, ມີແຖບເຄື່ອງມືເຈັດປຸ່ມ ແລະ ຄຳແນະນຳຢູ່ແຖບເຄື່ອງມືລອຍ. ຖັນເຄື່ອງມື ແລະ ຄຸນສົມບັດແບບກະທັດຮັດ ເປັນການຕັ້ງຄ່າແຍກຕ່າງຫາກຢູ່ດ້ານລຸ່ມ.",
 };
 
 /** Phrases with a number or a name in them. */

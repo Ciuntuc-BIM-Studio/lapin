@@ -15154,6 +15154,15 @@ export const DA: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Hurtigværktøjssøjlen står ved en vinduekant, aldrig over tegningen. Den vises, når Hurtigværktøjer er sat til en søjle.",
   "Move the quick tools to the right edge": "Flyt hurtigværktøjerne til højre kant",
   "Move the quick tools to the left edge": "Flyt hurtigværktøjerne til venstre kant",
+  // UI consistency U5 (forum 661)
+  "View settings…": "Visningsindstillinger…",
+  "Storeys shown…": "Viste etager…",
+  "Object styles…": "Objektstilarter…",
+  "Display: what the view draws, its range and settings, the object styles": "Visning: hvad visningen tegner, dens område og indstillinger, objektstilarterne",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "Den nye opsætning",
+  "The arrangement from before": "Den tidligere opsætning",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "Den nye har fanen Redigér og én markeringsværktøjslinje med sine forslag; den tidligere har ingen af delene, men værktøjslinjen med syv knapper og forslagene på den flydende værktøjslinje. Værktøjskolonne og Kompakte egenskaber er egne indstillinger nedenfor.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

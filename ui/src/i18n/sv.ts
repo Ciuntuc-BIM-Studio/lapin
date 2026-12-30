@@ -21336,6 +21336,15 @@ export const SV: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Snabbverktygsraden står vid en fönsterkant, aldrig över ritningen. Den visas när Snabbverktyg är inställda på en rad.",
   "Move the quick tools to the right edge": "Flytta snabbverktygen till högerkanten",
   "Move the quick tools to the left edge": "Flytta snabbverktygen till vänsterkanten",
+  // UI consistency U5 (forum 661)
+  "View settings…": "Vyinställningar…",
+  "Storeys shown…": "Visade våningar…",
+  "Object styles…": "Objektstilar…",
+  "Display: what the view draws, its range and settings, the object styles": "Visning: vad vyn ritar, dess intervall och inställningar, objektstilarna",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "Det nya upplägget",
+  "The arrangement from before": "Det tidigare upplägget",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "Det nya har Fliken Ändra och ett Markeringsverktygsfält med sina förslag; det tidigare har ingetdera, utan verktygsfältet med sju knappar och förslagen på det flytande verktygsfältet. Verktygskolumn och Kompakta egenskaper är egna inställningar nedan.",
 };
 
 /** Phrases with a number or a name in them. */

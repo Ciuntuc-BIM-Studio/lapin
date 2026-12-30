@@ -21279,6 +21279,15 @@ export const EL: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Η στήλη των γρήγορων εργαλείων βρίσκεται σε μια άκρη του παραθύρου, ποτέ πάνω από το σχέδιο. Εμφανίζεται όταν τα γρήγορα εργαλεία έχουν οριστεί ως στήλη.",
   "Move the quick tools to the right edge": "Μετακίνηση των γρήγορων εργαλείων στη δεξιά άκρη",
   "Move the quick tools to the left edge": "Μετακίνηση των γρήγορων εργαλείων στην αριστερή άκρη",
+  // UI consistency U5 (forum 661)
+  "View settings…": "Ρυθμίσεις προβολής…",
+  "Storeys shown…": "Εμφανιζόμενοι όροφοι…",
+  "Object styles…": "Στυλ αντικειμένων…",
+  "Display: what the view draws, its range and settings, the object styles": "Εμφάνιση: τι σχεδιάζει η προβολή, το εύρος και οι ρυθμίσεις της, τα στυλ αντικειμένων",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "Η νέα διάταξη",
+  "The arrangement from before": "Η προηγούμενη διάταξη",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "Η νέα έχει την Καρτέλα Τροποποίηση και μία Γραμμή εργαλείων επιλογής με τις προτάσεις της· η προηγούμενη δεν έχει κανένα από τα δύο, αλλά τη γραμμή εργαλείων με επτά κουμπιά και τις προτάσεις στην αιωρούμενη γραμμή εργαλείων. Η Στήλη εργαλείων και οι Συμπαγείς ιδιότητες είναι ξεχωριστές ρυθμίσεις παρακάτω.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

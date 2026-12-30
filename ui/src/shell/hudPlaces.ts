@@ -21,7 +21,7 @@ const TOOL = 'the prompt of the one tool or edit mode that is on, which never ru
 export const HUD_PLACES: Record<string, HudPlace> = {
   'tf:1': { name: 'The Parts editor bar' },
   'tl:1': { name: 'The state card: mode, level, view, snap' },
-  'tl:2': { name: 'Display (3D)' },
+  'tl:2': { name: 'Display: in 3D visual style, X-ray, fog, white model, quality; in a plan, section or elevation what the view draws', shared: 'the 3D view and a 2D view are never in front together' },
   'tb:1': { name: 'The view\'s toolbar: underlay, scale, graphics', shared: 'a plan, a drawing and a sheet are never in front together' },
   'tb:2': { name: 'Zoom and Fit, top right beside the percentage' },
   'tc:0': { name: 'The hint under the toolbar' },

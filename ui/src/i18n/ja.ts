@@ -21669,6 +21669,15 @@ export const JA: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "クイックツールのレールはウィンドウの端に置かれ、図面の上には表示されません。クイックツールをレールに設定すると表示されます。",
   "Move the quick tools to the right edge": "クイックツールを右端に移動",
   "Move the quick tools to the left edge": "クイックツールを左端に移動",
+  // UI consistency U5 (forum 661)
+  "View settings…": "ビュー設定…",
+  "Storeys shown…": "表示する階…",
+  "Object styles…": "オブジェクトスタイル…",
+  "Display: what the view draws, its range and settings, the object styles": "表示: ビューが描くもの、その範囲と設定、オブジェクトスタイル",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "新しい配置",
+  "The arrangement from before": "従来の配置",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "新しい配置には「修正」タブと、候補つきの選択ツールバーが1つあります。従来の配置にはどちらもなく、7つのボタンのツールバーと、フローティングツールバー上の候補があります。ツール列とコンパクトプロパティは、下にある個別の設定です。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

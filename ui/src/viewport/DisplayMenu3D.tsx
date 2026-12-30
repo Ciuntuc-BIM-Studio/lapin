@@ -9,9 +9,13 @@ import { gizmoNotice } from './gizmoModel';
 import { notify, useUi } from '../app/store';
 import { xraySwitched, xrayNotice } from '../app/visualStyle';
 import { openContextMenu } from '../shell/ContextMenu';
-import { useRenderProfile } from './render3d';
+import { setRenderProfile, useRenderProfile, type RenderProfile } from './render3d';
+import { setDiagram, useDiagram } from './diagram';
 import { displayMenuItems } from './viewMenus';
 import { Docked } from '../shell/OverlayDock';
+
+/** The render profile the white model went on over, to go back to. */
+let beforeWhite: RenderProfile = 'medium';
 
 export function DisplayMenu3D() {
   const gizmo = useDisplay((d) => d.gizmoMode);
@@ -24,7 +28,7 @@ export function DisplayMenu3D() {
             const r = e.currentTarget.getBoundingClientRect();
             const ui = useUi.getState();
             openContextMenu(r.left, r.bottom + 4, displayMenuItems(
-              { visualStyle: ui.visualStyle, fog: ui.fog, profile: useRenderProfile.getState().profile },
+              { visualStyle: ui.visualStyle, fog: ui.fog, profile: useRenderProfile.getState().profile, whiteModel: useRenderProfile.getState().profile === 'diagram' && useDiagram.getState().variant === 'white' },
               {
                 setStyle: (style) => useUi.setState({ visualStyle: style }),
                 toggleXray: () => {
@@ -33,6 +37,15 @@ export function DisplayMenu3D() {
                   notify(xrayNotice(next));
                 },
                 toggleFog: () => useUi.setState((s) => ({ fog: !s.fog })),
+                // The white model: the Diagram profile with the white variant; off, back to the profile it was over (Medium when unknown).
+                toggleWhite: () => {
+                  const on = useRenderProfile.getState().profile === 'diagram' && useDiagram.getState().variant === 'white';
+                  if (on) { setRenderProfile(beforeWhite); return; }
+                  const now = useRenderProfile.getState().profile;
+                  if (now !== 'diagram') beforeWhite = now;
+                  setDiagram({ variant: 'white' });
+                  setRenderProfile('diagram');
+                },
                 open: (dialog) => useUi.setState({ dialog }),
               }));
           }}><Eye size={14} /><span>Display</span></button>

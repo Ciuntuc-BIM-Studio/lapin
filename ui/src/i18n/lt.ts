@@ -21304,6 +21304,15 @@ export const LT: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Greitųjų įrankių juosta yra lango krašte, niekada ant brėžinio. Ji rodoma, kai greitieji įrankiai nustatyti kaip juosta.",
   "Move the quick tools to the right edge": "Perkelti greituosius įrankius į dešinįjį kraštą",
   "Move the quick tools to the left edge": "Perkelti greituosius įrankius į kairįjį kraštą",
+  // UI consistency U5 (forum 661)
+  "View settings…": "Vaizdo nustatymai…",
+  "Storeys shown…": "Rodomi aukštai…",
+  "Object styles…": "Objektų stiliai…",
+  "Display: what the view draws, its range and settings, the object styles": "Rodymas: ką vaizdas piešia, jo diapazonas ir nustatymai, objektų stiliai",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "Naujas išdėstymas",
+  "The arrangement from before": "Ankstesnis išdėstymas",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "Naujame yra skirtukas Keisti ir viena pasirinkimo įrankių juosta su siūlymais; ankstesniame nėra nei vieno, nei kito, yra septynių mygtukų juosta ir siūlymai plaukiojančioje įrankių juostoje. Įrankių stulpelis ir Kompaktiškos savybės yra atskiri nustatymai žemiau.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

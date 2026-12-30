@@ -15152,6 +15152,15 @@ export const ZH: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "快捷工具栏位于窗口边缘，绝不会压在图纸上。快捷工具设为工具栏时才会显示。",
   "Move the quick tools to the right edge": "将快捷工具移到右边缘",
   "Move the quick tools to the left edge": "将快捷工具移到左边缘",
+  // UI consistency U5 (forum 661)
+  "View settings…": "视图设置…",
+  "Storeys shown…": "显示的楼层…",
+  "Object styles…": "对象样式…",
+  "Display: what the view draws, its range and settings, the object styles": "显示：视图绘制的内容、其范围和设置、对象样式",
+  // UI consistency U7 (forum 661)
+  "The new arrangement": "新布局",
+  "The arrangement from before": "原布局",
+  "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "新布局有“修改”选项卡和一个带建议的选择工具栏；原布局两者都没有，而是七个按钮的工具栏，建议显示在浮动工具栏上。工具栏列和紧凑属性是下方各自独立的设置。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
