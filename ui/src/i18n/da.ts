@@ -15163,6 +15163,12 @@ export const DA: Record<string, string> = {
   "The new arrangement": "Den nye opsætning",
   "The arrangement from before": "Den tidligere opsætning",
   "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "Den nye har fanen Redigér og én markeringsværktøjslinje med sine forslag; den tidligere har ingen af delene, men værktøjslinjen med syv knapper og forslagene på den flydende værktøjslinje. Værktøjskolonne og Kompakte egenskaber er egne indstillinger nedenfor.",
+  "Date format": "Datoformat",
+  "How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language": "Hvordan datoer skrives på tegninger og ark: en forudindstilling eller dit eget mønster af d dd ddd dddd (dag), M MM MMM MMMM (måned) og yy yyyy (år), med 'tekst i citationstegn'; måneds- og ugedagsnavne følger tegningernes sprog",
+  "Own pattern…": "Eget mønster…",
+  "In capitals": "Med store bogstaver",
+  "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Et datofelt tager sit eget mønster efter et kolon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
+  "Date pattern": "Datomønster",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

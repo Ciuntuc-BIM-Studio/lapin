@@ -21288,6 +21288,12 @@ export const EL: Record<string, string> = {
   "The new arrangement": "Η νέα διάταξη",
   "The arrangement from before": "Η προηγούμενη διάταξη",
   "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "Η νέα έχει την Καρτέλα Τροποποίηση και μία Γραμμή εργαλείων επιλογής με τις προτάσεις της· η προηγούμενη δεν έχει κανένα από τα δύο, αλλά τη γραμμή εργαλείων με επτά κουμπιά και τις προτάσεις στην αιωρούμενη γραμμή εργαλείων. Η Στήλη εργαλείων και οι Συμπαγείς ιδιότητες είναι ξεχωριστές ρυθμίσεις παρακάτω.",
+  "Date format": "Μορφή ημερομηνίας",
+  "How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language": "Πώς γράφονται οι ημερομηνίες στα σχέδια και τα φύλλα: μια έτοιμη μορφή ή δικό σας μοτίβο από d dd ddd dddd (ημέρα), M MM MMM MMMM (μήνας) και yy yyyy (έτος), με 'κείμενο σε εισαγωγικά'· τα ονόματα μηνών και ημερών ακολουθούν τη γλώσσα των σχεδίων",
+  "Own pattern…": "Δικό μου μοτίβο…",
+  "In capitals": "Με κεφαλαία",
+  "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Ένα πεδίο ημερομηνίας δέχεται δικό του μοτίβο μετά από άνω-κάτω τελεία: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
+  "Date pattern": "Μοτίβο ημερομηνίας",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

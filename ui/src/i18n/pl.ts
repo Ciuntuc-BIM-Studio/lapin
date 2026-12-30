@@ -15168,6 +15168,12 @@ export const PL: Record<string, string> = {
   "The new arrangement": "Nowy układ",
   "The arrangement from before": "Poprzedni układ",
   "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "Nowy ma kartę Modyfikuj i jeden pasek zaznaczenia z podpowiedziami; poprzedni nie ma żadnego z nich, za to pasek z siedmioma przyciskami i podpowiedzi na pływającym pasku. Kolumna narzędzi i Zwarte właściwości to osobne ustawienia poniżej.",
+  "Date format": "Format daty",
+  "How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language": "Jak zapisywane są daty na rysunkach i arkuszach: gotowy wzorzec lub własny układ z d dd ddd dddd (dzień), M MM MMM MMMM (miesiąc) i yy yyyy (rok), z 'tekstem w apostrofach'; nazwy miesięcy i dni są w języku rysunków",
+  "Own pattern…": "Własny wzorzec…",
+  "In capitals": "Wielkimi literami",
+  "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Pole daty przyjmuje własny wzorzec po dwukropku: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
+  "Date pattern": "Wzorzec daty",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

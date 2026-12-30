@@ -21345,6 +21345,12 @@ export const SV: Record<string, string> = {
   "The new arrangement": "Det nya upplägget",
   "The arrangement from before": "Det tidigare upplägget",
   "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "Det nya har Fliken Ändra och ett Markeringsverktygsfält med sina förslag; det tidigare har ingetdera, utan verktygsfältet med sju knappar och förslagen på det flytande verktygsfältet. Verktygskolumn och Kompakta egenskaper är egna inställningar nedan.",
+  "Date format": "Datumformat",
+  "How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language": "Hur datum skrivs på ritningar och blad: en förinställning eller ditt eget mönster av d dd ddd dddd (dag), M MM MMM MMMM (månad) och yy yyyy (år), med 'text inom citattecken'; månads- och dagnamn följer ritningarnas språk",
+  "Own pattern…": "Eget mönster…",
+  "In capitals": "Med versaler",
+  "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Ett datumfält tar sitt eget mönster efter ett kolon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
+  "Date pattern": "Datummönster",
 };
 
 /** Phrases with a number or a name in them. */

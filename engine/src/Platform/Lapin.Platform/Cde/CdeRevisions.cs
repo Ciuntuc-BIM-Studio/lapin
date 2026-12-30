@@ -29,6 +29,17 @@ public static class CdeRevisions
     ];
 
     public static bool IsRevision(string? s) => s != null && Revision.IsMatch(s);
+
+    static readonly Regex Code = new("^[A-Za-z0-9][A-Za-z0-9._-]{0,23}$", RegexOptions.Compiled);
+
+    /// <summary>
+    /// Whether a revision written from its date (forum topic 662: <c>{revision.date:yyMMdd}</c> → 261230) reads as a revision code: letters,
+    /// digits, dots, dashes and underscores, up to 24, as a file's name takes them.
+    /// </summary>
+    public static bool IsCode(string? s) => s != null && Code.IsMatch(s);
+
+    /// <summary>Whether a revision as typed is written from its date (holds a <c>{revision.date}</c> field).</summary>
+    public static bool IsDated(string? s) => s != null && s.Contains("{revision.", StringComparison.Ordinal);
     public static bool IsStatus(string? s) => s != null && Status.IsMatch(s);
 
     /// <summary>

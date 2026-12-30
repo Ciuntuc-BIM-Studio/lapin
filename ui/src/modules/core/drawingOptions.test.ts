@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_FLOOR_SLOPE_MARKS, DRAWING_LANGUAGES, SLOPE_NOTATIONS, clearHeightLessThreshold, clearHeightLessThresholdArg, drawingLangArg, floorSlopeMarkChoices, floorSlopeMarksArg, slopeNotationArg } from './drawingOptions';
+import { DEFAULT_FLOOR_SLOPE_MARKS, dateFormatArg, dateFormatChoice, dateFormatOf, dateUpperArg, DRAWING_LANGUAGES, SLOPE_NOTATIONS, clearHeightLessThreshold, clearHeightLessThresholdArg, drawingLangArg, floorSlopeMarkChoices, floorSlopeMarksArg, slopeNotationArg } from './drawingOptions';
 
 describe('drawing options in the drafting standards', () => {
   it('offers the usual scales for floors\' slope marks, 1:50 the default kept as none', () => {
@@ -52,5 +52,21 @@ describe('the follow-ups\' words', async () => {
     expect(SLOPE_NOTATIONS.map((c) => c.value)).toEqual(['deg', 'percent', 'ratio', 'in12', 'deg-percent']);
     expect(slopeNotationArg('deg')).toBeNull();
     expect(slopeNotationArg('ratio')).toBe('ratio');
+  });
+});
+
+describe('date format helpers', () => {
+  it('detects presets and custom patterns', () => {
+    expect(dateFormatChoice(null)).toBe('dd.MM.yyyy');
+    expect(dateFormatChoice('yyyy-MM-dd')).toBe('yyyy-MM-dd');
+    expect(dateFormatChoice('dd-MMM-yyyy')).toBe('custom');
+    expect(dateFormatOf('  ')).toBe('dd.MM.yyyy');
+  });
+  it('maps to the command arguments', () => {
+    expect(dateFormatArg('dd.MM.yyyy')).toBeNull();
+    expect(dateFormatArg('')).toBeNull();
+    expect(dateFormatArg(' dd-MMM-yyyy ')).toBe('dd-MMM-yyyy');
+    expect(dateUpperArg(true)).toBe(true);
+    expect(dateUpperArg(false)).toBeNull();
   });
 });

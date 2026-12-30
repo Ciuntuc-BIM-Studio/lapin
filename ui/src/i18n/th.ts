@@ -21345,6 +21345,12 @@ export const TH: Record<string, string> = {
   "The new arrangement": "การจัดเรียงแบบใหม่",
   "The arrangement from before": "การจัดเรียงแบบเดิม",
   "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "แบบใหม่มีแท็บแก้ไขและแถบเครื่องมือการเลือกหนึ่งแถบพร้อมคำแนะนำ แบบเดิมไม่มีทั้งสองอย่าง แต่มีแถบเครื่องมือเจ็ดปุ่มและคำแนะนำบนแถบเครื่องมือแบบลอย คอลัมน์เครื่องมือและคุณสมบัติแบบกะทัดรัดเป็นการตั้งค่าแยกต่างหากด้านล่าง.",
+  "Date format": "รูปแบบวันที่",
+  "How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language": "วิธีเขียนวันที่บนแบบและแผ่นงาน: รูปแบบสำเร็จรูป หรือรูปแบบของคุณเองจาก d dd ddd dddd (วัน), M MM MMM MMMM (เดือน) และ yy yyyy (ปี) พร้อม 'ข้อความในเครื่องหมายคำพูด'; ชื่อเดือนและวันเป็นภาษาของแบบ",
+  "Own pattern…": "รูปแบบของฉันเอง…",
+  "In capitals": "ตัวพิมพ์ใหญ่",
+  "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "ฟิลด์วันที่รับรูปแบบของตัวเองหลังเครื่องหมายทวิภาค: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
+  "Date pattern": "รูปแบบวันที่",
 };
 
 /** Phrases with a number or a name in them. */

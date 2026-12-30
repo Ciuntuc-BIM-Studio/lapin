@@ -15161,6 +15161,12 @@ export const ZH: Record<string, string> = {
   "The new arrangement": "新布局",
   "The arrangement from before": "原布局",
   "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "新布局有“修改”选项卡和一个带建议的选择工具栏；原布局两者都没有，而是七个按钮的工具栏，建议显示在浮动工具栏上。工具栏列和紧凑属性是下方各自独立的设置。",
+  "Date format": "日期格式",
+  "How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language": "图纸和图纸页上日期的写法：预设格式，或由 d dd ddd dddd（日）、M MM MMM MMMM（月）、yy yyyy（年）和 '引号内文字' 组成的自定义模式；月份和星期名称使用图纸的语言",
+  "Own pattern…": "自定义模式…",
+  "In capitals": "大写",
+  "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "日期字段可在冒号后带上自己的模式：{sheet.date:yyMMdd}、{sheet.date:dd-MMM-yyyy:upper}。",
+  "Date pattern": "日期模式",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -20008,6 +20008,26 @@ export const scenes = [
     },
   },
   {
+    // The date format (forum topic 662): a custom pattern with capitals, and the engine's own preview of today (docs/user/drafting.md).
+    id: 'standards-date-format',
+    touches: ['core'],
+    async run(t) {
+      await t.fresh();
+      await t.cmd('standards.options', { dateFormat: 'dd-MMM-yyyy', dateUpper: true });
+      await t.tool('manage.standards');
+      await t.page.locator('.dialog').getByText('Project', { exact: true }).first().click();
+      await t.wait(400);
+      const row = t.page.locator('.dialog [data-field=dateFormat]');
+      t.expect(await row.count() === 1, 'the Project tab has the Date format row');
+      t.expect(await t.page.locator('.dialog [data-field=dateFormatPattern]').inputValue() === 'dd-MMM-yyyy', 'a pattern that is no preset shows as Custom with its text');
+      await t.until(async () => /^\d{2}-[A-Z]{3}-\d{4}$/.test(await t.page.locator('.dialog [data-field=dateFormatPreview]').innerText()), 'the preview writes today in capitals, as 30-DEC-2026');
+      await row.scrollIntoViewIfNeeded();
+      await t.wait(300);
+      await t.shot('standards-date-format', { of: '.dialog', pad: 0 });
+      await t.cmd('standards.options', { dateFormat: null, dateUpper: null });
+    },
+  },
+  {
     // Feet and inches followed by scales, areas and volumes (in-app report #229, decision 1131; docs/user/getting-started.md).
     id: 'standards-imperial',
     touches: ['core', 'architecture'],

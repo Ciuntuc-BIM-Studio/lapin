@@ -1000,7 +1000,7 @@ public static class DraftingResources
             return null;
         });
 
-        // The project's options: the unit the interface shows lengths in (mm, cm, m, ft-in, in), the step areas are shown to (areaRounding), how lines end on screen and paper (round, square), whether dimensions drop their trailing zeros (suppressZeros), whether values that do not fit are moved clear of their neighbours (dimAutoText) and past how many paper mm they take a leader (dimTextLeader), the decimals and trailing zeros levels are written with (levelDecimals 0–4, levelZeros project, keep or suppress), the section and elevation markers' sizes (sectionMarkSize, sectionMarkText, elevationMarkSize, elevationMarkText; markSize and markText both), how dates are written (dateFormat), the smallest scale floors' slope marks are drawn at (floorSlopeMarks, its denominator; 50), how roofs' pitches are written (slopeNotation: deg, percent, ratio 1:n, in12 n:12, deg-percent; null: degrees), the unit they are typed in (slopeInput: deg or percent; null: degrees), the language the engine's own words on drawings are in (drawingLang), how a material's key is written from its number (materialKeyFormat, F{n}), whether a door's clear height takes its threshold off (clearHeightLessThreshold; true or null: yes), the mark spot levels are drawn with on a finish and on the structure (spotMarkFinish, spotMarkStructure: open, filled, half or a symbol's id; null: open), the units areas and volumes are shown in (areaUnit m2 or ft2, volumeUnit m3, ft3 or yd3; null: from the length unit).
+        // The project's options: the unit the interface shows lengths in (mm, cm, m, ft-in, in), the step areas are shown to (areaRounding), how lines end on screen and paper (round, square), whether dimensions drop their trailing zeros (suppressZeros), whether values that do not fit are moved clear of their neighbours (dimAutoText) and past how many paper mm they take a leader (dimTextLeader), the decimals and trailing zeros levels are written with (levelDecimals 0–4, levelZeros project, keep or suppress), the section and elevation markers' sizes (sectionMarkSize, sectionMarkText, elevationMarkSize, elevationMarkText; markSize and markText both), how dates are written (dateFormat: a preset or a pattern of the user's, dd-MMM-yyyy; dateUpper: in capitals), the smallest scale floors' slope marks are drawn at (floorSlopeMarks, its denominator; 50), how roofs' pitches are written (slopeNotation: deg, percent, ratio 1:n, in12 n:12, deg-percent; null: degrees), the unit they are typed in (slopeInput: deg or percent; null: degrees), the language the engine's own words on drawings are in (drawingLang), how a material's key is written from its number (materialKeyFormat, F{n}), whether a door's clear height takes its threshold off (clearHeightLessThreshold; true or null: yes), the mark spot levels are drawn with on a finish and on the structure (spotMarkFinish, spotMarkStructure: open, filled, half or a symbol's id; null: open), the units areas and volumes are shown in (areaUnit m2 or ft2, volumeUnit m3, ft3 or yd3; null: from the length unit).
         r.Command("standards.options", "Change drafting standards", (ctx, a) =>
         {
             var raw = Standards.ToJson(Book(ctx.Model));
@@ -1051,7 +1051,13 @@ public static class DraftingResources
             if (a.ContainsKey("dateFormat"))
             {
                 if (a["dateFormat"] is null) raw.Remove("dateFormat");
-                else raw["dateFormat"] = DrawingDates.Of(a["dateFormat"]) ?? throw new CommandException($"A date is written {string.Join(", ", DrawingDates.Formats)}.");
+                else raw["dateFormat"] = DrawingDates.Of(a["dateFormat"]) ?? throw new CommandException(DrawingDates.Check((string?)(a["dateFormat"] as JsonValue)) is { } why ? $"{why} {DrawingDates.Rule}" : DrawingDates.Rule);
+            }
+            // Dates in capitals (forum topic 662: 30-DEC-2026); null or false: as the format writes them.
+            if (a.ContainsKey("dateUpper"))
+            {
+                if (a["dateUpper"] is null || !DrawingDates.UpperOf(a["dateUpper"])) raw.Remove("dateUpper");
+                else raw["dateUpper"] = true;
             }
             // Floors' slope marks (fall arrows, spot levels) drawn down to this scale (its denominator; follow-ups of 23.11.2026); null: 50, at 1:50 and larger.
             if (a.ContainsKey("floorSlopeMarks"))

@@ -21678,6 +21678,12 @@ export const JA: Record<string, string> = {
   "The new arrangement": "新しい配置",
   "The arrangement from before": "従来の配置",
   "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "新しい配置には「修正」タブと、候補つきの選択ツールバーが1つあります。従来の配置にはどちらもなく、7つのボタンのツールバーと、フローティングツールバー上の候補があります。ツール列とコンパクトプロパティは、下にある個別の設定です。",
+  "Date format": "日付の形式",
+  "How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language": "図面とシートでの日付の書き方：既定の形式、または d dd ddd dddd（日）、M MM MMM MMMM（月）、yy yyyy（年）と '引用符で囲んだ文字' による独自のパターン。月名と曜日名は図面の言語になります",
+  "Own pattern…": "独自のパターン…",
+  "In capitals": "大文字で表示",
+  "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "日付フィールドはコロンの後に独自のパターンを指定できます：{sheet.date:yyMMdd}、{sheet.date:dd-MMM-yyyy:upper}。",
+  "Date pattern": "日付パターン",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

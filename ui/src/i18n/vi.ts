@@ -21367,6 +21367,12 @@ export const VI: Record<string, string> = {
   "The new arrangement": "Cách bố trí mới",
   "The arrangement from before": "Cách bố trí trước đây",
   "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "Cách mới có Tab Sửa đổi và một Thanh công cụ vùng chọn kèm gợi ý; cách trước đây không có cả hai, mà có thanh công cụ bảy nút và gợi ý trên thanh công cụ nổi. Cột công cụ và Thuộc tính gọn là các cài đặt riêng ở bên dưới.",
+  "Date format": "Định dạng ngày",
+  "How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language": "Cách viết ngày trên bản vẽ và tờ: một mẫu có sẵn hoặc mẫu riêng gồm d dd ddd dddd (ngày), M MM MMM MMMM (tháng) và yy yyyy (năm), kèm 'văn bản trong dấu nháy'; tên tháng và thứ theo ngôn ngữ của bản vẽ",
+  "Own pattern…": "Mẫu riêng…",
+  "In capitals": "Chữ in hoa",
+  "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Trường ngày nhận mẫu riêng sau dấu hai chấm: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
+  "Date pattern": "Mẫu ngày",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

@@ -75,7 +75,10 @@ public static class Cde
     {
         var naming = Naming(m);
         var of = (string?)a["of"] is { Length: > 0 } o ? CdeIssues.SeriesOf(m, o) ?? throw new CommandException("There is no such issue to issue a new revision of.") : null;
-        var revision = (string?)a["revision"] is { Length: > 0 } r ? r : CdeRevisions.Next(of?.LastRevision ?? CdeIssues.LastRevision(m));
+        var typed = (string?)a["revision"] is { Length: > 0 } r ? r.Trim() : CdeIssues.NextRevision(m, of);
+        // A revision written from its date (forum topic 662: {revision.date:yyMMdd}): what it writes today names the files.
+        var dated = CdeRevisions.IsDated(typed);
+        var revision = dated ? TitleBlocks.RevisionText(m, typed, DateOnly.FromDateTime(DateTime.Now)) : typed;
         var status = (string?)a["status"] is { Length: > 0 } s ? s : "S2";
         var n = of?.Number ?? CdeIssues.NextNumber(m);
         var series = CdeIssues.AllSeries(m);
@@ -83,7 +86,7 @@ public static class Cde
             a["model"] is JsonValue mv && mv.TryGetValue<bool>(out var withModel) && withModel);
         var result = new JsonObject
         {
-            ["revision"] = revision, ["status"] = status, ["number"] = n, ["of"] = of?.IssueId,
+            ["revision"] = revision, ["revisionCode"] = dated ? typed : null, ["status"] = status, ["number"] = n, ["of"] = of?.IssueId,
             ["series"] = new JsonArray([.. series.Select(x => (JsonNode)x.ToJson())]),
             ["match"] = match?.ToJson(),
             ["sheets"] = new JsonArray(SheetsOf(m, a["sheets"]).Select(sheet =>
@@ -221,7 +224,7 @@ public static class Cde
             var files = (a["files"] as JsonArray ?? []).Select(IssuedFile.From).OfType<IssuedFile>().ToList();
             if (files.Count == 0) throw new CommandException("An issue has at least one file.");
             var issue = CdeIssues.Record(ctx, (string?)a["name"] ?? "", (string?)a["revision"] ?? "", (string?)a["status"] ?? "", (string?)a["container"] ?? "",
-                (string?)a["folder"], (string?)a["note"], files, a["version"] is JsonValue v && v.TryGetValue<int>(out var n) ? n : null, (string?)a["of"]);
+                (string?)a["folder"], (string?)a["note"], files, a["version"] is JsonValue v && v.TryGetValue<int>(out var n) ? n : null, (string?)a["of"], (string?)a["revisionCode"]);
             return CdeIssues.Read(issue).ToJson();
         });
 
@@ -256,7 +259,9 @@ public static class Cde
                 ["roles"] = new JsonArray(CdeNaming.Roles.Select(x => (JsonNode)new JsonObject { ["code"] = x.Code, ["label"] = x.Label }).ToArray()),
                 ["statuses"] = new JsonArray(CdeRevisions.Statuses.Select(x => (JsonNode)new JsonObject { ["code"] = x.Code, ["label"] = x.Label, ["container"] = CdeRevisions.ContainerFor(x.Code) }).ToArray()),
                 ["lastRevision"] = CdeIssues.LastRevision(m),
-                ["nextRevision"] = CdeRevisions.Next(CdeIssues.LastRevision(m)),
+                ["nextRevision"] = CdeIssues.NextRevision(m),
+                // The revision field the last issue was made with ({revision.date:yyMMdd}, forum topic 662), offered again.
+                ["revisionCode"] = CdeIssues.All(m).LastOrDefault()?.Code,
                 ["nextNumber"] = CdeIssues.NextNumber(m),
             };
         });

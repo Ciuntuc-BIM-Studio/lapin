@@ -21445,6 +21445,12 @@ export const HE: Record<string, string> = {
   "The new arrangement": "הסידור החדש",
   "The arrangement from before": "הסידור הקודם",
   "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "בחדש יש לשונית שנה וסרגל כלי בחירה אחד עם ההצעות שלו; בקודם אין אף אחד מהם, אלא סרגל בן שבעה כפתורים וההצעות בסרגל הצף. עמודת כלים ומאפיינים קומפקטיים הם הגדרות נפרדות למטה.",
+  "Date format": "פורמט תאריך",
+  "How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language": "איך תאריכים נכתבים בשרטוטים ובגיליונות: תבנית מוכנה או תבנית משלכם מ-d dd ddd dddd (יום), M MM MMM MMMM (חודש) ו-yy yyyy (שנה), עם 'טקסט במירכאות'; שמות החודשים והימים לפי שפת השרטוטים",
+  "Own pattern…": "תבנית משלי…",
+  "In capitals": "באותיות גדולות",
+  "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "שדה תאריך מקבל תבנית משלו אחרי נקודתיים: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
+  "Date pattern": "תבנית תאריך",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

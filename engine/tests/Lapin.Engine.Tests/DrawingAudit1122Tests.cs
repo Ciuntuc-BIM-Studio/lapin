@@ -194,7 +194,7 @@ public class DrawingAudit1122Tests
         var resolve = TitleBlocks.Resolver(f.Session.Reader, f.Model.Get(sheet)!);
         Assert.Equal(DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), resolve("system.printDate").Value);
         Assert.Equal(DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), resolve("sheet.date").Value);
-        Assert.Throws<CommandException>(() => f.Run("standards.options", new JsonObject { ["dateFormat"] = "yy" }));
+        Assert.Throws<CommandException>(() => f.Run("standards.options", new JsonObject { ["dateFormat"] = "HH:mm" }));
         f.Run("standards.options", new JsonObject { ["dateFormat"] = null });
         Assert.Null(DraftingResources.Book(f.Model).DateFormat);
     }

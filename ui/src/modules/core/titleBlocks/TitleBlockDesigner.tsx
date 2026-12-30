@@ -548,6 +548,7 @@ export function TitleBlockDesigner({ id, onClose }: { id: string; onClose: () =>
                   </section>
                 );
               })}
+              <p className="muted small" data-field="tb-date-help">A date field takes its own pattern after a colon: {'{sheet.date:yyMMdd}'}, {'{sheet.date:dd-MMM-yyyy:upper}'}.</p>
               <p className="muted small">Missing fields? Add the project's own in Manage → Project information….</p>
             </div>
           </aside>

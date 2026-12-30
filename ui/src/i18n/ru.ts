@@ -21323,6 +21323,12 @@ export const RU: Record<string, string> = {
   "The new arrangement": "Новое расположение",
   "The arrangement from before": "Прежнее расположение",
   "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "В новом есть Вкладка «Изменить» и одна Панель выбора с подсказками; в прежнем нет ни того, ни другого, зато есть панель из семи кнопок и подсказки на плавающей панели. Колонка инструментов и Компактные свойства — отдельные настройки ниже.",
+  "Date format": "Формат даты",
+  "How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language": "Как даты пишутся на чертежах и листах: готовый шаблон или собственный образец из d dd ddd dddd (день), M MM MMM MMMM (месяц) и yy yyyy (год), с 'текстом в кавычках'; названия месяцев и дней — на языке чертежей",
+  "Own pattern…": "Свой образец…",
+  "In capitals": "Заглавными буквами",
+  "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Поле даты принимает собственный образец после двоеточия: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
+  "Date pattern": "Образец даты",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

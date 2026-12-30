@@ -21313,6 +21313,12 @@ export const LT: Record<string, string> = {
   "The new arrangement": "Naujas išdėstymas",
   "The arrangement from before": "Ankstesnis išdėstymas",
   "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "Naujame yra skirtukas Keisti ir viena pasirinkimo įrankių juosta su siūlymais; ankstesniame nėra nei vieno, nei kito, yra septynių mygtukų juosta ir siūlymai plaukiojančioje įrankių juostoje. Įrankių stulpelis ir Kompaktiškos savybės yra atskiri nustatymai žemiau.",
+  "Date format": "Datos formatas",
+  "How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language": "Kaip datos rašomos brėžiniuose ir lapuose: paruoštas šablonas arba jūsų šablonas iš d dd ddd dddd (diena), M MM MMM MMMM (mėnuo) ir yy yyyy (metai), su 'tekstu kabutėse'; mėnesių ir dienų pavadinimai atitinka brėžinių kalbą",
+  "Own pattern…": "Savas šablonas…",
+  "In capitals": "Didžiosiomis raidėmis",
+  "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Datos laukas po dvitaškio priima savo šabloną: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
+  "Date pattern": "Datos šablonas",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

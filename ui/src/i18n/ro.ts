@@ -15122,6 +15122,12 @@ export const RO: Record<string, string> = {
   "The new arrangement": "Aranjarea nouă",
   "The arrangement from before": "Aranjarea de dinainte",
   "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "Cea nouă are Fila Modifică și o singură Bară de selecție cu sugestiile ei; cea de dinainte nu are niciuna, ci bara cu șapte butoane și sugestiile pe bara plutitoare. Coloana de unelte și Properties compact sunt setări separate, mai jos.",
+  "Date format": "Format dată",
+  "How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language": "Cum se scriu datele pe desene și planșe: un model gata făcut sau propriul tipar din d dd ddd dddd (zi), M MM MMM MMMM (lună) și yy yyyy (an), cu 'text între ghilimele'; numele lunilor și zilelor urmează limba desenelor",
+  "Own pattern…": "Tipar propriu…",
+  "In capitals": "Cu majuscule",
+  "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Un câmp de dată primește propriul tipar după două puncte: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
+  "Date pattern": "Tipar de dată",
 };
 
 /** Phrases with a number or a name in them. */

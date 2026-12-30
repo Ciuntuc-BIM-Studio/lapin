@@ -15130,6 +15130,12 @@ export const FR: Record<string, string> = {
   "The new arrangement": "La nouvelle disposition",
   "The arrangement from before": "L'ancienne disposition",
   "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "La nouvelle a l'Onglet Modifier et une Barre de sélection avec ses suggestions ; l'ancienne n'a ni l'un ni l'autre, mais la barre de sept boutons et les suggestions sur la barre flottante. La Colonne d'outils et les Propriétés compactes sont des réglages à part, plus bas.",
+  "Date format": "Format de date",
+  "How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language": "Comment les dates s'écrivent sur les dessins et les planches : un modèle prédéfini ou votre propre motif de d dd ddd dddd (jour), M MM MMM MMMM (mois) et yy yyyy (année), avec 'du texte entre apostrophes' ; les noms de mois et de jours suivent la langue des dessins",
+  "Own pattern…": "Motif personnalisé…",
+  "In capitals": "En majuscules",
+  "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Un champ de date prend son propre motif après deux-points : {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
+  "Date pattern": "Motif de date",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

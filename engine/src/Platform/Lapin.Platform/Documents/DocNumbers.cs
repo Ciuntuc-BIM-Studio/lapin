@@ -54,8 +54,9 @@ public static class DocNumbers
     }
 
     /// <summary>A date in the project's format as its title blocks write it (<see cref="Lapin.Drawing.DrawingDates"/>); without one, 05.11.2026 in Romanian, 2026-11-05 otherwise.</summary>
+    /// <remarks>A pattern of the project's (dd-MMM-yyyy, forum topic 662) writes the month's name in the document's language, in capitals when the project asks.</remarks>
     public static string Date(DateTime d, DocFormat f) =>
-        d.ToString(f.DateFormat ?? (f.Lang.StartsWith("ro", StringComparison.OrdinalIgnoreCase) ? Lapin.Drawing.DrawingDates.Default : "yyyy-MM-dd"), CultureInfo.InvariantCulture);
+        Lapin.Drawing.DrawingDates.Write(d, f.DateFormat ?? (f.Lang.StartsWith("ro", StringComparison.OrdinalIgnoreCase) ? Lapin.Drawing.DrawingDates.Default : "yyyy-MM-dd"), f.Book?.DateUpper == true, f.Lang);
 
     /// <summary>Yes or no in the document's language.</summary>
     public static string YesNo(bool b, DocFormat f) => f.Lang.StartsWith("ro", StringComparison.OrdinalIgnoreCase) ? (b ? "da" : "nu") : (b ? "yes" : "no");

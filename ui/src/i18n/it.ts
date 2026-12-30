@@ -15129,6 +15129,12 @@ export const IT: Record<string, string> = {
   "The new arrangement": "La nuova disposizione",
   "The arrangement from before": "La disposizione precedente",
   "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "La nuova ha la Scheda Modifica e una Barra di selezione con i suoi suggerimenti; la precedente non ha né l'una né l'altra, ma la barra a sette pulsanti e i suggerimenti sulla barra mobile. La Colonna strumenti e le Proprietà compatte sono impostazioni a parte, più in basso.",
+  "Date format": "Formato data",
+  "How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language": "Come si scrivono le date su disegni e tavole: un formato predefinito o un proprio modello di d dd ddd dddd (giorno), M MM MMM MMMM (mese) e yy yyyy (anno), con 'testo tra apici'; i nomi di mesi e giorni seguono la lingua dei disegni",
+  "Own pattern…": "Modello proprio…",
+  "In capitals": "In maiuscolo",
+  "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Un campo data accetta un proprio modello dopo i due punti: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
+  "Date pattern": "Modello di data",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

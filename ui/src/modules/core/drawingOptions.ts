@@ -60,3 +60,25 @@ export const SLOPE_INPUTS: { value: string; label: string }[] = [
 
 /** What standards.options is given for a slope notation: null for degrees (so the project keeps no value of its own). */
 export const slopeNotationArg = (value: string): string | null => (value === 'deg' ? null : value);
+
+/** The date writings offered by name (the engine's presets, Lapin.Drawing.DrawingDates); anything else is a custom pattern. */
+export const DATE_PRESETS = ['dd.MM.yyyy', 'yyyy-MM-dd', 'dd/MM/yyyy', 'MM/dd/yyyy'];
+export const DEFAULT_DATE_FORMAT = DATE_PRESETS[0];
+
+/** The pattern the project writes dates in: its own, or dd.MM.yyyy as drawings always wrote them. */
+export const dateFormatOf = (stored?: string | null): string => (stored && stored.trim() ? stored : DEFAULT_DATE_FORMAT);
+
+/** The select's value for a pattern: the preset it is, else "custom". */
+export const dateFormatChoice = (stored?: string | null): string => {
+  const f = dateFormatOf(stored);
+  return DATE_PRESETS.includes(f) ? f : 'custom';
+};
+
+/** What standards.options is given for a date pattern: null for the default (so the project keeps no value of its own). */
+export const dateFormatArg = (pattern: string): string | null => {
+  const p = pattern.trim();
+  return !p || p === DEFAULT_DATE_FORMAT ? null : p;
+};
+
+/** What standards.options is given for "in capitals": true, or null to clear. */
+export const dateUpperArg = (on: boolean): true | null => (on ? true : null);

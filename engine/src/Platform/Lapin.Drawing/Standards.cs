@@ -302,8 +302,10 @@ public sealed record StyleBook(
     public FrameLine? CalloutLine { get; init; }
     /// <inheritdoc cref="CalloutLine"/>
     public FrameLine? InsetFrame { get; init; }
-    /// <summary>How title blocks, sheets, symbols and documents write a date (<see cref="DrawingDates"/>): one of <see cref="DrawingDates.Formats"/>; null: dd.MM.yyyy (documents: by their language).</summary>
+    /// <summary>How title blocks, sheets, symbols and documents write a date (<see cref="DrawingDates"/>): one of <see cref="DrawingDates.Formats"/> or a pattern of the user's (dd-MMM-yyyy, forum topic 662); null: dd.MM.yyyy (documents: by their language).</summary>
     public string? DateFormat { get; init; }
+    /// <summary>Dates written in capitals (30-DEC-2026, forum topic 662); false: as the pattern writes them.</summary>
+    public bool DateUpper { get; init; }
     /// <summary>
     /// The smallest scale floors' slope marks (fall arrows, spot levels, drains' levels) are drawn at, as its denominator (50: at
     /// 1:50 and larger, none at 1:100); null: <see cref="Standards.DefaultFloorSlopeMarks"/> (docs/plan-floor-slopes.md Q8).
@@ -794,6 +796,7 @@ public static class Standards
     public static StyleBook Read(JsonNode? raw) => FrameLines.With(ReadBook(raw), raw as JsonObject) with
     {
         DateFormat = DrawingDates.Of(raw?["dateFormat"]),
+        DateUpper = DrawingDates.UpperOf(raw?["dateUpper"]),
         FloorSlopeMarks = FloorSlopeMarksOf(raw?["floorSlopeMarks"]),
         SlopeNotation = Lapin.Drawing.SlopeNotation.Of((string?)(raw?["slopeNotation"] as JsonValue)),
         SlopeInput = Lapin.Drawing.SlopeNotation.InputOf((string?)(raw?["slopeInput"] as JsonValue)),

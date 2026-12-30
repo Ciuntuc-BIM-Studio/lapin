@@ -24,7 +24,8 @@ public static partial class TitleBlocks
     public const string DefaultKey = "titleBlock", SheetKey = "titleBlockId";
     const double FramePen = 0.5;
 
-    [GeneratedRegex(@"\{\{?\s*([A-Za-z]\w*\.[A-Za-z0-9_.\-]+)\s*\}\}?")]
+    // A field's own date pattern after a colon (forum topic 662): {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.
+    [GeneratedRegex(@"\{\{?\s*([A-Za-z]\w*\.[A-Za-z0-9_.\-]+)(?:\s*:\s*([^{}]+?))?\s*\}\}?")]
     private static partial Regex Token();
 
     // ------------------------------------------------------------ which template, where
@@ -103,16 +104,64 @@ public static partial class TitleBlocks
     /// <summary>The tokens a text holds, in order (<c>project.name</c>).</summary>
     public static List<string> Tokens(string text) => [.. Token().Matches(text).Select(m => m.Groups[1].Value)];
 
-    /// <summary>A text with its tokens replaced by their values (one with none: empty); an unknown token as <c>&lt;key&gt;</c>, listed in <paramref name="unknown"/>.</summary>
+    /// <summary>
+    /// A text with its tokens replaced by their values (one with none: empty); an unknown token as <c>&lt;key&gt;</c>, listed in <paramref name="unknown"/>.
+    /// A date field may write its own pattern after a colon (forum topic 662): <c>{sheet.date:yyMMdd}</c>, <c>{sheet.date:dd-MMM-yyyy:upper}</c>,
+    /// <c>{sheet.date:upper}</c> (<see cref="DrawingDates.Suffix"/>); a pattern that does not read, or one given to a field that writes no
+    /// date, prints as <c>&lt;key:pattern&gt;</c> and is listed like an unknown token.
+    /// </summary>
     public static string Fill(string text, Func<string, (bool Known, string? Value)> resolve, List<string>? unknown = null) =>
         Token().Replace(text, m =>
         {
             var key = m.Groups[1].Value;
+            if (m.Groups[2].Success)
+            {
+                var suffix = m.Groups[2].Value.Trim();
+                var (pattern, upper, error) = DrawingDates.Suffix(suffix);
+                if (error == null)
+                {
+                    var ((ok, text), dated) = DrawingDates.Scope(pattern, upper, () => resolve(key));
+                    if (ok && dated) return text ?? "";
+                }
+                unknown?.Add($"{key}:{suffix}");
+                return $"<{key}:{suffix}>";
+            }
             var (known, value) = resolve(key);
             if (known) return value ?? "";
             unknown?.Add(key);
             return $"<{key}>";
         });
+
+    // ------------------------------------------------------------ revisions written from their date (forum topic 662)
+
+    /// <summary>
+    /// A revision as it prints: its <c>{revision.date}</c> fields (<c>{revision.date:yyMMdd}</c> → 261230) written from
+    /// <paramref name="date"/>, the revision's date; any other text as typed, an unknown field as <c>&lt;key&gt;</c>.
+    /// </summary>
+    public static string RevisionText(IModelView m, string revision, DateOnly date, List<string>? unknown = null)
+    {
+        if (!revision.Contains('{')) return revision;
+        var book = DraftingResources.Book(m);
+        return Fill(revision, key => key == "revision.date" ? (true, DrawingDates.Format(book, date)) : (false, null), unknown);
+    }
+
+    /// <summary>
+    /// The date of a sheet's current revision: the issue being made (<c>revisionAt</c>, as a sheet issued is drawn), else its last
+    /// issue's, else the sheet's own date, else today.
+    /// </summary>
+    public static DateOnly RevisionDate(IModelView m, Entity? sheet)
+    {
+        var tb = sheet?.Attrs["titleBlock"] as JsonObject;
+        static DateOnly? At(string? at) => DateTime.TryParse(at, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal, out var d) ? DateOnly.FromDateTime(d) : null;
+        if (At((string?)tb?["revisionAt"]) is { } issuing) return issuing;
+        if (sheet != null && Cde.CdeIssues.LastOf(m, sheet.Id) is { } last && At(last.Issue.At) is { } issued) return issued;
+        if (DrawingDates.Read(DraftingResources.Book(m), (string?)tb?["date"]) is { } own) return own;
+        return DateOnly.FromDateTime(DateTime.Now);
+    }
+
+    /// <summary>A sheet's current revision as it prints (written from its date when it holds <c>{revision.date}</c>); null when it has none.</summary>
+    public static string? CurrentRevision(IModelView m, Entity sheet) =>
+        Cde.CdeCheckContext.Field(sheet, "revision") is { } r ? DrawingDates.Plain(() => RevisionText(m, r, RevisionDate(m, sheet))) : null;
 
     /// <summary>
     /// What a sheet's tokens say: the project's (its name, information and own parameters), the sheet's (number, name, scales of
@@ -148,6 +197,9 @@ public static partial class TitleBlocks
                     };
                 case "sheet":
                     return SheetValue(k);
+                // The sheet's current revision's date (forum topic 662): {revision.date}, {revision.date:yyMMdd}.
+                case "revision":
+                    return k == "date" ? (true, DrawingDates.Format(DraftingResources.Book(m), RevisionDate(m, sheet))) : (false, null);
                 default: return (false, null);
             }
         };
@@ -169,12 +221,13 @@ public static partial class TitleBlocks
                 case "paper": return (true, sheet?.Str("paper") ?? "A1");
                 case "size": { var (w, h) = sheet != null ? Sheets.PaperOf(sheet) : (841, 594); return (true, $"{w:0} × {h:0} mm"); }
                 case "orientation": return (true, sheet?.Str("orientation") ?? "landscape");
-                case "date": return (true, Own("date") ?? DrawingDates.Format(DraftingResources.Book(m), DateTime.Now));
+                case "date": return (true, Own("date") is { } typed ? DrawingDates.Typed(DraftingResources.Book(m), typed) : DrawingDates.Format(DraftingResources.Book(m), DateTime.Now));
                 case "drawnBy": return (true, Own("drawnBy") ?? Documents.ProjectInfo.Get(m, "author"));
                 case "checkedBy": return (true, Own("checkedBy") ?? Documents.ProjectInfo.Get(m, "checkedBy"));
                 case "approvedBy": return (true, Own("approvedBy") ?? Documents.ProjectInfo.Get(m, "approvedBy"));
                 case "phase": return (true, Own("phase") ?? Documents.ProjectInfo.Get(m, "phase"));
-                case "revision": case "status": return (true, Own(k));
+                case "revision": return (true, sheet != null ? CurrentRevision(m, sheet) : null);
+                case "status": return (true, Own(k));
                 case "discipline": return (true, sheet?.Str("discipline") ?? Views.Disciplines[0]);
                 case "index": case "count":
                 {
@@ -264,6 +317,7 @@ public static partial class TitleBlocks
             ("index", "Sheet x (of y)"), ("count", "Sheets in all (y)"),
         ];
         foreach (var (key, label) in sheetFields) Add("sheet." + key, label, "sheet");
+        Add("revision.date", "Revision's date", "sheet");
         foreach (var (key, label) in new[] { ("printDate", "Date of print"), ("printTime", "Time of print"), ("file", "File name"), ("app", "Program") }) Add("system." + key, label, "system");
         return o;
     }

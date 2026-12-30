@@ -15222,6 +15222,12 @@ export const LO: Record<string, string> = {
   "The new arrangement": "ການຈັດວາງໃໝ່",
   "The arrangement from before": "ການຈັດວາງເດີມ",
   "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "ແບບໃໝ່ມີແຖບດັດແກ້ ແລະ ແຖບເຄື່ອງມືການເລືອກໜຶ່ງແຖບພ້ອມຄຳແນະນຳ; ແບບເດີມບໍ່ມີທັງສອງ, ມີແຖບເຄື່ອງມືເຈັດປຸ່ມ ແລະ ຄຳແນະນຳຢູ່ແຖບເຄື່ອງມືລອຍ. ຖັນເຄື່ອງມື ແລະ ຄຸນສົມບັດແບບກະທັດຮັດ ເປັນການຕັ້ງຄ່າແຍກຕ່າງຫາກຢູ່ດ້ານລຸ່ມ.",
+  "Date format": "ຮູບແບບວັນທີ",
+  "How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language": "ວິທີຂຽນວັນທີໃນແບບແລະແຜ່ນງານ: ແບບສຳເລັດຮູບ ຫຼື ແບບຂອງທ່ານເອງຈາກ d dd ddd dddd (ມື້), M MM MMM MMMM (ເດືອນ) ແລະ yy yyyy (ປີ), ພ້ອມ 'ຂໍ້ຄວາມໃນວົງຢືມ'; ຊື່ເດືອນແລະມື້ຕາມພາສາຂອງແບບ",
+  "Own pattern…": "ແບບຂອງຕົນເອງ…",
+  "In capitals": "ຕົວພິມໃຫຍ່",
+  "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "ຊ່ອງວັນທີຮັບແບບຂອງຕົວເອງຫຼັງເຄື່ອງໝາຍຈ້ຳສອງເມັດ: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
+  "Date pattern": "ແບບວັນທີ",
 };
 
 /** Phrases with a number or a name in them. */

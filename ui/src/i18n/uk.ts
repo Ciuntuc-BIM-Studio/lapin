@@ -21323,6 +21323,12 @@ export const UK: Record<string, string> = {
   "The new arrangement": "Нове розташування",
   "The arrangement from before": "Попереднє розташування",
   "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "У новому є Вкладка «Змінити» і одна Панель вибору з підказками; у попередньому немає ні того, ні іншого, натомість є панель із семи кнопок і підказки на плаваючій панелі. Колонка інструментів і Компактні властивості — окремі налаштування нижче.",
+  "Date format": "Формат дати",
+  "How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language": "Як дати пишуться на кресленнях і аркушах: готовий шаблон або власний зразок із d dd ddd dddd (день), M MM MMM MMMM (місяць) і yy yyyy (рік), з 'текстом у лапках'; назви місяців і днів — мовою креслень",
+  "Own pattern…": "Власний зразок…",
+  "In capitals": "Великими літерами",
+  "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Поле дати приймає власний зразок після двокрапки: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
+  "Date pattern": "Зразок дати",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -142,7 +142,7 @@ export function IssueDialog() {
   const aim = (id: string, c = contractual) => {
     const sr = id ? series.find((x) => x.issueId === id) ?? null : null;
     setTarget(id);
-    setRevision(revisionFor(sr, c, s?.lastRevision ?? null));
+    setRevision(revisionFor(sr, c, s?.lastRevision ?? null, s?.revisionCode));
     setName(sr ? sr.name : `Issue ${s?.nextNumber ?? 1}`);
   };
   // Until the user picks, the issue whose last revision sent exactly what is chosen is the default: a new revision of it.
@@ -157,7 +157,7 @@ export function IssueDialog() {
   const toggle = (id: string) => { setFromSet(''); setChosen((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; }); };
   const toggleDoc = (id: string) => setChosenDocs((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const chooseStatus = (code: string) => { setStatus(code); setContainer(containerFor(code)); };
-  const chooseKind = (c: boolean) => { setContractual(c); setRevision(revisionFor(targetSeries, c, s?.lastRevision ?? null)); };
+  const chooseKind = (c: boolean) => { setContractual(c); setRevision(revisionFor(targetSeries, c, s?.lastRevision ?? null, s?.revisionCode)); };
 
   const folderHere = canUseFolder() && Boolean(s?.folder);
   const blocked = (current?.blocking ?? 0) > 0;
@@ -203,7 +203,7 @@ export function IssueDialog() {
   // A new issue: the form back, its name and revision proposed after the one just made.
   const again = async () => {
     const r = await cdeSettings();
-    if (r) { setS(r); setName(`Issue ${r.nextNumber}`); setRevision(revisionFor(null, contractual, r.lastRevision)); }
+    if (r) { setS(r); setName(`Issue ${r.nextNumber}`); setRevision(revisionFor(null, contractual, r.lastRevision, r.revisionCode)); }
     setAnyway(false);
     setTarget('');
     setPicked(false);
@@ -250,7 +250,7 @@ export function IssueDialog() {
               )}
               <label className="row"><span className="muted small loc-label">Issue</span><input value={name} onChange={(e) => setName(e.target.value)} aria-label="Issue name" /></label>
               <label className="row"><span className="muted small loc-label">Revision</span>
-                <input value={revision} onChange={(e) => setRevision(e.target.value.toUpperCase())} aria-label="Revision" className={revisionFits(revision, targetSeries) ? undefined : 'invalid'} style={{ width: 60 }} />
+                <input value={revision} onChange={(e) => setRevision(e.target.value.trimStart().startsWith('{') ? e.target.value : e.target.value.toUpperCase())} aria-label="Revision" className={revisionFits(revision, targetSeries) ? undefined : 'invalid'} style={{ width: revision.startsWith('{') ? 150 : 60 }} />
                 <label className="small"><input type="radio" checked={!contractual} onChange={() => chooseKind(false)} /> preliminary (P)</label>
                 <label className="small"><input type="radio" checked={contractual} onChange={() => chooseKind(true)} /> contractual (C)</label>
                 {targetSeries ? <span className="muted small">last <span data-no-i18n>{`#${targetSeries.number} ${targetSeries.lastRevision}`}</span></span> : s.lastRevision && <span className="muted small">last {s.lastRevision}</span>}

@@ -15168,6 +15168,12 @@ export const ES: Record<string, string> = {
   "The new arrangement": "La nueva disposición",
   "The arrangement from before": "La disposición anterior",
   "The new one has the Modify tab and one selection toolbar with its suggestions; the one from before has neither, the seven-button toolbar and the suggestions on the floating toolbar. The Tool column and Compact Properties are settings of their own below.": "La nueva tiene la Pestaña Modificar y una Barra de selección con sus sugerencias; la anterior no tiene ninguna de las dos, sino la barra de siete botones y las sugerencias en la barra flotante. La Columna de herramientas y las Propiedades compactas son ajustes propios más abajo.",
+  "Date format": "Formato de fecha",
+  "How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language": "Cómo se escriben las fechas en planos y láminas: uno predefinido o su propio patrón de d dd ddd dddd (día), M MM MMM MMMM (mes) y yy yyyy (año), con 'texto entre comillas'; los nombres de meses y días siguen el idioma de los planos",
+  "Own pattern…": "Patrón propio…",
+  "In capitals": "En mayúsculas",
+  "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Un campo de fecha admite su propio patrón tras dos puntos: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
+  "Date pattern": "Patrón de fecha",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

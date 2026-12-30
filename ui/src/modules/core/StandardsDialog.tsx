@@ -38,7 +38,7 @@ import { FieldPicker } from '../../shell/FieldPicker';
 import { parseDecimal } from '../../shell/parseDecimal';
 import { parseScaleText, scaleText, type Unit } from '../../engine/unitsStore';
 import { openingFormat } from './openingFormat';
-import { DEFAULT_FLOOR_SLOPE_MARKS, DRAWING_LANGUAGES, SLOPE_INPUTS, SLOPE_NOTATIONS, clearHeightLessThreshold, clearHeightLessThresholdArg, drawingLangArg, floorSlopeMarkChoices, floorSlopeMarksArg, slopeNotationArg } from './drawingOptions';
+import { DEFAULT_FLOOR_SLOPE_MARKS, DRAWING_LANGUAGES, SLOPE_INPUTS, SLOPE_NOTATIONS, clearHeightLessThreshold, clearHeightLessThresholdArg, DATE_PRESETS, dateFormatArg, dateFormatChoice, dateFormatOf, dateUpperArg, drawingLangArg, floorSlopeMarkChoices, floorSlopeMarksArg, slopeNotationArg } from './drawingOptions';
 import { DEFAULT_KEY_FORMAT, isKeyFormat, keyFormatArg, writeKey } from './materialKeys';
 import { renumberMaterialKeys } from './renumberKeys';
 import { LANGUAGES, t as tr } from '../../i18n';
@@ -58,7 +58,7 @@ const FONT_HELP = "Font: sans, serif and mono are Lapin's own (all print in Lapi
 const FONT_MISSING = 'This font is not installed on this computer: the texts print in Lapin Sans here. Install it, or choose another.';
 const FONT_KEEP = 'Keep this font in the project, so it opens with it on any computer and in the browser';
 const FONT_RESTRICTED = 'The licence of this font does not allow embedding it in a PDF: the texts print in Lapin Sans.';
-type Book = { textStyles: Entry[]; dimStyles: Entry[]; axisStyles: Entry[]; tagTypes: Entry[]; defaultAxisStyle: string; layers: Entry[]; layerGroups: Entry[]; units?: string; lineCap?: string; sectionMarkSize?: number; sectionMarkText?: number; elevationMarkSize?: number; elevationMarkText?: number; areaRounding?: number; suppressZeros?: boolean; levelDecimals?: number; levelZeros?: string; floorSlopeMarks?: number | null; slopeNotation?: string | null; slopeInput?: string | null; drawingLang?: string | null; materialKeyFormat?: string | null; clearHeightLessThreshold?: boolean | null; spotMarkFinish?: string | null; spotMarkStructure?: string | null; sectionHeads?: string | null; sectionLine?: string | null; sectionLineEnds?: number | null; scales?: number[]; scaleChoices?: number[]; areaUnit?: string; volumeUnit?: string; areaUnitShown?: string; volumeUnitShown?: string; planScale?: number; sectionScale?: number; elevationScale?: number; tagRules?: TagRuleDto[]; tableStyles?: { id: string; name: string; cells?: boolean; table?: { rows?: unknown[]; cols?: unknown[] } }[] };
+type Book = { textStyles: Entry[]; dimStyles: Entry[]; axisStyles: Entry[]; tagTypes: Entry[]; defaultAxisStyle: string; layers: Entry[]; layerGroups: Entry[]; units?: string; lineCap?: string; sectionMarkSize?: number; sectionMarkText?: number; elevationMarkSize?: number; elevationMarkText?: number; areaRounding?: number; suppressZeros?: boolean; levelDecimals?: number; levelZeros?: string; floorSlopeMarks?: number | null; slopeNotation?: string | null; slopeInput?: string | null; drawingLang?: string | null; dateFormat?: string | null; dateUpper?: boolean | null; materialKeyFormat?: string | null; clearHeightLessThreshold?: boolean | null; spotMarkFinish?: string | null; spotMarkStructure?: string | null; sectionHeads?: string | null; sectionLine?: string | null; sectionLineEnds?: number | null; scales?: number[]; scaleChoices?: number[]; areaUnit?: string; volumeUnit?: string; areaUnitShown?: string; volumeUnitShown?: string; planScale?: number; sectionScale?: number; elevationScale?: number; tagRules?: TagRuleDto[]; tableStyles?: { id: string; name: string; cells?: boolean; table?: { rows?: unknown[]; cols?: unknown[] } }[] };
 type Col = { key: string; label: string; title?: string; kind: 'text' | 'mm' | 'number' | 'decimals' | 'bool' | 'color' | 'choice' | 'style' | 'group' | 'font'; choices?: string[]; lineType?: boolean; labels?: Record<string, string> };
 type Tab = { id: 'text' | 'dim' | 'axis' | 'tag' | 'layer'; label: string; list: keyof Book; cols: Col[]; fresh: Record<string, unknown> };
 
@@ -434,6 +434,9 @@ export function StandardsDialog() {
       <dd><select data-field="drawingLang" value={book.drawingLang ?? 'en'} onChange={(e) => void execute('standards.options', { drawingLang: drawingLangArg(e.target.value) })}>
         {LANGUAGES.filter((l) => DRAWING_LANGUAGES.includes(l.id)).map((l) => <option key={l.id} value={l.id} data-no-i18n>{l.name}</option>)}
       </select></dd>
+      {/* Forum topic 662: how the date on sheets, prints and revisions is written; the preview is the engine's own writing of today. */}
+      <dt title="How dates are written on drawings and sheets: a preset, or your own pattern of d dd ddd dddd (day), M MM MMM MMMM (month) and yy yyyy (year), with 'quoted text'; month and day names follow the drawings' language">Date format</dt>
+      <dd><DateFormatRow stored={book.dateFormat} upper={book.dateUpper === true} /></dd>
       {/* Forum topic 255: how a material's key is written from its number, where the material has no code of its own. */}
       <dt title="How a material key tag and a keyed legend write a material's number, where the material has no code of its own (Manage → Materials → Data): {n} the number, {n:00} with two digits">Material key format</dt>
       <dd className="pair"><MaterialKeyFormat value={book.materialKeyFormat ?? DEFAULT_KEY_FORMAT} />
@@ -641,6 +644,42 @@ function TableStylesTab({ styles }: { styles: { id: string; name: string; cells?
 }
 
 /** The material keys' format typed in the Project tab: checked as the engine checks it, its keys 1 and 2 shown beside it. */
+/** The date format option: a preset or a custom pattern, capitals, and today's date as the engine writes it (live while typing). */
+function DateFormatRow({ stored, upper }: { stored?: string | null; upper: boolean }) {
+  const current = dateFormatOf(stored);
+  const [custom, setCustom] = useState(dateFormatChoice(stored) === 'custom');
+  const [text, setText] = useState(current);
+  const [preview, setPreview] = useState<{ text: string | null; error: string | null } | null>(null);
+  useEffect(() => { setText(current); if (dateFormatChoice(stored) === 'custom') setCustom(true); }, [current, stored]);
+  useEffect(() => {
+    let live = true;
+    const t = setTimeout(() => {
+      void query<{ text: string | null; error: string | null }>('standards.datePreview', { pattern: text.trim() || undefined, upper })
+        .then((r) => { if (live && r) setPreview(r); }).catch(() => undefined);
+    }, 200);
+    return () => { live = false; clearTimeout(t); };
+  }, [text, upper]);
+  const commit = () => { if (text.trim() !== current) void execute('standards.options', { dateFormat: dateFormatArg(text) }); };
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+      <select data-field="dateFormat" value={custom ? 'custom' : dateFormatChoice(stored)}
+        onChange={(e) => {
+          if (e.target.value === 'custom') { setCustom(true); return; }
+          setCustom(false); setText(e.target.value);
+          void execute('standards.options', { dateFormat: dateFormatArg(e.target.value) });
+        }}>
+        {DATE_PRESETS.map((p) => <option key={p} value={p} data-no-i18n>{p}</option>)}
+        <option value="custom">Own pattern…</option>
+      </select>
+      {custom && <input data-field="dateFormatPattern" value={text} style={{ width: 170, textAlign: "left" }} aria-label="Date pattern" title="Date pattern" spellCheck={false}
+        aria-invalid={preview?.error != null} onChange={(e) => setText(e.target.value)} onBlur={commit}
+        onKeyDown={(e) => { if (e.key === 'Enter') commit(); }} />}
+      <label className="small"><input type="checkbox" data-field="dateUpper" checked={upper} onChange={(e) => void execute('standards.options', { dateUpper: dateUpperArg(e.target.checked) })} /> In capitals</label>
+      <span className={preview?.error ? 'error-text small' : 'muted small'} data-field="dateFormatPreview" data-no-i18n>{preview?.error ?? preview?.text ?? ''}</span>
+    </div>
+  );
+}
+
 function MaterialKeyFormat({ value }: { value: string }) {
   const [text, setText] = useState(value);
   useEffect(() => setText(value), [value]);

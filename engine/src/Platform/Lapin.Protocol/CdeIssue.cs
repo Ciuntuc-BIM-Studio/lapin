@@ -47,8 +47,9 @@ public static class CdeIssue
         if (sheets.Count == 0 && !model && documents.Count == 0 && references.Count == 0) throw new CommandException("Choose at least one sheet, a document, a reference document, or the model.");
         var names = Cde.Names(m, p);
         var revision = (string)names["revision"]!;
+        var revisionCode = (string?)names["revisionCode"];
         var status = (string)names["status"]!;
-        if (!CdeRevisions.IsRevision(revision)) throw new CommandException("A revision is P01, P02… (preliminary) or C01, C02… (contractual).");
+        if (!CdeRevisions.IsRevision(revision) && !(revisionCode != null && CdeRevisions.IsCode(revision))) throw new CommandException(CdeIssues.RevisionRule);
         if (!CdeRevisions.IsStatus(status)) throw new CommandException("A status code is S0–S7, A1–A9, B1–B9 or CR.");
         var container = (string?)p["container"] is { Length: > 0 } c ? c : CdeRevisions.ContainerFor(status);
         if (!CdeRevisions.Containers.Contains(container)) throw new CommandException($"The container is one of {string.Join(", ", CdeRevisions.Containers)}.");
@@ -181,6 +182,7 @@ public static class CdeIssue
         };
         if (version is { } v) args["version"] = v;
         if (of != null) args["of"] = of;
+        if (revisionCode != null) args["revisionCode"] = revisionCode;
         var diff = session.Execute("cde.recordIssue", args, out var recorded);
         var result = recorded as JsonObject ?? new JsonObject();
         result["path"] = into;

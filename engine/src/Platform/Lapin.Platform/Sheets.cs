@@ -408,6 +408,8 @@ public static class Sheets
             var tbIssued = (sa["titleBlock"] as JsonObject)?.DeepClone() as JsonObject ?? new JsonObject();
             tbIssued["revision"] = issuing.Revision;
             tbIssued["status"] = issuing.Status;
+            // Its date, for a revision written from it ({revision.date:yyMMdd}); on this drawing only, never stored.
+            tbIssued["revisionAt"] = issuing.At;
             sa["titleBlock"] = tbIssued;
             sheet = sheet.With(attrs: sa);
         }
@@ -498,7 +500,7 @@ public static class Sheets
         rules.Segments.Add((new(rx, by0 + 20), new(rx, by0 + 35)));
         rules.Segments.Add((new(sx, by0 + 20), new(sx, by0 + 35)));
         text.Texts.Add(new PenText(new Vec2(rx + 3, by0 + 24.5), "REV", 1.8, Anchor: "start", Font: font));
-        var revision = Field("revision", "—");
+        var revision = TitleBlocks.CurrentRevision(q.Model, sheet) ?? "—";
         var status = Field("status", "—");
         text.Texts.Add(new PenText(new Vec2(rx + 3, by0 + 32), revision, Fit(revision, 4, true, 27 - 4.5), Anchor: "start", Font: font, Bold: true));
         text.Texts.Add(new PenText(new Vec2(sx + 3, by0 + 24.5), "STATUS", 1.8, Anchor: "start", Font: font));
@@ -531,9 +533,13 @@ public static class Sheets
     {
         var issues = Cde.CdeIssues.OfSheet(m, sheet.Id).Select(i => (i.Revision, i.At, i.Status, i.Name)).ToList();
         if (issuing != null) issues.Add((issuing.Revision, issuing.At, issuing.Status, issuing.Name));
-        return [.. issues.Select(it => (it.Revision,
-            DateTime.TryParse(it.At, CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal, out var d) ? DrawingDates.Format(DraftingResources.Book(m), d) : it.At,
-            it.Status, it.Name))];
+        return [.. issues.Select(it =>
+        {
+            var dated = DateTime.TryParse(it.At, CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal, out var d);
+            // A revision written from its date (forum topic 662: {revision.date:yyMMdd}): from this issue's.
+            var revision = dated ? TitleBlocks.RevisionText(m, it.Revision, DateOnly.FromDateTime(d)) : it.Revision;
+            return (revision, dated ? DrawingDates.Format(DraftingResources.Book(m), d) : it.At, it.Status, it.Name);
+        })];
     }
 
     /// <summary>
