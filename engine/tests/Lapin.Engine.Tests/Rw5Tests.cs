@@ -458,4 +458,23 @@ public class Rw5Tests
         c = Check(own, none);
         Assert.Equal(("ok", null), ((string?)c["status"], (string?)c["from"]));
     }
+
+    [Fact]
+    public void A_damaged_job_is_refused_plainly_or_read_without_its_unreadable_parts()
+    {
+        var f = F();
+        // Data that is not base64, and text that is no job: a plain refusal, never a crash.
+        Assert.Throws<CommandException>(() => f.Session.Query("civil.rw5Codes", new JsonObject { ["data"] = "not base64 at all!" }));
+        Assert.Throws<CommandException>(() => f.Session.Query("civil.rw5Codes", new JsonObject { ["text"] = "hello\nworld" }));
+        // A fixed-readings count too long to read, a record with no numbers, a cut line: the good points are still read.
+        var job = Rw5.Read(string.Join("\n",
+            "JB,NMbroken,DT01-01-2026", "MO,AD0,UN1,SF1.00000000,EC0,EO0.0,AU0",
+            "GS,PN1,N 5000000.0000,E 600000.0000,EL100.0000,--ground",
+            "--Fixed Readings: 99999999999999999999 of 99999999999999999999",
+            "GS,PN2,N abc,E 600010.0000,EL100.0000,--ground",
+            "GS,PN3,N 5000010.0000,E 600010.0000,EL101.0000,--ground",
+            "GS,PN4,N 5000020.00"));
+        Assert.Equal(["1", "3"], job.Points.Select(p => p.Name));
+        Assert.Null(job.Points[0].Fixed);
+    }
 }

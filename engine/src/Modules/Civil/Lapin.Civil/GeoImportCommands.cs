@@ -23,9 +23,16 @@ public static class GeoImportCommands
     /// <summary>An RW5 job's text (text, or data in base64), refused when it holds no stored point.</summary>
     static string Rw5Text(JsonObject a)
     {
-        var t = (string?)a["text"] is { Length: > 0 } x ? x : (string?)a["data"] is { Length: > 0 } d ? System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(d)) : throw new CommandException("Which RW5 file?");
+        var t = (string?)a["text"] is { Length: > 0 } x ? x : (string?)a["data"] is { Length: > 0 } d ? Base64Text(d) : throw new CommandException("Which RW5 file?");
         if (!Rw5.Is(t)) throw new CommandException("The file is not an RW5 job with stored points (GS or SP records).");
         return t;
+    }
+
+    /// <summary>Data in base64 as UTF-8 text; data that is not base64 is refused with a plain message.</summary>
+    static string Base64Text(string d)
+    {
+        try { return System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(d)); }
+        catch (FormatException) { throw new CommandException("The file is not an RW5 job with stored points (GS or SP records)."); }
     }
 
     /// <summary>The points of a job an import takes: of the codes chosen (codes) and precise enough (maxSigmaZ, m); how many the code left out, and the names the precision did.</summary>

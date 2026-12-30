@@ -129,8 +129,11 @@ public static class Rw5
                     sd *= toMetres;
                     points[last] = s.Groups[1].Value switch { "Nor" => p with { SigmaN = sd }, "Eas" => p with { SigmaE = sd }, _ => p with { SigmaZ = sd } };
                 }
-                if (last != null && FixedRe.Match(line) is { Success: true } fx)
-                    points[last] = points[last] with { Fixed = int.Parse(fx.Groups[1].Value, CultureInfo.InvariantCulture), Readings = int.Parse(fx.Groups[2].Value, CultureInfo.InvariantCulture) };
+                // Counts too long to read (a damaged file) are left unsaid rather than stopping the job.
+                if (last != null && FixedRe.Match(line) is { Success: true } fx
+                    && int.TryParse(fx.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var fixedN)
+                    && int.TryParse(fx.Groups[2].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var readings))
+                    points[last] = points[last] with { Fixed = fixedN, Readings = readings };
                 continue;
             }
             if (Record.IsMatch(line))
