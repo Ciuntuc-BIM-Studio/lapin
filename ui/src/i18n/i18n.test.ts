@@ -747,3 +747,15 @@ describe('the cover design\'s settings (EN 1992-1-1 4.4.1, issue #120)', () => {
     expect(translate('Execution control', 'es')).toBe('Control de ejecución');
   });
 });
+
+describe('what the translator leaves alone', () => {
+  const at = (...inside: string[]) => ({ closest: (sel: string) => (sel.split(',').map((x) => x.trim()).some((x) => inside.includes(x)) ? {} : null) });
+  it('translates an HTML control in an SVG\'s foreignObject, not the SVG\'s own marks (forum topic 648)', async () => {
+    const { skipsTranslation } = await import('./index');
+    expect(skipsTranslation(at('svg'))).toBe(true);
+    expect(skipsTranslation(at('svg', 'foreignObject'))).toBe(false);
+    expect(skipsTranslation(at())).toBe(false);
+    expect(skipsTranslation(at('textarea'))).toBe(true);
+    expect(skipsTranslation(null)).toBe(false);
+  });
+});
