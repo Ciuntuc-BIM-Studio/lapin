@@ -25,6 +25,7 @@ import { formatLength, levelUnit, parseLevel, unitName } from '../../engine/unit
 import { downloadLandXml, pickBinary, pickText, pickFiles } from './survey';
 import { datumOf } from './surveyPoints';
 import { confirmGeo, confirmRw5 } from './geoConfirm';
+import { codeFields, codeUses, sameCodes, type CodeUse, type JobCode } from './surveyCodes';
 import { TerrainSection } from './TerrainSection';
 import { breakline } from './breakline';
 import { FeatureLineSection } from './FeatureLineSection';
@@ -56,6 +57,7 @@ const PortalDialog = lazyPart(() => import('./PortalDialog').then((m) => m.Porta
 const TunnelDialog = lazyPart(() => import('./TunnelDialog').then((m) => m.TunnelDialog), { title: 'Tunnel lining' });
 const MapImportDialog = lazyPart(() => import('./MapImportDialog').then((m) => m.MapImportDialog), { title: 'Import from map' });
 const PlantCatalogueDialog = lazyPart(() => import('./PlantCatalogueDialog').then((m) => m.PlantCatalogueDialog), { title: 'More species' });
+const SurveyCodesDialog = lazyPart(() => import('./SurveyCodesDialog').then((m) => m.SurveyCodesDialog), { title: 'Survey codes' });
 const TerrainPointsDialog = lazyPart(() => import('./TerrainPointsDialog').then((m) => m.TerrainPointsDialog), { title: 'Terrain from points' });
 
 const refuseDatum = () => notify('That elevation does not read: type a number in the project\'s unit (empty: the suggested one).');
@@ -97,18 +99,16 @@ const terrainFromRw5: ToolDef = {
     const startedIn = projectId();
     void pickText('.rw5').then(async (file) => {
       if (!file) return;
-      const job = await query<{ points: number; codes: { code: string; points: number }[]; mapCrs?: string }>('civil.rw5Codes', { text: file.text });
+      const job = await query<{ points: number; codes: JobCode[]; mapCrs?: string }>('civil.rw5Codes', { text: file.text });
       if (!job) { notify('The file is not an RW5 job with stored points.'); return; }
-      let codes: string[] | undefined;
-      if (job.codes.length > 1) {
-        // One yes/no per code, the points without one included: the exact codes go to the engine, never rebuilt from typed text.
-        const yesNo = [{ value: '1', label: phrase('Yes') }, { value: '0', label: phrase('No') }];
-        const fields = job.codes.map((c, i) => choiceField(`c${i}`, `${c.code === '' ? phrase('(no code)') : c.code} (${c.points})`, '1', yesNo));
-        const picked = await ask(phrase('Terrain from GNSS job (RW5)'), fields, { message: phrase('Which codes go into the surface?') });
+      // What each code is: in the surface, drawn beside it, or left out; as the project's table has it, and kept in it when asked.
+      let codes: { uses: Record<string, CodeUse>; remember: boolean } | undefined;
+      const inJob = sameCodes(job.codes);
+      if (inJob.length > 1 || inJob.some((c) => c.use && c.use !== 'ground')) {
+        const picked = await ask(phrase('Terrain from GNSS job (RW5)'), codeFields(inJob), { message: phrase('What are the points of each code?') });
         if (!picked) return;
-        const chosen = job.codes.filter((_, i) => String(picked[`c${i}`]) === '1').map((c) => c.code);
-        if (chosen.length === 0) { notify('No code chosen: nothing to import.'); return; }
-        codes = chosen.length < job.codes.length ? chosen : undefined;
+        codes = codeUses(inJob, picked);
+        if (!Object.values(codes.uses).includes('ground')) { notify('No code goes into the surface: nothing to import.'); return; }
       }
       // Asked only when the file allows both; a job with no reference system is in local coordinates without a question.
       let placement: string | undefined;
@@ -124,18 +124,19 @@ const terrainFromRw5: ToolDef = {
       const maxSigmaZ = limit.trim() === '' ? undefined : Number(limit.replace(',', '.'));
       // A finite length above 0: 1e309 reads as Infinity, which JSON sends as null (no limit), so it is refused here.
       if (maxSigmaZ !== undefined && !(Number.isFinite(maxSigmaZ) && maxSigmaZ > 0)) { notify('The precision limit is a length above 0 m (empty: keep all).'); return; }
-      const args = { text: file.text, ...(codes ? { codes } : {}), ...(placement ? { placement } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}) };
+      const args = { text: file.text, ...(codes ?? {}), ...(placement ? { placement } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}) };
       const geo = await confirmRw5(args);
       if (!geo) return;
       if (projectId() !== startedIn) { notify('Another project was opened meanwhile: the job was not imported.'); return; }
       const storeyId = useUi.getState().storeyId;
       const r = await execute('civil.importRw5', { ...args, ...geo, ...(storeyId ? { storeyId } : {}) }) as
-        { points: number; leftByCode: number; leftBySigma: string[]; ellipsoidal?: boolean; localized?: boolean;
+        { points: number; leftByCode: number; features?: string[]; leftBySigma: string[]; ellipsoidal?: boolean; localized?: boolean;
           placement: 'map' | 'local'; crs?: string; fromGps?: boolean; fileSystem?: string; asProject?: boolean; surveyPointSet?: boolean; unreduced?: number } | null;
       if (!r) return;
       // One notice: notify replaces the one before, so the counts and every warning go together, each part in the language chosen.
       notify([
         phrase(`Terrain from the job: ${r.points} points; left out: ${r.leftByCode} by code, ${r.leftBySigma.length} by precision.`),
+        r.features?.length ? phrase(`Points drawn beside the surface: ${r.features.length}.`) : '',
         r.ellipsoidal ? phrase('The job\'s heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.') : '',
         // Where it was put and why, from what the file says: never deduced from the instrument.
         r.placement === 'map' ? phrase(`Georeferenced in ${r.crs}.`)
@@ -149,6 +150,12 @@ const terrainFromRw5: ToolDef = {
       ].filter(Boolean).join(' '));
     });
   },
+};
+
+/** What a point surveyed under each code is, for this project's imports (issue #293, step 2). */
+const surveyCodes: ToolDef = {
+  id: 'civil.surveyCodes', label: 'Survey codes', icon: MapPin,
+  run: () => useUi.setState({ dialog: 'surveyCodes' }),
 };
 
 /** Where an import landed, said once: the system and how many elements. */
@@ -685,7 +692,7 @@ const terrainOutlineTools = splitTool('civil.terrainOutlineTools', [terrainOnOut
 const splitMergeTerrain = pulldownTool('civil.splitMergeTerrain', 'Split terrain', splitTerrain.icon, [splitTerrain, mergeTerrains]);
 const landXmlTools = pulldownTool('civil.landXmlTools', 'Terrain from LandXML', terrainFromLandXml.icon, [terrainFromLandXml, landXmlOut]);
 const profileTools = pulldownTool('civil.profileTools', 'Section line', sectionLine.icon, [sectionLine, profileOnLine]);
-const terrainImportTools = pulldownTool('civil.terrainImportTools', 'Import terrain', terrainFromDem.icon, [terrainFromDem, terrainFromHeightmap, terrainFromPointCloud, terrainFromDxf, terrainFromRw5, terrainFromContours]);
+const terrainImportTools = pulldownTool('civil.terrainImportTools', 'Import terrain', terrainFromDem.icon, [terrainFromDem, terrainFromHeightmap, terrainFromPointCloud, terrainFromDxf, terrainFromRw5, surveyCodes, terrainFromContours]);
 const mapDataTools = pulldownTool('civil.mapDataTools', 'Import map data', orthophoto.icon, [orthophoto, geoJson, cityJson, buildingsFromPointCloud]);
 const platformTools = splitTool('civil.platformTools', [platform, platformHole]);
 const sculptTools = splitTool('civil.sculptTools', [sculpt('raise', 'Raise', MoveVertical, 'SU'), sculpt('lower', 'Lower', Shovel, 'SL'), sculpt('flatten', 'Flatten', Mountain, 'FN'), sculpt('smooth', 'Smooth', Paintbrush, 'SS'), brush]);
@@ -805,7 +812,7 @@ const civil: LapinModule = {
   planOverlays: [ProfilePlanOverlay],
   // Billboards in the Place catalogue (in-app idea #312, decision 3727): the project's picture kinds.
   placeSources: [{ id: 'billboards', label: 'Billboards', order: 55, useEntries: useBillboardEntries, manage: { label: 'Entourage kinds…', run: () => useUi.setState({ dialog: 'entourageKinds' }) } }],
-  dialogs: { brush: BrushDialog, corridor: CorridorDialog, entourageKinds: EntourageKindsDialog, portal: PortalDialog, tunnel: TunnelDialog, hardscapeTypes: HardscapeTypesDialog, mapImport: MapImportDialog, plantCatalogue: PlantCatalogueDialog, terrainPoints: TerrainPointsDialog },
+  dialogs: { brush: BrushDialog, corridor: CorridorDialog, entourageKinds: EntourageKindsDialog, portal: PortalDialog, tunnel: TunnelDialog, hardscapeTypes: HardscapeTypesDialog, mapImport: MapImportDialog, plantCatalogue: PlantCatalogueDialog, surveyCodes: SurveyCodesDialog, terrainPoints: TerrainPointsDialog },
   editType: { LapinHardscapeType: (id: string) => { useHardscapeTypeEdit.setState({ id }); useUi.setState({ dialog: 'hardscapeTypes' }); } },
 };
 

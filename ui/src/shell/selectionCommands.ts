@@ -58,7 +58,7 @@ export function selectionCommandList(only?: readonly string[]): SelectionCommand
   const out: SelectionCommand[] = [];
   for (const p of providers) {
     if (only && !only.includes(p.id)) continue;
-    let items: MenuItem[] = [];
+    let items: MenuItem[];
     try { items = p.items(); } catch { items = []; }
     for (const item of items) if (!item.heading) out.push({ id: `${p.id}:${item.label}`, group: p.group, provider: p.id, item, menu: p.menu !== false, ...(p.submenu ? { submenu: p.submenu } : {}) });
   }

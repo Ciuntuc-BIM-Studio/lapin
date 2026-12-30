@@ -91,6 +91,7 @@ export const PROJECT_INDEX: ProjectEntry[] = [
   { group: 'Export and mapping', tool: 'manage.mapTypes', keywords: 'imported types ifc' },
   // Disciplines
   { group: 'Disciplines', tool: 'manage.thermalSettings', keywords: 'rsi rse lambda u-value' },
+  { group: 'Disciplines', tool: 'civil.surveyCodes', keywords: 'gnss rw5 points terrain surface preset' },
   { group: 'Disciplines', tool: 'rebar.settings', keywords: 'reinforcement bars cover' },
   { group: 'Disciplines', tool: 'planning.calendar', keywords: 'work calendar holidays' },
   { group: 'Disciplines', tool: 'planning.stages', keywords: 'stages sheet planning' },

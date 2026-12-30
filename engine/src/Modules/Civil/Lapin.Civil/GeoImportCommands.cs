@@ -35,8 +35,15 @@ public static class GeoImportCommands
         catch (FormatException) { throw new CommandException("The file is not an RW5 job with stored points (GS or SP records)."); }
     }
 
-    /// <summary>The points of a job an import takes: of the codes chosen (codes) and precise enough (maxSigmaZ, m); how many the code left out, and the names the precision did.</summary>
-    static (List<Rw5.Point> Taken, int ByCode, JsonArray BySigma) Rw5Taken(Rw5.Job job, JsonObject a)
+    /// <summary>
+    /// What each point of a job is (issue #293, step 2): in the surface (Taken), drawn beside it (Features), or left out by its code
+    /// (ByCode: how many) or by its precision (BySigma: their names; maxSigmaZ, m, the surface's alone). A code's use is the import's
+    /// own (codes: those of the surface, the rest left out; or uses: {code: ground | feature | ignore}), else the project's table's
+    /// (<see cref="SurveyCodes"/>), else ground: the codes nobody has said anything of are in Unlisted.
+    /// </summary>
+    sealed record Rw5Split(List<Rw5.Point> Taken, List<Rw5.Point> Features, int ByCode, JsonArray BySigma, List<string> Unlisted);
+
+    static Rw5Split Rw5Points(IModelView m, Rw5.Job job, JsonObject a)
     {
         // codes: a list of the codes to take (text; "" for points without one); anything else is refused, never read as "all".
         HashSet<string>? codes = a["codes"] switch
@@ -45,20 +52,42 @@ public static class GeoImportCommands
             JsonArray arr => arr.Select(x => x is JsonValue v && v.TryGetValue<string>(out var c) ? c : throw new CommandException("The codes to take are a list of texts.")).ToHashSet(StringComparer.Ordinal),
             _ => throw new CommandException("The codes to take are a list of texts."),
         };
+        var uses = Rw5Uses(a);
+        if (codes != null && uses != null) throw new CommandException("Give the codes to take, or each code's use, not both.");
         // maxSigmaZ: a length above 0 (m); none: every shot. A value that does not read is refused, not ignored.
         double? maxSigmaZ = a["maxSigmaZ"] is null ? null
             : Json.Number(a["maxSigmaZ"]) is { } ms && ms > 0 ? ms : throw new CommandException("The precision limit (maxSigmaZ) is a length above 0 m.");
+        var table = SurveyCodes.Of(m);
+        var own = uses?.ToDictionary(x => x.Code, x => x.Use, SurveyCodes.Same);
         var byCode = 0;
-        var bySigma = new JsonArray();
-        var taken = new List<Rw5.Point>();
+        var o = new Rw5Split([], [], 0, [], []);
         foreach (var p in job.Points)
         {
-            if (codes != null && !codes.Contains(p.Code)) { byCode++; continue; }
-            if (maxSigmaZ is { } lim && p.SigmaZ is { } sz && sz > lim) { bySigma.Add((JsonNode)p.Name); continue; }
-            taken.Add(p);
+            var code = p.Code.Trim();
+            string use;
+            if (codes != null) use = codes.Contains(p.Code) ? SurveyCodes.Ground : SurveyCodes.Ignore;
+            else if (own != null && own.TryGetValue(code, out var said)) use = said;
+            else if (SurveyCodes.UseOf(table, code) is { } kept) use = kept;
+            else
+            {
+                use = SurveyCodes.Ground;
+                if (!o.Unlisted.Contains(code, SurveyCodes.Same)) o.Unlisted.Add(code);
+            }
+            if (use == SurveyCodes.Feature) { o.Features.Add(p); continue; }
+            if (use == SurveyCodes.Ignore) { byCode++; continue; }
+            if (maxSigmaZ is { } lim && p.SigmaZ is { } sz && sz > lim) { o.BySigma.Add((JsonNode)p.Name); continue; }
+            o.Taken.Add(p);
         }
-        return (taken, byCode, bySigma);
+        return o with { ByCode = byCode };
     }
+
+    /// <summary>An import's own use of each code (uses: {code: ground | feature | ignore}); null when it gives none.</summary>
+    static List<(string Code, string Use)>? Rw5Uses(JsonObject a) => a["uses"] switch
+    {
+        null => null,
+        JsonObject o => SurveyCodes.Read(new JsonArray([.. o.Select(x => (JsonNode)new JsonObject { ["code"] = x.Key, ["use"] = x.Value?.DeepClone() })])),
+        _ => throw new CommandException("Each code's use is {code: ground, feature or ignore}."),
+    };
 
     /// <summary>
     /// Where a job's points are: its grid's system when known (Grid), the one they are placed in (Crs; null: local coordinates),
@@ -196,7 +225,7 @@ public static class GeoImportCommands
             if ((string?)a["kind"] == "rw5")
             {
                 var job = Rw5.Read(Rw5Text(a));
-                var (taken, _, _) = Rw5Taken(job, a);
+                var taken = Rw5Points(q.Model, job, a).Taken;
                 var (_, crs, _, where) = Rw5Where(job, taken, a);
                 var rw = Rw5Check(q.Model, crs, where, (string?)a["placement"] == "local").ToJson();
                 rw["points"] = taken.Count;
@@ -207,6 +236,8 @@ public static class GeoImportCommands
             o["points"] = sample.Count;
             return o;
         });
+
+        SurveyCodes.Register(r);
 
         r.Class(new(SiteFeatures.Class, "Site feature",
         [
@@ -246,13 +277,17 @@ public static class GeoImportCommands
         });
 
         // A GNSS controller's job in RW5 (issue #293): its stored points in the system its header names, the codes chosen
-        // (codes: none given, all) and the shots precise enough (maxSigmaZ, m) in the surface; the others are counted, not taken.
+        // (codes, or uses and the project's table of survey codes) and the shots precise enough (maxSigmaZ, m) in the surface; a
+        // feature's points are drawn beside it, the others counted, not taken.
         r.Command("importRw5", "Terrain from GNSS job", (ctx, a) =>
         {
             var job = Rw5.Read(Rw5Text(a));
-            var (taken, byCode, bySigma) = Rw5Taken(job, a);
+            var split = Rw5Points(ctx.Model, job, a);
+            var taken = split.Taken;
             if (taken.Count < 3) throw new CommandException($"{taken.Count} point(s) of the job are left for the surface: a terrain needs three.");
-            var (grid, crs, fromGps, where) = Rw5Where(job, taken, a);
+            // The surface's points first: the first of them anchors a project with no place, and they alone are checked against it.
+            var (grid, crs, fromGps, all) = Rw5Where(job, [.. taken, .. split.Features], a);
+            var where = all.Take(taken.Count).ToList();
             // Map-sized local numbers in a georeferenced project are read as that project's own coordinates: said.
             var asProject = crs == null && GeoRef.LooksLikeMap(where) && GeoRef.Georeferenced(ctx.Model);
             // Such numbers in a project with no place on the map give it one: its survey point, on the first point. Said too.
@@ -274,8 +309,29 @@ public static class GeoImportCommands
             var place = crs != null ? GeoImport.Placer(ctx, crs, where, confirm: true) : GeoImport.PlacerAsIs(ctx, where);
             var pts = taken.Select((p, i) => { var q = place(where[i].X, where[i].Y); return new Vec3(q.X, q.Y, p.Z); }).ToList();
             var result = Terrain(ctx, a, pts, (string?)a["name"] is { Length: > 0 } nm ? nm : job.Name is { Length: > 0 } jn ? jn : "Terrain from GNSS");
-            result["leftByCode"] = byCode;
-            result["leftBySigma"] = bySigma;
+            result["leftByCode"] = split.ByCode;
+            result["leftBySigma"] = split.BySigma;
+            // The features: points of the site, named as surveyed; their code, height and precision are a property set (Survey), so the
+            // Properties panel, a tag and an export read them as they do any other.
+            if (split.Features.Count > 0)
+            {
+                var storey = Storey(ctx, a);
+                var made = new JsonArray();
+                for (var i = 0; i < split.Features.Count; i++)
+                {
+                    var p = split.Features[i];
+                    var q = place(all[taken.Count + i].X, all[taken.Count + i].Y);
+                    var of = new JsonObject { ["Code"] = p.Code, ["Elevation"] = Math.Round(p.Z, 4) };
+                    if (p.SigmaH is { } sh) of["SigmaH"] = sh;
+                    if (p.SigmaZ is { } sv) of["SigmaZ"] = sv;
+                    made.Add((JsonNode)SiteFeatures.Add(ctx, storey, "point", p.Name, [new Vec3(q.X, q.Y, p.Z)], true, "RW5", new JsonObject { ["Survey"] = of }).Id);
+                }
+                result["features"] = made;
+            }
+            // remember: the uses given go into the project's table, in the same undo step.
+            if (a["remember"] is JsonValue rm && rm.TryGetValue<bool>(out var keep) && keep && Rw5Uses(a) is { } uses)
+                SurveyCodes.Write(ctx, SurveyCodes.Learn(SurveyCodes.Of(ctx.Model), uses));
+            if (split.Unlisted.Count > 0 && SurveyCodes.Of(ctx.Model).Count > 0) result["unlistedCodes"] = new JsonArray([.. split.Unlisted.Select(x => (JsonNode)x)]);
             if (Location.Crs(ctx.Model) is { } system) result["crs"] = system;
             if (job.Crs != null) result["fileCrs"] = job.Crs;
             result["placement"] = crs != null ? "map" : "local";
@@ -294,10 +350,13 @@ public static class GeoImportCommands
         r.Query("rw5Codes", (q, a) =>
         {
             var job = Rw5.Read(Rw5Text(a));
+            // What the project's table says of each (none: not in it).
+            var table = SurveyCodes.Of(q.Model);
             var codes = new JsonArray([.. job.Points.GroupBy(p => p.Code, StringComparer.Ordinal).Select(g => (JsonNode)new JsonObject
             {
                 ["code"] = g.Key,
                 ["points"] = g.Count(),
+                ["use"] = SurveyCodes.UseOf(table, g.Key),
                 ["worstSigmaZ"] = g.Max(p => p.SigmaZ) is { } w ? Math.Round(w, 4) : null,
             })]);
             var o = new JsonObject { ["name"] = job.Name, ["points"] = job.Points.Count, ["codes"] = codes, ["unit"] = job.Unit };

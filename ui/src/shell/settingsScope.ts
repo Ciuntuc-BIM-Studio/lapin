@@ -49,7 +49,7 @@ export const DIALOG_SCOPE: Record<string, Scope> = {
   // The project's.
   standards: 'projectExchange', dxfStandards: 'projectExchange', fieldAliases: 'projectExchange', mapTypes: 'projectExchange', typePacks: 'projectExchange',
   draftLayers: 'project', objectStyles: 'project', location: 'project', cutOrder: 'project', classLayers: 'project', viewStyles: 'project',
-  materials: 'project', materialStandards: 'project', materialGraphicsSets: 'project', markRules: 'project', thermalSettings: 'project',
+  materials: 'project', materialStandards: 'project', materialGraphicsSets: 'project', markRules: 'project', thermalSettings: 'project', surveyCodes: 'project',
   profiles: 'project', profileLibraries: 'project', projectInfo: 'project', rules: 'project', classifications: 'project', projectFolder: 'project',
   links: 'project', versions: 'project', phases: 'project', designOptions: 'project', 'planning.calendar': 'project', displayPrecision: 'project', sunDefaults: 'project',
   // One dialog, two places (T3 step 4b): the 3D view's and the project's, or the 3D view's and this computer's.
@@ -67,7 +67,7 @@ export const IN_PROJECT_SETTINGS = 'Also listed in Manage â†’ Project settingsâ€
 
 /** The dialogs Project settings lists, by the id the store's `dialog` holds. */
 export const LISTED_IN_PROJECT_SETTINGS: ReadonlySet<string> = new Set([
-  'standards', 'dxfStandards', 'fieldAliases', 'mapTypes', 'typePacks', 'classLayers', 'cutOrder', 'objectStyles', 'markRules', 'thermalSettings',
+  'standards', 'dxfStandards', 'fieldAliases', 'mapTypes', 'typePacks', 'classLayers', 'cutOrder', 'objectStyles', 'markRules', 'thermalSettings', 'surveyCodes',
   'rules', 'classifications', 'projectFolder', 'documentTemplates', 'titleBlocks', 'links', 'versions', 'references', 'viewStyles', 'profiles', 'profileLibraries',
 ]);
 
