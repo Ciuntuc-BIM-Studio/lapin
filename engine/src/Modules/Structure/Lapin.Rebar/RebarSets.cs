@@ -477,6 +477,14 @@ public static class RebarSets
                 var keep = RebarDisplay.Of(e, "sets", st, c.View).Pick(places.Count).Select(i => places[i]).ToList();
                 shown = laid.Pieces.Where(p => keep.Contains(p.Position));
             }
+            // A wall's set in a plan: the bars the plan sees, at its cut or beyond it (below, seen from above; above, seen from
+            // below). A bar wholly on the other side stands in the part of the wall the plan leaves out: a wall whose foot a
+            // Studio chamfer took away shows none past the slant at the cut (GitHub #385, decision 5101).
+            if (plan && IsWall(host))
+            {
+                var up = c.View.Str("look") == "up";
+                shown = shown.Where(p => p.Chain.Any(q => up ? c.Frame.Depth(q) <= 1e-6 : c.Frame.Depth(q) >= -1e-6));
+            }
             var (dots, lines) = Rebar3D.Project(c, shown.Select(p => faceOn ? new[] { p.A, p.B } : p.Chain), limit, plan);
             if (dots.Count == 0 && lines.Count == 0) continue;
             var mk = new ViewMark(e.Id);

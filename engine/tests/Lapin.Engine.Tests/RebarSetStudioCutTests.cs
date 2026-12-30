@@ -129,4 +129,52 @@ public class RebarSetStudioCutTests
         var c = RebarSettings.Of(f.Model).Cover;
         Assert.All(laid.Pieces, p => Assert.Equal(5 - 2 * c, p.Length, 9));
     }
+
+    /// <summary>
+    /// GitHub #385: a wall's foot cut off at its east end (the end slants from (4, 0) up to (5, 2)), a vertical set on its face.
+    /// The structural plan, cut at 1.2 m and seen from above, draws only the bars there at its cut or below it: the bars past
+    /// the slant at the cut stand wholly above the cut, in the part of the wall the plan does not see, and are left out.
+    /// </summary>
+    [Fact]
+    public void A_plan_draws_no_bar_of_a_wall_set_standing_wholly_above_its_cut()
+    {
+        var f = F();
+        var wall = f.Wall(0, 0, 5, 0, height: 3);
+        var (min, max) = f.Bounds(wall);
+        var y = min.Y;
+        var r = f.Run("studio.onFace", new JsonObject
+        {
+            ["id"] = wall, ["point"] = J3(4.8, y, 0.5), ["normal"] = J3(0, -1, 0), ["distance"] = -(max.Y - min.Y),
+            ["outline"] = new JsonArray(J3(4, y, 0), J3(5, y, 0), J3(5, y, 2)),
+        })!;
+        Assert.Equal("cut", (string)r["how"]!);
+        var set = Id(f.Run("rebar.addSet", new JsonObject { ["host"] = wall, ["layer"] = "E1", ["direction"] = "vertical", ["step"] = 0.1, ["diameter"] = 0.01, ["splice"] = false }));
+        var laid = Lay(f, set);
+        var c = RebarSettings.Of(f.Model).Cover;
+        // The set itself: the bars past the slant at 1.2 m start above it (3D and sections show them so).
+        Assert.Contains(laid.Pieces, p => Math.Min(p.A.Z, p.B.Z) > 1.2);
+        Assert.Contains(laid.Pieces, p => Math.Min(p.A.Z, p.B.Z) < 1.2);
+        var plan = Id(f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey, ["discipline"] = "Structure" }));
+        f.Run("view.setRange", new JsonObject { ["id"] = plan, ["cutHeight"] = 1.2 });
+        var d = (JsonObject)f.Session.Query("view.drawing", new JsonObject { ["id"] = plan })!;
+        // The dots' centres (x), from the set's fills.
+        var xs = new List<double>();
+        foreach (var pen in ((JsonArray)d["pens"]!).OfType<JsonObject>())
+        {
+            if (pen["fill"] == null || pen["loops"] is not JsonArray loops) continue;
+            foreach (var loop in loops.OfType<JsonArray>())
+            {
+                var flat = loop.Select(n => (double)n!).ToList();
+                var v = Enumerable.Range(0, flat.Count / 2).Select(k => new Vec2(flat[2 * k], flat[2 * k + 1])).ToList();
+                if (v.Count < 6) continue;
+                var (cx, cy) = (v.Average(q => q.X), v.Average(q => q.Y));
+                if (v.Max(q => (q - new Vec2(cx, cy)).Length) < 0.1) xs.Add(cx);
+            }
+        }
+        var expected = laid.Pieces.Where(p => Math.Min(p.A.Z, p.B.Z) <= 1.2).Select(p => p.A.X).ToList();
+        Assert.NotEmpty(xs);
+        Assert.Equal(expected.Count, xs.Count);
+        // None past where the slant crosses the cut (x = 4.6), less the cover measured square to it.
+        Assert.All(xs, x => Assert.True(x < 4.6 + 1e-6, $"a bar at x = {x} stands wholly above the cut"));
+    }
 }
