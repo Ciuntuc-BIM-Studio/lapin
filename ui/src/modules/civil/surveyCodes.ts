@@ -33,16 +33,19 @@ export function codeFields(codes: JobCode[]): Field[] {
 
 /** The answers as the import takes them: each code's use, never rebuilt from typed text; capitals or spaces apart, a code is one. */
 export function codeUses(codes: JobCode[], picked: Record<string, string | number>): { uses: Record<string, CodeUse>; remember: boolean } {
-  const uses: Record<string, CodeUse> = {};
-  codes.forEach((c, i) => { uses[c.code.trim()] = String(picked[`c${i}`]) as CodeUse; });
+  // fromEntries makes each code a key of its own, whatever it is called (`__proto__` too).
+  const uses = Object.fromEntries(codes.map((c, i) => [c.code.trim(), String(picked[`c${i}`]) as CodeUse]));
   return { uses, remember: String(picked.keep) === '1' };
 }
+
+/** What a code is matched by: its capitals aside one character at a time, as the engine compares them (ß is not SS there). */
+export const codeKey = (code: string) => [...code.trim()].map((ch) => { const up = ch.toUpperCase(); return up.length === ch.length ? up : ch; }).join('');
 
 /** Codes that differ only in capitals or in the spaces around them are one, as the engine reads them: their points together. */
 export function sameCodes(codes: JobCode[]): JobCode[] {
   const out = new Map<string, JobCode>();
   for (const c of codes) {
-    const key = c.code.trim().toUpperCase();
+    const key = codeKey(c.code);
     const one = out.get(key);
     if (one) one.points += c.points; else out.set(key, { ...c, code: c.code.trim() });
   }
