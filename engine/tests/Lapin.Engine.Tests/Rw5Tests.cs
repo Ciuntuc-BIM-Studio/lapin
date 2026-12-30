@@ -495,7 +495,8 @@ public class Rw5Tests
         Assert.False(r.ContainsKey("unlistedCodes"));
         var wall = Assert.Single(Features(f));
         Assert.Equal((string)((JsonArray)r["features"]!)[0]!, wall.Id);
-        Assert.Equal(("5", "point", "wall"), (wall.Name, SiteFeatures.Kind(wall), (string?)wall.Attrs["properties"]!["code"]));
+        Assert.Equal(("5", "point", "wall"), (wall.Name, SiteFeatures.Kind(wall), (string?)wall.Attrs["properties"]!["Survey"]!["Code"]));
+        Assert.Equal(95, (double)wall.Attrs["properties"]!["Survey"]!["Elevation"]!);
         var at = Assert.Single(SiteFeatures.Points(wall));
         var (e, n) = GeoRef.ToMap(f.Model, at.Xy);
         Assert.Equal((600015.0, 5000015.0, 95.0), (Math.Round(e, 4), Math.Round(n, 4), at.Z));
@@ -601,5 +602,9 @@ public class Rw5Tests
         // Kept after an import: what the row says already adds none of its own.
         f.Run("civil.importRw5", new JsonObject { ["text"] = text, ["remember"] = true, ["uses"] = new JsonObject { ["PF/01/A"] = "ignore", ["PF/02/A"] = "ignore", ["wall"] = "feature", ["spot height"] = "ground" } });
         Assert.Equal([("PF/*", "ignore"), ("wall", "feature"), ("spot height", "ground")], SurveyCodes.Of(f.Model));
+        // A beginning whose use changes with it: the codes under it keep what they were given, whatever the order.
+        (string, string)[] given = [("PF/01", "ignore"), ("PF/*", "ground"), ("PF/02", "ground")];
+        Assert.Equal([("PF/*", "ground"), ("PF/01", "ignore")], SurveyCodes.Learn([("PF/*", "ignore")], given));
+        Assert.Equal([("PF/*", "ground"), ("PF/01", "ignore")], SurveyCodes.Learn([("PF/*", "ignore")], [.. given.Reverse()]));
     }
 }
