@@ -26,6 +26,24 @@ Taburile sunt grupate după lucrul pe care îl servesc. **Interior** cuprinde fi
 
 Arată, ascunde sau mută un tab la **Tabs**, în același dialog, și alegerea devine **Spațiul meu de lucru**, păstrat pe acest calculator pentru data viitoare; celelalte spații de lucru rămân și poți trece oricând la ele. **View** rămâne mereu, pentru că Interface… e în el.
 
+### Spații de lucru ale tale
+
+Arată, ascunde sau mută un tab la **Tabs** într-un spațiu de lucru standard și Lapin face din el unul al tău (primul se numește **Spațiul meu de lucru**), așa că cel standard rămâne cum era. Poți păstra oricâte, fiecare cu numele lui, înșiruite lângă cele standard în butonul spațiului de lucru, pe ecranul de start, în meniul Window și în **Commands…**. Un *Spațiu meu de lucru* păstrat de o versiune mai veche e tot acolo, cu taburile, uneltele rapide și bara plutitoare.
+
+**Workspaces…** (în josul ferestrei **View → Interface…**, în meniul butonului spațiului de lucru sau în **Commands…**) deschide o singură fereastră pentru toate:
+
+![Fereastra Workspaces: lista spațiilor de lucru, taburile celui ales, taburile lui proprii](shots/workspaces-dialog.webp)
+
+- **Lista** din stânga are spațiile de lucru standard, apoi pe ale tale. Click pe unul ca să-l vezi în dreapta; dublu clic ca să treci la el, sau apasă **Folosește acest spațiu de lucru**.
+- **New…** face un spațiu de lucru cu taburile celui ales. **Duplicate…** face o copie care păstrează și ce are originalul pe spațiu de lucru: bara plutitoare, uneltele rapide, poziția panglicii și taburile proprii. **Rename…**, **Delete…** (după ce întreabă) și săgețile (locul în listă) merg pe spațiile tale; unul standard rămâne cum este, duplică-l ca să-l schimbi.
+- **Taburile** spațiului ales se bifează ca să se arate sau să se ascundă, cu săgeți ca să muți un tab afișat la stânga sau la dreapta. **View** rămâne mereu.
+- **Custom tabs** sunt taburile pe care ți le-ai făcut singur (vezi *Mai mult de un tab al tău* mai jos). Bifează spațiile de lucru în care apare un tab propriu; unul la care nu s-a ales nimic apare în fiecare spațiu de lucru, ca până acum, iar **My tools** apare mereu. **New custom tab…** de aici face un tab care începe doar în spațiul ales. **Edit tools…** deschide uneltele tabului; tot de aici îl poți redenumi, muta sau șterge.
+- **Export…** scrie spațiul ales într-un fișier mic (numele, taburile, taburile proprii și ce păstrează pe spațiu de lucru); **Import…** citește unul ca spațiu de lucru nou, așa că poți trimite unul unui coleg pe mail.
+
+Totul se păstrează pe acest calculator, cu celelalte setări ale interfeței.
+
+De exemplu, modelezi și anotezi în **Instalații**; pentru calcul faci **MEP costing**, doar cu taburile Quantities, Schedule și Cost și un tab propriu: trecerea de la unul la altul arată un set de taburi sau pe celălalt.
+
 ## Trei moduri
 
 **Vedere → Interfață…** (<kbd>Ctrl</kbd> <kbd>.</kbd>) alege cât de multe stau în jurul vederii. Alege unul dintre cele trei moduri din capul dialogului; schimbarea se vede imediat. Lapin pornește în **Confortabil**; al patrulea mod, **Flow** ([mai jos](#flow-si-extrasele-lui)), e la o alegere distanță. Bara uneltelor rapide din marginea stângă și cea a uneltelor generale din dreapta se văd în fiecare mod; le poți plia sau ascunde singur.

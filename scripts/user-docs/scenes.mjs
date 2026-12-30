@@ -22806,6 +22806,71 @@ export const scenes = [
     },
   },
   {
+    // Several workspaces of one's own, custom tabs per workspace, and the Workspaces dialog (forum topic 539, decisions 5230-5239).
+    id: 'workspaces-dialog',
+    touches: [],
+    async run(t) {
+      await t.fresh();
+      // What New… / Duplicate… and the custom tab's checkbox do, made through the same functions the dialog calls.
+      const made = await t.page.evaluate(async () => {
+        const { ribbonTabs } = await import('/src/platform/modules.ts');
+        const { addWorkspace, addCustomTabFor } = await import('/src/app/workspaces.ts');
+        const { chooseWorkspace } = await import('/src/app/interface.ts');
+        const all = ribbonTabs();
+        const costing = addWorkspace('MEP costing', all, 'mep', true);
+        addWorkspace('Sheets only', all, 'drafting', true);
+        const tab = addCustomTabFor(costing, 'Costing tools');
+        chooseWorkspace(costing);
+        return { costing, tab };
+      });
+      t.expect(!!made.costing && !!made.tab, 'a workspace of one\'s own and a custom tab shown in it');
+      await t.wait(300);
+      // The strip may fold a tab under More, so ask what the ribbon lists.
+      const listed = (id) => t.page.evaluate(async (tab) => {
+        const { useMyTools, tabInWorkspace, tabList } = await import('/src/app/myTools.ts');
+        const { useInterface } = await import('/src/app/interface.ts');
+        return tabList(useMyTools.getState().tabs).some((x) => x.id === tab && tabInWorkspace(x, useInterface.getState().workspace));
+      }, id);
+      t.expect(await listed(made.tab), 'the custom tab shows in the workspace it was made for');
+      await t.page.evaluate(async () => (await import('/src/app/interface.ts')).chooseWorkspace('architecture'));
+      await t.wait(300);
+      t.expect(!(await listed(made.tab)), 'and not in another one');
+      await t.tool('app.interface');
+      await t.page.locator('[data-action=open-workspaces]').click();
+      await t.page.waitForSelector('[data-testid=workspaces-dialog]');
+      const count = await t.page.locator('[data-testid=workspace-list] [data-workspace]').count();
+      t.expect(count >= 9, `the list holds the built-in workspaces and the user's own (saw ${count})`);
+      // A tab ticked off in another of the user's own workspaces ("Sheets only", the last) leaves that one.
+      await t.page.locator('[data-testid=workspace-list] [data-workspace]').last().click();
+      await t.wait(200);
+      const boxes = t.page.locator('[data-testid=workspace-tabs] input[type=checkbox]');
+      const before = await boxes.evaluateAll((els) => els.filter((e) => e.checked).length);
+      await boxes.nth(1).click();
+      await t.wait(200);
+      const after = await boxes.evaluateAll((els) => els.filter((e) => e.checked).length);
+      t.expect(after === before - 1, 'a tab ticked off in the selected workspace leaves it');
+      await t.page.locator(`[data-testid=workspace-list] [data-workspace="${made.costing}"]`).click();
+      await t.wait(200);
+      t.expect(await t.page.locator('[data-testid=workspace-custom-tabs] .ws-custom-row input[type=checkbox]:checked').count() === 1, 'the custom tab is ticked for this workspace');
+      await t.shot('workspaces-dialog', { of: '.workspaces-dialog', pad: 0 });
+      // Export and import: a workspace written as a file and read back as a new one.
+      const back = await t.page.evaluate(async (id) => {
+        const { ribbonTabs } = await import('/src/platform/modules.ts');
+        const w = await import('/src/app/workspaces.ts');
+        const { useInterface } = await import('/src/app/interface.ts');
+        const text = w.workspaceFor(id, ribbonTabs());
+        const r = w.addWorkspaceFromText(text);
+        const s = useInterface.getState();
+        return { file: JSON.parse(text).format, again: !!r, names: s.workspaces.map((x) => x.name) };
+      }, made.costing);
+      t.expect(back.file === 'lapin-workspace' && back.again && back.names.filter((n) => n.startsWith('MEP costing')).length === 2, 'a workspace goes to a file and comes back as another');
+      await t.page.locator('[data-testid=workspaces-dialog] .btn.primary').click();
+      await t.wait(300);
+      // Back to the default for the scenes after this one.
+      await t.page.evaluate(async () => (await import('/src/app/interface.ts')).chooseWorkspace('all'));
+    },
+  },
+  {
     // The Modify tab (docs/plan-ui-consistency.md, U2; forum topic 661): it appears beside the other tabs when something is selected, is not switched to, goes with the selection.
     id: 'modify-tab',
     touches: ['architecture'],

@@ -6,7 +6,7 @@
 
 import { useLayoutEffect, useRef, useState, type DragEvent } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { ALWAYS_SHOWN_TABS, chooseWorkspace, useInterface, visibleTabIds, WORKSPACE_IDS, WORKSPACE_LABELS, type WorkspaceId } from '../app/interface';
+import { ALWAYS_SHOWN_TABS, chooseWorkspace, useInterface, visibleTabIds, workspaceIds, workspaceName, isBuiltinWorkspace } from '../app/interface';
 import { ribbonTabs } from '../platform/modules';
 import { useUi } from '../app/store';
 import { useRecentTabs } from '../app/recentTabs';
@@ -20,16 +20,17 @@ import type { RibbonTabDef } from '../platform/module';
 export function WorkspaceSwitch() {
   const s = useInterface();
   const all = ribbonTabs();
-  const offered = WORKSPACE_IDS.filter((w) => (w === 'mine' ? s.mine !== null || s.workspace === 'mine' : w === 'all' || visibleTabIds({ ...s, workspace: w }, all).length > 1));
+  const offered = workspaceIds(s).filter((w) => !isBuiltinWorkspace(w) || w === 'all' || visibleTabIds({ ...s, workspace: w }, all).length > 1);
   const open = (e: React.MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    const items: MenuItem[] = offered.map((w) => ({ label: WORKSPACE_LABELS[w], checked: s.workspace === w, onSelect: () => chooseWorkspace(w as WorkspaceId) }));
+    const items: MenuItem[] = offered.map((w) => ({ label: workspaceName(s, w), checked: s.workspace === w, onSelect: () => chooseWorkspace(w) }));
+    items.push({ label: 'Workspaces…', onSelect: () => useUi.setState({ dialog: 'workspaces' }) });
     items.push({ label: 'Customise the tabs…', onSelect: () => useUi.setState({ dialog: 'interface' }) });
     openContextMenu(r.left, r.bottom + 2, items);
   };
   return (
     <button type="button" className="workspace-switch" data-testid="workspace-switch" title="Workspace: the tabs a discipline works with" onClick={open}>
-      <span>{WORKSPACE_LABELS[s.workspace]}</span><ChevronDown size={13} />
+      <span>{workspaceName(s, s.workspace)}</span><ChevronDown size={13} />
     </button>
   );
 }

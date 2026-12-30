@@ -24,6 +24,24 @@ The tabs are grouped by the work they serve. **Interior** holds the finishes and
 
 Show, hide or move a tab under **Tabs** in the same dialog and the choice becomes **My workspace**, kept on this computer for next time; the other workspaces are still there to switch to. **View** always stays, since Interface… is in it.
 
+### Workspaces of your own
+
+Show, hide or move a tab under **Tabs** in a built-in workspace and Lapin makes your own from it (the first is called **My workspace**), so the built-in one stays as it was. You can keep as many as you like, each with its own name, listed beside the built-in ones in the workspace button, on the start screen, in the Window menu and in **Commands…**. A *My workspace* kept by an earlier version is still there, with its tabs, its quick tools and its floating toolbar.
+
+**Workspaces…** (at the foot of **View → Interface…**, in the workspace button's menu, or in **Commands…**) opens one dialog for all of it:
+
+![The Workspaces dialog: the list of workspaces, the tabs of the selected one, its custom tabs](shots/workspaces-dialog.webp)
+
+- **The list** at the left holds the built-in workspaces, then yours. Click one to see it at the right; double-click it to switch to it, or press **Use this workspace**.
+- **New…** makes a workspace with the tabs of the one selected. **Duplicate…** makes a copy that also keeps what the original has per workspace: its floating toolbar, quick tools, ribbon position and custom tabs. **Rename…**, **Delete…** (after asking) and the arrows (a place in the list) work on your own workspaces; a built-in workspace stays as it is, duplicate it to change it.
+- **The tabs** of the selected workspace are ticked to show or hide, with arrows to move a shown tab left or right. **View** always stays.
+- **Custom tabs** are the tabs you made yourself (see *More than one tab of your own* below). Tick the workspaces a custom tab shows in; one that was never chosen shows in every workspace, as before, and **My tools** always does. **New custom tab…** here makes a tab that starts in the selected workspace only. **Edit tools…** opens the tab's tools; the tab can be renamed, moved or deleted here too.
+- **Export…** writes the selected workspace to a small file (its name, tabs, custom tabs and what it keeps per workspace); **Import…** reads one as a new workspace, so a colleague's can be shared by mail.
+
+Everything is kept on this computer with the other interface settings.
+
+For example, model and annotate in **MEP**; for the costing make **MEP costing** with only the Quantities, Schedule and Cost tabs and a custom tab of your own: switching between the two shows one set of tabs or the other.
+
 ## Three modes
 
 **View → Interface…** (<kbd>Ctrl</kbd> <kbd>.</kbd>) chooses how much stands around the view. Pick one of the three modes at the top of the dialog; the change shows at once. Lapin starts in **Comfortable**; the fourth mode, **Flow** ([below](#flow-and-its-extras)), is one pick away. The quick tools' rail at the left edge and the general tools' rail at the right edge show in every mode; you can fold or hide them yourself.

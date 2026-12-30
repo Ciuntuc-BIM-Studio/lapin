@@ -7,7 +7,7 @@
 
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Circle, Compass, Play, RotateCcw, Sparkles, X } from 'lucide-react';
-import { useInterface, WORKSPACE_LABELS } from '../app/interface';
+import { useInterface, useWorkspaceName } from '../app/interface';
 import { allStepsFor, closeOnboarding, evaluateMissions, launchRoleSandbox, markStepsDone, resetOnboarding, useOnboarding } from '../app/onboarding';
 import { useSession } from '../engine/session';
 import { useUi } from '../app/store';
@@ -21,6 +21,7 @@ export function OnboardingMissions() {
   const done = useOnboarding((s) => s.done);
   const events = useOnboarding((s) => s.events);
   const workspace = useInterface((s) => s.workspace);
+  const workspaceName = useWorkspaceName(workspace);
   const version = useSession((s) => s.version);
   const view = useUi((s) => s.view);
   const panes = useUi((s) => s.panes.length);
@@ -69,7 +70,7 @@ export function OnboardingMissions() {
     </button></Docked>
     <Docked at="bl" order={3} low><aside data-overlay="mission-card" className="mission-card" role="region" aria-label="Interactive missions" data-testid="mission-card">
       <header className="mission-head">
-        <span className="mission-title"><Compass size={14} /><span>Missions</span><span data-no-i18n> · </span><span>{WORKSPACE_LABELS[workspace]}</span></span>
+        <span className="mission-title"><Compass size={14} /><span>Missions</span><span data-no-i18n> · </span><span>{workspaceName}</span></span>
         <span className="mission-count">{totalDone}/{all.length}</span>
         <button type="button" className="icon mini" title="Reset progress" aria-label="Reset progress" onClick={resetOnboarding}><RotateCcw size={12} /></button>
         <button type="button" className="icon mini" title="Minimize" aria-label="Minimize" onClick={() => setMinimized(true)}>–</button>

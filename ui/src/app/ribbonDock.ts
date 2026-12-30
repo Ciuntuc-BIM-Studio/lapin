@@ -194,3 +194,31 @@ export const removeFromFloatingBarEverywhere = (workspace: string, tool: string)
 export const clearFloatingBar = (workspace: string) => { const bars = { ...useRibbonDock.getState().bars }; delete bars[workspace]; commit({ ...useRibbonDock.getState(), bars }); };
 
 export const setFloatingBarClosed = (workspace: string, closed: boolean) => changeBar(workspace, (b) => withClosed(b, closed));
+
+// ---- what a workspace keeps here, as one piece (a workspace copied, deleted, exported or imported)
+
+/** What is kept for a workspace: where the ribbon stands, where the general tools rail stands, its floating toolbar. */
+export interface WorkspaceDock { place?: RibbonPlace; railPlace?: 'left'; bar?: FloatingBar }
+
+export function dockOf(s: RibbonDockState, workspace: string): WorkspaceDock {
+  return { ...(s.place[workspace] ? { place: s.place[workspace] } : {}), ...(s.railPlace?.[workspace] ? { railPlace: s.railPlace[workspace] } : {}), ...(s.bars[workspace] ? { bar: s.bars[workspace] } : {}) };
+}
+
+/** A workspace's dock replaced by `d` (nothing: cleared). */
+export function withDock(s: RibbonDockState, workspace: string, d: WorkspaceDock | null): RibbonDockState {
+  const place = { ...s.place }, railPlace = { ...s.railPlace }, bars = { ...s.bars };
+  delete place[workspace]; delete railPlace[workspace]; delete bars[workspace];
+  if (d?.place) place[workspace] = d.place;
+  if (d?.railPlace) railPlace[workspace] = d.railPlace;
+  if (d?.bar) bars[workspace] = structuredClone(d.bar);
+  return { place, railPlace, bars };
+}
+
+/** A dock read from a file: unreadable parts left out. */
+export function readWorkspaceDock(raw: unknown): WorkspaceDock {
+  const o = raw && typeof raw === 'object' ? raw as { place?: unknown; railPlace?: unknown; bar?: unknown } : {};
+  const r = readDock({ place: { w: o.place }, railPlace: { w: o.railPlace }, bars: { w: o.bar } });
+  return dockOf(r, 'w');
+}
+
+export const setDockOf = (workspace: string, d: WorkspaceDock | null) => commit(withDock(useRibbonDock.getState(), workspace, d));

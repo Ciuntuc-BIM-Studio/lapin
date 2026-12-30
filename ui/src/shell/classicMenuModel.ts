@@ -21,7 +21,7 @@ import { fileActions, GUEST_SECTIONS, hostSections } from './fileActions';
 import { menuGroups, type MenuItem } from './menus';
 import { recentProjects, openProject, projectTitle } from '../engine/files';
 import { openTab, tabKey, useUi } from '../app/store';
-import { visibleTabIds, useInterface, WORKSPACE_IDS, chooseWorkspace } from '../app/interface';
+import { visibleTabIds, useInterface, workspaceIds, workspaceName, isBuiltinWorkspace, chooseWorkspace } from '../app/interface';
 import { viewTabLabel } from './viewTabLabel';
 import { setMenusInsteadOfRibbon, useClassicMenus } from '../app/classicMenus';
 import { layoutPartOn, showLayoutPart, useLayoutStyle, type LayoutPartDef } from '../app/layoutStyle';
@@ -198,10 +198,11 @@ function workspaceItems(c: Ctx): ClassicItem[] {
   const all = ribbonTabs();
   const s = useInterface.getState();
   const items: ClassicItem[] = [];
-  for (const w of WORKSPACE_IDS) {
-    if (w === 'mine' ? s.mine === null && s.workspace !== 'mine' : w !== 'all' && visibleTabIds({ ...s, workspace: w }, all).length <= 1) continue;
+  for (const w of workspaceIds(s)) {
+    if (isBuiltinWorkspace(w) && w !== 'all' && visibleTabIds({ ...s, workspace: w }, all).length <= 1) continue;
     const it = commandItem(`app.workspace.${w}`, c, undefined, { checked: () => useInterface.getState().workspace === w, run: () => chooseWorkspace(w) });
     if (it) { it.label = it.label.replace(/^Workspace: /, ''); items.push(it); }
+    else if (!isBuiltinWorkspace(w)) items.push({ id: `workspace:${w}`, label: workspaceName(s, w), source: 'view', raw: true, checked: () => useInterface.getState().workspace === w, run: () => chooseWorkspace(w) });
   }
   return items;
 }
