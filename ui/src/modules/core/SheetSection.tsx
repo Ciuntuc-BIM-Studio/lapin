@@ -47,7 +47,7 @@ export function SheetSection({ node }: { node: NodeDto }) {
       <dt title="The sheet's own title block, or the project's default (Manage → Title blocks…)">Title block</dt>
       <dd className="row">
         <select value={own} disabled={!node.editable} data-field="sheet-title-block" onChange={(e) => void setSheetTitleBlock(node.id, e.target.value || null)}>
-          <option value="">{`${tr('Project default')} (${def?.name ?? 'Lapin standard'})`}</option>
+          <option value="">{`${tr('Project default')} (${def?.name ?? tr('Lapin standard')})`}</option>
           <option value={BLANK}>None (blank sheet)</option>
           {(blocks?.items ?? []).filter((b) => b.id !== BLANK).map((b) => <option key={b.id} value={b.id} data-no-i18n>{b.name}</option>)}
         </select>

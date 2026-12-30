@@ -1,0 +1,299 @@
+{
+  "about": "The roof's properties (forum topic 571, step 4): the labels are the engine's field labels; where each goes is in roof.json.",
+  "version": 1,
+  "properties": {
+    "style": {
+      "label": "Style",
+      "kind": "choice"
+    },
+    "shape": {
+      "label": "Shape",
+      "kind": "choice"
+    },
+    "pitch": {
+      "label": "Pitch (eaves)",
+      "kind": "angle",
+      "unit": "deg"
+    },
+    "overhang": {
+      "label": "Eave overhang",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "gableOverhang": {
+      "label": "Gable overhang",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "upperPitch": {
+      "label": "Mansard: upper pitch",
+      "kind": "angle",
+      "unit": "deg"
+    },
+    "mansardInset": {
+      "label": "Mansard: break inset",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "hipPitch": {
+      "label": "Half-hip: hip pitch",
+      "kind": "angle",
+      "unit": "deg"
+    },
+    "hipHeight": {
+      "label": "Half-hip: hip height",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "rise": {
+      "label": "Barrel: rise at the crown",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "ridgeDirection": {
+      "label": "Ridge direction (gable, shed)",
+      "kind": "choice"
+    },
+    "shedFlip": {
+      "label": "Shed: flip the slope",
+      "kind": "yesno"
+    },
+    "covering": {
+      "label": "Covering",
+      "kind": "choice"
+    },
+    "coveringMaterial": {
+      "label": "Covering material",
+      "kind": "material"
+    },
+    "coveringThickness": {
+      "label": "Covering thickness",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "structure": {
+      "label": "Structure",
+      "kind": "choice"
+    },
+    "deckMaterial": {
+      "label": "Deck material",
+      "kind": "material"
+    },
+    "deckThickness": {
+      "label": "Deck thickness",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "falls": {
+      "label": "Falls",
+      "kind": "choice"
+    },
+    "fallsGrade": {
+      "label": "Falls: grade (%)",
+      "kind": "number"
+    },
+    "valleyBoardWidth": {
+      "label": "Valley boards: least width",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "valleyBoardThickness": {
+      "label": "Valley boards: thickness",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "valleyFlashing": {
+      "label": "Valley flashing",
+      "kind": "choice"
+    },
+    "valleyFlashingWidth": {
+      "label": "Valley flashing: width",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "rafterSection": {
+      "label": "Rafters and chords (cm, or mm)",
+      "kind": "choice"
+    },
+    "rafterSpacing": {
+      "label": "Rafter spacing",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "webSection": {
+      "label": "Truss webs",
+      "kind": "choice"
+    },
+    "timberGrade": {
+      "label": "Timber grade",
+      "kind": "choice"
+    },
+    "collarHeight": {
+      "label": "Collar ties: share of the rise",
+      "kind": "number"
+    },
+    "collarSection": {
+      "label": "Collar tie section",
+      "kind": "choice"
+    },
+    "collarFlat": {
+      "label": "Collar ties laid flat",
+      "kind": "yesno"
+    },
+    "rafterTail": {
+      "label": "Rafter tails",
+      "kind": "choice"
+    },
+    "rafterSeat": {
+      "label": "Rafter seat on the wall plate",
+      "kind": "choice"
+    },
+    "purlinPosition": {
+      "label": "Purlin position",
+      "kind": "choice"
+    },
+    "purlins": {
+      "label": "Purlins per slope",
+      "kind": "number"
+    },
+    "purlinSpacing": {
+      "label": "Purlin spacing (along the slope)",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "purlinOffset": {
+      "label": "First purlin up from the eave",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "purlinSection": {
+      "label": "Purlin section",
+      "kind": "choice"
+    },
+    "purlinFlat": {
+      "label": "Purlins laid flat",
+      "kind": "yesno"
+    },
+    "ridgeSection": {
+      "label": "Ridge beam section",
+      "kind": "choice"
+    },
+    "ridgeFlat": {
+      "label": "Ridge beam laid flat",
+      "kind": "yesno"
+    },
+    "plateSection": {
+      "label": "Wall plate section",
+      "kind": "choice"
+    },
+    "plateFlat": {
+      "label": "Wall plate laid flat",
+      "kind": "yesno"
+    },
+    "plateOffset": {
+      "label": "Wall plate out from the wall line",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "plateExtend": {
+      "label": "Wall plate past its gable ends",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "plateToVerge": {
+      "label": "Wall plate to the verge",
+      "kind": "yesno"
+    },
+    "plateTop": {
+      "label": "Wall plate top",
+      "kind": "choice"
+    },
+    "omitPlates": {
+      "label": "Leave out the wall plates",
+      "kind": "yesno"
+    },
+    "omitHips": {
+      "label": "Leave out the hip and valley rafters",
+      "kind": "yesno"
+    },
+    "fascia": {
+      "label": "Fascia boards at the eaves",
+      "kind": "yesno"
+    },
+    "bargeboards": {
+      "label": "Bargeboards at the verges",
+      "kind": "yesno"
+    },
+    "fasciaThickness": {
+      "label": "Fascia and bargeboard thickness",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "fasciaHeight": {
+      "label": "Fascia and bargeboard height",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "fasciaMaterial": {
+      "label": "Fascia and bargeboard material",
+      "kind": "material"
+    },
+    "soffit": {
+      "label": "Soffit under the overhangs",
+      "kind": "choice"
+    },
+    "soffitThickness": {
+      "label": "Soffit board thickness",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "soffitMaterial": {
+      "label": "Soffit board material",
+      "kind": "material"
+    },
+    "gutterProfile": {
+      "label": "Gutters",
+      "kind": "choice"
+    },
+    "gutterMaterial": {
+      "label": "Gutter material",
+      "kind": "choice"
+    },
+    "snowGuards": {
+      "label": "Snow guards",
+      "kind": "choice"
+    },
+    "gutterWidth": {
+      "label": "Gutter size",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "gutterOffset": {
+      "label": "Gutter out from the eave",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "gutterDrop": {
+      "label": "Gutter below the covering",
+      "kind": "length",
+      "unit": "mm"
+    },
+    "gutterFall": {
+      "label": "Gutter fall (mm/m)",
+      "kind": "number"
+    },
+    "gutterEnds": {
+      "label": "Gutter end caps",
+      "kind": "choice"
+    },
+    "downpipes": {
+      "label": "Downpipes",
+      "kind": "choice"
+    },
+    "downpipeDiameter": {
+      "label": "Downpipe size",
+      "kind": "length",
+      "unit": "mm"
+    }
+  }
+}

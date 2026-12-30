@@ -62,6 +62,7 @@ import { turnItems } from './elementViewTurn';
 import { PX_PER_MM, middleDouble, popHistory, pushHistory, recall, remember, useZoomHost, wheelZoom, type ZoomHost } from './zoom';
 import { useFlatNavigator } from './useViewNavigator';
 import { Docked } from '../shell/OverlayDock';
+import { t as tr, useLang } from '../i18n';
 
 interface Vp {
   id: string; viewId: string; x0: number; y0: number; x1: number; y1: number; scale: number; content: boolean; page: number; pages: number; width?: number; warnings: string[];
@@ -101,6 +102,7 @@ const CROP: [-1 | 0 | 1, -1 | 0 | 1][] = [[-1, -1], [0, -1], [1, -1], [1, 0], [1
 const SNAP = 3; // paper mm
 
 export function SheetView() {
+  useLang();
   const id = usePaneField('sheetId');
   const paneActive = usePaneActive();
   const nodes = useSession((s) => s.nodes);
@@ -336,11 +338,11 @@ export function SheetView() {
     if (to) { useUi.setState(to); if (sheet) offerSheetReturn(sheet.id, to); }
   };
 
-  if (!sheet) return <div className="view-pane"><p className="muted">No sheet.</p></div>;
+  if (!sheet) return <div className="view-pane"><p className="muted">{tr('No sheet.')}</p></div>;
   const problems = (d?.viewports ?? []).flatMap((b) => [
-    ...b.warnings.map((w) => ({ b, text: `${nodes.get(b.viewId)?.name ?? 'A view'} ${w === 'outside' ? 'runs past the frame' : 'lies over the title block'}` })),
+    ...b.warnings.map((w) => ({ b, text: `${nodes.get(b.viewId)?.name ?? tr('A view')} ${w === 'outside' ? tr('runs past the frame') : tr('lies over the title block')}` })),
     ...(b.content && b.page < b.pages && !(d?.viewports ?? []).some((o) => o.viewId === b.viewId && o.page === b.page + 1)
-      ? [{ b, text: `${nodes.get(b.viewId)?.name ?? 'The schedule'} goes on: ${b.pages - b.page} more page(s)`, next: true }] : []),
+      ? [{ b, text: `${nodes.get(b.viewId)?.name ?? tr('The schedule')} ${tr('goes on: {n} more page(s)').replace('{n}', String(b.pages - b.page))}`, next: true }] : []),
   ]);
   const activeVp = active ? d?.viewports.find((b) => b.id === active) ?? null : null;
   return (
@@ -357,7 +359,7 @@ export function SheetView() {
             <option value="">Place symbol…</option>
             {byCategory(symbols.items, symbols.categories).map(([cat, items]) => <optgroup key={cat} label={cat}>{items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</optgroup>)}
           </select>
-          {placingSymbol && <span className="chip" data-no-i18n>{placingSymbol.name} <button type="button" className="link" title="Stop placing" aria-label="Stop placing" onClick={() => setPlacingSymbol(null)}>×</button></span>}
+          {placingSymbol && <span className="chip" data-no-i18n>{placingSymbol.name} <button type="button" className="link" title={tr('Stop placing')} aria-label={tr('Stop placing')} onClick={() => setPlacingSymbol(null)}>×</button></span>}
           <button type="button" className="icon" data-testid="sheet-annotate" title="Draw on the sheet itself: texts, leader notes, lines, clouds, hatches, symbols, a legend, a scale bar (in paper mm)"
             onClick={() => useUi.setState(openPaper(sheet.id))}><PenLine size={14} /><span className="small">Annotate</span></button>
           <button type="button" className={`icon${aligning ? ' on' : ''}`} data-testid="sheet-align" disabled={!d || d.viewports.filter((b) => !b.content).length < 2}
@@ -646,7 +648,7 @@ export function SheetView() {
                           <rect key={`n${i}`} className="sheet-handle crop" data-testid="vp-node" x={qx - 4} y={qy - 4} width={8} height={8} style={{ cursor: 'move' }}
                             onPointerDown={(e) => { e.stopPropagation(); if (e.button !== 0) return; drag.current = { kind: 'node', x: e.clientX, y: e.clientY, vp: b, pts: pts, index: i, insert: false }; (e.target as Element).setPointerCapture?.(e.pointerId); }}
                             onDoubleClick={(e) => { e.stopPropagation(); const less = removedNode(pts, i); if (less) void execute('sheet.shapeViewport', { id: sheet.id, viewportId: b.id, pts: less }); else notify('A view\'s shape keeps three nodes at least.'); }}>
-                            <title>Drag to move the node; double-click to take it off</title>
+                            <title>{tr('Drag to move the node; double-click to take it off')}</title>
                           </rect>
                         ))}
                         {editing && sideMiddles(pts).map(([mx, my], i) => {
@@ -654,7 +656,7 @@ export function SheetView() {
                           return (
                             <circle key={`m${i}`} className="sheet-handle" data-testid="vp-node-add" cx={q.x + dx} cy={q.y + dy} r={3.5} style={{ cursor: 'copy' }}
                               onPointerDown={(e) => { e.stopPropagation(); if (e.button !== 0) return; drag.current = { kind: 'node', x: e.clientX, y: e.clientY, vp: b, pts: pts, index: i, insert: true }; (e.target as Element).setPointerCapture?.(e.pointerId); }}>
-                              <title>Drag to add a node here</title>
+                              <title>{tr('Drag to add a node here')}</title>
                             </circle>
                           );
                         })}
@@ -666,7 +668,7 @@ export function SheetView() {
                     <rect key={`${ex}${ey}`} className="sheet-handle crop" x={x + (ex + 1) / 2 * w - 4} y={a.y + (ey + 1) / 2 * h - 4} width={8} height={8}
                       style={{ cursor: ex === 0 ? 'ns-resize' : ey === 0 ? 'ew-resize' : ex === ey ? 'nwse-resize' : 'nesw-resize' }}
                       onPointerDown={(e) => { e.stopPropagation(); drag.current = { kind: 'crop', x: e.clientX, y: e.clientY, vp: b, ex, ey }; (e.target as Element).setPointerCapture?.(e.pointerId); }}>
-                      <title>{b.boundary ? `Drag to crop: the boundary ${b.boundaryName ?? ''} follows in its view` : 'Drag to crop what the view shows (Shift-drag inside it to slide the drawing)'}</title>
+                      <title>{b.boundary ? tr('Drag to crop: the boundary {name} follows in its view').replace('{name}', b.boundaryName ?? '') : tr('Drag to crop what the view shows (Shift-drag inside it to slide the drawing)')}</title>
                     </rect>
                   ))}
                   {/* Its title's grips (decision 1571): the square moves it, the round one turns it; a pinned view's title too. */}
@@ -679,18 +681,18 @@ export function SheetView() {
                         <line x1={at.x} y1={at.y} x2={turnAt.x} y2={turnAt.y} stroke="var(--hl-select, var(--accent))" strokeDasharray="3 3" pointerEvents="none" />
                         <rect className="sheet-handle" data-testid="vp-title-move" x={at.x - 4} y={at.y - 4} width={8} height={8} style={{ cursor: 'move' }}
                           onPointerDown={(e) => { e.stopPropagation(); if (e.button !== 0) return; drag.current = { kind: 'title', x: e.clientX, y: e.clientY, vp: b }; (e.target as Element).setPointerCapture?.(e.pointerId); }}>
-                          <title>Drag to move the view's title (right-click the view to hide it)</title>
+                          <title>{tr("Drag to move the view's title (right-click the view to hide it)")}</title>
                         </rect>
                         <circle className="sheet-handle" data-testid="vp-title-turn" cx={turnAt.x} cy={turnAt.y} r={4.5} style={{ cursor: 'grab' }}
                           onPointerDown={(e) => { e.stopPropagation(); if (e.button !== 0) return; drag.current = { kind: 'titleTurn', x: e.clientX, y: e.clientY, vp: b }; (e.target as Element).setPointerCapture?.(e.pointerId); }}>
-                          <title>Drag to turn the view's title (15° steps; Shift: free)</title>
+                          <title>{tr("Drag to turn the view's title (15° steps; Shift: free)")}</title>
                         </circle>
                       </>
                     );
                   })()}
                   {b.content && active === b.id && ([-1, 1] as const).map((side) => (
                     <rect key={side} className="sheet-handle" x={(side < 0 ? x : x + w) + dx - 4} y={a.y + dy + h / 2 - 10} width={8} height={20}
-                      onPointerDown={(e) => { e.stopPropagation(); drag.current = { kind: 'width', x: e.clientX, y: e.clientY, vp: b, side }; (e.target as Element).setPointerCapture?.(e.pointerId); }}><title>Drag to set the width</title></rect>
+                      onPointerDown={(e) => { e.stopPropagation(); drag.current = { kind: 'width', x: e.clientX, y: e.clientY, vp: b, side }; (e.target as Element).setPointerCapture?.(e.pointerId); }}><title>{tr('Drag to set the width')}</title></rect>
                   ))}
                   <foreignObject x={x + dx + w - (active === b.id && bounds.length > 0 ? 200 : 66)} y={a.y + dy + 2} width={active === b.id && bounds.length > 0 ? 198 : 64} height={22}>
                     <span className="row sheet-vp-tools" style={{ gap: 2, justifyContent: 'flex-end' }}>

@@ -28,7 +28,7 @@ import { drawOrderItems, isDrafted } from './drawOrder';
 import { num } from '../engine/model';
 import { useWalk, walkInto } from './walk';
 import { notify, select, setTool, useUi } from '../app/store';
-import { takesNode, takesPick, useSelectFilter } from '../app/selectFilter';
+import { clickTarget, isBackgroundReference, takesNode, takesPick, useSelectFilter } from '../app/selectFilter';
 import { useViewTheme } from '../app/viewTheme';
 import { usePaneActive, usePaneField } from '../app/pane';
 import { activeStorey, editSequence, execute, onUndone, query, undo, useSession } from '../engine/session';
@@ -570,14 +570,30 @@ export function PlanView() {
     // In an edit scope, only its own marks (a sketch board's lines, forum topic 430); the rest stays to snap to. The plain
     // selection (no tool, no command) takes only what the selection filter lets it (forum topic 643): what it leaves out is passed over.
     const plain = !types && !tool?.gesture && !useCad.getState().step;
-    const hit = plain
+    let hit = plain
       ? pickAt(p, 6 / view.scale, plainItems, nodes, pickableMarks(withLinks ? plainMarks.linked : plainMarks.own, nodes), undefined, ceilingPlan)
       : pickAt(p, 6 / view.scale, pickItems, nodes, pickableMarks(withLinks && !types ? linkedMarks : drawing?.marks, nodes), types, ceilingPlan);
+    // A terrain, an orthophoto or an underlay under the click gives way to a building element under it too (Tab still reaches it).
+    if (plain && hit && selectFilter.building && isBackgroundReference(hit)) {
+      const alt = clickTarget(pickAllAt(p, 6 / view.scale, plainItems, nodes, pickableMarks(withLinks ? plainMarks.linked : plainMarks.own, nodes), ceilingPlan), nodes, selectFilter);
+      const n = alt ? nodes.get(alt) : null;
+      if (n) hit = n;
+    }
     if (hit || scope || !xrefs.length || (types && !types.includes('*') && !types.includes('LapinLink'))) return hit;
     // Nothing of the model there: a linked DXF's line picks the link, one object (in-app report #274).
     const x = xrefAt(xrefs, p, 4 / view.scale);
     return x && !(plain && !takesPick(x, nodes, selectFilter)) ? nodes.get(x) ?? null : null;
   }, [selectFilter, pickItems, plainItems, plainMarks, nodes, view.scale, drawing, linkedMarks, scope, cycleKey, ceilingPlan, xrefs, tool]);
+
+  /**
+   * The model element a command's click takes: the first under the point, or, when the command wants a kind (`accepts`: Join walls,
+   * Fillet), the first of that kind lying under it, so a terrain or an orthophoto over the walls never takes the click (forum topic 643).
+   */
+  const pickModelWhere = useLeanCallback((p: Vec2, accepts?: (id: string) => boolean): string | null => {
+    const first = pick(p, ['*'])?.id ?? null;
+    if (!accepts || (first && accepts(first))) return first;
+    return pickAllAt(p, 6 / view.scale, pickItems, nodes, pickableMarks(drawing?.marks, nodes), ceilingPlan).find(accepts) ?? null;
+  }, [pick, pickItems, nodes, view.scale, drawing, ceilingPlan]);
 
   // ─── Gestures ────────────────────────────────────────────────────────────
 
@@ -622,7 +638,7 @@ export function PlanView() {
   /** Everything selectable a region takes in this plan (a window or crossing polygon, a marquee). */
   const planInRegion = (takes: RegionTest) => regionIds(takes, pickItems, nodes, pickableMarks(drawing?.marks, nodes));
   const { aim, acquire } = useCadCanvas({
-    viewId: planViewOf, drawing, extra, scale: view.scale, pickAny: (p, o) => pick(p, undefined, !!o?.linked)?.id ?? null, pickModel: (p) => pick(p, ['*'])?.id ?? null, outlines,
+    viewId: planViewOf, drawing, extra, scale: view.scale, pickAny: (p, o) => pick(p, undefined, !!o?.linked)?.id ?? null, pickModel: (p, accepts) => pickModelWhere(p, accepts), outlines,
     inRegion: planInRegion, axes, turn: rot,
     wallAxes: snapWallAxes, gridAxes: snapGridAxes, curves: snapCurves,
     near: xrefs.length ? (p, tol) => xrefShapesNear(xrefs, p, tol) : undefined,
@@ -1140,6 +1156,9 @@ export function PlanView() {
       const plain = !tool?.gesture && !step;
       const items = plain ? plainItems : pickItems, near = plain && marks ? (marks === linkedMarks ? plainMarks.linked : plainMarks.own) : marks;
       const all = withFirst(pickAt(at, 6 / view.scale, items, nodes, near, types, ceilingPlan)?.id, pickAllAt(at, 6 / view.scale, items, nodes, near, ceilingPlan));
+      // A command that wants a kind of element (Join walls, Fillet) cycles only through those and drafted shapes (forum topic 643).
+      const wants = !tool?.gesture ? cadStep?.elementsFirst : undefined;
+      if (wants) return all.filter((id) => { const n = nodes.get(id); return !n || n.props.predefinedType === 'DRAFT' || wants(id); });
       return types && !types.includes('*') ? all.filter((id) => { const n = nodes.get(id.includes('#') ? id.slice(0, id.indexOf('#')) : id); return !!n && types.includes(n.type); }) : all;
     },
     tol: () => 3 / view.scale,

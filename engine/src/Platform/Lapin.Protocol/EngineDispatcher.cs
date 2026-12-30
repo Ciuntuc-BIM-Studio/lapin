@@ -1012,7 +1012,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
     /// <summary>The role of a connection from another site the user has not let in: refused everything.</summary>
     public const string NoRole = "none";
 
-    public static readonly HashSet<string> SiteCommands =["planning.markDone", "planning.markStarted", "planning.unmark", "planning.setProgress", "planning-pro.addPhoto", "planning-pro.addReport"];
+    public static readonly HashSet<string> SiteCommands =["planning.markDone", "planning.markStarted", "planning.unmark", "planning.setProgress", "planning.addSiteReport", "planning.updateSiteReport", "planning-pro.addPhoto", "planning-pro.addReport"];
 
     /// <summary>The keys that name a file or a folder on the computer that reads them.</summary>
     static readonly HashSet<string> PathKeys = new(StringComparer.OrdinalIgnoreCase) { "path", "paths", "folder", "directory", "dir" };

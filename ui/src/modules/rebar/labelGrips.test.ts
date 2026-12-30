@@ -83,3 +83,18 @@ describe('a string\'s text (GitHub #337)', () => {
     expect(labelPlaceGrips({ at: [2, 0.05], text: [2, 0.05], string: s }, 'label', step).some((x) => x.key === 'label:text')).toBe(false);
   });
 });
+
+describe('a leader dragged carries its balloon (GitHub #384)', () => {
+  it('moves the balloon by the same step as the leader\'s middle, and the elbow of a bent leader', () => {
+    const g = labelPlaceGrips({ at: [1.2, 0.9], leader: [1.0, 0.8] }, 'label', step);
+    expect(args(g, 'label:elbow', { x: 0.5, y: 0.8 })).toMatchObject({ elbow: [0.5, 0.8], at: [0.7, 0.9] });
+    const b = labelPlaceGrips({ at: [1.2, 0.9], elbow: [1.0, 0.8] }, 'label', step);
+    expect(b.find((x) => x.key === 'label:elbow')?.step?.({ x: 1, y: 1 })?.args).toMatchObject({ elbow: [1, 1], at: [1.2, 1.1] });
+  });
+  it('with Alt bends the leader alone', () => {
+    const g = labelPlaceGrips({ at: [1.2, 0.9], leader: [1.0, 0.8] }, 'label', step);
+    const a = g.find((x) => x.key === 'label:elbow')?.step?.({ x: 0.5, y: 0.8 }, { alt: true })?.args;
+    expect(a).toMatchObject({ elbow: [0.5, 0.8] });
+    expect(a).not.toHaveProperty('at');
+  });
+});

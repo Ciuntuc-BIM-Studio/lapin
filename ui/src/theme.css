@@ -1199,7 +1199,7 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-d
 .sect-head .chev { color: var(--ink-muted); transition: transform 0.12s; transform: rotate(90deg); }
 .group-sect.closed .sect-head .chev { transform: rotate(0); }
 .sect-body { padding: 0 12px 12px; }
-.props .fields { display: grid; grid-template-columns: minmax(92px, 44%) 1fr; gap: 0; margin: 0; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; background: var(--raised); align-items: stretch; }
+.props .fields { display: grid; grid-template-columns: minmax(70px, var(--props-name-w, 44%)) 1fr; gap: 0; margin: 0; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; background: var(--raised); align-items: stretch; }
 .props .fields dt, .props .fields dd { display: flex; align-items: center; min-height: 27px; margin: 0; border-bottom: 1px solid var(--rule); }
 .props .fields dt { position: relative; display: block; padding: 0 8px; line-height: 26px; background: var(--wash); border-inline-end: 1px solid var(--rule); color: var(--ink-muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .props .fields dd { padding: 0 6px; gap: 4px; min-width: 0; flex-wrap: wrap; }
@@ -1700,6 +1700,14 @@ button.mode-chip:hover { color: var(--accent); }
 .info-bar-what { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .info-bar-type { min-width: 180px; max-width: 280px; }
 .info-bar-options { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.info-bar-options > * { flex: none; }
+/* A tool's options are the command line's own components: they take the same compact look here (forum topic 661: the Wall tool's options stacked, their buttons full width). */
+.info-bar-options .cad-layer, .info-bar-options .cad-layer > span, .info-bar-options .btn { white-space: nowrap; }
+.info-bar-options .btn { display: inline-flex; width: auto; padding: 3px 8px; font-size: 11px; }
+.info-bar-options label.cad-layer, .info-bar-options span.cad-layer { max-width: none; }
+.info-bar-options span.cad-layer select { max-width: 220px; }
+.info-bar-options select.cad-layer { max-width: 260px; }
+.info-bar-options .cad-opt { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: none; }
 .info-bar-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .info-bar-fields dd { margin: 0 6px 0 0; }
 .info-bar-prompt { display: inline-flex; align-items: center; gap: 4px; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3983,6 +3991,8 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .sel-mini-bar { display: inline-flex; align-items: center; gap: 2px; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--hud); backdrop-filter: blur(4px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); }
 .sel-mini-bar .icon.mini { margin: 0; }
 .sel-mini-bar .icon.mini.danger:hover { color: var(--err); }
+.sel-mini-div { align-self: stretch; width: 1px; margin: 2px 4px; background: var(--rule); }
+.sel-mini-suggested { display: inline-flex; align-items: center; gap: 2px; }
 .sel-mini-tag { padding: 0 6px 0 4px; margin-inline-end: 2px; border-inline-end: 1px solid var(--rule); font-size: 11px; font-weight: 600; color: var(--ink); white-space: nowrap; }
 
 /* Radial Pie Menu (Alt+Q). */
@@ -4428,6 +4438,7 @@ button.cell-unit.unit-toggle:hover { color: var(--accent); }
 .tool-rail { flex: none; width: 36px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0 2px; background: var(--panel); min-height: 0; }
 .tool-rail.left { border-inline-end: 1px solid var(--rule); }
 .tool-rail.right { border-inline-start: 1px solid var(--rule); }
+.tool-rail.left.at-right { border-inline-end: 0; border-inline-start: 1px solid var(--rule); }
 .tool-rail-list { flex: 1; min-height: 0; width: 100%; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .tool-rail .slot { flex: none; width: 30px; height: 30px; background: transparent; border-color: transparent; }
 .tool-rail .slot:hover { border-color: var(--accent); background: var(--raised, var(--panel)); }
@@ -4609,7 +4620,7 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .props-compact .props-compact-group[data-collapsed="false"] .dframe-group-toggle .chev { transform: rotate(90deg); }
 .props-compact .dframe-group-body { padding: 1px 0 4px 10px; gap: 0; }
 .props-compact .props-compact-rows { display: flex; flex-direction: column; }
-.props-compact .dframe-row { grid-template-columns: minmax(70px, 40%) minmax(0, 1fr) auto; column-gap: 6px; }
+.props-compact .dframe-row { grid-template-columns: minmax(70px, var(--props-name-w, 40%)) minmax(0, 1fr) auto; column-gap: 6px; }
 /* A row that has Pick and Edit (a material field, decision 2741) shows them: the column is as wide as its buttons, 18 px on the other rows. */
 .props-compact .dframe-actions { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 18px; }
 .props-compact .fields { border: 0; background: none; }
@@ -4621,7 +4632,7 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .props-desc { --dframe-row: 22px; }
 .props-compact .props-desc { --dframe-row: 18px; }
 .props-desc .props-desc-rows { display: flex; flex-direction: column; }
-.props-desc .dframe-row, .props-pane .props-desc-rows .dframe-row { grid-template-columns: minmax(80px, 40%) minmax(0, 1fr) auto; column-gap: 6px; border-bottom: 1px solid var(--rule-faint, transparent); }
+.props-desc .dframe-row, .props-pane .props-desc-rows .dframe-row { grid-template-columns: minmax(70px, var(--props-name-w, 40%)) minmax(0, 1fr) auto; column-gap: 6px; border-bottom: 1px solid var(--rule-faint, transparent); }
 .props-pane .props-desc-rows { display: flex; flex-direction: column; --dframe-row: 22px; }
 .props-compact .props-pane .props-desc-rows { --dframe-row: 18px; }
 .props-pane .props-desc-rows .dframe-actions { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 18px; }
@@ -4982,6 +4993,9 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 .odock-slot > * { position: relative; inset: auto; transform: none; z-index: auto; max-width: 100%; pointer-events: auto; }
 .odock-slot > :is(.hud-card, .hud-hint, .view3d-modes, .daylight-legend) { pointer-events: none; }
 .odock-slot > .view-toolbar { max-width: 100%; }
+/* A board's bar keeps clear of the board's panel on the right (.sketch-bar's own 360 px), which `.odock-slot > *` above would give back (the Finish sketch button went under the Symbol panel). */
+.odock-slot > .sketch-bar { max-width: calc(100% - 360px); }
+.odock-slot > .sketch-bar.in3d { max-width: calc(100% - 120px); }
 /* A stack that would pass 40 % of the view's height gives up what is marked low (the lights' readout, the performance card). */
 .odock-slot[data-when-squeezed] { display: none; }
 [data-squeezed] .odock-slot[data-low] { display: none; }
@@ -5042,3 +5056,27 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 .first-step kbd { font-size: 10px; color: var(--muted); }
 .first-steps { position: relative; padding-inline-end: 28px; }
 .first-steps > .icon { position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%); }
+
+/* The Properties panel's two columns (forum topic 661 item 1.1, topic 571; decision 5180): one divider, remembered; narrow, the name stacks above its value. */
+.props-columns { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: minmax(70px, var(--props-name-w, 40%)) minmax(0, 1fr); align-items: center; height: 18px; padding: 0 10px; font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-muted); background: var(--wash, var(--panel)); border-bottom: 1px solid var(--rule); box-sizing: border-box; }
+.props-columns-name, .props-columns-value { padding: 0 4px; }
+.props-columns-sep { position: absolute; top: 0; bottom: 0; inset-inline-start: calc(10px + (100% - 20px) * var(--props-name-n, 40) / 100); width: 7px; margin-inline-start: -4px; cursor: col-resize; touch-action: none; }
+.props-columns-sep::after { content: ""; position: absolute; top: 3px; bottom: 3px; inset-inline-start: 3px; width: 1px; background: var(--rule); }
+.props-columns-sep:hover::after, .props-columns-sep:focus-visible::after { background: var(--accent); width: 2px; }
+.props[data-stacked] .props-columns { display: none; }
+.props[data-stacked] .dframe-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; }
+.props[data-stacked] .dframe-row > .dframe-label { grid-column: 1 / -1; }
+.props[data-stacked] .fields { grid-template-columns: minmax(0, 1fr); }
+.props[data-stacked] .fields dt { border-inline-end: 0; }
+/* Step 3 of the descriptor panel (forum topic 571, decision 5181): a star on a row, Arrange, My properties. */
+.props-item { position: relative; display: flex; align-items: center; }
+.props-item > :not(.props-star):not(.props-arrange-tools) { flex: 1 1 auto; min-width: 0; }
+.props-star { position: absolute; inset-inline-start: -13px; top: 50%; transform: translateY(-50%); opacity: 0; z-index: 1; width: 12px; height: 12px; padding: 0; }
+.props-item:hover > .props-star, .props-item:focus-within > .props-star, .props-item.arranging > .props-star, .props-star.on { opacity: 1; }
+.props-star.on svg { fill: var(--accent); color: var(--accent); }
+.props-item.arranging { cursor: grab; outline: 1px dashed var(--rule); outline-offset: -1px; }
+.props-arrange-tools { display: flex; align-items: center; gap: 2px; margin-inline-start: 4px; flex: 0 0 auto; color: var(--ink-muted); }
+.props-step { width: 44px; height: 16px; font-size: 10.5px; padding: 0 2px; }
+.props-drop[data-drop] .props-item.arranging { background: var(--wash); }
+.props-arrange-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 10px; border-bottom: 1px solid var(--rule); }
+.props-hidden-list { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }

@@ -1,0 +1,37 @@
+{
+  "about": "Where each property of a floor goes (forum topic 571, step 4).",
+  "object": "Floor",
+  "version": 1,
+  "tabs": {
+    "Design": {
+      "Basic": {
+        "General": [
+          "layer",
+          "@slab"
+        ],
+        "Geometry": [
+          "@floorSlopes"
+        ],
+        "Location": [
+          "storey",
+          "baseOffset",
+          "baseElevation",
+          "pinned",
+          "linkedTo"
+        ]
+      },
+      "Advanced": {
+        "Joins": [
+          "cutPriority",
+          "@layerExtents"
+        ],
+        "Edges": [
+          "@edgeFinish"
+        ],
+        "Painted finishes": [
+          "@paintedFinishes"
+        ]
+      }
+    }
+  }
+}

@@ -88,7 +88,7 @@ export function TabStrip({ tabs, current, open, onPick }: { tabs: RibbonTabDef[]
   }, [key, tabs.length]);
   // The two tabs used last stay in sight with View (audit P27), not only the first ones that fit.
   const recent = useRecentTabs((r) => r.tabs);
-  const { shown, more } = splitTabs(tabs, fit, current, [...ALWAYS_SHOWN_TABS, ...recent]);
+  const { shown, more } = splitTabs(tabs, fit, current, ['modify.selection', ...ALWAYS_SHOWN_TABS, ...recent]);
   // A tool dragged from another tab onto the My tools tab goes in it (decision 479); held there a moment, the tab opens, so the tool can be dropped in its place.
   const [hot, setHot] = useState<string | null>(null);
   // A My tools tab's name typed in place (a double-click, or Rename in its menu).

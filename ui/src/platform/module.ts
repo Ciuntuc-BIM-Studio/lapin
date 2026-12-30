@@ -281,6 +281,8 @@ export interface RibbonTabDef {
    * coloured apart, and the current tab while it is shown. Never listed in a workspace.
    */
   contextual?: boolean;
+  /** Its icon on the ribbon's rail (a tab has none of its own, the first tool's stands in): the Modify tab's. */
+  icon?: Icon;
 }
 
 /** A kind of view a module adds to the panes (the planning module's Gantt): its tab's label and what draws it. */

@@ -1,0 +1,106 @@
+{
+  "about": "Where each property of a roof goes (forum topic 571, step 4; docs/plan-properties-descriptors.md). What this file does not place still shows under Advanced › More.",
+  "object": "Roof",
+  "version": 1,
+  "tabs": {
+    "Design": {
+      "Basic": {
+        "General": [
+          "layer",
+          "@roof",
+          "style",
+          "covering",
+          "coveringMaterial",
+          "coveringThickness"
+        ],
+        "Geometry": [
+          "shape",
+          "pitch",
+          "upperPitch",
+          "mansardInset",
+          "hipPitch",
+          "hipHeight",
+          "rise",
+          "ridgeDirection",
+          "shedFlip",
+          "overhang",
+          "gableOverhang"
+        ],
+        "Location": [
+          "storey",
+          "baseOffset",
+          "baseElevation",
+          "pinned",
+          "linkedTo"
+        ]
+      },
+      "Advanced": {
+        "Structure": [
+          "structure",
+          "rafterSection",
+          "rafterSpacing",
+          "webSection",
+          "timberGrade",
+          "collarHeight",
+          "collarSection",
+          "collarFlat",
+          "rafterTail",
+          "rafterSeat",
+          "purlinPosition",
+          "purlins",
+          "purlinSpacing",
+          "purlinOffset",
+          "purlinSection",
+          "purlinFlat",
+          "ridgeSection",
+          "ridgeFlat"
+        ],
+        "Wall plates": [
+          "plateSection",
+          "plateFlat",
+          "plateOffset",
+          "plateExtend",
+          "plateToVerge",
+          "plateTop",
+          "omitPlates",
+          "omitHips"
+        ],
+        "Deck and falls": [
+          "deckMaterial",
+          "deckThickness",
+          "falls",
+          "fallsGrade"
+        ],
+        "Eaves": [
+          "fascia",
+          "bargeboards",
+          "fasciaThickness",
+          "fasciaHeight",
+          "fasciaMaterial",
+          "soffit",
+          "soffitThickness",
+          "soffitMaterial"
+        ],
+        "Gutters": [
+          "gutterProfile",
+          "gutterMaterial",
+          "gutterWidth",
+          "gutterOffset",
+          "gutterDrop",
+          "gutterFall",
+          "gutterEnds",
+          "snowGuards",
+          "downpipes",
+          "downpipeDiameter"
+        ],
+        "Joins": [
+          "cutPriority",
+          "valleyBoardWidth",
+          "valleyBoardThickness",
+          "valleyFlashing",
+          "valleyFlashingWidth"
+        ]
+      }
+    }
+  }
+}

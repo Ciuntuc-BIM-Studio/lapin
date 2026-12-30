@@ -103,6 +103,8 @@ Platforms and hardscapes have categories of their own. **Platforms and ditches**
 
 **A platform's cut and fill.** A platform's properties show its own **Cut**, **Fill** and **Net cut − fill**: the ground it takes away above its level and the fill it brings below it, inside its outline and over its slopes, between its level and the terrain as it was before it. They are worked out again at every change (a new elevation, slope or outline) and are the same numbers as the terrain's set for it; they are its quantities too (*Lapin_EarthworkQuantities*: *CutVolume*, *FillVolume*, *NetVolume*), so a schedule of platforms lists them and the IFC file writes them on the platform.
 
+**A platform in section.** A section draws the ground as its line and a band of earth under it, 1 m deep. Round a platform that digs into the ground with upright sides, the band runs on down each side of the pit, as wide as it is deep, to the band under the pit's floor, so the section shows one body of earth round the pit, as the 3D does.
+
 ![A platform selected over its terrain in 3D, its outline lit](shots/site-platform-3d.webp)
 
 ![The platform's properties: its elevation, its slopes, and its own cut, fill and net](shots/site-platform-earthwork.webp)

@@ -13,7 +13,7 @@ import { t } from '../i18n';
 import { useUi } from '../app/store';
 import { useSession } from '../engine/session';
 import { choosePart, useInterface } from '../app/interface';
-import { usePrefs } from '../app/prefs';
+import { setPrefs, usePrefs } from '../app/prefs';
 import { railCollapsed, scopeOf, setQuickToolsHidden, setRightRailCollapsed, useBars } from '../app/bars';
 import { fitCount, foldKey, foldOpen, railFit, reach, setFold, SLOT_DRAG, SLOTS, TOOL_DRAG, useHotbars, useRailFold, type Slots } from '../app/hotbar';
 import { activateSlot, hotbarIds, putInRail, putInSlot, quickSlot, railIds, resetRail, resetSlots, swapRail, swapSlots, typeSlot, typesOf, type QuickSlot } from '../platform/modules';
@@ -38,6 +38,7 @@ export function ToolRail({ side, at = side }: { side: RailSide; /** The window e
   const toward = at;
   const workspaceId = useInterface((s) => s.workspace);
   const moveRail = !left ? [{ label: at === 'left' ? 'Move the general tools to the right edge' : 'Move the general tools beside the quick tools', onSelect: () => setRailPlace(workspaceId, at === 'left' ? 'right' : 'left') }] : [];
+  const moveQuick = left ? [{ label: at === 'left' ? 'Move the quick tools to the right edge' : 'Move the quick tools to the left edge', onSelect: () => setPrefs({ quickToolsEdge: at === 'left' ? 'right' : 'left' }) }] : [];
   const hotbars = useHotbars();
   const workspace = useInterface((s) => s.workspace);
   const byRole = usePrefs((p) => p.roleHotbars);
@@ -90,6 +91,7 @@ export function ToolRail({ side, at = side }: { side: RailSide; /** The window e
       { label: 'Empty this slot', disabled: !ids[i], onSelect: () => put(i, null) },
       { label: left ? 'Reset quick tools' : 'Reset the general tools', onSelect: left ? resetSlots : resetRail },
       ...moveRail,
+      ...moveQuick,
       ...(left ? [] : [{ label: 'Hide this rail', onSelect: () => choosePart('rightRail', 'off') }]),
     ]);
   };
@@ -120,9 +122,9 @@ export function ToolRail({ side, at = side }: { side: RailSide; /** The window e
 
   /** A right-click on the rail's own surface (its gaps, handle and folded strip; a slot has its own menu): where it stands. */
   const railMenu = (e: MouseEvent) => {
-    if (e.defaultPrevented || left) return;
+    if (e.defaultPrevented) return;
     e.preventDefault();
-    openContextMenu(e.clientX, e.clientY, moveRail);
+    openContextMenu(e.clientX, e.clientY, left ? moveQuick : moveRail);
   };
 
   if (hidden) {
@@ -216,9 +218,10 @@ export function ToolRail({ side, at = side }: { side: RailSide; /** The window e
 }
 
 /** The rail at the window's left edge when the quick tools are docked. */
-export function LeftRail() {
+export function LeftRail({ at = 'left' }: { at?: RailSide }) {
   const on = useInterface((s) => s.parts.quickTools === 'docked');
-  return on ? <ToolRail side="left" /> : null;
+  const edge = usePrefs((p) => p.quickToolsEdge);
+  return on && edge === at ? <ToolRail side="left" at={at} /> : null;
 }
 
 /**

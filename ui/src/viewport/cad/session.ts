@@ -61,7 +61,7 @@ export interface CadHost {
   /** Anything selectable under a point (a drafted shape, an annotation, an element); `linked`: a linked element too (the tag tool's only, decision 4491). */
   pickAny(p: Vec2, o?: { linked?: boolean }): string | null;
   /** A model element under a point, drafting and annotations left out (the one Tab chose first). */
-  pickModel?(p: Vec2): string | null;
+  pickModel?(p: Vec2, accepts?: (id: string) => boolean): string | null;
   /** A drafted shape's geometry, for previews. */
   shapeOf(id: string): Shape | null;
   /** What anything selectable looks like in this view (a drafted shape, an annotation's lines, an element's outline in plan), for previews and the move's ghost. */
@@ -172,7 +172,7 @@ export interface Step {
  */
 export function pickUnder(step: Step, host: CadHost, p: Vec2): { element: string } | { hit: { id: string; shape: Shape } } | null {
   const canElement = !!step.pickElement && (host.isPlan?.() !== false || !!step.pickInViews);
-  const model = canElement && step.elementsFirst ? host.pickModel?.(p) ?? null : null;
+  const model = canElement && step.elementsFirst ? host.pickModel?.(p, step.elementsFirst) ?? null : null;
   const wanted = model && step.elementsFirst!(model) ? model : null;
   const hit = wanted ? null : host.pickDraft(p);
   const element = wanted ?? (!hit && canElement ? host.pickAny(p, { linked: step.linked }) : null);
@@ -1402,6 +1402,7 @@ function corner(kind: 'fillet' | 'chamfer', connect = false): Step {
     };
     const second: Step = {
       prompt: what === 'Walls' ? 'Second wall' : 'The railing\'s other segment, or another railing', want: 'pick',
+      elementsFirst: (id) => kinds[classOf(id) ?? ''] === what,
       // The corner made, in halftone before the click (decision 1792).
       outcome: (at) => {
         const u = pickedAt(at);
@@ -1433,6 +1434,8 @@ function corner(kind: 'fillet' | 'chamfer', connect = false): Step {
       ? `First line, wall or railing (radius ${len(size())}; type a value to change) [Polyline/Axis/Inside/Outside: ${lineWord()}]`
       : `First line, wall or railing (distance ${len(size())}; type a value to change) [Polyline]`,
     want: 'pick',
+    // A terrain or an orthophoto under the click never takes it: the walls and railings under it do (forum topic 643).
+    elementsFirst: (id) => classOf(id) != null && classOf(id)! in kinds,
     value: (v) => { if (!connect && v >= 0) useCad.setState(fillet ? { radius: v } : { chamfer: v }); return first(); },
     keywords: connect ? { C: () => { combine = !combine; return first(); }, COMBINE: () => { combine = !combine; return first(); } } : fillet ? {
       A: () => { useCad.setState({ filletLine: 'axis' }); return first(); }, AXIS: () => { useCad.setState({ filletLine: 'axis' }); return first(); },

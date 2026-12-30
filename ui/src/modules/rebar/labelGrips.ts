@@ -9,7 +9,7 @@
  * clear of it, stands beside it on a shoulder with a leader to the string.
  */
 
-import type { Grip, GripStep, Vec2 } from '../../platform/module';
+import type { Grip, GripMods, GripStep, Vec2 } from '../../platform/module';
 import { pt } from '../../viewport/gripKit';
 import { xy } from '../../platform/vec';
 
@@ -64,6 +64,7 @@ export function stringTextPatch(s: { mid: number[]; mm: number; along?: number[]
   return across >= -3 && across <= 6 ? { slide: Math.round(along * 2) / 2, text: null } : { text: [p.x, p.y], slide: null };
 }
 
+const r6 = (v: number) => Math.round(v * 1e6) / 1e6;
 export interface LabelMapping { show: (p: Vec2) => Vec2; back: (p: Vec2) => Vec2 }
 const same: LabelMapping = { show: (p) => p, back: (p) => p };
 
@@ -74,11 +75,18 @@ export function labelPlaceGrips(label: LabelData | undefined, key: string, step:
   const { show, back } = map;
   const at = pt(label.at);
   if (at) grips.push({ key, kind: 'move', at: show(at), title: 'Drag: move the label', step: (to) => step({ at: xy(back(to)) }) });
+  // The leader's own grips carry the balloon (GitHub #384, decision 5120): dragged, the leader moves with its balloon by the same
+  // step, the way a note carries its leader (decision 4953); Alt: the bend alone, the balloon staying where it is.
+  const carry = (from: Vec2, to: Vec2, mods?: GripMods): GripStep | null => {
+    const p = back(to);
+    if (mods?.alt || !at) return step({ elbow: xy(p) });
+    return step({ elbow: xy(p), at: xy({ x: r6(at.x + p.x - from.x), y: r6(at.y + p.y - from.y) }) });
+  };
   const elbow = pt(label.elbow);
-  if (elbow) grips.push({ key: `${key}:elbow`, kind: 'vertex', at: show(elbow), title: 'Drag: move the elbow · Ctrl/⌘-click takes it away', step: (to) => step({ elbow: xy(back(to)) }), remove: () => step({ elbow: null }) });
+  if (elbow) grips.push({ key: `${key}:elbow`, kind: 'vertex', at: show(elbow), title: 'Drag: move the leader with its balloon · Alt: the elbow alone · Ctrl/⌘-click takes it away', step: (to, mods) => carry(elbow, to, mods), remove: () => step({ elbow: null }) });
   else {
     const mid = pt(label.leader);
-    if (mid) grips.push({ key: `${key}:elbow`, kind: 'edgeMid', at: show(mid), title: 'Drag: bend the leader here', step: (to) => step({ elbow: xy(back(to)) }) });
+    if (mid) grips.push({ key: `${key}:elbow`, kind: 'edgeMid', at: show(mid), title: 'Drag: move the leader with its balloon · Alt: bend the leader here', step: (to, mods) => carry(mid, to, mods) });
   }
   const s = label.string;
   const mid = pt(s?.mid), dir = pt(s?.dir);

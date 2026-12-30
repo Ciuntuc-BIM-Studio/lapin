@@ -81,7 +81,10 @@ public sealed class SectionGroundBandTests
         // Two bands from one area: a step 3 m down at x = 5 (an upright face, as a platform's cut leaves).
         var loop = new[] { new Vec2(0, 0), new Vec2(10, 0), new Vec2(10, 5), new Vec2(5, 5), new Vec2(5, 8), new Vec2(0, 8) };
         var band = Generator.Band([loop], 1)!.Value;
-        Assert.Equal(5 * 1 + 5 * 1 + 3 * 0, Area(band.Loops), 6);
+        // In-app reports #394–#395: the earth beside the upright face is drawn too, a band as wide as it is deep (x 4 to 5, from
+        // the lower ground's band at 4 up to the top), so the band runs on unbroken down the step as the body does in 3D.
+        Assert.Equal(5 * 1 + 5 * 1 + 1 * 3, Area(band.Loops), 6);
+        Assert.Single(band.Loops);
         var ys = band.Loops.SelectMany(l => l).Select(p => p.Y).ToList();
         Assert.Equal(4, ys.Min(), 6);
         // The step's upright face is the ground's line all the way down to the lower ground: 8 to 5, though the band stops at 7.
@@ -90,7 +93,45 @@ public sealed class SectionGroundBandTests
         Assert.Equal(5, face.Min(l => Math.Min(l.A.Y, l.B.Y)), 6);
         // The ends stop at the band's bottom (0 → 8 at x = 0 drawn 7 to 8; x = 10 drawn 4 to 5).
         Assert.Equal(1, band.Lines.Where(l => Math.Abs(l.A.X) < 1e-9 && Math.Abs(l.B.X) < 1e-9).Sum(l => Math.Abs(l.A.Y - l.B.Y)), 6);
-        // No line along the band's bottom (y 4 and 7).
+        // No line along the band's bottom (y 4 and 7), nor down the earth's inner side beside the step (x = 4).
         Assert.DoesNotContain(band.Lines, l => Math.Abs(l.A.Y - l.B.Y) < 1e-9 && (Math.Abs(l.A.Y - 4) < 1e-9 || Math.Abs(l.A.Y - 7) < 1e-9));
+        Assert.DoesNotContain(band.Lines, l => Math.Abs(l.A.X - 4) < 1e-9 && Math.Abs(l.B.X - 4) < 1e-9);
+    }
+
+    /// <summary>
+    /// In-app reports #394–#395: a platform that digs a pit 1.5 m deep with upright sides into flat ground. The 3D shows one body
+    /// of earth round the pit; the section's band now does too: one area, the earth beside each side of the pit drawn down to the
+    /// band under its floor, not two strips under the ground hanging apart from the band under the pit.
+    /// </summary>
+    [Fact]
+    public void A_pit_dug_by_a_platform_is_cut_as_one_band_round_it()
+    {
+        var f = F();
+        var pts = new JsonArray();
+        for (var i = 0; i <= 20; i++) for (var j = 0; j <= 20; j++) pts.Add(P(i * 2.0 - 20, j * 2.0 - 20, 0));
+        var t = (string)f.Run("civil.addTerrain", new JsonObject { ["storeyId"] = f.Storey, ["points"] = pts, ["datum"] = 0, ["interval"] = 0.5, ["depth"] = 4 })!["id"]!;
+        f.Run("civil.addPlatform", new JsonObject { ["terrainId"] = t, ["x1"] = -5, ["y1"] = -4, ["x2"] = 5, ["y2"] = 4, ["elevation"] = -1.5 });
+        var d = Drawn(f);
+        var cut = d.Cuts.Where(c => c.Element == t).SelectMany(c => c.Loops).ToList();
+        Assert.NotEmpty(cut);
+        // The section runs along y through the pit (y −4 to 4, drawn at x 6 to 14: x is y + 10): ground at 0, the floor at −1.5.
+        var pts2 = cut.SelectMany(l => l).ToList();
+        Assert.Equal(0, pts2.Max(p => p.Y), 4);
+        Assert.Equal(-2.5, pts2.Min(p => p.Y), 4);
+        // Beside each side of the pit, between the ground's band (to −1) and the floor's (to −2.5): earth, as in 3D.
+        bool Earth(double y, double z) => Polygon2.Inside([.. cut], new Vec2(y + 10, z));
+        Assert.True(Earth(-4.5, -1.25));
+        Assert.True(Earth(4.5, -1.25));
+        Assert.True(Earth(-4.5, -2.2));
+        // Farther from the pit, the band is still 1 m deep; the pit itself is empty.
+        Assert.False(Earth(-8, -1.25));
+        Assert.False(Earth(0, -1));
+        Assert.True(Earth(0, -2));
+        // The section sees between its ends (y −10 to 10): 1 m under the 12 m of ground outside the pit, 1 m under its 8 m floor,
+        // and 1 m beside each 1.5 m side, down to the floor's band.
+        Assert.Equal(12 * 1 + 8 * 1 + 2 * 1 * 1.5, Area(cut), 2);
+        // The pit's sides are the ground's line, drawn from the ground to the floor.
+        var sides = d.Lines.Where(l => l.Element == t && l.Role == LineRole.Cut && Math.Abs(l.A.X - l.B.X) < 1e-6 && Math.Abs(Math.Abs(l.A.X - 10) - 4) < 1e-4).ToList();
+        Assert.Equal(2 * 1.5, sides.Sum(l => Math.Abs(l.A.Y - l.B.Y)), 3);
     }
 }

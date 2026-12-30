@@ -26,23 +26,40 @@ export function modifyToolsFor(f: ModifyFacts): string[] {
   });
 }
 
+/** The ids of the Modify tools that apply to the selection now (the selection toolbar's fixed buttons ask this). */
+export function currentModifyToolIds(): string[] {
+  const { selected, view } = useUi.getState();
+  if (!selected.length) return [];
+  const nodes = useSession.getState().nodes;
+  const editable = selected.every((id) => nodes.get(id)?.editable);
+  const offsettable = selected.length === 1 && (isEditableLine(selected[0]) || nodes.get(selected[0])?.type === 'IfcAnnotation');
+  return modifyToolsFor({ view, editable, offsettable });
+}
+
 /**
- * The Modify submenu for the selection, or nothing. `keysOf` gives a command's keys as the shortcuts show them (app/commands'
- * bindingText, passed in by selectionMenu so this file stays out of the commands ↔ menus import cycle).
+ * The Modify tools for the selection as flat menu entries, in their order (the submenu's, and the Modify tab's first group).
+ * `keysOf` gives a command's keys as the shortcuts show them (app/commands' bindingText, passed in by selectionMenu so this file
+ * stays out of the commands ↔ menus import cycle).
  */
-export function modifyItems(keysOf: (id: string) => string = () => ''): MenuItem[] {
+export function modifyCommandItems(keysOf: (id: string) => string = () => ''): MenuItem[] {
   const { selected, view } = useUi.getState();
   if (!selected.length) return [];
   const nodes = useSession.getState().nodes;
   const sel = selected.map((id) => nodes.get(id)).filter((n) => !!n);
   const editable = sel.length > 0 && sel.every((n) => n!.editable);
   const offsettable = selected.length === 1 && (isEditableLine(selected[0]) || nodes.get(selected[0])?.type === 'IfcAnnotation');
-  const sub: MenuItem[] = [];
+  const items: MenuItem[] = [];
   for (const id of modifyToolsFor({ view, editable, offsettable })) {
     const tool = findTool(id);
     if (!tool) continue;
     const keys = keysOf(id).split(', ')[0] || tool.shortcut || '';
-    sub.push({ label: tool.label, shortcut: keys || undefined, icon: createElement(tool.icon, { size: 14, strokeWidth: 1.5 }), onSelect: () => activate(tool) });
+    items.push({ label: tool.label, shortcut: keys || undefined, icon: createElement(tool.icon, { size: 14, strokeWidth: 1.5 }), onSelect: () => activate(tool) });
   }
+  return items;
+}
+
+/** The Modify submenu for the selection, or nothing. */
+export function modifyItems(keysOf: (id: string) => string = () => ''): MenuItem[] {
+  const sub = modifyCommandItems(keysOf);
   return sub.length ? [{ label: 'Modify', submenu: sub, onSelect: () => undefined }] : [];
 }

@@ -229,7 +229,7 @@ In a notebook, a layout cell shows the same drawing and the same tools: each ges
 - A finished room can be measured to its finishes instead of its walls: **Measure to → The finished faces** in the dimension rules' Room dimensions tab. Each side then reads as the room's area does, the walls' finish at the floor taken in (a 4 × 5 m room tiled 1.5 cm: 3.97 × 4.97); a room without a finish keeps the walls' faces.
 - Which strings are made, their order, offset, spacing and style are set in **Annotate → Dimension rules…**; see [Exterior dimensions and dimension rules](drafting.md#exterior-dimensions-and-dimension-rules). The outside of the building has its own tool, **Exterior dimensions**.
 
-![Two rooms dimensioned inside: each side's string with the door and windows on it](shots/room-dimensions.webp)
+![Two rooms dimensioned inside: a string for each length, the door and windows on it](shots/room-dimensions.webp)
 
 ## Room finishes
 

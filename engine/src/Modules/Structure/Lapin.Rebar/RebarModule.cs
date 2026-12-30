@@ -529,6 +529,7 @@ public sealed class RebarModule : ILapinModule, IViewAnnotations, IElementPlacem
             var e = Require(ctx.Model, (string?)a["id"], Rebars.Class);
             var attrs = e.CloneAttrs();
             Write(attrs, a, ctx.Model, run: false);
+            if (a.ContainsKey("cover")) RebarAnchors.KeepOnCoverChange(ctx.Model, e, attrs, a, RebarSettings.Of(ctx.Model));
             Rebars.Settle(ctx, attrs);
             ctx.Replace(e.With(attrs: attrs));
             return null;

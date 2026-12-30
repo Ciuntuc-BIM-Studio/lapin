@@ -4375,16 +4375,16 @@ export const scenes = [
       await t.wait(600);
       // The covering's material (decision 328): the covering's own, made in the project, picked in the properties.
       t.expect(roof.props?.coveringMaterial && (await t.nodes()).some((n) => n.type === 'IfcMaterial' && n.name === roof.props.coveringMaterial), `the covering is made of a project material (${roof.props?.coveringMaterial})`);
-      t.expect(await t.page.locator('aside.props dt[title=coveringMaterial]').count() > 0, 'the properties show the covering material');
+      t.expect(await t.page.locator('aside.props :is(dt, .dframe-row)[title=coveringMaterial]').count() > 0, 'the properties show the covering material');
       // Only the fields that apply (decision 333): a framed roof shows its rafters' fields, not the deck's.
       const isFramed = !['flat', 'barrel'].includes(roof.props?.shape) && roof.props?.structure !== 'none';
       t.expect(isFramed, `the house's roof is framed (${roof.props?.shape}, ${roof.props?.structure})`);
-      t.expect(await t.page.locator('aside.props dt[title=deckThickness]').count() === 0, 'a framed roof hides the deck fields');
-      t.expect(await t.page.locator('aside.props dt[title=rafterSpacing]').count() > 0, 'a framed roof shows its rafters');
+      t.expect(await t.page.locator('aside.props :is(dt, .dframe-row)[title=deckThickness]').count() === 0, 'a framed roof hides the deck fields');
+      t.expect(await t.page.locator('aside.props :is(dt, .dframe-row)[title=rafterSpacing]').count() > 0, 'a framed roof shows its rafters');
       // Each beam's section with its tick to lay it flat (forum round 26.11.2026, R1).
-      t.expect(await t.page.locator('aside.props dt[title=plateFlat]').count() > 0, 'a framed roof shows the wall plate\'s lay-flat tick');
+      t.expect(await t.page.locator('aside.props :is(dt, .dframe-row)[title=plateFlat]').count() > 0, 'a framed roof shows the wall plate\'s lay-flat tick');
       // Where the wall plate goes (forum topic 367, decision 1099): past its gable ends, to the verge, out from the wall line.
-      for (const k of ['plateExtend', 'plateToVerge', 'plateOffset']) t.expect(await t.page.locator(`aside.props dt[title=${k}]`).count() > 0, `a framed roof shows the wall plate's ${k}`);
+      for (const k of ['plateExtend', 'plateToVerge', 'plateOffset']) t.expect(await t.page.locator(`aside.props :is(dt, .dframe-row)[title=${k}]`).count() > 0, `a framed roof shows the wall plate's ${k}`);
       await t.shot('roof-properties', { of: 'aside.props', pad: 0, maxHeight: 700 });
       t.expect((await t.nodes()).some((n) => n.type === 'IfcSlab'), 'a floor in the house');
       // The roof configurator (decision 231): the Swedish truss style picked, its framing seen in the section, applied.
@@ -4584,8 +4584,8 @@ export const scenes = [
       t.expect(node?.props?.deckMaterial === 'Reinforced concrete', `the flat roof has a deck of reinforced concrete (${node?.props?.deckMaterial})`);
       await select(t, roof.id);
       await t.wait(600);
-      t.expect(await t.page.locator('aside.props dt[title=deckThickness]').count() > 0, 'a flat roof shows its deck fields');
-      t.expect(await t.page.locator('aside.props dt[title=rafterSpacing]').count() === 0, 'a flat roof hides the rafters');
+      t.expect(await t.page.locator('aside.props :is(dt, .dframe-row)[title=deckThickness]').count() > 0, 'a flat roof shows its deck fields');
+      t.expect(await t.page.locator('aside.props :is(dt, .dframe-row)[title=rafterSpacing]').count() === 0, 'a flat roof hides the rafters');
       await t.cmd('view.create', { kind: 'section', name: 'R-R', start: [10.5, -1], end: [10.5, 9], scale: 20 });
       await openFromBrowser(t, 'R-R', 1500);
       await t.fit();
@@ -9000,7 +9000,9 @@ export const scenes = [
       await t.tool('drafting.roomDimensions');
       await t.wait(1200);
       const strings = (await t.nodes()).filter((n) => n.type === 'IfcAnnotation' && n.props.room);
-      t.expect(strings.length >= 8, `room dimensions on every side of both rooms, found ${strings.length}`);
+      // No duplicate strings (on in new projects): a length said twice (a room's opposite sides) is left out, so two rooms of
+      // different widths and one shared depth give a string per distinct length, four here.
+      t.expect(strings.length >= 4, `room dimensions on every distinct side of both rooms, found ${strings.length}`);
       await t.fit();
       await t.shot('room-dimensions', { of: '[data-testid=plan]', pad: 0 });
       await t.ui({ keyPlan: true });
@@ -10304,8 +10306,8 @@ export const scenes = [
         await t.cmd('element.setIfcClass', { ids: [b1.id], predefinedType: 'DATAOUTLET' });
         await select(t, typeId);
         await t.wait(800);
-        await propsTab(t, 'data');
-        t.expect(await t.page.locator('aside.props [data-group=ifcClass]').count() === 1, 'Data / Info has the IFC group');
+        await propsTab(t, 'ifc');
+        t.expect(await t.page.locator('aside.props [data-group=ifcClass]').count() === 1, 'the IFC tab has the class group');
         await propsGroupShot(t, 'mep-ifc-class', 'ifcClass', { maxHeight: 420 });
         await propsGroupShot(t, 'mep-ifc-params', 'params', { maxHeight: 560 });
         await propsTab(t, 'model');
@@ -11702,7 +11704,7 @@ export const scenes = [
       await t.shot('analysis-seismic', { of: '.dialog', pad: 0 });
       await seismic.locator('[data-testid=mode-animate-1]').click();
       await t.until(async () => (await t.page.locator('[data-testid=mode-card]').count()) > 0, 'the mode card shows');
-      await t.until(async () => (await t.page.locator('[data-mode]').count()) > 0, 'the mode is in the 3D view\'s scene');
+      await t.until(async () => (await t.page.locator('[data-mode-undeformed]').count()) > 0, 'the mode is in the 3D view\'s scene');
       t.expect(await t.page.locator('[data-mode-undeformed=ghost]').count() === 1, 'the model at rest is see-through behind the shape');
       await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.9, pitch: -0.45, distance: 15, target: { x: 3, y: 2, z: 2 } }, false));
       // Still at the swing's end, so the picture shows the shape at its largest.
@@ -11712,7 +11714,7 @@ export const scenes = [
       await t.shot('analysis-mode', { of: '[data-testid=view3d]', pad: 0 });
       await t.page.locator('[data-testid=mode-stop]').click();
       await t.wait(300);
-      t.expect(await t.page.locator('[data-mode]').count() === 0, 'Stop takes the mode off the view');
+      t.expect(await t.page.locator('[data-mode-undeformed]').count() === 0, 'Stop takes the mode off the view');
       t.expect(await t.page.locator('[data-testid=analysis-card]').count() === 1, 'Stop brings back the diagrams\' card');
       // Design checks (S4, docs/plan-fem.md §12): the beams' and columns' utilisation, the slab's reinforcement, the colours in 3D, a beam's checks and design values.
       await t.ui({ dialog: 'analysisResults' });
@@ -14876,6 +14878,8 @@ export const scenes = [
       await select(t, walls[0]);
       await t.fit();
       await t.keys('m', 'a');
+      // MARQUEE, a command-line command, also starts with MA, so the sequence waits its SEQUENCE_TIMEOUT (800 ms) before it runs.
+      await t.wait(1200);
       t.expect(await t.page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.getState().command) === 'MATCHPROP', 'MA starts Match properties with the selected wall as its source');
       t.expect(await t.page.locator('[data-testid=match-bar]').count() === 1, 'the command line shows what it copies from');
       // The inner wall under the cursor lights up before the click.
@@ -15066,7 +15070,7 @@ export const scenes = [
       await pill.click();
       const pop = page.locator('[data-testid=quick-select-pop]');
       await pop.waitFor({ timeout: 5000 });
-      t.expect(await pop.locator('[data-select-filter]').count() === 5, 'the menu lists BIM elements, CAD drafting, annotations, linked and pinned elements');
+      t.expect(await pop.locator('[data-select-filter]').count() === 6, 'the menu lists BIM elements, CAD drafting, annotations, linked and pinned elements, and building elements before background references');
       t.expect(await pop.locator('[data-select-level]').count() === 7, 'and the selection levels: top, step in by clicks, levels 1 to 3, element, part');
       await pop.locator('[data-select-filter=annotation]').click();
       await t.wait(300);
@@ -22696,6 +22700,104 @@ export const scenes = [
     },
   },
   {
+    // The Quick tools rail at a window edge of the user's choice, never over the drawing (docs/plan-ui-consistency.md, U4; forum topic 661).
+    id: 'quick-tools-edge',
+    touches: [],
+    async run(t) {
+      await t.fresh();
+      const side = async () => t.page.evaluate(() => { const r = document.querySelector('[data-testid=quick-rail]')?.getBoundingClientRect(); return r ? (r.left + r.right) / 2 > innerWidth / 2 ? 'right' : 'left' : 'none'; });
+      t.expect((await side()) === 'left', 'the quick tools stand at the left edge by default');
+      await t.page.evaluate(async () => { (await import('/src/app/prefs.ts')).setPrefs({ quickToolsEdge: 'right' }); });
+      await t.wait(400);
+      t.expect((await side()) === 'right', 'with the right edge chosen the rail stands there');
+      await t.shot('quick-tools-edge', { clip: { x: 900, y: 120, width: 540, height: 500 } });
+      await t.page.locator('[data-testid=quick-rail] .slot').first().click({ button: 'right' });
+      t.expect(await t.page.getByText('Move the quick tools to the left edge', { exact: true }).count() === 1, 'the rail\'s menu offers the other edge');
+      await t.keys('Escape');
+      await t.page.evaluate(async () => { (await import('/src/app/prefs.ts')).setPrefs({ quickToolsEdge: 'left' }); });
+    },
+  },
+  {
+    // The merged selection toolbar (docs/plan-ui-consistency.md, U3; forum topic 661): fixed commands, a divider, suggestions; edited by right-click.
+    id: 'selection-toolbar',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      await t.keys('w', 'a');
+      for (const [x, y] of [[-1, 2], [8, 2]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(200); }
+      await t.keys('Escape', 'Escape');
+      let walls = [];
+      for (let i = 0; i < 40 && walls.length === 0; i++) { await t.wait(250); walls = (await t.nodes()).filter((n) => n.type === 'IfcWall'); }
+      t.expect(walls.length >= 1, 'a wall to select');
+      await t.page.evaluate(async () => { (await import('/src/app/prefs.ts')).setPrefs({ selectionToolbar: true, suggestTools: false, classicBars: false, selectionBar: null }); });
+      await select(t, walls[0].id);
+      await t.wait(400);
+      const items = () => t.page.locator('[data-testid=selection-mini-bar] [data-bar-item]').evaluateAll((els) => els.map((e) => e.getAttribute('data-bar-item')));
+      const fixed = await items();
+      t.expect(['modify.move', 'modify.copy', 'modify.rotate', 'modify.mirror', 'app.delete'].every((id) => fixed.includes(id)), `the toolbar holds Move, Copy, Rotate, Mirror and Delete (saw: ${fixed.join(', ')})`);
+      t.expect(await t.page.locator('[data-testid=selection-suggested]').count() === 0, 'with Suggest tools off there is no suggested part');
+      // Suggest tools: what is pressed next on a wall, after the divider.
+      await t.page.evaluate(async () => {
+        (await import('/src/app/prefs.ts')).setPrefs({ suggestTools: true });
+        const m = await import('/src/app/toolSuggest.ts');
+        m.resetLearned(); for (let i = 0; i < 3; i++) m.recordToolUse('modify.offset', true);
+      });
+      await t.wait(400);
+      t.expect(await t.page.locator('[data-testid=selection-suggested] [data-bar-suggested="modify.offset"]').count() === 1, 'Suggest tools adds what is pressed next after the fixed part');
+      t.expect(await t.page.locator('[data-testid=selection-mini-bar] [role=separator]').count() >= 1, 'a divider stands between the fixed commands and the suggested ones');
+      const box = await t.page.locator('[data-testid=selection-mini-bar]').boundingBox();
+      if (box) await t.shot('selection-toolbar', { clip: { x: Math.max(0, box.x - 40), y: Math.max(0, box.y - 60), width: Math.min(900, box.width + 120), height: 140 } });
+      // Right-click a button: remove it; Reset brings it back.
+      await t.page.locator('[data-testid=selection-mini-bar] [data-bar-item="modify.mirror"]').click({ button: 'right' });
+      await t.page.getByText('Remove from the toolbar', { exact: true }).click();
+      await t.wait(300);
+      t.expect(!(await items()).includes('modify.mirror'), 'Remove from the toolbar takes the button out');
+      await t.page.locator('[data-testid=selection-mini-bar]').click({ button: 'right', position: { x: 4, y: 4 } });
+      await t.page.getByText('Reset the toolbar', { exact: true }).click();
+      await t.wait(300);
+      t.expect((await items()).includes('modify.mirror'), 'Reset the toolbar brings the default back');
+      await t.page.evaluate(async () => { (await import('/src/app/toolSuggest.ts')).resetLearned(); (await import('/src/app/prefs.ts')).setPrefs({ suggestTools: false }); });
+      await t.ui({ selection: null, selected: [] });
+    },
+  },
+  {
+    // The Modify tab (docs/plan-ui-consistency.md, U2; forum topic 661): it appears beside the other tabs when something is selected, is not switched to, goes with the selection.
+    id: 'modify-tab',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      await t.keys('w', 'a');
+      for (const [x, y] of [[-1, 2], [8, 2]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(200); }
+      await t.keys('Escape', 'Escape');
+      let walls = [];
+      for (let i = 0; i < 40 && walls.length === 0; i++) { await t.wait(250); walls = (await t.nodes()).filter((n) => n.type === 'IfcWall'); }
+      t.expect(walls.length >= 1, 'a wall to select');
+      await t.ui({ selection: null, selected: [] });
+      await t.wait(300);
+      t.expect(await t.page.locator('.topbar .tab[data-tab="modify.selection"]').count() === 0, 'with nothing selected there is no Modify tab');
+      await select(t, walls[0].id);
+      await t.wait(400);
+      t.expect(await t.page.locator('.topbar .tab[data-tab="modify.selection"]').count() === 1, 'selecting a wall adds the Modify tab');
+      t.expect(await t.page.locator('.topbar .tab.on[data-tab="modify.selection"]').count() === 0, 'the tab you were on stays in front: Modify is added, not switched to');
+      await t.page.locator('.topbar .tab[data-tab="modify.selection"]').click();
+      await t.wait(400);
+      const tools = await t.page.locator('.topbar .band .tool').evaluateAll((els) => els.map((e) => (e.getAttribute('aria-label') || e.textContent || '').trim()));
+      t.expect(tools.some((x) => x.startsWith('Move')) && tools.some((x) => x.startsWith('Copy')) && tools.some((x) => x.startsWith('Delete')), `Modify holds Move, Copy and Delete (saw: ${tools.join(', ')})`);
+      t.expect(tools.some((x) => x.startsWith('Flip')), 'a wall also gets its own Flip');
+      await t.shot('modify-tab', { clip: { x: 0, y: 0, width: 1100, height: 190 } });
+      await t.ui({ selection: null, selected: [] });
+      await t.wait(400);
+      t.expect(await t.page.locator('.topbar .tab[data-tab="modify.selection"]').count() === 0 && await t.page.locator('.topbar .band').count() > 0, 'the tab goes with the selection and another tab takes the band');
+      // "Go to Modify when I select": off by default; on, a selection goes to the tab.
+      await t.page.evaluate(async () => { (await import('/src/app/prefs.ts')).setPrefs({ modifyTabGo: true }); });
+      await select(t, walls[0].id);
+      await t.wait(400);
+      t.expect(await t.page.locator('.topbar .tab.on[data-tab="modify.selection"]').count() === 1, 'with Go to Modify when I select, selecting opens the tab');
+      await t.page.evaluate(async () => { (await import('/src/app/prefs.ts')).setPrefs({ modifyTabGo: false }); });
+      await t.ui({ selection: null, selected: [] });
+    },
+  },
+  {
     // The ribbon docked at a side and the floating toolbar (decision 1470, forum topic 354 and the chat's point 2).
     id: 'ribbon-dock',
     touches: ['architecture'],
@@ -22721,14 +22823,21 @@ export const scenes = [
       await t.shot('floating-toolbar', { clip: { x: 0, y: 0, width: 760, height: 420 } });
       // Suggest tools (decision 1471): after Copy then Rotate then Copy again, Rotate is what follows Copy; learned only while it is on.
       await t.page.evaluate(async () => {
-        (await import('/src/app/prefs.ts')).setPrefs({ suggestTools: true });
+        (await import('/src/app/prefs.ts')).setPrefs({ suggestTools: true, classicBars: true });
         const m = await import('/src/app/toolSuggest.ts');
         m.resetLearned(); m.recordToolUse('modify.copy', true); m.recordToolUse('modify.rotate', true); m.recordToolUse('modify.copy', true);
       });
       await t.wait(300);
       t.expect(await t.page.locator('[data-testid=floating-suggested] [aria-label=Rotate]').count() === 1, 'Suggest tools shows what follows the last tool, learned on this computer');
       await t.shot('floating-suggested', { clip: { x: 0, y: 0, width: 760, height: 420 } });
-      await t.page.evaluate(async () => { (await import('/src/app/toolSuggest.ts')).resetLearned(); (await import('/src/app/prefs.ts')).setPrefs({ suggestTools: false }); });
+      await t.page.evaluate(async () => { (await import('/src/app/toolSuggest.ts')).resetLearned(); (await import('/src/app/prefs.ts')).setPrefs({ suggestTools: false, classicBars: false }); });
+      // The x closes the bar where it stands, its tools kept; Interface settings shows it again (forum topic 661).
+      await t.page.locator('[data-testid=floating-toolbar] [aria-label="Close the floating toolbar"]').click();
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-testid=floating-toolbar]').count() === 0, 'the x closes the floating toolbar');
+      await t.page.evaluate(async () => { (await import('/src/app/ribbonDock.ts')).setFloatingBarClosed('all', false); });
+      await t.wait(300);
+      t.expect(await t.page.locator('[data-testid=floating-toolbar] .tool').count() >= 1, 'shown again, it still holds its tool');
       // Back to the defaults for the scenes after.
       await t.page.evaluate(async () => { const m = await import('/src/app/ribbonDock.ts'); m.setRibbonPlace('all', 'top'); m.clearFloatingBar('all'); });
       await t.wait(300);
@@ -22756,6 +22865,9 @@ export const scenes = [
       await t.wait(400);
       t.expect(await t.page.locator('[data-testid=info-bar] [data-testid=info-bar-type]').count() === 1, 'the bar shows the Wall tool\'s type');
       t.expect(await t.page.locator('[data-testid=info-bar-prompt]').count() === 1, 'and the command line\'s prompt, which the command line still shows');
+      t.expect(await t.page.locator('[data-testid="chain-mode-architecture.wall"]').count() === 1, 'the tool\'s options stand in the bar once, not again in the command line (forum topic 661)');
+      const optionBox = await t.page.locator('[data-testid=info-bar] .info-bar-options .btn').first().boundingBox();
+      t.expect(!optionBox || optionBox.width < 220, 'the bar\'s buttons keep their own width, not the bar\'s');
       await t.shot('info-bar-tool', { clip: { x: 0, y: 0, width: 1280, height: 240 } });
       await t.keys('Escape');
       await t.keys('Escape');
@@ -31039,6 +31151,60 @@ export const scenes = [
       t.expect(await page.locator('[data-testid=materials-back]').count() === 0, 'no way back is offered: the panel stays open');
       t.expect(await page.locator('aside.props').count() === 1, 'the Properties panel stays open');
       await t.ui({ dialog: null });
+    },
+  },
+  {
+    // The Properties panel in two columns, My properties and Arrange (forum topics 661 and 571, decisions 5180–5182): a roof's panel from its layout.
+    id: 'props-columns',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const { page } = t;
+      await t.ui({ keyPlan: false });
+      const storey = await t.storey();
+      const roof = await t.cmd('architecture.addRoof', { storeyId: storey, points: [[0, 0], [10, 0], [10, 6], [0, 6]] });
+      await open3d(t);
+      await select(t, roof.id);
+      await t.wait(1200);
+      await page.locator('aside.props [data-testid=props-columns]').waitFor({ timeout: 10_000 });
+      t.expect(await page.locator('aside.props [data-group="model.basic.Geometry"]').count() === 1, "the roof's Basic has its Geometry group");
+      const nameWidth = () => page.evaluate(() => JSON.parse(localStorage.getItem('lapin.prefs') ?? localStorage.getItem('lapin-prefs') ?? '{}').propsNameWidth ?? null);
+      // The divider dragged to the right: the names get more room, and it is remembered.
+      const sep = page.locator('[data-testid=props-columns-sep]');
+      const box = await sep.boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 60, box.y + box.height / 2, { steps: 6 });
+      await page.mouse.up();
+      await t.until(async () => (await page.locator('aside.props').first().evaluate((e) => e.style.getPropertyValue('--props-name-w'))) !== '', 'the divider sets the names\' width');
+      // The Geometry group at the top of the rows, under the Name | Value bar, for the picture.
+      const toGroup = (id) => page.locator(`aside.props [data-group="${id}"]`).first().evaluate((e) => { e.scrollIntoView({ block: 'start' }); document.querySelector('aside.props .props-content').scrollTop -= 30; });
+      await toGroup('model.basic.Geometry');
+      await t.wait(400);
+      await t.shot('props-columns', { of: 'aside.props', pad: 0, maxHeight: 560 });
+      // Double-click: back to the default.
+      await sep.dblclick();
+      await t.until(async () => (await page.locator('aside.props').first().evaluate((e) => e.style.getPropertyValue('--props-name-w'))) === '', 'a double-click brings the default back');
+      // A star on a row puts it in My properties, above Basic; the row stays in its place.
+      const pitch = page.locator('aside.props [data-group="model.basic.Geometry"] .props-item[data-prop=pitch]').first();
+      await pitch.hover();
+      await pitch.locator('[data-action=props-star]').click();
+      await t.until(async () => await page.locator('aside.props [data-testid=props-mine] [data-prop=pitch]').count() === 1, 'the starred pitch is under My properties');
+      t.expect(await pitch.count() === 1, 'and the row stays in its place');
+      await page.locator('aside.props .props-content').evaluate((e) => { e.scrollTop = 0; });
+      await t.wait(400);
+      await t.shot('props-my-properties', { of: 'aside.props', pad: 0, maxHeight: 420 });
+      // Arrange: hide a row, then bring it back; Back to the default puts the panel as it comes.
+      await page.locator('[data-action=props-arrange]').click();
+      await page.locator('aside.props .props-item[data-prop=gableOverhang] [data-action=props-hide]').click();
+      await t.until(async () => await page.locator('aside.props .props-item[data-prop=gableOverhang]').count() === 0, 'a hidden row is gone from the panel');
+      await page.locator('[data-testid=props-hidden] .chip').first().click();
+      await t.until(async () => await page.locator('aside.props .props-item[data-prop=gableOverhang]').count() === 1, 'a click on it in Hidden brings it back');
+      await page.locator('[data-action=props-arrange-reset]').click();
+      await t.until(async () => await page.locator('aside.props [data-testid=props-mine]').count() === 0, 'Back to the default empties My properties');
+      await page.locator('[data-action=props-arrange]').click();
+      void nameWidth;
+      await t.ui({ keyPlan: true });
     },
   },
   {

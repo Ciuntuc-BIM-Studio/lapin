@@ -16,10 +16,13 @@ import { useSession } from '../engine/session';
 import { mainFields } from './mainFields';
 import { FieldRow } from './PropertiesPanel';
 import { startCommand } from '../viewport/cad/session';
-import { hideSelection, isolateSelection } from '../viewport/temporary';
+import { hideHere, isolateHere } from '../viewport/viewTemporary';
+import { selectionTag } from './selectionTag';
 import { usePrefs } from '../app/prefs';
 import { findTool } from '../platform/modules';
 import { Docked } from './OverlayDock';
+import { SelectionBar } from './SelectionBar';
+import { t } from '../i18n';
 
 export function SelectionCard() {
   const hidden = useInterface((s) => s.parts.panels === 'hidden');
@@ -32,10 +35,13 @@ export function SelectionCard() {
   const node = useSession((s) => (selection ? s.nodes.get(selection) : undefined));
   const info = useSession((s) => s.info);
   const miniBar = usePrefs((p) => p.selectionToolbar);
+  const classic = usePrefs((p) => p.classicBars);
   useBindings();
 
   if (!node) return null;
-  const cls = info?.nodeTypes.find((t) => t.type === node.type);
+  const cls = info?.nodeTypes.find((c) => c.type === node.type);
+  const labelOf = (id: string) => { const n = useSession.getState().nodes.get(id); return n ? info?.nodeTypes.find((c) => c.type === n.type)?.label ?? n.type : ''; };
+  const tag = selectionTag(selected.map(labelOf).filter(Boolean));
 
   // Focus mode: full mini-inspector card when properties panel is hidden.
   if (hidden && !propsOpen && overlay?.side !== 'props') {
@@ -44,7 +50,7 @@ export function SelectionCard() {
     return (
       <Docked at="br" order={2}>
       <div data-overlay="sel-card" className="sel-card props" role="region" aria-label="Selection">
-        <span className="eyebrow"><span data-i18n-ctx="class">{cls?.label ?? node.type}</span>{count > 1 ? ` · ${count} selected` : ''}</span>
+        <span className="eyebrow">{tag.kind === 'mixed' ? <span data-no-i18n>{count} {t('elements')}</span> : <span data-i18n-ctx="class">{cls?.label ?? node.type}</span>}{count > 1 ? ` · ${count} selected` : ''}</span>
         <span className="panel-title">{node.name}</span>
         {node.editable && fields.length > 0 && <dl className="fields">{fields.map((f) => <FieldRow key={f.key} node={node} field={f} />)}</dl>}
         <button type="button" className="link" onClick={() => showOverlay('props')}>All properties…{keys && <kbd data-no-i18n>{keys}</kbd>}</button>
@@ -54,22 +60,33 @@ export function SelectionCard() {
   }
 
   // Non-Focus modes: the compact floating mini-toolbar, a Flow extra (Preferences → General); not while a placing tool is on.
-  if (!miniBar || tool || !node.editable) return null;
+  if (!miniBar || tool) return null;
+  const tagNode = (
+    <span className="sel-mini-tag" title={tag.kind === 'mixed' ? tag.labels.map((l) => t(l)).join(', ') : undefined}>
+      {tag.kind === 'mixed'
+        ? <span data-no-i18n>{count} {t('elements')}</span>
+        : <><span data-i18n-ctx="class">{cls?.label ?? node.type}</span>{count > 1 && <span className="muted" data-no-i18n> · {count}</span>}</>}
+    </span>
+  );
+  // One toolbar: the fixed commands, a divider, the suggested ones (U3). The old arrangement (Interface → Classic bars) keeps the seven fixed buttons.
+  if (!classic) return <Docked at="br" order={2}><SelectionBar tag={tagNode} /></Docked>;
+  if (!node.editable) return null;
   // Each button's keys as the user has them bound (Keyboard shortcuts…), not as written here.
   const tip = (label: string, id: string) => { const keys = bindingText(id).split(', ')[0] || findTool(id)?.shortcut; return keys ? `${label} — ${keys}` : label; };
   return (
     <Docked at="br" order={2}>
     <div data-overlay="sel-mini-bar" className="sel-mini-bar" role="toolbar" aria-label="Selection actions" data-testid="selection-mini-bar">
-      <span className="sel-mini-tag">
-        <span data-i18n-ctx="class">{cls?.label ?? node.type}</span>
-        {count > 1 && <span className="muted" data-no-i18n> · {count}</span>}
+      <span className="sel-mini-tag" title={tag.kind === 'mixed' ? tag.labels.map((l) => t(l)).join(', ') : undefined}>
+        {tag.kind === 'mixed'
+          ? <span data-no-i18n>{count} {t('elements')}</span>
+          : <><span data-i18n-ctx="class">{cls?.label ?? node.type}</span>{count > 1 && <span className="muted" data-no-i18n> · {count}</span>}</>}
       </span>
       <button type="button" className="icon mini" title={tip('Move', 'modify.move')} aria-label="Move" onClick={() => void startCommand('MOVE')}><Move size={13} /></button>
       <button type="button" className="icon mini" title={tip('Copy', 'modify.copy')} aria-label="Copy" onClick={() => void startCommand('COPY')}><Copy size={13} /></button>
       <button type="button" className="icon mini" title={tip('Rotate', 'modify.rotate')} aria-label="Rotate" onClick={() => void startCommand('ROTATE')}><RotateCw size={13} /></button>
       <button type="button" className="icon mini" title={tip('Pick & create similar', 'app.eyedropper')} aria-label="Pick & create similar" onClick={() => runCommand('app.eyedropper')}><CopyCheck size={13} /></button>
-      <button type="button" className="icon mini" title={tip('Isolate', 'view.isolate')} aria-label="Isolate" onClick={isolateSelection}><Eye size={13} /></button>
-      <button type="button" className="icon mini" title={tip('Hide', 'view.hide')} aria-label="Hide" onClick={hideSelection}><EyeOff size={13} /></button>
+      <button type="button" className="icon mini" title={tip('Isolate', 'view.isolate')} aria-label="Isolate" onClick={isolateHere}><Eye size={13} /></button>
+      <button type="button" className="icon mini" title={tip('Hide', 'view.hide')} aria-label="Hide" onClick={hideHere}><EyeOff size={13} /></button>
       <button type="button" className="icon mini danger" title={tip('Delete', 'app.delete')} aria-label="Delete" onClick={() => runCommand('app.delete')}><Trash2 size={13} /></button>
     </div>
     </Docked>

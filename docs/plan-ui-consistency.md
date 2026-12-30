@@ -1,7 +1,7 @@
 # UI consistency: one place for each thing
 
 Forum topic 661 (Leo9idas, with ravk; 30.12.2026), with topics 571 (Properties panel) and 551 (viewport pattern) that it asks us to
-take up again. Decisions 5140–5149 (proposed). A plan only: nothing is built.
+take up again. Decisions 5140–5149 (proposed), built from 5150 (30.12.2026): U1, U2, U3, U4, U5 and U7 in that order, U6 (the Properties panel) by another hand. The user's answers are at the end.
 
 ## The problem
 
@@ -51,12 +51,12 @@ overlap. The Properties panel still grows a section per feature outside the wall
 
 | Stage | What | Size |
 |---|---|---|
-| **U1** | One command list per selection (`shell/selectionCommands.ts`, pure, tested): class, view, mix → ordered, grouped commands, built from the module tools' `appliesTo`/selection hints plus the Modify tools. `modifyMenu.ts`, the pie menu and the Quad read it. | M |
-| **U2** | The **Modify** contextual tab: `Scope`-independent contextual tab fed by U1, shown beside the tabs on selection (option to switch to it); groups as above; the module tools of the class (wall: Flip, Reverse, Wall types…, joins) appear in its own group. Guide page and scene. | M–L |
-| **U3** | The merged **selection toolbar**: fixed part + divider + suggested part; editing (add, remove, divider, reorder, reset) from its right-click and `QuickToolsDialog`-style dialog; the `selectionToolbar` and `suggestTools` options become one (migrated: either on means on); the suggestions near the cursor stay an option. | M |
-| **U4** | **Viewport pattern, step 1** (the quick part of topic 661): Zoom and Fit to the top right beside the percentage, Quick tools to a chosen edge (setting), a single `ViewportHud` slot map with named places so a control declares its place, not coordinates; a test that no two controls claim one place. | S–M |
+| **U1** (built, decision 5150) | One command list per selection (`shell/selectionCommands.ts`, pure, tested): class, view, mix → ordered, grouped commands, built from the module tools' `appliesTo`/selection hints plus the Modify tools. `modifyMenu.ts`, the pie menu and the Quad read it. | M |
+| **U2** (built, decision 5160) | The **Modify** contextual tab: `Scope`-independent contextual tab fed by U1, shown beside the tabs on selection (option to switch to it); groups as above; the module tools of the class (wall: Flip, Reverse, Wall types…, joins) appear in its own group. Guide page and scene. | M–L |
+| **U3** (built, decision 5161; edited by right-click and the Interface row, no separate dialog) | The merged **selection toolbar**: fixed part + divider + suggested part; editing (add, remove, divider, reorder, reset) from its right-click and `QuickToolsDialog`-style dialog; the `selectionToolbar` and `suggestTools` options become one (migrated: either on means on); the suggestions near the cursor stay an option. | M |
+| **U4** (built, decision 5162: the places named and guarded, the Quick tools edge left or right; Zoom and Fit at the top right came with E2's decision 5127; a top edge for the Quick tools is not built) | **Viewport pattern, step 1** (the quick part of topic 661): Zoom and Fit to the top right beside the percentage, Quick tools to a chosen edge (setting), a single `ViewportHud` slot map with named places so a control declares its place, not coordinates; a test that no two controls claim one place. | S–M |
 | **U5** | **Viewport pattern, step 2** (topic 551): the state card, Display (visual style, quality, X-ray, fog, sky as one menu; quality apart from the computer's performance), the same in plan and elevation; Hidden line and White model reachable from it; the cube with drag, corners and turn arrows. | L |
-| **U6** | **Properties panel**: two columns resizable (a divider stored in prefs, a narrow width stacks name above value); then the descriptors' steps 3–4 (My properties, door, window, roof, slab, IFC tab); Compact Properties retired. | L (mostly the existing plan) |
+| **U6** | **Properties panel** (built 30.12.2026, decisions 5180–5183): two columns resizable (a divider stored in prefs, a narrow width stacks name above value); the descriptors' steps 3–4 (My properties and Arrange, door, window, roof, floor, an IFC tab). Compact Properties stays as an interface style until a release of both together (question 10). | L (mostly the existing plan) |
 | **U7** | Cleanup: the Tool column, left Quick tools and the old bars either folded into the above or left as styles; guide and videos updated; the scenes that name the old buttons. | S–M |
 
 U1–U3 answer topic 661's section 3 and ravk; U4 is its 2.2–2.3 now; U5 and U6 are the larger asks it points back to.
@@ -82,7 +82,18 @@ arrangement.
 - Large models: the Modify tab computes from the selection's class set, not per element (no per-element search).
 - U5 touches the 3D view: `pnpm perf:guard` first.
 
-## Open questions for the user
+## The user's answers (30.12.2026, "da, pornește U1–U7 cu recomandările")
+
+All the recommendations below stand as the answers: 1 Modify is added to the Selection toolbar's role, not instead of it; 2 the Modify
+tab is added, not switched to, with an off-by-default option "Go to Modify when I select"; 3 an inapplicable command is absent, with
+the reason in `WhyLine` where its absence would surprise; 4 the merged toolbar's fixed commands are Move, Copy, Rotate, Mirror,
+Delete, Properties, then a divider, all editable; 5 one option "Selection toolbar" with the sub-option "Suggest tools", saved settings
+migrated (either on = on); 6 the Quick tools stay at the left by default with a top or right setting, never over the drawing; 7 U5
+starts with 3D and plan, elevations and sections next, sheets last; 8 the Properties tabs keep their names; 10 the Tool column and
+Compact Properties stay until after U6 plus one release, kept in the interface styles. The old arrangement stays available as an
+interface style until the new one has been the default for a release.
+
+## Open questions for the user (as asked)
 
 1. **Does Modify replace the Selection toolbar's role, or live with it?** Recommend: both, with different jobs (the tab is the
    whole list, the toolbar a short helper), as Leon proposes.
