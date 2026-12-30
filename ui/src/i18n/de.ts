@@ -15068,6 +15068,27 @@ export const DE: Record<string, string> = {
   "Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project at the size Lapin ships; the render takes their full resolution from Lapin's library when it can": "Fotografierte Materialien mit Relief, Rauheit und Okklusion (ambientCG, CC0): Ein Klick legt eines in seiner echten Größe auf dieses Material, ins Projekt kopiert in der von Lapin mitgelieferten Größe; der Render holt ihre volle Auflösung aus Lapins Bibliothek, wenn möglich",
   "Clay roof tiles": "Dachziegel aus Ton",
   "Wood cladding": "Holzverkleidung",
+  // Round E2 (forum 619, 643, 648, 661, GitHub 384)
+  "Drag: move the leader with its balloon · Alt: the elbow alone · Ctrl/⌘-click takes it away": "Ziehen: Hinweislinie samt Blase verschieben · Alt: nur den Knick · Ctrl/⌘-Klick entfernt sie",
+  "Drag: move the leader with its balloon · Alt: bend the leader here": "Ziehen: Hinweislinie samt Blase verschieben · Alt: Hinweislinie hier knicken",
+  "A drafting view holds drawing only. Open a plan to place building elements; here use the Draft and Annotate tools.": "Eine Zeichenansicht enthält nur Zeichnung. Öffnen Sie einen Grundriss, um Bauteile zu platzieren; hier verwenden Sie die Werkzeuge Zeichnen und Beschriften.",
+  "Take the view off the sheet": "Ansicht vom Plan nehmen",
+  "No sheet.": "Kein Plan.",
+  "The schedule": "Die Liste",
+  "Stop placing": "Platzieren beenden",
+  "Drag to set the width": "Ziehen, um die Breite festzulegen",
+  "runs past the frame": "ragt über den Rahmen hinaus",
+  "lies over the title block": "liegt über dem Schriftfeld",
+  "goes on: {n} more page(s)": "geht weiter: {n} weitere Seite(n)",
+  "Drag to crop: the boundary {name} follows in its view": "Ziehen zum Zuschneiden: die Grenze {name} folgt in ihrer Ansicht",
+  "Lapin standard": "Lapin-Standard",
+  "A view": "Eine Ansicht",
+  "Prefer building elements over background references": "Bauteile vor Hintergrundreferenzen bevorzugen",
+  "On, a click takes a wall, a slab or a door before the terrain, an orthophoto, an underlay or a point cloud under it; Tab still reaches them": "Eingeschaltet, wählt ein Klick eine Wand, eine Decke oder eine Tür vor dem darunterliegenden Gelände, Orthofoto, Hintergrundplan oder einer Punktwolke; mit Tab sind sie weiterhin erreichbar",
+  "Building elements first off": "Bauteile zuerst aus",
+  "Close the floating toolbar (Interface settings shows it again)": "Die schwebende Werkzeugleiste schließen (Oberflächeneinstellungen zeigen sie wieder an)",
+  "Close the floating toolbar": "Die schwebende Werkzeugleiste schließen",
+  "Show the floating toolbar": "Die schwebende Werkzeugleiste anzeigen",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

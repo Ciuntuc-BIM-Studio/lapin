@@ -15232,6 +15232,27 @@ export const PT_PT: Record<string, string> = {
   "Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project at the size Lapin ships; the render takes their full resolution from Lapin's library when it can": "Materiais fotografados com o seu relevo, rugosidade e oclusão (ambientCG, CC0): um clique coloca um neste material ao seu tamanho real, copiado para o projeto no tamanho que o Lapin fornece; o render obtém a resolução completa da biblioteca do Lapin quando pode",
   "Clay roof tiles": "Telhas de barro",
   "Wood cladding": "Revestimento em madeira",
+  // Round E2 (forum 619, 643, 648, 661, GitHub 384)
+  "Drag: move the leader with its balloon · Alt: the elbow alone · Ctrl/⌘-click takes it away": "Arraste: move a linha de chamada com o seu balão · Alt: só o cotovelo · Ctrl/⌘-clique remove-a",
+  "Drag: move the leader with its balloon · Alt: bend the leader here": "Arraste: move a linha de chamada com o seu balão · Alt: dobra aqui a linha de chamada",
+  "A drafting view holds drawing only. Open a plan to place building elements; here use the Draft and Annotate tools.": "Uma vista de desenho contém apenas desenho. Abra uma planta para colocar elementos de construção; aqui utilize as ferramentas Desenhar e Anotar.",
+  "Take the view off the sheet": "Retirar a vista da folha",
+  "No sheet.": "Sem folha.",
+  "The schedule": "O mapa",
+  "Stop placing": "Parar de colocar",
+  "Drag to set the width": "Arraste para definir a largura",
+  "runs past the frame": "ultrapassa a moldura",
+  "lies over the title block": "sobrepõe-se ao carimbo",
+  "goes on: {n} more page(s)": "continua: mais {n} página(s)",
+  "Drag to crop: the boundary {name} follows in its view": "Arraste para recortar: o limite {name} acompanha-o na sua vista",
+  "Lapin standard": "Norma Lapin",
+  "A view": "Uma vista",
+  "Prefer building elements over background references": "Dar prioridade aos elementos de construção sobre as referências de fundo",
+  "On, a click takes a wall, a slab or a door before the terrain, an orthophoto, an underlay or a point cloud under it; Tab still reaches them": "Ativado, um clique escolhe uma parede, uma laje ou uma porta antes do terreno, de uma ortofoto, de uma base ou de uma nuvem de pontos por baixo; Tab continua a alcançá-los",
+  "Building elements first off": "Elementos de construção primeiro desativado",
+  "Close the floating toolbar (Interface settings shows it again)": "Fechar a barra de ferramentas flutuante (as definições da interface mostram-na de novo)",
+  "Close the floating toolbar": "Fechar a barra de ferramentas flutuante",
+  "Show the floating toolbar": "Mostrar a barra de ferramentas flutuante",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

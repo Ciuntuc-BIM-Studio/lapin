@@ -21287,6 +21287,27 @@ export const TH: Record<string, string> = {
   "Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project at the size Lapin ships; the render takes their full resolution from Lapin's library when it can": "วัสดุจากภาพถ่ายพร้อมความนูน ความหยาบ และการบังแสง (ambientCG, CC0): คลิกครั้งเดียววางหนึ่งชุดบนวัสดุนี้ในขนาดจริง คัดลอกเข้าโปรเจกต์ในขนาดที่ Lapin มอบให้ การเรนเดอร์จะนำความละเอียดเต็มจากไลบรารีของ Lapin มาใช้เมื่อทำได้",
   "Clay roof tiles": "กระเบื้องดินเผามุงหลังคา",
   "Wood cladding": "แผ่นไม้ปิดผนัง",
+  // Round E2 (forum 619, 643, 648, 661, GitHub 384)
+  "Drag: move the leader with its balloon · Alt: the elbow alone · Ctrl/⌘-click takes it away": "ลาก: ย้ายเส้นบอกพร้อมบอลลูน · Alt: เฉพาะจุดหัก · Ctrl/⌘-คลิกเพื่อลบ",
+  "Drag: move the leader with its balloon · Alt: bend the leader here": "ลาก: ย้ายเส้นบอกพร้อมบอลลูน · Alt: หักเส้นบอกตรงนี้",
+  "A drafting view holds drawing only. Open a plan to place building elements; here use the Draft and Annotate tools.": "มุมมองงานเขียนแบบมีเฉพาะงานเขียนแบบ เปิดแปลนเพื่อวางองค์ประกอบอาคาร ที่นี่ให้ใช้เครื่องมือเขียนแบบและกำกับข้อความ.",
+  "Take the view off the sheet": "นำมุมมองออกจากแผ่นงาน",
+  "No sheet.": "ไม่มีแผ่นงาน.",
+  "The schedule": "ตารางรายการ",
+  "Stop placing": "หยุดวาง",
+  "Drag to set the width": "ลากเพื่อกำหนดความกว้าง",
+  "runs past the frame": "เลยกรอบออกไป",
+  "lies over the title block": "ทับกับกรอบชื่อแบบ",
+  "goes on: {n} more page(s)": "มีต่อ: อีก {n} หน้า",
+  "Drag to crop: the boundary {name} follows in its view": "ลากเพื่อครอบตัด: ขอบเขต {name} ตามไปในมุมมองของมัน",
+  "Lapin standard": "มาตรฐาน Lapin",
+  "A view": "มุมมอง",
+  "Prefer building elements over background references": "ให้ความสำคัญกับองค์ประกอบอาคารมากกว่าการอ้างอิงพื้นหลัง",
+  "On, a click takes a wall, a slab or a door before the terrain, an orthophoto, an underlay or a point cloud under it; Tab still reaches them": "เมื่อเปิด การคลิกจะเลือกผนัง พื้น หรือประตูก่อนภูมิประเทศ ภาพออร์โธ ภาพพื้นหลัง หรือกลุ่มจุดที่อยู่ข้างใต้ ส่วน Tab ยังเลือกสิ่งเหล่านั้นได้",
+  "Building elements first off": "องค์ประกอบอาคารก่อน ปิด",
+  "Close the floating toolbar (Interface settings shows it again)": "ปิดแถบเครื่องมือลอย (การตั้งค่าอินเทอร์เฟซจะแสดงอีกครั้ง)",
+  "Close the floating toolbar": "ปิดแถบเครื่องมือลอย",
+  "Show the floating toolbar": "แสดงแถบเครื่องมือลอย",
 };
 
 /** Phrases with a number or a name in them. */

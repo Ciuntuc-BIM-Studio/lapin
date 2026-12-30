@@ -21265,6 +21265,27 @@ export const RU: Record<string, string> = {
   "Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project at the size Lapin ships; the render takes their full resolution from Lapin's library when it can": "Фотографические материалы с рельефом, шероховатостью и окклюзией (ambientCG, CC0): один щелчок накладывает один на этот материал в реальном размере, копируя в проект в размере, который поставляет Lapin; визуализация по возможности берёт их полное разрешение из библиотеки Lapin",
   "Clay roof tiles": "Глиняная черепица",
   "Wood cladding": "Деревянная облицовка",
+  // Round E2 (forum 619, 643, 648, 661, GitHub 384)
+  "Drag: move the leader with its balloon · Alt: the elbow alone · Ctrl/⌘-click takes it away": "Перетаскивание: переместить выноску вместе с маркой · Alt: только излом · Ctrl/⌘-щелчок удаляет её",
+  "Drag: move the leader with its balloon · Alt: bend the leader here": "Перетаскивание: переместить выноску вместе с маркой · Alt: изогнуть выноску здесь",
+  "A drafting view holds drawing only. Open a plan to place building elements; here use the Draft and Annotate tools.": "Чертёжный вид содержит только чертёж. Откройте план, чтобы разместить элементы здания; здесь используйте инструменты «Черчение» и «Аннотации».",
+  "Take the view off the sheet": "Убрать вид с листа",
+  "No sheet.": "Нет листа.",
+  "The schedule": "Ведомость",
+  "Stop placing": "Прекратить размещение",
+  "Drag to set the width": "Перетащите, чтобы задать ширину",
+  "runs past the frame": "выходит за рамку",
+  "lies over the title block": "накладывается на основную надпись",
+  "goes on: {n} more page(s)": "продолжается: ещё {n} стр.",
+  "Drag to crop: the boundary {name} follows in its view": "Перетащите для обрезки: граница {name} следует за ней в своём виде",
+  "Lapin standard": "Стандарт Lapin",
+  "A view": "Вид",
+  "Prefer building elements over background references": "Предпочитать элементы здания фоновым подложкам",
+  "On, a click takes a wall, a slab or a door before the terrain, an orthophoto, an underlay or a point cloud under it; Tab still reaches them": "Включено: щелчок выбирает стену, плиту или дверь раньше рельефа, ортофотоплана, подложки или облака точек под ними; Tab по-прежнему их выбирает",
+  "Building elements first off": "Элементы здания в первую очередь выключено",
+  "Close the floating toolbar (Interface settings shows it again)": "Закрыть плавающую панель (в настройках интерфейса её можно показать снова)",
+  "Close the floating toolbar": "Закрыть плавающую панель",
+  "Show the floating toolbar": "Показать плавающую панель",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

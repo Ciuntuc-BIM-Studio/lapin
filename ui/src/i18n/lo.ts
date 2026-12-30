@@ -15164,6 +15164,27 @@ export const LO: Record<string, string> = {
   "Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project at the size Lapin ships; the render takes their full resolution from Lapin's library when it can": "ວັດສະດຸຈາກຮູບຖ່າຍທີ່ມີຄວາມນູນ, ຄວາມຫຍາບ ແລະ ການບັງແສງ (ambientCG, CC0): ຄລິກດຽວວາງໜຶ່ງໃສ່ວັດສະດຸນີ້ຕາມຂະໜາດຈິງ, ສຳເນົາເຂົ້າໂປຣເຈັກຕາມຂະໜາດທີ່ Lapin ສະໜອງ; ເຣັນເດີເອົາຄວາມລະອຽດເຕັມຈາກຫ້ອງສະໝຸດຂອງ Lapin ເມື່ອເຮັດໄດ້",
   "Clay roof tiles": "ກະເບື້ອງຫຼັງຄາດິນເຜົາ",
   "Wood cladding": "ໄມ້ຫຸ້ມຝາ",
+  // Round E2 (forum 619, 643, 648, 661, GitHub 384)
+  "Drag: move the leader with its balloon · Alt: the elbow alone · Ctrl/⌘-click takes it away": "ລາກ: ຍ້າຍເສັ້ນຊີ້ພ້ອມຟອງຂອງມັນ · Alt: ສະເພາະຈຸດຫັກ · Ctrl/⌘-ກົດເພື່ອລຶບອອກ",
+  "Drag: move the leader with its balloon · Alt: bend the leader here": "ລາກ: ຍ້າຍເສັ້ນຊີ້ພ້ອມຟອງຂອງມັນ · Alt: ຫັກເສັ້ນຊີ້ຢູ່ບ່ອນນີ້",
+  "A drafting view holds drawing only. Open a plan to place building elements; here use the Draft and Annotate tools.": "ມຸມມອງແຕ້ມແບບມີສະເພາະແບບແຕ້ມ. ເປີດແປນເພື່ອວາງອົງປະກອບອາຄານ; ທີ່ນີ້ໃຫ້ໃຊ້ເຄື່ອງມືແຕ້ມແບບ ແລະ ໝາຍເຫດ.",
+  "Take the view off the sheet": "ເອົາມຸມມອງອອກຈາກແຜ່ນແບບ",
+  "No sheet.": "ບໍ່ມີແຜ່ນແບບ.",
+  "The schedule": "ຕາຕະລາງລາຍການ",
+  "Stop placing": "ຢຸດການວາງ",
+  "Drag to set the width": "ລາກເພື່ອກຳນົດຄວາມກວ້າງ",
+  "runs past the frame": "ເກີນກອບອອກໄປ",
+  "lies over the title block": "ທັບກັບກອບຊື່ແບບ",
+  "goes on: {n} more page(s)": "ຕໍ່: ອີກ {n} ໜ້າ",
+  "Drag to crop: the boundary {name} follows in its view": "ລາກເພື່ອຕັດ: ຂອບເຂດ {name} ຕາມມັນໄປໃນມຸມມອງຂອງມັນ",
+  "Lapin standard": "ມາດຕະຖານ Lapin",
+  "A view": "ມຸມມອງ",
+  "Prefer building elements over background references": "ໃຫ້ບູລິມະສິດອົງປະກອບອາຄານກວ່າການອ້າງອີງພື້ນຫຼັງ",
+  "On, a click takes a wall, a slab or a door before the terrain, an orthophoto, an underlay or a point cloud under it; Tab still reaches them": "ເມື່ອເປີດ, ການກົດຈະເລືອກຝາ, ພື້ນ ຫຼື ປະຕູກ່ອນພື້ນທີ່ດິນ, ຮູບອໍໂທ, ພື້ນຫຼັງ ຫຼື ກຸ່ມຈຸດທີ່ຢູ່ລຸ່ມ; Tab ຍັງເລືອກພວກມັນໄດ້",
+  "Building elements first off": "ອົງປະກອບອາຄານກ່ອນ ປິດ",
+  "Close the floating toolbar (Interface settings shows it again)": "ປິດແຖບເຄື່ອງມືລອຍ (ການຕັ້ງຄ່າອິນເຕີເຟດຈະສະແດງຄືນ)",
+  "Close the floating toolbar": "ປິດແຖບເຄື່ອງມືລອຍ",
+  "Show the floating toolbar": "ສະແດງແຖບເຄື່ອງມືລອຍ",
 };
 
 /** Phrases with a number or a name in them. */

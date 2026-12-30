@@ -21620,6 +21620,27 @@ export const JA: Record<string, string> = {
   "Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project at the size Lapin ships; the render takes their full resolution from Lapin's library when it can": "レリーフ、粗さ、オクルージョン付きの撮影マテリアル（ambientCG、CC0）：クリックすると実寸でこのマテリアルに適用され、Lapinが同梱するサイズでプロジェクトにコピーされます。レンダリングは、可能なときはLapinのライブラリから完全な解像度を取得します",
   "Clay roof tiles": "粘土瓦",
   "Wood cladding": "木の外装材",
+  // Round E2 (forum 619, 643, 648, 661, GitHub 384)
+  "Drag: move the leader with its balloon · Alt: the elbow alone · Ctrl/⌘-click takes it away": "ドラッグ: 引出線を吹き出しごと移動 · Alt: 折れ点のみ · Ctrl/⌘クリックで削除",
+  "Drag: move the leader with its balloon · Alt: bend the leader here": "ドラッグ: 引出線を吹き出しごと移動 · Alt: ここで引出線を折る",
+  "A drafting view holds drawing only. Open a plan to place building elements; here use the Draft and Annotate tools.": "製図ビューには図面のみが含まれます。建築要素を配置するには平面図を開いてください。ここでは「作図」と「注釈」ツールを使います。",
+  "Take the view off the sheet": "ビューをシートから外す",
+  "No sheet.": "シートなし。",
+  "The schedule": "集計表",
+  "Stop placing": "配置を終了",
+  "Drag to set the width": "ドラッグして幅を設定",
+  "runs past the frame": "が枠からはみ出しています",
+  "lies over the title block": "が表題欄に重なっています",
+  "goes on: {n} more page(s)": "続き: あと{n}ページ",
+  "Drag to crop: the boundary {name} follows in its view": "ドラッグしてトリミング: 境界 {name} がそのビューで追従します",
+  "Lapin standard": "Lapin標準",
+  "A view": "ビュー",
+  "Prefer building elements over background references": "背景の参照より建築要素を優先",
+  "On, a click takes a wall, a slab or a door before the terrain, an orthophoto, an underlay or a point cloud under it; Tab still reaches them": "オンの場合、クリックで下にある地形、オルソ画像、アンダーレイ、点群より先に壁、スラブ、ドアが選ばれます。Tabでそれらにも到達できます",
+  "Building elements first off": "建築要素を優先 オフ",
+  "Close the floating toolbar (Interface settings shows it again)": "フローティングツールバーを閉じる(インターフェース設定で再表示できます)",
+  "Close the floating toolbar": "フローティングツールバーを閉じる",
+  "Show the floating toolbar": "フローティングツールバーを表示",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

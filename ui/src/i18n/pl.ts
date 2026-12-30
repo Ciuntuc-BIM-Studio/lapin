@@ -15110,6 +15110,27 @@ export const PL: Record<string, string> = {
   "Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project at the size Lapin ships; the render takes their full resolution from Lapin's library when it can": "Fotografowane materiały z reliefem, chropowatością i okluzją (ambientCG, CC0): jedno kliknięcie kładzie jeden na tym materiale w jego rzeczywistym rozmiarze, skopiowany do projektu w rozmiarze dostarczanym przez Lapin; render, gdy może, pobiera ich pełną rozdzielczość z biblioteki Lapin",
   "Clay roof tiles": "Dachówki ceramiczne",
   "Wood cladding": "Okładzina drewniana",
+  // Round E2 (forum 619, 643, 648, 661, GitHub 384)
+  "Drag: move the leader with its balloon · Alt: the elbow alone · Ctrl/⌘-click takes it away": "Przeciągnij: przesuwa linię odniesienia wraz z dymkiem · Alt: tylko załamanie · Ctrl/⌘-klik usuwa ją",
+  "Drag: move the leader with its balloon · Alt: bend the leader here": "Przeciągnij: przesuwa linię odniesienia wraz z dymkiem · Alt: zegnij tutaj linię odniesienia",
+  "A drafting view holds drawing only. Open a plan to place building elements; here use the Draft and Annotate tools.": "Widok rysunkowy zawiera tylko rysunek. Otwórz rzut, aby umieścić elementy budynku; tutaj użyj narzędzi Rysuj i Opisuj.",
+  "Take the view off the sheet": "Zdejmij widok z arkusza",
+  "No sheet.": "Brak arkusza.",
+  "The schedule": "Zestawienie",
+  "Stop placing": "Zakończ umieszczanie",
+  "Drag to set the width": "Przeciągnij, aby ustawić szerokość",
+  "runs past the frame": "wykracza poza ramkę",
+  "lies over the title block": "nachodzi na tabliczkę rysunkową",
+  "goes on: {n} more page(s)": "kontynuowane: jeszcze {n} str.",
+  "Drag to crop: the boundary {name} follows in its view": "Przeciągnij, aby przyciąć: granica {name} podąża za nią w jej widoku",
+  "Lapin standard": "Standard Lapin",
+  "A view": "Widok",
+  "Prefer building elements over background references": "Preferuj elementy budynku przed odniesieniami w tle",
+  "On, a click takes a wall, a slab or a door before the terrain, an orthophoto, an underlay or a point cloud under it; Tab still reaches them": "Włączone: kliknięcie wybiera ścianę, płytę lub drzwi przed terenem, ortofotomapą, podkładem lub chmurą punktów pod nimi; Tab nadal je wybiera",
+  "Building elements first off": "Elementy budynku najpierw wyłączone",
+  "Close the floating toolbar (Interface settings shows it again)": "Zamknij pływający pasek narzędzi (Ustawienia interfejsu pokazują go ponownie)",
+  "Close the floating toolbar": "Zamknij pływający pasek narzędzi",
+  "Show the floating toolbar": "Pokaż pływający pasek narzędzi",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

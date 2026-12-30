@@ -21230,6 +21230,27 @@ export const EL: Record<string, string> = {
   "Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project at the size Lapin ships; the render takes their full resolution from Lapin's library when it can": "Φωτογραφημένα υλικά με το ανάγλυφο, την τραχύτητα και την απόφραξη (occlusion) τους (ambientCG, CC0): ένα κλικ βάζει ένα σε αυτό το υλικό στο πραγματικό του μέγεθος, αντιγραμμένο στο έργο στο μέγεθος που παρέχει το Lapin· το render παίρνει την πλήρη ανάλυσή τους από τη βιβλιοθήκη του Lapin όταν μπορεί",
   "Clay roof tiles": "Κεραμίδια από πηλό",
   "Wood cladding": "Ξύλινη επένδυση",
+  // Round E2 (forum 619, 643, 648, 661, GitHub 384)
+  "Drag: move the leader with its balloon · Alt: the elbow alone · Ctrl/⌘-click takes it away": "Σύρετε: μετακινεί τη γραμμή υπόδειξης μαζί με το μπαλονάκι της · Alt: μόνο τη γωνία · Ctrl/⌘-κλικ την αφαιρεί",
+  "Drag: move the leader with its balloon · Alt: bend the leader here": "Σύρετε: μετακινεί τη γραμμή υπόδειξης μαζί με το μπαλονάκι της · Alt: κάμψη της γραμμής υπόδειξης εδώ",
+  "A drafting view holds drawing only. Open a plan to place building elements; here use the Draft and Annotate tools.": "Μια όψη σχεδίασης περιέχει μόνο σχέδιο. Ανοίξτε μια κάτοψη για να τοποθετήσετε δομικά στοιχεία· εδώ χρησιμοποιήστε τα εργαλεία Σχεδίαση και Σχολιασμός.",
+  "Take the view off the sheet": "Αφαίρεση της όψης από το φύλλο",
+  "No sheet.": "Κανένα φύλλο.",
+  "The schedule": "Ο πίνακας",
+  "Stop placing": "Διακοπή τοποθέτησης",
+  "Drag to set the width": "Σύρετε για να ορίσετε το πλάτος",
+  "runs past the frame": "ξεπερνά το πλαίσιο",
+  "lies over the title block": "επικαλύπτει το πινακίδιο",
+  "goes on: {n} more page(s)": "συνεχίζεται: ακόμη {n} σελίδα(ες)",
+  "Drag to crop: the boundary {name} follows in its view": "Σύρετε για περικοπή: το όριο {name} την ακολουθεί στην όψη του",
+  "Lapin standard": "Πρότυπο Lapin",
+  "A view": "Μια όψη",
+  "Prefer building elements over background references": "Προτίμηση δομικών στοιχείων έναντι αναφορών παρασκηνίου",
+  "On, a click takes a wall, a slab or a door before the terrain, an orthophoto, an underlay or a point cloud under it; Tab still reaches them": "Όταν είναι ενεργό, ένα κλικ επιλέγει τοίχο, πλάκα ή πόρτα πριν από το έδαφος, μια ορθοφωτογραφία, ένα υπόβαθρο ή ένα νέφος σημείων από κάτω· το Tab εξακολουθεί να τα φτάνει",
+  "Building elements first off": "Πρώτα τα δομικά στοιχεία ανενεργό",
+  "Close the floating toolbar (Interface settings shows it again)": "Κλείσιμο της κινητής γραμμής εργαλείων (οι ρυθμίσεις διεπαφής την εμφανίζουν ξανά)",
+  "Close the floating toolbar": "Κλείσιμο της κινητής γραμμής εργαλείων",
+  "Show the floating toolbar": "Εμφάνιση της κινητής γραμμής εργαλείων",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

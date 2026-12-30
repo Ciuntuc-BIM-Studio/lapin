@@ -21255,6 +21255,27 @@ export const LT: Record<string, string> = {
   "Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project at the size Lapin ships; the render takes their full resolution from Lapin's library when it can": "Fotografuotos medžiagos su savo reljefu, šiurkštumu ir okliuzija (ambientCG, CC0): vienu spustelėjimu uždedama viena ant šios medžiagos tikruoju dydžiu, nukopijuota į projektą Lapin pateikiamo dydžio; vizualizacija, kai gali, paima pilną jų skiriamąją gebą iš Lapin bibliotekos",
   "Clay roof tiles": "Molio čerpės",
   "Wood cladding": "Medinė apdaila",
+  // Round E2 (forum 619, 643, 648, 661, GitHub 384)
+  "Drag: move the leader with its balloon · Alt: the elbow alone · Ctrl/⌘-click takes it away": "Vilkite: perkelia išnašos liniją kartu su balionėliu · Alt: tik lūžio tašką · Ctrl/⌘-spustelėjimas ją pašalina",
+  "Drag: move the leader with its balloon · Alt: bend the leader here": "Vilkite: perkelia išnašos liniją kartu su balionėliu · Alt: sulenkti išnašos liniją čia",
+  "A drafting view holds drawing only. Open a plan to place building elements; here use the Draft and Annotate tools.": "Brėžinio vaizde yra tik brėžinys. Atidarykite planą, kad padėtumėte statinio elementus; čia naudokite įrankius Braižyti ir Anotuoti.",
+  "Take the view off the sheet": "Pašalinti vaizdą iš lapo",
+  "No sheet.": "Nėra lapo.",
+  "The schedule": "Žiniaraštis",
+  "Stop placing": "Nebedėti",
+  "Drag to set the width": "Vilkite, kad nustatytumėte plotį",
+  "runs past the frame": "išeina už rėmelio",
+  "lies over the title block": "užsidengia su kampiniu štampu",
+  "goes on: {n} more page(s)": "tęsiasi: dar {n} psl.",
+  "Drag to crop: the boundary {name} follows in its view": "Vilkite, kad apkirptumėte: riba {name} seka ją savo vaizde",
+  "Lapin standard": "Lapin standartas",
+  "A view": "Vaizdas",
+  "Prefer building elements over background references": "Teikti pirmenybę statinio elementams prieš fonines nuorodas",
+  "On, a click takes a wall, a slab or a door before the terrain, an orthophoto, an underlay or a point cloud under it; Tab still reaches them": "Įjungus, spustelėjimas pasirenka sieną, perdangą ar duris anksčiau nei po jais esantį reljefą, ortofotografiją, pagrindą ar taškų debesį; Tab vis tiek juos pasiekia",
+  "Building elements first off": "Statinio elementai pirmiausia išjungta",
+  "Close the floating toolbar (Interface settings shows it again)": "Uždaryti slankiąją įrankių juostą (sąsajos nustatymai ją vėl parodo)",
+  "Close the floating toolbar": "Uždaryti slankiąją įrankių juostą",
+  "Show the floating toolbar": "Rodyti slankiąją įrankių juostą",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

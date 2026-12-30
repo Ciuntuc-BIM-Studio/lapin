@@ -21287,6 +21287,27 @@ export const SV: Record<string, string> = {
   "Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project at the size Lapin ships; the render takes their full resolution from Lapin's library when it can": "Fotograferade material med sin relief, skrovlighet och ocklusion (ambientCG, CC0): ett klick lägger ett på det här materialet i dess verkliga storlek, kopierat till projektet i den storlek Lapin levererar; renderingen tar deras fulla upplösning från Lapins bibliotek när den kan",
   "Clay roof tiles": "Lertakpannor",
   "Wood cladding": "Träpanel",
+  // Round E2 (forum 619, 643, 648, 661, GitHub 384)
+  "Drag: move the leader with its balloon · Alt: the elbow alone · Ctrl/⌘-click takes it away": "Dra: flyttar hänvisningslinjen med sin ballong · Alt: bara knäcken · Ctrl/⌘-klick tar bort den",
+  "Drag: move the leader with its balloon · Alt: bend the leader here": "Dra: flyttar hänvisningslinjen med sin ballong · Alt: böj hänvisningslinjen här",
+  "A drafting view holds drawing only. Open a plan to place building elements; here use the Draft and Annotate tools.": "En ritningsvy innehåller bara ritning. Öppna en plan för att placera byggnadselement; här använder du verktygen Rita och Annotera.",
+  "Take the view off the sheet": "Ta bort vyn från arket",
+  "No sheet.": "Inget ark.",
+  "The schedule": "Tabellen",
+  "Stop placing": "Sluta placera",
+  "Drag to set the width": "Dra för att ställa in bredden",
+  "runs past the frame": "går utanför ramen",
+  "lies over the title block": "ligger över ritningshuvudet",
+  "goes on: {n} more page(s)": "fortsätter: {n} sida/sidor till",
+  "Drag to crop: the boundary {name} follows in its view": "Dra för att beskära: gränsen {name} följer den i sin vy",
+  "Lapin standard": "Lapin-standard",
+  "A view": "En vy",
+  "Prefer building elements over background references": "Föredra byggnadselement framför bakgrundsreferenser",
+  "On, a click takes a wall, a slab or a door before the terrain, an orthophoto, an underlay or a point cloud under it; Tab still reaches them": "När det är på väljer ett klick en vägg, en platta eller en dörr före terrängen, ett ortofoto, en underlägg eller ett punktmoln under dem; Tab når dem fortfarande",
+  "Building elements first off": "Byggnadselement först av",
+  "Close the floating toolbar (Interface settings shows it again)": "Stäng det flytande verktygsfältet (Gränssnittsinställningar visar det igen)",
+  "Close the floating toolbar": "Stäng det flytande verktygsfältet",
+  "Show the floating toolbar": "Visa det flytande verktygsfältet",
 };
 
 /** Phrases with a number or a name in them. */

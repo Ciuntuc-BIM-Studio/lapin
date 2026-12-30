@@ -21265,6 +21265,27 @@ export const UK: Record<string, string> = {
   "Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project at the size Lapin ships; the render takes their full resolution from Lapin's library when it can": "Фотографічні матеріали з рельєфом, шорсткістю й оклюзією (ambientCG, CC0): один клік накладає один на цей матеріал у реальному розмірі, копіюючи в проєкт у розмірі, який постачає Lapin; візуалізація, коли може, бере їхню повну роздільність із бібліотеки Lapin",
   "Clay roof tiles": "Глиняна черепиця",
   "Wood cladding": "Дерев’яне облицювання",
+  // Round E2 (forum 619, 643, 648, 661, GitHub 384)
+  "Drag: move the leader with its balloon · Alt: the elbow alone · Ctrl/⌘-click takes it away": "Перетягування: перемістити виноску разом з маркою · Alt: лише злам · Ctrl/⌘-клац видаляє її",
+  "Drag: move the leader with its balloon · Alt: bend the leader here": "Перетягування: перемістити виноску разом з маркою · Alt: зігнути виноску тут",
+  "A drafting view holds drawing only. Open a plan to place building elements; here use the Draft and Annotate tools.": "Кресленицький вид містить лише креслення. Відкрийте план, щоб розмістити елементи будівлі; тут користуйтеся інструментами «Креслення» та «Анотації».",
+  "Take the view off the sheet": "Прибрати вид з аркуша",
+  "No sheet.": "Немає аркуша.",
+  "The schedule": "Відомість",
+  "Stop placing": "Припинити розміщення",
+  "Drag to set the width": "Перетягніть, щоб задати ширину",
+  "runs past the frame": "виходить за рамку",
+  "lies over the title block": "накладається на основний напис",
+  "goes on: {n} more page(s)": "продовжується: ще {n} стор.",
+  "Drag to crop: the boundary {name} follows in its view": "Перетягніть для обрізання: межа {name} слідує за нею у своєму вигляді",
+  "Lapin standard": "Стандарт Lapin",
+  "A view": "Вид",
+  "Prefer building elements over background references": "Надавати перевагу елементам будівлі над фоновими підкладками",
+  "On, a click takes a wall, a slab or a door before the terrain, an orthophoto, an underlay or a point cloud under it; Tab still reaches them": "Увімкнено: клацання вибирає стіну, плиту або двері раніше за рельєф, ортофотоплан, підкладку чи хмару точок під ними; Tab і далі їх вибирає",
+  "Building elements first off": "Елементи будівлі першими вимкнено",
+  "Close the floating toolbar (Interface settings shows it again)": "Закрити плаваючу панель (у налаштуваннях інтерфейсу її можна показати знову)",
+  "Close the floating toolbar": "Закрити плаваючу панель",
+  "Show the floating toolbar": "Показати плаваючу панель",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

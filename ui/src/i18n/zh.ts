@@ -15103,6 +15103,27 @@ export const ZH: Record<string, string> = {
   "Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project at the size Lapin ships; the render takes their full resolution from Lapin's library when it can": "带有凹凸、粗糙度和遮蔽的实拍材质（ambientCG，CC0）：单击即按真实尺寸铺到此材质上，并按 Lapin 自带的尺寸复制到项目中；渲染会在可能时从 Lapin 的库获取其完整分辨率",
   "Clay roof tiles": "黏土屋面瓦",
   "Wood cladding": "木饰面",
+  // Round E2 (forum 619, 643, 648, 661, GitHub 384)
+  "Drag: move the leader with its balloon · Alt: the elbow alone · Ctrl/⌘-click takes it away": "拖动:连同气泡一起移动引线 · Alt:仅移动拐点 · Ctrl/⌘-点击可删除",
+  "Drag: move the leader with its balloon · Alt: bend the leader here": "拖动:连同气泡一起移动引线 · Alt:在此处折弯引线",
+  "A drafting view holds drawing only. Open a plan to place building elements; here use the Draft and Annotate tools.": "绘图视图只包含图线。请打开平面图以放置建筑构件;此处请使用“绘图”和“注释”工具。",
+  "Take the view off the sheet": "将视图从图纸中移除",
+  "No sheet.": "无图纸。",
+  "The schedule": "明细表",
+  "Stop placing": "停止放置",
+  "Drag to set the width": "拖动以设置宽度",
+  "runs past the frame": "超出了图框",
+  "lies over the title block": "与标题栏重叠",
+  "goes on: {n} more page(s)": "续:还有 {n} 页",
+  "Drag to crop: the boundary {name} follows in its view": "拖动以裁剪:边界 {name} 在其视图中跟随",
+  "Lapin standard": "Lapin 标准",
+  "A view": "视图",
+  "Prefer building elements over background references": "建筑构件优先于背景参照",
+  "On, a click takes a wall, a slab or a door before the terrain, an orthophoto, an underlay or a point cloud under it; Tab still reaches them": "开启时,单击会优先选取墙、楼板或门,而不是其下方的地形、正射影像、底图或点云;仍可用 Tab 选取它们",
+  "Building elements first off": "建筑构件优先 已关闭",
+  "Close the floating toolbar (Interface settings shows it again)": "关闭浮动工具栏(在界面设置中可再次显示)",
+  "Close the floating toolbar": "关闭浮动工具栏",
+  "Show the floating toolbar": "显示浮动工具栏",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

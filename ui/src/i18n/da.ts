@@ -15105,6 +15105,27 @@ export const DA: Record<string, string> = {
   "Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project at the size Lapin ships; the render takes their full resolution from Lapin's library when it can": "Fotograferede materialer med deres relief, ruhed og okklusion (ambientCG, CC0): ét klik lægger et på dette materiale i dets rigtige størrelse, kopieret ind i projektet i den størrelse, Lapin leverer; renderingen tager deres fulde opløsning fra Lapins bibliotek, når den kan",
   "Clay roof tiles": "Tagtegl af ler",
   "Wood cladding": "Træbeklædning",
+  // Round E2 (forum 619, 643, 648, 661, GitHub 384)
+  "Drag: move the leader with its balloon · Alt: the elbow alone · Ctrl/⌘-click takes it away": "Træk: flytter henvisningslinjen med dens bobbel · Alt: kun knækket · Ctrl/⌘-klik fjerner den",
+  "Drag: move the leader with its balloon · Alt: bend the leader here": "Træk: flytter henvisningslinjen med dens bobbel · Alt: knæk henvisningslinjen her",
+  "A drafting view holds drawing only. Open a plan to place building elements; here use the Draft and Annotate tools.": "En tegnevisning rummer kun tegning. Åbn en plan for at placere bygningselementer; her bruger du værktøjerne Tegn og Annotér.",
+  "Take the view off the sheet": "Tag visningen af arket",
+  "No sheet.": "Intet ark.",
+  "The schedule": "Oversigten",
+  "Stop placing": "Stop placering",
+  "Drag to set the width": "Træk for at indstille bredden",
+  "runs past the frame": "går ud over rammen",
+  "lies over the title block": "ligger over tegningshovedet",
+  "goes on: {n} more page(s)": "fortsætter: {n} side(r) mere",
+  "Drag to crop: the boundary {name} follows in its view": "Træk for at beskære: grænsen {name} følger den i sin visning",
+  "Lapin standard": "Lapin-standard",
+  "A view": "En visning",
+  "Prefer building elements over background references": "Foretræk bygningselementer frem for baggrundsreferencer",
+  "On, a click takes a wall, a slab or a door before the terrain, an orthophoto, an underlay or a point cloud under it; Tab still reaches them": "Slået til vælger et klik en væg, et dæk eller en dør før terrænet, et ortofoto, en underlægning eller en punktsky under dem; Tab når dem stadig",
+  "Building elements first off": "Bygningselementer først slået fra",
+  "Close the floating toolbar (Interface settings shows it again)": "Luk den flydende værktøjslinje (Grænsefladeindstillinger viser den igen)",
+  "Close the floating toolbar": "Luk den flydende værktøjslinje",
+  "Show the floating toolbar": "Vis den flydende værktøjslinje",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

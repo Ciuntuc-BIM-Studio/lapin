@@ -5783,7 +5783,7 @@ export const ES: Record<string, string> = {
   'Dependencies': 'Dependencias', 'Used by': 'Usado por', 'Built from': 'Construido a partir de', 'Nothing depends on it.': 'Nada depende de él.', 'Built from this element: they change when it changes, or is deleted': 'Construidos a partir de este elemento: cambian cuando cambia o se elimina', 'The elements this one is built from': 'Los elementos a partir de los que se construye este',
   'Build': 'Construir', 'Types': 'Tipos', 'Joins': 'Uniones', 'Room': 'Habitación', 'Circulation': 'Circulación', 'Frame': 'Pórticos', 'Foundation': 'Cimentación',
   'Draw': 'Dibujar', 'Edit': 'Editar', 'Layers': 'Capas', 'Linework': 'Líneas', 'Dimension': 'Cota', 'Text': 'Texto', 'Datum': 'Referencia', 'Sheets': 'Láminas',
-  'Print': 'Imprimir', 'Print the sheet (a plotter at its paper size, 1:1)': 'Imprimir la lámina (en plóter, a su tamaño de papel, 1:1)', 'View boundary': 'Límite de vista', 'Free crop': 'Recorte libre', 'On sheets': 'En láminas', 'Drag: the corner': 'Arrastra: la esquina', 'Drag: the edge': 'Arrastra: el borde', 'Drag: move the boundary': 'Arrastra: mover el límite', 'Place a view on the sheet (or one of its named boundaries)': 'Colocar una vista en la lámina (o uno de sus límites con nombre)', 'Pinned: it stays where it is. Click to unpin': 'Fijada: se queda donde está. Clic para soltarla', 'Pin it to the sheet: not moved, nudged or cropped by mistake': 'Fíjala a la lámina: no se mueve, desplaza ni recorta por error', 'What the view shows: one of its named boundaries, or a box cropped here': 'Lo que muestra la vista: uno de sus límites con nombre, o un marco recortado aquí', 'Drag to crop what the view shows (Shift-drag inside it to slide the drawing)': 'Arrastra para recortar lo que muestra la vista (Mayús-arrastra dentro para desplazar el dibujo)', 'Name of the view boundary (unique in the project; empty: one is given)': 'Nombre del límite de vista (único en el proyecto; vacío: se da uno)',
+  'Print': 'Imprimir', 'Print the sheet (a plotter at its paper size, 1:1)': 'Imprimir la lámina (en plóter, a su tamaño de papel, 1:1)', 'View boundary': 'Límite de vista', 'Free crop': 'Recorte libre', 'On sheets': 'En láminas', 'Drag: the corner': 'Arrastra: la esquina', 'Drag: the edge': 'Arrastra: el borde', 'Drag: move the boundary': 'Arrastra: mover el límite', 'Place a view on the sheet (or one of its named boundaries)': 'Colocar una vista en la lámina (o uno de sus límites con nombre)', 'Pinned: it stays where it is. Click to unpin': 'Fijada: se queda donde está. Clic para soltarla', 'Pin it to the sheet: not moved, nudged or cropped by mistake': 'Fijar la vista a la lámina para evitar que se desplace o se recorte por error', 'What the view shows: one of its named boundaries, or a box cropped here': 'Lo que muestra la vista: uno de sus límites con nombre, o un marco recortado aquí', 'Drag to crop what the view shows (Shift-drag inside it to slide the drawing)': 'Arrastra para recortar lo que muestra la vista (Mayús-arrastra dentro para desplazar el dibujo)', 'Name of the view boundary (unique in the project; empty: one is given)': 'Nombre del límite de vista (único en el proyecto; vacío: se da uno)',
   'Solids': 'Sólidos', 'Boolean': 'Booleanas', 'Terrain': 'Terreno', 'Project': 'Proyecto', 'Selection': 'Selección', 'Take-off': 'Mediciones', 'Estimate': 'Presupuesto',
   'Settings': 'Configuración', 'Views': 'Vistas', 'Graphics': 'Gráficos',
 
@@ -15110,6 +15110,27 @@ export const ES: Record<string, string> = {
   "Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project at the size Lapin ships; the render takes their full resolution from Lapin's library when it can": "Materiales fotografiados con su relieve, rugosidad y oclusión (ambientCG, CC0): un clic coloca uno en este material a su tamaño real, copiado en el proyecto al tamaño que entrega Lapin; el render toma su resolución completa de la biblioteca de Lapin cuando puede",
   "Clay roof tiles": "Tejas de arcilla",
   "Wood cladding": "Revestimiento de madera",
+  // Round E2 (forum 619, 643, 648, 661, GitHub 384)
+  "Drag: move the leader with its balloon · Alt: the elbow alone · Ctrl/⌘-click takes it away": "Arrastrar: mueve la directriz con su globo · Alt: solo el codo · Ctrl/⌘-clic la elimina",
+  "Drag: move the leader with its balloon · Alt: bend the leader here": "Arrastrar: mueve la directriz con su globo · Alt: doblar la directriz aquí",
+  "A drafting view holds drawing only. Open a plan to place building elements; here use the Draft and Annotate tools.": "Una vista de dibujo contiene solo dibujo. Abre una planta para colocar elementos de construcción; aquí usa las herramientas Dibujar y Anotar.",
+  "Take the view off the sheet": "Retirar la vista de la lámina",
+  "No sheet.": "Sin lámina.",
+  "The schedule": "La tabla de planificación",
+  "Stop placing": "Dejar de colocar",
+  "Drag to set the width": "Arrastrar para fijar el ancho",
+  "runs past the frame": "sobrepasa el marco",
+  "lies over the title block": "se solapa con el cajetín",
+  "goes on: {n} more page(s)": "continúa: {n} página(s) más",
+  "Drag to crop: the boundary {name} follows in its view": "Arrastrar para recortar: el límite {name} lo sigue en su vista",
+  "Lapin standard": "Estándar de Lapin",
+  "A view": "Una vista",
+  "Prefer building elements over background references": "Preferir elementos de construcción sobre referencias de fondo",
+  "On, a click takes a wall, a slab or a door before the terrain, an orthophoto, an underlay or a point cloud under it; Tab still reaches them": "Activado, un clic toma un muro, una losa o una puerta antes que el terreno, una ortofoto, una plantilla o una nube de puntos que haya debajo; Tab aún los alcanza",
+  "Building elements first off": "Elementos de construcción primero desactivado",
+  "Close the floating toolbar (Interface settings shows it again)": "Cerrar la barra flotante (Ajustes de interfaz la muestra de nuevo)",
+  "Close the floating toolbar": "Cerrar la barra flotante",
+  "Show the floating toolbar": "Mostrar la barra flotante",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

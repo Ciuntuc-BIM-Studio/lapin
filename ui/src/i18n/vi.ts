@@ -21309,6 +21309,27 @@ export const VI: Record<string, string> = {
   "Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project at the size Lapin ships; the render takes their full resolution from Lapin's library when it can": "Vật liệu chụp ảnh với độ nổi, độ nhám và độ che khuất (ambientCG, CC0): một lần nhấp đặt một vật liệu lên vật liệu này ở kích thước thật, sao chép vào dự án ở kích thước Lapin cung cấp; kết xuất lấy độ phân giải đầy đủ từ thư viện của Lapin khi có thể",
   "Clay roof tiles": "Ngói đất sét",
   "Wood cladding": "Ốp gỗ",
+  // Round E2 (forum 619, 643, 648, 661, GitHub 384)
+  "Drag: move the leader with its balloon · Alt: the elbow alone · Ctrl/⌘-click takes it away": "Kéo: di chuyển đường dẫn cùng bong bóng · Alt: chỉ điểm gấp khúc · Ctrl/⌘-nhấp để gỡ bỏ",
+  "Drag: move the leader with its balloon · Alt: bend the leader here": "Kéo: di chuyển đường dẫn cùng bong bóng · Alt: bẻ gập đường dẫn tại đây",
+  "A drafting view holds drawing only. Open a plan to place building elements; here use the Draft and Annotate tools.": "Một góc nhìn bản vẽ chỉ chứa nét vẽ. Hãy mở một mặt bằng để đặt cấu kiện công trình; ở đây dùng các công cụ Vẽ và Ghi chú.",
+  "Take the view off the sheet": "Gỡ góc nhìn khỏi tờ bản vẽ",
+  "No sheet.": "Không có tờ bản vẽ.",
+  "The schedule": "Bảng thống kê",
+  "Stop placing": "Dừng đặt",
+  "Drag to set the width": "Kéo để đặt độ rộng",
+  "runs past the frame": "vượt ra ngoài khung",
+  "lies over the title block": "chồng lên khung tên",
+  "goes on: {n} more page(s)": "còn tiếp: thêm {n} trang",
+  "Drag to crop: the boundary {name} follows in its view": "Kéo để cắt: ranh giới {name} đi theo nó trong góc nhìn của mình",
+  "Lapin standard": "Tiêu chuẩn Lapin",
+  "A view": "Một góc nhìn",
+  "Prefer building elements over background references": "Ưu tiên cấu kiện công trình hơn các tham chiếu nền",
+  "On, a click takes a wall, a slab or a door before the terrain, an orthophoto, an underlay or a point cloud under it; Tab still reaches them": "Khi bật, một cú nhấp chọn tường, sàn hoặc cửa trước địa hình, ảnh trực giao, bản nền hoặc đám mây điểm bên dưới; Tab vẫn chọn được chúng",
+  "Building elements first off": "Ưu tiên cấu kiện công trình đã tắt",
+  "Close the floating toolbar (Interface settings shows it again)": "Đóng thanh công cụ nổi (Cài đặt giao diện sẽ hiện lại)",
+  "Close the floating toolbar": "Đóng thanh công cụ nổi",
+  "Show the floating toolbar": "Hiện thanh công cụ nổi",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

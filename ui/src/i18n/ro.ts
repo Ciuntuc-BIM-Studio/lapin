@@ -15064,6 +15064,27 @@ export const RO: Record<string, string> = {
   "Photographed materials with their relief, roughness and occlusion (ambientCG, CC0): a click lays one on this material at its real size, copied into the project at the size Lapin ships; the render takes their full resolution from Lapin's library when it can": "Materiale fotografiate, cu relieful, rugozitatea și ocluzia lor (ambientCG, CC0): un clic pune unul pe acest material la mărimea lui reală, copiat în proiect la mărimea livrată de Lapin; randarea le ia rezoluția completă din biblioteca Lapin când poate",
   "Clay roof tiles": "Țigle de lut",
   "Wood cladding": "Placare din lemn",
+  // Round E2 (forum 619, 643, 648, 661, GitHub 384)
+  "Drag: move the leader with its balloon · Alt: the elbow alone · Ctrl/⌘-click takes it away": "Trage: mută linia de indicație împreună cu balonul · Alt: doar cotul · Ctrl/⌘-clic o elimină",
+  "Drag: move the leader with its balloon · Alt: bend the leader here": "Trage: mută linia de indicație împreună cu balonul · Alt: îndoaie linia de indicație aici",
+  "A drafting view holds drawing only. Open a plan to place building elements; here use the Draft and Annotate tools.": "O vedere de desenare conține doar desen. Deschide un plan pentru a plasa elemente de construcție; aici folosește uneltele Desenare și Adnotare.",
+  "Take the view off the sheet": "Scoate vederea de pe planșă",
+  "No sheet.": "Nicio planșă.",
+  "The schedule": "Tabelul",
+  "Stop placing": "Oprește plasarea",
+  "Drag to set the width": "Trage pentru a seta lățimea",
+  "runs past the frame": "depășește cadrul",
+  "lies over the title block": "se suprapune peste indicator",
+  "goes on: {n} more page(s)": "continuă: încă {n} pagini",
+  "Drag to crop: the boundary {name} follows in its view": "Trage pentru a decupa: limita {name} o urmează în vederea sa",
+  "Lapin standard": "Standard Lapin",
+  "A view": "O vedere",
+  "Prefer building elements over background references": "Preferă elementele de construcție în fața referințelor de fundal",
+  "On, a click takes a wall, a slab or a door before the terrain, an orthophoto, an underlay or a point cloud under it; Tab still reaches them": "Activat, un clic alege un perete, o placă sau o ușă înaintea terenului, unei ortofotografii, unui suport sau unui nor de puncte aflat dedesubt; Tab le atinge în continuare",
+  "Building elements first off": "Elementele de construcție mai întâi dezactivat",
+  "Close the floating toolbar (Interface settings shows it again)": "Închide bara plutitoare (Setările interfeței o arată din nou)",
+  "Close the floating toolbar": "Închide bara plutitoare",
+  "Show the floating toolbar": "Arată bara plutitoare",
 };
 
 /** Phrases with a number or a name in them. */
