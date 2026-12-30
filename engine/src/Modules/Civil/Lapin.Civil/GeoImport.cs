@@ -51,6 +51,19 @@ public static class GeoImport
         return (x, y) => { var (e, n) = ToProject(x, y); return GeoRef.ToPlan(m, e, n); };
     }
 
+    /// <summary>
+    /// Like <see cref="Placer"/> for coordinates whose system is not known, with no guess from the numbers: they are taken
+    /// as they are, as the project's system when it has one (map-sized ones set the survey point when the project has
+    /// none, as the project's own coordinates), and small local ones stay as they are.
+    /// </summary>
+    public static Func<double, double, Vec2> PlacerAsIs(ICommandContext ctx, IReadOnlyList<(double X, double Y)> sample)
+    {
+        if (sample.Count == 0 || !GeoRef.LooksLikeMap(sample)) return (x, y) => new Vec2(x, y);
+        if (!GeoRef.Georeferenced(ctx.Model)) Location.Georeference(ctx, Location.Crs(ctx.Model), Math.Round(sample[0].X), Math.Round(sample[0].Y));
+        var m = ctx.Model;
+        return (x, y) => GeoRef.ToPlan(m, x, y);
+    }
+
     /// <summary>Whether a command's arguments confirm coordinates that do not fit the project (<see cref="Placer"/>).</summary>
     public static bool Confirmed(JsonObject a) => GeoChecks.Confirmed(a);
 
