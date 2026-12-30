@@ -21304,6 +21304,11 @@ export const LT: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Greitųjų įrankių juosta yra lango krašte, niekada ant brėžinio. Ji rodoma, kai greitieji įrankiai nustatyti kaip juosta.",
   "Move the quick tools to the right edge": "Perkelti greituosius įrankius į dešinįjį kraštą",
   "Move the quick tools to the left edge": "Perkelti greituosius įrankius į kairįjį kraštą",
+  // UI consistency U5 (forum 661)
+  "View settings…": "Vaizdo nustatymai…",
+  "Storeys shown…": "Rodomi aukštai…",
+  "Object styles…": "Objektų stiliai…",
+  "Display: what the view draws, its range and settings, the object styles": "Rodymas: ką vaizdas piešia, jo diapazonas ir nustatymai, objektų stiliai",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

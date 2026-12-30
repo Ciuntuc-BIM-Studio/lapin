@@ -15113,6 +15113,11 @@ export const RO: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Bara uneltelor rapide stă la o margine a ferestrei, niciodată peste desen. Apare când uneltele rapide sunt setate ca bară.",
   "Move the quick tools to the right edge": "Mută uneltele rapide la marginea din dreapta",
   "Move the quick tools to the left edge": "Mută uneltele rapide la marginea din stânga",
+  // UI consistency U5 (forum 661)
+  "View settings…": "Setările vederii…",
+  "Storeys shown…": "Etaje afișate…",
+  "Object styles…": "Stiluri de obiecte…",
+  "Display: what the view draws, its range and settings, the object styles": "Afișare: ce desenează vederea, intervalul și setările ei, stilurile de obiecte",
 };
 
 /** Phrases with a number or a name in them. */

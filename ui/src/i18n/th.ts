@@ -21336,6 +21336,11 @@ export const TH: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "แถบเครื่องมือด่วนอยู่ที่ขอบหน้าต่าง ไม่เคยอยู่เหนือแบบ จะแสดงเมื่อตั้งเครื่องมือด่วนเป็นแถบ.",
   "Move the quick tools to the right edge": "ย้ายเครื่องมือด่วนไปที่ขอบขวา",
   "Move the quick tools to the left edge": "ย้ายเครื่องมือด่วนไปที่ขอบซ้าย",
+  // UI consistency U5 (forum 661)
+  "View settings…": "การตั้งค่ามุมมอง…",
+  "Storeys shown…": "ชั้นที่แสดง…",
+  "Object styles…": "ลักษณะวัตถุ…",
+  "Display: what the view draws, its range and settings, the object styles": "การแสดงผล: สิ่งที่มุมมองวาด ช่วงและการตั้งค่าของมุมมอง ลักษณะวัตถุ",
 };
 
 /** Phrases with a number or a name in them. */

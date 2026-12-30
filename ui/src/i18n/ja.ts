@@ -21669,6 +21669,11 @@ export const JA: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "クイックツールのレールはウィンドウの端に置かれ、図面の上には表示されません。クイックツールをレールに設定すると表示されます。",
   "Move the quick tools to the right edge": "クイックツールを右端に移動",
   "Move the quick tools to the left edge": "クイックツールを左端に移動",
+  // UI consistency U5 (forum 661)
+  "View settings…": "ビュー設定…",
+  "Storeys shown…": "表示する階…",
+  "Object styles…": "オブジェクトスタイル…",
+  "Display: what the view draws, its range and settings, the object styles": "表示: ビューが描くもの、その範囲と設定、オブジェクトスタイル",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

@@ -21279,6 +21279,11 @@ export const EL: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Η στήλη των γρήγορων εργαλείων βρίσκεται σε μια άκρη του παραθύρου, ποτέ πάνω από το σχέδιο. Εμφανίζεται όταν τα γρήγορα εργαλεία έχουν οριστεί ως στήλη.",
   "Move the quick tools to the right edge": "Μετακίνηση των γρήγορων εργαλείων στη δεξιά άκρη",
   "Move the quick tools to the left edge": "Μετακίνηση των γρήγορων εργαλείων στην αριστερή άκρη",
+  // UI consistency U5 (forum 661)
+  "View settings…": "Ρυθμίσεις προβολής…",
+  "Storeys shown…": "Εμφανιζόμενοι όροφοι…",
+  "Object styles…": "Στυλ αντικειμένων…",
+  "Display: what the view draws, its range and settings, the object styles": "Εμφάνιση: τι σχεδιάζει η προβολή, το εύρος και οι ρυθμίσεις της, τα στυλ αντικειμένων",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -15152,6 +15152,11 @@ export const ZH: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "快捷工具栏位于窗口边缘，绝不会压在图纸上。快捷工具设为工具栏时才会显示。",
   "Move the quick tools to the right edge": "将快捷工具移到右边缘",
   "Move the quick tools to the left edge": "将快捷工具移到左边缘",
+  // UI consistency U5 (forum 661)
+  "View settings…": "视图设置…",
+  "Storeys shown…": "显示的楼层…",
+  "Object styles…": "对象样式…",
+  "Display: what the view draws, its range and settings, the object styles": "显示：视图绘制的内容、其范围和设置、对象样式",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -81,6 +81,7 @@ import { useFlatNavigator } from './useViewNavigator';
 import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { KeyPlan } from './KeyPlan';
 import { ViewZoom } from './ViewZoom';
+import { DisplayMenu2D } from './DisplayMenu2D';
 import { elementViewTurn, turnableElementView, turnItems } from './elementViewTurn';
 import { movePartDim, partDimAt, partDimItems } from './partDimDrag';
 import type { MarkDto } from '../platform/module';
@@ -590,6 +591,7 @@ export function DrawingView() {
         </div>
       </Docked>
       <ViewZoom paper />
+      <DisplayMenu2D plan={false} />
       {!paperSheet && node?.props.kind !== 'paper' && <KeyPlan mode="drawing" viewId={id} />}
       <svg ref={ref} className={`plan-svg drawing-svg${canvasCursorClass({ gesture: tool?.gesture, placed: pts.length, hasTool: !!tool, stepWant: cadStep?.want, hasStep: !!cadStep, hovering: !!hoverId })}`} data-testid="drawing"
         onWheel={(e) => {

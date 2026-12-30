@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { displayMenuItems, zoomMenuItems } from './viewMenus';
+import { display2dItems, displayMenuItems, zoomMenuItems } from './viewMenus';
 
 describe('the Zoom menu, the same in every view (forum topic 551)', () => {
   it('lists the zoom commands in a fixed order, and runs the one chosen', () => {
@@ -24,7 +24,7 @@ describe('the 3D view\'s Display menu', () => {
   const act = () => ({ setStyle: vi.fn(), toggleXray: vi.fn(), toggleFog: vi.fn(), open: vi.fn() });
   it('gathers the visual style, X-ray, fog, display quality, sky and sun in one list', () => {
     const items = displayMenuItems({ visualStyle: 'edges', fog: true, profile: 'realistic' }, act());
-    expect(items.filter((i) => !i.heading).map((i) => i.label)).toEqual(['Shaded', 'Shaded with edges', 'Hidden line', 'Wireframe', 'X-ray', 'Fog', 'Display quality…', 'Sky and landscape', 'Sun and shadows']);
+    expect(items.filter((i) => !i.heading).map((i) => i.label)).toEqual(['Shaded', 'Shaded with edges', 'Hidden line', 'Wireframe', 'X-ray', 'Fog', 'Sky and landscape', 'Sun and shadows', 'Display quality…']);
     expect(items.find((i) => i.checked && i.label !== 'Fog')?.label).toBe('Shaded with edges');
     expect(items.find((i) => i.label === 'Fog')?.checked).toBe(true);
     expect(items.find((i) => i.label === 'Display quality…')?.hint).toBe('Realistic');
@@ -42,5 +42,31 @@ describe('the 3D view\'s Display menu', () => {
     expect(a.toggleXray).toHaveBeenCalled();
     expect(a.toggleFog).toHaveBeenCalled();
     expect(a.open.mock.calls).toEqual([['displayQuality'], ['sun']]);
+  });
+});
+
+describe('the 3D Display menu\'s white model and its computer settings (U5)', () => {
+  it('offers the white model with its tick, ahead of the sky and the sun, and the quality apart under This computer', () => {
+    const a = { setStyle: vi.fn(), toggleXray: vi.fn(), toggleFog: vi.fn(), open: vi.fn(), toggleWhite: vi.fn() };
+    const items = displayMenuItems({ visualStyle: 'edges', fog: false, profile: 'diagram', whiteModel: true }, a);
+    expect(items.filter((i) => !i.heading).map((i) => i.label)).toEqual(['Shaded', 'Shaded with edges', 'Hidden line', 'Wireframe', 'X-ray', 'Fog', 'White model', 'Sky and landscape', 'Sun and shadows', 'Display quality…']);
+    expect(items.find((i) => i.label === 'White model')?.checked).toBe(true);
+    items.find((i) => i.label === 'White model')!.onSelect();
+    expect(a.toggleWhite).toHaveBeenCalled();
+    expect(items.filter((i) => i.heading).map((i) => i.label)).toEqual(['Visual style', 'Look', 'This computer']);
+    expect(items.at(-1)?.label).toBe('Display quality…');
+  });
+});
+
+describe('the Display menu of a plan, a section and an elevation (U5)', () => {
+  it('lists what the ribbon\'s Graphics group has, with the range and the storeys for a plan only', () => {
+    const open = vi.fn();
+    const plan = display2dItems({ plan: true }, open);
+    expect(plan.filter((i) => !i.heading).map((i) => i.label)).toEqual(['Visibility / Graphics…', 'View range…', 'View settings…', 'Storeys shown…', 'Object styles…']);
+    const section = display2dItems({ plan: false }, open);
+    expect(section.filter((i) => !i.heading).map((i) => i.label)).toEqual(['Visibility / Graphics…', 'View settings…', 'Object styles…']);
+    plan.find((i) => i.label === 'View range…')!.onSelect();
+    section.find((i) => i.label === 'Object styles…')!.onSelect();
+    expect(open.mock.calls).toEqual([['viewRange'], ['objectStyles']]);
   });
 });

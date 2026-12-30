@@ -15159,6 +15159,11 @@ export const PL: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Pasek szybkich narzędzi stoi przy krawędzi okna, nigdy nad rysunkiem. Pojawia się, gdy szybkie narzędzia są ustawione jako pasek.",
   "Move the quick tools to the right edge": "Przenieś szybkie narzędzia do prawej krawędzi",
   "Move the quick tools to the left edge": "Przenieś szybkie narzędzia do lewej krawędzi",
+  // UI consistency U5 (forum 661)
+  "View settings…": "Ustawienia widoku…",
+  "Storeys shown…": "Pokazywane kondygnacje…",
+  "Object styles…": "Style obiektów…",
+  "Display: what the view draws, its range and settings, the object styles": "Wyświetlanie: co rysuje widok, jego zakres i ustawienia, style obiektów",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -21314,6 +21314,11 @@ export const RU: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Панель быстрых инструментов стоит у края окна, никогда не поверх чертежа. Она показывается, когда быстрые инструменты настроены как панель.",
   "Move the quick tools to the right edge": "Переместить быстрые инструменты к правому краю",
   "Move the quick tools to the left edge": "Переместить быстрые инструменты к левому краю",
+  // UI consistency U5 (forum 661)
+  "View settings…": "Настройки вида…",
+  "Storeys shown…": "Показанные этажи…",
+  "Object styles…": "Стили объектов…",
+  "Display: what the view draws, its range and settings, the object styles": "Отображение: что рисует вид, его диапазон и настройки, стили объектов",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

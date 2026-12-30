@@ -15157,6 +15157,11 @@ export const PT: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "A barra das ferramentas rápidas fica em uma borda da janela, nunca sobre o desenho. Ela aparece quando as ferramentas rápidas estão definidas como barra.",
   "Move the quick tools to the right edge": "Mover as ferramentas rápidas para a borda direita",
   "Move the quick tools to the left edge": "Mover as ferramentas rápidas para a borda esquerda",
+  // UI consistency U5 (forum 661)
+  "View settings…": "Definições da vista…",
+  "Storeys shown…": "Pavimentos mostrados…",
+  "Object styles…": "Estilos de objetos…",
+  "Display: what the view draws, its range and settings, the object styles": "Exibição: o que a vista desenha, o seu intervalo e definições, os estilos de objetos",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

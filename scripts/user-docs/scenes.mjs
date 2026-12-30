@@ -22718,6 +22718,31 @@ export const scenes = [
     },
   },
   {
+    // The Display menu in a plan and in 3D (docs/plan-ui-consistency.md, U5; forum topic 551): the same button at the same place.
+    id: 'display-menus',
+    touches: [],
+    async run(t) {
+      await t.fresh();
+      // The view's controls stand once the plan has something in it.
+      await t.keys('w', 'a');
+      for (const [x, y] of [[-1, 2], [8, 2]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(200); }
+      await t.keys('Escape', 'Escape');
+      await t.wait(800);
+      await t.page.locator('[data-testid=view2d-display]').click();
+      t.expect(await t.page.getByText('Visibility / Graphics…', { exact: true }).count() === 1 && await t.page.getByText('View range…', { exact: true }).count() === 1, 'a plan\'s Display menu lists Visibility / Graphics and its view range');
+      await t.shot('display-menu-plan', { clip: { x: 240, y: 200, width: 560, height: 300 } });
+      await t.keys('Escape');
+      await t.ui({ view: '3d' });
+      await t.wait(1500);
+      await t.page.locator('[data-testid=view3d-display]').click();
+      t.expect(await t.page.getByText('White model', { exact: true }).count() === 1 && await t.page.getByText('Hidden line', { exact: true }).count() === 1, 'the 3D Display menu offers the white model and Hidden line');
+      t.expect(await t.page.getByText('This computer', { exact: true }).count() === 1, 'the display quality stands apart under This computer');
+      await t.shot('display-menu-3d', { clip: { x: 240, y: 200, width: 560, height: 420 } });
+      await t.keys('Escape');
+      await t.ui({ view: 'plan' });
+    },
+  },
+  {
     // The merged selection toolbar (docs/plan-ui-consistency.md, U3; forum topic 661): fixed commands, a divider, suggestions; edited by right-click.
     id: 'selection-toolbar',
     touches: ['architecture'],

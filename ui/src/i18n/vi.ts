@@ -21358,6 +21358,11 @@ export const VI: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Thanh công cụ nhanh nằm ở một cạnh cửa sổ, không bao giờ nằm trên bản vẽ. Thanh này hiện khi công cụ nhanh được đặt là thanh.",
   "Move the quick tools to the right edge": "Chuyển công cụ nhanh sang cạnh phải",
   "Move the quick tools to the left edge": "Chuyển công cụ nhanh sang cạnh trái",
+  // UI consistency U5 (forum 661)
+  "View settings…": "Cài đặt khung nhìn…",
+  "Storeys shown…": "Tầng hiển thị…",
+  "Object styles…": "Kiểu đối tượng…",
+  "Display: what the view draws, its range and settings, the object styles": "Hiển thị: những gì khung nhìn vẽ, phạm vi và cài đặt của nó, kiểu đối tượng",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

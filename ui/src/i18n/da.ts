@@ -15154,6 +15154,11 @@ export const DA: Record<string, string> = {
   "The Quick tools rail stands at a window edge, never over the drawing. It shows when Quick tools is set to a rail.": "Hurtigværktøjssøjlen står ved en vinduekant, aldrig over tegningen. Den vises, når Hurtigværktøjer er sat til en søjle.",
   "Move the quick tools to the right edge": "Flyt hurtigværktøjerne til højre kant",
   "Move the quick tools to the left edge": "Flyt hurtigværktøjerne til venstre kant",
+  // UI consistency U5 (forum 661)
+  "View settings…": "Visningsindstillinger…",
+  "Storeys shown…": "Viste etager…",
+  "Object styles…": "Objektstilarter…",
+  "Display: what the view draws, its range and settings, the object styles": "Visning: hvad visningen tegner, dens område og indstillinger, objektstilarterne",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
