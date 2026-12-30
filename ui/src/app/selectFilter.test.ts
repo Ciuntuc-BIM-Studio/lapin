@@ -7,7 +7,7 @@ import { useScope } from '../platform/scope';
 import { pickClick, pickRegion } from '../platform/assemblies';
 import { selectAllIds } from '../shell/selectAll';
 import {
-  SELECT_DEFAULTS, filterChanges, filterPicks, isDefaultFilter, pickKind, readSelectFilter, resetSelectFilter, setSelectFilter, takesPick,
+  SELECT_DEFAULTS, clickTarget, filterChanges, isBackgroundReference, filterPicks, isDefaultFilter, pickKind, readSelectFilter, resetSelectFilter, setSelectFilter, takesPick,
 } from './selectFilter';
 
 const node = (id: string, type: string, props: Record<string, unknown> = {}): NodeDto => ({ id, type, name: id, parentId: 's', px: 0, py: 0, props: props as NodeDto['props'], editable: true, module: null, storeyId: 's' });
@@ -64,7 +64,7 @@ describe('the filter kept on this computer', () => {
     expect(readSelectFilter({ level: 7 }).level).toBe('top');
   });
   it('is everything but linked elements, groups whole, by default', () => {
-    expect(SELECT_DEFAULTS).toEqual({ bim: true, drafting: true, annotation: true, linked: false, pinned: true, level: 'top' });
+    expect(SELECT_DEFAULTS).toEqual({ bim: true, drafting: true, annotation: true, linked: false, pinned: true, building: true, level: 'top' });
     expect(isDefaultFilter(SELECT_DEFAULTS)).toBe(true);
     expect(filterChanges(SELECT_DEFAULTS)).toEqual([]);
   });
@@ -139,5 +139,24 @@ describe('the selection with the filter', () => {
   it('Select all respects it', () => {
     setSelectFilter({ annotation: false });
     expect(selectAllIds().sort()).toEqual(['g', 'w']);
+  });
+});
+
+describe('building elements before background references (forum topic 643)', () => {
+  const nodes = new Map([['t', node('t', 'IfcGeographicElement', { predefinedType: 'TERRAIN' })], ['o', node('o', 'LapinOrthophoto')], ['w', node('w', 'IfcWall')], ['x', node('x', 'LapinLink', { kind: 'xref' })], ['r', node('r', 'IfcGeographicElement', { predefinedType: 'TREE' })]]);
+  it('knows the terrain, an orthophoto, a DXF underlay and a point cloud as references, the rest as building', () => {
+    expect(['t', 'o', 'x'].map((id) => isBackgroundReference(nodes.get(id)!))).toEqual([true, true, true]);
+    expect(isBackgroundReference(node('p', 'LapinLink', { kind: 'pointcloud' }))).toBe(true);
+    expect(['w', 'r'].map((id) => isBackgroundReference(nodes.get(id)!))).toEqual([false, false]);
+  });
+  it('takes the wall under a terrain the pick ranked first, and the terrain where nothing else lies', () => {
+    expect(clickTarget(['t', 'w'], nodes)).toBe('w');
+    expect(clickTarget(['o', 't', 'w'], nodes)).toBe('w');
+    expect(clickTarget(['t', 'o'], nodes)).toBe('t');
+    expect(clickTarget([], nodes)).toBeNull();
+  });
+  it('takes the first as ranked when the preference is off', () => {
+    expect(clickTarget(['t', 'w'], nodes, { ...SELECT_DEFAULTS, building: false })).toBe('t');
+    expect(filterChanges({ ...SELECT_DEFAULTS, building: false })).toEqual(['Building elements first off']);
   });
 });

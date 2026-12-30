@@ -32,18 +32,20 @@ export interface SelectFilter {
   annotation: boolean;
   linked: boolean;
   pinned: boolean;
+  /** A click takes a building element before a background reference (terrain, an orthophoto, a DXF underlay, a point cloud) under it; Tab still reaches the reference (forum topic 643). */
+  building: boolean;
   level: SelectLevel;
 }
 
-export const SELECT_DEFAULTS: Readonly<SelectFilter> = Object.freeze({ bim: true, drafting: true, annotation: true, linked: false, pinned: true, level: 'top' });
+export const SELECT_DEFAULTS: Readonly<SelectFilter> = Object.freeze({ bim: true, drafting: true, annotation: true, linked: false, pinned: true, building: true, level: 'top' });
 
 const KEY = 'lapin.selectFilter';
 
 /** What was kept, anything unreadable at its default. */
 export function readSelectFilter(stored: unknown): SelectFilter {
   const o = (stored && typeof stored === 'object' ? stored : {}) as Partial<Record<keyof SelectFilter | 'groups', unknown>>;
-  const flag = (k: 'bim' | 'drafting' | 'annotation' | 'linked' | 'pinned') => (typeof o[k] === 'boolean' ? (o[k] as boolean) : SELECT_DEFAULTS[k]);
-  return { bim: flag('bim'), drafting: flag('drafting'), annotation: flag('annotation'), linked: flag('linked'), pinned: flag('pinned'),
+  const flag = (k: 'bim' | 'drafting' | 'annotation' | 'linked' | 'pinned' | 'building') => (typeof o[k] === 'boolean' ? (o[k] as boolean) : SELECT_DEFAULTS[k]);
+  return { bim: flag('bim'), drafting: flag('drafting'), annotation: flag('annotation'), linked: flag('linked'), pinned: flag('pinned'), building: flag('building'),
     // Stage 1 kept Groups: Members, the element itself.
     level: SELECT_LEVELS.includes(o.level as SelectLevel) ? (o.level as SelectLevel) : o.groups === 'members' ? 'element' : 'top' };
 }
@@ -140,7 +142,7 @@ export function takesPick(id: string | null | undefined, nodes: Nodes, f: Select
 /** Whether the filter is the default one, so nothing is ever left out. */
 export const isDefaultFilter = (f: SelectFilter): boolean =>
   f.bim === SELECT_DEFAULTS.bim && f.drafting === SELECT_DEFAULTS.drafting && f.annotation === SELECT_DEFAULTS.annotation
-  && f.linked === SELECT_DEFAULTS.linked && f.pinned === SELECT_DEFAULTS.pinned && f.level === SELECT_DEFAULTS.level;
+  && f.linked === SELECT_DEFAULTS.linked && f.pinned === SELECT_DEFAULTS.pinned && f.building === SELECT_DEFAULTS.building && f.level === SELECT_DEFAULTS.level;
 
 /** Whether the filter leaves anything out that is picked by default (what a pick must check). */
 export const filtersOut = (f: SelectFilter): boolean => !f.bim || !f.drafting || !f.annotation || !f.pinned;
@@ -153,6 +155,7 @@ export function filterChanges(f: SelectFilter): string[] {
   if (!f.annotation) out.push('Annotations off');
   if (f.linked) out.push('Linked elements on');
   if (!f.pinned) out.push('Pinned elements off');
+  if (!f.building) out.push('Building elements first off');
   if (f.level === 'element') out.push('Selection level: element');
   else if (f.level === 'part') out.push('Selection level: part');
   else if (f.level !== 'top') out.push(`Selection level: ${f.level}`);
@@ -189,4 +192,25 @@ export const partId = (owner: string, key: string): string => `${owner}#part:${k
 export function parsePartId(id: string | null | undefined): { owner: string; key: string } | null {
   const at = id ? id.indexOf('#part:') : -1;
   return at > 0 ? { owner: id!.slice(0, at), key: id!.slice(at + 6) } : null;
+}
+
+/**
+ * A background reference: what lies under the building and is not the building (the terrain, an orthophoto, a DXF underlay, a
+ * point cloud). A click takes a building element lying over one before it (the preference "Prefer building elements"); Tab
+ * reaches it all the same.
+ */
+export const isBackgroundReference = (n: Pick<NodeDto, 'type' | 'props'>): boolean =>
+  n.type === 'LapinOrthophoto'
+  || (n.type === 'IfcGeographicElement' && n.props.predefinedType === 'TERRAIN')
+  || (n.type === 'LapinLink' && (n.props.kind === 'xref' || n.props.kind === 'pointcloud'));
+
+/**
+ * What a plain click takes of the candidates under the pointer, best first (as the pick ranks them): the first, unless it is a
+ * background reference and a building element lies under it too (then the first of those), when the preference is on.
+ */
+export function clickTarget(ids: readonly string[], nodes: Nodes, f: SelectFilter = useSelectFilter.getState()): string | null {
+  const ok = ids.filter((id) => takesPick(id, nodes, f));
+  if (!f.building) return ok[0] ?? null;
+  const solid = ok.find((id) => { const n = ownerOfPick(id, nodes); return !n || !isBackgroundReference(n); });
+  return solid ?? ok[0] ?? null;
 }

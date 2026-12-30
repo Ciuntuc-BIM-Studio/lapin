@@ -258,7 +258,7 @@ export function useCadCanvas(o: {
   /** Anything selectable under a point (the view's own picking); `linked`: a linked element too (the tag tool's, decision 4491). */
   pickAny: (p: Vec2, o?: { linked?: boolean }) => string | null;
   /** A model element under a point, drafting and annotations left out. */
-  pickModel?: (p: Vec2) => string | null;
+  pickModel?: (p: Vec2, accepts?: (id: string) => boolean) => string | null;
   /** An element's outline in this view (a plan's modelling lines), for previews and the move's ghost. */
   outlines?: (id: string) => Shape[];
   /** Everything selectable a region takes (the command line's WP and CP). */
@@ -338,7 +338,7 @@ export function useCadCanvas(o: {
         return out.sort((a, b) => a.d - b.d);
       },
       pickAny: (p, o) => pickRef.current(p, o),
-      pickModel: (p) => pickModelRef.current?.(p) ?? null,
+      pickModel: (p, accepts) => pickModelRef.current?.(p, accepts) ?? null,
       pickLevel: (p) => levelLineAt(p, 8 / scaleRef.current, marks),
       shapeOf: (id) => drafts.get(id)?.[0] ?? null,
       outlinesOf: (id) => {

@@ -12,7 +12,7 @@ import { findTool } from '../platform/modules';
 import { QuickPill } from './StatusQuick';
 import { t } from '../i18n';
 
-type Flag = 'bim' | 'drafting' | 'annotation' | 'linked' | 'pinned';
+type Flag = 'bim' | 'drafting' | 'annotation' | 'linked' | 'pinned' | 'building';
 
 const KINDS: { key: Flag; label: string; hint: string }[] = [
   { key: 'bim', label: 'BIM elements', hint: 'Walls, floors, doors, rooms, furniture, structure, MEP: the model' },
@@ -20,6 +20,7 @@ const KINDS: { key: Flag; label: string; hint: string }[] = [
   { key: 'annotation', label: 'Annotations', hint: 'Texts, dimensions, tags, tables, section and elevation marks, grids, levels and reference planes' },
   { key: 'linked', label: 'Linked elements', hint: 'Linked files and their elements: picked to read them and tag them, never changed' },
   { key: 'pinned', label: 'Pinned elements', hint: 'Off, a pinned element cannot be selected at all' },
+  { key: 'building', label: 'Prefer building elements over background references', hint: 'On, a click takes a wall, a slab or a door before the terrain, an orthophoto, an underlay or a point cloud under it; Tab still reaches them' },
 ];
 
 /** The selection levels (stage 2, Tekla-like), with drilling by clicks (View → Drill into assemblies) among them. */
