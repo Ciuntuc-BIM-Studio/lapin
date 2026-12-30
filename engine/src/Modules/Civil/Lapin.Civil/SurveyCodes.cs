@@ -91,9 +91,18 @@ public static class SurveyCodes
         return o;
     }
 
-    /// <summary>The uses given to a job's codes kept in a table: what it says already, by the code or by its beginning, adds no row.</summary>
-    public static List<(string Code, string Use)> Learn(IReadOnlyList<(string Code, string Use)> table, IEnumerable<(string Code, string Use)> uses) =>
-        Merge(table, uses.Where(x => UseOf(table, x.Code) != x.Use));
+    /// <summary>
+    /// The uses given to a job's codes kept in a table: what it says already, by the code or by its beginning, adds no row. Asked of
+    /// the table as it becomes, the beginnings first and the shorter ones before the longer: one whose use changes would otherwise
+    /// change a code under it that was given another.
+    /// </summary>
+    public static List<(string Code, string Use)> Learn(IReadOnlyList<(string Code, string Use)> table, IEnumerable<(string Code, string Use)> uses)
+    {
+        var o = table.ToList();
+        foreach (var x in uses.OrderBy(x => x.Code.EndsWith('*') ? x.Code.Length : int.MaxValue))
+            if (UseOf(o, x.Code) != x.Use) o = Merge(o, [x]);
+        return o;
+    }
 
     /// <summary>Keeps a table with the project; an empty one takes it away.</summary>
     public static void Write(ICommandContext ctx, IReadOnlyList<(string Code, string Use)> table)

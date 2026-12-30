@@ -311,7 +311,8 @@ public static class GeoImportCommands
             var result = Terrain(ctx, a, pts, (string?)a["name"] is { Length: > 0 } nm ? nm : job.Name is { Length: > 0 } jn ? jn : "Terrain from GNSS");
             result["leftByCode"] = split.ByCode;
             result["leftBySigma"] = split.BySigma;
-            // The features: points of the site, named as surveyed, with their code, height and precision.
+            // The features: points of the site, named as surveyed; their code, height and precision are a property set (Survey), so the
+            // Properties panel, a tag and an export read them as they do any other.
             if (split.Features.Count > 0)
             {
                 var storey = Storey(ctx, a);
@@ -320,10 +321,10 @@ public static class GeoImportCommands
                 {
                     var p = split.Features[i];
                     var q = place(all[taken.Count + i].X, all[taken.Count + i].Y);
-                    var of = new JsonObject { ["code"] = p.Code, ["elevation"] = Math.Round(p.Z, 4) };
-                    if (p.SigmaH is { } sh) of["sigmaH"] = sh;
-                    if (p.SigmaZ is { } sv) of["sigmaZ"] = sv;
-                    made.Add((JsonNode)SiteFeatures.Add(ctx, storey, "point", p.Name, [new Vec3(q.X, q.Y, p.Z)], true, "RW5", of).Id);
+                    var of = new JsonObject { ["Code"] = p.Code, ["Elevation"] = Math.Round(p.Z, 4) };
+                    if (p.SigmaH is { } sh) of["SigmaH"] = sh;
+                    if (p.SigmaZ is { } sv) of["SigmaZ"] = sv;
+                    made.Add((JsonNode)SiteFeatures.Add(ctx, storey, "point", p.Name, [new Vec3(q.X, q.Y, p.Z)], true, "RW5", new JsonObject { ["Survey"] = of }).Id);
                 }
                 result["features"] = made;
             }
