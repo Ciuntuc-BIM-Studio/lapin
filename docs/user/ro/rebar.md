@@ -26,7 +26,7 @@ Ciocurile se dau la fiecare capăt: 90°, 135° sau 180°, cu lungimea dreaptă 
 
 **Bară în secțiune** e o bară văzută din capăt: un punct de diametrul ei, cu lungimea pe care o are de-a lungul barei. **Aceeași bară în secțiune** pune bara selectată ca punct în altă parte, fără s-o numere de două ori. **Repetare**, în proprietăți, repetă o bară la câțiva milimetri, ca barele unui rând dintr-o secțiune transversală.
 
-Balonul mărcii arată numărul mărcii și ce e bara: `4Ø12 L=2450`. Tragi balonul unde se citește mai bine.
+Balonul mărcii arată numărul mărcii și ce e bara: `4Ø12 L=2450`. Tragi balonul unde se citește mai bine. Dacă tragi mânerul liniei de legătură (mijlocul ei, sau cotul când are unul), linia se mută împreună cu balonul; cu **Alt** apăsat îndoi doar linia, balonul rămânând pe loc.
 
 Stilul **etichetei** spune ce scrie și unde stă: jetoanele ei în ordine (număr, diametru, pas, lungime, marcă, oțel, text liber), balonul, dacă textul merge orizontal, pe direcția barelor sau la un unghi, pe ce parte a barelor stă și la câți milimetri de ele, linia de indicație. Se dă în **Setări armare** pentru fiecare fel (bare, etrierii de pe tip, barele stâlpului, distribuții), pe un tip lângă etrierii lui și pe o bară în proprietățile ei, cel mai specific câștigând. Un balon nu se desenează niciodată fără marcă. Etichetele etrierilor de pe tip, ale barelor stâlpului și ale unei bare văzute în altă vedere au și ele gripuri: tragi una și își ține locul pe acea vedere (**Pune eticheta la loc** din proprietăți o întoarce); până atunci, etichetele care s-ar întâlni se înșiră una sub alta în ordinea mărcilor.
 
