@@ -41,7 +41,7 @@ export function SurveyCodesDialog() {
     const typed = code.trim();
     if (!typed || !ready) return;
     if (codes.some((c) => codeKey(c.code) === codeKey(typed))) { notify('This survey code is there already.'); return; }
-    void set([...codes, { code: typed, use: 'ground' }]).then((taken) => { if (taken) setCode(''); });
+    void set([...codes, { code: typed, use: 'ground' }]).then((taken) => { if (taken) setCode((now) => (now.trim() === typed ? '' : now)); });
   };
   const open = () => void pickText('.json').then((f) => { if (f) void send({ preset: f.text, merge: true }); });
   const save = () => { if (table) void saveFile(new TextEncoder().encode(table.preset), 'survey-codes.json', 'application/json'); };
