@@ -159,6 +159,7 @@ function appCommands(): CommandDef[] {
     { id: 'app.preferences', label: 'Preferences…', category: general, defaults: ['Ctrl+,'], run: dialog('preferences') },
     { id: 'app.quadEditor', label: 'Quad editor…', category: general, defaults: [], run: dialog('quadEditor') },
     { id: 'app.quickTools', label: 'Quick tools…', category: general, defaults: [], run: dialog('quickTools') },
+    { id: 'app.workspaces', label: 'Workspaces…', category: general, defaults: [], run: dialog('workspaces') },
     { id: 'app.myTools', label: 'Customize My tools…', category: general, defaults: [], run: dialog('myTools') },
     // The workspaces (decision 243), each a command of its own: Commands… → "Workspace: MEP".
     ...WORKSPACE_IDS.map((w) => ({ id: `app.workspace.${w}`, label: `Workspace: ${WORKSPACE_LABELS[w]}`, category: general, defaults: [], run: () => chooseWorkspace(w) })),

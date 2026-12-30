@@ -14,7 +14,7 @@ import { Plus, X } from 'lucide-react';
 import { useUi } from '../app/store';
 import { MAX_SLOTS, reach, SLOTS, useHotbars, type Slots } from '../app/hotbar';
 import { usePrefs } from '../app/prefs';
-import { useInterface, WORKSPACE_LABELS } from '../app/interface';
+import { useInterface, useWorkspaceName } from '../app/interface';
 import { defaultHotbar, hotbarIds, putInRail, putInSlot, quickSlot, railIds, resetRail, resetSlots, ribbonTabs, typeSlot, typesOf } from '../platform/modules';
 import { parseSlot } from '../app/hotbar';
 import { useSession } from '../engine/session';
@@ -87,6 +87,7 @@ function SlotList({ slots, label, typed, least, put }: ListProps) {
 export function QuickToolsDialog() {
   const hotbars = useHotbars();
   const workspace = useInterface((s) => s.workspace);
+  const workspaceName = useWorkspaceName(workspace);
   useSession((s) => s.nodes);
   const byRole = usePrefs((p) => p.roleHotbars);
   const slots = hotbarIds(hotbars, workspace, byRole);
@@ -100,7 +101,7 @@ export function QuickToolsDialog() {
           <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
-          <p className="muted small"><span>The quick tools of the workspace</span> <b>{WORKSPACE_LABELS[workspace]}</b>. <span>The keys 1–9 start the first nine; the rail at the window’s left edge lists as many as you fill, as many as fit its height. Drag a tool from the ribbon onto a slot, or one slot onto another to swap them; right-click a slot for its menu.</span></p>
+          <p className="muted small"><span>The quick tools of the workspace</span> <b>{workspaceName}</b>. <span>The keys 1–9 start the first nine; the rail at the window’s left edge lists as many as you fill, as many as fit its height. Drag a tool from the ribbon onto a slot, or one slot onto another to swap them; right-click a slot for its menu.</span></p>
           <SlotList slots={slots} label="Quick tool" typed least={SLOTS} put={putInSlot} />
           <h3 className="quick-section">General tools</h3>
           <p className="muted small"><span>The rail at the window’s right edge, the same for every workspace: the tools every ribbon tab repeats (Move, Copy, Rotate, Array…).</span></p>

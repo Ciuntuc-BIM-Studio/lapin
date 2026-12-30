@@ -72,7 +72,7 @@ describe('the interface style (issue #112)', () => {
 
   it('gives the Beginner workspace few tabs, View always among them', () => {
     const tabs = [['draft', 10], ['architecture', 20], ['interior', 25], ['structure', 30], ['studio', 50], ['annotate', 60], ['manage', 80], ['view', 90]].map(([id, order]) => ({ id: id as string, order: order as number }));
-    expect(visibleTabIds({ workspace: 'beginner', mine: null, hiddenTabs: [] }, tabs)).toEqual(['architecture', 'interior', 'studio', 'annotate', 'view']);
+    expect(visibleTabIds({ workspace: 'beginner', workspaces: [] }, tabs)).toEqual(['architecture', 'interior', 'studio', 'annotate', 'view']);
     expect(WORKSPACE_TABS.beginner.length).toBeLessThan(WORKSPACE_TABS.architecture.length);
   });
 

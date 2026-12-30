@@ -5,7 +5,7 @@
  */
 
 import { Building2, Compass, Layers, PenTool, Play, Route, Wrench } from 'lucide-react';
-import { choosePreset, chooseWorkspace, useInterface, visibleTabIds, WORKSPACE_IDS, WORKSPACE_LABELS, type InterfacePreset, type WorkspaceId } from '../app/interface';
+import { choosePreset, chooseWorkspace, useInterface, visibleTabIds, workspaceIds, workspaceName, type InterfacePreset, type WorkspaceId } from '../app/interface';
 import { NAV_STYLE_IDS, NAV_STYLES, type NavStyleId } from '../app/navStyle';
 import { setPrefs, turnOnFlowExtras, usePrefs } from '../app/prefs';
 import { launchRoleSandbox } from '../app/onboarding';
@@ -34,14 +34,14 @@ export function WorkspacePicker({ compact = false }: { compact?: boolean }) {
   const s = useInterface();
   const all = ribbonTabs();
   const label = (id: string) => all.find((t) => t.id === id)?.label ?? id;
-  const ids = WORKSPACE_IDS.filter((w) => w !== 'mine' || s.mine !== null || s.workspace === 'mine');
+  const ids = workspaceIds(s);
   return (
     <div className={`seg workspaces${compact ? ' small' : ''}`} role="radiogroup" aria-label="Workspace" data-field="workspace">
       {ids.map((w) => {
         const tabs = visibleTabIds({ ...s, workspace: w }, all);
         return (
           <button type="button" key={w} role="radio" data-workspace={w} aria-checked={s.workspace === w} className={`seg-item${s.workspace === w ? ' on' : ''}`} onClick={() => chooseWorkspace(w)}>
-            <b>{WORKSPACE_LABELS[w]}</b>
+            <b>{workspaceName(s, w)}</b>
             {!compact && <span className="muted small">{w === 'all' ? 'Every tab of this edition' : tabs.filter((t) => t !== 'view').map(label).join(' · ')}</span>}
           </button>
         );
@@ -53,12 +53,12 @@ export function WorkspacePicker({ compact = false }: { compact?: boolean }) {
 /** The workspace as one labelled choice, for the start screen (the same store as the picker; View → Interface… shows each one's tabs). */
 export function WorkspaceSelect() {
   const s = useInterface();
-  const ids = WORKSPACE_IDS.filter((w) => w !== 'mine' || s.mine !== null || s.workspace === 'mine');
+  const ids = workspaceIds(s);
   return (
     <label className="start-workspace" data-field="workspace-select">
       <span>Workspace</span>
       <select value={s.workspace} onChange={(e) => chooseWorkspace(e.target.value as WorkspaceId)}>
-        {ids.map((w) => <option key={w} value={w} data-workspace={w}>{WORKSPACE_LABELS[w]}</option>)}
+        {ids.map((w) => <option key={w} value={w} data-workspace={w}>{workspaceName(s, w)}</option>)}
       </select>
     </label>
   );

@@ -20,7 +20,11 @@ export const MY_GROUP_DRAG = 'application/x-lapin-my-group';
 
 export interface MyItem { tool: string; large: boolean }
 export interface MyGroup { id: string; label: string; items: MyItem[] }
-export interface MyTab { id: string; label: string; groups: MyGroup[] }
+export interface MyTab {
+  id: string; label: string; groups: MyGroup[];
+  /** The workspaces it shows in (none: every workspace, as a tab always did). Only the tabs after My tools; My tools shows everywhere. */
+  workspaces?: string[];
+}
 
 /** The group a tool goes in when there is none yet, and the name of one the user makes. */
 export const FIRST_GROUP = 'Favourites';
@@ -218,7 +222,7 @@ export function readMyTools(stored: unknown): MyTab[] {
 
 function readTab(v: unknown, fresh = false): MyTab | null {
   if (!v || typeof v !== 'object') return null;
-  const o = v as { id?: unknown; label?: unknown; groups?: unknown };
+  const o = v as { id?: unknown; label?: unknown; groups?: unknown; workspaces?: unknown };
   if (!Array.isArray(o.groups)) return null;
   const seenTools = new Set<string>(), seenGroups = new Set<string>();
   const groups: MyGroup[] = [];
@@ -239,8 +243,37 @@ function readTab(v: unknown, fresh = false): MyTab | null {
     groups.push({ id, label, items });
   }
   const id = !fresh && typeof o.id === 'string' && o.id ? (o.id.startsWith(MY_TAB_PREFIX) ? o.id : `${MY_TAB_PREFIX}${o.id}`) : MY_TAB;
-  return { id, label: typeof o.label === 'string' && o.label.trim() ? o.label.trim().slice(0, 60) : 'My tools', groups };
+  const workspaces = !fresh && Array.isArray(o.workspaces) ? [...new Set(o.workspaces.filter((w): w is string => typeof w === 'string' && w.length > 0))] : null;
+  return { id, label: typeof o.label === 'string' && o.label.trim() ? o.label.trim().slice(0, 60) : 'My tools', groups, ...(workspaces ? { workspaces } : {}) };
 }
+
+// ---- the workspaces a tab shows in
+
+/** Whether a tab shows in a workspace (My tools in every one). */
+export const tabInWorkspace = (tab: MyTab, workspace: string): boolean => tab.id === MY_TAB || !tab.workspaces || tab.workspaces.includes(workspace);
+
+/**
+ * A tab shown or hidden in a workspace; `all` are the workspaces there are (a tab shown in every one is kept as shown everywhere,
+ * so a workspace made later shows it). A tab hidden from the one workspace it stood in everywhere else is left in none.
+ */
+export function withTabShownIn(tabs: readonly MyTab[], id: string, workspace: string, shown: boolean, all: readonly string[]): MyTab[] {
+  if (id === MY_TAB) return [...tabs];
+  return tabs.map((t) => {
+    if (t.id !== id) return t;
+    const now = t.workspaces ?? [...all];
+    const next = shown ? [...new Set([...now, workspace])] : now.filter((w) => w !== workspace);
+    const { workspaces: _was, ...rest } = t;
+    return all.every((w) => next.includes(w)) ? rest : { ...rest, workspaces: next.filter((w) => all.includes(w)) };
+  });
+}
+
+/** A workspace gone: it leaves every tab's list (a tab made for it alone then shows nowhere, and can be shown again from another). */
+export const withoutWorkspace = (tabs: readonly MyTab[], workspace: string): MyTab[] =>
+  tabs.map((t) => (t.workspaces?.includes(workspace) ? { ...t, workspaces: t.workspaces.filter((w) => w !== workspace) } : t));
+
+/** The tabs shown in a workspace shown in another one too (a copy of a workspace). */
+export const withWorkspaceCopied = (tabs: readonly MyTab[], from: string, to: string): MyTab[] =>
+  tabs.map((t) => (t.workspaces?.includes(from) && !t.workspaces.includes(to) ? { ...t, workspaces: [...t.workspaces, to] } : t));
 
 /** The file a tab is exported to: small JSON a colleague imports. */
 export const EXPORT_FORMAT = 'lapin-my-tools';

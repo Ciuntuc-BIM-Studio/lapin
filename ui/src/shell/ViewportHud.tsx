@@ -217,8 +217,9 @@ export function ViewportHud() {
           </button>
         </Docked>
       )}
+      {/* The quick tools give way when the foot's stack would take over the view (a short view with a tall tool bar, a notice and the replay: audit P25, `low`); they return when there is room. */}
       {floating && !hidden && (
-        <Docked at="bc" order={1}>
+        <Docked at="bc" order={1} low>
         <div data-overlay="hotbar" className={`hotbar${docked ? ' docked' : ' named'}`} role="toolbar" aria-label="Quick tools">
           {shown.map((id, i) => {
             const q = quickSlot(id);

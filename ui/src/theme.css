@@ -5080,3 +5080,16 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 .props-drop[data-drop] .props-item.arranging { background: var(--wash); }
 .props-arrange-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 10px; border-bottom: 1px solid var(--rule); }
 .props-hidden-list { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+
+/* The Workspaces dialog (forum topic 539): the list at the left, the selected workspace's tabs at the right. */
+.workspaces-dialog { max-width: min(860px, calc(100vw - 32px)); }
+.workspaces-body { display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: start; }
+.ws-list-col, .ws-tabs-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ws-list { display: flex; flex-direction: column; border: 1px solid var(--border, #444); border-radius: 6px; max-height: 320px; overflow: auto; }
+.ws-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; padding: 5px 8px; background: transparent; border: 0; color: inherit; cursor: pointer; }
+.ws-item.on { background: var(--accent-soft, rgba(80,140,255,.22)); }
+.ws-actions { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.ws-custom { display: flex; flex-direction: column; gap: 4px; }
+.ws-custom-row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.ws-tabs { margin-bottom: 4px; }
+.ws-custom .tab-slot { gap: 8px; }

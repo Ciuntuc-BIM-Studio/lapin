@@ -28,7 +28,7 @@ import { useMenuOpen } from './openMenu';
 import { TabStrip, WorkspaceSwitch } from './TabStrip';
 import { useInterface, visibleTabIds } from '../app/interface';
 import { hiddenCount, useHiddenTools, useToolsDialogTab, visibleGroups } from '../app/hiddenTools';
-import { MY_TAB, isMyTab, tabList, useMyTools } from '../app/myTools';
+import { MY_TAB, isMyTab, tabInWorkspace, tabList, useMyTools } from '../app/myTools';
 import { placeOf, useRibbonDock } from '../app/ribbonDock';
 import { openContextMenu, type MenuItem } from './ContextMenu';
 import { MyToolsBand, toolDragProps, toolMenu } from './MyToolsBand';
@@ -330,14 +330,13 @@ const myTabDef = (id: string, label: string, order: number): RibbonTabDef => ({ 
 /** The workspace's tabs in its order (View → Interface…, the start screen), My tools first; the current one gone, the first stands in. */
 export function useRibbonTabs(): { tabs: RibbonTabDef[]; own: RibbonTabDef[]; tab: RibbonTabDef | undefined } {
   const workspace = useInterface((s) => s.workspace);
-  const mine = useInterface((s) => s.mine);
-  const hiddenTabs = useInterface((s) => s.hiddenTabs);
+  const workspaces = useInterface((s) => s.workspaces);
   const mineTabs = useMyTools((s) => s.tabs);
   const all = ribbonTabs();
-  const own = visibleTabIds({ workspace, mine, hiddenTabs }, all).map((id) => all.find((t) => t.id === id)!);
+  const own = visibleTabIds({ workspace, workspaces }, all).map((id) => all.find((t) => t.id === id)!);
   // My tools (decision 479) stands first in every workspace; the tab the app opens on stays the first of the workspace.
-  // The user's other tabs (decision 2780) follow the workspace's, in every workspace.
-  const [first, ...more] = tabList(mineTabs);
+  // The user's other tabs (decision 2780) follow the workspace's, in every workspace they are shown in (forum topic 539: all, until chosen).
+  const [first, ...more] = tabList(mineTabs).filter((t) => tabInWorkspace(t, workspace));
   // An edit scope's contextual tab (decision 3676) stands last, only while the scope is on.
   const contextual = useScope((st) => st.scope?.tab);
   const tabId = useUi((s) => s.tab) ?? own[0]?.id;

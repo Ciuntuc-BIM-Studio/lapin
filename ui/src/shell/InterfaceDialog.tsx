@@ -97,7 +97,7 @@ export function InterfaceDialog() {
         <div className="dialog-body">
           <span className="part-label">Workspace</span>
           <WorkspacePicker />
-          <p className="muted small">The tabs it shows, in its order; the project stays one. A tab shown, hidden or moved below makes it your own workspace, kept for next time.</p>
+          <p className="muted small">The tabs it shows, in its order; the project stays one. A tab shown, hidden or moved below makes it your own workspace, kept for next time; Workspaces… keeps several, with their own names and custom tabs.</p>
           <div className="seg presets" role="radiogroup" aria-label="Mode">
             {(Object.keys(PRESET_LABELS) as InterfacePreset[]).map((p) => (
               <button type="button" key={p} role="radio" aria-checked={s.preset === p} className={`seg-item${s.preset === p ? ' on' : ''}`} onClick={() => { choosePreset(p); if (p === 'flow') turnOnFlowExtras(); }}>
@@ -288,6 +288,7 @@ export function InterfaceDialog() {
         </div>
         <DialogFooter>
           <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'shortcuts' })}>Keyboard shortcuts…</button>
+          <button type="button" className="btn" data-action="open-workspaces" onClick={() => useUi.setState({ dialog: 'workspaces' })}>Workspaces…</button>
           <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'quickTools' })}>Quick tools…</button>
           <span className="grow" />
           {keys && <span className="muted small"><span>This dialog:</span> <kbd data-no-i18n>{keys}</kbd></span>}
