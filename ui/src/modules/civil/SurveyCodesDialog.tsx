@@ -10,7 +10,7 @@ import { notify, useUi } from '../../app/store';
 import { saveFile } from '../../engine/files';
 import { execute, query, useSession } from '../../engine/session';
 import { pickText } from './survey';
-import { CODE_USES, codeKey, codeLabel, type CodeUse, type SurveyCode } from './surveyCodes';
+import { CODE_USES, PRESET_MAX_CHARS, codeKey, codeLabel, type CodeUse, type SurveyCode } from './surveyCodes';
 
 export function SurveyCodesDialog() {
   const version = useSession((s) => s.version);
@@ -43,7 +43,12 @@ export function SurveyCodesDialog() {
     if (codes.some((c) => codeKey(c.code) === codeKey(typed))) { notify('This survey code is there already.'); return; }
     void set([...codes, { code: typed, use: 'ground' }]).then((taken) => { if (taken) setCode((now) => (now.trim() === typed ? '' : now)); });
   };
-  const open = () => void pickText('.json').then((f) => { if (f) void send({ preset: f.text, merge: true }); });
+  // A preset file is untrusted input: one past the engine's limit is not sent (the engine refuses it too).
+  const open = () => void pickText('.json').then((f) => {
+    if (!f) return;
+    if (f.text.length > PRESET_MAX_CHARS) { notify('The survey codes preset is too large (over 1 MB).'); return; }
+    void send({ preset: f.text, merge: true });
+  });
   const save = () => { if (table) void saveFile(new TextEncoder().encode(table.preset), 'survey-codes.json', 'application/json'); };
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>

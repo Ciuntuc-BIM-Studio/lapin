@@ -9,6 +9,9 @@ import { phrase } from '../../shell/prompts';
 export type CodeUse = 'ground' | 'feature' | 'ignore';
 export interface SurveyCode { code: string; use: CodeUse }
 
+/** The largest preset file read, in characters: the engine's `SurveyCodes.MaxPresetChars`. */
+export const PRESET_MAX_CHARS = 1_000_000;
+
 /** The three uses, each with its words. */
 export const CODE_USES: { value: CodeUse; label: string }[] = [
   { value: 'ground', label: 'Into the surface' },

@@ -21,6 +21,9 @@ public static class SurveyCodes
     const string Mark = "lapinSurveyCodes";
     const int Version = 1;
 
+    /// <summary>The largest preset file read (characters), and the most rows a table holds: a file is untrusted input, refused past them.</summary>
+    public const int MaxPresetChars = 1_000_000, MaxRows = 10_000;
+
     /// <summary>A code as it is matched: without the spaces around it, whatever its capitals.</summary>
     public static readonly StringComparer Same = StringComparer.OrdinalIgnoreCase;
 
@@ -49,6 +52,7 @@ public static class SurveyCodes
     public static List<(string Code, string Use)> Read(JsonNode? table)
     {
         if (table is not JsonArray rows) throw new CommandException("The survey codes are a list of {code, use}.");
+        if (rows.Count > MaxRows) throw new CommandException("Too many survey codes: a table holds at most 10000.");
         var o = new List<(string, string)>();
         var seen = new HashSet<string>(Same);
         foreach (var row in rows)
@@ -71,6 +75,7 @@ public static class SurveyCodes
     /// <summary>The table a preset file holds.</summary>
     public static List<(string Code, string Use)> ReadPreset(string text)
     {
+        if (text.Length > MaxPresetChars) throw new CommandException("The survey codes preset is too large (over 1 MB).");
         JsonNode? root;
         try { root = JsonNode.Parse(text.TrimStart('\uFEFF')); }
         catch (JsonException) { root = null; }
@@ -129,6 +134,7 @@ public static class SurveyCodes
                 : a.ContainsKey("codes") ? a["codes"] is null ? [] : Read(a["codes"]) : throw new CommandException("Which survey codes?");
             var merge = a["merge"] is JsonValue mv && mv.TryGetValue<bool>(out var b) && b;
             var table = merge ? Merge(Of(ctx.Model), given) : given;
+            if (table.Count > MaxRows) throw new CommandException("Too many survey codes: a table holds at most 10000.");
             Write(ctx, table);
             return new JsonObject { ["codes"] = table.Count };
         });

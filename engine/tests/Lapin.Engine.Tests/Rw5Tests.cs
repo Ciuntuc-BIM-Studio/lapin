@@ -581,6 +581,9 @@ public class Rw5Tests
         {
             new(), new() { ["codes"] = "wall" }, new() { ["codes"] = Table(("a", "ground"), ("A ", "ignore")) }, new() { ["codes"] = Table(("a", "hidden")) },
             new() { ["preset"] = "{}" }, new() { ["preset"] = "not json" }, new() { ["preset"] = "{\"lapinSurveyCodes\":2,\"codes\":[]}" },
+            // A file is untrusted: too large, or a table past the limit, is refused before it is read.
+            new() { ["preset"] = "{\"lapinSurveyCodes\":1,\"codes\":[]}" + new string(' ', SurveyCodes.MaxPresetChars) },
+            new() { ["codes"] = new JsonArray([.. Enumerable.Range(0, SurveyCodes.MaxRows + 1).Select(i => (JsonNode)new JsonObject { ["code"] = $"c{i}", ["use"] = "ground" })]) },
         })
             Assert.Throws<CommandException>(() => g.Run("civil.setSurveyCodes", bad));
         Assert.Equal(3, SurveyCodes.Of(g.Model).Count);
