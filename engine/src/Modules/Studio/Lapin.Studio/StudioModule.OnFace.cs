@@ -57,8 +57,9 @@ public sealed partial class StudioModule
         var args = new JsonObject { ["profileId"] = sketch.Id, ["depth"] = d };
         if (storey != null) args["storeyId"] = storey;
         // Pushed in, a shape reaching past the face is no cut into it: a solid of its own goes the other way (a beam drawn from
-        // one column's top to the next and pushed down; forum topic 362, decision 1080).
-        var into = d < 0 && OnTheFace(view, sketch, face);
+        // one column's top to the next and pushed down; forum topic 362, decision 1080). Unless it is pushed right through the
+        // element: a corner taken off a wall's end by a triangle drawn past it (GitHub #383, decision 5100).
+        var into = d < 0 && (OnTheFace(view, sketch, face) || PushedThrough(solids, face, on, -d));
         if (into)
         {
             if (storey == null) throw new CommandException($"„{e.Name}” is not an element: nothing to cut into.");
@@ -75,6 +76,18 @@ public sealed partial class StudioModule
         result["id"] = made;
         result["how"] = into ? "cut" : "solid";
         return result;
+    }
+
+    /// <summary>
+    /// Whether a push in by <paramref name="depth"/> from the face at <paramref name="on"/> reaches the far side of the element's
+    /// body (its parts' corners all lie no deeper than the push, below the face's plane): the push goes through it.
+    /// </summary>
+    static bool PushedThrough(List<Solid> solids, BrepFace face, Vec3 on, double depth)
+    {
+        var deepest = 0.0;
+        foreach (var s in solids)
+            foreach (var v in s.Vertices) deepest = Math.Max(deepest, Vec3.Dot(on - v, face.Normal));
+        return deepest > 1e-6 && depth >= deepest - 1e-4;
     }
 
     /// <summary>Whether a closed shape on a face's plane lies within the face (its corners, a circle's points, on it or inside).</summary>

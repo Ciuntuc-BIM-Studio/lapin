@@ -103,6 +103,40 @@ public sealed class Tab3dTests
         Assert.Equal(before - 0.2 * 0.2 * 0.1, f.Session.Geometry(column)!.Parts.Sum(p => Measure.Volume(p.Solid)), 6);
     }
 
+    /// <summary>
+    /// GitHub #383: a triangle sketched on a wall's side face to chamfer its end, drawn past the wall's end (as one draws a
+    /// corner off), pushed in through the wall: a cut, the corner gone, not a solid added beside the wall. Pulled out, it adds.
+    /// </summary>
+    [Fact]
+    public void A_shape_reaching_past_a_wall_end_pushed_through_cuts_the_corner_and_pulled_out_adds()
+    {
+        var f = F();
+        var wall = f.Wall(0, 0, 5, 0, height: 3);
+        var (min, max) = f.Bounds(wall);
+        var t = max.Y - min.Y;
+        var y = min.Y;
+        double Vol(string id) => f.Session.Geometry(id)!.Parts.Sum(p => Measure.Volume(p.Solid));
+        var before = Vol(wall);
+        // The triangle (4, 3) – (5.5, 3) – (5.5, 0): its part on the face is the triangle (4, 3) – (5, 3) – (5, 1).
+        JsonObject Args(double d) => new()
+        {
+            ["id"] = wall, ["point"] = J3(4.8, y, 2.5), ["normal"] = J3(0, -1, 0), ["distance"] = d,
+            ["outline"] = new JsonArray(J3(4, y, 3), J3(5.5, y, 3), J3(5.5, y, 0)),
+        };
+        var r = f.Run("studio.onFace", Args(-0.87))!;
+        Assert.Equal("cut", (string?)r["how"]);
+        Assert.True(StudioModule.IsVoid(f.Model.Get((string)r["id"]!)!));
+        Assert.Equal(before - 1.0 * t, Vol(wall), 4);
+        f.Session.Undo();
+        Assert.Equal(before, Vol(wall), 6);
+        // Pulled out of the face: a solid of its own standing on it, the wall whole.
+        var s = f.Run("studio.onFace", Args(0.2))!;
+        Assert.Equal("solid", (string?)s["how"]);
+        Assert.False(StudioModule.IsVoid(f.Model.Get((string)s["id"]!)!));
+        Assert.Equal(before, Vol(wall), 6);
+        Assert.Equal(0.5 * 1.5 * 3 * 0.2, Vol((string)s["id"]!), 6);
+    }
+
     [Fact]
     public void A_copy_repeated_makes_the_row_in_one_step()
     {
