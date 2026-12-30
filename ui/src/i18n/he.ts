@@ -21423,6 +21423,13 @@ export const HE: Record<string, string> = {
   "Show the Modify tab when something is selected": "הצג את לשונית שנה כשנבחר משהו",
   "Go to Modify when I select": "עבור אל שנה כשאני בוחר",
   "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "לשונית אחרי האחרות עם כל הפקודות שחלות על הנבחר, בקבוצות. היא רק מופיעה; הלשונית שלך נשארת בחזית, אלא אם תבחר לעבור אל שנה.",
+  // UI consistency U3 (forum 661)
+  "Remove from the toolbar": "הסר מסרגל הכלים",
+  "Reset the toolbar": "אפס את סרגל הכלים",
+  "Selection toolbar": "סרגל כלי בחירה",
+  "Show it when something is selected": "הצג כשנבחר משהו",
+  "Classic bars (the old arrangement)": "סרגלים קלאסיים (הסידור הישן)",
+  "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "סרגל כלים קטן ליד הבחירה: הזז, העתק, סובב, שקף, מחק ומאפיינים, מחיצה, ואז הכלים שבדרך כלל תלחץ עליהם אחר כך, הנספרים במחשב זה בלבד (שום דבר לא נשלח). לחץ עליו לחיצה ימנית כדי להוסיף, להסיר או לסדר מחדש כפתורים ומפרידים. הסרגלים הקלאסיים מחזירים את סרגל שבעת הכפתורים ואת ההצעות בסרגל הכלים הצף, בנפרד.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

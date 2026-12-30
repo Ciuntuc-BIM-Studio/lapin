@@ -21656,6 +21656,13 @@ export const JA: Record<string, string> = {
   "Show the Modify tab when something is selected": "何かを選択したときに「修正」タブを表示",
   "Go to Modify when I select": "選択時に「修正」へ移動",
   "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "ほかのタブの後ろに、選択したものに適用できるすべてのコマンドをグループ別に表示するタブです。表示されるだけで、「修正」へ移動を選ばない限り、独自のタブが前面に残ります。",
+  // UI consistency U3 (forum 661)
+  "Remove from the toolbar": "ツールバーから削除",
+  "Reset the toolbar": "ツールバーをリセット",
+  "Selection toolbar": "選択ツールバー",
+  "Show it when something is selected": "何かを選択したときに表示",
+  "Classic bars (the old arrangement)": "従来のバー(以前の配置)",
+  "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "選択の横に小さなツールバーを1つ表示します。移動、コピー、回転、鏡像、削除、プロパティ、区切り、続けてよく次に押すツールが並びます(このコンピューター上でのみ集計され、何も送信されません)。右クリックしてボタンや区切りを追加、削除、並べ替えできます。従来のバーでは、7つのボタンのツールバーと、フローティングツールバー上の提案が別々に戻ります。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

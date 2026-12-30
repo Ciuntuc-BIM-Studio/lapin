@@ -21266,6 +21266,13 @@ export const EL: Record<string, string> = {
   "Show the Modify tab when something is selected": "Εμφάνιση της καρτέλας Τροποποίηση όταν επιλέγεται κάτι",
   "Go to Modify when I select": "Μετάβαση στην Τροποποίηση όταν επιλέγω",
   "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "Μια καρτέλα μετά τις άλλες με κάθε εντολή που ισχύει για την επιλογή, σε ομάδες. Απλώς εμφανίζεται· η δική σας καρτέλα μένει μπροστά, εκτός αν επιλέξετε να μεταβείτε στην Τροποποίηση.",
+  // UI consistency U3 (forum 661)
+  "Remove from the toolbar": "Αφαίρεση από τη γραμμή εργαλείων",
+  "Reset the toolbar": "Επαναφορά της γραμμής εργαλείων",
+  "Selection toolbar": "Γραμμή εργαλείων επιλογής",
+  "Show it when something is selected": "Εμφάνιση όταν είναι επιλεγμένο κάτι",
+  "Classic bars (the old arrangement)": "Κλασικές γραμμές (η παλιά διάταξη)",
+  "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Μία μικρή γραμμή εργαλείων δίπλα στην επιλογή: Μετακίνηση, Αντιγραφή, Περιστροφή, Συμμετρία, Διαγραφή και Ιδιότητες, ένας διαχωριστής, και μετά τα εργαλεία που συνήθως πατάτε στη συνέχεια, μετρημένα μόνο σε αυτόν τον υπολογιστή (δεν στέλνεται τίποτα). Κάντε δεξί κλικ πάνω της για να προσθέσετε, να αφαιρέσετε ή να αναδιατάξετε κουμπιά και διαχωριστές. Οι κλασικές γραμμές επαναφέρουν τη γραμμή των επτά κουμπιών και τις προτάσεις στη μετακινούμενη γραμμή εργαλείων, ξεχωριστά.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

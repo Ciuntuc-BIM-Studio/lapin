@@ -3991,6 +3991,8 @@ body.panel-dragging, body.panel-dragging * { cursor: grabbing !important; user-s
 .sel-mini-bar { display: inline-flex; align-items: center; gap: 2px; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--hud); backdrop-filter: blur(4px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); }
 .sel-mini-bar .icon.mini { margin: 0; }
 .sel-mini-bar .icon.mini.danger:hover { color: var(--err); }
+.sel-mini-div { align-self: stretch; width: 1px; margin: 2px 4px; background: var(--rule); }
+.sel-mini-suggested { display: inline-flex; align-items: center; gap: 2px; }
 .sel-mini-tag { padding: 0 6px 0 4px; margin-inline-end: 2px; border-inline-end: 1px solid var(--rule); font-size: 11px; font-weight: 600; color: var(--ink); white-space: nowrap; }
 
 /* Radial Pie Menu (Alt+Q). */

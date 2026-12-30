@@ -15146,6 +15146,13 @@ export const PL: Record<string, string> = {
   "Show the Modify tab when something is selected": "Pokaż kartę Modyfikuj, gdy coś jest zaznaczone",
   "Go to Modify when I select": "Przejdź do Modyfikuj po zaznaczeniu",
   "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "Karta po pozostałych ze wszystkimi poleceniami dotyczącymi zaznaczenia, w grupach. Tylko się pojawia; Twoja własna karta zostaje na wierzchu, chyba że wybierzesz przejście do Modyfikuj.",
+  // UI consistency U3 (forum 661)
+  "Remove from the toolbar": "Usuń z paska narzędzi",
+  "Reset the toolbar": "Resetuj pasek narzędzi",
+  "Selection toolbar": "Pasek zaznaczenia",
+  "Show it when something is selected": "Pokaż go, gdy coś jest zaznaczone",
+  "Classic bars (the old arrangement)": "Klasyczne paski (stary układ)",
+  "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Jeden mały pasek narzędzi przy zaznaczeniu: Przesuń, Kopiuj, Obróć, Lustro, Usuń i Właściwości, separator, a potem narzędzia, których zwykle używasz w następnej kolejności, liczone tylko na tym komputerze (nic nie jest wysyłane). Kliknij go prawym przyciskiem, aby dodać, usunąć lub zmienić kolejność przycisków i separatorów. Klasyczne paski przywracają pasek z siedmioma przyciskami i sugestie na pływającym pasku, osobno.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

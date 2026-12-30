@@ -15100,6 +15100,13 @@ export const RO: Record<string, string> = {
   "Show the Modify tab when something is selected": "Arată fila Modifică când este ceva selectat",
   "Go to Modify when I select": "Treci la Modifică când selectez",
   "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "O filă după celelalte, cu toate comenzile care se aplică la ce este selectat, în grupuri. Doar apare; fila ta rămâne în față, dacă nu alegi să treci la Modifică.",
+  // UI consistency U3 (forum 661)
+  "Remove from the toolbar": "Elimină din bara de unelte",
+  "Reset the toolbar": "Resetează bara de unelte",
+  "Selection toolbar": "Bară de selecție",
+  "Show it when something is selected": "Arat-o când ceva este selectat",
+  "Classic bars (the old arrangement)": "Bare clasice (aranjarea veche)",
+  "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "O mică bară de unelte lângă selecție: Mută, Copiază, Rotește, Oglindește, Șterge și Proprietăți, un separator, apoi uneltele pe care le apeși de obicei după aceea, numărate doar pe acest calculator (nu se trimite nimic). Click dreapta pe ea ca să adaugi, să elimini sau să reordonezi butoane și separatoare. Barele clasice readuc bara cu șapte butoane și sugestiile de pe bara plutitoare, separat.",
 };
 
 /** Phrases with a number or a name in them. */

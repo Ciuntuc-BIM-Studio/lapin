@@ -21301,6 +21301,13 @@ export const UK: Record<string, string> = {
   "Show the Modify tab when something is selected": "Показувати вкладку «Змінити», коли щось вибрано",
   "Go to Modify when I select": "Переходити на «Змінити» під час вибору",
   "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "Вкладка після інших з усіма командами, що стосуються вибраного, у групах. Вона лише з'являється; ваша власна вкладка залишається попереду, якщо ви не оберете перехід на «Змінити».",
+  // UI consistency U3 (forum 661)
+  "Remove from the toolbar": "Прибрати з панелі інструментів",
+  "Reset the toolbar": "Скинути панель інструментів",
+  "Selection toolbar": "Панель вибору",
+  "Show it when something is selected": "Показувати, коли щось вибрано",
+  "Classic bars (the old arrangement)": "Класичні панелі (попереднє розташування)",
+  "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Одна невелика панель інструментів біля вибраного: Перемістити, Копіювати, Повернути, Дзеркало, Видалити та Властивості, роздільник, потім інструменти, які ви зазвичай натискаєте далі, підраховані лише на цьому комп'ютері (нічого не надсилається). Клацніть по ній правою кнопкою, щоб додати, прибрати або переставити кнопки та роздільники. Класичні панелі повертають панель із семи кнопок і підказки на плаваючій панелі, окремо.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

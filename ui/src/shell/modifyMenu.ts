@@ -26,6 +26,16 @@ export function modifyToolsFor(f: ModifyFacts): string[] {
   });
 }
 
+/** The ids of the Modify tools that apply to the selection now (the selection toolbar's fixed buttons ask this). */
+export function currentModifyToolIds(): string[] {
+  const { selected, view } = useUi.getState();
+  if (!selected.length) return [];
+  const nodes = useSession.getState().nodes;
+  const editable = selected.every((id) => nodes.get(id)?.editable);
+  const offsettable = selected.length === 1 && (isEditableLine(selected[0]) || nodes.get(selected[0])?.type === 'IfcAnnotation');
+  return modifyToolsFor({ view, editable, offsettable });
+}
+
 /**
  * The Modify tools for the selection as flat menu entries, in their order (the submenu's, and the Modify tab's first group).
  * `keysOf` gives a command's keys as the shortcuts show them (app/commands' bindingText, passed in by selectionMenu so this file

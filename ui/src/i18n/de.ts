@@ -15104,6 +15104,13 @@ export const DE: Record<string, string> = {
   "Show the Modify tab when something is selected": "Registerkarte „Ändern“ anzeigen, wenn etwas ausgewählt ist",
   "Go to Modify when I select": "Beim Auswählen zu „Ändern“ wechseln",
   "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "Eine Registerkarte hinter den anderen mit allen Befehlen, die auf die Auswahl zutreffen, in Gruppen. Sie erscheint nur; Ihre eigene Registerkarte bleibt vorn, außer Sie wählen, zu „Ändern“ zu wechseln.",
+  // UI consistency U3 (forum 661)
+  "Remove from the toolbar": "Aus der Werkzeugleiste entfernen",
+  "Reset the toolbar": "Werkzeugleiste zurücksetzen",
+  "Selection toolbar": "Auswahlleiste",
+  "Show it when something is selected": "Anzeigen, wenn etwas ausgewählt ist",
+  "Classic bars (the old arrangement)": "Klassische Leisten (die alte Anordnung)",
+  "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Eine kleine Werkzeugleiste an der Auswahl: Verschieben, Kopieren, Drehen, Spiegeln, Löschen und Eigenschaften, eine Trennlinie, dann die Werkzeuge, die Sie normalerweise als Nächstes drücken, nur auf diesem Computer gezählt (nichts wird gesendet). Rechtsklick darauf, um Schaltflächen und Trennlinien hinzuzufügen, zu entfernen oder umzuordnen. Klassische Leisten bringen die Leiste mit sieben Schaltflächen und die Vorschläge in der schwebenden Werkzeugleiste zurück, getrennt.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

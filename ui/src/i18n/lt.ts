@@ -21291,6 +21291,13 @@ export const LT: Record<string, string> = {
   "Show the Modify tab when something is selected": "Rodyti skirtuką Keisti, kai kas nors pasirinkta",
   "Go to Modify when I select": "Pasirinkus pereiti į Keisti",
   "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "Skirtukas po kitų su visomis komandomis, taikomomis pasirinktam objektui, grupėmis. Jis tik atsiranda; jūsų skirtukas lieka priekyje, nebent pasirinktumėte pereiti į Keisti.",
+  // UI consistency U3 (forum 661)
+  "Remove from the toolbar": "Pašalinti iš įrankių juostos",
+  "Reset the toolbar": "Atkurti įrankių juostą",
+  "Selection toolbar": "Pasirinkimo įrankių juosta",
+  "Show it when something is selected": "Rodyti, kai kas nors pasirinkta",
+  "Classic bars (the old arrangement)": "Klasikinės juostos (senasis išdėstymas)",
+  "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Viena maža įrankių juosta prie pasirinkimo: Perkelti, Kopijuoti, Pasukti, Atspindėti, Ištrinti ir Savybės, skirtukas, tada įrankiai, kuriuos paprastai spaudžiate toliau, skaičiuojami tik šiame kompiuteryje (niekas nesiunčiama). Spustelėkite ją dešiniuoju pelės mygtuku, kad pridėtumėte, pašalintumėte ar pertvarkytumėte mygtukus ir skirtukus. Klasikinės juostos grąžina septynių mygtukų juostą ir pasiūlymus slankiojoje juostoje, atskirai.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

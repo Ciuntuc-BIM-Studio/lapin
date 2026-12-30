@@ -145,7 +145,10 @@ export function FloatingToolbar() {
   const [drag, setDrag] = useState<{ dx: number; dy: number } | null>(null);
   const [over, setOver] = useState(false);
   const el = useRef<HTMLDivElement>(null);
-  const suggested = useSuggested(kept ? allBarTools(kept) : []);
+  // Suggest tools sits on the selection toolbar now (U3); only the old arrangement keeps it on this bar.
+  const classic = usePrefs((p) => p.classicBars);
+  const suggestedAll = useSuggested(kept ? allBarTools(kept) : []);
+  const suggested = classic ? suggestedAll : [];
   // Closed with its x: gone, tools kept (Interface settings → Floating toolbar shows it again).
   if (kept?.closed) return null;
   // Pinned tools make the bar; with Suggest tools on it is there for the suggestions too.

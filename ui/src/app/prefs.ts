@@ -10,6 +10,7 @@
  */
 
 import { create } from 'zustand';
+import { readBar } from './selectionBar';
 import { readUserLayouts, type UserLayout } from '../shell/props/userLayout';
 import { NAME_WIDTH_MAX, NAME_WIDTH_MIN } from '../shell/props/columns';
 import type { SnapMode } from '../viewport/cad/snaps';
@@ -191,6 +192,10 @@ export interface Prefs {
    */
   viewCube: boolean;
   selectionToolbar: boolean;
+  /** The selection toolbar's own list (app/selectionBar.ts, U3): the fixed commands and dividers before the suggested ones; null is the default (Move, Copy, Rotate, Mirror, Delete, Properties). */
+  selectionBar: string[] | null;
+  /** The old arrangement (kept a release, docs/plan-ui-consistency.md): the selection toolbar with its seven fixed buttons, and Suggest tools on the floating toolbar, apart. Off: one merged toolbar. */
+  classicBars: boolean;
   healthRadar: boolean;
   microTips: boolean;
   quickWalkSplit: boolean;
@@ -332,6 +337,8 @@ export const DEFAULT_PREFS: Prefs = {
   propsNameWidth: null,
   propsUser: {},
   modifyTab: true,
+  selectionBar: null,
+  classicBars: false,
   modifyTabGo: false,
   iconPalette: 'default',
   methodPalettePos: null,
@@ -427,6 +434,8 @@ export function readPrefs(stored: unknown): Prefs {
     propsNameWidth: readNameWidth(o.propsNameWidth),
     propsUser: readUserLayouts(o.propsUser),
     modifyTab: o.modifyTab !== false,
+    selectionBar: readBar(o.selectionBar),
+    classicBars: o.classicBars === true,
     modifyTabGo: o.modifyTabGo === true,
     iconColours: pick(o.iconColours, ['off', 'discipline'] as const, d.iconColours),
     iconPalette: pick(o.iconPalette, ['default', 'safe'] as const, d.iconPalette),
@@ -435,6 +444,8 @@ export function readPrefs(stored: unknown): Prefs {
     nativeMenu: o.nativeMenu !== false,
     // Until the user chose them, the Flow extras are on: settings kept while they were off by default hold false for each.
     ...(Object.fromEntries(FLOW_EXTRAS.map((k) => [k, o.flowChosen === true ? o[k] === true : true])) as Record<FlowExtra, boolean>),
+    // One selection toolbar (U3): Suggest tools used to be on its own, so either on means the merged toolbar is on.
+    ...(o.suggestTools === true ? { selectionToolbar: true } : {}),
     roleHotbars: o.roleHotbars === true,
     flowChosen: o.flowChosen === true,
     interfaceStyle: pick<InterfaceStyleId | null>(o.interfaceStyle, INTERFACE_STYLE_IDS, null),

@@ -21345,6 +21345,13 @@ export const VI: Record<string, string> = {
   "Show the Modify tab when something is selected": "Hiện tab Sửa đổi khi có mục được chọn",
   "Go to Modify when I select": "Chuyển đến Sửa đổi khi tôi chọn",
   "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "Một tab sau các tab khác với mọi lệnh áp dụng cho mục đã chọn, theo nhóm. Nó chỉ xuất hiện; tab riêng của bạn vẫn ở phía trước trừ khi bạn chọn chuyển đến Sửa đổi.",
+  // UI consistency U3 (forum 661)
+  "Remove from the toolbar": "Gỡ khỏi thanh công cụ",
+  "Reset the toolbar": "Đặt lại thanh công cụ",
+  "Selection toolbar": "Thanh công cụ vùng chọn",
+  "Show it when something is selected": "Hiện khi có thứ gì được chọn",
+  "Classic bars (the old arrangement)": "Thanh cổ điển (cách sắp xếp cũ)",
+  "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Một thanh công cụ nhỏ cạnh vùng chọn: Di chuyển, Sao chép, Xoay, Đối xứng, Xóa và Thuộc tính, một đường phân cách, rồi đến các công cụ bạn thường bấm tiếp theo, chỉ được đếm trên máy tính này (không gửi gì đi). Nhấp chuột phải vào đó để thêm, gỡ hoặc sắp xếp lại các nút và đường phân cách. Thanh cổ điển đưa trở lại thanh công cụ bảy nút và các gợi ý trên thanh công cụ nổi, tách biệt.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

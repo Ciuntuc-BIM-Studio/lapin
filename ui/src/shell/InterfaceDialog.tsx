@@ -69,6 +69,8 @@ export function InterfaceDialog() {
   const newFrame = useDialogFrames((f) => f.newFrame);
   const setNewFrame = useDialogFrames((f) => f.setNewFrame);
   const suggestOn = usePrefs((p) => p.suggestTools);
+  const toolbarOn = usePrefs((p) => p.selectionToolbar);
+  const classicBars = usePrefs((p) => p.classicBars);
   const modifyOn = usePrefs((p) => p.modifyTab);
   const modifyGo = usePrefs((p) => p.modifyTabGo);
   const suggestNear = usePrefs((p) => p.suggestNearCursor);
@@ -179,13 +181,16 @@ export function InterfaceDialog() {
               <span className="muted small">A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.</span>
             </div>
             <div className="part-row" data-testid="suggest-row">
-              <span className="part-label">Suggest tools</span>
-              <div className="seg small" role="group" aria-label="Suggest tools">
-                <label className="check small"><input type="checkbox" data-field="prefs-suggestTools" checked={suggestOn} onChange={(e) => setPrefs({ suggestTools: e.target.checked })} /> <span>On the floating toolbar</span></label>
-                <label className="check small"><input type="checkbox" data-field="prefs-suggestNearCursor" disabled={!suggestOn} checked={suggestNear} onChange={(e) => setPrefs({ suggestNearCursor: e.target.checked })} /> <span>Near the cursor when something is selected</span></label>
+              <span className="part-label">Selection toolbar</span>
+              <div className="seg small" role="group" aria-label="Selection toolbar">
+                <label className="check small"><input type="checkbox" data-field="prefs-selectionToolbar" checked={toolbarOn} onChange={(e) => setPrefs({ selectionToolbar: e.target.checked })} /> <span>Show it when something is selected</span></label>
+                <label className="check small"><input type="checkbox" data-field="prefs-suggestTools" disabled={!toolbarOn} checked={suggestOn} onChange={(e) => setPrefs({ suggestTools: e.target.checked })} /> <span>Suggest tools</span></label>
+                <label className="check small"><input type="checkbox" data-field="prefs-suggestNearCursor" disabled={!toolbarOn || !suggestOn} checked={suggestNear} onChange={(e) => setPrefs({ suggestNearCursor: e.target.checked })} /> <span>Near the cursor when something is selected</span></label>
                 <button type="button" className="btn" onClick={resetLearned}>Forget what it learned</button>
+                <button type="button" className="btn" data-action="selection-bar-reset" onClick={() => setPrefs({ selectionBar: null })}>Reset the toolbar</button>
+                <label className="check small"><input type="checkbox" data-field="prefs-classicBars" checked={classicBars} onChange={(e) => setPrefs({ classicBars: e.target.checked })} /> <span>Classic bars (the old arrangement)</span></label>
               </div>
-              <span className="muted small">What you press next, counted on this computer only; nothing is sent.</span>
+              <span className="muted small">One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.</span>
             </div>
             <div className="part-row" data-testid="status-quick-row">
               <span className="part-label">Status bar</span>

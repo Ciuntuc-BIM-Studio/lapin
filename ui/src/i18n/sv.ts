@@ -21323,6 +21323,13 @@ export const SV: Record<string, string> = {
   "Show the Modify tab when something is selected": "Visa fliken Ändra när något är markerat",
   "Go to Modify when I select": "Gå till Ändra när jag markerar",
   "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "En flik efter de andra med alla kommandon som gäller det markerade, i grupper. Den visas bara; din egen flik ligger kvar främst om du inte väljer att gå till Ändra.",
+  // UI consistency U3 (forum 661)
+  "Remove from the toolbar": "Ta bort från verktygsfältet",
+  "Reset the toolbar": "Återställ verktygsfältet",
+  "Selection toolbar": "Markeringsverktygsfält",
+  "Show it when something is selected": "Visa det när något är markerat",
+  "Classic bars (the old arrangement)": "Klassiska fält (den gamla uppsättningen)",
+  "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Ett litet verktygsfält vid markeringen: Flytta, Kopiera, Rotera, Spegla, Ta bort och Egenskaper, en avdelare, sedan de verktyg du vanligtvis trycker på härnäst, räknade endast på den här datorn (inget skickas). Högerklicka på det för att lägga till, ta bort eller ordna om knappar och avdelare. Klassiska fält ger tillbaka verktygsfältet med sju knappar och förslagen i det flytande verktygsfältet, separat.",
 };
 
 /** Phrases with a number or a name in them. */

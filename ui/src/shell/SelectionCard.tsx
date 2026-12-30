@@ -21,6 +21,7 @@ import { selectionTag } from './selectionTag';
 import { usePrefs } from '../app/prefs';
 import { findTool } from '../platform/modules';
 import { Docked } from './OverlayDock';
+import { SelectionBar } from './SelectionBar';
 import { t } from '../i18n';
 
 export function SelectionCard() {
@@ -34,6 +35,7 @@ export function SelectionCard() {
   const node = useSession((s) => (selection ? s.nodes.get(selection) : undefined));
   const info = useSession((s) => s.info);
   const miniBar = usePrefs((p) => p.selectionToolbar);
+  const classic = usePrefs((p) => p.classicBars);
   useBindings();
 
   if (!node) return null;
@@ -58,7 +60,17 @@ export function SelectionCard() {
   }
 
   // Non-Focus modes: the compact floating mini-toolbar, a Flow extra (Preferences → General); not while a placing tool is on.
-  if (!miniBar || tool || !node.editable) return null;
+  if (!miniBar || tool) return null;
+  const tagNode = (
+    <span className="sel-mini-tag" title={tag.kind === 'mixed' ? tag.labels.map((l) => t(l)).join(', ') : undefined}>
+      {tag.kind === 'mixed'
+        ? <span data-no-i18n>{count} {t('elements')}</span>
+        : <><span data-i18n-ctx="class">{cls?.label ?? node.type}</span>{count > 1 && <span className="muted" data-no-i18n> · {count}</span>}</>}
+    </span>
+  );
+  // One toolbar: the fixed commands, a divider, the suggested ones (U3). The old arrangement (Interface → Classic bars) keeps the seven fixed buttons.
+  if (!classic) return <Docked at="br" order={2}><SelectionBar tag={tagNode} /></Docked>;
+  if (!node.editable) return null;
   // Each button's keys as the user has them bound (Keyboard shortcuts…), not as written here.
   const tip = (label: string, id: string) => { const keys = bindingText(id).split(', ')[0] || findTool(id)?.shortcut; return keys ? `${label} — ${keys}` : label; };
   return (

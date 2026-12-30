@@ -15200,6 +15200,13 @@ export const LO: Record<string, string> = {
   "Show the Modify tab when something is selected": "ສະແດງແຖບດັດແກ້ເມື່ອເລືອກບາງສິ່ງ",
   "Go to Modify when I select": "ໄປທີ່ດັດແກ້ເມື່ອຂ້ອຍເລືອກ",
   "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "ແຖບທີ່ຢູ່ຖັດຈາກແຖບອື່ນ ມີທຸກຄຳສັ່ງທີ່ໃຊ້ກັບສິ່ງທີ່ເລືອກ ແບ່ງເປັນກຸ່ມ. ມັນພຽງແຕ່ປາກົດ; ແຖບຂອງເຈົ້າເອງຍັງຢູ່ທາງໜ້າ ເວັ້ນແຕ່ເຈົ້າເລືອກໄປທີ່ດັດແກ້.",
+  // UI consistency U3 (forum 661)
+  "Remove from the toolbar": "ເອົາອອກຈາກແຖບເຄື່ອງມື",
+  "Reset the toolbar": "ຕັ້ງແຖບເຄື່ອງມືຄືນໃໝ່",
+  "Selection toolbar": "ແຖບເຄື່ອງມືການເລືອກ",
+  "Show it when something is selected": "ສະແດງເມື່ອມີບາງຢ່າງຖືກເລືອກ",
+  "Classic bars (the old arrangement)": "ແຖບແບບດັ້ງເດີມ (ການຈັດວາງເກົ່າ)",
+  "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "ແຖບເຄື່ອງມືນ້ອຍໜຶ່ງຢູ່ຂ້າງສິ່ງທີ່ເລືອກ: ຍ້າຍ, ສຳເນົາ, ໝຸນ, ພິກກະຈົກ, ລຶບ ແລະ ຄຸນສົມບັດ, ເສັ້ນແບ່ງ, ແລ້ວຕາມດ້ວຍເຄື່ອງມືທີ່ທ່ານມັກກົດຕໍ່ໄປ, ນັບຢູ່ໃນຄອມພິວເຕີນີ້ເທົ່ານັ້ນ (ບໍ່ມີຫຍັງຖືກສົ່ງ). ຄລິກຂວາໃສ່ມັນເພື່ອເພີ່ມ, ເອົາອອກ ຫຼື ຈັດລຽງປຸ່ມ ແລະ ເສັ້ນແບ່ງຄືນໃໝ່. ແຖບແບບດັ້ງເດີມຈະນຳແຖບເຈັດປຸ່ມ ແລະ ຄຳແນະນຳຢູ່ແຖບລອຍກັບຄືນມາ, ແຍກຈາກກັນ.",
 };
 
 /** Phrases with a number or a name in them. */

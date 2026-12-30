@@ -15108,6 +15108,13 @@ export const FR: Record<string, string> = {
   "Show the Modify tab when something is selected": "Afficher l'onglet Modifier quand quelque chose est sélectionné",
   "Go to Modify when I select": "Aller à Modifier quand je sélectionne",
   "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "Un onglet après les autres avec toutes les commandes applicables à la sélection, en groupes. Il apparaît seulement ; votre propre onglet reste devant, sauf si vous choisissez d'aller à Modifier.",
+  // UI consistency U3 (forum 661)
+  "Remove from the toolbar": "Retirer de la barre d'outils",
+  "Reset the toolbar": "Réinitialiser la barre d'outils",
+  "Selection toolbar": "Barre de sélection",
+  "Show it when something is selected": "L'afficher quand quelque chose est sélectionné",
+  "Classic bars (the old arrangement)": "Barres classiques (l'ancienne disposition)",
+  "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Une petite barre d'outils près de la sélection : Déplacer, Copier, Faire pivoter, Symétrie, Supprimer et Propriétés, un séparateur, puis les outils que vous utilisez habituellement ensuite, comptés sur cet ordinateur uniquement (rien n'est envoyé). Faites un clic droit dessus pour ajouter, retirer ou réordonner des boutons et des séparateurs. Les barres classiques rétablissent la barre à sept boutons et les suggestions sur la barre flottante, séparément.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

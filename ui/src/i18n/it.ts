@@ -15107,6 +15107,13 @@ export const IT: Record<string, string> = {
   "Show the Modify tab when something is selected": "Mostra la scheda Modifica quando qualcosa è selezionato",
   "Go to Modify when I select": "Vai a Modifica quando seleziono",
   "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "Una scheda dopo le altre con ogni comando che si applica a ciò che è selezionato, in gruppi. Compare soltanto; la tua scheda resta davanti, a meno che tu scelga di andare a Modifica.",
+  // UI consistency U3 (forum 661)
+  "Remove from the toolbar": "Rimuovi dalla barra degli strumenti",
+  "Reset the toolbar": "Ripristina la barra degli strumenti",
+  "Selection toolbar": "Barra di selezione",
+  "Show it when something is selected": "Mostrala quando qualcosa è selezionato",
+  "Classic bars (the old arrangement)": "Barre classiche (la disposizione precedente)",
+  "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Una piccola barra degli strumenti accanto alla selezione: Sposta, Copia, Ruota, Specchia, Elimina e Proprietà, un separatore, poi gli strumenti che di solito premi dopo, contati solo su questo computer (non viene inviato nulla). Fai clic destro su di essa per aggiungere, rimuovere o riordinare pulsanti e separatori. Le barre classiche riportano la barra a sette pulsanti e i suggerimenti sulla barra mobile, separatamente.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

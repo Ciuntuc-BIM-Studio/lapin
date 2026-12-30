@@ -15141,6 +15141,13 @@ export const DA: Record<string, string> = {
   "Show the Modify tab when something is selected": "Vis fanen Redigér, når noget er valgt",
   "Go to Modify when I select": "Gå til Redigér, når jeg vælger",
   "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "En fane efter de andre med alle kommandoer, der gælder for det valgte, i grupper. Den vises kun; din egen fane forbliver forrest, medmindre du vælger at gå til Redigér.",
+  // UI consistency U3 (forum 661)
+  "Remove from the toolbar": "Fjern fra værktøjslinjen",
+  "Reset the toolbar": "Nulstil værktøjslinjen",
+  "Selection toolbar": "Markeringsværktøjslinje",
+  "Show it when something is selected": "Vis den, når noget er markeret",
+  "Classic bars (the old arrangement)": "Klassiske værktøjslinjer (det gamle layout)",
+  "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "En lille værktøjslinje ved markeringen: Flyt, Kopiér, Rotér, Spejl, Slet og Egenskaber, en skillelinje, derefter de værktøjer, du normalt trykker på næste gang, talt kun på denne computer (der sendes intet). Højreklik på den for at tilføje, fjerne eller omarrangere knapper og skillelinjer. Klassiske værktøjslinjer bringer værktøjslinjen med syv knapper tilbage og forslagene på den flydende værktøjslinje, hver for sig.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

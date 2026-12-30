@@ -22696,6 +22696,49 @@ export const scenes = [
     },
   },
   {
+    // The merged selection toolbar (docs/plan-ui-consistency.md, U3; forum topic 661): fixed commands, a divider, suggestions; edited by right-click.
+    id: 'selection-toolbar',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      await t.keys('w', 'a');
+      for (const [x, y] of [[-1, 2], [8, 2]]) { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 3 }); await t.page.mouse.click(px, py); await t.wait(200); }
+      await t.keys('Escape', 'Escape');
+      let walls = [];
+      for (let i = 0; i < 40 && walls.length === 0; i++) { await t.wait(250); walls = (await t.nodes()).filter((n) => n.type === 'IfcWall'); }
+      t.expect(walls.length >= 1, 'a wall to select');
+      await t.page.evaluate(async () => { (await import('/src/app/prefs.ts')).setPrefs({ selectionToolbar: true, suggestTools: false, classicBars: false, selectionBar: null }); });
+      await select(t, walls[0].id);
+      await t.wait(400);
+      const items = () => t.page.locator('[data-testid=selection-mini-bar] [data-bar-item]').evaluateAll((els) => els.map((e) => e.getAttribute('data-bar-item')));
+      const fixed = await items();
+      t.expect(['modify.move', 'modify.copy', 'modify.rotate', 'modify.mirror', 'app.delete'].every((id) => fixed.includes(id)), `the toolbar holds Move, Copy, Rotate, Mirror and Delete (saw: ${fixed.join(', ')})`);
+      t.expect(await t.page.locator('[data-testid=selection-suggested]').count() === 0, 'with Suggest tools off there is no suggested part');
+      // Suggest tools: what is pressed next on a wall, after the divider.
+      await t.page.evaluate(async () => {
+        (await import('/src/app/prefs.ts')).setPrefs({ suggestTools: true });
+        const m = await import('/src/app/toolSuggest.ts');
+        m.resetLearned(); for (let i = 0; i < 3; i++) m.recordToolUse('modify.offset', true);
+      });
+      await t.wait(400);
+      t.expect(await t.page.locator('[data-testid=selection-suggested] [data-bar-suggested="modify.offset"]').count() === 1, 'Suggest tools adds what is pressed next after the fixed part');
+      t.expect(await t.page.locator('[data-testid=selection-mini-bar] [role=separator]').count() >= 1, 'a divider stands between the fixed commands and the suggested ones');
+      const box = await t.page.locator('[data-testid=selection-mini-bar]').boundingBox();
+      if (box) await t.shot('selection-toolbar', { clip: { x: Math.max(0, box.x - 40), y: Math.max(0, box.y - 60), width: Math.min(900, box.width + 120), height: 140 } });
+      // Right-click a button: remove it; Reset brings it back.
+      await t.page.locator('[data-testid=selection-mini-bar] [data-bar-item="modify.mirror"]').click({ button: 'right' });
+      await t.page.getByText('Remove from the toolbar', { exact: true }).click();
+      await t.wait(300);
+      t.expect(!(await items()).includes('modify.mirror'), 'Remove from the toolbar takes the button out');
+      await t.page.locator('[data-testid=selection-mini-bar]').click({ button: 'right', position: { x: 4, y: 4 } });
+      await t.page.getByText('Reset the toolbar', { exact: true }).click();
+      await t.wait(300);
+      t.expect((await items()).includes('modify.mirror'), 'Reset the toolbar brings the default back');
+      await t.page.evaluate(async () => { (await import('/src/app/toolSuggest.ts')).resetLearned(); (await import('/src/app/prefs.ts')).setPrefs({ suggestTools: false }); });
+      await t.ui({ selection: null, selected: [] });
+    },
+  },
+  {
     // The Modify tab (docs/plan-ui-consistency.md, U2; forum topic 661): it appears beside the other tabs when something is selected, is not switched to, goes with the selection.
     id: 'modify-tab',
     touches: ['architecture'],
@@ -22758,14 +22801,14 @@ export const scenes = [
       await t.shot('floating-toolbar', { clip: { x: 0, y: 0, width: 760, height: 420 } });
       // Suggest tools (decision 1471): after Copy then Rotate then Copy again, Rotate is what follows Copy; learned only while it is on.
       await t.page.evaluate(async () => {
-        (await import('/src/app/prefs.ts')).setPrefs({ suggestTools: true });
+        (await import('/src/app/prefs.ts')).setPrefs({ suggestTools: true, classicBars: true });
         const m = await import('/src/app/toolSuggest.ts');
         m.resetLearned(); m.recordToolUse('modify.copy', true); m.recordToolUse('modify.rotate', true); m.recordToolUse('modify.copy', true);
       });
       await t.wait(300);
       t.expect(await t.page.locator('[data-testid=floating-suggested] [aria-label=Rotate]').count() === 1, 'Suggest tools shows what follows the last tool, learned on this computer');
       await t.shot('floating-suggested', { clip: { x: 0, y: 0, width: 760, height: 420 } });
-      await t.page.evaluate(async () => { (await import('/src/app/toolSuggest.ts')).resetLearned(); (await import('/src/app/prefs.ts')).setPrefs({ suggestTools: false }); });
+      await t.page.evaluate(async () => { (await import('/src/app/toolSuggest.ts')).resetLearned(); (await import('/src/app/prefs.ts')).setPrefs({ suggestTools: false, classicBars: false }); });
       // The x closes the bar where it stands, its tools kept; Interface settings shows it again (forum topic 661).
       await t.page.locator('[data-testid=floating-toolbar] [aria-label="Close the floating toolbar"]').click();
       await t.wait(300);

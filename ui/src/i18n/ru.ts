@@ -21301,6 +21301,13 @@ export const RU: Record<string, string> = {
   "Show the Modify tab when something is selected": "Показывать вкладку «Изменить», когда что-то выбрано",
   "Go to Modify when I select": "Переходить на «Изменить» при выборе",
   "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "Вкладка после остальных со всеми командами, применимыми к выбранному, по группам. Она только появляется; ваша собственная вкладка остаётся впереди, если вы не выберете переход на «Изменить».",
+  // UI consistency U3 (forum 661)
+  "Remove from the toolbar": "Убрать с панели инструментов",
+  "Reset the toolbar": "Сбросить панель инструментов",
+  "Selection toolbar": "Панель выбора",
+  "Show it when something is selected": "Показывать, когда что-то выбрано",
+  "Classic bars (the old arrangement)": "Классические панели (прежнее расположение)",
+  "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "Одна небольшая панель инструментов рядом с выбранным объектом: Переместить, Копировать, Повернуть, Зеркало, Удалить и Свойства, разделитель, затем инструменты, которые вы обычно нажимаете следом, подсчитанные только на этом компьютере (ничего не отправляется). Щёлкните по ней правой кнопкой, чтобы добавить, убрать или переставить кнопки и разделители. Классические панели возвращают панель из семи кнопок и подсказки на плавающей панели, по отдельности.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

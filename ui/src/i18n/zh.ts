@@ -15139,6 +15139,13 @@ export const ZH: Record<string, string> = {
   "Show the Modify tab when something is selected": "选中内容时显示“修改”选项卡",
   "Go to Modify when I select": "选择时转到“修改”",
   "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "排在其他选项卡之后的一个选项卡，按组列出适用于所选内容的所有命令。它只是出现；除非你选择转到“修改”，否则你自己的选项卡仍排在前面。",
+  // UI consistency U3 (forum 661)
+  "Remove from the toolbar": "从工具栏中移除",
+  "Reset the toolbar": "重置工具栏",
+  "Selection toolbar": "选择工具栏",
+  "Show it when something is selected": "选中对象时显示",
+  "Classic bars (the old arrangement)": "经典工具栏(旧的排列)",
+  "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "选择对象旁的一个小工具栏:移动、复制、旋转、镜像、删除和属性,一条分隔线,然后是你通常接着点击的工具,仅在这台电脑上统计(不会发送任何内容)。右键单击它可添加、移除或重新排列按钮和分隔线。经典工具栏会恢复七个按钮的工具栏,以及浮动工具栏上的建议,二者分开。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -21323,6 +21323,13 @@ export const TH: Record<string, string> = {
   "Show the Modify tab when something is selected": "แสดงแท็บแก้ไขเมื่อเลือกบางสิ่ง",
   "Go to Modify when I select": "ไปที่แก้ไขเมื่อฉันเลือก",
   "A tab after the others with every command that applies to what is selected, in groups. It only appears; your own tab stays in front unless you choose to go to Modify.": "แท็บที่อยู่ถัดจากแท็บอื่น รวมทุกคำสั่งที่ใช้กับสิ่งที่เลือก แบ่งเป็นกลุ่ม แท็บนี้เพียงปรากฏขึ้น แท็บของคุณเองยังอยู่ด้านหน้า เว้นแต่คุณเลือกให้ไปที่แก้ไข.",
+  // UI consistency U3 (forum 661)
+  "Remove from the toolbar": "นำออกจากแถบเครื่องมือ",
+  "Reset the toolbar": "รีเซ็ตแถบเครื่องมือ",
+  "Selection toolbar": "แถบเครื่องมือการเลือก",
+  "Show it when something is selected": "แสดงเมื่อมีบางสิ่งถูกเลือก",
+  "Classic bars (the old arrangement)": "แถบแบบคลาสสิก (การจัดวางแบบเดิม)",
+  "One small toolbar by the selection: Move, Copy, Rotate, Mirror, Delete and Properties, a divider, then the tools you usually press next, counted on this computer only (nothing is sent). Right-click it to add, remove or reorder buttons and dividers. Classic bars bring back the seven-button toolbar and the suggestions on the floating toolbar, apart.": "แถบเครื่องมือเล็กๆ หนึ่งแถบข้างสิ่งที่เลือก: ย้าย, คัดลอก, หมุน, สะท้อน, ลบ และคุณสมบัติ, เส้นแบ่ง, แล้วตามด้วยเครื่องมือที่คุณมักกดต่อไป นับบนคอมพิวเตอร์เครื่องนี้เท่านั้น (ไม่มีการส่งข้อมูลใดๆ) คลิกขวาที่แถบเพื่อเพิ่ม นำออก หรือจัดลำดับปุ่มและเส้นแบ่งใหม่ แถบแบบคลาสสิกจะนำแถบเจ็ดปุ่มและคำแนะนำบนแถบเครื่องมือลอยกลับมา แยกจากกัน.",
 };
 
 /** Phrases with a number or a name in them. */
