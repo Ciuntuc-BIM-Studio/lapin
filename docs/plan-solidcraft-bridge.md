@@ -121,3 +121,11 @@ transforms, materials and appearances, the cache's `SCBREP05` bodies). `ScContai
 parameters with their expressions, the timeline with suppressed and rolled-back steps, materials, colours, what SC1 will bring as
 proxies), Import disabled until SC1. 68 xUnit tests, 5 vitest. SC1 will likely need two generic hooks in lapin-pro: an extension
 creating a part type from a B-rep or mesh and placing its instances, and reaching Lapin's STEP import.
+
+**SC1** (built 29.12.2026, extension commit a5c5644, local; hooks on main ef9a72f93, contract 1.5, decisions 5015–5016) brings each
+component as a proxy part type through the STEP beside the design, occurrences as placed instances, remapped by translation
+profiles. A body whose mesh does not close comes in as nothing, the reason shown before import. **Round parts come in** even when
+the STEP import's tessellation leaves them short of SolidCraft's volume by more than the fidelity gate's 0.5 % (the torus −3.1 %,
+2 mm pins −1.3 % at SC1): the user's choice of 30.12.2026. A foreign design brought as a reference is not gated like an IFC
+recognition; the user guide says round parts may come in slightly smaller. The tessellation itself follows `Chords` once the
+STEP reader's round faces are fixed.
