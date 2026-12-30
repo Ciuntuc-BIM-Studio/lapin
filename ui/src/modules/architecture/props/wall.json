@@ -6,7 +6,7 @@
     "Design": {
       "Basic": {
         "General":  ["type", "buildUp", "ownMaterial", "layer"],
-        "Geometry": ["thickness", "height", "length", "axisLength", "referenceLine", "referenceOffset", "arcRise", "lean", "leanFrom", "leanOpenings", "profile", "layersRun"],
+        "Geometry": ["thickness", "height", "length", "axisLength", "referenceLine", "referenceOffset", "arcRise", "arcRadius", "arcAngle", "lean", "leanFrom", "leanOpenings", "profile", "layersRun"],
         "Location": ["storey", "baseOffset", "baseElevation", "top", "topOffset", "finishedFloor", "pinned", "linkedTo"]
       },
       "Advanced": {

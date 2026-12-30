@@ -5,7 +5,9 @@
  * the far face outside), else from its own end; and its radius, from the centre to its reference line (the line it keeps, else
  * its axis; to its axis or centre of core when the reference is that). Each witness end cycles on a click, as a straight
  * wall's; a length typed turns its free end (else its end) about the centre, the radius kept; a radius typed keeps the centre
- * and the angles. Pure: WallTempDims draws and commits what this works out.
+ * and the angles; and its angle (GitHub #387), the arc's sweep about the centre, typed as the engine's
+ * `architecture.setWallArcAngle` (the centre and the radius kept, the end that turns chosen as a length's: `angleEndMoves`).
+ * Pure: WallTempDims draws and commits what this works out.
  */
 
 import type { Vec2 } from '../platform/module';
@@ -17,10 +19,11 @@ export interface ArcHost { id: string; axis: Arc; ref: number; faces: [number, n
 
 /**
  * One dimension of a curved wall: a length (`a`, `b` metres along the line `y` left of the axis, from the arc's start, on the
- * circle of radius `radius`), or its radius (`a` 0 at the centre, `b` the radius to the line `y`).
+ * circle of radius `radius`), its radius (`a` 0 at the centre, `b` the radius to the line `y`), or its angle (`a`, `b` the
+ * ends' directions from the centre, radians in the plan; `value` in degrees).
  */
 export interface ArcDim {
-  key: string; kind: 'arcLength' | 'radius';
+  key: string; kind: 'arcLength' | 'radius' | 'angle';
   /** A length's side (1: the wall's left, −1: its right). */
   side?: 1 | -1;
   /** The line measured, metres left of the axis, and its radius. */
@@ -140,7 +143,25 @@ export function arcDims(h: ArcHost, lines: DimLineInfo[], picks: Record<string, 
     key: 'r', kind: 'radius', y: ry, radius: rr, options: [{ what: 'centre', at: 0 }], opt: 0, ownOptions, own, ownWhat: lines2[own].what,
     a: 0, b: rr, value: rr,
   });
+  // Its angle (GitHub #387): about the centre, from the start's direction round to the end's, as the arc turns.
+  const lineR = c.radiusAt(h.ref);
+  out.push({
+    key: 'angle', kind: 'angle', y: h.ref, radius: lineR, options: [{ what: 'start', at: 0 }], opt: 0, ownOptions: [{ what: 'end', at: 0 }], own: 0, ownWhat: 'end',
+    a: c.start, b: c.start + c.sense * c.sweep, value: (c.sweep * 180) / Math.PI,
+  });
   return out;
+}
+
+/**
+ * Which end an angle typed turns (GitHub #387), as the engine's `WallArc.StartMoves` and a length typed here: its end, unless
+ * only its start is free.
+ */
+export const angleEndMoves = (h: ArcHost): 'start' | 'end' => (h.joins.start.length === 0 && h.joins.end.length > 0 ? 'start' : 'end');
+
+/** The angle typed, checked: degrees above 0 and under 360, other than what it reads; else null. */
+export function angleToCommit(d: ArcDim, value: number): number | null {
+  if (d.kind !== 'angle' || !Number.isFinite(value) || !(value >= 0.01 && value <= 359.99)) return null;
+  return Math.abs(value - d.value) < 1e-9 ? null : value;
 }
 
 /**

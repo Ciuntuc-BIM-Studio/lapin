@@ -21391,6 +21391,12 @@ export const VI: Record<string, string> = {
   "In capitals": "Chữ in hoa",
   "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Trường ngày nhận mẫu riêng sau dấu hai chấm: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
   "Date pattern": "Mẫu ngày",
+  // GitHub #387: a curved wall's radius and angle.
+  "Arc radius": "Bán kính cung",
+  "Arc angle": "Góc cung",
+  "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Bán kính của cung tại đường tham chiếu của tường (nếu không thì tại trục của nó). Nhập một giá trị và tường giữ nguyên tâm và góc: các đầu của nó tiến lại gần hoặc ra xa tâm.",
+  "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "Góc mà cung của tường quét qua, tính bằng độ. Nhập một giá trị và tường giữ nguyên tâm và bán kính: đầu cuối (đầu đầu khi chỉ đầu đó tự do) di chuyển dọc theo đường tròn.",
+  "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Nhấp để nhập góc của cung: tường giữ nguyên tâm và bán kính, đầu tự do (nếu không thì đầu cuối) xoay dọc theo đường tròn",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

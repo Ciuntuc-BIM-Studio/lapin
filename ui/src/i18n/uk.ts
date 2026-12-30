@@ -21347,6 +21347,12 @@ export const UK: Record<string, string> = {
   "In capitals": "Великими літерами",
   "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Поле дати приймає власний зразок після двокрапки: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
   "Date pattern": "Зразок дати",
+  // GitHub #387: a curved wall's radius and angle.
+  "Arc radius": "Радіус дуги",
+  "Arc angle": "Кут дуги",
+  "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Радіус дуги на опорній лінії стіни (інакше на її осі). Введіть значення, і стіна збереже центр і кут: її кінці наблизяться до центру або віддаляться від нього.",
+  "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "Кут, який описує дуга стіни, у градусах. Введіть значення, і стіна збереже центр і радіус: її кінець (її початок, коли вільний лише він) зміститься по колу.",
+  "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Клацніть, щоб ввести кут дуги: стіна зберігає центр і радіус, її вільний кінець (інакше кінець) повертається по колу",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

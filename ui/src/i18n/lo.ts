@@ -15246,6 +15246,12 @@ export const LO: Record<string, string> = {
   "In capitals": "ຕົວພິມໃຫຍ່",
   "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "ຊ່ອງວັນທີຮັບແບບຂອງຕົວເອງຫຼັງເຄື່ອງໝາຍຈ້ຳສອງເມັດ: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
   "Date pattern": "ແບບວັນທີ",
+  // GitHub #387: a curved wall's radius and angle.
+  "Arc radius": "ລັດສະໝີຂອງເສັ້ນໂຄ້ງ",
+  "Arc angle": "ມຸມຂອງເສັ້ນໂຄ້ງ",
+  "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "ລັດສະໝີຂອງເສັ້ນໂຄ້ງທີ່ເສັ້ນອ້າງອີງຂອງຝາ (ຖ້າບໍ່ມີ, ທີ່ແກນຂອງມັນ). ພິມຄ່າໜຶ່ງ ແລະ ຝາຈະຮັກສາຈຸດສູນກາງ ແລະ ມຸມຂອງມັນ: ປາຍທັງສອງເຄື່ອນເຂົ້າໃກ້ ຫຼື ອອກຫ່າງຈາກຈຸດສູນກາງ.",
+  "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "ມຸມທີ່ເສັ້ນໂຄ້ງຂອງຝາໝຸນຜ່ານ, ເປັນອົງສາ. ພິມຄ່າໜຶ່ງ ແລະ ຝາຈະຮັກສາຈຸດສູນກາງ ແລະ ລັດສະໝີຂອງມັນ: ປາຍທ້າຍ (ປາຍຕົ້ນ ເມື່ອມີແຕ່ປາຍນັ້ນທີ່ວ່າງ) ເຄື່ອນໄປຕາມວົງມົນ.",
+  "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "ຄລິກເພື່ອພິມມຸມຂອງເສັ້ນໂຄ້ງ: ຝາຮັກສາຈຸດສູນກາງ ແລະ ລັດສະໝີ, ປາຍທີ່ວ່າງ (ຖ້າບໍ່ມີ, ປາຍທ້າຍ) ໝຸນໄປຕາມວົງມົນ",
 };
 
 /** Phrases with a number or a name in them. */

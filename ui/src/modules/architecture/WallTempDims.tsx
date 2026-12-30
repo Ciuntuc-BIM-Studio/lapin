@@ -11,7 +11,7 @@
  * wall shows its length along each face too (forum topic 240), from the faces of the walls joined at its ends, each witness end
  * cycling on a click; a length typed moves its free end (else its end). Across, a parallel wall beyond the corner of a wall it
  * is joined to gives the offsets from the interior and exterior corners. A selected curved wall shows its lengths along its
- * faces and its radius (forum topic 399, `ArcWallDims` below).
+ * faces, its radius (forum topic 399) and its angle (GitHub #387), `ArcWallDims` below.
  */
 
 import type { PlanOverlayProps } from '../../platform/module';
@@ -23,7 +23,8 @@ import { arcOf, isArc, type Arc } from '../../viewport/arc';
 import { referenceArc } from '../../viewport/wallReference';
 import { TempDimSet, dimRefMenu, useAxes, useDimLines, useDimRef, usePicks } from '../../viewport/LineTempDims';
 import { Marks, ROW_PX, type Shown } from '../../viewport/TempDimMarks';
-import { arcDims, arcPoint, circleOf, commitArcLength, commitRadius, type ArcDim, type ArcHost } from '../../viewport/arcDims';
+import { angleToCommit, arcDims, arcPoint, circleOf, commitArcLength, commitRadius, type ArcDim, type ArcHost } from '../../viewport/arcDims';
+import { formatAngle, parseAngle } from '../../viewport/liveInput';
 import { refOfPlace, type DimLineInfo, type DimPick, type DimRef } from '../../viewport/lineDims';
 import type { OpeningRefs } from './openingDims';
 import { hasModule } from '../../platform/brand';
@@ -178,7 +179,10 @@ function junctionItems(row: JunctionRow, hostId: string, refs: OpeningRefs, toSc
  * A curved wall's temporary dimensions (forum topic 399, viewport/arcDims.ts): its length along each face as the arc runs,
  * outside the wall on that side, and its radius along the ray through the arc's middle. A length typed turns the free end
  * about the centre (the walls joined there let go, as a straight wall's end); a radius typed keeps the centre and the angles,
- * the walls joined at its ends following. One undo step each; the padlock makes an arc-length or radial dimension of the view.
+ * the walls joined at its ends following. Its angle, about the centre, typed keeps the centre and the radius: its end (its start
+ * when only that is free) turns along the circle, a joined end letting go as a length's does (architecture.setWallArcAngle, the
+ * same rule as Properties' Arc angle; GitHub #387). One undo step each; the padlock makes an arc-length, radial or angular
+ * dimension of the view.
  */
 function ArcWallDims({ host, lines, picks, pick, mode, toScreen, scale, view }: {
   host: ArcHost; lines: DimLineInfo[]; picks: Record<string, DimPick>; pick: (key: string, p: DimPick) => void; mode: DimRef;
@@ -197,6 +201,23 @@ function ArcWallDims({ host, lines, picks, pick, mode, toScreen, scale, view }: 
   const menuOf = (d: ArcDim) => (p: { x: number; y: number }) => dimRefMenu(p.x, p.y,
     d.kind === 'radius' ? (d.ownWhat === 'reference' ? 'reference' : refOfPlace(d.ownWhat.replace(/^(inner|outer) /, 'near '))) : refOfPlace(d.options[d.opt].what), mode);
   const items: Shown[] = dims.map((d): Shown => {
+    if (d.kind === 'angle') {
+      // Its arc about the centre, inside the wall's curve: close to the centre (a sixth of the reference line's radius, at least
+      // 48 px), so its value stays clear of the radius's, which stands halfway along the same ray.
+      const around = Math.min(Math.max(d.radius / 6, 48 / scale), d.radius * 0.35);
+      const pt = (a: number, out: number) => toScreen({ x: c.centre.x + Math.cos(a) * (around + out / scale), y: c.centre.y + Math.sin(a) * (around + out / scale) });
+      return {
+        key: d.key, row: 0, a: d.a, b: d.b, pt, steps: 32, value: d.value, format: (v) => `${formatAngle(v)}°`, parse: parseAngle,
+        data: { ref: 'angle', what: 'start', own: 'end', target: host.id },
+        valueTitle: t('Click to type the arc\'s angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle'),
+        commit: (v) => { const angle = angleToCommit(d, v); return angle == null ? Promise.resolve(null) : execute('architecture.setWallArcAngle', { ids: [host.id], angle }); },
+        permanent: hasModule('drafting') ? () => {
+          const on = (a: number) => [c.centre.x + Math.cos(a) * around, c.centre.y + Math.sin(a) * around];
+          const mid = (d.a + d.b) / 2;
+          void execute('drafting.addDimension', { viewId, dimKind: 'angular', c: [c.centre.x, c.centre.y], a: on(d.a), b: on(d.b), at: on(mid) });
+        } : undefined,
+      };
+    }
     if (d.kind === 'radius') {
       // Its line on the ray itself: `out` past the row's distance sets it to the side.
       const pt = (s: number, out: number) => toScreen({

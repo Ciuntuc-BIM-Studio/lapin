@@ -15146,6 +15146,12 @@ export const RO: Record<string, string> = {
   "In capitals": "Cu majuscule",
   "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Un câmp de dată primește propriul tipar după două puncte: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
   "Date pattern": "Tipar de dată",
+  // GitHub #387: a curved wall's radius and angle.
+  "Arc radius": "Raza arcului",
+  "Arc angle": "Unghiul arcului",
+  "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Raza arcului la linia de referință a peretelui (altfel la axa lui). Scrie una și peretele își păstrează centrul și unghiul: capetele se apropie sau se depărtează de centru.",
+  "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "Unghiul pe care îl descrie arcul peretelui, în grade. Scrie unul și peretele își păstrează centrul și raza: capătul de sfârșit (cel de început când doar acela e liber) se mută pe cerc.",
+  "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Clic pentru a scrie unghiul arcului: peretele își păstrează centrul și raza, capătul liber (altfel cel de sfârșit) se rotește pe cerc",
 };
 
 /** Phrases with a number or a name in them. */

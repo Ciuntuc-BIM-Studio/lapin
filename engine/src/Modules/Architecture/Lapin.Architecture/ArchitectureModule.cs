@@ -115,6 +115,7 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<ITypePreview>(new WallTypePreview());
         // A wall's kept reference line, told to the interface (decision 685).
         r.Service<INodeProps>(new WallReference.Props());
+        r.Service<INodeProps>(new WallArc.Props());
         // The walls' and floors' layers past their edges cutting columns, beams and footings too (forum topic 89, stage 4).
         r.Service<ILayerExtentCuts>(new LayerExtents.Cuts());
         // A leaning wall's body in IFC: its oblique extrusion where that is its body (plan-wall-lean-taper, L1).
@@ -1927,6 +1928,20 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Command("setWallArcRise", "Wall arc rise", (ctx, a) =>
         {
             WallReference.SetRise(ctx, Paths(ctx), Ids(a), Json.Number(a["rise"]) ?? throw new CommandException("Give the arc's rise."));
+            return null;
+        });
+
+        // A curved wall's radius at its reference line (else its axis), the centre and the angle kept (GitHub #387): {ids, radius}.
+        r.Command("setWallArcRadius", "Wall arc radius", (ctx, a) =>
+        {
+            WallArc.SetRadius(ctx, Paths(ctx), Ids(a), Json.Number(a["radius"]) ?? throw new CommandException("Give the arc's radius."));
+            return null;
+        });
+
+        // A curved wall's angle, degrees, the centre and the radius kept (GitHub #387): {ids, angle}; its end (else its start) moves.
+        r.Command("setWallArcAngle", "Wall arc angle", (ctx, a) =>
+        {
+            WallArc.SetAngle(ctx, Paths(ctx), Ids(a), Json.Number(a["angle"]) ?? throw new CommandException("Give the arc's angle."));
             return null;
         });
 

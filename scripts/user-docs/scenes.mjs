@@ -1717,6 +1717,7 @@ export const scenes = [
   {
     // A curved wall's temporary dimensions (forum topic 399): its lengths along its faces and its radius; 5000 typed as the radius
     // keeps the centre and the angles. A straight wall joined to it measures its lengths to the curved wall's faces (forum topic 398).
+    // Its angle (GitHub #387): 120 typed turns its free end; Properties' Arc radius and Arc angle, 4000 typed as the radius.
     id: 'wall-temp-dims-curved',
     touches: ['architecture'],
     async run(t) {
@@ -1759,6 +1760,33 @@ export const scenes = [
       const [sx, sy] = w.props.start, [ex, ey] = w.props.end;
       t.expect(Math.abs(Math.hypot(sx - 10, sy) - 5) < 1e-3 && Math.abs(Math.hypot(ex - 10, ey) - 5) < 1e-3,
         `5000 typed: both ends 5 m from the centre (${JSON.stringify([w.props.start, w.props.end])})`);
+      // GitHub #387: its angle about the centre, 90°; 120 typed turns its free end along the circle, the centre and radius kept.
+      t.expect(Math.abs(await value('angle') - 90) < 1e-6, `its angle, 90° (${await value('angle')})`);
+      await dims.locator('[data-dim="angle"] [data-value-hit]').click();
+      await t.page.locator('[data-field=temp-dim]').fill('120');
+      await t.page.locator('[data-field=temp-dim]').press('Enter');
+      await t.wait(900);
+      const turned = (await t.nodes()).find((n) => n.id === curved);
+      const [tx, ty] = turned.props.end;
+      t.expect(Math.abs(turned.props.arcAngle - 120) < 1e-6 && Math.abs(turned.props.arcRadius - 5) < 1e-6 && Math.abs(tx - 12.5) < 1e-3 && Math.abs(ty - 2.5 * Math.sqrt(3)) < 1e-3,
+        `120 typed: the end turned along the circle (${JSON.stringify(turned.props.end)}, ${turned.props.arcAngle}°, r ${turned.props.arcRadius})`);
+      // Its Properties: Arc rise, then Arc radius (at its reference line, here its axis) and Arc angle.
+      t.expect(await t.page.locator('aside.props [data-field=wall-arc-radius]').count() === 1 && await t.page.locator('aside.props [data-field=wall-arc-angle]').count() === 1,
+        'a curved wall\'s Properties show its arc radius and arc angle');
+      // The Geometry rows around them: the panel scrolled to the radius, from Arc rise to Arc angle and a little more.
+      const radiusField = t.page.locator('aside.props [data-field=wall-arc-radius]');
+      await radiusField.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await t.wait(300);
+      const pb = await t.page.locator('aside.props').boundingBox(), rb = await radiusField.boundingBox();
+      const top = Math.max(pb.y, rb.y - 230);
+      await t.shot('wall-arc-properties', { clip: { x: pb.x, y: top, width: pb.width, height: Math.min(380, pb.y + pb.height - top) } });
+      // Typed there: a radius of 4000 keeps the centre and the angle.
+      await t.page.locator('aside.props [data-field=wall-arc-radius]').fill('4000');
+      await t.page.locator('aside.props [data-field=wall-arc-radius]').press('Enter');
+      await t.wait(900);
+      const narrower = (await t.nodes()).find((n) => n.id === curved);
+      t.expect(Math.abs(narrower.props.arcRadius - 4) < 1e-6 && Math.abs(narrower.props.arcAngle - 120) < 1e-6,
+        `4000 typed as the arc radius: r ${narrower.props.arcRadius}, ${narrower.props.arcAngle}°`);
       await t.ui({ selection: null, selected: [] });
       await t.ui({ keyPlan: true });
     },

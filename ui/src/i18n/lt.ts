@@ -21337,6 +21337,12 @@ export const LT: Record<string, string> = {
   "In capitals": "Didžiosiomis raidėmis",
   "A date field takes its own pattern after a colon: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.": "Datos laukas po dvitaškio priima savo šabloną: {sheet.date:yyMMdd}, {sheet.date:dd-MMM-yyyy:upper}.",
   "Date pattern": "Datos šablonas",
+  // GitHub #387: a curved wall's radius and angle.
+  "Arc radius": "Lanko spindulys",
+  "Arc angle": "Lanko kampas",
+  "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Lanko spindulys ties sienos atskaitos linija (kitaip ties jos ašimi). Įveskite reikšmę ir siena išlaikys centrą bei kampą: jos galai priartės prie centro arba nuo jo nutols.",
+  "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "Kampas, kurį apibrėžia sienos lankas, laipsniais. Įveskite reikšmę ir siena išlaikys centrą bei spindulį: jos pabaiga (pradžia, kai laisva tik ji) pasislinks apskritimu.",
+  "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Spustelėkite, kad įvestumėte lanko kampą: siena išlaiko centrą ir spindulį, jos laisvas galas (kitaip pabaiga) pasisuka apskritimu",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

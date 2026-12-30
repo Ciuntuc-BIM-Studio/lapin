@@ -11,6 +11,8 @@
     "referenceLine":  { "label": "Reference line", "kind": "choice", "resetTo": "default", "default": "coreCentre" },
     "referenceOffset": { "label": "Offset", "kind": "length", "unit": "mm", "step": 10, "showIf": { "referenceLine": ["offset"] } },
     "arcRise":        { "label": "Arc rise", "kind": "length", "unit": "mm", "step": 50, "resetTo": "default", "default": 0 },
+    "arcRadius":      { "label": "Arc radius", "kind": "length", "unit": "mm", "step": 50, "help": "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre." },
+    "arcAngle":       { "label": "Arc angle", "kind": "angle", "unit": "deg", "step": 1, "help": "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle." },
     "lean":           { "label": "Lean", "kind": "angle", "unit": "deg", "step": 1, "resetTo": "type" },
     "leanFrom":       { "label": "Lean from", "kind": "choice", "resetTo": "type" },
     "leanOpenings":   { "label": "Openings in a leaning wall", "kind": "choice", "resetTo": "type" },

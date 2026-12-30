@@ -231,6 +231,8 @@
     {"name":"architecture.setSlabType","module":"architecture","label":"Change type","args":[{"name":"typeId","type":"str"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"architecture.setStairLowerFlight","module":"architecture","label":"Flight from the lower storey","args":[{"name":"style","type":"str"}]},
     {"name":"architecture.setSunshadeType","module":"architecture","label":"Change type","args":[{"name":"typeId","type":"str"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
+    {"name":"architecture.setWallArcAngle","module":"architecture","label":"Wall arc angle","args":[{"name":"angle","type":"float"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
+    {"name":"architecture.setWallArcRadius","module":"architecture","label":"Wall arc radius","args":[{"name":"radius","type":"float"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"architecture.setWallArcRise","module":"architecture","label":"Wall arc rise","args":[{"name":"rise","type":"float"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"architecture.setWallData","module":"architecture","label":"Wall data","args":[{"name":"data","type":"dict"},{"name":"extras","type":"list"},{"name":"typeId","type":"str"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
     {"name":"architecture.setWallEndAngle","module":"architecture","label":"Wall end cut angle","args":[{"name":"end","type":"str"},{"name":"angle","type":"float"},{"name":"ids","type":"list"},{"name":"id","type":"str"}]},
