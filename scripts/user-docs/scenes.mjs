@@ -9000,7 +9000,9 @@ export const scenes = [
       await t.tool('drafting.roomDimensions');
       await t.wait(1200);
       const strings = (await t.nodes()).filter((n) => n.type === 'IfcAnnotation' && n.props.room);
-      t.expect(strings.length >= 8, `room dimensions on every side of both rooms, found ${strings.length}`);
+      // No duplicate strings (on in new projects): a length said twice (a room's opposite sides) is left out, so two rooms of
+      // different widths and one shared depth give a string per distinct length, four here.
+      t.expect(strings.length >= 4, `room dimensions on every distinct side of both rooms, found ${strings.length}`);
       await t.fit();
       await t.shot('room-dimensions', { of: '[data-testid=plan]', pad: 0 });
       await t.ui({ keyPlan: true });
@@ -11702,7 +11704,7 @@ export const scenes = [
       await t.shot('analysis-seismic', { of: '.dialog', pad: 0 });
       await seismic.locator('[data-testid=mode-animate-1]').click();
       await t.until(async () => (await t.page.locator('[data-testid=mode-card]').count()) > 0, 'the mode card shows');
-      await t.until(async () => (await t.page.locator('[data-mode]').count()) > 0, 'the mode is in the 3D view\'s scene');
+      await t.until(async () => (await t.page.locator('[data-mode-undeformed]').count()) > 0, 'the mode is in the 3D view\'s scene');
       t.expect(await t.page.locator('[data-mode-undeformed=ghost]').count() === 1, 'the model at rest is see-through behind the shape');
       await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.9, pitch: -0.45, distance: 15, target: { x: 3, y: 2, z: 2 } }, false));
       // Still at the swing's end, so the picture shows the shape at its largest.
@@ -11712,7 +11714,7 @@ export const scenes = [
       await t.shot('analysis-mode', { of: '[data-testid=view3d]', pad: 0 });
       await t.page.locator('[data-testid=mode-stop]').click();
       await t.wait(300);
-      t.expect(await t.page.locator('[data-mode]').count() === 0, 'Stop takes the mode off the view');
+      t.expect(await t.page.locator('[data-mode-undeformed]').count() === 0, 'Stop takes the mode off the view');
       t.expect(await t.page.locator('[data-testid=analysis-card]').count() === 1, 'Stop brings back the diagrams\' card');
       // Design checks (S4, docs/plan-fem.md §12): the beams' and columns' utilisation, the slab's reinforcement, the colours in 3D, a beam's checks and design values.
       await t.ui({ dialog: 'analysisResults' });
@@ -14876,6 +14878,8 @@ export const scenes = [
       await select(t, walls[0]);
       await t.fit();
       await t.keys('m', 'a');
+      // MARQUEE, a command-line command, also starts with MA, so the sequence waits its SEQUENCE_TIMEOUT (800 ms) before it runs.
+      await t.wait(1200);
       t.expect(await t.page.evaluate(async () => (await import('/src/viewport/cad/session.ts')).useCad.getState().command) === 'MATCHPROP', 'MA starts Match properties with the selected wall as its source');
       t.expect(await t.page.locator('[data-testid=match-bar]').count() === 1, 'the command line shows what it copies from');
       // The inner wall under the cursor lights up before the click.

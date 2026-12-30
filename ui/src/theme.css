@@ -4993,6 +4993,9 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 .odock-slot > * { position: relative; inset: auto; transform: none; z-index: auto; max-width: 100%; pointer-events: auto; }
 .odock-slot > :is(.hud-card, .hud-hint, .view3d-modes, .daylight-legend) { pointer-events: none; }
 .odock-slot > .view-toolbar { max-width: 100%; }
+/* A board's bar keeps clear of the board's panel on the right (.sketch-bar's own 360 px), which `.odock-slot > *` above would give back (the Finish sketch button went under the Symbol panel). */
+.odock-slot > .sketch-bar { max-width: calc(100% - 360px); }
+.odock-slot > .sketch-bar.in3d { max-width: calc(100% - 120px); }
 /* A stack that would pass 40 % of the view's height gives up what is marked low (the lights' readout, the performance card). */
 .odock-slot[data-when-squeezed] { display: none; }
 [data-squeezed] .odock-slot[data-low] { display: none; }
