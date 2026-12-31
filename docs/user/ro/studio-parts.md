@@ -210,7 +210,7 @@ Fila **Bibliotecă** a browserului (se numea Catalog) listează piesele sub chip
 ![Piesele din Bibliotecă: piesele proiectului ca cartele](shots/parts-library.webp)
 
 - **Piesă nouă** face una și o deschide în Editorul de piese.
-- Pe o cartelă: **Plasează** (și un clic pe cartelă) o pune în mână ca s-o plasezi, **Deschide în editorul de piese** o editează, **Duplică** face o copie de schimbat, iar **Salvează în bibliotecă** o păstrează pe acest calculator ca fișier `.lapinpart`.
+- Pe o cartelă: **Plasează** (și un clic pe cartelă) o pune în mână ca s-o plasezi, **Deschide în editorul de piese** o editează, **Duplică** face o copie de schimbat, iar **Salvează în bibliotecă** o păstrează pe acest calculator ca fișier `.lapinpart`. **Șterge** scoate piesa din proiect; o piesă folosită (obiecte din ea sau un tip de aparat desenat cu ea) cere o altă piesă care să-i ia locul, iar obiectele ei își păstrează id-urile. **Curăță nefolosite**, lângă **Piesă nouă**, șterge dintr-odată fiecare piesă pe care nu o folosește nimic. Fiecare e un singur pas de anulare.
 - Sub **Din biblioteci**, piesele păstrate (și cele din folderele firmei și din extensii) au aceeași imagine și un buton **Plasează**: piesa e adăugată în proiect și pusă imediat în mână.
 
 O piesă pe care n-a plasat-o nimeni se editează pe un **obiect temporar**, care dispare când se închide editorul; piesa rămâne.

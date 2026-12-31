@@ -37,6 +37,7 @@ import { useLevelXrefs, XrefCanvas } from './XrefCanvas';
 import { xrefAt, xrefBounds, xrefShapesNear } from './xrefs';
 import type { NodeDto, RenderItem } from '../engine/protocol';
 import type { FaceHit, Vec2 } from '../platform/module';
+import { aimedAt, priorityAt } from './cad/priority';
 import { askPlacement, findTool, useToolTick } from '../platform/modules';
 import { gestureDoubleClick, gestureKey, repeatsLastPoint, type GestureKeyAction } from './gestureKeys';
 import { setDrawnPath } from './drawnPath';
@@ -671,7 +672,9 @@ export function PlanView() {
     const rect = svgRef.current!.getBoundingClientRect();
     const raw = toWorld(clientX - rect.left, clientY - rect.top);
     const held = !along && from && refLock ? { from, dir: refLock.dir, locked: true } : along;
-    const a = aim(raw, from ?? null, { grid: gridSnapStep(view.scale), orthoHeld: ortho, along: held, square });
+    // A tool's own points first (an MEP run's ports, forum topic 451): nearer than anything else would take the cursor.
+    const first = tool?.gesture && tool.priorityPoints ? priorityAt(tool.priorityPoints(), raw, storey?.id ?? null, view.scale) : null;
+    const a = first ? aimedAt(first, raw) : aim(raw, from ?? null, { grid: gridSnapStep(view.scale), orthoHeld: ortho, along: held, square });
     useCad.setState({ cursor: a.point, aim: a });
     liveCursor(a.point);
     return a;
@@ -680,7 +683,8 @@ export function PlanView() {
   /** A tool's own rule for its next point (a pipe's material), over the snap. */
   const constrained = (a: Aimed): Aimed => {
     const g = tool?.gesture;
-    if ((g?.kind !== 'polyline' && g?.kind !== 'threePoints') || !g.constrain || pts.length === 0) return a;
+    // A tool's priority point (a port) is where the point goes, whatever the tool's own rule would make of it.
+    if ((g?.kind !== 'polyline' && g?.kind !== 'threePoints') || !g.constrain || pts.length === 0 || a.named) return a;
     const p = g.constrain(pts, a.point);
     if (p.x === a.point.x && p.y === a.point.y) return a;
     // The live box measures the leg as the tool lays it (a run kept square), not as the snap aimed it.

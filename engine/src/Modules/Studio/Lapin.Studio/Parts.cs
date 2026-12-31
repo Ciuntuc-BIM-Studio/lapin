@@ -591,12 +591,92 @@ public static class Parts
         return null;
     }
 
-    public static JsonNode? Delete(ICommandContext ctx, Entity e)
+    /// <summary>
+    /// A part taken out (forum topic 451, item 4): refused while objects are of it or something else names it (a device type drawn
+    /// with it, another part's definition), unless <paramref name="replaceWith"/>, another part, takes its place: its objects are of
+    /// that one then (their ids kept, their own values kept where it has the parameter), and what named it names that one. One step.
+    /// </summary>
+    public static JsonNode? Delete(ICommandContext ctx, Entity e, string? replaceWith = null)
     {
+        if (replaceWith != null)
+        {
+            var other = Require(ctx.Model, replaceWith);
+            if (other.Id == e.Id) throw new CommandException("A part cannot take its own place.");
+            Replace(ctx, e, other);
+        }
         var used = Uses(ctx.Model, e);
-        if (used > 0) throw new CommandException($"{used} object{(used == 1 ? " is" : "s are")} of „{e.Name}”: delete them first.");
+        if (used > 0) throw new CommandException($"{used} object{(used == 1 ? " is" : "s are")} of „{e.Name}”: delete them first, or choose a part to take its place.");
+        if (NamedBy(ctx.Model, e) is { } by) throw new CommandException($"„{e.Name}” is used by „{by.Name}” ({ctx.Describe(by.Class)?.Label ?? by.Class}): delete it first, or choose a part to take its place.");
         ctx.Remove(e.Id);
         return null;
+    }
+
+    /// <summary>The objects of <paramref name="e"/> made of <paramref name="other"/>, and what names it made to name that one.</summary>
+    static void Replace(ICommandContext ctx, Entity e, Entity other)
+    {
+        var def = DefOf(other);
+        var keys = def == null ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : Params(def).Select(p => p.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var cls = (string?)def?["ifcClass"] ?? InstanceClass;
+        foreach (var x in ctx.Model.RelatedOf(e.Id, IfcClass.RelDefinesByType).ToList())
+        {
+            ctx.Relate(IfcClass.RelDefinesByType, other.Id, x.Id);
+            if (!IsInstance(x)) continue;
+            var xa = x.CloneAttrs();
+            if (cls == x.Class) xa.Remove("exportAs"); else xa["exportAs"] = cls;
+            if (xa["values"] is JsonObject values)
+            {
+                foreach (var k in values.Select(v => v.Key).Where(k => !keys.Contains(k)).ToList()) values.Remove(k);
+                if (values.Count == 0) xa.Remove("values");
+            }
+            if (xa["size"] != null && SizeOf(def, x.Str("size")) == null) xa.Remove("size");
+            ctx.Replace(x.With(attrs: xa));
+        }
+        foreach (var by in ctx.Model.AnyOrder.Where(x => x.Id != e.Id && Names(x.Attrs, e.Id)).ToList())
+            ctx.Replace(by.With(attrs: (JsonObject)Renamed(by.Attrs, e.Id, other.Id)));
+    }
+
+    /// <summary>
+    /// What else names a part by its id in its attributes (a device type drawn with it, another part's definition), those in
+    /// <paramref name="leaving"/> left out: the first, null when nothing does.
+    /// </summary>
+    public static Entity? NamedBy(IModelView m, Entity part, IReadOnlySet<string>? leaving = null) =>
+        m.AnyOrder.FirstOrDefault(x => x.Id != part.Id && leaving?.Contains(x.Id) != true && Names(x.Attrs, part.Id));
+
+    /// <summary>Whether a value holds <paramref name="id"/> as one of its strings (whole, not inside another).</summary>
+    static bool Names(JsonNode? n, string id) => n switch
+    {
+        JsonObject o => o.Any(kv => Names(kv.Value, id)),
+        JsonArray a => a.Any(x => Names(x, id)),
+        JsonValue v => v.TryGetValue<string>(out var s) && s == id,
+        _ => false,
+    };
+
+    /// <summary>A copy of a value with each string <paramref name="from"/> made <paramref name="to"/>.</summary>
+    static JsonNode Renamed(JsonNode n, string from, string to) => n switch
+    {
+        JsonObject o => new JsonObject(o.Select(kv => KeyValuePair.Create(kv.Key, kv.Value == null ? null : (JsonNode?)Renamed(kv.Value, from, to)))),
+        JsonArray a => new JsonArray([.. a.Select(x => x == null ? null : Renamed(x, from, to))]),
+        JsonValue v when v.TryGetValue<string>(out var s) && s == from => JsonValue.Create(to),
+        _ => n.DeepClone(),
+    };
+
+    /// <summary>
+    /// Purge unused parts (forum topic 451, item 4): every part no object is of and nothing names, taken out in one step (a part
+    /// named only by one going too goes with it). Their names, sorted.
+    /// </summary>
+    public static JsonNode Purge(ICommandContext ctx)
+    {
+        var parts = ctx.Model.OfClass(TypeClass).Where(e => DefOf(e) != null).ToList();
+        var going = new HashSet<string>();
+        for (var changed = true; changed;)
+        {
+            changed = false;
+            foreach (var p in parts)
+                if (!going.Contains(p.Id) && Uses(ctx.Model, p) == 0 && NamedBy(ctx.Model, p, going) == null) { going.Add(p.Id); changed = true; }
+        }
+        var names = parts.Where(p => going.Contains(p.Id)).Select(p => p.Name).Order(StringComparer.OrdinalIgnoreCase).ToList();
+        foreach (var id in going) ctx.Remove(id);
+        return new JsonObject { ["removed"] = new JsonArray([.. names.Select(n => (JsonNode)n)]) };
     }
 
     /// <summary>A part placed: {storeyId, at: [x, y], z?, rotation?, mirror?, values?}.</summary>
@@ -1084,7 +1164,10 @@ public static class Parts
             if (a["def"] != null) PartKeys.Refuse(a["def"], DefOf(e));
             return Update(ctx, a, e);
         });
-        r.Command("deletePart", "Delete part", (ctx, a) => Delete(ctx, Require(ctx.Model, (string?)a["id"], withDef: false)));
+        // catalogue replaceWith: another part's id: the part's objects are of that one then (their ids kept), and what named it (a device type drawn with it) names that one; without it, a part in use is refused.
+        r.Command("deletePart", "Delete part", (ctx, a) => Delete(ctx, Require(ctx.Model, (string?)a["id"], withDef: false), (string?)a["replaceWith"] is { Length: > 0 } w ? w : null));
+        // Every part nothing uses (no object of it, nothing naming it), taken out at once: {removed: [names]}.
+        r.Command("purgeParts", "Purge unused parts", (ctx, _) => Purge(ctx));
         // A part placed: {typeId, storeyId, at: [x, y], z?, rotation?, mirror?, values?}.
         // into: a placed part's id, or "auto": the part placed is inserted into that one's assembly, or the one its point falls in
         // (decision 1233: a shelf's pin holes clicked into a carcass, as a door is clicked into its wall); none there, it stands alone.

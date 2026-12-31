@@ -30,7 +30,7 @@ import { holdCompound } from './snapCompound';
 /** What holds an aimed point that no object snap took: the ortho line from the base (on, or Shift held), a polar angle from the base, or a tracking guide through an acquired point. */
 export type AimLock = 'ortho' | 'polar' | 'tracking' | 'parallel' | 'tangent' | 'own';
 
-export interface Aimed { /** The pointer's own point, before any snap: what a pick step's click takes (decision 1791). */ raw?: Vec2; point: Vec2; kind: 'point' | 'grid' | 'free'; mode?: SnapMode; guides: Guide[]; lock?: AimLock; /** The drafted shape the object snap took the point from (its id), when it is one. */ shapeId?: string; /** With a parallel or tangent lock: the drafted side or curve that holds it. */ to?: Ref; /** An object snap at a point of its own (an end, a middle, a crossing), not slid along a line: what is placed along a wall goes there exactly (forum topic 226). */ exact?: boolean }
+export interface Aimed { /** The pointer's own point, before any snap: what a pick step's click takes (decision 1791). */ raw?: Vec2; point: Vec2; kind: 'point' | 'grid' | 'free'; mode?: SnapMode; guides: Guide[]; lock?: AimLock; /** The drafted shape the object snap took the point from (its id), when it is one. */ shapeId?: string; /** With a parallel or tangent lock: the drafted side or curve that holds it. */ to?: Ref; /** An object snap at a point of its own (an end, a middle, a crossing), not slid along a line: what is placed along a wall goes there exactly (forum topic 226). */ exact?: boolean; /** A tool's own point taken before every other snap (an MEP port, forum topic 451): its name, which its marker shows. */ named?: string }
 
 /**
  * The aim's rule, with the snap already found: an object snap (other than

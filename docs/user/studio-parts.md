@@ -212,7 +212,7 @@ The browser's **Library** tab (it was called Catalog) lists the parts under the 
 ![The Library's parts: the project's parts as cards](shots/parts-library.webp)
 
 - **New part** makes one and opens it in the Parts editor.
-- On a card: **Place** (also a click on the card) puts it in hand to place, **Open in Parts editor** edits it, **Duplicate** makes a copy to change, and **Save to library** keeps it on this computer as a `.lapinpart` file.
+- On a card: **Place** (also a click on the card) puts it in hand to place, **Open in Parts editor** edits it, **Duplicate** makes a copy to change, and **Save to library** keeps it on this computer as a `.lapinpart` file. **Delete** takes the part out of the project; a part in use (objects of it, or a device type drawn with it) asks for another part to take its place, and its objects keep their ids. **Purge unused**, beside **New part**, deletes at once every part nothing uses. Each is one undo step.
 - Under **From the libraries**, the kept parts (and those of the firm's folders and of extensions) have the same picture and a **Place** button: the part is added to the project and put in hand at once.
 
 A part nobody placed is edited on a **temporary object**, which goes when the editor closes; the part stays.

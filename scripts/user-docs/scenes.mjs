@@ -10372,6 +10372,58 @@ export const scenes = [
     },
   },
   {
+    // Ports first (forum topic 451, item 2): two flush boxes in the front wall; with Run on, the cursor near a box's port snaps
+    // there before the wall with the port's name beside it, and the run drawn port to port connects both ends; Port names writes
+    // every port's name in 3D.
+    id: 'mep-ports-first',
+    touches: ['mep'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      await t.button('MEP', { exact: true });
+      const b1 = await t.cmd('mep.placeDevice', { kind: 'box3', storeyId: storey, x: 1.5, y: 0.4, host: 'wall' });
+      const b2 = await t.cmd('mep.placeDevice', { kind: 'box3', storeyId: storey, x: 4.5, y: 0.4, host: 'wall' });
+      await t.page.evaluate(async (id) => (await import('/src/modules/mep/prefs.ts')).setMep({ systemId: id, direct: true }), b1.systemId);
+      const net = await t.page.evaluate(async () => (await import('/src/engine/session.ts')).query('mep.network', {}));
+      const portOf = (id) => net.flatMap((s) => s.nodes).find((n) => n.id === id)?.ports.find((p) => p.key === 'top');
+      const [p1, p2] = [portOf(b1.id), portOf(b2.id)];
+      t.expect(!!p1 && !!p2, 'both boxes have a top port');
+      await t.ui({ keyPlan: false });
+      await t.wait(800);
+      await t.fit();
+      await t.tool('mep.run');
+      // Hovered a little off the port, over the wall: the port wins, named.
+      const hover = async (p) => { const [px, py] = await t.planPoint(p.at[0] + 0.06, p.at[1] - 0.05); await t.page.mouse.move(px, py, { steps: 4 }); await t.wait(400); return [px, py]; };
+      let at = await hover(p1);
+      t.expect(await t.page.locator('[data-testid=snap-port]').count() === 1, 'the port snap shows by the port, over the wall');
+      await t.page.mouse.click(at[0], at[1]);
+      await t.wait(250);
+      at = await hover(p2);
+      t.expect(await t.page.locator('[data-testid=snap-port]').count() === 1, 'the second box\'s port snaps too');
+      await t.shot('mep-port-snap', { of: '[data-testid=plan]', pad: 0 });
+      await t.page.mouse.click(at[0], at[1]);
+      await t.wait(250);
+      await t.keys('Enter');
+      await t.ui({ tool: null });
+      let run = null;
+      for (let i = 0; i < 40 && !run; i++) {
+        await t.wait(100);
+        const n2 = await t.page.evaluate(async () => (await import('/src/engine/session.ts')).query('mep.network', {}));
+        run = n2.flatMap((s) => s.runs).find((r) => r.start?.nodeId === b1.id && r.end?.nodeId === b2.id);
+      }
+      t.expect(!!run, 'the run drawn on the two ports connects both boxes');
+      await open3d(t);
+      await t.tool('mep.portNames');
+      await t.page.evaluate(async ([target, azimuth, pitch, distance]) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target, azimuth, pitch, distance }, false), [{ x: 3, y: 0.4, z: 0.4 }, -Math.PI * 0.5, -0.15, 4.5]);
+      await t.wait(1500);
+      t.expect(await t.page.locator('[data-testid=mep-port-names] .mep-port-name').count() >= 4, 'Port names writes the boxes\' port names in 3D');
+      await t.shot('mep-port-names-3d', { of: '[data-testid=view3d]', pad: 0 });
+      await t.tool('mep.portNames');
+      t.expect(await t.page.locator('[data-testid=mep-port-names]').count() === 0, 'Port names again hides them');
+      await t.ui({ view: 'plan', keyPlan: true });
+    },
+  },
+  {
     // MEP symbols… (docs/user/mep.md, MEP symbols): a symbol drawn by the user given to the valve, the project's set made for it in
     // the same step, every other role drawn by Lapin's ISO 4067 / IEC 60617 set; the dialog lists each role's symbol and where from.
     id: 'mep-symbols',

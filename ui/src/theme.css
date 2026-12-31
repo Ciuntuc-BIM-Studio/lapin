@@ -1997,6 +1997,12 @@ button.mode-chip:hover { color: var(--accent); }
 .face-sketch .sketch-end { fill: #2f9e6a; }
 .face-sketch .sketch-mid { fill: #19a4c9; }
 .face-sketch .sketch-edge { fill: #d33a2c; }
+/* Port names in 3D (forum topic 451): each port's key beside a small dot, a taken one greyed. */
+.mep-port-names { position: absolute; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+.mep-port-name { position: absolute; transform: translate(6px, -50%); font-size: 10px; line-height: 1.2; padding: 0 3px; border-radius: 3px; background: var(--hud); color: var(--text); border: 1px solid #c77d1a; white-space: nowrap; }
+.mep-port-name::before { content: ''; position: absolute; left: -7px; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: #c77d1a; }
+.mep-port-name.taken { opacity: 0.6; border-color: var(--border, #999); }
+.cad-snap.cad-snap-port circle, .cad-snap.cad-snap-port path { fill: none; stroke: #c77d1a; }
 .face-sketch-snap-name.red { border-color: #d33a2c; } .face-sketch-snap-name.green { border-color: #2b9a3b; } .face-sketch-snap-name.blue { border-color: #2f62d8; } .face-sketch-snap-name.magenta { border-color: #c23cc2; }
 .axis-drag-options { display: inline-flex; gap: 4px; }
 

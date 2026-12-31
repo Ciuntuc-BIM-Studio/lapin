@@ -73,6 +73,13 @@ public sealed class Boxes : IElementUpdate, IDeletion
         if (On(before, "bottom") != On(after, "bottom") || On(before, "top") != On(after, "top")) Reconcile(ctx, after);
     }
 
+    /// <summary>A part something else is drawn with (a device type's body, forum topic 451) stays, as a type in use does.</summary>
+    public void Check(IModelView m, Entity e, IReadOnlySet<string> deleting)
+    {
+        if (e.Class == Parts.TypeClass && Parts.NamedBy(m, e, deleting) is { } by)
+            throw new CommandException($"„{e.Name}” is used by „{by.Name}”: delete it first, or choose a part to take its place.");
+    }
+
     /// <summary>A box goes with its bottom, top and assembly; a bottom or top deleted is switched off on its box.</summary>
     public bool Delete(ICommandContext ctx, string id)
     {

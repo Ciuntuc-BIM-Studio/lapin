@@ -197,11 +197,20 @@ export interface ToolDef {
   typed?: TypedTool;
   /** Points it snaps to in a plan besides what the plan shows, given the plan's storey (a pad footing: the columns of the storey above, decision 507). */
   snapPoints?: (storeyId: string | null) => Vec2[];
+  /**
+   * Points that win over every other snap within reach while its gesture is on, in plans and in 3D, taken even where something
+   * stands in front of them in 3D (an MEP run's ports, forum topic 451): each its place in the model, the name its marker shows
+   * and its storey (a plan offers those of its own storey, and those of none).
+   */
+  priorityPoints?: () => readonly PriorityPoint[];
   /** The tool places by an insertion anchor (forum topic 226): all nine points of the element's box, or the three along a wall (a door, a window). F4 steps it; its selector is in the bar. */
   anchor?: 'box' | 'along';
   /** The tool whose anchor this one places by, when not its own: the Opening tool's, the kind it puts (a door's, a wall opening's), so F4 steps what the bar shows. */
   anchorTool?: string;
 }
+
+/** A point a tool snaps to before anything else (ToolDef.priorityPoints): where it is in the model, its marker's name, its storey. */
+export interface PriorityPoint { at: { x: number; y: number; z: number }; label: string; storeyId?: string | null }
 
 /** A tool's types, for a quick slot holding the tool with one of them and for the catalog (decision 263). */
 export interface TypedTool {
