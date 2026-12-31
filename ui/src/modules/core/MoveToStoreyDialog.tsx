@@ -10,6 +10,19 @@ import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { storeys } from '../../engine/model';
+import { membersOf } from '../../platform/groups';
+
+type Session = ReturnType<typeof useSession.getState>;
+
+/**
+ * What the selection can move, and the storeys it is on now: elements on a storey (a door or window goes with its wall, which the
+ * engine checks), and groups, which go as their members (an imported mesh's group, classed or not: forum topics 602, 657).
+ */
+export function movable(selected: readonly string[], nodes: Session['nodes'], relations: Session['relations']): { ids: string[]; current: Set<string> } {
+  const ids = selected.filter((id) => nodes.get(id)?.storeyId || nodes.get(id)?.type === 'IfcGroup');
+  const current = new Set(ids.map((id) => nodes.get(id)!.storeyId ?? membersOf(id, relations).map((m) => nodes.get(m)?.storeyId).find((x) => !!x)).filter((s): s is string => !!s));
+  return { ids, current };
+}
 
 export function MoveToStoreyDialog() {
   const nodes = useSession((s) => s.nodes);
@@ -17,9 +30,7 @@ export function MoveToStoreyDialog() {
   const error = useSession((s) => s.error);
   const selected = useUi((s) => s.selected);
   const all = storeys({ nodes, relations });
-  // What can move: elements on a storey (a door or window goes with its wall, which the engine checks).
-  const ids = selected.filter((id) => nodes.get(id)?.storeyId);
-  const current = new Set(ids.map((id) => nodes.get(id)!.storeyId));
+  const { ids, current } = movable(selected, nodes, relations);
   const [target, setTarget] = useState(all.find((s) => !current.has(s.id))?.id ?? all[0]?.id ?? '');
   const [keep, setKeep] = useState<'storey' | 'world'>('storey');
   const close = () => useUi.setState({ dialog: null });
