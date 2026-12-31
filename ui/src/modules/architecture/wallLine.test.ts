@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bandsOf, lineLeft, mirrorBands, mirrorLine, wallGhost } from './wallLine';
-import { drawsFlipped, onCoreCentre, rememberFromStored, wallLineArgs } from './prefs';
+import { drawsFlipped, onCoreCentre, rememberFromStored, spaceFlipped, wallLineArgs } from './prefs';
 
 // The engine's test wall (WallReferenceLineTests): 100 insulation outside, a 250 core, 15 plaster. Drawn along +x, its axis on
 // the core's centre: the insulation (exterior) to the right, from −0.225 to −0.125, the plaster to the left up to 0.14.
@@ -59,11 +59,15 @@ describe('the line a wall is drawn on, and Space (decision 692)', () => {
     const path = { a: { x: 0, y: 0 }, b: { x: 4, y: 0 }, rise: 0 };
     const ys = wallGhost(path, m, 0).flat().map((p) => Math.round(p.y * 1e6) / 1e6);
     expect([Math.min(...ys), Math.max(...ys)]).toEqual([-0.14, 0.225]);
-    // What addWall is told: flip only while flipped on the core's centre; a face keeps its own Space.
+    // What addWall is told: flip while the exterior is on the left (Space on the core's centre, the bar's Exterior button on any
+    // line: forum topic 598); a face keeps its own Space (the line on the other side), so only the core's centre lights Other side.
     expect(wallLineArgs({ line: 'core', lineOffset: 0, remember: false, flipped: true })).toEqual({ flip: true });
     expect(wallLineArgs({ line: 'core', lineOffset: 0, remember: false, flipped: false })).toEqual({});
-    expect(wallLineArgs({ line: 'exterior', lineOffset: 0, remember: false, flipped: true })).toEqual({ reference: 'exterior' });
-    expect(drawsFlipped({ line: 'exterior', lineOffset: 0, flipped: true })).toBe(false);
+    expect(wallLineArgs({ line: 'exterior', lineOffset: 0, remember: false, flipped: true })).toEqual({ reference: 'exterior', flip: true });
+    expect(wallLineArgs({ line: 'exterior', lineOffset: 0, remember: false, flipped: false })).toEqual({ reference: 'exterior' });
+    expect(drawsFlipped({ line: 'exterior', lineOffset: 0, flipped: true })).toBe(true);
+    expect(spaceFlipped({ line: 'exterior', lineOffset: 0, flipped: true })).toBe(false);
+    expect(spaceFlipped({ line: 'core', lineOffset: 0, flipped: true })).toBe(true);
   });
 
   it('the ghost lies on the side of the line the wall will be built: left of an exterior face, right of an interior one', () => {

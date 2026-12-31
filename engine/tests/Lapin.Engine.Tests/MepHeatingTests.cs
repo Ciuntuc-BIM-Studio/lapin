@@ -131,6 +131,15 @@ public sealed class MepHeatingTests
         var grid = new HeatLossSchedule().Grid(new ModelQuery(f.Model));
         Assert.Equal(2, grid.Rows.Count);
         Assert.Equal("Total", grid.Rows[^1][0]);
+        // The whole-project answers kept for scripts (the interface asks per element): every room's loss, every system's result.
+        var loss = f.Session.Query("mep.heatLoss", new JsonObject())!.AsArray();
+        var mine = loss.Single(x => (string?)x!["id"] == room)!;
+        Assert.Equal(Math.Round(Room().Load, 1), (double)mine["load"]!, 6);
+        Assert.Equal(rad, (string?)mine["emitters"]![0]);
+        var heating = f.Session.Query("mep.heating", new JsonObject { ["systemId"] = s })!.AsArray();
+        Assert.Equal(boiler, (string?)Assert.Single(heating)!["source"]);
+        Assert.Single(f.Session.Query("mep.heating", new JsonObject())!.AsArray());
+        Assert.Throws<CommandException>(() => f.Session.Query("mep.heating", new JsonObject { ["systemId"] = room }));
     }
 
     [Fact]

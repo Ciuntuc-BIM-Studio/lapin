@@ -30,7 +30,7 @@ export function AnchorPicker({ tool, kind }: { tool: string; kind: AnchorKind })
         const on = a.h === cur.h && (kind === 'along' || a.v === cur.v);
         const name = kind === 'box' ? NAMES[`${a.h},${a.v}`] : ALONG_NAMES[a.h];
         return (
-          <button key={`${a.h},${a.v}`} type="button" className={`anchor-cell${on ? ' on' : ''}`} aria-pressed={on} data-anchor={`${a.h},${a.v}`} title={t(name)}
+          <button key={`${a.h},${a.v}`} type="button" className={`anchor-cell${on ? ' on' : ''}`} aria-pressed={on} data-anchor={`${a.h},${a.v}`} title={t(name)} aria-label={t(name)}
             onClick={() => setAnchor(tool, a, kind)}><span className="anchor-dot" /></button>
         );
       })}

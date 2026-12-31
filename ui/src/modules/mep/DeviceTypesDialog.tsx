@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Copy, Plus, Puzzle, X } from 'lucide-react';
+import { Copy, Plus, Puzzle, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { roles } from './network';
@@ -14,6 +14,8 @@ import { backdropClose } from '../../shell/Dialog';
 import { LengthField } from '../../shell/cells';
 import { listSymbols } from '../core/symbols/symbols';
 import { create } from 'zustand';
+import type { NodeDto } from '../../engine/protocol';
+import { confirmAction, phrase } from '../../shell/prompts';
 
 export interface DeviceKindInfo { key: string; label: string; role: string; mounting: string; spec: Record<string, unknown> }
 export const deviceKinds = (): DeviceKindInfo[] => (useSession.getState().info?.catalogs['mep.deviceKinds'] as unknown as DeviceKindInfo[] | undefined) ?? [];
@@ -49,13 +51,14 @@ export function DeviceTypesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Device types" data-dialog="mep-device-types" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Device types</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Device types</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
             <select data-field="device-type" value={chosen?.id ?? ''} onChange={(e) => useDeviceTypesDialog.setState({ typeId: e.target.value })}>
               {types.map((t) => <option key={t.id} value={t.id} data-no-i18n>{t.name}</option>)}
             </select>
             {chosen && <button type="button" className="btn small" onClick={() => void execute('mep.duplicateDeviceType', { id: chosen.id }).then(made)}><Copy size={13} /> Duplicate</button>}
+            {chosen && <DeleteType type={chosen} types={types} />}
             <select value={kind} data-field="device-kind" title="The kind of a new type" onChange={(e) => setKind(e.target.value)}>
               {deviceKinds().map((k) => <option key={k.key} value={k.key}>{k.label}</option>)}
             </select>
@@ -124,6 +127,62 @@ export function DeviceTypesDialog() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** How many devices are of a type. */
+export const typeUses = (relations: Iterable<{ class: string; relating: string; related: string[] }>, typeId: string): number => {
+  let n = 0;
+  for (const r of relations) if (r.class === 'IfcRelDefinesByType' && r.relating === typeId) n += r.related.length;
+  return n;
+};
+
+/** The role a type's devices are (a custom node's own, else its kind's). */
+export const roleOfType = (t: NodeDto): string | undefined => {
+  const spec = (t.props.spec ?? {}) as Record<string, unknown>;
+  return spec.kind === 'node' ? String(spec.role ?? '') : deviceKinds().find((k) => k.key === spec.kind)?.role;
+};
+
+/**
+ * Delete a type made by mistake (forum topic 451, item 3): one nothing uses goes after a confirmation; one in use asks for a type
+ * of its role to take its devices, then goes, one undo step.
+ */
+function DeleteType({ type, types }: { type: NodeDto; types: NodeDto[] }) {
+  const relations = useSession((s) => s.relations);
+  const used = typeUses(relations.values(), type.id);
+  const role = roleOfType(type);
+  const others = types.filter((x) => x.id !== type.id && roleOfType(x) === role);
+  const [asking, setAsking] = useState(false);
+  const [into, setInto] = useState('');
+  useEffect(() => { setAsking(false); setInto(''); }, [type.id]);
+  const gone = () => useDeviceTypesDialog.setState({ typeId: null });
+  const remove = async () => {
+    if (used > 0) { setAsking(true); return; }
+    if (!(await confirmAction('Delete the type „{name}”? Undo brings it back.', { name: type.name }))) return;
+    await execute('mep.deleteDeviceType', { id: type.id });
+    if (!useSession.getState().error) gone();
+  };
+  const replace = async () => {
+    if (!into) return;
+    await execute('mep.deleteDeviceType', { id: type.id, replaceWith: into });
+    if (!useSession.getState().error) { setAsking(false); useDeviceTypesDialog.setState({ typeId: into }); }
+  };
+  return (
+    <>
+      <button type="button" className="btn small" data-delete-device-type title="Delete the type: one in use asks for a type to take its devices" onClick={() => void remove()}><Trash2 size={13} /> Delete</button>
+      {asking && (
+        <span className="row" style={{ gap: 6 }} data-replace-device-type>
+          <span className="muted small">{phrase('Used by {n} devices. Replace with', { n: used })}</span>
+          <select value={into} data-field="device-type-replace" onChange={(e) => setInto(e.target.value)}>
+            <option value="">A type of the same role…</option>
+            {others.map((x) => <option key={x.id} value={x.id} data-no-i18n>{x.name}</option>)}
+          </select>
+          <button type="button" className="btn small" disabled={!into} data-confirm-replace onClick={() => void replace()}>Replace and delete</button>
+          <button type="button" className="btn small" onClick={() => setAsking(false)}>Cancel</button>
+          {others.length === 0 && <span className="muted small">No other type of its role: make one (New type or Duplicate) first.</span>}
+        </span>
+      )}
+    </>
   );
 }
 

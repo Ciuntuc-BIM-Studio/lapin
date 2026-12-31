@@ -8,7 +8,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { useUi, notify } from '../../app/store';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { engine } from '../../engine/session';
 import { begin, end } from '../../engine/ifcImport';
 import { t } from '../../i18n';
@@ -114,7 +114,7 @@ export function ArchicadReceiveDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Receive from Archicad" data-testid="archicad-receive" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Receive from Archicad</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Receive from Archicad</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {list === null ? <p className="muted">Looking for Archicad…</p> : list.length === 0 ? (
             <div data-testid="archicad-none">
@@ -191,11 +191,11 @@ export function ArchicadReceiveDialog() {
           )}
           {error && <p className="error small" data-testid="archicad-error" data-no-i18n>{error}</p>}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <span className="grow" />
           <button type="button" onClick={close}>{received ? 'Close' : 'Cancel'}</button>
           <button type="button" className="btn primary" data-action="archicad-receive" disabled={busy || !chosen?.ok} onClick={() => void doReceive()}>{busy ? 'Receiving…' : 'Receive'}</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

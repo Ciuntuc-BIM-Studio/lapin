@@ -7,6 +7,8 @@ describe('propsTabOf', () => {
   it('puts a column\'s Structure section (its type, size and material) on Model (3D), the analysis on Data / Info', () => {
     // Report 241: the type of a column was only under Data / Info.
     expect(propsTabOf('structure')).toBe('model');
+    // A plan region's cut height and range open with it (forum topic 635).
+    expect(propsTabOf('planRegion')).toBe('model');
     expect(propsTabOf('structural')).toBe('data');
     expect(propsTabOf('analysis')).toBe('data');
     expect(propsTabOf('hatchOrigin')).toBe('view');

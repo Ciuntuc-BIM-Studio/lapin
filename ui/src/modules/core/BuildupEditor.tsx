@@ -74,7 +74,7 @@ export function BuildupEditor({ entry, onClose }: { entry: BuildupEntry; onClose
                 <optgroup label="Element">{ELEMENT_FIELDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</optgroup>
                 {systems.length > 0 && <optgroup label="Classification">{classificationFields(systems).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</optgroup>}
               </select>
-              <button type="button" className="btn mini" data-field="tag-line-optional" title="Make the selection an optional part: dropped where a field in it is empty" onClick={() => edit((t, s, x) => wrapOptional(t, s, x))}>[ ]</button>
+              <button type="button" className="btn mini" data-field="tag-line-optional" title="Make the selection an optional part: dropped where a field in it is empty" aria-label="Make the selection an optional part: dropped where a field in it is empty" onClick={() => edit((t, s, x) => wrapOptional(t, s, x))}>[ ]</button>
             </div>
             {!ok && <span className="error-text small">A bracket is not closed.</span>}
           </dd>

@@ -28,8 +28,9 @@ export const VOLUME_UNITS: VolumeUnit[] = ['m3', 'ft3', 'yd3'];
 /** The scales an imperial project's views offer when it names none of its own (the engine's ScaleNotation.ImperialDefaults). */
 export const IMPERIAL_VIEW_SCALES = [1, 4, 8, 12, 16, 24, 32, 48, 64, 96, 120, 128, 192, 240, 360, 480, 600, 720, 1200];
 
-interface Standards { units: Unit; lineCap: 'round' | 'square'; areaRounding: AreaStep; scales: number[]; areaUnit: AreaUnit | null; volumeUnit: VolumeUnit | null }
-export const useStandards = create<Standards>(() => ({ units: 'mm', lineCap: 'round', areaRounding: null, scales: DEFAULT_VIEW_SCALES, areaUnit: null, volumeUnit: null }));
+/** `slopeInput` (forum topic 646): the unit roofs' pitches are typed in, degrees or percent; the model keeps degrees. */
+interface Standards { units: Unit; lineCap: 'round' | 'square'; areaRounding: AreaStep; scales: number[]; areaUnit: AreaUnit | null; volumeUnit: VolumeUnit | null; slopeInput: 'deg' | 'percent' }
+export const useStandards = create<Standards>(() => ({ units: 'mm', lineCap: 'round', areaRounding: null, scales: DEFAULT_VIEW_SCALES, areaUnit: null, volumeUnit: null, slopeInput: 'deg' }));
 
 export const unit = (): Unit => useStandards.getState().units;
 /** The unit's label after a shown length ('' for imperial, which carries its own marks). */

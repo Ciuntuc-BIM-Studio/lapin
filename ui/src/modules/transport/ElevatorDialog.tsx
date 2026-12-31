@@ -18,7 +18,7 @@ import { execute, query, useSession } from '../../engine/session';
 import { fieldShown, type FieldDescriptor } from '../../engine/protocol';
 import { relatingOf } from '../../engine/model';
 import { t, useLang } from '../../i18n';
-import { CLASS, DOOR_ANGLES, TUBE_PRESETS, groupStyles, isVacuum, itemPath, landingAngle, planBox, setLandingAngle, stopsBetween, styleAbout, toggleStop, useElevatorDialog, type ElevatorStyle, type OwnStyle, type Preview } from './elevator';
+import { CLASS, DOOR_ANGLES, TUBE_PRESETS, groupStyles, isVacuum, itemPath, landingAngle, planBox, setLandingAngle, shaftSize, stopsBetween, styleAbout, toggleStop, useElevatorDialog, type ElevatorStyle, type OwnStyle, type Preview } from './elevator';
 
 interface Draft { style?: string; attrs: Record<string, unknown> }
 
@@ -29,7 +29,7 @@ type Tab = (typeof TABS)[number][0];
 const FIELDS: Record<Tab, string[]> = {
   car: ['drive', 'load', 'persons', 'speed', 'accessible', 'tubeDiameter', 'cabinDiameter', 'cabinWidth', 'cabinDepth', 'cabinHeight', 'glass', 'tubeMaterial', 'tubeColor', 'cabinColor', 'fireFighting', 'fireExit'],
   doors: ['entrances', 'doorKind', 'doorWidth', 'doorHeight', 'doorOpening', 'doorPanels', 'doorFrame', 'cabinDoor', 'doorAngle'],
-  shaft: ['counterweight', 'jackSide', 'pit', 'headroom', 'machineRoom', 'shaftGlass', 'shaftThickness', 'columns', 'columnSize', 'frameColor', 'ringBeamHeight', 'headUnitHeight', 'baseRingHeight', 'rotation'],
+  shaft: ['shaftWidth', 'shaftDepth', 'counterweight', 'jackSide', 'pit', 'headroom', 'machineRoom', 'shaftGlass', 'shaftThickness', 'columns', 'columnSize', 'frameColor', 'ringBeamHeight', 'headUnitHeight', 'baseRingHeight', 'rotation'],
 };
 
 const FILL: Record<string, string> = { shaft: '#b8b4ad', machine: '#c9c4bb', cabin: '#e4e8ec', door: '#8d959d', weight: '#5d646c', tube: '#9cc8e8', frame: '#2b2f33' };
@@ -147,6 +147,18 @@ export function ElevatorDialog() {
 
   const rows = FIELDS[tab].filter((k) => fields.has(k) && fieldShown(fields.get(k)!, props)).map((k) => {
     const f = fields.get(k)!;
+    // The shaft's own size (report #389): shown as the car's until typed, back to the car's with a click.
+    if (k === 'shaftWidth' || k === 'shaftDepth') {
+      const size = shaftSize(props, preview?.suggested, k);
+      return (
+        <label key={k} className="field-line roof-field" data-field={k}><span className="eyebrow">{f.label}</span>
+          <span className="row" style={{ gap: 4, alignItems: 'center' }}>
+            <FieldInput f={f} value={size.value} onChange={(v) => set(k, v)} />
+            {size.own && <button type="button" className="icon mini" data-action={`elevator-${k}-from-car`} title="Size the shaft from the car and its drive again" aria-label="From the car" onClick={() => set(k, null)}><RotateCcw size={12} /></button>}
+          </span>
+        </label>
+      );
+    }
     return (
       <label key={k} className="field-line roof-field"><span className="eyebrow">{f.label}</span>
         <FieldInput f={f} value={value(k)} onChange={(v) => set(k, v)} />
@@ -166,7 +178,7 @@ export function ElevatorDialog() {
       <div className="dialog wide roof-dialog elevator-dialog">
         <header className="dialog-head">
           <span className="panel-title">Elevator configurator <span className="muted small" data-no-i18n>· {node.name}</span></span>
-          <button type="button" className="icon" onClick={async () => { if (!dirty || await confirmAction(t('Close without applying the changes?'))) close(); }} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={async () => { if (!dirty || await confirmAction(t('Close without applying the changes?'))) close(); }} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <div className="type-list roof-styles">
@@ -179,8 +191,8 @@ export function ElevatorDialog() {
                   <span className="grow" data-no-i18n>{s.label}</span>
                   <span className="muted small" data-no-i18n>{styleAbout(s.attrs)}</span>
                 </button>
-                <button type="button" className="icon mini" title="Rename" onClick={async () => { const n = await promptText(t('Name of the elevator style'), s.label); if (n?.trim()) void execute('transport.renameStyle', { styleId: s.id, name: n }); }}><Pencil size={12} /></button>
-                <button type="button" className="icon mini" title="Delete the style (its elevators keep how they are)" onClick={async () => { if (await confirmAction(t('Delete this elevator style? Its elevators keep how they are.'))) void execute('transport.deleteStyle', { styleId: s.id }); }}><Trash2 size={12} /></button>
+                <button type="button" className="icon mini" title="Rename" aria-label="Rename" onClick={async () => { const n = await promptText(t('Name of the elevator style'), s.label); if (n?.trim()) void execute('transport.renameStyle', { styleId: s.id, name: n }); }}><Pencil size={12} /></button>
+                <button type="button" className="icon mini" title="Delete the style (its elevators keep how they are)" aria-label="Delete the style (its elevators keep how they are)" onClick={async () => { if (await confirmAction(t('Delete this elevator style? Its elevators keep how they are.'))) void execute('transport.deleteStyle', { styleId: s.id }); }}><Trash2 size={12} /></button>
               </div>
             ))}
             {groupStyles(styles).map(([group, list]) => (
@@ -252,7 +264,8 @@ export function ElevatorDialog() {
                 {preview?.problem && <p className="error-text" data-no-i18n>{preview.problem}</p>}
                 {preview?.checks && preview.checks.length > 0 && (
                   <ul className="elevator-checks small" data-no-i18n>
-                    {preview.checks.map((c) => <li key={c}><AlertTriangle size={12} /> {c}</li>)}
+                    {/* The engine's words, put in the interface's language by its phrases and patterns (decision 4914). */}
+                    {preview.checks.map((c) => <li key={c}><AlertTriangle size={12} /> {t(c)}</li>)}
                   </ul>
                 )}
                 {preview?.checks && preview.checks.length === 0 && !preview.indicative && <p className="small ok-text">Meets EN 81-20 and EN 81-70 as configured.</p>}
@@ -264,7 +277,7 @@ export function ElevatorDialog() {
                 )}
               </div>
               <div className="row joinery-actions">
-                <span className="muted small grow">{dirty ? (draft.style ? `${styles.find((s) => s.id === draft.style)?.label ?? own.find((s) => s.id === draft.style)?.label ?? draft.style}${Object.keys(draft.attrs).length ? ', changed by hand' : ''}` : 'Changed, not applied yet') : ''}</span>
+                <span className="muted small grow">{dirty ? (draft.style ? `${t(styles.find((s) => s.id === draft.style)?.label ?? '') || own.find((s) => s.id === draft.style)?.label || draft.style}${Object.keys(draft.attrs).length ? ', changed by hand' : ''}` : 'Changed, not applied yet') : ''}</span>
                 <button type="button" className="btn" disabled={!dirty} onClick={() => setDraft({ attrs: {} })}><RotateCcw size={14} />Reset</button>
                 {ownStyle && <button type="button" className="btn" disabled={Boolean(preview?.problem)} title="Save the elevator as it is configured into its style; every elevator of the style follows" onClick={() => void updateStyle()}><Save size={14} />Update style</button>}
                 <button type="button" className="btn" disabled={Boolean(preview?.problem)} title="Save the elevator as it is configured as a style of the project" onClick={() => void saveAs()}><Save size={14} />Save as style…</button>

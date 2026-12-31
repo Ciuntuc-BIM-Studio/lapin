@@ -36,7 +36,7 @@ export function PlantCatalogueDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div className="dialog wide plant-catalogue" role="dialog" aria-label="More species" data-testid="plant-catalogue" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">More species</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">More species</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body plant-catalogue-body">
           {!cat ? <p className="muted">No extension adds species to the planting library.</p> : (
             <>

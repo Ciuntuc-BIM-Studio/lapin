@@ -96,6 +96,67 @@ Keys read further away than the catalogue looks are not listed; the command stil
 
 An argument that holds more than its name and type say carries a note (`// catalogue <key>: …` lines beside the code that reads it, served as the argument's `doc`), which is in the call's docstring and the stubs: `help(lapin.architecture.update_roof)` tells what `attrs.layers` takes. What a command or query gives back, where its source says (`// catalogue returns: …` lines; the scan module's say it for all of theirs), is the entry's `returns`, at the end of the docstring: `help(lapin.scan.detect)`.
 
+What a command or query does, where its source says it (`// catalogue description: …` on the lines just above its registration), is its `description`, at the head of its docstring and in the MCP bridge's `lapin_describe`.
+
+### Commands without a button
+
+Some commands and queries have no place in the interface: they are kept for scripts, notebooks, visual graphs and the MCP bridge (the command triage of 24.12.2026). Each is described in the catalogue and tested; by module:
+
+- **analysis**: `analysis.strutAndTie`, a plane strut-and-tie model you give (nodes, struts, ties) checked to EN 1992-1-1 6.5.
+- **architecture**
+  - `architecture.buildShell`: a shell's elements built again, changed or not (the interface's Build goes through `applyShell {build}`).
+  - `architecture.createCurtainDoorType`, `architecture.createCurtainWindowType`: a door or window type for curtain walls from its leaves or lights, operation and size.
+  - `architecture.shellElement`: what of its shell an element was built for.
+  - `architecture.noonShade`: the projection a sunshade needs for full shade at noon on 21 June, without setting it (`architecture.shadeAtNoon` sets it).
+  - `architecture.stairSketch`, `architecture.stairSketchCheck`: a stair's plan sketch, and what a sketch would make before it is made (the stair sketch board asks both).
+- **civil**
+  - `civil.addTerrainPoint`, `civil.removeTerrainPoint`: one survey point added to a terrain or taken off it (the interface edits the whole list).
+  - `civil.setEdgeArc`: one edge of a civil outline bent into an arc, by its number.
+  - `civil.gradingShape`: a grading's edges in space, boundary, rulings, strips and notes.
+  - `civil.hardscapeEdges`: a hardscape's top edges at model heights.
+- **core**
+  - `browser.sets`: the project browser's sets, and whether they are the project's own.
+  - `cde.remarks`: a sheet's remarks from reviewed PDFs.
+  - `classification.addItems`: items added to a classification system in one step, or changed, by code.
+  - `element.features`, `element.frame`: an element's holes, notches and cut ends, and its own frame.
+  - `fields.setAlias`, `fields.removeAlias`: one field alias made, changed or removed by name (the dialog writes the whole list, `fields.setAliases`).
+  - `fields.importAliases`: field aliases from a file or from a list, `keep` leaving the project's as they are (`library.import` takes the file alone).
+  - `library.formats`: every kind of library file Lapin reads and writes.
+  - `params.scopes`: the scopes a formula may read on an element.
+  - `profiles.summaries`: profiles given, each with its area and mass worked out.
+  - `project.geo`: a plan point in map coordinates and longitude and latitude, or the other way.
+  - `rules.import`: a `.lapinrules` file brought in and, with `activate: true`, used at once (`library.import` only brings it in).
+  - `types.order`, `types.ordered`: a class's whole type order, set or read.
+  - `view.hidden3d`: what the 3D view leaves out.
+  - `view.planRegions`: a plan's regions.
+- **cost**: `cost.estimates`, the project's estimates.
+- **ideation**: `ideation.analyze`, a cell complex checked before `ideation.buildShell`.
+- **mep**: `mep.electrical`, `mep.heating`, `mep.plumbing`, `mep.ventilation` (every system's result, or one's: `systemId`), `mep.heatLoss` and `mep.airRooms` (every room's); the interface asks per element (`mep.electricalOf`, …).
+- **planning**: `planning.stateAt`, each element's state on a day.
+- **roofpanels**: `roofpanels.createProfile`, a roof panel profile made from its fields.
+- **scripting**: `scripting.cellConflicts`, what a notebook cell made that was changed since (the question before a run that replaces it).
+- **structure**: `structure.placeFrame`, another frame of a member-frame type at a point (the interface repeats frames, `structure.repeatFrame`).
+- **studio**
+  - `studio.partPanelJoints`: a part's panel joints.
+  - `studio.partSketchDrag`, `studio.partSketchDragPreview`, `studio.partSketchUpdateConstraint`, `studio.partSketchRemoveConstraint`: a part's stored sketch edited without opening a board, as `studio.partSketchAddConstraint` and `studio.partSketchSetShapes` do (the interface edits it on a board: `studio.editPartSketch`).
+
+### Old names kept for one release
+
+These names still run, as what replaced them, until the release after 0.1.4048; the catalogue lists them with `deprecated: true` and `use`, their docstring starts with "Deprecated", and the visual graphs' node list and the MCP search leave them out. Use instead:
+
+| Old name | Use |
+|---|---|
+| `studio.createFamily`, `studio.updateFamily`, `studio.deleteFamily` | `studio.createPart`, `studio.updatePart`, `studio.deletePart` |
+| `studio.placeFamily {familyId, …}` | `studio.placePart {typeId, …}` |
+| `studio.setFamilyValues` | `studio.setPartValues` |
+| `studio.familyPreview` | `studio.partPreview` (values that do not build answer `{ok: false, reason}` instead of an error) |
+| `studio.exportFamily` | `studio.exportPart` (a `.lapinpart`; `.lapinfamily` files still come in) |
+| `studio.importFamily`, `studio.importPart`, `roofpanels.importProfiles` | `library.import {text}` (every library file) |
+| `architecture.setBeamBlock {id, spec}` | `architecture.updateSlabType {id, beamBlock}` (`beamBlock: null`: a layered floor again) |
+| `architecture.duplicateSunshadeType` | `types.duplicate` |
+
+Removed with no old name kept (nothing maps onto the replacement's arguments): `architecture.setRailingArc` (use `architecture.updateRailing {id, points, arcs}`), `architecture.wallLines` (`view.dimLines {storeyId | id, kinds: ["wall"]}`, curved walls too), `cde.pdfRemarks` (the host's `cde.readPdf {data, name}`), `cde.setIssueVersion` (`cde.issue` records the version itself), `drafting.titleBlockBoard` (`drafting.finishTitleBlock` refuses for the same reasons), `steel.readSketch` (Convert to… says what an outline makes), `studio.outlineSketchView` and `studio.partSketchView` (`studio.editOutline`, `studio.editPartSketch` answer the board already open), `studio.partTypes` (the session's `catalogs["studio.partTypes"]`).
+
 ### Editor completion
 
 The published package carries `__init__.pyi` and `catalogue.json` for the Lapin it was made with: an editor completes `lapin.architecture.add_wall(` with its arguments and their types, and `lapin.model.walls`. For the Lapin open now (newer, or an edition with more modules):
@@ -645,7 +706,8 @@ The engine gives each kernel it starts a token of its own (32 random bytes, `LAP
 
 - **`LapinScript`**, the open engine module `scripting` (`engine/src/Modules/Scripting/Lapin.Scripting`): a resource with its name (a file name ending `.py`, unique whatever its case), `code`, `language` (`python`), `description` and `sha256` (of the code, UTF-8, lowercase hex). Commands, one undo step each: `scripting.save {id?, name, code, description?}` (new, or by id changed and maybe renamed), `scripting.rename {id, name}`, `scripting.delete {id}`; queries `scripting.list` (no code), `scripting.get {id | name}`. The core's own edits (`element.update`, `element.rename`, `setParam`, moves) are refused on a script (its code and hash change together); `element.delete` takes it like any content, the host's only. A guest is refused every `scripting.*` command, alone or in a batch (`EngineDispatcher.HostOnlyCommands`), and every generic command on a script (delete, rename, group, copy, move; stage 4).
 - **In the .lapin**: each script is also written as `scripts/<name>` (UTF-8), a part listed in the manifest with `module: "scripting"` (`IPackageTexts`, `LapinPackage.TextFolders`); Lapin reads the entity, never the text. Another tool's files in `scripts/` are foreign parts, kept byte for byte beside them (decision 345); a project script named as one of them is what the package holds from then on. An edition without the module keeps the entities (decision 484) and writes their `scripts/` parts back as they came (`PackageForeign.ModuleParts`). Versions keep the scripts with the model.
-- **Trust** (`docs/plan-python-scripting.md` §7): a project's script never runs as it opens; the panel asks before its first run and after its code changed (Run once / Trust / Cancel). Trust is kept on this computer by the code's SHA-256 in `<user-dir>/scripting-trust.json`: `script.trusted {sha256}`, `script.trust {sha256}`. Code the user saves into the project is trusted as it is saved.
+- **Trust** (`docs/plan-python-scripting.md` §7): a project's script never runs as it opens; the panel asks before its first run and after its code changed (Run once / Trust / Cancel). Trust is kept on this computer by the code's SHA-256 in `<user-dir>/scripting-trust.json`: `script.trusted {sha256}`, `script.trust {sha256}`, `script.untrust {sha256}`. Code the user saves into the project is trusted as it is saved.
+- **Consent is the window's** (decision 4800, after Rust3D's "agents cannot give that consent"): `script.trust`, `script.answer`, `extensions.install`, `extensions.installLocal`, `extensions.enable`, `pair.answer`, `sites.set`, `share.start` and `share.setRole` (`EngineHub.ConsentMethods`) are answered only on the app's own window's connection. The engine makes a window token for each run (32 random bytes) and says it on its ready line (`LAPIN_HOST_READY {"port":…,"window":…}`) to the shell that started it; the shell's windows connect to `/ws?window=<token>` (the desktop's `engine_url`; `pnpm dev` and the guide name it with `LAPIN_WINDOW_TOKEN`, taken out of the engine's environment so the Script panel's Python never inherits it; the desktop's log keeps the ready line without it). Any other connection of this computer, `lapinbim.Lapin()`, the kernel's own, the MCP bridge, is refused: *Only the person at the Lapin window can trust scripts, install extensions or let others in.* Taking consent back and reading stay open to them: `script.untrust`, `script.trusted`, `extensions.disable`, `uninstall`, `modules`, `sites.revoke`, `share.stop`, `share.kick`. `script.run` is not gated: a program on this computer runs its own code anyway, and a project script runs again by itself only when its code is trusted.
 - **The selection**: the window tells the host what it has selected as it changes (`script.selected {ids}`, a call with no id; on the desktop always, since decision 540, so a program in a terminal or VS Code has it too); `script.selection` answers it, `lapin.selection()` reads it as elements, `lapin.selected()` with what each is (`script.selection {details: true}`), and every connection of this computer gets it as the `selection` event (below, *External geometry and live scripts*).
 
 ## The recorder (stage 3)

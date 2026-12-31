@@ -71,3 +71,11 @@ test('closest names a wrong command to the right ones', () => {
   assert.ok(closest(g, 'architecture.createWall').map((x) => x.name).includes('architecture.addWall'));
   assert.ok(signature(g.byName.get('architecture.addWall')).startsWith('architecture.addWall(storeyId'));
 });
+
+test('an old name kept for one release is never found, and described with its replacement and what it does', () => {
+  assert.ok(!top('create family', 20).includes('studio.createFamily'));
+  assert.ok(top('create part', 20).includes('studio.createPart'));
+  const d = describeNode(g, 'studio.createFamily');
+  assert.match(d.deprecated, /studio\.createPart/);
+  assert.match(describeNode(g, 'mep.heatLoss').description, /heat loss/);
+});

@@ -55,7 +55,7 @@ export function MissingPlantsNotice() {
     <div className="notice notice-status notice-plants" role="status" data-testid="missing-plants">
       <span data-no-i18n>{phrase('This project has plants from {name}, which is not installed: Lapin draws them with its own. Plans, sections and quantities are unchanged.', { name })}</span>
       <button type="button" className="btn small" data-action="missing-plants-open" onClick={open}>Get it from the store</button>
-      <button type="button" className="icon" title="Close" data-action="missing-plants-close" onClick={close}><X size={13} /></button>
+      <button type="button" className="icon" title="Close" aria-label="Close" data-action="missing-plants-close" onClick={close}><X size={13} /></button>
     </div>
   );
 }

@@ -31,11 +31,18 @@ public static class Railings
     /// most their spacing apart, as along a straight one), not chord by chord. None: each piece a segment of its own.
     /// </param>
     /// <param name="stations">When given, where each post (or baluster) stands on the line is added to it.</param>
-    public static (List<Solid> Metal, List<Solid> Glass) Solids(IReadOnlyList<Vec3> path, StairRailing rail, Func<Vec3, double, double?>? ground = null, IReadOnlyList<int>? pieceOf = null, List<Vec3>? stations = null)
+    /// <param name="minGap">
+    /// A post (or baluster) closer than this in plan, or than half its spacing, to one already standing on the line at its level (the
+    /// two overlapping in height) is left out: the short pieces round a corner (a flight's last nosing, the corner a little in, the
+    /// next flight's first) would stand three posts a few centimetres apart, and a U's two flights' nosings face each other across a
+    /// narrow well. 0, every post where its pieces put it (the line's very last one always stands).
+    /// </param>
+    public static (List<Solid> Metal, List<Solid> Glass) Solids(IReadOnlyList<Vec3> path, StairRailing rail, Func<Vec3, double, double?>? ground = null, IReadOnlyList<int>? pieceOf = null, List<Vec3>? stations = null, double minGap = 0)
     {
         var metal = Bars(path, rail);
         var glass = new List<Solid>();
         var height = Math.Max(0.3, rail.Height);
+        var standing = new List<(Vec2 At, double Foot, double Top)>();
         Vec3 Up(Vec3 p, double up) => new(p.X, p.Y, p.Z + up);
         for (var i = 0; i + 1 < path.Count; i++)
         {
@@ -63,13 +70,16 @@ public static class Railings
                 var lens = run.Zip(run.Skip(1), (p, q) => (q.Xy - p.Xy).Length).ToList();
                 var total = lens.Sum();
                 var count = Math.Max(1, (int)Math.Ceiling(total / Math.Max(spacing, 0.05)));
+                var gap = Math.Min(minGap, spacing / 2);
                 for (var j = 0; j <= count; j++)
                 {
                     if (j == count && !last) continue;
                     var on = At(run, lens, total * j / count, total);
-                    stations?.Add(on);
                     var top = on.Z + height;
                     var foot = Math.Min(ground?.Invoke(on, size / 2) ?? on.Z, top - 0.05);
+                    if (gap > 0 && !(j == count && last) && standing.Any(p => p.Foot < top && foot < p.Top && (on.Xy - p.At).Length < gap)) continue;
+                    if (gap > 0) standing.Add((on.Xy, foot, top));
+                    stations?.Add(on);
                     if (Prism.Box(new Vec3(on.X, on.Y, (foot + top) / 2), size, size, top - foot, tag) is { } post) metal.Add(post);
                 }
             }
@@ -529,18 +539,6 @@ public static class Railings
             var e = Require(ctx.Model, (string?)a["id"]);
             var keep = Points(e).Count is var count && a[ArcOutline.Key] == null && a["points"] is JsonArray given && given.Count == count;
             var (pts, rises) = CheckPath(a["points"], keep ? ArcOutline.ToJson(Rises(e, count)) : a[ArcOutline.Key]);
-            Write(ctx, e, pts, rises);
-            return null;
-        });
-
-        // A segment bent into an arc or made straight: {id, index (the segment, from point index), rise (m off its chord, left positive; 0 straight)}.
-        r.Command("setRailingArc", "Railing arc", (ctx, a) =>
-        {
-            var e = Require(ctx.Model, (string?)a["id"]);
-            var pts = Points(e);
-            var rises = Rises(e, pts.Count);
-            var i = Json.Number(a["index"]) is { } k && k >= 0 && k < rises.Length ? (int)k : throw new CommandException($"Which segment? The railing has {rises.Length}, from 0.");
-            rises[i] = PathCurve.CheckRise(Json.Number(a["rise"]) ?? 0, (pts[i + 1] - pts[i]).Length);
             Write(ctx, e, pts, rises);
             return null;
         });

@@ -80,6 +80,10 @@ In a plan, an elevation or a section, a selected element also shows a **hatch or
 
 The origin moves the cut hatch in a plan too: along a wall's axis when its hatch runs with the element, and, when the hatch is *Fixed to the view*, from the point the grip shows (along the axis and to its left for a wall or a beam, right and up from the lowest left corner for a column or a slab), so a custom pattern lines up with the element instead of the drawing's origin. In a section, and for a slab or a column in a plan, the same goes for a hatch *With the element*, which is laid from the view there: every layer of the element moves with the origin, your own patterns too. A hatch on *Each layer* moves along the layer from the origin and stays on its own edge or face across it. Without an origin the hatch is drawn as before.
 
+**Textures start there too.** The element's textures in 3D, in the 3D exports and in the render start at its hatch origin, so the bricks and tiles of a facade start at the same point in the elevation, the 3D view and the render. **Texture follows the hatch**, under the origin, is ticked by default; while it is, typing a texture origin (a wall layer's, from the brush beside the layer) moves the hatch origin too, one origin for both. Untick it, or a layer's **Follows the hatch origin**, to keep a texture where it is. A project made before keeps its textures where they were; **Align texture to hatch** (shown when a texture keeps its own origin) starts them at the hatch origin, one step to undo. Without a hatch origin the texture lies as before.
+
+![Texture follows the hatch, under the hatch origin](shots/texture-follows-hatch.webp)
+
 A room has one too, for its floor finish's hatch in plan: right and up from the lowest left corner of its outline, with **At the corner** to start the tiles at its corner (see [Rooms](rooms.md#room-finishes)).
 
 ![The hatch origin grip on a selected wall](shots/hatch-origin-grip.webp)

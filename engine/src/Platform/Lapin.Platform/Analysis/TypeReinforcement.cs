@@ -48,16 +48,24 @@ public sealed record StirrupLayout(bool Enabled, double Diameter, double Cover, 
     public double AswS(double step) => step > 0 ? 2 * LoopsPerStation * Math.PI * Diameter * Diameter / 4 / step : 0;
 }
 
-/// <summary>The longitudinal bars a column's type is configured with (the type's <c>bars</c>, decision 218): so many on each face, the corners shared, of one diameter.</summary>
-public sealed record ColumnBarLayout(bool Enabled, int PerFace, double Diameter)
+/// <summary>
+/// The longitudinal bars a column's type is configured with (the type's <c>bars</c>, decision 218): so many on each face, the corners
+/// shared, of one diameter, and how they end at the top: <c>starter</c> bars past it for the column above to lap, <c>hooks</c>, or
+/// <c>auto</c> (starter bars where a column stands above, hooks at the top storey).
+/// </summary>
+public sealed record ColumnBarLayout(bool Enabled, int PerFace, double Diameter, double Lap = ColumnBarLayout.DefaultLap, string Top = ColumnBarLayout.DefaultTop)
 {
     public const string Key = "bars";
+    /// <summary>How far the bars go on past the column's top for the column above to lap them (m), when its type names no lap: 1 m.</summary>
+    public const double DefaultLap = 1.0;
+    public const string DefaultTop = "auto";
     public static ColumnBarLayout Default() => new(false, 3, 0.016);
 
     public static ColumnBarLayout From(JsonObject o)
     {
         var d = Default();
-        return new ColumnBarLayout(o["enabled"] is JsonValue ev && ev.TryGetValue<bool>(out var en) && en, (int)Math.Max(2, Json.Number(o["perFace"]) ?? d.PerFace), Json.Number(o["diameter"]) ?? d.Diameter);
+        return new ColumnBarLayout(o["enabled"] is JsonValue ev && ev.TryGetValue<bool>(out var en) && en, (int)Math.Max(2, Json.Number(o["perFace"]) ?? d.PerFace), Json.Number(o["diameter"]) ?? d.Diameter, Json.Number(o["lap"]) ?? d.Lap,
+            (string?)o["top"] is "starter" or "hooks" or "auto" ? (string)o["top"]! : d.Top);
     }
 
     /// <summary>The bars round the perimeter: four faces of <see cref="PerFace"/>, the corners shared.</summary>

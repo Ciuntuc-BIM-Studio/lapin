@@ -17,6 +17,9 @@ public sealed partial class StudioModule
         r.Command("pushPull", "Push/pull", PushPull);
         r.Command("extrudeNew", "Extrude a new solid", ExtrudeNew);
         r.Query("regionAt", (q, a) => RegionAt(q.Model, a));
+        // Several regions at once (docs/plan-sketch-regions-parts.md, stage R1).
+        r.Command("extrudeRegions", "Extrude regions", ExtrudeRegions);
+        r.Query("regionsIn", RegionsIn);
         r.Command("setPush", "Push/pull distance", SetPush);
         r.Command("addFeature", "Add a step", AddFeature);
         r.Command("updateFeature", "Change a step", UpdateFeature);
@@ -710,7 +713,7 @@ public sealed partial class StudioModule
         var made = new JsonArray();
         foreach (var id in Args.Ids(a))
         {
-            var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+            var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
             var op = e.Str("operation");
             // A Studio solid with a history made a plain body (Make plain body, docs/plan-studio-move-edges.md §4.1).
             if (op != null && op != "body") { made.Add((JsonNode)MakePlain(ctx, e, keep)); continue; }

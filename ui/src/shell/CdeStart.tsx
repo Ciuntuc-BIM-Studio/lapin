@@ -201,7 +201,7 @@ function Projects({ onOpen }: { onOpen: (p: ServerProject) => void }) {
   useEffect(load, [load]);
   return (
     <>
-      <p className="eyebrow">Projects <button type="button" className="icon" title="Refresh" onClick={load}><RefreshCw size={12} /></button></p>
+      <p className="eyebrow">Projects <button type="button" className="icon" title="Refresh" aria-label="Refresh" onClick={load}><RefreshCw size={12} /></button></p>
       {list === null && <p className="muted small">Loading…</p>}
       {list?.length === 0 && <p className="muted small">No project yet: the server's administrator adds you to one.</p>}
       {list?.map((p) => (
@@ -253,7 +253,7 @@ function ProjectPage({ project, back, connected }: { project: ServerProject; bac
     <div className="cde-project" data-cde-page={project.id}>
       <p className="eyebrow"><button type="button" className="link" onClick={back}><ArrowLeft size={12} /> Projects</button></p>
       <h2 className="cde-title"><span data-no-i18n>{project.name}</span> <span className="chip">{roleLabel(project.role)}</span>
-        <button type="button" className="icon" title="Refresh" onClick={() => { setData(null); void load(); }}><RefreshCw size={13} /></button></h2>
+        <button type="button" className="icon" title="Refresh" aria-label="Refresh" onClick={() => { setData(null); void load(); }}><RefreshCw size={13} /></button></h2>
       {head && <div className="cde-actions">
         <button type="button" className="btn primary" data-cde="clone" disabled={busy || !connected} title="The project with its history, to work on in this browser and save to the server" onClick={() => void run(() => cloneProject(project))}><CloudDownload size={14} />Clone to work on</button>
         <button type="button" className="btn" data-cde="open-latest" disabled={busy || !connected} title="The latest commit, read-only: nothing goes back to the server" onClick={() => void run(() => openCommit(project, head))}><FolderOpen size={14} />Open latest, read-only</button>
@@ -340,7 +340,7 @@ function Members({ project }: { project: ServerProject }) {
                     {ROLES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
                   </select>
                 : roleLabel(m.role)}</td>
-              <td>{owner && <button type="button" className="icon" title="Remove from the project" disabled={busy} onClick={async () => {
+              <td>{owner && <button type="button" className="icon" title="Remove from the project" aria-label="Remove from the project" disabled={busy} onClick={async () => {
                 if (await confirmAction('Remove {who} from the project?', { who: m.name })) void run(() => removeMember(project.id, m.email), 'Removed from the project.');
               }}><Trash2 size={13} /></button>}</td>
             </tr>

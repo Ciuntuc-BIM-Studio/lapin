@@ -12,7 +12,7 @@ import { execute } from '../../engine/session';
 import { formatLength, levelUnit, unitName } from '../../engine/unitsStore';
 import { tp } from '../../viewport/cad/prompts';
 import { SURVEY, pickText } from './survey';
-import { datumOf, lowestElevation, surveyPoints } from './surveyPoints';
+import { datumOf, hasSpacedDecimalComma, lowestElevation, surveyPoints } from './surveyPoints';
 
 const EXAMPLE = '0 0 100.50\n20 0 101.20\n20 15 102.00\n0 15 100.80';
 
@@ -57,6 +57,7 @@ export function TerrainPointsDialog() {
           {points.length === 0 ? 'No points read yet.' : points.length < 3 ? 'A terrain needs at least three points.' : tp('{0} points read', String(points.length))}
         </span>
       </div>
+      {hasSpacedDecimalComma(text) && <p className="muted small" role="alert" data-testid="terrain-points-comma">A comma between digits with spaces around (like 0 0 100,50) is read as two numbers. Use a point for decimals, or put ; between the fields.</p>}
       <dl className="fields">
         <dt>Name</dt>
         <dd><input type="text" value={name} placeholder="Terrain" onChange={(e) => setName(e.target.value)} data-testid="terrain-points-name" /></dd>

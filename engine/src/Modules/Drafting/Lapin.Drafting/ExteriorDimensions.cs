@@ -289,11 +289,14 @@ public static class ExteriorDimensions
     /// stood from their walls; <paramref name="settings"/>: the run's own rules, kept on the strings.
     /// </summary>
     public static (int Facades, int Strings) Add(ICommandContext ctx, Entity view, IReadOnlyCollection<string>? wallIds, DimensionRules rules, ViewDrawing? drawing, double tolerance,
-        IReadOnlyList<Vec2>? sides = null, bool keepPlace = false, JsonNode? settings = null)
+        IReadOnlyList<Vec2>? sides = null, bool keepPlace = false, JsonNode? settings = null, PlanRegions.Scope? scope = null)
     {
         var m = ctx.Model;
         bool Facing(Vec2 n) => sides == null || sides.Any(s => Vec2.Dot(s, n) >= 0.99985);
-        var olds = m.OfClass(IfcClass.Annotation).Where(a => a.PredefinedType == "DIMENSION" && a.Str("viewId") == view.Id && a.Str(Key) != null
+        // Kept to a plan region (decision 4783): only the strings a run in that region made; a run of some walls of the whole plan
+        // leaves a region's strings to the region (a whole run, every string of the plan, takes them too).
+        bool Mine(Entity a) => scope != null ? a.Str(PlanRegions.ScopeKey) == scope.Region.Id : wallIds == null && sides == null || a.Str(PlanRegions.ScopeKey) == null;
+        var olds = m.OfClass(IfcClass.Annotation).Where(a => a.PredefinedType == "DIMENSION" && a.Str("viewId") == view.Id && a.Str(Key) != null && Mine(a)
                      && (wallIds == null || (a.Attrs[WallsKey] as JsonArray ?? []).Any(w => wallIds.Contains((string?)w ?? "")))
                      && (sides == null || DimensionGroups.LieOf(a.Attrs) is { } lie && Facing(lie.N))).ToList();
         // What the user set on the old strings' segments (hidden, a text, a value moved, arrows: forum topic 415) goes to the
@@ -303,8 +306,13 @@ public static class ExteriorDimensions
         foreach (var old in olds) ctx.Remove(old.Id);
         if (drawing == null) return (0, 0);
         var storey = view.Str("storeyId");
-        var openings = ctx.Services.All<IWallOpenings>().SelectMany(s => s.Openings(m)).Where(o => storey == null || o.StoreyId == null || o.StoreyId == storey).ToList();
-        var facades = Facades(m, drawing, openings, rules.MeasureTo, wallIds).Where(f => Facing(f.N)).ToList();
+        // The openings of the plan's storey, and of the storeys its regions show (decision 4731).
+        var storeys = PlanRegions.Of(m, view.Id).Select(r => PlanRegions.OtherStorey(m, view, r)?.Id).OfType<string>().Append(storey).ToHashSet();
+        var openings = ctx.Services.All<IWallOpenings>().SelectMany(s => s.Openings(m)).Where(o => storey == null || o.StoreyId == null || storeys.Contains(o.StoreyId)).ToList();
+        // In a region showing another storey, its facades are that storey's as the region draws it: the plan round it is another floor.
+        var from = scope is { OtherStorey: true } ? PlanRegions.Clip(drawing, [scope.Loop], inside: true) : drawing;
+        var facades = Facades(m, from, openings, rules.MeasureTo, wallIds).Where(f => Facing(f.N)).ToList();
+        if (scope != null) facades = Within(facades, scope);
         var scale = view.NumOrNull("scale") ?? 100;
         var grids = m.OfClass(IfcClass.Grid).SelectMany(g => Grids.Axes(g).Select(ax => (Grid: g.Id, Ax: ax))).ToList();
         var (made, count) = (0, 0);
@@ -322,6 +330,7 @@ public static class ExteriorDimensions
             };
             if (dir is { } u) attrs["dir"] = new JsonArray(u.X, u.Y);
             if (rules.DimStyle != null) attrs["dimStyle"] = rules.DimStyle;
+            if (scope != null) attrs[PlanRegions.ScopeKey] = scope.Region.Id;
             Dimensions.Write(attrs, pts);
             DimensionSegments.Carry(kept, attrs);
             group.Finish(attrs, kind);
@@ -429,6 +438,23 @@ public static class ExteriorDimensions
             count += wrote;
         }
         return (made, count);
+    }
+
+    /// <summary>
+    /// The facades cut to a plan region's outline (decision 4783): each the stretches of it inside the outline, read just inside its
+    /// walls' face (a region drawn to the walls' outer faces holds them); a stretch shorter than a facade dimensioned is left out.
+    /// </summary>
+    static List<Facade> Within(List<Facade> facades, PlanRegions.Scope scope)
+    {
+        var o = new List<Facade>();
+        foreach (var f in facades)
+        {
+            var len = f.S1 - f.S0;
+            if (len < MinRun) continue;
+            foreach (var (t0, t1) in scope.Inside(f.At(f.S0) - f.N * 0.01, f.At(f.S1) - f.N * 0.01))
+                if ((t1 - t0) * len >= MinRun) o.Add(f with { S0 = f.S0 + t0 * len, S1 = f.S0 + t1 * len });
+        }
+        return o;
     }
 
     /// <summary>

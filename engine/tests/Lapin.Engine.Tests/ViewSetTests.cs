@@ -64,7 +64,9 @@ public class ViewSetTests
         var camera = new JsonObject { ["azimuth"] = 0.8, ["pitch"] = -0.4, ["distance"] = 25, ["target"] = new JsonArray(3, 2, 1), ["ortho"] = true };
         f.Run("view.setCamera", new JsonObject { ["id"] = v3.Id, ["camera"] = camera.DeepClone() });
         Assert.Equal(camera.ToJsonString(), f.Model.Get(v3.Id)!.Attrs["camera"]!.ToJsonString());
-        Assert.Throws<CommandException>(() => f.Run("view.setCamera", new JsonObject { ["id"] = "3d", ["camera"] = camera.DeepClone() }));
+        // {3D} keeps its lens only (decision 5040): the projection, never the pose.
+        f.Run("view.setCamera", new JsonObject { ["id"] = "3d", ["camera"] = camera.DeepClone() });
+        Assert.Equal("{\"ortho\":true}", GraphicsSets.As3dView(f.Model).Attrs["camera"]!.ToJsonString());
         var made = f.Model.Get(Id(f.Run("view.create", new JsonObject { ["kind"] = "3d", ["camera"] = camera.DeepClone() })))!;
         Assert.Equal("3D view 2", made.Name);
         Assert.Equal(25, Lapin.Model.Json.Number(made.Attrs["camera"]!["distance"]));

@@ -125,7 +125,7 @@ function DataDialog({ kind, type, ids, typeNode, own, onClose }: DataProps & { k
       <div className="dialog">
         <header className="dialog-head">
           <span className="panel-title">{onType ? 'Data of the type' : 'Data of the selected'}</span>
-          <button type="button" className="icon" onClick={onClose} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={onClose} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <div className="joinery-form" data-testid={kind === JOINERY_DATA ? 'joinery-data-form' : 'wall-data-form'}>
@@ -139,7 +139,7 @@ function DataDialog({ kind, type, ids, typeNode, own, onClose }: DataProps & { k
               <div key={i} className="row" data-testid="joinery-extra">
                 <input data-field="extra-name" value={x.name} placeholder="Name" onChange={(e) => setExtras(extras.map((y, j) => (j === i ? { ...y, name: e.target.value } : y)))} />
                 <input data-field="extra-value" value={x.value} placeholder="Value" onChange={(e) => setExtras(extras.map((y, j) => (j === i ? { ...y, value: e.target.value } : y)))} />
-                <button type="button" className="icon" title="Remove" onClick={() => setExtras(extras.filter((_, j) => j !== i))}><Trash2 size={13} /></button>
+                <button type="button" className="icon" title="Remove" aria-label="Remove" onClick={() => setExtras(extras.filter((_, j) => j !== i))}><Trash2 size={13} /></button>
               </div>
             ))}
             <button type="button" className="btn" data-testid="joinery-extra-add" onClick={() => setExtras([...extras, { name: '', value: '' }])}><Plus size={13} />Add data</button>

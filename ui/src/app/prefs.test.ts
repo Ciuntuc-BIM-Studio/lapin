@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PREFS, gridSnapStep, gridStepAt, quickToggleTheme, readPrefs, resolveTheme, resolveViewTheme } from './prefs';
+import { DEFAULT_PREFS, gridSnapStep, gridStepAt, quickToggleTheme, readPrefs, resolveTheme, resolveViewTheme, setPrefs, usePrefs } from './prefs';
 import { fromFrame, toFrame } from './frame';
 import { dropAt, EDGE } from './tabDrag';
 import { parseCoordinateInput, applyOrtho } from '../viewport/cad/input';
@@ -47,6 +47,28 @@ describe('preferences (decision 445)', () => {
     expect(readPrefs({ developerExtras: 'yes', developerChosen: true, pythonPath: '  ', externalEditor: 7 })).toMatchObject({ developerExtras: false, pythonPath: null, externalEditor: null });
     expect(readPrefs({ developerExtras: true, developerChosen: true, pythonPath: ' /opt/homebrew/bin/python3.13 ', externalEditor: 'code' }))
       .toMatchObject({ developerExtras: true, pythonPath: '/opt/homebrew/bin/python3.13', externalEditor: 'code' });
+  });
+
+  it('measures temporary dimensions from a wall\'s reference line until the user chooses otherwise (GitHub #379, decision 4944)', () => {
+    expect(readPrefs(null)).toMatchObject({ tempDimRef: 'reference', tempDimRefChosen: false });
+    // Kept while the faces of core were the default and never changed: no choice made, so the reference line.
+    expect(readPrefs({ tempDimRef: 'core' })).toMatchObject({ tempDimRef: 'reference', tempDimRefChosen: false });
+    // Anything else kept was the user's choice (it was never the default): kept, and marked chosen.
+    expect(readPrefs({ tempDimRef: 'faces' })).toMatchObject({ tempDimRef: 'faces', tempDimRefChosen: true });
+    // Kept since: as the flag says.
+    expect(readPrefs({ tempDimRef: 'reference', tempDimRefChosen: false })).toMatchObject({ tempDimRef: 'reference', tempDimRefChosen: false });
+    // The faces of core chosen from now on stay chosen.
+    expect(readPrefs({ tempDimRef: 'core', tempDimRefChosen: true })).toMatchObject({ tempDimRef: 'core', tempDimRefChosen: true });
+    expect(readPrefs({ tempDimRef: 'skin', tempDimRefChosen: true })).toMatchObject({ tempDimRef: 'reference', tempDimRefChosen: false });
+  });
+
+  it('marks the temporary dimensions\' reference chosen once set (GitHub #379)', () => {
+    const before = usePrefs.getState();
+    try {
+      setPrefs({ tempDimRef: 'core' });
+      expect(usePrefs.getState()).toMatchObject({ tempDimRef: 'core', tempDimRefChosen: true });
+      expect(readPrefs(JSON.parse(JSON.stringify(usePrefs.getState())))).toMatchObject({ tempDimRef: 'core', tempDimRefChosen: true });
+    } finally { usePrefs.setState(before, true); }
   });
 
   it('keeps the adaptive grid the plan always had, and a fixed one at every zoom', () => {

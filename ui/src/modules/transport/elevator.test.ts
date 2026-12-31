@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../engine/protocol';
-import { elevatorGrips, groupStyles, isVacuum, itemPath, landingAngle, planBox, setLandingAngle, stopsBetween, styleAbout, toggleStop, type ElevatorStyle } from './elevator';
+import { elevatorGrips, groupStyles, isVacuum, itemPath, landingAngle, planBox, setLandingAngle, shaftSize, stopsBetween, styleAbout, toggleStop, type ElevatorStyle } from './elevator';
 
 const node = (id: string, type: string, props: Record<string, unknown>, name = id): NodeDto => ({ id, type, name, props } as unknown as NodeDto);
 
 describe('elevators', () => {
+  it('shows the shaft\'s own size, else the one the car takes (report #389)', () => {
+    const suggested = { load: 630, persons: 8, shaftWidth: 1.6, shaftDepth: 2.1 };
+    expect(shaftSize({}, suggested, 'shaftWidth')).toEqual({ value: 1.6, own: false });
+    expect(shaftSize({ shaftWidth: 1.65 }, suggested, 'shaftWidth')).toEqual({ value: 1.65, own: true });
+    // Cleared in the draft (null): the car's again.
+    expect(shaftSize({ shaftDepth: null }, suggested, 'shaftDepth')).toEqual({ value: 2.1, own: false });
+    expect(shaftSize({}, undefined, 'shaftDepth')).toEqual({ value: null, own: false });
+  });
+
   it('groups the catalogue\'s styles and says each in a few words', () => {
     const styles = [
       { id: 'a', label: 'A', group: 'Passenger', description: '', values: {} },

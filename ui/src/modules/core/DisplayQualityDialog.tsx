@@ -5,11 +5,12 @@
  * precision (Project settings → Project), linked from here. Both change what the screen draws, never the model.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { X } from 'lucide-react';
 import { useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { displayQualityOf, type DisplayQuality } from '../../viewport/lod';
+import { photoTexturesOn } from '../../viewport/photoTextures';
 import { setDiagram, useDiagram } from '../../viewport/diagram';
 import { SkyFields } from './SkyFields';
 import { setCameraLook, setLiveLight, setRenderProfile, useCameraLook, useLiveLight, useRenderProfile, type Bounce, type RenderProfile } from '../../viewport/render3d';
@@ -70,6 +71,7 @@ const MEMORY: { id: GraphicsMemoryMode; label: string; note: string }[] = [
 
 export function DisplayQualityDialog() {
   const quality = useSession((s) => displayQualityOf(s.nodes));
+  const photos = useSession((s) => photoTexturesOn(s.nodes));
   const profile = useRenderProfile((s) => s.profile);
   const look = useCameraLook();
   const live = useLiveLight();
@@ -83,7 +85,7 @@ export function DisplayQualityDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog quality-dialog" role="dialog" aria-label="Display quality" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Display quality</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Display quality</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <h4 className="eyebrow">Rendering</h4>
           {RENDERING.map((c) => (
@@ -104,6 +106,10 @@ export function DisplayQualityDialog() {
             </div>
           )}
           <p className="muted small">Kept on this computer. The sun is the 3D view’s, on the day and hour of View → Sun and shadows.</p>
+          <label className="quality-choice" title="The project's choice (one undo step), so everyone sharing it sees the same; on in a new project, off in one made before so it keeps the textures it showed">
+            <input type="checkbox" checked={photos} onChange={(e) => void execute('project.setPhotoTextures', { on: e.target.checked })} data-testid="photo-textures" />
+            <span><strong>Photographed textures</strong><span className="muted small">Materials without a texture of their own show photographed sets (brick, concrete, plaster, wood, tiles, stone, metal, earth, roof tiles, gravel), tinted to their colour. The render takes their full resolution from Lapin’s library when it can. The project’s choice.</span></span>
+          </label>
           {profile !== 'drawing' && (
             <dl className="fields" data-testid="camera-look">
               <dt title="Stops over the automatic exposure, which opens up after sunset so the lamps light the rooms">Exposure</dt>
@@ -189,10 +195,7 @@ export function DisplayQualityDialog() {
           <p className="muted small">Kept on this computer. Frames are measured only while it is on, so it costs nothing when it is off. The log holds the graphics, the display settings, counts and frame times: nothing of you or your project.</p>
           <button type="button" className="btn small" onClick={() => void exportPerfLog(version)}>Export performance log</button>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn primary" onClick={close}>Close</button>
-        </footer>
+        <DialogFooter mode="live" onClose={close} />
       </div>
     </div>
   );
@@ -209,7 +212,7 @@ export function DisplayPrecisionDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog quality-dialog" role="dialog" aria-label="Display precision" data-testid="display-precision" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Display precision</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Display precision</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">How the 3D view draws parts of many triangles (an imported plant, furniture, pipes) when they are far away. The model, its drawings, exports and quantities keep their full precision.</p>
           {CHOICES.map((c) => (
@@ -220,11 +223,11 @@ export function DisplayPrecisionDialog() {
           ))}
           <p className="muted small" data-testid="merged-lod-note">Fast and Balanced also leave out, far away, the edges of small elements (windows, doors, furniture) and what is only a few pixels big; Precise draws everything.</p>
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'displayQuality' })}>Display quality…</button>
           <span className="grow" />
           <button type="button" className="btn primary" onClick={close}>Close</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

@@ -7,7 +7,8 @@ using Lapin.Protocol;
 //   Lapin.Host --product <product.json> --modules-dir <dir> [--user-dir <dir>] [--port auto|N] [--parent-pid <pid>] [--python-dir <dir>]
 // It listens on 127.0.0.1 only: without a port of its own (auto, 0 or none: the desktop app's) on the first free of
 // 14912, 14913, … (EnginePort); with --port N on N, exactly. It prints one line the shell waits for:
-//   LAPIN_HOST_READY {"port":14912}
+//   LAPIN_HOST_READY {"port":14912,"window":"<token>"}
+// The window token is for the shell's windows only (decision 4800): they connect to /ws?window=<token>, and only they give consent.
 
 // Each phase of the start timed, said in one line once ready (StartupClock, in-app report #239).
 var clock = new StartupClock();
@@ -109,6 +110,10 @@ clock.Mark("session");
 // The collector's slack and the heap's holes given back once the engine rests (decisions 1206, 4345; IdleTrim.cs).
 using var idleTrim = IdleTrim.Enabled ? new IdleTrim() : null;
 var hub = new EngineHub(session, PackageFiles.Create(), recovery, userDir) { Extensions = new ExtensionInstaller(extensionHost, extensions), Idle = idleTrim };
+// The window token (decision 4800): named by a development run (LAPIN_WINDOW_TOKEN), else this run's own; taken out of the
+// environment either way, so a program this engine starts (the Script panel's Python) never inherits it.
+if (Environment.GetEnvironmentVariable("LAPIN_WINDOW_TOKEN") is { Length: >= 32 } windowToken) hub.WindowToken = windowToken;
+Environment.SetEnvironmentVariable("LAPIN_WINDOW_TOKEN", null);
 // The lapinbim package the Script panel's Python runs (docs/plan-python-scripting.md): named, else beside the modules (the app's resources/python), else the checkout's python/.
 hub.ModulesDir = Arg("--modules-dir");
 hub.Scripts.PackageDir = Arg("--python-dir", "") is { Length: > 0 } pythonDir ? pythonDir : ScriptHost.FindPackage(Arg("--modules-dir"));
@@ -150,8 +155,10 @@ WebApplication Build(int listenPort)
         // until the user lets it (docs/plan-web-connect.md); any other origin refused.
         var kind = EngineHub.Classify(ctx.Request.Headers.Origin.ToString(), out var site);
         if (kind == EngineHub.OriginKind.Refused) { ctx.Response.StatusCode = 403; return; }
+        // The app's own window shows the window token in its address (decision 4800); anything else on this computer connects as a program.
+        var window = site == null && hub.IsWindowToken(ctx.Request.Query["window"].Count == 1 ? ctx.Request.Query["window"].ToString() : null);
         using var ws = await ctx.WebSockets.AcceptWebSocketAsync();
-        await hub.Serve(ws, ctx.RequestAborted, site);
+        await hub.Serve(ws, ctx.RequestAborted, site, window);
     });
     // A guest of a session shared on the local network (decision 1115): the window may only talk to this computer, so this
     // engine carries its frames, still sealed end to end, to the host's address. The app's own windows only, a relay's join
@@ -186,7 +193,8 @@ Lapin.Protocol.BrowserSignIn.OpenBrowser = url =>
 clock.Mark("server");
 Console.Error.WriteLine(clock.Line() + "; slowest modules to register: "
     + string.Join(", ", catalog.RegisterMs.OrderByDescending(x => x.Value).Take(5).Select(x => $"{x.Key} {Math.Round(x.Value)}")));
-Console.WriteLine($"LAPIN_HOST_READY {{\"port\":{bound}}}");
+// The port, and the window token for the shell that started this engine (its windows connect with ?window=…; decision 4800).
+Console.WriteLine($"LAPIN_HOST_READY {{\"port\":{bound},\"window\":\"{hub.WindowToken}\"}}");
 Console.Out.Flush();
 
 // Where tools on this computer find the open engines (lapinbim, the MCP bridge; docs/python.md): a file per engine,

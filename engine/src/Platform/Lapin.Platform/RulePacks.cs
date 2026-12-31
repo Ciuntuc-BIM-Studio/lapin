@@ -424,6 +424,7 @@ public static class RulePacks
         // A .lapinrules file brought in as a pack of the project's (one of its name there: beside it as „Name (2)”), used at once when
         // asked. With `choices` ({name: both | update | skip}) or `all`, as every library import (LibraryMerge): one the same kept,
         // one of the same name kept both, updated in place (what uses it follows) or skipped.
+        // catalogue description: A .lapinrules file brought in as a rule pack of the project, and used at once with activate: true; library.import brings it in without using it.
         r.Command("rules.import", "Import rule pack", (ctx, a) =>
         {
             var merge = a["choices"] is JsonObject || a["all"] is not null;

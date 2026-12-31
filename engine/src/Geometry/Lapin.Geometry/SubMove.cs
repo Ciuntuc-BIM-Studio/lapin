@@ -203,8 +203,30 @@ public static class SubMove
         var outer2 = f.Outer.Select(i => L(verts[i])).ToList();
         var holes2 = f.Holes.Select(h => h.Select(i => L(verts[i])).ToList()).ToList();
         bool In(Vec3 p) => Polygon2.Contains(outer2, L(p)) && !holes2.Any(h => Polygon2.Contains(h, L(p)));
-        return loop.All(p => In(p) && OnLoop(verts, f.Outer, p, reach) == null && f.Holes.All(h => OnLoop(verts, h, p, reach) == null))
-            && loop.Select((p, k) => (p + loop[(k + 1) % loop.Count]) * 0.5).All(In);
+        if (!loop.All(p => In(p) && OnLoop(verts, f.Outer, p, reach) == null && f.Holes.All(h => OnLoop(verts, h, p, reach) == null))
+            || !loop.Select((p, k) => (p + loop[(k + 1) % loop.Count]) * 0.5).All(In)) return false;
+        // No side of it meets an edge of the face or of its holes anywhere along it, not only at its middle (audit E12).
+        var loop2 = loop.Select(L).ToList();
+        return !Meets(loop2, true, outer2) && !holes2.Any(h => Meets(loop2, true, h));
+    }
+
+    /// <summary>Whether a chain of points (closed: a loop) meets a closed loop's edges anywhere, touching included.</summary>
+    static bool Meets(IReadOnlyList<Vec2> chain, bool closed, IReadOnlyList<Vec2> loop)
+    {
+        var sides = closed ? chain.Count : chain.Count - 1;
+        for (var k = 0; k < sides; k++)
+            for (var j = 0; j < loop.Count; j++)
+                if (SegmentsMeet(chain[k], chain[(k + 1) % chain.Count], loop[j], loop[(j + 1) % loop.Count])) return true;
+        return false;
+    }
+
+    /// <summary>Whether two segments cross each other at a point inside both (a touch at an end, or along a line, is not a crossing).</summary>
+    static bool SegmentsCross(Vec2 a, Vec2 b, Vec2 c, Vec2 d)
+    {
+        double O(Vec2 p, Vec2 q, Vec2 r) => Vec2.Cross(q - p, r - p);
+        double d1 = O(c, d, a), d2 = O(c, d, b), d3 = O(a, b, c), d4 = O(a, b, d);
+        const double e = 1e-12;
+        return ((d1 > e && d2 < -e) || (d1 < -e && d2 > e)) && ((d3 > e && d4 < -e) || (d3 < -e && d4 > e));
     }
 
     /// <summary>
@@ -313,12 +335,19 @@ public static class SubMove
                 if (f.Holes.Any(h => Polygon2.Contains(h.Select(i => L(verts[i])).ToList(), q))) return "the line crosses a hole of the face.";
             }
             // Its middles inside the face (a straight line across a concave face may leave it), never across its edges.
+            var holes2 = f.Holes.Select(h => h.Select(i => L(verts[i])).ToList()).ToList();
             for (var k = 0; k + 1 < chain.Count; k++)
             {
                 var m = L((chain[k] + chain[k + 1]) * 0.5);
-                if (!Polygon2.Contains(outer2, m) || f.Holes.Any(h => Polygon2.Contains(h.Select(i => L(verts[i])).ToList(), m)))
+                if (!Polygon2.Contains(outer2, m) || holes2.Any(h => Polygon2.Contains(h, m)))
                     return "the line leaves the face: draw it within it.";
             }
+            // Nor anywhere else along it (audit E12): no side of it meets a hole, or crosses the face's outline (its ends lie on it).
+            var chain2 = chain.Select(L).ToList();
+            if (holes2.Any(h => Meets(chain2, false, h))) return "the line crosses a hole of the face.";
+            for (var k = 0; k + 1 < chain2.Count; k++)
+                for (var j = 0; j < outer2.Count; j++)
+                    if (SegmentsCross(chain2[k], chain2[k + 1], outer2[j], outer2[(j + 1) % outer2.Count])) return "the line leaves the face: draw it within it.";
             var ia = Corner(verts, faces, f, a.Value, chain[0]);
             // Found again: the first end may have split the edge the second lies on.
             if (OnLoop(verts, f.Outer, chain[^1], reach) is not { } b2) return "the line does not reach the face's edges at both ends: draw it from edge to edge.";

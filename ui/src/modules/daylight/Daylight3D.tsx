@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import type { Overlay3DProps } from '../../platform/module';
 import { useSession } from '../../engine/session';
 import { cellColour, legendRows, loadShown, MODE_LABEL, useDaylight, type ResultsDto } from './daylight';
+import { Docked } from '../../shell/OverlayDock';
 
 /** The cells as one instanced mesh of squares, each 90 % of the grid, a hair off its face. */
 export function cellsMesh(r: ResultsDto): THREE.InstancedMesh {
@@ -70,15 +71,17 @@ export function Daylight3D({ canvas, scene, invalidate }: Overlay3DProps) {
   const rows = legendRows(data);
   const mode = data.ranWith?.mode ?? data.settings.mode;
   return (
-    <div className="daylight-legend" data-testid="daylight-legend">
-      <div className="daylight-legend-title"><b data-no-i18n>{data.name}</b> · <span>{MODE_LABEL[mode]}</span>{data.stale && <span className="error-text"> · <span>out of date</span></span>}</div>
-      {rows.map((r) => (
-        <div key={r.label} className="daylight-legend-row">
-          <span className="daylight-swatch" style={{ background: `rgb(${r.colour.join(',')})` }} />
-          <span data-no-i18n={r.label.includes('–') || r.label.startsWith('≥') ? true : undefined}>{r.label}</span>
-        </div>
-      ))}
-      <div className="muted small">Indicative, not a compliance check</div>
-    </div>
+    <Docked at="bl" order={1}>
+      <div className="daylight-legend" data-testid="daylight-legend">
+        <div className="daylight-legend-title"><b data-no-i18n>{data.name}</b> · <span>{MODE_LABEL[mode]}</span>{data.stale && <span className="error-text"> · <span>out of date</span></span>}</div>
+        {rows.map((r) => (
+          <div key={r.label} className="daylight-legend-row">
+            <span className="daylight-swatch" style={{ background: `rgb(${r.colour.join(',')})` }} />
+            <span data-no-i18n={r.label.includes('–') || r.label.startsWith('≥') ? true : undefined}>{r.label}</span>
+          </div>
+        ))}
+        <div className="muted small">Indicative, not a compliance check</div>
+      </div>
+    </Docked>
   );
 }

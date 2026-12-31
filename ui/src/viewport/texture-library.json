@@ -1,5 +1,5 @@
 {
-  "about": "The texture sets Lapin ships (docs/plan-render.md, S1): physically based maps for a material's Appearance tab, under ui/public/textures/<source>/<id>/. Each set is the source's 1K-JPG download brought down to 512 px on its longer side (JPEG quality 78, macOS sips), its NormalGL as Normal.jpg (OpenGL's green up, as three.js and glTF take it), AmbientOcclusion as AO.jpg, Displacement as Height.jpg. size is the tile's width and height on the model in metres (the source's stated dimensions; where it states none, the image's proportion at 1 m high). Chosen, a set's maps are copied into the project as its images (material.textures), so a project keeps them on any computer and in every export. Hashes written by node scripts/texture-assets.mjs and checked by pnpm check:licenses: every file listed, its hash as shipped, its source's licence in the allowed list, no file shipped that is not listed.",
+  "about": "The texture sets Lapin ships (docs/plan-render.md, S1): physically based maps for a material's Appearance tab, under ui/public/textures/<source>/<id>/. Each set is the source's 1K-JPG download brought down to 512 px on its longer side (JPEG quality 78, macOS sips), its NormalGL as Normal.jpg (OpenGL's green up, as three.js and glTF take it), AmbientOcclusion as AO.jpg, Displacement as Height.jpg. size is the tile's width and height on the model in metres (the source's stated dimensions; where it states none, the image's proportion at 1 m high). Chosen, a set's maps are copied into the project as its images (material.textures), so a project keeps them on any computer and in every export. Hashes written by node scripts/texture-assets.mjs and checked by pnpm check:licenses: every file listed, its hash as shipped, its source's licence in the allowed list, no file shipped that is not listed. The four sets added for forum topic 660 (decision 5084: roof tiles, cladding, earth, gravel) ship their colour and normal maps only, at 256 px (JPEG quality 62, from the 2K download), to keep the bundle small; their other maps and every set's 2K maps are the library's (library, each set's hd). average is the colour map's mean, which tints a photographed default (decision 5083).",
   "sources": {
     "ambientcg": {
       "name": "ambientCG",
@@ -8,7 +8,8 @@
       "licence": "CC0-1.0",
       "licenceUrl": "https://docs.ambientcg.com/license/",
       "verified": "2026-11-22: docs.ambientcg.com/license states that the materials, models and other assets are licensed under the Creative Commons CC0 1.0 Universal License; no credit required (Lapin credits it in docs/acknowledgements.md).",
-      "fetched": "2026-11-22"
+      "fetched": "2026-11-22",
+      "fetched2k": "2026-12-30"
     }
   },
   "sets": [
@@ -49,6 +50,27 @@
           "bytes": 30579,
           "sha256": "95e2d292c55ee0e657cdedb3fe784cf8418f375e378f4c70e7048d6fea01a926"
         }
+      },
+      "average": "#967564",
+      "hd": {
+        "res": "2k",
+        "files": {
+          "color": {
+            "path": "Bricks085/2k/Color.jpg",
+            "bytes": 992386,
+            "sha256": "6aa9ce1fbafae8173b74df534e8149064d9482c759d7ef774d7cf02de0855244"
+          },
+          "normal": {
+            "path": "Bricks085/2k/Normal.jpg",
+            "bytes": 1322990,
+            "sha256": "64f167abb8cf517de295a234b6ccb23da0fa2f3ea7c4e32444052e65a221c746"
+          },
+          "roughness": {
+            "path": "Bricks085/2k/Roughness.jpg",
+            "bytes": 401992,
+            "sha256": "0ddd6c2211143df6cb16a5e97add61e8223799059f890bde3f1be0312099d40f"
+          }
+        }
       }
     },
     {
@@ -83,6 +105,27 @@
           "bytes": 28533,
           "sha256": "c3b82f37619483a1b13a3a347591970981593eaff84b7ebbd615fc01e97f24de"
         }
+      },
+      "average": "#b9b9b9",
+      "hd": {
+        "res": "2k",
+        "files": {
+          "color": {
+            "path": "Concrete034/2k/Color.jpg",
+            "bytes": 537857,
+            "sha256": "4aa5af114bdad8dfdcb826a70a43aed0731cccf99baefeccf80620ba5e27d223"
+          },
+          "normal": {
+            "path": "Concrete034/2k/Normal.jpg",
+            "bytes": 1055545,
+            "sha256": "0ac6c63c67d81b075c343fadf9437bb6508709ffca068e9c5c0cf74be7d6ef48"
+          },
+          "roughness": {
+            "path": "Concrete034/2k/Roughness.jpg",
+            "bytes": 298749,
+            "sha256": "788eef2a5e43bee6a2d1e08711bfc19674e01bfe03ddf2c0863f70a515a01362"
+          }
+        }
       }
     },
     {
@@ -116,6 +159,27 @@
           "file": "ui/public/textures/ambientcg/PaintedPlaster017/Height.jpg",
           "bytes": 72974,
           "sha256": "d984b135b43f0d179f5072728946e103aa9024304a5c803426bfbcd47759c33c"
+        }
+      },
+      "average": "#bebebc",
+      "hd": {
+        "res": "2k",
+        "files": {
+          "color": {
+            "path": "PaintedPlaster017/2k/Color.jpg",
+            "bytes": 573297,
+            "sha256": "66ae1aaee937307e4f3f6893bef42e8c030499b290716e6ec1ae325690169165"
+          },
+          "normal": {
+            "path": "PaintedPlaster017/2k/Normal.jpg",
+            "bytes": 2436799,
+            "sha256": "71eea006783351b10bdc0147b05ddc76e3a9d26285418763e99c91088ac4c3d5"
+          },
+          "roughness": {
+            "path": "PaintedPlaster017/2k/Roughness.jpg",
+            "bytes": 373892,
+            "sha256": "3de7e1434185052fb8409473fd743d24de0255ea0e44216193c17dfaaf747f43"
+          }
         }
       }
     },
@@ -156,6 +220,27 @@
           "bytes": 25781,
           "sha256": "dc9f5d2156c4de9ab316a4feae2091093da9fd6a27507753860b87c806e91717"
         }
+      },
+      "average": "#674626",
+      "hd": {
+        "res": "2k",
+        "files": {
+          "color": {
+            "path": "WoodFloor043/2k/Color.jpg",
+            "bytes": 909297,
+            "sha256": "b6e798b1b1de75fcbb8a7fa62930862e38c0696a15f7a53f4aca5a78ab713609"
+          },
+          "normal": {
+            "path": "WoodFloor043/2k/Normal.jpg",
+            "bytes": 440816,
+            "sha256": "678812b18836dbea015fdb886209e9e8a4b28d3baae7e14e9b7bd24b909dd0f6"
+          },
+          "roughness": {
+            "path": "WoodFloor043/2k/Roughness.jpg",
+            "bytes": 330083,
+            "sha256": "2503598228f644f2088762215734f6c73e483e12b834e27271f0d90ed9874df3"
+          }
+        }
       }
     },
     {
@@ -194,6 +279,27 @@
           "file": "ui/public/textures/ambientcg/Tiles107/Height.jpg",
           "bytes": 49392,
           "sha256": "d07a4dfa321970f86f60dd283c4b962546a2cbedb09707d0e1e6b8cc053b4fea"
+        }
+      },
+      "average": "#f8f8f8",
+      "hd": {
+        "res": "2k",
+        "files": {
+          "color": {
+            "path": "Tiles107/2k/Color.jpg",
+            "bytes": 325233,
+            "sha256": "e61ed51d145f71fc6388d22cfece893872e5c5d8ace344facbaba7aa32dc22ed"
+          },
+          "normal": {
+            "path": "Tiles107/2k/Normal.jpg",
+            "bytes": 575124,
+            "sha256": "c075acd93e80e264e897365dd260dea6055ebb51829c2d7ec775273959d986d1"
+          },
+          "roughness": {
+            "path": "Tiles107/2k/Roughness.jpg",
+            "bytes": 277999,
+            "sha256": "26b5bb59e032c516f58a145ec8ca821a576777875c32d3d1c6e1c81896ffb6be"
+          }
         }
       }
     },
@@ -234,6 +340,27 @@
           "bytes": 51746,
           "sha256": "65d87d7c63bc093bd831313f2ee5ec58799eb31a24039204b548e5fc4d2857c1"
         }
+      },
+      "average": "#7d715e",
+      "hd": {
+        "res": "2k",
+        "files": {
+          "color": {
+            "path": "PavingStones150/2k/Color.jpg",
+            "bytes": 1014223,
+            "sha256": "6e6b2cdd0cd824a69c60cabd9d3c6b2b9eb8c5d35f45f4f47546247ee114161f"
+          },
+          "normal": {
+            "path": "PavingStones150/2k/Normal.jpg",
+            "bytes": 1567758,
+            "sha256": "f7f81c8694c5ae12cc7b533e3d093d396ba2cf583208c9dc87ec4cbf206c48b4"
+          },
+          "roughness": {
+            "path": "PavingStones150/2k/Roughness.jpg",
+            "bytes": 768456,
+            "sha256": "687c4d855b403a1cd116943f55c64c708cc22c037280b3c3c4b2b6de0772a363"
+          }
+        }
       }
     },
     {
@@ -267,6 +394,27 @@
           "file": "ui/public/textures/ambientcg/Metal009/Height.jpg",
           "bytes": 97223,
           "sha256": "11ad008be702306c5dad269db6c747dedce57ee5ca9c48e511702b39fed325b0"
+        }
+      },
+      "average": "#939498",
+      "hd": {
+        "res": "2k",
+        "files": {
+          "color": {
+            "path": "Metal009/2k/Color.jpg",
+            "bytes": 723676,
+            "sha256": "e10c074060d572cf26814e18e31ebff943546b9f5ac572dcb18e6b56e96c4892"
+          },
+          "normal": {
+            "path": "Metal009/2k/Normal.jpg",
+            "bytes": 1345002,
+            "sha256": "5b7c4695e50efa05607063fe96f0abaf15467d0b401d45f41110e8c5faa8351d"
+          },
+          "roughness": {
+            "path": "Metal009/2k/Roughness.jpg",
+            "bytes": 877435,
+            "sha256": "c3a5f96fe1035798a52bab514aea80dccefdb48a4c7aae42c8f00eb60e5a156f"
+          }
         }
       }
     },
@@ -307,7 +455,212 @@
           "bytes": 121128,
           "sha256": "fcc4c5bbff2be3eb70a228327bd19d3ce4e6dd6df8eed40d4c75022e4164e302"
         }
+      },
+      "average": "#8e8883",
+      "hd": {
+        "res": "2k",
+        "files": {
+          "color": {
+            "path": "Fabric061/2k/Color.jpg",
+            "bytes": 2348417,
+            "sha256": "741d956306faba35f12e42be40cdedcbf9fb98b4d6d1ee24fc6fd9ea66d4ea25"
+          },
+          "normal": {
+            "path": "Fabric061/2k/Normal.jpg",
+            "bytes": 4173490,
+            "sha256": "16637e7b12134559fdd2ee0c9de97385ad281a838458f30754caab608a09ee67"
+          },
+          "roughness": {
+            "path": "Fabric061/2k/Roughness.jpg",
+            "bytes": 1012488,
+            "sha256": "c638e17e1e119b0022b0faa5407905900ebbb4f25254c7e63d5a3d016c67beea"
+          }
+        }
+      }
+    },
+    {
+      "id": "RoofingTiles014A",
+      "source": "ambientcg",
+      "name": "Clay roof tiles",
+      "kind": "roof",
+      "size": [
+        2.9,
+        2.9
+      ],
+      "roughness": 1,
+      "metalness": 0,
+      "files": {
+        "color": {
+          "file": "ui/public/textures/ambientcg/RoofingTiles014A/Color.jpg",
+          "bytes": 9017,
+          "sha256": "da5fcaffb03af6c288a6f7821fc552d4a6cd509be5199a96b5f5344a8aa1226d"
+        },
+        "normal": {
+          "file": "ui/public/textures/ambientcg/RoofingTiles014A/Normal.jpg",
+          "bytes": 18105,
+          "sha256": "ecaedb6ff91564748e52963f6a690985017a5a7b43da751011ce01b8357e8d6e"
+        }
+      },
+      "average": "#8f5b45",
+      "hd": {
+        "res": "2k",
+        "files": {
+          "color": {
+            "path": "RoofingTiles014A/2k/Color.jpg",
+            "bytes": 727798,
+            "sha256": "ac80c56d5b70fe888ce0b3bf601c635f73f32e81cfa1bcdbf34aaff4405bc748"
+          },
+          "normal": {
+            "path": "RoofingTiles014A/2k/Normal.jpg",
+            "bytes": 981592,
+            "sha256": "5a42199a5ed71e408a48f912ff26f0171d6e19b9cb0d9052a3cf6b56f536f490"
+          },
+          "roughness": {
+            "path": "RoofingTiles014A/2k/Roughness.jpg",
+            "bytes": 907072,
+            "sha256": "e6e8efdae187549e6be2a9e577f5f7143152a3a191f532067f26f29d805b82d3"
+          }
+        }
+      }
+    },
+    {
+      "id": "WoodSiding009",
+      "source": "ambientcg",
+      "name": "Wood cladding",
+      "kind": "cladding",
+      "size": [
+        2,
+        1
+      ],
+      "roughness": 1,
+      "metalness": 0,
+      "files": {
+        "color": {
+          "file": "ui/public/textures/ambientcg/WoodSiding009/Color.jpg",
+          "bytes": 6794,
+          "sha256": "11f99df385f33de07baa421e2dc0361c776d33af8c867a94bc7f6c07ed6cccf3"
+        },
+        "normal": {
+          "file": "ui/public/textures/ambientcg/WoodSiding009/Normal.jpg",
+          "bytes": 7268,
+          "sha256": "db057a19e08615258896be59f76861cca0522eda420c7e710683a1f0d98ad629"
+        }
+      },
+      "average": "#cac19e",
+      "hd": {
+        "res": "2k",
+        "files": {
+          "color": {
+            "path": "WoodSiding009/2k/Color.jpg",
+            "bytes": 945622,
+            "sha256": "ff319d971fb20b22ba41693ee51fd293a7d8ac84e287089de4be85bca53161f9"
+          },
+          "normal": {
+            "path": "WoodSiding009/2k/Normal.jpg",
+            "bytes": 1406412,
+            "sha256": "e572f9304d0bda9e1eedd22ca3beddeefef07852e9612551acdae0a9ed513d06"
+          },
+          "roughness": {
+            "path": "WoodSiding009/2k/Roughness.jpg",
+            "bytes": 449353,
+            "sha256": "ea891a582fa373bec43a65de528dbde5693a642beff0d2f232513faf28e6dc95"
+          }
+        }
+      }
+    },
+    {
+      "id": "Ground106",
+      "source": "ambientcg",
+      "name": "Earth",
+      "kind": "earth",
+      "size": [
+        2.5,
+        2.5
+      ],
+      "roughness": 1,
+      "metalness": 0,
+      "files": {
+        "color": {
+          "file": "ui/public/textures/ambientcg/Ground106/Color.jpg",
+          "bytes": 22743,
+          "sha256": "ba6eaec9fc44b666fac9bfabc3d7b9281fd65da7a1a9ee66f31c443f81bf93ce"
+        },
+        "normal": {
+          "file": "ui/public/textures/ambientcg/Ground106/Normal.jpg",
+          "bytes": 18218,
+          "sha256": "e3453e591303ceda53bacd0ed6c0cb83059be591101a94cf6d50f1dc59a81eb9"
+        }
+      },
+      "average": "#766249",
+      "hd": {
+        "res": "2k",
+        "files": {
+          "color": {
+            "path": "Ground106/2k/Color.jpg",
+            "bytes": 2358664,
+            "sha256": "d52ba4b8393bff6c1463db0cbd3ac4b700fcb1e13819975168e00a4ef3e29347"
+          },
+          "normal": {
+            "path": "Ground106/2k/Normal.jpg",
+            "bytes": 4466652,
+            "sha256": "0298cd0ca4fb08c40f3ce8e8c4352f14c505d7d43311f61f7043457e3543b673"
+          },
+          "roughness": {
+            "path": "Ground106/2k/Roughness.jpg",
+            "bytes": 1530596,
+            "sha256": "3730bd58d45b6b8a0a20d788ec45de349e1b05f7b308098a514226e9bd415054"
+          }
+        }
+      }
+    },
+    {
+      "id": "Gravel022",
+      "source": "ambientcg",
+      "name": "Gravel",
+      "kind": "gravel",
+      "size": [
+        1.5,
+        1.5
+      ],
+      "roughness": 1,
+      "metalness": 0,
+      "files": {
+        "color": {
+          "file": "ui/public/textures/ambientcg/Gravel022/Color.jpg",
+          "bytes": 27113,
+          "sha256": "c77951736a8e4843e9ee82364c6cb7042c40cf94964b5d7ff3a3c0081b7353f6"
+        },
+        "normal": {
+          "file": "ui/public/textures/ambientcg/Gravel022/Normal.jpg",
+          "bytes": 36915,
+          "sha256": "866a95488da465b7e1d8048473218d3c851d75fb3141b4f5407c6d44ec1ba367"
+        }
+      },
+      "average": "#807b70",
+      "hd": {
+        "res": "2k",
+        "files": {
+          "color": {
+            "path": "Gravel022/2k/Color.jpg",
+            "bytes": 1805685,
+            "sha256": "1ba3260bc8b513321961b2d49faddbc58751fcef6724438a44785e7ff8a55f76"
+          },
+          "normal": {
+            "path": "Gravel022/2k/Normal.jpg",
+            "bytes": 4474930,
+            "sha256": "b21a8fd1b562c2dda449a685e59aad30dc4a5b3ff160be5c00bca6d0dacc1b93"
+          },
+          "roughness": {
+            "path": "Gravel022/2k/Roughness.jpg",
+            "bytes": 735186,
+            "sha256": "c6bf91af2c37231305e59f851064dafe70a4a7ea52988eae75f95655f67e2590"
+          }
+        }
       }
     }
-  ]
+  ],
+  "library": {
+    "url": "https://lapinbim.com/library/textures/",
+    "about": "The higher-resolution maps (2K: colour, normal, roughness), not shipped: fetched on demand from <url><id>/2k/<Map>.jpg when a material using the set is rendered or the set is chosen, checked against the hashes in each set's hd, kept in this computer's cache (IndexedDB). Without them (offline, not yet fetched) the shipped maps are used."
+  }
 }

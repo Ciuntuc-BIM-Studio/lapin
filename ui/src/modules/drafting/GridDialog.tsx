@@ -21,6 +21,7 @@ import { parseSpans } from '../core/spans';
 import { SpansHint } from '../core/SpansHint';
 import { axesOf, spacingOf } from '../../shell/gridAxes';
 import type { NodeDto } from '../../engine/protocol';
+import { DialogFooter } from '../../shell/Dialog';
 
 interface AxisStyle { id: string; name: string }
 
@@ -85,7 +86,7 @@ export function GridDialog() {
       <div className="dialog" data-grid-dialog-body>
         <header className="dialog-head">
           <span className="panel-title">Axis grid</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body row" style={{ alignItems: 'flex-start', gap: 16 }}>
           <dl className="fields" style={{ flex: 1 }}>
@@ -124,7 +125,7 @@ export function GridDialog() {
               <select data-grid-axis-style value={picked ?? styles.current} onChange={(e) => setPicked(e.target.value)}>
                 {styles.list.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
-              <button type="button" className="icon" title="Axis styles…" onClick={() => openStandards('axis')}><Settings2 size={14} /></button>
+              <button type="button" className="icon" title="Axis styles…" aria-label="Axis styles…" onClick={() => openStandards('axis')}><Settings2 size={14} /></button>
             </dd>
             {existing > 0 && <>
               <dt />
@@ -135,13 +136,13 @@ export function GridDialog() {
             {lines.map((l, i) => <line key={i} x1={sx(l.a.x)} y1={sy(l.a.y)} x2={sx(l.b.x)} y2={sy(l.b.y)} stroke="currentColor" strokeWidth={1} strokeDasharray="6 2 1 2" />)}
           </svg>
         </div>
-        <footer className="dialog-foot">
-          {bad && !bad.ok && <span className="error-text" data-grid-error>{bad.error} <code data-no-i18n>{bad.token}</code></span>}
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Make the grid', 'data-grid-make': true, disabled: !ok, onClick: () => void make() }}
+          extra={<>
+{bad && !bad.ok && <span className="error-text" data-grid-error>{bad.error} <code data-no-i18n>{bad.token}</code></span>}
           {!bad && !ok && <span className="error-text">Give the spacings across, along or both.</span>}
-          <span className="grow" />
-          <button type="button" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-grid-make disabled={!ok} onClick={() => void make()}>Make the grid</button>
-        </footer>
+</>} />
       </div>
     </div>
   );

@@ -25,6 +25,7 @@ import { pt } from '../../viewport/gripKit';
 import { notify, useUi } from '../../app/store';
 import { isPart, partGrips } from '../../platform/labelParts';
 import { formatLength, unitLabel } from '../../engine/unitsStore';
+import { PlacedByHandRow } from './labelsByHand';
 import { leaderShapeOf, rotationFor, snapKnee, snapTurn, tagLeaderShape, turnAngle } from './tagLeader';
 
 /**
@@ -467,7 +468,7 @@ function MarkerParts({ node, tagType }: { node: NodeDto; tagType: string }) {
   }, [tagType, nodes]);
   const parts = (node.props.parts ?? {}) as Record<string, PartEdit>;
   const set = (args: Record<string, unknown>) => void execute('drafting.updateTag', { id: node.id, ...args });
-  const reset = (part: string) => <button type="button" className="btn mini" title="Back as by default" data-marker-reset={part} onClick={() => set({ part, reset: true })}>↺</button>;
+  const reset = (part: string) => <button type="button" className="btn mini" title="Back as by default" aria-label="Back as by default" data-marker-reset={part} onClick={() => set({ part, reset: true })}>↺</button>;
   const num = (part: string, field: 'rot' | 'ext', value: number | undefined, title: string) => (
     <input className="cell num" key={`${part}${field}${value ?? ''}`} defaultValue={value == null ? '' : String(value)} placeholder="0" title={title} data-marker-part={`${part}.${field}`} style={{ width: 64 }}
       onBlur={(e) => {
@@ -646,6 +647,7 @@ export function TagFields({ node }: { node: NodeDto }) {
       </>}
       {marker && <MarkerParts node={node} tagType={tagType} />}
       {at && !marker && <><dt>Position</dt><dd className="pair"><Pair p={at} /></dd></>}
+      {!marker && <PlacedByHandRow node={node} />}
     </dl>
   );
 }

@@ -4,7 +4,7 @@ import { hatchOriginGrip } from './draftHatch';
 import { withEdgeVisibility } from './draftEdges';
 import { promptText } from '../../shell/prompts';
 import { askInPlace, type InPlaceResult } from '../../viewport/inPlaceText/store';
-import { ArrowRightToLine, Brush, Crosshair, Eye, Hexagon, ListPlus, ListMinus, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FileInput, FileText, FlipHorizontal2, Hash, Layers, Link2, Unlink2, Move, MoveHorizontal, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Waypoints, Type, Redo2, PenLine, PencilLine, RulerDimensionLine, Tag, Tags, Grid3x3, Settings2, SlidersHorizontal, SquareDashed, Image as ImageIcon, Ruler, Replace, Shapes, Shapes as SymbolsIcon, FolderPlus, ListOrdered, FileImage, SquaresUnite, SquaresSubtract, SquaresIntersect, Combine, MoveDiagonal2, GitCommitHorizontal } from 'lucide-react';
+import { ArrowRightToLine, Brush, Crosshair, Eye, Hexagon, ListPlus, ListMinus, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FileInput, FileText, FlipHorizontal2, Hash, Layers, Link2, Unlink2, Move, MoveHorizontal, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Waypoints, Type, Redo2, PenLine, PencilLine, RulerDimensionLine, Tag, Tags, Grid3x3, Settings2, SlidersHorizontal, SquareDashed, Image as ImageIcon, Ruler, Replace, Shapes, Shapes as SymbolsIcon, FolderPlus, ListOrdered, ListRestart, FileImage, SquaresUnite, SquaresSubtract, SquaresIntersect, Combine, MoveDiagonal2, GitCommitHorizontal } from 'lucide-react';
 import { openTempDimProperties } from '../../viewport/tempDimProps';
 import { AngleIcon, ArcLengthIcon, DiameterIcon, DimensionIcon, EllipseIcon, GridAxisIcon, LevelIcon, OrdinateIcon, RadiusIcon, SlopeIcon } from '../../icons';
 import { openPlaceCatalog } from '../../shell/placeCatalogStore';
@@ -14,6 +14,8 @@ import { alongOf, alongOfChain, axisGrips, axisRef, keepLine, outlineGrips, pt }
 import type { NodeDto } from '../../engine/protocol';
 import { notify, select, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
+import { PartMarkSection, partMarkShows, renumberParts } from './PartMark';
+import { newSheetPaper } from '../../shell/browserFind';
 import { cadHost, cadLog, cancel, registerCommand, startCommand, startSimilar, useCad, withSelection, type Step } from '../../viewport/cad/session';
 import './shapeBooleans';
 import './divide';
@@ -24,6 +26,7 @@ import { stackedAt, stackSpacingMm } from './dimStack';
 import { segLooks, segmentMenu } from './dimSegments';
 import { DimensionOptions, heldAt, holdHighlight, isSamePoint, pickDirection, placed, segmentLabels, setStringMode, stringMode, useDimTool, type StringMode } from './dimensionTool';
 import { DIM_KINDS, SmartDimensionOptions, setDimensionExtras, startDimension, useSmartDim, type DimKind } from './smartDimension';
+import { NewStylePicker, newStyleArg } from './newStyles';
 import { DraftSection } from './DraftSection';
 import { arcThrough, bulgeOf, bulgeThrough, ellipseAt, fromJson, hasArcs, keyPoints, sideCount, sideMiddle, toJson, type Shape } from '../../viewport/cad/shapes';
 import { movePolylineVertex, roundAt } from './polylineGrips';
@@ -61,6 +64,7 @@ import { annotateSheetTool, keyGrips, leaderNote, legendTool, northArrowTool, re
 import { wipeoutTool } from '../../viewport/cad/wipeout';
 import { surveyPoint, useLocation } from '../../app/location';
 import { TableSection, tableGrips, tablePartTool, tableTool } from './table/tableTool';
+import { regionArg, selectedRegion } from '../core/regionScope';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const ConvertDialog = lazyPart(() => import('./convert/ConvertDialog').then((m) => m.ConvertDialog), { title: 'Convert drafting' });
@@ -82,12 +86,15 @@ const dimension: ToolDef = { id: 'drafting.dimension', label: 'Dimension', icon:
 /** Create similar on a text (decision 1196): the style the Text tools place in until another tool is taken. */
 let similarTextStyle: string | null = null;
 useUi.subscribe((st, prev) => { if (st.tool !== prev.tool && st.tool !== 'drafting.text' && st.tool !== 'drafting.textBox') similarTextStyle = null; });
-const textStyleArg = () => (similarTextStyle ? { textStyle: similarTextStyle } : {});
+// Create similar's style first, else the one picked in the tool's bar (else the engine gives the project's for new texts: audit P13).
+const textStyleArg = () => (similarTextStyle ? { textStyle: similarTextStyle } : newStyleArg('textStyle'));
+/** The Text tools' bar: the style new texts take, and ★ Use for new (audit P13). */
+const TextNewOptions = () => <NewStylePicker kind="textStyle" />;
 /** What a new text is typed as, on the drawing where it goes (forum topic 409): its words, their formatting, its box's width if dragged. */
 const typedText = (r: InPlaceResult) => ({ text: r.text.trim(), ...(r.rich ? { rich: r.rich } : {}), ...(r.width ? { width: r.width } : {}), ...(r.textStyle ? { textStyle: r.textStyle } : {}) });
 const text: ToolDef = {
   id: 'drafting.text', label: 'Text', icon: Type, shortcut: 'TX',
-  gesture: { kind: 'point' },
+  gesture: { kind: 'point' }, options: TextNewOptions,
   complete: async ({ points: [p], rotation }, ctx) => {
     const angle = rotation ? -rotation : 0;
     const typed = await askInPlace({ viewId: ctx.viewId, at: p, angle, ...textStyleArg() });
@@ -96,7 +103,7 @@ const text: ToolDef = {
 };
 const textBox: ToolDef = {
   id: 'drafting.textBox', label: 'Text box', icon: Type,
-  gesture: { kind: 'rectangle' },
+  gesture: { kind: 'rectangle' }, options: TextNewOptions,
   complete: async ({ points: [a, b], rotation }, ctx) => {
     const width = Math.abs(b.x - a.x);
     if (width < 1e-3) return;
@@ -291,7 +298,7 @@ async function addString(pts: Vec2[], at: Vec2, dir: Vec2 | null): Promise<void>
   const h = cadHost();
   if (!h) return;
   const holds = pts.map((p) => holdOf.get(p) ?? null);
-  await execute('drafting.addDimension', { viewId: h.viewId, pts: pts.map(xy), at: xy(at), ...(dir ? { dir: xy(dir) } : {}), ...(holds.some((x) => x) ? { holds } : {}) });
+  await execute('drafting.addDimension', { viewId: h.viewId, pts: pts.map(xy), at: xy(at), ...(dir ? { dir: xy(dir) } : {}), ...(holds.some((x) => x) ? { holds } : {}), ...newStyleArg('dimStyle') });
 }
 
 /** How a string will look: its dimension line through `at` along `u`, and each point's extension line onto it. */
@@ -367,8 +374,8 @@ registerCommand({ names: ['DIMDEL', 'DRP'], label: 'Remove dimension points', st
 registerCommand({ names: ['TAG', 'TG'], label: 'Tag', start: tagCommand, options: TagOptions });
 /**
  * Rooms' interior dimensions (decision 249): on a plan, an aligned string inside each room along each of its sides, its
- * points at the corners and at the doors' and windows' jambs, held on the walls. The selected rooms, or every room of the
- * plan's storey; a room done again has its strings made anew.
+ * points at the corners and at the doors' and windows' jambs, held on the walls. The selected rooms, the rooms inside a selected
+ * plan region (forum topic 635), or every room of the plan's storey; a room done again has its strings made anew.
  */
 const roomDimensions: ToolDef = {
   id: 'drafting.roomDimensions', label: 'Room dimensions', icon: RulerDimensionLine, shortcut: 'ID',
@@ -378,8 +385,11 @@ const roomDimensions: ToolDef = {
     if (!viewId) return;
     const nodes = useSession.getState().nodes;
     const ids = useUi.getState().selected.filter((id) => nodes.get(id)?.type === 'IfcSpace');
-    const r = await execute('drafting.dimensionRooms', { viewId, ...(ids.length ? { ids } : {}) }) as { rooms?: number; strings?: number; views?: string[] } | null;
+    // A plan region selected (forum topic 635, decision 4782): only the rooms inside it.
+    const region = selectedRegion(viewId);
+    const r = await execute('drafting.dimensionRooms', { viewId, ...(ids.length ? { ids } : {}), ...regionArg(region) }) as { rooms?: number; strings?: number; views?: string[] } | null;
     if (!r) return;
+    if (region && !r.rooms) { notify('No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).'); return; }
     // Asked on a site plan: the strings went to the storey's floor plan.
     if (r.rooms && r.views?.length) notify(`${r.strings} dimension strings in ${r.rooms} rooms, on the floor plan: ${r.views.join(', ')}.`);
     else notify(r.rooms ? `${r.strings} dimension strings in ${r.rooms} rooms.` : 'No room here to dimension: place rooms first (Architecture → Room).');
@@ -387,8 +397,8 @@ const roomDimensions: ToolDef = {
 };
 /**
  * Exterior dimensions (forum #78): on a plan, parallel dimension strings outside the building along each straight exterior
- * facade, in the order of the dimension rules (Annotate → Dimension rules…). The selected walls, or every exterior wall of
- * the plan's storey; done again, the strings it made are replaced.
+ * facade, in the order of the dimension rules (Annotate → Dimension rules…). The selected walls, the facades of a selected plan
+ * region cut to its outline (forum topic 635), or every exterior wall of the plan's storey; done again, the strings it made are replaced.
  */
 const exteriorDimensions: ToolDef = {
   id: 'drafting.exteriorDimensions', label: 'Exterior dimensions', icon: SquareDashed, shortcut: 'ED',
@@ -398,8 +408,11 @@ const exteriorDimensions: ToolDef = {
     if (!viewId) return;
     const nodes = useSession.getState().nodes;
     const wallIds = useUi.getState().selected.filter((id) => { const t = nodes.get(id)?.type; return t === 'IfcWall' || t === 'IfcWallStandardCase'; });
-    const r = await execute('drafting.exteriorDimensions', { viewId, ...(wallIds.length ? { wallIds } : {}) }) as { facades?: number; strings?: number; views?: string[] } | null;
+    // A plan region selected (decision 4783): the facades it draws, each cut to its outline.
+    const region = selectedRegion(viewId);
+    const r = await execute('drafting.exteriorDimensions', { viewId, ...(wallIds.length ? { wallIds } : {}), ...regionArg(region) }) as { facades?: number; strings?: number; views?: string[] } | null;
     if (!r) return;
+    if (region && !r.facades) { notify('No exterior wall inside the plan region.'); return; }
     if (r.facades && r.views?.length) notify(`${r.strings} dimension strings on ${r.facades} facades, on the floor plan: ${r.views.join(', ')}.`);
     else notify(r.facades ? `${r.strings} dimension strings on ${r.facades} facades.` : 'No exterior wall found on this plan.');
   })(),
@@ -417,7 +430,7 @@ const pair = (p: Vec2) => [p.x, p.y];
 async function addKind(kind: string, args: Record<string, unknown>, again?: () => Step | null): Promise<Step | null> {
   const h = cadHost();
   if (!h) return null;
-  await execute('drafting.addDimension', { viewId: h.viewId, dimKind: kind, ...args });
+  await execute('drafting.addDimension', { viewId: h.viewId, dimKind: kind, ...newStyleArg('dimStyle'), ...args });
   return again?.() ?? null;
 }
 type Again = (() => Step | null) | undefined;
@@ -1140,9 +1153,13 @@ const tagTool = cad('tag', 'Tag', Tag, 'TAG');
 const tagParameter: ToolDef = { id: 'drafting.tagParameter', label: 'Tag a parameter', icon: Tag, run: () => { setTagSource('parameter'); void startCommand('TAG'); } };
 const tagAliases: ToolDef[] = [tagParameter];
 const tagOpeningsTool: ToolDef = { id: 'tagOpenings', label: 'Door & window tags', icon: Tags, run: () => void tagOpenings() };
-/** Tag by category (forum topic 367, decision 1189): every element of the ticked categories the plan shows, one tag each. */
+/**
+ * Tag by category (forum topic 367, decision 1189): every element of the ticked categories the view shows, one tag each; in a plan,
+ * or in a section or elevation opened as a drawing (materials, decision 1197; rooms in a section, forum topic 634).
+ */
 const tagByCategoryTool: ToolDef = { id: 'drafting.tagByCategory', label: 'Tag by category…', icon: Tags, run: () => {
-  if (useUi.getState().view !== 'plan') { notify('Tags are placed on a plan: open one.'); return; }
+  const view = useUi.getState().view;
+  if (view !== 'plan' && view !== 'drawing') { notify('Tags by category are placed on a plan, a section or an elevation: open one.'); return; }
   useUi.setState({ dialog: 'tagByCategory' });
 } };
 
@@ -1230,7 +1247,7 @@ const drafting: LapinModule = {
         // Drafted lines and shapes made into elements by the modules' converters (docs/plan-user-extensibility.md §7.4–7.5).
         { label: 'Convert', named: 1, tools: [], small: [{ id: 'drafting.convert', label: 'Convert to…', icon: Replace, tooltip: 'Turn drafted lines and shapes into building elements', run: () => void convertSelection() }, { id: 'drafting.convertLayers', label: 'Convert layers…', icon: Layers, tooltip: 'Turn every drafted shape on chosen layers into elements', run: () => void convertLayersInFront() }] },
         { label: 'Layers', named: 1, tools: [], small: [cad('layerVis', 'Layer visibility', Eye, 'LAYERVIS', 'Click an object to hide or lock its whole layer; hovering lights the layer first'), { id: 'drafting.layers', label: 'Layers', icon: Layers, tooltip: 'Set the drafting layers: colour, line type and what is shown', run: () => useUi.setState({ dialog: 'draftLayers' }) }] },
-        { label: 'Import', named: 2, tools: [], small: [{ id: 'drafting.importDxf', label: 'Import DXF', icon: FileInput, tooltip: 'Bring a DXF drawing into this view', run: () => void importDxf() }, { id: 'drafting.importTrace', label: 'PDF or image', icon: ImageIcon, tooltip: 'Place a PDF or an image under the drawing to trace over it', run: () => void importTrace() }, scaleImage] },
+        { label: 'Import', named: 2, tools: [], small: [{ id: 'drafting.importDxf', label: 'Import DXF', icon: FileInput, tooltip: 'Bring a DXF or DWG drawing into this view', run: () => void importDxf() }, { id: 'drafting.importTrace', label: 'PDF or image', icon: ImageIcon, tooltip: 'Place a PDF or an image under the drawing to trace over it', run: () => void importTrace() }, scaleImage] },
       ],
     },
     {
@@ -1260,9 +1277,13 @@ const drafting: LapinModule = {
           // Identical parts share a mark (decision 583): the project's steel parts and every drawn part numbered, marks kept as they were.
           id: 'marks.number', label: 'Number parts', icon: ListOrdered,
           run: () => void execute('marks.number', {}).then(() => notify('The parts are numbered: identical parts share a mark.')),
+        }, {
+          // Every mark from 1 again, the frozen ones kept (decision 583); the host's alone in a shared session.
+          id: 'marks.renumber', label: 'Renumber parts', icon: ListRestart,
+          run: () => void renumberParts(),
         }] },
         // Drawing on a sheet itself (decision 620): its paper, a legend of its views, a scale bar, a revision cloud.
-        { label: 'Sheets', small: [sheetDrawTools], tools: [{ id: 'sheet', label: 'Sheet', icon: FileText, run: () => void execute('sheet.create', { name: 'Sheet', paper: 'A3' }).then((r) => { const id = (r as { id?: string } | null)?.id; if (id) useUi.setState({ view: 'sheet', sheetId: id, selection: id, selected: [id] }); }) }, viewBoundary] },
+        { label: 'Sheets', small: [sheetDrawTools], tools: [{ id: 'sheet', label: 'Sheet', icon: FileText, run: () => void execute('sheet.create', { name: 'Sheet', ...newSheetPaper(useSession.getState().nodes) }).then((r) => { const id = (r as { id?: string } | null)?.id; if (id) useUi.setState({ view: 'sheet', sheetId: id, selection: id, selected: [id] }); }) }, viewBoundary] },
       ],
     },
   ],
@@ -1271,12 +1292,16 @@ const drafting: LapinModule = {
   dialogs: { convertDrafting: ConvertDialog, convertLayers: ConvertLayersDialog, draftLayers: LayersDialog, importDxf: ImportDxfDialog, importTrace: ImportTraceDialog, grid: GridDialog, renumberAxes: RenumberAxesDialog, tagByCategory: TagByCategoryDialog, dimensionRules: DimensionRulesDialog, tableEditor: TableEditor },
   propertySections: [
     // The drafted kinds show their own fields (a line its ends, a circle its radius), so the class's generic ones stay out.
-    { id: 'draft', label: 'Drafting', classes: ['IfcAnnotation'], component: DraftSection, replacesFields: draftsFields },
+    // Not on a plan region (forum topic 635): its View list moved the region to another plan, where its range was looked for;
+    // a region is its plan's, its own section sets its range.
+    { id: 'draft', label: 'Drafting', classes: ['IfcAnnotation'], shows: (n) => n.props.predefinedType !== 'PLANREGION', component: DraftSection, replacesFields: draftsFields },
     { id: 'dimension', label: 'Dimension', classes: ['IfcAnnotation'], component: DimensionSection },
     { id: 'symbol', label: 'Symbol', classes: ['IfcAnnotation'], component: SymbolSection },
     { id: 'table', label: 'Table', classes: ['IfcAnnotation'], component: TableSection },
     { id: 'viewBoundary', label: 'View boundary', classes: ['LapinViewBoundary'], component: BoundarySection },
     { id: 'grid', label: 'Axes', classes: ['IfcGrid'], component: GridSection },
+    // A numbered part's mark and which way its drawings see it (decision 583).
+    { id: 'partMark', label: 'Mark', classes: ['*'], shows: partMarkShows, component: PartMarkSection },
     // An image or an imported PDF's group: scaled to a known distance from its properties too (forum 143).
     { id: 'scaleImage', label: 'Scale', classes: ['LapinViewImage', 'IfcGroup'], shows: scaleImageShows, component: ScaleImageSection },
   ],

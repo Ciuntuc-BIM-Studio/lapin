@@ -87,6 +87,25 @@ public sealed class LightProfile
         return data == null ? null : FromFunction(key, name, data.Candela, data.TotalLumens());
     }
 
+    /// <summary>A profile from a EULUMDAT file's text (.ldt), or null with why: the same shape as an IES file's (forum topic 660).</summary>
+    public static LightProfile? FromLdt(string key, string name, string text, out string? error)
+    {
+        var data = LdtData.Parse(text, out error);
+        return data == null ? null : FromFunction(key, name, data.Candela, data.TotalLumens());
+    }
+
+    /// <summary>
+    /// A profile from a photometric file's text, IES (LM-63: it has a TILT line) or EULUMDAT (.ldt), or null with why. A file's key
+    /// is its text's (<see cref="LightProfiles.KeyOf"/>) whichever it is.
+    /// </summary>
+    public static LightProfile? FromFile(string key, string name, string text, out string? error)
+    {
+        if (text.Contains("TILT", StringComparison.OrdinalIgnoreCase)) return FromIes(key, name, text, out error);
+        var ldt = FromLdt(key, name, text, out error);
+        if (ldt == null) error = $"Neither an IES file (no TILT line) nor a EULUMDAT file: {error}";
+        return ldt;
+    }
+
     /// <summary>The table's integral over the sphere (peak 1), finely sampled through the same bilinear lookup.</summary>
     public static double Integrate(double[] table)
     {

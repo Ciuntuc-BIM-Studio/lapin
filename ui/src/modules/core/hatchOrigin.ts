@@ -46,3 +46,22 @@ export function cornerArgs(ids: readonly string[], pane: { view: string; planVie
   const view = pane.view === 'plan' ? pane.planViewId ?? (pane.storeyId ? `plan:${pane.storeyId}` : null) : null;
   return { ...(ids.length === 1 ? { id: ids[0] } : { ids: [...ids] }), ...(view ? { view } : {}) };
 }
+
+/**
+ * Whether an element's texture starts at its hatch origin (forum topic 660, decision 5080): the part's `followHatch` in its
+ * `textureMap`, else the element's, else yes (a project saved before is upgraded so its textures stay where they lay).
+ */
+export function textureFollowsHatch(node: NodeDto | undefined, part?: string): boolean {
+  const map = node?.props.textureMap as { followHatch?: unknown; parts?: Record<string, { followHatch?: unknown } | undefined> } | undefined;
+  const p = part ? map?.parts?.[part] : undefined;
+  const v = p && 'followHatch' in p ? p.followHatch : map?.followHatch;
+  return v !== false;
+}
+
+/** Whether any of an element's textures keeps an origin of its own, apart from the hatch's (Align texture to hatch has work to do). */
+export function textureApart(node: NodeDto | undefined): boolean {
+  const map = node?.props.textureMap as { followHatch?: unknown; origin?: unknown; parts?: Record<string, Record<string, unknown> | undefined> } | undefined;
+  if (!map) return false;
+  if (map.followHatch === false || map.origin != null) return true;
+  return Object.values(map.parts ?? {}).some((p) => p != null && (p.followHatch === false || p.origin != null));
+}

@@ -97,7 +97,8 @@ public static class GeoRef
     /// The national grids and other systems Lapin knows by their EPSG code, each by its PROJ definition: no EPSG database
     /// ships with Lapin, so a code is known when it is here. Extendable: a grid is one row (its parameters and its usual
     /// shift to WGS 84 as epsg.io gives them, and a test against PROJ's numbers); <see cref="Offered"/> lists it in Location.
-    /// UTM zones on WGS 84 (EPSG:32601–32660, 32701–32760) are known by their code without a row.
+    /// UTM zones on WGS 84 (EPSG:32601–32660, 32701–32760) and on ETRS89 (EPSG:25828–25838, Europe's: Spain's 25829–25831,
+    /// forum topic 645) are known by their code without a row.
     /// </summary>
     public static readonly IReadOnlyList<KnownCrs> Table =
     [
@@ -114,7 +115,10 @@ public static class GeoRef
     ];
 
     /// <summary>The systems offered for a project.</summary>
-    public static readonly string[] Offered = [Stereo70, Lambert93, GreekGrid, "EPSG:32634", "EPSG:32635", "EPSG:32632", "EPSG:32633", Wgs84, WebMercator];
+    public static readonly string[] Offered = [Stereo70, Lambert93, GreekGrid, "EPSG:25830", "EPSG:25829", "EPSG:25831", "EPSG:32634", "EPSG:32635", "EPSG:32632", "EPSG:32633", Wgs84, WebMercator];
+
+    /// <summary>Whether a code is an ETRS89 / UTM zone (EPSG:25828–25838: zones 28N to 38N over Europe).</summary>
+    public static bool EtrsUtm(int code) => code is >= 25828 and <= 25838;
 
     static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (Crs Crs, CrsDef Def)?> cache = new();
 
@@ -157,6 +161,14 @@ public static class GeoRef
                 var (zone, south) = code > 32700 ? (code - 32700, true) : (code - 32600, false);
                 var d = ProjString.Parse($"+proj=utm +zone={zone}{(south ? " +south" : "")} +datum=WGS84 +units=m +no_defs");
                 return (new Crs($"EPSG:{code}", $"WGS 84 / UTM zone {zone}{(south ? "S" : "N")}", "WGS 84", "Transverse Mercator", false, d.Proj), d);
+            }
+            // ETRS89 / UTM (forum topic 645: Spain's cadastre and surveys are in 25829–25831): GRS 80, and ETRS89 is WGS 84 to
+            // within the metre PROJ's usual transformation (EPSG:1149, a null shift) takes, as epsg.io's +towgs84=0,0,0 says.
+            if (EtrsUtm(code))
+            {
+                var zone = code - 25800;
+                var d = ProjString.Parse($"+proj=utm +zone={zone} +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs");
+                return (new Crs($"EPSG:{code}", $"ETRS89 / UTM zone {zone}N", "ETRS89", "Transverse Mercator", false, d.Proj), d);
             }
             return null;
         });
@@ -515,10 +527,23 @@ public static class GeoRef
         var n0 = (sv.Northing ?? 0) - (sn * sv.At.X + c * sv.At.Y);
         var known = Get(crs);
         var code = crs != null && known is not { Custom: true } ? Code(crs) : 0;
-        string? zone = code is >= 32601 and <= 32660 ? $"{code - 32600}N" : code is >= 32701 and <= 32760 ? $"{code - 32700}S" : null;
+        string? zone = code is >= 32601 and <= 32660 ? $"{code - 32600}N" : code is >= 32701 and <= 32760 ? $"{code - 32700}S" : EtrsUtm(code) ? $"{code - 25800}N" : null;
         // A custom system goes by the name the project gives it (its PROJ string is its description).
         if (known is { Custom: true }) known = known with { Name = Location.CrsName(m) ?? known.Name };
         return new MapTie(known is { Custom: true } ? known.Name : known?.Id ?? crs ?? "Site grid", known, zone, e0, n0, b.Elevation, c, sn, Location.SetSurvey(m) == null, utm);
+    }
+
+    /// <summary>
+    /// The projected system a place's data would usually come in, for a project that has none yet (forum topic 645): Stereo 70
+    /// over Romania (as Lapin always tied a project there), else ETRS89 / UTM over Europe's zones 28–38 (a Spanish cadastre's
+    /// 25830), else the WGS 84 UTM zone.
+    /// </summary>
+    public static string PlaceCrs(double lon, double lat)
+    {
+        if (lon is >= 20 and <= 30 && lat is >= 43.5 and <= 48.5) return Stereo70;
+        var utm = UtmCode(lon, lat);
+        var zone = utm % 100;
+        return lat is >= 27 and <= 72 && zone is >= 28 and <= 38 ? $"EPSG:{25800 + zone}" : $"EPSG:{utm}";
     }
 
     /// <summary>The EPSG code of the WGS 84 UTM zone a place is in (Norway's and Svalbard's exceptions left out).</summary>

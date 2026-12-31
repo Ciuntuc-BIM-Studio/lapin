@@ -50,8 +50,8 @@ public sealed record MeshExportOptions(string Format = "glb", string? ViewId = n
     /// </summary>
     public bool Instances { get; init; }
 
-    /// <summary>Whether the format carries the realistic plants (instanced nodes): glTF's.</summary>
-    public bool CarriesPlants => Format is "glb" or "gltf";
+    /// <summary>Whether the format carries the realistic plants (instanced: glTF's nodes, USD's PointInstancers).</summary>
+    public bool CarriesPlants => Format is "glb" or "gltf" or "usdz" or "usda";
 
     public static readonly string[] Formats = ["glb", "gltf", "usdz", "usda", "dae", "obj", "stl", "3mf", "frag", "bos"];
     public static readonly string[] Origins = ["base", "internal", "survey"];
@@ -222,6 +222,18 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
     public IReadOnlyList<string>? SkippedIds { get; init; }
 
     /// <summary>The session's visible elements as a scene.</summary>
+    /// <summary>
+    /// Where an export's origin is in the model (internal: 0; base: the base point; survey: the survey point) and what its root
+    /// adds back to reach real coordinates; a survey asked of a project without its coordinates falls back to the base point.
+    /// </summary>
+    public static ((double X, double Y, double Z) At, (double X, double Y, double Z) Root, bool NoSurvey) OriginOf(IModelView m, string origin)
+    {
+        var basePoint = Location.Base(m);
+        var at = origin == "internal" ? (0.0, 0.0, 0.0) : (basePoint.At.X, basePoint.At.Y, basePoint.Elevation);
+        if (origin != "survey") return (at, (0, 0, 0), false);
+        return Location.Survey(m) is { Easting: { } e, Northing: { } n } survey ? ((survey.At.X, survey.At.Y, 0), (e, n, survey.Elevation), false) : (at, (0, 0, 0), true);
+    }
+
     public static MeshScene Build(Session session, MeshExportOptions o) => Build(session.Reader, o);
 
     /// <summary>
@@ -252,18 +264,8 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         var only = reach?.Values.SelectMany(r => r.Ids).ToHashSet();
 
         // Where the export's origin is in the model, and what the root adds back to reach real coordinates.
-        var basePoint = Location.Base(m);
-        var (ox, oy, oz) = o.Origin == "internal" ? (0.0, 0.0, 0.0) : (basePoint.At.X, basePoint.At.Y, basePoint.Elevation);
-        var root = (0.0, 0.0, 0.0);
-        if (o.Origin == "survey")
-        {
-            if (Location.Survey(m) is { Easting: { } e, Northing: { } n } survey)
-            {
-                (ox, oy, oz) = (survey.At.X, survey.At.Y, 0);
-                root = (e, n, survey.Elevation);
-            }
-            else notes.Add("The project has no survey point with its coordinates: the export is from the base point.");
-        }
+        var ((ox, oy, oz), root, noSurvey) = OriginOf(m, o.Origin);
+        if (noSurvey) notes.Add("The project has no survey point with its coordinates: the export is from the base point.");
 
         var materials = new List<MeshMaterial>();
         var materialIndex = new Dictionary<string, int>();
@@ -375,7 +377,7 @@ public sealed record MeshScene(string Project, string Building, List<MeshGroup> 
         if (plantings.Simple > 0)
             notes.Add(o.CarriesPlants
                 ? $"{plantings.Simple} planting{(plantings.Simple == 1 ? "" : "s")} went as {(plantings.Simple == 1 ? "its simple body" : "their simple bodies")}: the realistic plants were grown for an earlier state of {(plantings.Simple == 1 ? "it" : "them")} (Write now, or the next save, takes them)."
-                : $"{o.Format.ToUpperInvariant()} carries the plantings as their simple bodies: the realistic plants go out in GLB and glTF.");
+                : $"{o.Format.ToUpperInvariant()} carries the plantings as their simple bodies: the realistic plants go out in GLB, glTF and USD.");
         if (layers != "all") notes.Add(layers == "core" ? "The layered elements with their cores only, as the 3D view shows them." : "The layered elements without their finishes, as the 3D view shows them.");
         if (planes.Length > 0) notes.Add($"Cut as the 3D view cuts it ({planes.Length} plane{(planes.Length == 1 ? "" : "s")}){(o.Caps ? ", the cuts closed in their materials" : "")}.");
         var list = groups.Values.Where(g => g.Elements.Count > 0).ToList();

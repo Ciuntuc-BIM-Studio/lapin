@@ -86,9 +86,9 @@ function Steps({ node, steps }: { node: NodeDto; steps: FeatureStep[] }) {
               <span className="step-head">
                 <input type="checkbox" title={s.off ? 'Switched off: switch it on' : 'Switch it off (kept, not done)'} checked={!s.off} onChange={(e) => set(i, { off: e.target.checked ? null : true })} />
                 <span className="step-label" title={s.label}>{s.label}</span>
-                <button type="button" className="icon mini" title="Earlier" disabled={i === 0} onClick={() => void execute('studio.moveFeature', { id: node.id, index: i, to: i - 1 })}><ArrowUp size={11} /></button>
-                <button type="button" className="icon mini" title="Later" disabled={i === steps.length - 1} onClick={() => void execute('studio.moveFeature', { id: node.id, index: i, to: i + 1 })}><ArrowDown size={11} /></button>
-                <button type="button" className="icon mini" title="Remove the step" onClick={() => void execute('studio.removeFeature', { id: node.id, index: i })}><Trash2 size={11} /></button>
+                <button type="button" className="icon mini" title="Earlier" aria-label="Earlier" disabled={i === 0} onClick={() => void execute('studio.moveFeature', { id: node.id, index: i, to: i - 1 })}><ArrowUp size={11} /></button>
+                <button type="button" className="icon mini" title="Later" aria-label="Later" disabled={i === steps.length - 1} onClick={() => void execute('studio.moveFeature', { id: node.id, index: i, to: i + 1 })}><ArrowDown size={11} /></button>
+                <button type="button" className="icon mini" title="Remove the step" aria-label="Remove the step" onClick={() => void execute('studio.removeFeature', { id: node.id, index: i })}><Trash2 size={11} /></button>
               </span>
               {s.op === 'moveSub' && <MoveSubStep by={Array.isArray(s.by) ? (s.by as number[]) : [0, 0, 0]} onCommit={(by) => set(i, { by })} />}
               {(main || s.op === 'shell' || s.op === 'slice') && <span className="step-edit">

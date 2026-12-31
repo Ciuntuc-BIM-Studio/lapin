@@ -12,6 +12,37 @@ Vederea live se apropie de ea cu strălucirea și lumina reflectată (vezi [Lumi
 
 Randarea cere vederea **Mediu** sau **Realist** (Vedere → **Calitate afișare**, vezi [Realist, cu soarele](views.md#realist-cu-soarele)).
 
+## Fila Randează
+
+Fila **Randează** adună ce îi trebuie unei imagini, ca scurtături: nimic nu s-a mutat de unde era. **Camera** și **Salvează vederea 3D**; **Soare și umbre** (ziua, ora și cerul) și butonul de lumini (lumini punctuale, spoturi și lumini de suprafață, vezi [Lumini puse pentru randare](views.md#lumini-puse-pentru-randare)) la *Iluminat*; **Materiale**; **Randează**, **Setări randare**, **Panoramă și video**, **Coada de randare** și **Calitate afișare**; iar în aplicația desktop, **Trimite la randare** și **Trimite la Blender** (vezi [Trimite la un program de randare](send-to-renderer.md)).
+
+![Fila Randează](shots/render-tab.webp)
+
+## Camerele
+
+O cameră se pune într-un plan, ca în Revit sau Archicad: Randează → **Camera** (sau Vedere → **Camera**, scurtătura CM), clic unde stă, apoi unde privește. Lapin face o vedere 3D salvată numită *Camera 1*, *Camera 2*…, care privește orizontal de la 1,60 m deasupra nivelului spre punctul ales, și o deschide.
+
+![Vederea 3D a camerei](shots/camera-view.webp)
+
+În planurile nivelului ei, camera se desenează ca un corp mic în punctul de vedere, conul ei cât câmpul vizual și un cerc la țintă. Se desenează doar pe ecran: planșele și PDF-urile n-o tipăresc niciodată, iar Vizibilitate/Grafică o ascunde cu categoria de adnotări **Camere**. Selecteaz-o ca să tragi de punctul de vedere (privește în continuare ținta), de țintă (rămâne unde stă) sau de toată camera; Mută, Rotește și Copiază merg și ele. Fiecare schimbare e un singur pas de anulare.
+
+![O cameră în plan, selectată: punctul de vedere, ținta și mânerul care le mută pe amândouă](shots/camera-plan.webp)
+
+Camera și vederea ei 3D sunt una: simbolul din plan se desenează din camera vederii. Muți camera în plan și vederea 3D o urmează; schimbi camera vederii în Proprietăți, sau păstrezi camera așa cum e acum din browserul proiectului, și simbolul din plan se mută. Ștergerea vederii 3D șterge camera. Camerele sunt vederi, nu elemente de construcție: nu se scriu în IFC (exporturile 3D duc camerele vederilor salvate).
+
+## Camera unei vederi 3D
+
+Proprietăți → **Camera** arată camera vederii 3D din față, sau a unei vederi 3D salvate selectate în browserul proiectului:
+
+- **Tipul proiecției**: perspectivă, perspectivă cu două puncte (verticalele rămân verticale) sau ortogonală.
+- **Câmp vizual (°)**: unghiul vertical pe care îl cuprinde camera; mai mic înseamnă un obiectiv mai lung. Vederea 3D a Lapin are 45°.
+- La o vedere 3D salvată, **Punct de vedere X / Y**, **Înălțimea punctului de vedere**, **Țintă X / Y** și **Înălțimea țintei**: la o cameră pusă pe un nivel, înălțimile sunt deasupra acelui nivel.
+- **Afișată în plan**: desenează o vedere 3D salvată în planurile nivelului activ ca o cameră, sau o scoate din ele.
+
+Vederea 3D a proiectului își ține proiecția și câmpul vizual în proiect; de unde privește rămâne al sesiunii.
+
+![Secțiunea Camera din Proprietăți](shots/camera-properties.webp)
+
 ## Randarea vederii
 
 Apasă **Randează** în colțul din dreapta jos al vederii 3D (sau Vedere → **Randează**). Imaginea pornește cu purici și se limpezește eșantion cu eșantion cât timp camera stă; rotește, apropie sau mută și o ia de la capăt, iar cât se mișcă camera se vede vederea live. Eticheta de jos spune cât a ajuns (*128 eșantioane · 0:42*); se oprește când imaginea e gata (implicit după 256 de eșantioane). **×** aduce înapoi vederea live.

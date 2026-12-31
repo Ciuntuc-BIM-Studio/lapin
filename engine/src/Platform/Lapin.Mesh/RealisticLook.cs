@@ -306,6 +306,84 @@ public static class MeshPng
         return t;
     }
 
+    /// <summary>
+    /// An 8-bit RGBA PNG's pixels (rows top first): the images this class writes, and any RGBA PNG of filters 0–4, not interlaced;
+    /// null for another kind (the caller keeps the image as it is).
+    /// </summary>
+    public static (int Width, int Height, byte[] Rgba)? Decode(byte[] png)
+    {
+        if (png.Length < 33 || png[0] != 0x89 || png[1] != 0x50) return null;
+        int width = 0, height = 0;
+        using var idat = new MemoryStream();
+        for (var at = 8; at + 8 <= png.Length;)
+        {
+            var len = (int)BinaryPrimitives.ReadUInt32BigEndian(png.AsSpan(at));
+            var type = System.Text.Encoding.ASCII.GetString(png, at + 4, 4);
+            if (at + 12 + len > png.Length) return null;
+            var data = png.AsSpan(at + 8, len);
+            if (type == "IHDR")
+            {
+                width = (int)BinaryPrimitives.ReadUInt32BigEndian(data); height = (int)BinaryPrimitives.ReadUInt32BigEndian(data[4..]);
+                if (data[8] != 8 || data[9] != 6 || data[12] != 0) return null;
+            }
+            else if (type == "IDAT") idat.Write(data);
+            else if (type == "IEND") break;
+            at += 12 + len;
+        }
+        if (width <= 0 || height <= 0 || width > 8192 || height > 8192) return null;
+        idat.Position = 0;
+        using var z = new ZLibStream(idat, CompressionMode.Decompress);
+        var stride = width * 4;
+        var raw = new byte[(stride + 1) * height];
+        var read = 0;
+        for (int n; read < raw.Length && (n = z.Read(raw, read, raw.Length - read)) > 0;) read += n;
+        if (read < raw.Length) return null;
+        var rgba = new byte[stride * height];
+        for (var y = 0; y < height; y++)
+        {
+            var f = raw[y * (stride + 1)];
+            var src = y * (stride + 1) + 1;
+            var dst = y * stride;
+            for (var x = 0; x < stride; x++)
+            {
+                int a = x >= 4 ? rgba[dst + x - 4] : 0, b = y > 0 ? rgba[dst - stride + x] : 0, c = x >= 4 && y > 0 ? rgba[dst - stride + x - 4] : 0;
+                int v = raw[src + x];
+                v += f switch
+                {
+                    0 => 0, 1 => a, 2 => b, 3 => (a + b) / 2,
+                    4 => Paeth(a, b, c),
+                    _ => 0,
+                };
+                rgba[dst + x] = (byte)v;
+            }
+        }
+        return (width, height, rgba);
+    }
+
+    static int Paeth(int a, int b, int c)
+    {
+        int p = a + b - c, pa = Math.Abs(p - a), pb = Math.Abs(p - b), pc = Math.Abs(p - c);
+        return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+    }
+
+    /// <summary>
+    /// A PNG's colours multiplied by linear factors <paramref name="r"/>, <paramref name="g"/>, <paramref name="b"/> (as a renderer
+    /// multiplies a picture by its material's colour: in linear light, the picture's sRGB decoded and encoded again), its alpha
+    /// kept; null when it cannot be read.
+    /// </summary>
+    public static byte[]? Tinted(byte[] png, float r, float g, float b)
+    {
+        if (Decode(png) is not { } img) return null;
+        static float Lin(int v) { var c = v / 255f; return c <= 0.04045f ? c / 12.92f : MathF.Pow((c + 0.055f) / 1.055f, 2.4f); }
+        static byte Srgb(float l) { l = Math.Clamp(l, 0, 1); var c = l <= 0.0031308f ? l * 12.92f : 1.055f * MathF.Pow(l, 1 / 2.4f) - 0.055f; return (byte)Math.Clamp(c * 255 + 0.5f, 0, 255); }
+        var lut = new byte[3][];
+        float[] k = [r, g, b];
+        for (var ch = 0; ch < 3; ch++) { lut[ch] = new byte[256]; for (var v = 0; v < 256; v++) lut[ch][v] = Srgb(Lin(v) * k[ch]); }
+        var o = img.Rgba;
+        for (var i = 0; i + 3 < o.Length; i += 4) { o[i] = lut[0][o[i]]; o[i + 1] = lut[1][o[i + 1]]; o[i + 2] = lut[2][o[i + 2]]; }
+        return Rgba(img.Width, img.Height, o);
+    }
+
     public static byte[] Rgba(int width, int height, byte[] rgba)
     {
         using var raw = new MemoryStream();

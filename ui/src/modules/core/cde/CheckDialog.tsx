@@ -5,7 +5,7 @@
  * shows in Manage → Issue… before an issue goes.
  */
 
-import { backdropClose } from '../../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../../shell/Dialog';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, OctagonAlert, RefreshCw, X } from 'lucide-react';
 import { useUi } from '../../../app/store';
@@ -30,18 +30,14 @@ export function CheckDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Check" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Check</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Check</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body cde">
           <p className="muted small">What a drawing office checks before an issue: title blocks, legends, scales, views on the paper and on sheets, revisions after a change, file names, and the model's basics. A blocking finding stops an issue; a warning may be overridden.</p>
           {r && <FindingsList result={r} />}
           {r === undefined && <p className="muted">Checking…</p>}
           {r === null && !busy && <p className="error-text" role="alert">The checks could not run: check again.</p>}
         </div>
-        <footer className="dialog-foot">
-          <button type="button" className="btn" disabled={busy} onClick={() => void run()}><RefreshCw size={13} /> Check again</button>
-          <span className="grow" />
-          <button type="button" className="btn primary" onClick={close}>Done</button>
-        </footer>
+        <DialogFooter mode="live" onClose={close} extra={<><button type="button" className="btn" disabled={busy} onClick={() => void run()}><RefreshCw size={13} /> Check again</button></>} />
       </div>
     </div>
   );

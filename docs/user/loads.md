@@ -30,7 +30,7 @@ Then, while a load tool is on, the bar offers a **Zone** beside the case: choose
 
 Where the case leads an ultimate combination, Lapin makes one combination for each arrangement, as EN 1992-1-1 5.1.3 recommends: all zones loaded (it keeps the case's own combination, so switching it off still means the fully loaded one), alternate zones loaded, and each two adjacent zones loaded. A permanent case with zones takes γG,sup (1.35) on the zones its arrangement loads and γG,inf (0.80 in the es set, 1.00 in en) on the others, so each span pattern is a combination of its own: its zones are treated as separate actions, the favourable and unfavourable parts of EN 1990 6.4.3.1(4). Give a permanent case zones only where that applies, as for a cantilever and its back span; EN 1990 (Table A1.2(B), note 3) otherwise takes all the permanent actions from one source with one factor, and EN 1992-1-1 5.1.3 keeps γG on every span, which is what a permanent case without zones gets. These are the factors of ordinary permanent actions; earth and water pressures and the other sets' factors differ (see the analysis guide). Self weight and any load on the whole case have no zone, so in 6.10 and 6.10a they stay at γG,sup in every arrangement; in 6.10b every unfavourable permanent action takes ξ·γG,sup instead (0.85 × 1.35 = 1.1475 with the EN defaults), self weight included. With three zones a variable case has five arrangements. Choose **All arrangements** beside the zones for every one of them (7 for three zones, 255 for eight): each is solved again under second order or with compression-only supports, so the run grows with them. A permanent case with zones adds one more pattern to its arrangements, the one with every zone at γG,inf: with **All arrangements**, 8 patterns for three zones and 256 for eight, and the patterns of several zoned permanent cases multiply. Past 256 patterns in all, Lapin makes none of them: the zoned permanent cases keep γG,sup in every zone, and a note says so. The notes say which arrangements were made and how many.
 
-Everywhere else the case loads **all its zones**: as an accompanying action, in 6.10a (for a variable case; a permanent case keeps the factors of its span patterns there), in the characteristic, frequent and quasi-permanent combinations, in a combination of your own, in the rules' listed combinations and in ASCE 7's. The rules' listed combinations, ASCE 7's and your own never take span patterns. A zone with no load is left out. In the IFC file each zone is a load case of its own (its code `Q-A:L`), so each arrangement's combination names the zones it loads.
+Where the case **accompanies** another action, or in 6.10a, it takes those arrangements or none: each ultimate combination that takes it is made once for each (EN 1990 6.4.3.2). Past 1,024 ultimate combinations Lapin loads all the zones of every accompanying case instead, and a note says so. In the characteristic, frequent and quasi-permanent combinations, in a combination of your own, in the rules' listed combinations and in ASCE 7's it loads **all its zones**. A permanent case in 6.10a keeps the factors of its span patterns. The rules' listed combinations, ASCE 7's and your own never take span patterns. A zone with no load is left out. In the IFC file each zone is a load case of its own (its code `Q-A:L`), so each arrangement's combination names the zones it loads.
 
 ## Placing loads
 
@@ -102,7 +102,7 @@ The **Summary** tab shows, for each case, the loads you drew and the total in kN
 
 ## Combinations
 
-The **Combinations** tab lists the combinations of the cases, as the standard writes them, indicative: for the ultimate limit state 1.35 on permanent actions and 1.5 on the leading variable one, the others with their ψ0; for the serviceability limit state the characteristic, frequent and quasi-permanent ones. A case that holds nothing takes no part. The ultimate group also holds the accidental and seismic combinations you add.
+The **Combinations** tab lists the combinations of the cases, as the standard writes them, indicative: for the ultimate limit state 1.35 on permanent actions and 1.5 on the leading variable one, the others with their ψ0; for the serviceability limit state the characteristic, frequent and quasi-permanent ones. A case that holds nothing takes no part. The ultimate group also holds the accidental and seismic combinations you add. The equilibrium (EQU) combinations have a group of their own, when you ask for them.
 
 ![The Combinations tab](shots/loads-combinations.webp)
 
@@ -116,10 +116,30 @@ The **Factors** section at the top sets the partial factors γ and the combinati
 - **γG,sup, γG,inf, γQ.** Each field shows the value in force. Type your own and it is marked with **Reset**, which goes back to the set's value.
 - **Expression.** **6.10** (the default) or **6.10a and 6.10b**: two expressions, the second with ξ (0.85 recommended, 0.5 to 1) on the permanent actions. CR 0-2012 has only its expression 6.9 (EN's 6.10), so 6.10a and 6.10b stay your choice.
 - **ψ by category.** Open the table to give ψ0, ψ1 and ψ2 of a category (the imposed-load categories, snow, wind); an empty row takes the set's values. A case's own ψ (in the Cases tab) goes before the category's.
+- **Equilibrium (EQU) combinations.** Off unless you tick it. See below.
 
 ![The factors of the project](shots/loads-combination-factors.webp)
 
 Each change is one undo step; run the analysis again to see its effect.
+
+### Equilibrium (EQU)
+
+Tick **Equilibrium (EQU) combinations** to check overturning, sliding and uplift (EN 1990 6.4.2). Lapin then makes these combinations beside the others:
+
+- Each permanent case, and each zone of a zoned one, is an action of its own. It takes γG,sup where it destabilises and γG,inf where it stabilises, and every mix of the two is made.
+- A variable action is taken only where it destabilises: the leading one with γQ, the others with γQ ψ0, each zone on or off. Where it stabilises it is left out.
+
+The factors are a table of their own, so the project's γG,sup, γG,inf and γQ do not change them:
+
+| Set of factors | γG,sup | γG,inf | γQ | Table |
+|---|---|---|---|---|
+| EN 1990 | 1.10 | 0.90 | 1.50 | A1.2(A) |
+| CR 0-2012 | 1.10 | 0.90 | 1.50 | 7.3 (ECH) |
+| CTE DB SE | 1.10 | 0.90 | 1.50 | 4.1, stability |
+
+In CTE DB SE, earth pressure takes 1.35 and 0.80 and water pressure 1.05 and 0.95. ASCE/SEI 7 has no such table, so no combinations are made, and a note says so. Past 2,048 equilibrium combinations none are made, and a note says so.
+
+The equilibrium combinations have their own envelope, **Equilibrium, EQU (envelope)**, in the results. They are not part of the ultimate envelope, and the design checks do not use them: compare the reactions with what holds the structure down.
 
 ### Switching a combination off
 
@@ -132,6 +152,7 @@ The checkbox **On** at the start of a row switches a combination off or on. A co
 - **Ultimate (ULS)** and **Accidental**: the ultimate envelope and the checks (an accidental one is checked with the persistent situation's γM, on the safe side).
 - **Characteristic**, **Frequent** and **Quasi-permanent (SLS)**: the serviceability envelope; the characteristic one also the deflection checks.
 - **Seismic (with AEd)**: its factors ± AEd, in the seismic and ultimate envelopes, once the seismic parameters are given.
+- **Equilibrium (EQU)**: the equilibrium envelope only.
 
 In its row you can rename it, change its kind, edit its factors (the pencil) or delete it. If a load case it names is deleted, the row shows **Names a load case that is gone**, and the combination is left out of the results until you set its factors again. A case with zones shows in the row as the case with the factor you typed; the analysis loads every zone at that factor.
 

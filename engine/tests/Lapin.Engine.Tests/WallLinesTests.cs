@@ -5,14 +5,19 @@ using Lapin.Platform;
 namespace Lapin.Engine.Tests;
 
 /// <summary>
-/// What a selected wall's temporary dimensions measure to (decision 693): every straight wall of the storey as a line, its
-/// faces and its core's faces left of its axis, and what is joined at each of its ends. The interface works out the parallel
-/// walls either side and the walls an end runs toward from these, for a wall selected or one being drawn.
+/// What a selected wall's temporary dimensions measure to (decisions 693, 733): every wall of the storey as a line, its faces
+/// and its core's faces left of its axis, and what is joined at each of its ends. The interface works out the parallel walls
+/// either side and the walls an end runs toward from these, for a wall selected or one being drawn. Asked through
+/// <c>view.dimLines {kinds: ["wall"]}</c> since the older <c>architecture.wallLines</c> went (the command triage of 24.12.2026).
 /// </summary>
 public class WallLinesTests
 {
-    static JsonObject Lines(Fixture f, JsonObject a) => f.Session.Query("architecture.wallLines", a)!.AsObject();
-    static JsonObject WallIn(JsonObject r, string id) => r["walls"]!.AsArray().Select(w => w!.AsObject()).Single(w => (string?)w["id"] == id);
+    static JsonObject Lines(Fixture f, JsonObject a)
+    {
+        a["kinds"] = new JsonArray("wall");
+        return f.Session.Query("view.dimLines", a)!.AsObject();
+    }
+    static JsonObject WallIn(JsonObject r, string id) => r["lines"]!.AsArray().Select(w => w!.AsObject()).Single(w => (string?)w["id"] == id);
     static double[] Nums(JsonNode? n) => n!.AsArray().Select(x => Math.Round((double)x!, 6)).ToArray();
     static string[] Ids(JsonNode? n) => n?.AsArray().Select(x => (string)x!).OrderBy(x => x).ToArray() ?? [];
 
@@ -31,7 +36,7 @@ public class WallLinesTests
         Assert.Equal(new[] { 0.0, 0.0 }, Nums(wa["start"]));
         Assert.Equal(new[] { 6.0, 0.0 }, Nums(wa["end"]));
         Assert.Equal(new[] { -0.15, 0.15 }, Nums(wa["faces"]));
-        Assert.Null(wa["core"]);                              // one layer: the core is the whole wall
+        Assert.Equal(new[] { -0.15, 0.15 }, Nums(wa["core"])); // one layer: the core is the whole wall
 
         // The axis on the core's centre: the plaster (exterior) to the right, the insulation to the left.
         var wb = WallIn(r, b);
@@ -68,7 +73,7 @@ public class WallLinesTests
     }
 
     [Fact]
-    public void Curved_walls_and_other_storeys_walls_are_left_out_and_nothing_changes()
+    public void Curved_walls_come_with_their_arc_other_storeys_walls_are_left_out_and_nothing_changes()
     {
         var f = new Fixture();
         var t = f.Type("Brick 300", ("Brick", 0.3, true));
@@ -78,9 +83,11 @@ public class WallLinesTests
         var above = (string)f.Run("architecture.addWall", new JsonObject { ["storeyId"] = upper, ["x1"] = 0, ["y1"] = 0, ["x2"] = 6, ["y2"] = 0, ["typeId"] = t })!["id"]!;
         var before = f.Model.Revision;
         var r = Lines(f, new JsonObject { ["storeyId"] = f.Storey });
-        var ids = r["walls"]!.AsArray().Select(w => (string?)w!["id"]).ToList();
+        var ids = r["lines"]!.AsArray().Select(w => (string?)w!["id"]).ToList();
         Assert.Contains(straight, ids);
-        Assert.DoesNotContain(curved, ids);
+        Assert.Contains(curved, ids);
+        Assert.NotNull(WallIn(r, curved)["arc"]);
+        Assert.Null(WallIn(r, straight)["arc"]);
         Assert.DoesNotContain(above, ids);
         Assert.Equal(before, f.Model.Revision);
         Assert.Throws<CommandException>(() => Lines(f, new JsonObject()));

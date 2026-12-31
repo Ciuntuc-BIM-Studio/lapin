@@ -13,7 +13,7 @@ import { pulldownTool } from '../../shell/pulldown';
 import { Box, Container, CookingPot, Cylinder, Filter, Fuel, GitBranchPlus, Heater, ShieldCheck, Waypoints } from 'lucide-react';
 import { AlarmSmoke, BellRing, CloudDrizzle, Cog, Droplet, FireExtinguisher, GitMerge, Hand, PanelTop, RefreshCw, Siren, ThermometerSun } from 'lucide-react';
 import { LayoutGrid, ListOrdered, Replace, Shapes } from 'lucide-react';
-import { CirclePlus, SquareDashed } from 'lucide-react';
+import { CirclePlus, SquareDashed, Tags } from 'lucide-react';
 import { boxChoice, equipmentPlan, equipmentToggle, frameSchedule } from './frames';
 import { CircuitSection, circuitSchedule, electricalSettings, ElectricalDialog } from './electrical';
 import { CIRCUIT_CLASS, CircuitsDialog, circuitsTool } from './circuits';
@@ -31,7 +31,9 @@ import { bypass, onLeg, runNear, squareOff } from './route';
 import { PICKABLE, RUN_CLASSES, endSpec, isNode, isRun, nearerEnd, nearestRun, networkQuery, openPortsQuery, runPoints, systemFor, systemMaterial } from './network';
 import { runSystem, schedule } from './tools';
 import { mepHooks } from './hooks';
-import { runFlags, setMep, useMep, writeOpenMarks } from './prefs';
+import { runFlags, setMep, useMep, writeOpenMarks, writePortNames } from './prefs';
+import { PortNames3D } from './PortNames3D';
+import { refreshRibbon } from '../../platform/ribbonTick';
 import { LevelCells, RunLevelOptions, endLegs, levelInfo, levelLetters, systemDefaults, trackLegs, type LevelSource } from './DrawLevel';
 import { redrawLegs, runHeights, squared, useDrawLevel, type Level } from './levels';
 import { useLive } from '../../viewport/liveInput';
@@ -53,12 +55,13 @@ import { lazyPart } from '../../platform/lazyPart';
 import { cableTray, carrierSchedule, layInCarrier } from './carriers/tools';
 import { useCarrierPrefs } from './carriers/carriers';
 import { CarrierSection } from './carriers/CarrierSection';
-import { CLASS as CARRIER_CLASS, carrierPoints } from './carriers/carriers';
+import { CLASS as CARRIER_CLASS, carrierPoints, endJoin } from './carriers/carriers';
 import { CoverageOverlay, devicesAbove, mepLegend, tagDevices, tagSystem } from './planGraphics';
-import { alongWall, device, deviceGrips3d, deviceOnFace, deviceTypes, editDeviceType, lightsInRoom, switchLights, twoWay, useDevicePrefs } from './devices';
+import { alongWall, device, DEVICE_CLASSES, deviceGrips3d, setDeviceType, deviceOnFace, deviceTypes, editDeviceType, lightsInRoom, switchLights, twoWay, useDevicePrefs } from './devices';
 import { deviceKinds } from './DeviceTypesDialog';
 import { TYPE_CLASS as DEVICE_TYPE } from './DeviceTypesDialog';
 import { ConvertRuns3D } from './convertLines';
+import { openPortPoints, portEndAt, portWithin } from './portSnaps';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const SystemsDialog = lazyPart(() => import('./SystemsDialog').then((m) => m.SystemsDialog), { title: 'Systems' });
@@ -216,14 +219,19 @@ const run: ToolDef = {
   options: RunLevelOptions,
   letters: levelLetters(runLevels),
   cursorInfo: levelInfo(runLevels),
-  complete: async ({ points }, ctx) => {
+  // Ports first (forum topic 451): every port of its service that takes one more run, over walls and faces, through them in 3D.
+  priorityPoints: () => openPortPoints(systemMaterial(editedSystem() ?? useMep.getState().systemId)?.service),
+  complete: async ({ points, heights }, ctx) => {
     trackLegs(points, runLevels);
     const legs = useDrawLevel.getState().legs;
     endLegs();
     const systemId = await runSystem();
     if (!systemId || points.length < 2) return;
-    const start = await endSpec(systemId, points[0]);
-    const end = await endSpec(systemId, points[points.length - 1]);
+    // An end snapped to a port is on that port (of any system of its service); else on what lies near it.
+    const ports = openPortPoints(systemMaterial(systemId)?.service);
+    const last = points.length - 1;
+    const start = portEndAt(ports, points[0], heights?.[0]) ?? await endSpec(systemId, points[0]);
+    const end = portEndAt(ports, points[last], heights?.[last]) ?? await endSpec(systemId, points[last]);
     await ctx.execute('mep.drawRun', {
       systemId, storeyId: ctx.storeyId, points: points.map((p) => [p.x, p.y]),
       ...(start ? { start } : {}), ...(end ? { end } : {}), ...runFlags(useMep.getState()), ...runHeights(points.length, legs, systemDefaults(systemId)),
@@ -435,6 +443,20 @@ const openMarks: ToolDef = {
   },
 };
 
+/** Port names (forum topic 451, item 6): the 3D views write each port's name beside it, on or off; kept on this machine. */
+const portNames: ToolDef = {
+  id: 'mep.portNames', label: 'Port names', icon: Tags,
+  tooltip: "Write each port's name beside it in the 3D views",
+  lit: () => useMep.getState().portNames,
+  run: () => {
+    const next = !useMep.getState().portNames;
+    writePortNames(next);
+    setMep({ portNames: next });
+    refreshRibbon();
+    notify(next ? 'The 3D views write the ports\' names.' : 'The 3D views no longer write the ports\' names.');
+  },
+};
+
 /** A plan of the MEP discipline for the storey shown, opened in the pane (it lands in the browser's MEP set). */
 const mepPlan: ToolDef = {
   id: 'mep.plan', label: 'MEP plan', icon: MapIcon,
@@ -533,16 +555,29 @@ function nodeGrips(node: NodeDto): Grip[] {
   ];
 }
 
+/** How near a port (m) a run's dragged end goes onto it. */
+const GRIP_PORT_REACH = 0.15;
+
 /** A run: its vertices to drag (Ctrl-click takes one out), its legs' middles to slide a leg (Ctrl-click adds a vertex there). */
 function runGrips(node: NodeDto): Grip[] {
   const pts = runPoints(node);
   const save = (next: Vec2[]) => ({ command: 'mep.setRunPoints', args: { id: node.id, points: next.map((q) => [q.x, q.y]) } });
-  const grips: Grip[] = pts.map((q, i) => ({
-    key: `v${i}`, kind: 'vertex', at: q, title: 'Drag the handle · Ctrl-click takes it out',
-    step: (p) => save(pts.map((x, k) => (k === i ? p : x))),
-    ...keepLine(alongOfChain(pts, i)),
-    remove: pts.length > 2 ? () => save(pts.filter((_, k) => k !== i)) : undefined,
-  }));
+  // Its ends dropped on a port go onto it (forum topic 451): within reach of one, the end snaps there and connects, one step.
+  const service = systemMaterial(String(node.props.systemId ?? ''))?.service;
+  const portFor = (p: Vec2) => portWithin(openPortPoints(service), p, GRIP_PORT_REACH);
+  const grips: Grip[] = pts.map((q, i) => {
+    const end = i === 0 ? 'start' : i === pts.length - 1 ? 'end' : null;
+    return {
+      key: `v${i}`, kind: 'vertex', at: q, title: end ? 'Drag the handle (onto a port to connect it) · Ctrl-click takes it out' : 'Drag the handle · Ctrl-click takes it out',
+      step: (p: Vec2) => {
+        const on = end ? portFor(p) : null;
+        return on ? { command: 'mep.connect', args: { runId: node.id, end, to: { nodeId: on.nodeId, port: on.port } } } : save(pts.map((x, k) => (k === i ? p : x)));
+      },
+      ...(end ? { constrain: (to: Vec2, free: boolean) => { const on = free ? null : portFor(to); return on ? { x: on.at.x, y: on.at.y } : to; } } : {}),
+      ...keepLine(alongOfChain(pts, i)),
+      remove: pts.length > 2 ? () => save(pts.filter((_, k) => k !== i)) : undefined,
+    };
+  });
   for (let i = 0; i + 1 < pts.length; i++) {
     const a = pts[i], b = pts[i + 1];
     const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
@@ -556,15 +591,28 @@ function runGrips(node: NodeDto): Grip[] {
   return grips;
 }
 
-/** A cable carrier: its vertices to drag (Ctrl-click takes one out), a vertex added at a leg's middle; laid again at 45° steps. */
+/**
+ * A cable carrier: its vertices to drag (Ctrl-click takes one out), a vertex added at a leg's middle; laid again at 45° steps.
+ * Its ends' right-click: joined to the carrier passing by (a tee there, or end to end at its end), or let go of the one it is on.
+ */
 function carrierGrips(node: NodeDto): Grip[] {
   const pts = carrierPoints(node);
   const save = (next: Vec2[]) => ({ command: 'mep.setCarrierPoints', args: { id: node.id, points: next.map((q) => [q.x, q.y]) } });
+  const { nodes, relations } = useSession.getState();
+  const endMenu = (i: number): Grip['menu'] => {
+    const end = i === 0 ? 'start' : i === pts.length - 1 ? 'end' : null;
+    if (!end) return undefined;
+    const j = endJoin(node, end, nodes, relations.values());
+    if (j.joined) return [{ label: 'Disconnect this end', run: () => ({ command: 'mep.disconnectCarrier', args: { id: node.id, end } }) }];
+    if (j.near) return [{ label: 'Connect to the carrier nearby', run: () => ({ command: 'mep.connectCarrier', args: { id: node.id, end, to: { carrierId: j.near, at: [pts[i].x, pts[i].y] } } }) }];
+    return undefined;
+  };
   const grips: Grip[] = pts.map((q, i) => ({
-    key: `v${i}`, kind: 'vertex', at: q, title: 'Drag the handle · Ctrl-click takes it out',
+    key: `v${i}`, kind: 'vertex', at: q, title: i === 0 || i === pts.length - 1 ? 'Drag the handle · Ctrl-click takes it out · Right-click: connect to the carrier nearby, or disconnect' : 'Drag the handle · Ctrl-click takes it out',
     step: (p) => save(pts.map((x, k) => (k === i ? p : x))),
     ...keepLine(alongOfChain(pts, i)),
     remove: pts.length > 2 ? () => save(pts.filter((_, k) => k !== i)) : undefined,
+    menu: endMenu(i),
   }));
   for (let i = 0; i + 1 < pts.length; i++) {
     const mid = { x: (pts[i].x + pts[i + 1].x) / 2, y: (pts[i].y + pts[i + 1].y) / 2 };
@@ -619,7 +667,7 @@ const mep: LapinModule = {
       {
         label: 'Runs',
         tools: [run, place],
-        small: [pulldownTool('mep.more.connect', 'Connect', connect.icon, [connect, disconnect]), addPort, addHandle, detour, redraw,
+        small: [pulldownTool('mep.more.connect', 'Connect', connect.icon, [connect, disconnect]), addPort, portNames, addHandle, detour, redraw,
           // The fire alarm's loop, and what runs in the street to the building (gas mains, the service connection).
           closeLoop, pulldownTool('mep.more.street', 'Street', Route, [gasMain, gasMainDrawn, serviceConnection])],
       },
@@ -651,12 +699,13 @@ const mep: LapinModule = {
   ],
   dialogs: { mepSystems: SystemsDialog, fanTypes: FanTypesDialog, mepSymbols: SymbolSetsDialog, mepDeviceTypes: DeviceTypesDialog, mepElectrical: ElectricalDialog, mepCircuits: CircuitsDialog, mepPlumbing: PlumbingDialog, mepVentilation: VentilationDialog, mepHeating: HeatingDialog, mepConvertRuns: ConvertRunsDialog },
   // The centrelines Convert to MEP runs reads, while its dialog is open.
-  overlays3d: [ConvertRuns3D],
+  // And the ports' names, while Port names is on.
+  overlays3d: [ConvertRuns3D, PortNames3D],
   background: Background,
   // The selected devices' coverage circles, where the plan or the system draws them on the selected only (the default),
   // and every open end of the system being edited (and in an MEP plan), a red mark on the screen only (openEnds.tsx).
   planOverlays: [CoverageOverlay, OpenEndsOverlay],
-  grips3d: { IfcOutlet: deviceGrips3d, IfcSwitchingDevice: deviceGrips3d, IfcLightFixture: deviceGrips3d, IfcAirTerminal: deviceGrips3d, IfcFireSuppressionTerminal: deviceGrips3d, IfcSensor: deviceGrips3d, IfcAlarm: deviceGrips3d },
+  grips3d: Object.fromEntries(DEVICE_CLASSES.map((c) => [c, deviceGrips3d])),
   grips: { ...byClass(grips), [FAN_CLASS]: fanGrips, [CARRIER_CLASS]: carrierGrips },
   // Create similar: a node by its role (its classes are many), a run on its system, a fan of its kind and type, a carrier of its type.
   similarFor: (n) => {
@@ -676,7 +725,8 @@ const mep: LapinModule = {
     return () => { usePlaceRole.setState({ role: r.id }); if (useUi.getState().tool !== place.id) activate(place); };
   },
   editType: { [FAN_TYPE]: (id) => { useFanTypesDialog.setState({ typeId: id }); useUi.setState({ dialog: 'fanTypes' }); }, [DEVICE_TYPE]: editDeviceType },
-  setType: { [FAN_CLASS]: (ids, typeId) => execute('mep.setFanType', { ids, typeId }) },
+  // Match Type: a fan its fan type, a device another device type of its role.
+  setType: { [FAN_CLASS]: (ids, typeId) => execute('mep.setFanType', { ids, typeId }), ...Object.fromEntries(DEVICE_CLASSES.map((c) => [c, setDeviceType])) },
   references: { ...byClass(references), [CARRIER_CLASS]: (n: NodeDto): RefLine[] => [{ points: carrierPoints(n), closed: false, kind: 'axis' }] },
 };
 

@@ -101,7 +101,7 @@ export function RoofCutoutDialog() {
       <div className="dialog wide roof-dialog" data-testid="roof-cutout-dialog">
         <header className="dialog-head">
           <span className="panel-title">Roof cut-out <span className="muted small" data-no-i18n>· {entry.name ?? ''}</span></span>
-          <button type="button" className="icon" onClick={async () => { if (!dirty || await confirmAction(t('Close without applying the changes?'))) close(); }} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={async () => { if (!dirty || await confirmAction(t('Close without applying the changes?'))) close(); }} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <div className="type-list roof-styles">

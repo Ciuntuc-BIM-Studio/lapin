@@ -4,12 +4,25 @@
  * kept where it is in space (its heights make up the difference).
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import { storeys } from '../../engine/model';
+import { membersOf } from '../../platform/groups';
+
+type Session = ReturnType<typeof useSession.getState>;
+
+/**
+ * What the selection can move, and the storeys it is on now: elements on a storey (a door or window goes with its wall, which the
+ * engine checks), and groups, which go as their members (an imported mesh's group, classed or not: forum topics 602, 657).
+ */
+export function movable(selected: readonly string[], nodes: Session['nodes'], relations: Session['relations']): { ids: string[]; current: Set<string> } {
+  const ids = selected.filter((id) => nodes.get(id)?.storeyId || nodes.get(id)?.type === 'IfcGroup');
+  const current = new Set(ids.map((id) => nodes.get(id)!.storeyId ?? membersOf(id, relations).map((m) => nodes.get(m)?.storeyId).find((x) => !!x)).filter((s): s is string => !!s));
+  return { ids, current };
+}
 
 export function MoveToStoreyDialog() {
   const nodes = useSession((s) => s.nodes);
@@ -17,9 +30,7 @@ export function MoveToStoreyDialog() {
   const error = useSession((s) => s.error);
   const selected = useUi((s) => s.selected);
   const all = storeys({ nodes, relations });
-  // What can move: elements on a storey (a door or window goes with its wall, which the engine checks).
-  const ids = selected.filter((id) => nodes.get(id)?.storeyId);
-  const current = new Set(ids.map((id) => nodes.get(id)!.storeyId));
+  const { ids, current } = movable(selected, nodes, relations);
   const [target, setTarget] = useState(all.find((s) => !current.has(s.id))?.id ?? all[0]?.id ?? '');
   const [keep, setKeep] = useState<'storey' | 'world'>('storey');
   const close = () => useUi.setState({ dialog: null });
@@ -30,7 +41,7 @@ export function MoveToStoreyDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Move to storey" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Move to storey</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Move to storey</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {ids.length === 0 ? <p className="muted">Select the elements drawn on the wrong storey first.</p> : <>
             <p className="muted small">{ids.length} element(s) selected, now on {[...current].map((id) => nodes.get(id ?? '')?.name).join(', ')}.</p>
@@ -41,12 +52,10 @@ export function MoveToStoreyDialog() {
             <label className="field-line"><input type="radio" checked={keep === 'world'} onChange={() => setKeep('world')} /> Kept in place: they stay where they are in space</label>
           </>}
         </div>
-        <footer className="dialog-foot">
-          {error && <p className="error-text" role="alert">{error}</p>}
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={!ids.length || !target} onClick={() => void move()}>Move</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Move', disabled: !ids.length || !target, onClick: () => void move() }}
+          error={error} />
       </div>
     </div>
   );

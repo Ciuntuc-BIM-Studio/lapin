@@ -73,7 +73,7 @@ public sealed class RailingArcTests
         f.Run("architecture.chamferRailingCorner", new JsonObject { ["id"] = id, ["index"] = 1, ["distance"] = 1.0 });
         Assert.Equal(3 + Math.Sqrt(2) + 2, Length(f, id), 5);
         // A segment bent, then straight again; its points moved without arcs keep them.
-        f.Run("architecture.setRailingArc", new JsonObject { ["id"] = id, ["index"] = 0, ["rise"] = 0.5 });
+        f.Run("architecture.updateRailing", new JsonObject { ["id"] = id, ["points"] = Pts((0, -1), (3, 0), (4, 1), (4, 3)), ["arcs"] = Nums(0.5, 0, 0) });
         Assert.Equal(0.5, Railings.Rises(f.Model.Get(id)!, 4)[0], 9);
         f.Run("architecture.updateRailing", new JsonObject { ["id"] = id, ["points"] = Pts((0, -1), (3, 0), (4, 1), (4, 3)) });
         Assert.Equal(0.5, Railings.Rises(f.Model.Get(id)!, 4)[0], 9);

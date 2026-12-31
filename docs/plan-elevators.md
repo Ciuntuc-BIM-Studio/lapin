@@ -19,9 +19,17 @@ edition, requires `core` and `architecture`. Its tools sit in Architecture → E
 
 ## Layout (`ElevatorLayout`)
 
-The shaft's clear size is the car with its drive's clearances (side, counterweight or jack zone, front for the doors,
-back; a through car has the front's at the back), widened when the landing doors need more wall to slide along (a
-centre door 2 × its width, a side door its width × (1 + 1/panels)). Pit under the lowest stop and headroom over the
+The shaft's clear size is the car with its drive's clearances, after makers' published shafts (decisions 4900–4902,
+indicative): across, the car with 150 mm at its plain side and 350 mm in the counterweight's or jack's zone (a home lift
+70 + 330), widened when the landing doors need more wall to slide along (a centre door 2 × its width + 150 mm, a side door
+its width × (1 + 1/panels) + 250 mm, a home lift's + 100 mm); in depth, the door zone in front, the car, and 110 mm behind
+(a home lift 80 mm; the counterweight's zone when it is behind), a through car the door zone at both ends; rounded up to
+10 mm. That is the derived shaft: `shaftWidth` and `shaftDepth` (in-app report #389,
+decisions 4843–4846) give the shaft a clear size of its own (a maker's), none stored meaning the derived one. The car stands
+at its landing doors for every drive: its clear front is the door zone (`ElevatorSpec.DoorZone`: the landing door's inset
+and panels, a 30 mm sill gap, the car door's panels stacked towards it, the car's wall) from the shaft's front, and the depth
+left is behind it. A shaft the car does not fit in with its walls and doors is refused; one under the derived size warns
+(`ElevatorLayout.ShaftChecks`). Pit under the lowest stop and headroom over the
 highest default to the drive and speed (`SuggestedPit`, `SuggestedHeadroom`) and follow a change of either until typed.
 Parts: the shaft (pit floor, walls with the landings' openings, cap; cut in plans: `GeometryPart.CutInPlan`), the
 machine room (on the cap, or a hydraulic lift's power unit room beside the shaft at the bottom), the car at the lowest

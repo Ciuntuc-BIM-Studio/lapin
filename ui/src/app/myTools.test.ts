@@ -3,6 +3,7 @@ import {
   stepTool, addGroup, addTool, addToNewGroup, changeMyTab, deleteGroup, emptyTab, exportTab, has, importMyTab, importTab, isEmpty, locate, moveGroup,
   myTab, nudgeGroup, nudgeTool, readMyTools, removeTool, renameGroup, resetMyTab, setSize, toolsOf, undoMyTools, useMyTools, visibleTab, FIRST_GROUP,
   addMyTab, changeMyTabs, deleteMyTab, isMyTab, moveMyTab, renameMyTab, tabList, uniqueTabName, MAX_MY_TABS, MY_TAB,
+  tabInWorkspace, withTabShownIn, withWorkspaceCopied, withoutWorkspace,
   type MyTab,
 } from './myTools';
 
@@ -253,5 +254,31 @@ describe('several My tools tabs (decision 2780)', () => {
     expect(labels(useMyTools.getState().tabs)).toEqual(['My tools', 'Site']);
     undoMyTools();
     expect(useMyTools.getState().tabs).toEqual([]);
+  });
+});
+
+describe('the workspaces a custom tab shows in (forum topic 539)', () => {
+  const tabs = [emptyTab(), { ...emptyTab('my-a', 'A') }, { ...emptyTab('my-b', 'B') }];
+  const all = ['all', 'mep', 'ws-1'];
+  it('shows a tab everywhere until it is chosen, My tools always', () => {
+    expect(tabInWorkspace(tabs[1], 'mep')).toBe(true);
+    const t = withTabShownIn(tabs, 'my-a', 'mep', false, all);
+    expect(t[1].workspaces).toEqual(['all', 'ws-1']);
+    expect(tabInWorkspace(t[1], 'mep')).toBe(false);
+    expect(tabInWorkspace(t[0], 'mep')).toBe(true);
+    expect(withTabShownIn(t, 'my-tools', 'mep', false, all)[0].workspaces).toBeUndefined();
+    // Shown in every workspace again: kept as shown everywhere.
+    expect(withTabShownIn(t, 'my-a', 'mep', true, all)[1].workspaces).toBeUndefined();
+  });
+  it('drops a deleted workspace from the lists and copies a workspace\'s tabs to its copy', () => {
+    const t = withTabShownIn(tabs, 'my-a', 'mep', false, all);
+    expect(withoutWorkspace(t, 'ws-1')[1].workspaces).toEqual(['all']);
+    expect(withWorkspaceCopied(t, 'ws-1', 'ws-2')[1].workspaces).toEqual(['all', 'ws-1', 'ws-2']);
+    expect(withWorkspaceCopied(t, 'mep', 'ws-2')).toEqual(t);
+  });
+  it('reads and keeps the list', () => {
+    const t = withTabShownIn(tabs, 'my-b', 'all', false, all);
+    expect(readMyTools(JSON.parse(JSON.stringify({ tabs: t })))[2].workspaces).toEqual(['mep', 'ws-1']);
+    expect(importTab(exportTab(t[2]), 'my-new')?.workspaces).toBeUndefined();
   });
 });

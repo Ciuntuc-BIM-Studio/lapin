@@ -85,7 +85,7 @@ export function DxfStandardsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide dxf-standards" role="dialog" aria-label="DXF export profiles" data-dialog="dxfStandards" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">DXF export profiles</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">DXF export profiles</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">What the plan's and the sheet's DXF buttons write: a profile names a layer map and says how colours, hatches, blocks, groups and element data go into the file. Lapin's own are read-only: copy one into the project to change it.</p>
           <div style={{ display: 'grid', gridTemplateColumns: '220px minmax(0, 1fr)', gap: 16, alignItems: 'start' }}>
@@ -204,9 +204,9 @@ function MapEditor({ m, onCopy, onFile, send, setProblem }: { m: DxfMap; onCopy:
                 <td><input className="cell" size={4} value={r.weight ?? ''} disabled={ro} aria-label="Weight (mm)" data-no-i18n
                   onChange={(x) => setRow(i, { weight: x.target.value === '' ? undefined : Number(x.target.value) })} /></td>
                 <td className="row-tools"><div style={{ display: 'flex', gap: 2 }}>{!ro && <>
-                  <button type="button" className="icon mini" title="Up" onClick={() => move(i, -1)}><ArrowUp size={12} /></button>
-                  <button type="button" className="icon mini" title="Down" onClick={() => move(i, 1)}><ArrowDown size={12} /></button>
-                  <button type="button" className="icon mini" title="Remove the row" onClick={() => setRows((rs) => rs.filter((_, k) => k !== i))}><Trash2 size={12} /></button>
+                  <button type="button" className="icon mini" title="Up" aria-label="Up" onClick={() => move(i, -1)}><ArrowUp size={12} /></button>
+                  <button type="button" className="icon mini" title="Down" aria-label="Down" onClick={() => move(i, 1)}><ArrowDown size={12} /></button>
+                  <button type="button" className="icon mini" title="Remove the row" aria-label="Remove the row" onClick={() => setRows((rs) => rs.filter((_, k) => k !== i))}><Trash2 size={12} /></button>
                 </>}</div></td>
               </tr>
             ))}

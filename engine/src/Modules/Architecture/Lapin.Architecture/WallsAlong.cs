@@ -175,6 +175,23 @@ public static class WallsAlong
     public static List<(Vec2 A, Vec2 B, double Rise)> Pieces(JsonObject shape, double left) =>
         [.. Path(shape, (_, _) => left).Segs.Select(s => (s.A, s.B, s.Rise))];
 
+    /// <summary>
+    /// Whether the shape is a closed outline (a closed polyline, a circle, a whole ellipse, a closed spline), whose walls
+    /// <see cref="Pieces"/> lays counter-clockwise whichever way it was drawn, so their exterior faces out of it.
+    /// </summary>
+    public static bool IsClosed(JsonObject shape)
+    {
+        static bool Flag(JsonObject s) => s["closed"] is JsonValue v && v.TryGetValue<bool>(out var c) && c;
+        return (string?)shape["type"] switch
+        {
+            "polyline" => Flag(shape),
+            "circle" => true,
+            "ellipse" => Norm((Json.Number(shape["end"]) ?? Json.Number(shape["start"]) ?? 0) - (Json.Number(shape["start"]) ?? 0)) < 1e-9,
+            "spline" => Flag(shape) && shape["pts"] is JsonArray { Count: >= 3 },
+            _ => false,
+        };
+    }
+
     static double Norm(double a) { a %= 2 * Math.PI; return a < 0 ? a + 2 * Math.PI : a; }
 
     /// <summary>

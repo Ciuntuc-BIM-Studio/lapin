@@ -35,7 +35,7 @@ Blocante: un cartuș fără număr, fără titlu sau fără cine a desenat; o ve
 
 ![Emitere: planșele, revizia, starea, verificările](shots/cde-issue.webp)
 
-1. Dă emiterii un nume, **revizia** (`P01`, `P02`… cât e preliminară, `C01`… odată contractuală; următoarea e propusă din ultima emitere), **starea** (`S0`–`S7`, `A1`–`A9`, `B1`–`B9`, `CR`) și **containerul**.
+1. Dă emiterii un nume, **revizia** (`P01`, `P02`… cât e preliminară, `C01`… odată contractuală; următoarea e propusă din ultima emitere), sau un cod din data emiterii: `{revision.date:yyMMdd}` scrie `261230`, iar emiterea următoare primește același câmp; litere, cifre, puncte și cratime, până la 24 de caractere; același cod în aceeași zi e refuzat ca deja emis), **starea** (`S0`–`S7`, `A1`–`A9`, `B1`–`B9`, `CR`) și **containerul**.
    - **Emite ca**: când planșele, documentele și modelul bifate sunt cele trimise de o emitere anterioară, emiterea e propusă ca **Revizie nouă a emiterii #n** — același număr, numele ei și revizia de după ultima ei (`P01` → `P02`; prima contractuală e `C01`), așa cum ISO 19650 revizuiește un document. **Emitere nouă** rămâne de ales și se poate alege orice emitere anterioară. O revizie nouă trebuie să vină după ultima revizie a emiterii. Pe un server CDE revizia pleacă cu numărul și identitatea emiterii, așa că serverul îi trece revizia Publicată anterioară în **Arhivate** (vezi [Lucrul pe un server CDE](cde-server.md)).
 
    ![Emite ca: aceeași planșă din nou, o revizie nouă a emiterii 1](shots/cde-reissue.webp)

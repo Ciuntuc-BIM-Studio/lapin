@@ -5,20 +5,22 @@ import { LibraryImportHost } from '../../platform/ImportPreview';
 import { StoreySection } from './StoreySection';
 import { ImpactReview3D, ImpactReviewHost } from '../../viewport/ImpactReviewBar';
 import { toggleMethodPalette } from '../../shell/MethodPalette';
-import { toggleDrafts3d, toggleDragMove3d, toggleGizmo3d, toggleDxf3d, toggleDrillSelect, toggleGrid, toggleOrbitSelection, toggleZoomToCursor, useDisplay } from '../../app/display';
+import { toggleDrafts3d, toggleDragMove3d, cycleGizmoMode, setGizmoMode, toggleDxf3d, toggleDrillSelect, toggleGrid, toggleOrbitSelection, toggleZoomToCursor, useDisplay } from '../../app/display';
 import { measure } from './measure';
 import { calibrateTool } from './cloudCalibrate';
 import { Aperture, AlignHorizontalDistributeCenter, AlignStartVertical, Columns3, Columns3Cog, ArrowLeftRight, CornerDownRight, CopyPlus, Slash, Scale, Braces, Tags, Pin, PinOff, Printer, PackageOpen, AppWindow, Boxes, ListTree, ArrowRightLeft, Bot, Box, BoxSelect, Cable, ClipboardCheck, Cloud, CloudFog, Compass, Copy, CopyCheck, Eye, EyeOff, ScanEye, ListFilter, FileStack, FileText, Filter, FlipHorizontal2, Focus, FolderOpen, FolderTree, Frame, Gauge, Grid3x3, Group, Hash, History, Info, Keyboard, Library, Layers, Layers3, LayoutGrid, Link2, MapPin, MessageSquare, MessageSquareText, MousePointer2, Move, Move3d, Orbit, Palette, PanelBottomClose, PanelLeft, PanelsTopLeft, PenLine, PenTool, PencilRuler, Pipette, RotateCw, Ruler, Scissors, Send, Shapes, SlidersHorizontal, Square, Table2, SquareDashed, Star, SquareMinus, SquareSplitHorizontal, SunMedium, Trash2, Ungroup, Wand2, ZoomIn, Building2, ListChecks, FileCheck2, MoveDiagonal2 } from 'lucide-react';
 import { openTempDimProperties, TEMP_DIM_DIALOG } from '../../viewport/tempDimProps';
 import { AngleDims } from '../../viewport/AngleTempDims';
+import { LevelDimsInView } from './LevelDimsInView';
 import { CopyToStoreysIcon, ElevationIcon, ModifyEditIcon, ModifyElementIcon, ModifyTransformIcon, MoveToStoreyIcon, ProfileIcon, SectionIcon } from '../../icons';
-import { executeRewriters, useSession } from '../../engine/session';
+import { engineInBrowser, executeRewriters, useSession } from '../../engine/session';
 import { notify } from '../../app/store';
 import { useRenderProfile } from '../../viewport/render3d';
 import { toggleRendering } from '../../viewport/renderMode';
 import { nextVisualStyle, xraySwitched, xrayNotice, XRAY_NOTICE } from '../../app/visualStyle';
 import { ribbonTabs, similarFor } from '../../platform/modules';
 import { openPulldown, pulldownTool, splitTool } from '../../shell/pulldown';
+import { gizmoNotice } from '../../viewport/gizmoModel';
 import { PlaceCatalogDialog, openPlaceCatalog } from '../../shell/PlaceCatalog';
 import { corePlaceSources } from './placeSources';
 import { registerCommand, startCommand } from '../../viewport/cad/session';
@@ -67,6 +69,7 @@ import { XrefSection } from './XrefSection';
 import { LayerSection } from './LayerSection';
 import { filedClass } from './classLayersModel';
 import { isLightish, LightSection } from './LightSection';
+import { aimLight, placeAreaLight, placePointLight, placeSpotLight } from './placeLight';
 import { ArrayCrumb, ArraySection, arrayOf } from './ArraySection';
 import { arrayScopeParts, sourceEdit } from '../../platform/arrays';
 import { arrayGrips } from './arrayGrips';
@@ -77,6 +80,8 @@ import { AutoJoinSection } from './AutoJoinSection';
 import { isPathElement } from './autoJoin';
 import { addToDetailSet, editSelectedGroup, groupSelection, makeComponent, makeUnit, removeFromGroup, ungroupSelection } from './groupTools';
 import { toggleRegion3d } from '../../viewport/select3d';
+import { AttachmentsSection, attachable } from './AttachmentsSection';
+import { PickGhost3D } from '../../viewport/pickGhost';
 import { hideHere, isolateHere, resetHere } from '../../viewport/viewTemporary';
 import { QuickSelectDialog } from './QuickSelectDialog';
 import { FindByIdDialog } from './FindByIdDialog';
@@ -97,6 +102,7 @@ import { ViewSettingsDialog, ViewSettingsSection, ViewStylesDialog } from './Vie
 import { cutAtPlan, fitSectionBoxToSelection, toggleSectionBox } from '../../viewport/sectionBoxTools';
 import { frontDiscipline } from './disciplines';
 import { sectionByThreeClicks, sectionGrips, sectionPreview, sectionRefs, sectionTools } from './sections';
+import { CameraSection, cameraGrips, cameraTool, is3dView, saveView3dTool } from './cameras';
 import { ElevationDirectionSection, freeElevationTool, isDirectedElevation } from './freeElevation';
 import { elevationFarGrips, sectionFarGrips, sectionFarLine } from './ViewDepth';
 import { lazyPart } from '../../platform/lazyPart';
@@ -213,8 +219,9 @@ const manageTempDimensionsAlias: ToolDef = { id: 'manage.tempDimensions', label:
 const manageDisplayPrecision: ToolDef = { id: 'manage.displayPrecision', label: 'Display precision', icon: Gauge, run: () => useUi.setState({ dialog: 'displayPrecision' }) };
 const manageSunDefaults: ToolDef = { id: 'manage.sunDefaults', label: 'Sun defaults', icon: SunMedium, run: () => useUi.setState({ dialog: 'sunDefaults' }) };
 
+const materialsTool: ToolDef = { id: 'manage.materials', label: 'Materials', icon: Palette, run: () => useUi.setState({ dialog: 'materials' }) };
 const materialsMenuTool: ToolDef = pulldownTool('manage.materialsMenu', 'Materials', Palette, [
-  { id: 'manage.materials', label: 'Materials', icon: Palette, run: () => useUi.setState({ dialog: 'materials' }) },
+  materialsTool,
   { id: 'manage.materialGraphicsSets', label: 'Material graphics sets', icon: Palette, run: () => useUi.setState({ dialog: 'materialGraphicsSets' }) },
   { id: 'manage.materialStandards', label: 'Material standards', icon: Palette, run: () => useUi.setState({ dialog: 'materialStandards' }) },
 ]);
@@ -351,6 +358,22 @@ const movedToProjectSettings: ToolDef[] = [
         { id: 'manage.projectFolder', label: 'Project folder', icon: FolderOpen, run: () => useUi.setState({ dialog: 'projectFolder' }) },
 ];
 
+// The render tools, on View → Render and on the Render tab (forum topic 660, decision 5043: shortcuts, nothing moved).
+const displayQualityTool: ToolDef = { id: 'view.displayQuality', label: 'Display quality', icon: Gauge, run: () => useUi.setState({ dialog: 'displayQuality' }) };
+const renderTool: ToolDef = { id: 'view.render', label: 'Render', icon: Aperture, run: () => {
+  if (useRenderProfile.getState().profile === 'drawing' || useRenderProfile.getState().profile === 'diagram') { notify('Rendering needs the medium or realistic view: View → Display quality.'); return; }
+  if (useUi.getState().view !== '3d') useUi.setState({ view: '3d' });
+  toggleRendering();
+} };
+const renderSettingsTool: ToolDef = { id: 'view.renderSettings', label: 'Render settings', icon: Aperture, run: () => useUi.setState({ dialog: 'render' }) };
+const renderMovieTool: ToolDef = { id: 'view.renderMovie', label: 'Panorama and video', icon: Aperture, run: () => useUi.setState({ dialog: 'renderMovie' }) };
+const renderQueueTool: ToolDef = { id: 'view.renderQueue', label: 'Render queue', icon: Aperture, run: () => useUi.setState({ dialog: 'renderQueue' }) };
+// The 3D view's sun on a day and an hour, lighting it with its shadows (docs/plan-visualisation.md), kept with the view (decision 2630); its sky too.
+const sunTool: ToolDef = { id: 'view.sun', label: 'Sun and shadows', icon: SunMedium, run: () => useUi.setState({ dialog: 'sun' }) };
+// File → Export's Send to renderer and Send to Blender (desktop only: the browser has no file or folder to keep), as Render tab buttons.
+const sendToRendererTool: ToolDef = { id: 'render.sendToRenderer', label: 'Send to renderer', icon: Send, tooltip: 'A live file Twinmotion or D5 reloads (File → Export)', run: () => useUi.setState({ dialog: 'sendToRenderer' }) };
+const sendToBlenderTool: ToolDef = { id: 'render.sendToBlender', label: 'Send to Blender', icon: Send, tooltip: 'The model written into a folder the Lapin LiveSync add-on reloads (File → Export)', run: () => useUi.setState({ dialog: 'sendToBlender' }) };
+
 const core: LapinModule = {
   id: 'core',
   name: 'Core',
@@ -448,11 +471,25 @@ const core: LapinModule = {
       { label: 'Coordination', tools: hasModule('clash') ? [] : [openingsCheck] },
     ],
   }, {
+    // Render (forum topic 660, decision 5043): the rendering tools gathered in one tab as shortcuts (nothing moved from View, Manage
+    // or File): the camera, the light (Sun and sky; the light objects join its group), the materials, the render and its outputs.
+    id: 'render', label: 'Render', order: 85,
+    groups: [
+      { label: 'Camera', tools: [cameraTool, saveView3dTool] },
+      // Lights for rendering, apart from MEP (forum topic 660, decisions 5063-5066, 5068): a point, a spot aimed at a point, a panel; aimed again.
+      { label: 'Lighting', tools: [sunTool, splitTool('render.placeLight', [placePointLight, placeSpotLight, placeAreaLight, aimLight])] },
+      { label: 'Materials', tools: [materialsTool] },
+      { label: 'Render', tools: [renderTool, renderSettingsTool, renderMovieTool, renderQueueTool, displayQualityTool] },
+      { label: 'Send', shown: () => !engineInBrowser, tools: [sendToRendererTool, sendToBlenderTool] },
+    ],
+  }, {
     id: 'view', label: 'View', order: 90,
     groups: [
       { label: 'Views', tools: [
         { id: 'view.3d', label: '3D', icon: Box, run: () => useUi.setState({ view: '3d' }) },
         { id: 'view.plan', label: 'Plan', icon: Square, run: () => useUi.setState({ view: 'plan' }) },
+        // A camera put in plan, its own 3D view (forum topic 660, decision 5040).
+        cameraTool,
         // Three clicks (forum topic 247): its start, its end, then the side it looks to, shown by arrows as the pointer moves.
         { id: 'view.section', label: 'Section', icon: SectionIcon, shortcut: 'SE',
           gesture: { kind: 'threePoints', preview: sectionPreview, hint: 'click its start, its end, then the side it looks to · Esc cancels' },
@@ -485,18 +522,10 @@ const core: LapinModule = {
       ] },
       // Display quality, rendering and the sun stand before Graphics, whose many tools run past the window's edge (window of 1536 px: the render tools were out of reach).
       { label: 'Render', tools: [
-        { id: 'view.displayQuality', label: 'Display quality', icon: Gauge, run: () => useUi.setState({ dialog: 'displayQuality' }) },
+        displayQualityTool,
         // The 3D view rendered by path tracing, and its image saved (docs/plan-render.md, S4): the medium and realistic views.
-        splitTool('view.renderTools', [{ id: 'view.render', label: 'Render', icon: Aperture, run: () => {
-          if (useRenderProfile.getState().profile === 'drawing' || useRenderProfile.getState().profile === 'diagram') { notify('Rendering needs the medium or realistic view: View → Display quality.'); return; }
-          if (useUi.getState().view !== '3d') useUi.setState({ view: '3d' });
-          toggleRendering();
-        } },
-        { id: 'view.renderSettings', label: 'Render settings', icon: Aperture, run: () => useUi.setState({ dialog: 'render' }) },
-        { id: 'view.renderMovie', label: 'Panorama and video', icon: Aperture, run: () => useUi.setState({ dialog: 'renderMovie' }) },
-        { id: 'view.renderQueue', label: 'Render queue', icon: Aperture, run: () => useUi.setState({ dialog: 'renderQueue' }) }]),
-        // The 3D view's sun on a day and an hour, lighting it with its shadows (docs/plan-visualisation.md), kept with the view (decision 2630).
-        { id: 'view.sun', label: 'Sun and shadows', icon: SunMedium, run: () => useUi.setState({ dialog: 'sun' }) },
+        splitTool('view.renderTools', [renderTool, renderSettingsTool, renderMovieTool, renderQueueTool]),
+        sunTool,
       ] },
       { label: 'Graphics', tools: [
         { id: 'view.layers', label: 'Visibility', icon: Layers3, shortcut: 'VV', run: () => useUi.setState({ dialog: 'visibility' }) },
@@ -526,8 +555,13 @@ const core: LapinModule = {
         { id: 'view.orbitSelection', label: 'Orbit around selection', icon: Orbit, run: () => { toggleOrbitSelection(); notify(useDisplay.getState().orbitSelection ? 'The 3D view orbits round the selection, or the point under the cursor.' : 'The 3D view orbits round its middle.'); } },
         // A selected element pressed, held still a moment and dragged in 3D moves, snapped (docs/plan-3d-modelling.md, report #104); off, the drag orbits.
         { id: 'view.dragMove3d', label: 'Drag to move in 3D', icon: Move, run: () => { toggleDragMove3d(); notify(useDisplay.getState().dragMove3d ? 'A selected element held still for a moment in 3D, then dragged, moves, snapped to the others.' : 'A drag in 3D orbits, even on the selection.'); } },
-        // The gizmo on the selection in 3D (in-app idea #322, forum topic 541; viewport/Gizmo3D.tsx): arrows, planes, rings, scale handles; off by default.
-        { id: 'view.gizmo3d', label: 'Gizmo', icon: Move3d, run: () => { toggleGizmo3d(); notify(useDisplay.getState().gizmo3d ? 'The selection in 3D shows a gizmo: arrows and squares move it, rings turn it, small cubes scale a Studio solid.' : 'The gizmo is hidden.'); } },
+        // The gizmo on the selection in 3D (in-app idea #322, forum topic 541; docs/plan-gizmo-universal.md): off, in Studio (the default) or always; Move, Copy and Rotate show their own handles whatever the mode.
+        splitTool('view.gizmoTools', [
+          { id: 'view.gizmo3d', label: 'Gizmo: next mode', icon: Move3d, run: () => { cycleGizmoMode(); notify(gizmoNotice(useDisplay.getState().gizmoMode)); } },
+          { id: 'view.gizmoOff', label: 'Gizmo: off', icon: Move3d, run: () => { setGizmoMode('off'); notify(gizmoNotice('off')); } },
+          { id: 'view.gizmoStudio', label: 'Gizmo: in Studio', icon: Move3d, run: () => { setGizmoMode('studio'); notify(gizmoNotice('studio')); } },
+          { id: 'view.gizmoAlways', label: 'Gizmo: always', icon: Move3d, run: () => { setGizmoMode('always'); notify(gizmoNotice('always')); } },
+        ]),
         // Drill-down picking (platform/assemblies.ts): a part picks its whole first, then a level deeper each click; off by default, kept on this computer.
         { id: 'view.drillSelect', label: 'Drill into assemblies', icon: ListTree, run: () => { toggleDrillSelect(); notify(useDisplay.getState().drillSelect ? 'A click picks the whole first, then its parts one level at a time; Esc steps back up.' : 'A click picks the element under the cursor (a group\'s member, its group).'); } },
         // The drawing methods palette (forum topic 352, decision 1021): a drawing tool's methods as icons over the view; kept on this computer.
@@ -602,7 +636,7 @@ const core: LapinModule = {
   }],
   // An opening void's label is held by its opening (a roof window's by its roof) where a view draws the voids (decision 292).
   grips: {
-    LapinView: (n, v) => [...sectionGrips(n, v), ...sectionFarGrips(n), ...elevationFarGrips(n, v), ...cropGrips(n)], LapinInset: insetGrips, LapinCallout: (n, v) => calloutGrips(n, v), IfcOpeningElement: voidLabelGrips, IfcAnnotation: planRegionGrips,
+    LapinView: (n, v) => [...sectionGrips(n, v), ...sectionFarGrips(n), ...elevationFarGrips(n, v), ...cropGrips(n), ...cameraGrips(n, v)], LapinInset: insetGrips, LapinCallout: (n, v) => calloutGrips(n, v), IfcOpeningElement: voidLabelGrips, IfcAnnotation: planRegionGrips,
     // Where an element's hatch starts, dragged in a plan, an elevation or a section (stage 3 of the material graphics).
     ...Object.fromEntries([...HATCH_ORIGIN_TYPES].filter((c) => c !== 'IfcRoof').map((c) => [c, (n: NodeDto, v?: GripView) => hatchOriginGrips(n, v)])),
     IfcRoof: (n, v) => [...voidLabelGrips(n, v), ...hatchOriginGrips(n, v)],
@@ -618,8 +652,11 @@ const core: LapinModule = {
   background: CoreBackground,
   // Angular temporary dimensions (decision 738): the angle a straight wall or beam selected makes where it meets another, and the segment's while one is drawn.
   planOverlays: [AngleDims],
+  // A level selected in a section or an elevation: its distances to the levels below and above and its marker's number, typed to move it (forum topic 404, decision 4984).
+  drawingOverlays: [LevelDimsInView],
   // A level move under review (forum topic 404): where the reshaped elements would stand.
-  overlays3d: [ImpactReview3D, Align3DReference],
+  // A pick tool's ghost in 3D (an Attach tool: the ends as the engine would build them on the element under the cursor).
+  overlays3d: [ImpactReview3D, Align3DReference, PickGhost3D],
   propertySections: [
     { id: 'group', label: 'Group', classes: ['IfcGroup'], component: GroupSection },
     // A linked DXF selected in a plan (in-app report #274): its placement, display, layers and file.
@@ -630,6 +667,8 @@ const core: LapinModule = {
     { id: 'light', label: 'Light', classes: ['*'], shows: isLightish, component: LightSection },
     // U-value and R from the layers (EN ISO 6946; issue #67).
     { id: 'thermal', label: 'Thermal', classes: THERMAL_CLASSES, component: ThermalSection },
+    // What its top and bottom are attached to (docs/plan-attach-to.md §4.4), the classes that attach the engine's.
+    { id: 'attachments', label: 'Attached', classes: ['*'], shows: (n) => attachable(n.type), component: AttachmentsSection },
     { id: 'array', label: 'Array', classes: ['*'], shows: (n) => arrayOf(n, useSession.getState().nodes) !== null, component: ArraySection },
     // Each end joining automatically or not (the forum's topic #50, decision 546).
     // Structural (load-bearing), ticked, cleared or by rule (docs/plan-structural-usage.md, decision 866).
@@ -640,6 +679,8 @@ const core: LapinModule = {
     { id: 'storeyLevels', label: 'Levels', classes: ['IfcBuildingStorey'], component: StoreySection, replacesFields: () => true },
     // An elevation's direction (in-app report #319): north, south, east, west or custom with its angle (view.setDirection, its marker turned with it).
     { id: 'elevationView', label: 'Direction', classes: ['LapinView'], shows: isDirectedElevation, component: ElevationDirectionSection },
+    // Any 3D view's camera (forum topic 660, decision 5042): its projection and field of view; a saved one's eye and target.
+    { id: 'camera', label: 'Camera', classes: ['LapinView'], shows: is3dView, component: CameraSection },
     { id: 'viewSettings', label: 'View settings', classes: ['LapinView'], component: ViewSettingsSection, fieldKeys: viewFields },
     { id: 'inset', label: 'Inset view', classes: ['LapinInset'], component: InsetSection, replacesFields: () => true },
     { id: 'callout', label: 'Detail callout', classes: ['LapinCallout'], component: CalloutSection, replacesFields: () => true },

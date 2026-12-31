@@ -158,8 +158,8 @@ export function BayFields({ spec, onChange, onGrid }: { spec: BaySpec; onChange:
           {own.map((s) => (
             <li key={s.id} className="row" style={{ gap: 4 }}>
               <span className="grow small" data-no-i18n>{s.label}</span>
-              <button type="button" className="icon mini" title="Rename" onClick={async () => { const n = await promptText(t('Name of the bay window style'), s.label); if (n?.trim()) void execute('architecture.renameBayStyle', { styleId: s.id, name: n }); }}><Pencil size={11} /></button>
-              <button type="button" className="icon mini" title="Delete the style (the window types made with it stay as they are)" onClick={async () => { if (await confirmAction(t('Delete this bay window style?'))) void execute('architecture.deleteBayStyle', { styleId: s.id }); }}><Trash2 size={11} /></button>
+              <button type="button" className="icon mini" title="Rename" aria-label="Rename" onClick={async () => { const n = await promptText(t('Name of the bay window style'), s.label); if (n?.trim()) void execute('architecture.renameBayStyle', { styleId: s.id, name: n }); }}><Pencil size={11} /></button>
+              <button type="button" className="icon mini" title="Delete the style (the window types made with it stay as they are)" aria-label="Delete the style (the window types made with it stay as they are)" onClick={async () => { if (await confirmAction(t('Delete this bay window style?'))) void execute('architecture.deleteBayStyle', { styleId: s.id }); }}><Trash2 size={11} /></button>
             </li>
           ))}
         </ul>

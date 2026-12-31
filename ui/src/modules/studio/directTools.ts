@@ -14,6 +14,7 @@ import type { Vec3 } from '../../viewport/camera';
 import { useWorkPlane } from '../../viewport/sketch/sketch3d';
 import { workPlaneView } from '../../viewport/workPlane';
 import { extrudeFaceArgs, extrudeRegionArgs, phaseChoices, rememberPhase, rememberedPhase, type PhaseRow, type RegionDto } from './directModel';
+import { clearRegionPicks, rayOnPlane, regionChoices, regionPickArgs, type RegionMode, type RegionPick } from './regionPicks';
 import { pushPullFeature } from './partsEditorModel';
 import { addStep, editedPlacedPart } from './partStepCalls';
 
@@ -56,21 +57,79 @@ const phaseOption = (phases: PhaseRow[] | null) => (phases ? { options: { label:
  * region of the outlines drafted on the work plane (the storey's plan, or the sketch's plane) where the click's ray meets
  * it (studio.regionAt, decision 3221); null with a word why.
  */
-export async function faceOrRegion(input: ToolInput): Promise<{ kind: 'face'; pick: Pick; face: Face } | { kind: 'region'; region: RegionDto } | null> {
+export async function faceOrRegion(input: ToolInput, quiet = false): Promise<{ kind: 'face'; pick: Pick; face: Face; region: RegionPick } | { kind: 'region'; region: RegionDto; pick: RegionPick } | null> {
   const { entity, face } = input;
   if (entity && face?.normal && entity.type !== 'IfcAnnotation') {
     const pick = { id: entity.id, point: face.point, normal: face.normal };
-    const flat = await query<{ normal: number[]; outline: number[][] }>('studio.faceAt', pick).catch(() => null);
-    if (flat && flat.outline.length >= 3) return { kind: 'face', pick, face: { normal: v3(flat.normal), outline: flat.outline.map(v3) } };
+    const flat = await query<{ normal: number[]; outline: number[][]; holes?: number[][][]; area?: number }>('studio.faceAt', pick).catch(() => null);
+    if (flat && flat.outline.length >= 3) {
+      const region: RegionPick = { id: entity.id, name: entity.name, point: face.point, normal: face.normal, outline: flat.outline, holes: flat.holes ?? [], area: flat.area ?? ringArea(flat.outline, flat.normal) - (flat.holes ?? []).reduce((a, h) => a + ringArea(h, flat.normal), 0) };
+      return { kind: 'face', pick, face: { normal: v3(flat.normal), outline: flat.outline.map(v3) }, region };
+    }
   }
   if (input.ray) {
     const ui = useUi.getState();
     const view = workPlaneView({ selection: null, planViewId: ui.planViewId, storeyId: ui.storeyId ?? activeStorey()?.id ?? null, sketch: useWorkPlane.getState().plane?.planeId }, useSession.getState().nodes);
     const region = view ? await query<RegionDto | null>('studio.regionAt', { viewId: view.id, ray: input.ray }).catch(() => null) : null;
-    if (region && region.outline.length >= 3) return { kind: 'region', region };
+    if (region && region.outline.length >= 3) {
+      const point = rayOnPlane(input.ray, region.normal, region.outline[0]!) ?? region.outline[0]!;
+      return { kind: 'region', region, pick: { viewId: region.viewId, point, normal: region.normal, outline: region.outline, holes: region.holes, area: region.area, storeyId: region.storeyId } };
+    }
   }
-  notify(entity && entity.type !== 'IfcAnnotation' ? 'There is no flat face there.' : 'Pick a face, or click inside a closed outline drawn on the level.');
+  if (!quiet) notify(entity && entity.type !== 'IfcAnnotation' ? 'There is no flat face there.' : 'Pick a face, or click inside a closed outline drawn on the level.');
   return null;
+}
+
+/** A flat ring's area seen along its normal (Newell's), for a face's area the engine did not send. */
+function ringArea(ring: number[][], n: number[]): number {
+  let x = 0, y = 0, z = 0;
+  for (let i = 0; i < ring.length; i++) {
+    const p = ring[i]!, q = ring[(i + 1) % ring.length]!;
+    x += (p[1] - q[1]) * (p[2] + q[2]); y += (p[2] - q[2]) * (p[0] + q[0]); z += (p[0] - q[0]) * (p[1] + q[1]);
+  }
+  const l = Math.hypot(n[0], n[1], n[2]) || 1;
+  return Math.abs(x * n[0] + y * n[1] + z * n[2]) / 2 / l;
+}
+
+/** What the picks became, said once made (studio.extrudeRegions' `how`). */
+export const HOW: Record<string, string> = {
+  new: 'One new solid of the regions picked: neighbours merged, an island left out a hole.',
+  each: 'A solid for each separate outline of the regions picked.',
+  join: 'Joined to the solid: a live union, kept in its operations.',
+  cut: 'Cut from the solid: a live subtraction, kept in its operations.',
+  intersect: 'Intersected with the solid: only what they share is kept, live.',
+};
+
+/**
+ * Several regions picked (docs/plan-sketch-regions-parts.md R1) taken by the mouse along their plane's normal: one distance, and
+ * in the bar (or typed: J, CUT, INT, NEW, EACH) what they become; one command (studio.extrudeRegions), one undo step, Adjust last
+ * after it with the distance.
+ */
+export async function regionsDrag(tool: 'pushPull' | 'dme', picks: RegionPick[]): Promise<void> {
+  if (!picks.length) return;
+  const selected = useUi.getState().selected.find((id) => { const n = useSession.getState().nodes.get(id); return n && n.storeyId && n.type !== 'IfcAnnotation'; }) ?? null;
+  const choices = regionChoices(picks, selected, tool);
+  const phases = tool === 'dme' ? await projectPhases() : null;
+  const rings = picks.map((p) => p.outline.map(v3));
+  const target = picks.find((p) => p.id)?.id ?? selected;
+  beginAxisDrag({
+    title: tool === 'dme' ? 'Extrude new solid' : 'Push/Pull', at: middleOf(rings.flat()), axes: [{ dir: v3(picks[0]!.normal) }],
+    preview: { kind: 'prism', outline: rings[0]!, more: rings.slice(1) },
+    hint: 'The regions picked: neighbours merged into one outline, islands left out as holes', ...phaseOption(phases),
+    choice: { label: 'Make', values: choices.values, value: choices.value, keys: choices.keys },
+    commit: async (d, _axis, phase, _alt, choice) => {
+      if (phases) rememberPhase(phase);
+      const mode = (choice ?? choices.value) as RegionMode;
+      clearRegionPicks();
+      const args: Record<string, unknown> = { picks: regionPickArgs(picks), distance: d, mode, ...(phase ? { phase } : {}) };
+      if ((mode === 'join' || mode === 'cut' || mode === 'intersect') && !picks.some((p) => p.id) && target) args.target = target;
+      const r = await execute('studio.extrudeRegions', args) as { ids?: string[]; how?: string; target?: string | null } | null;
+      if (!r?.ids?.length) return;
+      const sel = r.target ? [r.target] : r.ids.slice(0, r.how === 'each' ? undefined : 1);
+      useUi.setState({ selected: sel, selection: sel[0] ?? null });
+      notify(HOW[r.how ?? ''] ?? 'Extruded.');
+    },
+  });
 }
 
 /**

@@ -29,6 +29,7 @@ export function commandLabel(command: string): string {
 /** What an engine call does, by name: a command's label, Undo, Redo, else the method made readable. */
 export function callLabel(method: string, params: Record<string, unknown> | undefined): string {
   if (method === 'doc.execute' && typeof params?.command === 'string') return commandLabel(params.command);
+  if (method === 'doc.amendLast') return 'Adjust last operation';
   if (method === 'doc.undo') return 'Undo';
   if (method === 'doc.redo') return 'Redo';
   if (method === 'doc.query' && typeof params?.name === 'string') return humanize(params.name);

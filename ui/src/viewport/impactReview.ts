@@ -86,6 +86,8 @@ export function impactBoxes(impact: Impact): { box: Box3; colour: string }[] {
 /** Whether a command moves a level: a storey's levels typed, or a storey moved (dragged or moved in a section or an elevation). */
 export function isLevelMove(command: string, args: Record<string, unknown>, nodes: ReadonlyMap<string, NodeDto>): boolean {
   if (command === 'storey.update') return ['elevation', 'height', 'top'].some((k) => args[k] != null);
+  // A level moved by its marker's number or a temporary distance (decision 4984).
+  if (command === 'storey.moveLevel') return true;
   if (command !== 'element.transform' || (args.op ?? 'move') !== 'move') return false;
   const ids = Array.isArray(args.ids) ? args.ids : [];
   return ids.length > 0 && ids.some((id) => typeof id === 'string' && nodes.get(id)?.type === 'IfcBuildingStorey');

@@ -97,6 +97,16 @@ describe('applyDiff', () => {
   });
 });
 
+describe('the tools\' types that went (audit 28.12.2026)', () => {
+  it('forgets the curtain system type the tool draws with when it is deleted or its making undone', () => {
+    applyDiff(diff({ version: 1, reset: true, nodes: [node('cs', 'LapinCurtainSystemType')] }));
+    useUi.setState({ curtainSystemTypeId: 'cs' });
+    applyDiff(diff({ version: 2, removedNodes: ['cs'] }));
+    // Kept, the Curtain system tool sent the dead id with every system drawn, and the engine refused each.
+    expect(useUi.getState().curtainSystemTypeId).toBeNull();
+  });
+});
+
 describe('applyDiff over parts and shared meshes (docs/plan-instancing.md)', () => {
   const mesh = (id: string) => ({ id, parts: [], box: new Float32Array(6) });
   const inst = (nodeId: string, m: string): RenderItem => ({ nodeId, instance: { mesh: m, matrix: new Float32Array(12) } } as unknown as RenderItem);
@@ -153,6 +163,23 @@ describe('the error banner', () => {
       expect(useSession.getState().error).toBeNull();
       useSession.setState({ error: 'Refused' });
       useUi.setState({ selection: 'w1', selected: ['w1'] });
+      expect(useSession.getState().error).toBeNull();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('a second refusal with the same words is a refusal too: its banner gets its own time, and the cells hear of it (audit 28.12.2026)', async () => {
+    const { ERROR_SHOWN_MS, failed } = await import('./session');
+    vi.useFakeTimers();
+    try {
+      failed(new Error('The height is more than zero.'));
+      const first = useSession.getState().refusals;
+      vi.advanceTimersByTime(ERROR_SHOWN_MS - 1000);
+      // Another value typed, refused with the same sentence a second before the first banner would go.
+      failed(new Error('The height is more than zero.'));
+      expect(useSession.getState().refusals).not.toBe(first);
+      vi.advanceTimersByTime(2000);
+      expect(useSession.getState().error).toBe('The height is more than zero.');
+      vi.advanceTimersByTime(ERROR_SHOWN_MS);
       expect(useSession.getState().error).toBeNull();
     } finally { vi.useRealTimers(); }
   });

@@ -54,3 +54,16 @@ describe('Join walls', () => {
     expect(execute).toHaveBeenCalledWith('architecture.joinWalls', expect.objectContaining({ a: 'w2', b: 'w1' }));
   });
 });
+
+describe('a command that wants walls (forum topic 643)', () => {
+  it('takes the wall lying under a terrain that is the first thing under the click', async () => {
+    useSession.setState({ nodes: new Map([['w1', node('w1', 'IfcWall')], ['w2', node('w2', 'IfcWall')], ['t1', node('t1', 'IfcGeographicElement')]]) } as never);
+    const stack = ['t1', 'w2'];
+    useCad.setState({ host: { viewId: 'v', pickDraft: () => null, pickAny: () => stack[0], pickModel: (_p: unknown, accepts?: (id: string) => boolean) => stack.find((id) => !accepts || accepts(id)) ?? null, shapeOf: () => null } as never });
+    useUi.setState({ selected: ['w1'] });
+    (await tool()).run!();
+    await vi.waitFor(() => expect(useCad.getState().command).toBe('JOINWALLS'));
+    await feedPoint({ x: 0, y: 0 });
+    expect(execute).toHaveBeenCalledWith('architecture.joinWalls', expect.objectContaining({ a: 'w1', b: 'w2' }));
+  });
+});

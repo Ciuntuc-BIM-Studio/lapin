@@ -14,6 +14,7 @@ import type { Vec2 } from '../../platform/module';
 import { notify, select, useUi } from '../../app/store';
 import { execute, query, undo, useSession } from '../../engine/session';
 import { beginMove3d } from '../moveIn3d';
+import { GIZMO_PROMPT } from '../gizmoModel';
 import { movable, setFilter as setSubFilter, subMoveHook, useSubPick } from '../subPick';
 import { sketchPlaneOpen } from '../sketch/sketch3d';
 import { deleteElements } from '../../engine/dependents';
@@ -24,7 +25,7 @@ import { lengthText, parseLength } from '../../engine/unitsStore';
 import { splinePoints } from './smoothCurve';
 import { arcThrough, arcTangent, bounds, bulgeAboutCentre, bulgeOfRadius, bulgeThrough, dist, ellipseAt, ellipseOf, ellipsePoints, fromJson, nearestLine, normAngle, sideHeading, tangentBulge, toJson, type Shape } from './shapes';
 import { mapShape } from '../insetMap';
-import { tp } from './prompts';
+import { keywordIn, localPrompt, tp } from './prompts';
 import { SNAP_CODES, type SnapOverride } from './snaps';
 import { COMPOUND_CODES, type Compound } from './snapCompoundTypes';
 import { liveBegin, liveEnd } from '../liveInput';
@@ -60,7 +61,7 @@ export interface CadHost {
   /** Anything selectable under a point (a drafted shape, an annotation, an element); `linked`: a linked element too (the tag tool's only, decision 4491). */
   pickAny(p: Vec2, o?: { linked?: boolean }): string | null;
   /** A model element under a point, drafting and annotations left out (the one Tab chose first). */
-  pickModel?(p: Vec2): string | null;
+  pickModel?(p: Vec2, accepts?: (id: string) => boolean): string | null;
   /** A drafted shape's geometry, for previews. */
   shapeOf(id: string): Shape | null;
   /** What anything selectable looks like in this view (a drafted shape, an annotation's lines, an element's outline in plan), for previews and the move's ghost. */
@@ -78,6 +79,8 @@ export interface CadHost {
 type Next = Step | null | void | Promise<Step | null | void>;
 export interface Step {
   prompt: string;
+  /** In the 3D view, this step is Rotate's first (the gizmo's rings stand on the selection, docs/plan-gizmo-universal.md): its copy form says whether it turns a copy. */
+  gizmo?: 'rotate' | 'rotate-copy';
   want: 'point' | 'pick' | 'select' | 'text' | 'none';
   /** The point typed coordinates and distances are relative to, and ortho squares to. */
   base?: Vec2 | null;
@@ -160,7 +163,7 @@ export interface Step {
    * What a click at this point takes, lit before it, and what it is (ALIGN's face, axis or line; decision 1791). A step with it
    * does not light whole elements under the cursor.
    */
-  highlight?: (at: Vec2) => { shapes: Shape[]; label?: string } | null;
+  highlight?: (at: Vec2) => { shapes: Shape[]; label?: string; /** The element's other candidate lines, lit lightly (ALIGN, report 390). */ others?: Shape[] } | null;
 }
 
 /**
@@ -169,7 +172,7 @@ export interface Step {
  */
 export function pickUnder(step: Step, host: CadHost, p: Vec2): { element: string } | { hit: { id: string; shape: Shape } } | null {
   const canElement = !!step.pickElement && (host.isPlan?.() !== false || !!step.pickInViews);
-  const model = canElement && step.elementsFirst ? host.pickModel?.(p) ?? null : null;
+  const model = canElement && step.elementsFirst ? host.pickModel?.(p, step.elementsFirst) ?? null : null;
   const wanted = model && step.elementsFirst!(model) ? model : null;
   const hit = wanted ? null : host.pickDraft(p);
   const element = wanted ?? (!hit && canElement ? host.pickAny(p, { linked: step.linked }) : null);
@@ -239,12 +242,14 @@ interface CadState {
    * them, over their layer's, while it runs and is repeated; another command lets them go.
    */
   pen: { color?: string; weight?: number; lineType?: string; for: string } | null;
+  /** The line type new shapes take over their layer's (audit P13); null: their layer's, as before. Follows the project's for new lines. */
+  lineType: string | null;
 }
 
 export const useCad = create<CadState>(() => ({
   buffer: '', takeAll: false, history: [], command: null, step: null, last: null, cursor: null, aim: null, lastPoint: null,
   osnap: true, snapOverride: null, snapCompound: null, gridOnly: false, ortho: false, polar: true, layer: '0', role: '', host: null,
-  offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1, hatchUnits: null, plineArc: false, rectRotated: false, polySides: 6, polyCircum: false, fill: null, pen: null,
+  offset: 0.5, offsetThrough: false, offsetFrom: 'axis', trimFace: 'axis', radius: 0, filletLine: 'axis', chamfer: 0.1, pattern: 'LINES45', hatchScale: 1, hatchUnits: null, plineArc: false, rectRotated: false, polySides: 6, polyCircum: false, fill: null, pen: null, lineType: null,
 }));
 
 /** The lines the command line keeps: its last two under a view, all of them in the Prompt history (F2, in-app report #248). */
@@ -252,7 +257,7 @@ export const HISTORY_LINES = 2000;
 const log = (line: string) => useCad.setState((s) => ({ history: [...s.history, line].slice(-HISTORY_LINES) }));
 /** A step's answer as the history keeps it, after its prompt as AutoCAD writes it ("LINE: Next point: @3,0"; a click: the prompt alone). */
 const answered = (s: { command: string | null; step: Step | null }, input = ''): string =>
-  s.step ? `${s.command ? `${s.command}: ` : ''}${s.step.prompt}${input ? ` ${input}` : ''}` : input;
+  s.step ? `${s.command ? `${s.command}: ` : ''}${localPrompt(s.step.prompt)}${input ? ` ${input}` : ''}` : input;
 const fmt = (v: number) => String(Math.round(v * 1000) / 1000);
 /** A length as the prompt shows it, in the project's unit with its label ("500 mm"). */
 const len = (m: number) => lengthText(m);
@@ -303,10 +308,12 @@ function host(): CadHost | null {
 async function draw(shapes: Shape[], hints?: DrawHints): Promise<string[]> {
   const h = host();
   if (!h || !shapes.length) return [];
-  const { layer, role, command, fill, pen } = useCad.getState();
+  const { layer, role, command, fill, pen, lineType } = useCad.getState();
   // The fill chosen before drawing goes with the shapes, in the same step (decision 1124).
   const infill = role ? null : drawFillArgs(command, fill);
-  const filled = { ...(infill ? { infill } : {}), ...penArgs(pen, command) };
+  // The bar's line type (audit P13) under Create similar's own; shapes drawn for a role keep their layer's.
+  const own = penArgs(pen, command);
+  const filled = { ...(infill ? { infill } : {}), ...(lineType && !role && !own.lineType ? { lineType } : {}), ...own };
   // Drawn over an inset view: on its source, in its own coordinates, so it shows here through the inset at the inset's scale.
   const into = h.insetUnder?.(shapes.flatMap((s) => { const b = bounds(s); return [b.min, b.max]; }));
   if (into) {
@@ -1029,7 +1036,9 @@ const ucsDegrees = (): number => (useCad.getState().host?.isPlan?.() ? ucsOf(use
 function rotate(startWith: 'angle' | 'reference' = 'angle', copyFirst = false): Step | null | void | Promise<Step | null | void> {
   let copy = copyFirst;
   return withSelection((ids) => ({
-    prompt: 'Base point', want: 'point',
+    // In the 3D view the gizmo's rings stand on the selection too: a ring chosen (a click, or X, Y, Z) turns it (Gizmo3D.tsx).
+    ...(in3dModel() && !draftsOnly(ids) ? { prompt: GIZMO_PROMPT, gizmo: copyFirst ? 'rotate-copy' as const : 'rotate' as const } : { prompt: 'Base point' }),
+    want: 'point',
     point: (c) => {
       const ghost = shapesOf(ids);
       const go = async (deg: number) => {
@@ -1204,7 +1213,7 @@ const isLineElement = (id: string) => {
   return (LINE_CLASSES.includes(n.type) && Array.isArray(n.props.points)) || Array.isArray(n.props.path);
 };
 /** What Split, Trim/Extend and Offset take by its line: an axis or a polyline. */
-const isEditableLine = (id: string) => isAxisElement(id) || isLineElement(id);
+export const isEditableLine = (id: string) => isAxisElement(id) || isLineElement(id);
 
 /**
  * The straight line of an element nearest the pick, as a boundary (forum topic 235): a railing's, a path's or an MEP run's
@@ -1393,6 +1402,7 @@ function corner(kind: 'fillet' | 'chamfer', connect = false): Step {
     };
     const second: Step = {
       prompt: what === 'Walls' ? 'Second wall' : 'The railing\'s other segment, or another railing', want: 'pick',
+      elementsFirst: (id) => kinds[classOf(id) ?? ''] === what,
       // The corner made, in halftone before the click (decision 1792).
       outcome: (at) => {
         const u = pickedAt(at);
@@ -1424,6 +1434,8 @@ function corner(kind: 'fillet' | 'chamfer', connect = false): Step {
       ? `First line, wall or railing (radius ${len(size())}; type a value to change) [Polyline/Axis/Inside/Outside: ${lineWord()}]`
       : `First line, wall or railing (distance ${len(size())}; type a value to change) [Polyline]`,
     want: 'pick',
+    // A terrain or an orthophoto under the click never takes it: the walls and railings under it do (forum topic 643).
+    elementsFirst: (id) => classOf(id) != null && classOf(id)! in kinds,
     value: (v) => { if (!connect && v >= 0) useCad.setState(fillet ? { radius: v } : { chamfer: v }); return first(); },
     keywords: connect ? { C: () => { combine = !combine; return first(); }, COMBINE: () => { combine = !combine; return first(); } } : fillet ? {
       A: () => { useCad.setState({ filletLine: 'axis' }); return first(); }, AXIS: () => { useCad.setState({ filletLine: 'axis' }); return first(); },
@@ -1935,6 +1947,9 @@ export const submit = serial(async (raw: string): Promise<void> => {
   if (step.want === 'text' && step.text) { await advance(step.text(raw)); return; }
   const kw = text.toUpperCase();
   if (step.keywords?.[kw]) { await advance(step.keywords[kw]()); return; }
+  // An option word in the language chosen (Spanish: DESHACER for UNDO); the English words and letters above keep working.
+  const local = step.keywords ? keywordIn(text, Object.keys(step.keywords)) : null;
+  if (local) { await advance(step.keywords![local]()); return; }
   // AutoCAD's snap codes while a point is asked (MID, END, CEN…): the next point takes only that snap. A step's own keyword of the same name went first.
   if (step.want === 'point' && SNAP_CODES[kw]) { useCad.setState({ snapOverride: SNAP_CODES[kw], snapCompound: null }); return; }
   if (step.want === 'point' && COMPOUND_CODES[kw]) { useCad.setState({ snapCompound: { kind: COMPOUND_CODES[kw], pts: [] }, snapOverride: null }); return; }
@@ -1969,5 +1984,5 @@ export const submit = serial(async (raw: string): Promise<void> => {
     if (l != null && step.value) { await advance(step.value(l)); return; }
   }
   if (/^[a-z][a-z0-9_.-]*$/i.test(text) && step.text) { await advance(step.text(text)); return; }
-  log(`„${text}”? ${step.prompt}`);
+  log(`„${text}”? ${localPrompt(step.prompt)}`);
 });

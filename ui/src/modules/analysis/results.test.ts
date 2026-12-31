@@ -43,6 +43,11 @@ describe('the picker', () => {
     expect(pickGroups(empty)).toEqual([]);
     expect(defaultPick(empty)).toBeNull();
   });
+  it('offers the equilibrium envelope apart from the ultimate and serviceability ones (issue #120)', () => {
+    const c = pickChoices(run([{ key: 'u1', kind: 'uls', name: '1.35 G' }, { key: 'equ/1', kind: 'equ', name: '0.9 G' }]));
+    expect(c.filter((x) => x.group === 'Envelopes').map((x) => [x.pick.key, x.label])).toEqual([['uls', 'Ultimate limit state (envelope)'], ['equ', 'Equilibrium, EQU (envelope)']]);
+    expect(pickFrom('envelope:equ')).toEqual({ kind: 'envelope', key: 'equ' });
+  });
   it('keeps a pick that still exists and replaces one that does not', () => {
     expect(validPick(run(), { kind: 'case', key: 'q' })).toEqual({ kind: 'case', key: 'q' });
     expect(validPick(run(), { kind: 'case', key: 'gone' })).toEqual({ kind: 'case', key: 'g' });

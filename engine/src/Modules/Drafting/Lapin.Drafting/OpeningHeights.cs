@@ -65,6 +65,14 @@ public static class OpeningHeights
     /// <paramref name="text"/> for "custom"; forum topic 229): the height alone (150), h=150, h=150 over p=90 (no p for a
     /// door), 150/90, h=150, p=90 on one line, or the style's own format (<see cref="Standards.OpeningFormat"/>).
     /// </summary>
+    /// <summary>The rows as a resolved dimension style writes them: its form, and its values as its own (forum topic 625: raised millimetres, a decimal comma).</summary>
+    public static List<string> Rows(WallOpening o, DimStyle style)
+    {
+        if (Standards.OpeningFormat(style.OpeningHeight, style.OpeningText) is not { } pattern) return [];
+        var sill = o.Sill > NoSill ? Standards.FormatDimension(o.Sill, style) : null;
+        return Fill(pattern, Standards.FormatDimension(o.Height, style), sill);
+    }
+
     public static List<string> Rows(string format, WallOpening o, string unit, int precision, bool suppressZeros = false, string? text = null)
     {
         if (Standards.OpeningFormat(format, text) is not { } pattern) return [];

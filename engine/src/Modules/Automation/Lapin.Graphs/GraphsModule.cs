@@ -122,16 +122,17 @@ public sealed class GraphsModule : ILapinModule, IPackageTexts, IDrivenElements
         // palette's fields as they are being changed, not written: decision 536): its values and its ghost.
         r.Query("evaluate", (q, a) => Preview.Of(q, DocOf(q.Model, a).WithValues(a["values"] as JsonObject), (string?)a["storey"]));
 
-        // The module's own nodes with their ports, and the product's commands and queries a graph may run.
+        // The module's own nodes with their ports, and the product's commands and queries a graph may run; an old name kept for
+        // one release (IModuleRegistry.Alias) is left out of the list, though a graph that names it still runs it.
         r.Query("nodes", (q, _) =>
         {
             var catalog = q.Services as ModuleCatalog;
             return new JsonObject
             {
                 ["nodes"] = new JsonArray(Builtins.All.Select(d => (JsonNode)d.ToJson()).ToArray()),
-                ["commands"] = new JsonArray((catalog?.Commands ?? []).Where(c => GraphLimits.Refused(c.Name) == null).OrderBy(c => c.Name, StringComparer.Ordinal)
+                ["commands"] = new JsonArray((catalog?.Commands ?? []).Where(c => GraphLimits.Refused(c.Name) == null && catalog!.AliasOf(c.Name) == null).OrderBy(c => c.Name, StringComparer.Ordinal)
                     .Select(c => (JsonNode)new JsonObject { ["name"] = c.Name, ["label"] = c.Label, ["module"] = c.Module }).ToArray()),
-                ["queries"] = new JsonArray((catalog?.QueryNames ?? []).Where(n => GraphLimits.Refused(n) == null).Order(StringComparer.Ordinal).Select(n => (JsonNode)n).ToArray()),
+                ["queries"] = new JsonArray((catalog?.QueryNames ?? []).Where(n => GraphLimits.Refused(n) == null && catalog!.AliasOf(n) == null).Order(StringComparer.Ordinal).Select(n => (JsonNode)n).ToArray()),
             };
         });
     }

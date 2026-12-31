@@ -14,6 +14,7 @@ import {
   SUN_LABELS, SUNS, writeLibrary, type Crop,
 } from './garden';
 import { call, useCrops } from './state';
+import { DialogFooter } from '../../shell/Dialog';
 
 const BLANK: Crop = {
   key: '', name: '', ro: '', latin: null, family: '', group: 'vegetable', habit: 'vegetable', height: 0.4, spread: 0.3, inRow: 0.3, between: 0.5,
@@ -67,7 +68,7 @@ export function CropLibraryDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div className="dialog wide garden-library" role="dialog" aria-label="Crop library" data-testid="garden-library" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Crop library</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Crop library</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body garden-library-body">
           <div className="garden-library-list">
             <input type="search" placeholder="Search crops" value={search} onChange={(e) => setSearch(e.target.value)} data-testid="garden-library-search" />
@@ -125,9 +126,9 @@ export function CropLibraryDialog() {
             )}
           </div>
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <p className="muted small garden-note">{source ? 'Lapin\'s values are indicative, from general horticultural practice; check them for your place and variety.' : ''} Experimental, non-commercial module.</p>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

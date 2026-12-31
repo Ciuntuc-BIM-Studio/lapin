@@ -120,6 +120,31 @@ public sealed class GradingTests
     }
 
     [Fact]
+    public void A_script_reads_the_patch_s_shape_and_the_plazas_top_edges_at_their_heights_and_nothing_changes()
+    {
+        // civil.gradingShape and civil.hardscapeEdges: kept for scripts (docs/plan-site-grading.md), answered from the same shape.
+        var (f, _, lower, upper) = Plazas();
+        var id = Bridge(f, lower, upper);
+        var before = f.Model.Revision;
+        var edges = (JsonObject)f.Session.Query("civil.hardscapeEdges", new JsonObject { ["id"] = lower })!;
+        Assert.True((bool)edges["closed"]!);
+        var pts = edges["points"]!.AsArray().Select(p => p!.AsArray().Select(x => (double)x!).ToArray()).ToList();
+        Assert.True(pts.Count > 4); // the arc's chords as well as the corners
+        Assert.All(pts, p => Assert.Equal(-2, p[2], 6));
+        Assert.Equal(4, edges["corners"]!.AsArray().Count);
+        Assert.Throws<CommandException>(() => f.Session.Query("civil.hardscapeEdges", new JsonObject { ["id"] = id }));
+        var shape = (JsonObject)f.Session.Query("civil.gradingShape", new JsonObject { ["id"] = id })!;
+        var s = Shape(f, id);
+        Assert.Equal("loft", (string)shape["surface"]!);
+        Assert.Equal(s.Ring.Count, shape["ring"]!.AsArray().Count);
+        Assert.Equal(s.Rulings.Count, shape["rulings"]!.AsArray().Count);
+        Assert.Equal(2, shape["edges"]!.AsArray().Count);
+        Assert.Empty(shape["notes"]!.AsArray());
+        Assert.Equal(s.PlanArea, (double)shape["planArea"]!, 9);
+        Assert.Equal(before, f.Model.Revision);
+    }
+
+    [Fact]
     public void The_patch_follows_a_plaza_that_changes_in_the_same_undo_step()
     {
         var (f, t, lower, upper) = Plazas();

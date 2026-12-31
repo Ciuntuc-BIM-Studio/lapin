@@ -38,7 +38,23 @@ export interface LightSourceDto {
   direction: [number, number, number];
   across: [number, number, number];
   material?: string | null;
+  /** How it gives its light (forum topic 660): aimed as before, or a glowing material's parts from their whole surface. */
+  emit?: 'aim' | 'surface';
+  /** Its parts' area (m²) when it shines from its surface; their keys. */
+  area?: number;
+  parts?: string[];
 }
+
+/**
+ * The lights as the live view draws them: one shining from its surface (a bulb's glass) is a point at its parts' middle,
+ * its lumens every way (the path tracer lights from the surface itself: pathTrace.ts, surfaceGlow).
+ */
+export function liveSources(sources: readonly LightSourceDto[]): LightSourceDto[] {
+  return sources.map((s) => (s.emit === 'surface' ? { ...s, kind: 'point', profile: null } : s));
+}
+
+/** A face's luminance (nits) when its lumens leave its whole area as a Lambertian emitter's: Φ / (π A). */
+export const surfaceNits = (lumens: number, area: number) => lumens / (Math.PI * Math.max(1e-4, area));
 
 /** A light profile's table (light.profile): relative intensity, gamma rows × C columns, peak 1. */
 export interface LightProfileDto {

@@ -31,8 +31,10 @@ describe('temporary dimensions by the dimension reference (decision 733)', () =>
     expect(val(by('faces')['x:right'])).toBe(1.7);
     expect(val(by('axis')['x:left'])).toBe(3);
     expect(val(by('axis')['x:right'])).toBe(2);
-    expect(val(by('reference')['x:left'])).toBe(2.8);
-    expect(val(by(undefined)['x:left'])).toBe(2.8);
+    // The reference line measures to the other's reference line too (its axis when it keeps none): 5 − 2, not to its near face.
+    expect(val(by('reference')['x:left'])).toBe(3);
+    expect(val(by(undefined)['x:left'])).toBe(3);
+    expect(by('reference')['x:left'].options[by('reference')['x:left'].opt].what).toBe('axis');
     expect(val(by('axis')['e:start'])).toBe(1);
   });
 
@@ -48,22 +50,44 @@ describe('temporary dimensions by the dimension reference (decision 733)', () =>
   it('the host\'s kept reference line is the reference line\'s own end', () => {
     const d = lineDims(hostOf({ ...host, reference: -0.1 }), lines, [], {}, { mode: 'reference' }).find((x) => x.key === 'x:right')!;
     expect(d.ownWhat).toBe('reference');
-    expect(val(d)).toBe(1.7);
+    expect(val(d)).toBe(1.9); // to the south wall's axis, which keeps no reference line
+  });
+
+  it('the other wall\'s end measures to its kept reference line, a click on the dot still switching it (GitHub #379 follow-up)', () => {
+    // The north wall keeps its reference 0.1 left of its axis; it runs the other way, so that is 0.1 toward the host's side.
+    const kept = { ...north, reference: 0.1 };
+    const d = lineDims(hostOf(host), [south, kept, west, host], [], {}, { mode: 'reference' }).find((x) => x.key === 'x:left')!;
+    expect(d.options[d.opt].what).toBe('reference');
+    expect(d.ownWhat).toBe('axis');
+    expect(val(d)).toBe(2.9);
+    // A click on the dot goes on to the near face.
+    const next = lineDims(hostOf(host), [south, kept, west, host], [], { 'x:left': { opt: 0 } }, { mode: 'reference' }).find((x) => x.key === 'x:left')!;
+    expect(next.options[next.opt].what).toBe('near face');
+    expect(val(next)).toBe(2.8);
+    // The along dimension from a free end follows it as well (the west wall's left is -x, so its reference is 0.1 toward +x).
+    const westKept = { ...west, reference: -0.1 };
+    const e = lineDims(hostOf(host), [south, north, westKept, host], [], {}, { mode: 'reference' }).find((x) => x.key === 'e:start')!;
+    expect(e.options[e.opt].what).toBe('reference');
+    expect(val(e)).toBe(0.9);
+    // The other modes do not change.
+    expect(val(lineDims(hostOf(host), [south, kept, west, host], [], {}, { mode: 'faces' }).find((x) => x.key === 'x:left')!)).toBe(2.7);
   });
 
   it('a dot\'s "make this the default" takes the reference its ends come to', () => {
     expect(refOfPlace('near core face', 'near core face')).toBe('core');
     expect(refOfPlace('far core face')).toBe('core');
     expect(refOfPlace('near face', 'near face')).toBe('faces');
-    expect(refOfPlace('near face', 'reference')).toBe('reference');
+    expect(refOfPlace('reference', 'reference')).toBe('reference');
+    expect(refOfPlace('axis', 'reference')).toBe('reference');
+    expect(refOfPlace('near face', 'reference')).toBe('faces');
     expect(refOfPlace('axis', 'axis')).toBe('axis');
   });
 
   it('is kept in the preferences, the reference line by default; anything else unreadable falls back on it', () => {
-    expect(DEFAULT_PREFS.tempDimRef).toBe('core');
-    expect(readPrefs(null).tempDimRef).toBe('core');
-    expect(readPrefs({ tempDimRef: 'core' }).tempDimRef).toBe('core');
-    expect(readPrefs({ tempDimRef: 'skin' }).tempDimRef).toBe('core');
+    expect(DEFAULT_PREFS.tempDimRef).toBe('reference');
+    expect(readPrefs(null).tempDimRef).toBe('reference');
+    expect(readPrefs({ tempDimRef: 'core', tempDimRefChosen: true }).tempDimRef).toBe('core');
+    expect(readPrefs({ tempDimRef: 'skin' }).tempDimRef).toBe('reference');
   });
 });
 

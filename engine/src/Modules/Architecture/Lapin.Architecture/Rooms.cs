@@ -51,6 +51,14 @@ public static class Rooms
     static JsonArray LoopsJson(IEnumerable<IReadOnlyList<Vec2>> loops) => new(loops.Select(l => (JsonNode)SectionPaths.PointsJson(l)).ToArray());
 
     public static Vec2? Seed(Entity room) => Pt(room.Attrs["seed"]);
+
+    /// <summary>
+    /// The plane over its storey a room placed by a click finds its outline in (<see cref="BoundsKey"/>): its own when it was placed
+    /// in a plan region cut at a height of its own (forum topic 635, decision 4781: a mezzanine's room), else null for
+    /// <see cref="RoomBounds.Height"/>.
+    /// </summary>
+    public static double? BoundsAt(Entity room) => RoomBounds.Plane(room.NumOrNull(BoundsKey));
+    public const string BoundsKey = "boundsAt";
     public static Vec2? StampAt(Entity room) => Pt(room.Attrs["stampAt"]);
 
     /// <summary>The outline the room stores: drawn, or the last one found from its walls.</summary>
@@ -83,7 +91,7 @@ public static class Rooms
     {
         var stored = Stored(room);
         if (!room.Bool("auto") || Seed(room) is not { } seed || services == null || Spatial.StoreyOf(m, room.Id) is not { } storey) return stored;
-        var (region, _) = RoomBounds.At(m, services, storey.Id, seed, DesignOptions.OptionOf(m, room));
+        var (region, _) = RoomBounds.At(m, services, storey.Id, seed, DesignOptions.OptionOf(m, room), BoundsAt(room));
         if (region != null) return new Outline(region.Outer, region.Islands, false);
         return stored == null ? null : stored with { Lost = true };
     }
@@ -294,13 +302,15 @@ public static class Rooms
 
     /// <summary>The room already standing at a point of a storey (as the views have it), if any.</summary>
     /// <summary>A room of another option of the same set does not count (docs/plan-design-options.md): the two are never built together.</summary>
-    static Entity? RoomAt(ICommandContext ctx, string storeyId, Vec2 p, string? except = null, string? option = null)
+    static Entity? RoomAt(ICommandContext ctx, string storeyId, Vec2 p, string? except = null, string? option = null, double? plane = null)
     {
         // A room this command made or changed is read from what it holds now: the session's geometry is built when the command
         // ends, so a room given an old id again (a space layout built anew, its rooms elsewhere) would still stand where it was.
         var touched = ctx.CommandChanges.Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         return ctx.Model.OfClass(Class).FirstOrDefault(r => r.Id != except && Spatial.StoreyOf(ctx.Model, r.Id)?.Id == storeyId
             && DesignOptions.Coexist(ctx.Model, option, DesignOptions.OptionOf(ctx.Model, r))
+            // A room found in another plane (a mezzanine's over the room below it, decision 4781) is no room here.
+            && BoundsAt(r) == plane
             && ((touched.Contains(r.Id) ? null : OfGeometry(ctx.Query.Geometry(r.Id))) ?? Stored(r)) is { } o && o.Holds(p));
     }
 
@@ -308,32 +318,41 @@ public static class Rooms
     /// The region round a point of a storey, refused with the reason when there is none or a room has it already. Seen from the
     /// room's design option (one placed now: the active option's), bounded by the main model and that option.
     /// </summary>
-    static FreeRegion Region(ICommandContext ctx, string storeyId, Vec2 p, string? except = null)
+    static FreeRegion Region(ICommandContext ctx, string storeyId, Vec2 p, string? except = null, double? plane = null)
     {
         var option = except != null && ctx.Model.Get(except) is { } own ? DesignOptions.OptionOf(ctx.Model, own) : DesignOptions.Active(ctx.Model);
-        if (RoomAt(ctx, storeyId, p, except, option) is { } there) throw new CommandException($"There is a room here already: „{there.Name}” ({there.Str("number")}).");
-        var (region, problem) = RoomBounds.At(ctx.Model, ctx.Services, storeyId, p, option);
+        if (RoomAt(ctx, storeyId, p, except, option, plane) is { } there) throw new CommandException($"There is a room here already: „{there.Name}” ({there.Str("number")}).");
+        var (region, problem) = RoomBounds.At(ctx.Model, ctx.Services, storeyId, p, option, plane);
         return region ?? throw new CommandException(problem ?? "No room can be placed there.");
     }
 
     public static Entity Add(ICommandContext ctx, JsonObject a)
     {
-        var storeyId = (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
+        // Kept to a plan region (forum topic 635, decision 4781): the storey it shows, found at its cut, inside its outline.
+        var scope = PlanRegions.ScopeOf(ctx.Model, a["region"]);
+        var storeyId = scope?.StoreyId ?? (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id ?? throw new CommandException("The project has no storey.");
         Spatial.Require(ctx.Model, storeyId, IfcClass.BuildingStorey);
         var attrs = new JsonObject();
         if (a["points"] != null || a["x1"] != null)
         {
             SetDrawn(attrs, a, null);
             attrs["auto"] = false;
+            if (scope != null && Stored(new Entity("", Class, "", attrs)) is { } drawn && !scope.HoldsArea(drawn.Outer))
+                throw new CommandException($"The room's outline reaches past the plan region „{scope.Region.Name}”: draw it inside the region.");
         }
         else
         {
             var p = Args.Point(a, "x", "y");
-            var region = Region(ctx, storeyId, p);
+            var plane = scope == null ? null : PlaneIn(ctx.Model, scope);
+            if (scope != null && !scope.Holds(p)) throw new CommandException($"Click inside the plan region „{scope.Region.Name}”: the room is kept to it.");
+            var region = Region(ctx, storeyId, p, plane: plane);
+            if (scope != null && !scope.HoldsArea(region.Outer))
+                throw new CommandException($"The room found there reaches past the plan region „{scope.Region.Name}”: close it inside the region, or draw it.");
             attrs["auto"] = true;
             attrs["seed"] = new JsonArray(p.X, p.Y);
             attrs["contour"] = SectionPaths.PointsJson(region.Outer);
             if (region.Islands.Count > 0) attrs["islands"] = LoopsJson(region.Islands);
+            if (plane is { } bh) attrs[BoundsKey] = bh;
         }
         attrs["number"] = ((string?)a["number"])?.Trim() is { Length: > 0 } num ? num : NextNumber(ctx.Model, storeyId);
         foreach (var k in new[] { "function", "department", "finishFloor" })
@@ -345,6 +364,70 @@ public static class Rooms
         Spatial.Contain(ctx, storeyId, room.Id);
         return room;
     }
+
+    /// <summary>
+    /// The plane rooms are found in inside a region: its cut over the storey it shows, when that is not the usual one (a region
+    /// cut at a height of its own over a mezzanine); null for <see cref="RoomBounds.Height"/>.
+    /// </summary>
+    static double? PlaneIn(IModelView m, PlanRegions.Scope scope) =>
+        m.Get(scope.StoreyId ?? "") is { } storey ? RoomBounds.Plane(Views.Range(m, scope.Seen).Cut - storey.Num("elevation")) : null;
+
+    /// <summary>
+    /// A room in every space walls, curtain walls and columns close of a storey that has none yet (forum topic 635, decision 4782):
+    /// kept to a plan region (<c>region</c>: the storey it shows, at its cut, the spaces inside its outline), else all the storey's
+    /// (<c>storeyId</c>). Each placed as by a click at a point well inside it, so it follows its walls; numbered in turn. The ids.
+    /// </summary>
+    public static List<string> AddAll(ICommandContext ctx, JsonObject a)
+    {
+        var m = ctx.Model;
+        var scope = PlanRegions.ScopeOf(m, a["region"]);
+        var storeyId = scope?.StoreyId ?? (string?)a["storeyId"] ?? throw new CommandException("Name the storey (storeyId) or a plan region (region) to fill with rooms.");
+        Spatial.Require(m, storeyId, IfcClass.BuildingStorey);
+        var plane = scope == null ? null : PlaneIn(m, scope);
+        var option = DesignOptions.Active(m);
+        var space = RoomBounds.Of(m, ctx.Services, storeyId, option, plane) ?? throw new CommandException("The storey is gone.");
+        var ids = new List<string>();
+        // The spaces closed round: the counter-clockwise loops, the smallest first (a room inside another's island comes first).
+        foreach (var loop in space.Loops.Where(l => Polygon2.SignedArea(l) >= MinFill).OrderBy(l => Polygon2.SignedArea(l)).ToList())
+        {
+            if (scope != null && !scope.HoldsArea(loop)) continue;
+            if (SeedIn(space, loop) is not { } p) continue;
+            if (RoomAt(ctx, storeyId, p, null, option, plane) != null) continue;
+            var args = new JsonObject { ["storeyId"] = storeyId, ["x"] = p.X, ["y"] = p.Y };
+            if (scope != null) args[PlanRegions.ScopeArg] = scope.Region.Id;
+            foreach (var k in new[] { "function", "department", "finishFloor", "height" }) if (a[k] != null) args[k] = a[k]!.DeepClone();
+            ids.Add(Add(ctx, args).Id);
+        }
+        return ids;
+    }
+
+    /// <summary>A point well inside a free space's loop, its islands out: its centre when that is in it, else the middle of its widest stretch.</summary>
+    /// <summary>The least space (m²) a fill gives a room: a gap between two walls' ends is none.</summary>
+    const double MinFill = 0.25;
+
+    static Vec2? SeedIn(FreeSpace space, IReadOnlyList<Vec2> loop)
+    {
+        bool Ours(Vec2 p) => space.Around(p) is { } r && SameLoop(r.Outer, loop);
+        var c = Polygon2.Centroid(loop);
+        if (Ours(c)) return c;
+        var (minX, maxX) = (loop.Min(p => p.X) - 1, loop.Max(p => p.X) + 1);
+        var (minY, maxY) = (loop.Min(p => p.Y), loop.Max(p => p.Y));
+        foreach (var f in new[] { 0.5, 0.25, 0.75, 0.125, 0.375, 0.625, 0.875 })
+        {
+            var y = minY + (maxY - minY) * f;
+            var spans = new List<(double, double)>();
+            Polygon2.InsideIntervals([loop.ToArray()], new Vec2(minX, y), new Vec2(maxX, y), 0, 1, spans);
+            foreach (var (t0, t1) in spans.OrderByDescending(sp => sp.Item2 - sp.Item1))
+            {
+                var p = new Vec2(minX + (maxX - minX) * (t0 + t1) / 2, y);
+                if (Ours(p)) return p;
+            }
+        }
+        return null;
+    }
+
+    static bool SameLoop(IReadOnlyList<Vec2> a, IReadOnlyList<Vec2> b) =>
+        a.Count == b.Count && Math.Abs(Polygon2.SignedArea(a) - Polygon2.SignedArea(b)) < 1e-9 && a.All(p => b.Any(q => (q - p).Length < 1e-6));
 
     /// <summary>The name a room has while no one has named it: its function, else "Room".</summary>
     public static string DefaultName(string? function) => string.IsNullOrWhiteSpace(function) ? "Room" : function.Trim();
@@ -412,7 +495,7 @@ public static class Rooms
         else if (a["x"] != null || a["y"] != null)
         {
             var p = Args.Point(a, "x", "y");
-            var region = Region(ctx, storeyId, p, room.Id);
+            var region = Region(ctx, storeyId, p, room.Id, BoundsAt(room));
             attrs["auto"] = true;
             attrs["seed"] = new JsonArray(p.X, p.Y);
             attrs.Remove(ArcOutline.Key);
@@ -432,7 +515,7 @@ public static class Rooms
         foreach (var room in rooms.ToList())
         {
             if (!room.Bool("auto") || Seed(room) is not { } seed || Spatial.StoreyOf(ctx.Model, room.Id) is not { } storey) continue;
-            var (region, _) = RoomBounds.At(ctx.Model, ctx.Services, storey.Id, seed, DesignOptions.OptionOf(ctx.Model, room));
+            var (region, _) = RoomBounds.At(ctx.Model, ctx.Services, storey.Id, seed, DesignOptions.OptionOf(ctx.Model, room), BoundsAt(room));
             if (region == null) { lost++; continue; }
             var attrs = room.CloneAttrs();
             attrs["contour"] = SectionPaths.PointsJson(region.Outer);
@@ -580,7 +663,7 @@ public static class Rooms
     {
         if (room.Attrs["finishHatch"] is JsonValue on && on.TryGetValue<bool>(out var shows) && !shows) return null;
         var m = c.Model;
-        if (m.OfClass(RoomFinishes.Class).FirstOrDefault(e => e.Str("roomId") == room.Id && e.Str("part") == part) is not { } finish
+        if (RoomFinishes.PartsOf(m, room.Id).FirstOrDefault(e => e.Str("part") == part) is not { } finish
             || hidden.Contains(finish.Id) || graphics.Hides(finish)) return null;
         if (RoomFinishes.SpecOf(m, finish) is not { } spec || RoomFinishes.HatchOf(m, spec, part) is not { } h
             || HatchLibrary.Find(h.Pattern, patterns) is not { Solid: false } pattern) return null;
@@ -631,10 +714,12 @@ public static class Rooms
     {
         var values = Values(room, o, c.Model, c.Book.Units, c.Book.AreaRounding, type, c.Book);
         // A stamp drawn by a symbol of the user's (decision 552): the symbol at the stamp's point, its texts the room's fields.
-        if (type.Symbol is { } symbolId && TagSymbols.Lay(c, symbolId, at, 0, room, values) is { } laid)
+        // A plan that adjusts its annotations (forum topic 641) lays the symbol level on its screen too.
+        var level = c.LabelAxis * Math.PI / 180;
+        if (type.Symbol is { } symbolId && TagSymbols.Lay(c, symbolId, at, level, room, values) is { } laid)
         {
             var drawn = new ViewMark(room.Id);
-            TagSymbols.Into(c, drawn, laid, at, 0, StampLayer, o.Lost ? "#c0392b" : style.Color ?? "#000000");
+            TagSymbols.Into(c, drawn, laid, at, level, StampLayer, o.Lost ? "#c0392b" : style.Color ?? "#000000");
             drawn.Snaps.Add(at);
             return drawn;
         }
@@ -643,22 +728,35 @@ public static class Rooms
         var step = h * type.LineSpacingOrDefault;
         var color = o.Lost ? "#c0392b" : style.Color ?? "#000000";
         var mark = new ViewMark(room.Id);
+        Vec2 Row(double x, double y) => c.LabelAxis == 0 ? new Vec2(x, y)
+            : at + Turning.Turn(new Vec2(x, y) - at, c.LabelAxis * Math.PI / 180);
         var top = at.Y + step * (lines.Count - 1) / 2;
         var width = 0.0;
         for (var i = 0; i < lines.Count; i++)
         {
             var y = top - step * i;
             var (text, layer) = lines[i];
-            mark.Text(new PenText(new Vec2(at.X, y), text, style.Height, 0, "middle", "middle", style.Bold || i == 0, style.Font, style.Italic) { Layer = layer }, color);
+            mark.Text(new PenText(Row(at.X, y), text, style.Height, c.LabelAxis, "middle", "middle", style.Bold || i == 0, style.Font, style.Italic) { Layer = layer }, color);
             var w = text.Length * h * 0.6;
             width = Math.Max(width, w);
-            mark.Line(new Vec2(at.X - w / 2, y), new Vec2(at.X + w / 2, y), "PICK", 0);
+            mark.Line(Row(at.X - w / 2, y), Row(at.X + w / 2, y), "PICK", 0);
         }
         // What a click takes: the box round the text.
         var (x0, x1, y0, y1) = (at.X - width / 2 - h * 0.3, at.X + width / 2 + h * 0.3, top - step * (lines.Count - 1) - h * 0.7, top + h * 0.7);
-        mark.Polyline([new(x0, y0), new(x1, y0), new(x1, y1), new(x0, y1)], true, "PICK", 0);
+        mark.Polyline([Row(x0, y0), Row(x1, y0), Row(x1, y1), Row(x0, y1)], true, "PICK", 0);
         mark.Snaps.Add(at);
+        // Levelled in a plan that adjusts its annotations: a label the plan may nudge clear of others (decision 4830), unless the
+        // user placed the stamp (its stampAt).
+        if (c.LabelAxis != 0)
+            mark.Label = new LabelSpot([Row(x0, y0), Row(x1, y0), Row(x1, y1), Row(x0, y1)], StampAt(room) != null, by => Stamp(c, room, o, type, style, at + by));
         return mark;
+    }
+
+    /// <summary>The bounds of a box turned by <paramref name="degrees"/> about <paramref name="at"/>: a stamp levelled on a turned plan's screen (forum topic 641).</summary>
+    public static (Vec2 Min, Vec2 Max) TurnedBox(Vec2 min, Vec2 max, Vec2 at, double degrees)
+    {
+        var corners = new[] { min, new Vec2(max.X, min.Y), max, new Vec2(min.X, max.Y) }.Select(p => at + Turning.Turn(p - at, degrees * Math.PI / 180)).ToList();
+        return (new Vec2(corners.Min(p => p.X), corners.Min(p => p.Y)), new Vec2(corners.Max(p => p.X), corners.Max(p => p.Y)));
     }
 
     /// <summary>
@@ -688,7 +786,8 @@ public static class Rooms
             var step = h * own.LineSpacingOrDefault;
             var width = lines.Count == 0 ? 4 * h : lines.Max(l => l.Text.Length * h * 0.6);
             var top = at.Y + step * (Math.Max(lines.Count, 1) - 1) / 2;
-            o.Add((new Vec2(at.X - width / 2 - h * 0.3, top - step * (Math.Max(lines.Count, 1) - 1) - h * 0.7), new Vec2(at.X + width / 2 + h * 0.3, top + h * 0.7)));
+            var (min, max) = (new Vec2(at.X - width / 2 - h * 0.3, top - step * (Math.Max(lines.Count, 1) - 1) - h * 0.7), new Vec2(at.X + width / 2 + h * 0.3, top + h * 0.7));
+            o.Add(c.LabelAxis == 0 ? (min, max) : TurnedBox(min, max, at, c.LabelAxis));
         }
         return o;
     }

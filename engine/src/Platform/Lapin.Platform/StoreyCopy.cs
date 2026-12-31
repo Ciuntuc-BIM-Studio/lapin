@@ -62,7 +62,7 @@ public static class StoreyCopy
             var driven = Driven.Before(ctx, new DrivenEdit("element.copyToStoreys", Args.Ids(a), a) { Storeys = [.. targets.Select(x => x.Id)] });
             var (ids, groups) = Groups.Expand(m, Driven.Rest(Args.Ids(a), driven));
             ids = Driven.Rest(ids, driven);
-            var picked = ids.Distinct().Select(id => m.Get(id) ?? throw new CommandException($"There is no {id}.")).ToList();
+            var picked = ids.Distinct().Select(id => m.Get(id) ?? throw Refusal.Gone(id)).ToList();
             var chosen = picked.Select(e => e.Id).ToHashSet();
             var top = new List<Entity>();
             var notes = new List<Entity>();
@@ -73,7 +73,7 @@ public static class StoreyCopy
                 // A door or window goes with its wall, an opening with what it voids, a part with its assembly.
                 if ((StoreyMove.Host(m, e) ?? (e.Class == IfcClass.OpeningElement ? m.RelatingOf(e.Id, IfcClass.RelVoidsElement) : null)) is { } host)
                 {
-                    if (!chosen.Contains(host.Id)) throw new CommandException($"„{e.Name}” is copied with „{host.Name}”: select that.");
+                    if (!chosen.Contains(host.Id)) throw Refusal.HostedBy(e, host);
                     continue;
                 }
                 if (AssemblyOf(m, e) is { } whole && chosen.Contains(whole.Id)) continue;

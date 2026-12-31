@@ -28,6 +28,7 @@ import { drawOrderItems, isDrafted } from './drawOrder';
 import { num } from '../engine/model';
 import { useWalk, walkInto } from './walk';
 import { notify, select, setTool, useUi } from '../app/store';
+import { clickTarget, isBackgroundReference, takesNode, takesPick, useSelectFilter } from '../app/selectFilter';
 import { useViewTheme } from '../app/viewTheme';
 import { usePaneActive, usePaneField } from '../app/pane';
 import { activeStorey, editSequence, execute, onUndone, query, undo, useSession } from '../engine/session';
@@ -36,6 +37,7 @@ import { useLevelXrefs, XrefCanvas } from './XrefCanvas';
 import { xrefAt, xrefBounds, xrefShapesNear } from './xrefs';
 import type { NodeDto, RenderItem } from '../engine/protocol';
 import type { FaceHit, Vec2 } from '../platform/module';
+import { aimedAt, priorityAt } from './cad/priority';
 import { askPlacement, findTool, useToolTick } from '../platform/modules';
 import { gestureDoubleClick, gestureKey, repeatsLastPoint, type GestureKeyAction } from './gestureKeys';
 import { setDrawnPath } from './drawnPath';
@@ -78,6 +80,7 @@ import { isReferenceView, shownReferenceViews, useDrawings, referenceUseIn } fro
 import { isViewReference, nextTraceReference, referenceViews, storeysByHeight, toggleTrace, useTraceRef } from './traceReference';
 import { setUnderlay, setViewUnderlayStyle, tintMatrix, useUnderlay, useUnderlayStyle, viewUnderlayStyle, type UnderlayStyle } from './underlay';
 import { doubleClickEdit } from './doubleClickEdit';
+import { dimensionValueAt, editDimension } from './dimensionEdit';
 import { CadOverlay } from './cad/canvas';
 import { Crosshair } from './Crosshair';
 import { placeAlong, placeAlongStepped, useStepAlong } from '../platform/anchor';
@@ -104,6 +107,7 @@ import { actualScale, clampPlanScale, planMaxScale, boundsOf, coreBounds, cropCo
 import { useFlatNavigator } from './useViewNavigator';
 import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { ViewZoom } from './ViewZoom';
+import { DisplayMenu2D } from './DisplayMenu2D';
 import { DASHES, onPaper, planDetail, shownAt } from './planDetail';
 import { useLineTypes } from '../modules/core/lineTypes/lineTypes';
 import { arcFromCenterStartEnd, arcLength, arcOf, arcShape, arcTangentFrom, axisLine, circleFromTwoTangentsAndPoint, isArc, middle, riseThrough, tanTanThrough, tangentAt } from './arc';
@@ -125,6 +129,8 @@ import { chainClick, chainCloseStep, closeTarget, isChain, setChainClosable, use
 import { endDirection, isArcChain, isMixedChain, keepsDot, pieceTail, pointsBack, runBefore } from './chainArcs';
 import { chainBackAction, setChainBackAvailable, trailPush, trailUndone, useChainBack, type TrailEntry } from './chainTrail';
 import { isLinkedKey, useLinkedPicks, withLinked } from './linkedPicks';
+import { FirstSteps } from '../shell/FirstSteps';
+import { Docked } from '../shell/OverlayDock';
 
 type View = View2; // scale = px per metre
 /** Pixels per metre: from a site of kilometres (a railway, a road) to a detail. */
@@ -540,6 +546,13 @@ export function PlanView() {
   const drillOn = useDisplay((st) => st.drillSelect);
   const inside = useMemo(() => (drillOn && !scope ? drillInside(drillPath, selected, nodes, relations) : null), [drillOn, scope, drillPath, selected, nodes, relations]);
   const pickItems = useMemo(() => (scope ? snapItems.filter((r) => pickable(nodes.get(r.nodeId))) : snapItems), [scope, snapItems, nodes]);
+  // The selection filter (the Select menu in the status bar, forum topic 643): what the plain selection's click, hover and Tab may take.
+  const selectFilter = useSelectFilter();
+  const plainItems = useMemo(() => pickItems.filter((r) => { const n = nodes.get(r.nodeId); return !n || takesNode(n, selectFilter); }), [pickItems, nodes, selectFilter]);
+  const plainMarks = useMemo(() => {
+    const keep = (list: typeof linkedMarks) => list?.filter((m) => takesPick(m.id, nodes, selectFilter));
+    return { own: keep(drawing?.marks), linked: selectFilter.linked ? keep(linkedMarks) : keep(drawing?.marks) };
+  }, [drawing, linkedMarks, nodes, selectFilter]);
   // What this plan hides, for Properties' note on an element selected from a list (decision 498).
   const paneKey = useRef(`plan:${Math.random().toString(36).slice(2)}`).current;
   useEffect(() => {
@@ -556,13 +569,33 @@ export function PlanView() {
       const hit = id && inScope(id, nodes) && (withLinks || !isLinkedKey(id, nodes)) ? markOwner(id, nodes) : null;
       if (hit && (!types || types.includes('*') || types.includes(hit.owner.type))) return hit.pick === hit.owner.id ? hit.owner : { ...hit.owner, id: hit.pick, name: `Axis ${hit.pick.slice(hit.pick.indexOf('#') + 1)}` };
     }
-    // In an edit scope, only its own marks (a sketch board's lines, forum topic 430); the rest stays to snap to.
-    const hit = pickAt(p, 6 / view.scale, pickItems, nodes, pickableMarks(withLinks && !types ? linkedMarks : drawing?.marks, nodes), types, ceilingPlan);
+    // In an edit scope, only its own marks (a sketch board's lines, forum topic 430); the rest stays to snap to. The plain
+    // selection (no tool, no command) takes only what the selection filter lets it (forum topic 643): what it leaves out is passed over.
+    const plain = !types && !tool?.gesture && !useCad.getState().step;
+    let hit = plain
+      ? pickAt(p, 6 / view.scale, plainItems, nodes, pickableMarks(withLinks ? plainMarks.linked : plainMarks.own, nodes), undefined, ceilingPlan)
+      : pickAt(p, 6 / view.scale, pickItems, nodes, pickableMarks(withLinks && !types ? linkedMarks : drawing?.marks, nodes), types, ceilingPlan);
+    // A terrain, an orthophoto or an underlay under the click gives way to a building element under it too (Tab still reaches it).
+    if (plain && hit && selectFilter.building && isBackgroundReference(hit)) {
+      const alt = clickTarget(pickAllAt(p, 6 / view.scale, plainItems, nodes, pickableMarks(withLinks ? plainMarks.linked : plainMarks.own, nodes), ceilingPlan), nodes, selectFilter);
+      const n = alt ? nodes.get(alt) : null;
+      if (n) hit = n;
+    }
     if (hit || scope || !xrefs.length || (types && !types.includes('*') && !types.includes('LapinLink'))) return hit;
     // Nothing of the model there: a linked DXF's line picks the link, one object (in-app report #274).
     const x = xrefAt(xrefs, p, 4 / view.scale);
-    return x ? nodes.get(x) ?? null : null;
-  }, [pickItems, nodes, view.scale, drawing, linkedMarks, scope, cycleKey, ceilingPlan, xrefs]);
+    return x && !(plain && !takesPick(x, nodes, selectFilter)) ? nodes.get(x) ?? null : null;
+  }, [selectFilter, pickItems, plainItems, plainMarks, nodes, view.scale, drawing, linkedMarks, scope, cycleKey, ceilingPlan, xrefs, tool]);
+
+  /**
+   * The model element a command's click takes: the first under the point, or, when the command wants a kind (`accepts`: Join walls,
+   * Fillet), the first of that kind lying under it, so a terrain or an orthophoto over the walls never takes the click (forum topic 643).
+   */
+  const pickModelWhere = useLeanCallback((p: Vec2, accepts?: (id: string) => boolean): string | null => {
+    const first = pick(p, ['*'])?.id ?? null;
+    if (!accepts || (first && accepts(first))) return first;
+    return pickAllAt(p, 6 / view.scale, pickItems, nodes, pickableMarks(drawing?.marks, nodes), ceilingPlan).find(accepts) ?? null;
+  }, [pick, pickItems, nodes, view.scale, drawing, ceilingPlan]);
 
   // ─── Gestures ────────────────────────────────────────────────────────────
 
@@ -607,7 +640,7 @@ export function PlanView() {
   /** Everything selectable a region takes in this plan (a window or crossing polygon, a marquee). */
   const planInRegion = (takes: RegionTest) => regionIds(takes, pickItems, nodes, pickableMarks(drawing?.marks, nodes));
   const { aim, acquire } = useCadCanvas({
-    viewId: planViewOf, drawing, extra, scale: view.scale, pickAny: (p, o) => pick(p, undefined, !!o?.linked)?.id ?? null, pickModel: (p) => pick(p, ['*'])?.id ?? null, outlines,
+    viewId: planViewOf, drawing, extra, scale: view.scale, pickAny: (p, o) => pick(p, undefined, !!o?.linked)?.id ?? null, pickModel: (p, accepts) => pickModelWhere(p, accepts), outlines,
     inRegion: planInRegion, axes, turn: rot,
     wallAxes: snapWallAxes, gridAxes: snapGridAxes, curves: snapCurves,
     near: xrefs.length ? (p, tol) => xrefShapesNear(xrefs, p, tol) : undefined,
@@ -639,7 +672,9 @@ export function PlanView() {
     const rect = svgRef.current!.getBoundingClientRect();
     const raw = toWorld(clientX - rect.left, clientY - rect.top);
     const held = !along && from && refLock ? { from, dir: refLock.dir, locked: true } : along;
-    const a = aim(raw, from ?? null, { grid: gridSnapStep(view.scale), orthoHeld: ortho, along: held, square });
+    // A tool's own points first (an MEP run's ports, forum topic 451): nearer than anything else would take the cursor.
+    const first = tool?.gesture && tool.priorityPoints ? priorityAt(tool.priorityPoints(), raw, storey?.id ?? null, view.scale) : null;
+    const a = first ? aimedAt(first, raw) : aim(raw, from ?? null, { grid: gridSnapStep(view.scale), orthoHeld: ortho, along: held, square });
     useCad.setState({ cursor: a.point, aim: a });
     liveCursor(a.point);
     return a;
@@ -648,7 +683,8 @@ export function PlanView() {
   /** A tool's own rule for its next point (a pipe's material), over the snap. */
   const constrained = (a: Aimed): Aimed => {
     const g = tool?.gesture;
-    if ((g?.kind !== 'polyline' && g?.kind !== 'threePoints') || !g.constrain || pts.length === 0) return a;
+    // A tool's priority point (a port) is where the point goes, whatever the tool's own rule would make of it.
+    if ((g?.kind !== 'polyline' && g?.kind !== 'threePoints') || !g.constrain || pts.length === 0 || a.named) return a;
     const p = g.constrain(pts, a.point);
     if (p.x === a.point.x && p.y === a.point.y) return a;
     // The live box measures the leg as the tool lays it (a run kept square), not as the snap aimed it.
@@ -868,6 +904,15 @@ export function PlanView() {
     if (step) { void feedPoint(clickPoint(step, raw, p), undefined, step.snap ? p : undefined); acquire(p); return; }
     if (tool?.gesture) acquire(p);
     if (!tool?.gesture) {
+      // A plain click on a dimension's value asks for it and keeps the selection: the element selected at one end of the
+      // segment moves, the other end stays (forum topic 404, post 8; decision 4947).
+      const value = !add && !leaf && !(mods && (mods.shift || mods.ctrl || mods.alt)) && !scope ? dimensionValueAt(raw, 12 / view.scale, drawing?.marks, nodes, useUi.getState().selected) : null;
+      if (value) {
+        const sel = useUi.getState().selected;
+        // One that cannot drive (no end held, a radius…) is selected as before.
+        void editDimension(value.id, undefined, { segment: value.segment, selected: sel }).then((taken) => { if (!taken) pickClick(value.id, { add, leaf }); });
+        return;
+      }
       // A member of a group picks the group (docs/groups.md); drilling, a part its wholes first (platform/assemblies.ts).
       const hitId = pick(raw, undefined, true)?.id;
       // A plain click on a side of what is already selected: its edge palette (forum topic 375), not the pick again.
@@ -1113,7 +1158,12 @@ export function PlanView() {
       // The linked elements only for the plain selection and the tag tool (decision 4491).
       const step = useCad.getState().step;
       const marks = scope ? undefined : !tool?.gesture && (!step || step.linked) ? linkedMarks : drawing?.marks;
-      const all = withFirst(pickAt(at, 6 / view.scale, pickItems, nodes, marks, types, ceilingPlan)?.id, pickAllAt(at, 6 / view.scale, pickItems, nodes, marks, ceilingPlan));
+      const plain = !tool?.gesture && !step;
+      const items = plain ? plainItems : pickItems, near = plain && marks ? (marks === linkedMarks ? plainMarks.linked : plainMarks.own) : marks;
+      const all = withFirst(pickAt(at, 6 / view.scale, items, nodes, near, types, ceilingPlan)?.id, pickAllAt(at, 6 / view.scale, items, nodes, near, ceilingPlan));
+      // A command that wants a kind of element (Join walls, Fillet) cycles only through those and drafted shapes (forum topic 643).
+      const wants = !tool?.gesture ? cadStep?.elementsFirst : undefined;
+      if (wants) return all.filter((id) => { const n = nodes.get(id); return !n || n.props.predefinedType === 'DRAFT' || wants(id); });
       return types && !types.includes('*') ? all.filter((id) => { const n = nodes.get(id.includes('#') ? id.slice(0, id.indexOf('#')) : id); return !!n && types.includes(n.type); }) : all;
     },
     tol: () => 3 / view.scale,
@@ -1707,7 +1757,7 @@ export function PlanView() {
   }, [tool, pts, drawnTo?.x, drawnTo?.y, storey?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => setDrawnPath(null), []);
 
-  const marker = hover && (tool?.gesture || editor.dragging || cadStep?.want === 'point' || cadStep?.snap || dragTrace) ? toScreen(hover.point) : null;
+  const marker = hover && (tool?.gesture || editor.dragging || cadStep?.want === 'point' || cadStep?.snap || cadStep?.highlight || dragTrace) ? toScreen(hover.point) : null;
   const obOpen = useOnboarding((s) => s.open && s.sandbox);
   const workspace = useInterface((s) => s.workspace);
   const ghostTargets = obOpen ? missionTargets(workspace) : [];
@@ -1728,99 +1778,111 @@ export function PlanView() {
 
   return (
     <div className="view-pane">
-      <div className="view-toolbar">
-{(drawing?.lineworkOrphans?.length ?? 0) > 0 && ownPlan && (
-          <button type="button" className="chip warn" title="The edges they were on are gone: remove them" onClick={() => void execute('view.lineworkReset', { id: ownPlan, orphans: true })}>
-            {drawing!.lineworkOrphans!.length} line edit(s) lost their edge · clean
-          </button>
-        )}
-                {(drawing?.problems?.length ?? 0) > 0 && (
-          <button type="button" className="chip warn" title="The view range is out of order" onClick={() => useUi.setState({ dialog: 'viewRange' })}>view range: {drawing!.problems!.length} problem(s)</button>
-        )}
-        {storey && !siteView && <select className={`chip underlay-pick${under ? ' on' : ''}`} title="Underlay: another level's plan, another plan view or a reference beneath this one, faded, to snap to" aria-label="Underlay"
-          value={under ?? ''} onChange={(e) => {
-            const v = e.target.value || null;
-            if (v && isViewReference(nodes, v)) void execute('view.setUnderlay', { id: ownPlan ?? `plan:${storey.id}`, viewId: v });
-            else if (ownPlan) void execute('view.setUnderlay', { id: ownPlan, storeyId: v });
-            else setUnderlay(storey.id, v);
-            if (traceOff) toggleTrace(traceKey);
-          }}>
-          <option value="">No underlay</option>
-          {[...nodes.values()].filter((n) => n.type === 'IfcBuildingStorey' && n.id !== storey.id)
-            .sort((a, b) => Number(a.props.elevation ?? 0) - Number(b.props.elevation ?? 0))
-            .map((n) => <option key={n.id} value={n.id}>{`Underlay: ${n.name}`}</option>)}
-          {/* Any other plan view, or a reference (stage 4 of docs/plan-trace-reference.md). */}
-          {referenceViews(nodes, ownPlan).length > 0 && <optgroup label="Views and references">
-            {referenceViews(nodes, ownPlan).map((n) => <option key={n.id} value={n.id} data-no-i18n>{n.name}</option>)}
-          </optgroup>}
-        </select>}
-        {storey && !siteView && <button type="button" className={`chip trace-toggle${under && !traceOff ? ' on' : ''}`} data-testid="plan-trace" disabled={!under}
-          title="Trace: show or hide the underlay (Alt+T); Alt+Shift+T steps it to the level below, above, none" aria-pressed={!!under && !traceOff} onClick={() => toggleTrace(traceKey)}>Trace</button>}
-        {lockOn && <button type="button" className="chip" data-testid="plan-lock-optout" title="Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)" aria-pressed={lockOptOut} onClick={() => setLockOptOut(!lockOptOut)}>{lockOptOut ? 'Own view' : 'Locked'}</button>}
-        {storey && !siteView && <button type="button" className="icon" data-testid="plan-trace-cycle" title="Trace reference: the level below, the level above, none (Alt+Shift+T)" aria-label="Trace reference: next" onClick={() => cycleTrace()}><ArrowUpDown size={14} /></button>}
-        {under && !traceOff && !siteView && <>
-          <CommitInput type="color" className="underlay-color" title={VIEW_KEPT.underlayColour} aria-label="Underlay colour" value={underStyle.color ?? '#808080'}
-            onDraft={(v) => setDraftStyle({ key: ownPlan ?? storey?.id ?? '', style: { ...underStyle, color: v } })} onCommit={(v) => keepUnderStyle({ color: v })} />
-          {underStyle.color && <button type="button" className="icon" title="Underlay in grey (no tint)" aria-label="Underlay in grey (no tint)"
-            onClick={() => keepUnderStyle({ color: null })}>×</button>}
-          <CommitInput type="range" className="underlay-opacity" min={5} max={100} step={5} title={VIEW_KEPT.underlayOpacity} aria-label="Underlay opacity" value={String(Math.round(underStyle.opacity * 100))}
-            onDraft={(v) => setDraftStyle({ key: ownPlan ?? storey?.id ?? '', style: { ...underStyle, opacity: Number(v) / 100 } })} onCommit={(v) => keepUnderStyle({ opacity: Number(v) / 100 })} />
-        </>}
-        {!siteView && <button type="button" className="icon" title="View range" onClick={() => useUi.setState({ dialog: 'viewRange' })}><Layers size={14} /></button>}
-        <button type="button" className={`icon${planDrawing ? ' on' : ''}`} title={planDrawing ? 'Drawing: hatches and pens (click for modelling lines)' : 'Modelling lines (click for the drawing)'}
-          onClick={() => useUi.setState({ planDrawing: !planDrawing })}><PenLine size={14} /></button>
-        <ScalePicker viewId={planViewOf} scale={shownScale} />
-        <StructurePicker viewId={planViewOf} kind="plan" />
-        <ScaleChip pxPerMetre={view.scale} scale={shownScale} onActual={host.actual} />
-        {planViewOf && (
-          <button type="button" className={`icon${oriented ? ' on' : ''}`} data-testid="plan-orientation"
-            title={oriented ? 'Rotated view: change its orientation or set north up again' : 'Rotate view: turn the plan on screen and on its sheets'}
-            onClick={(e) => {
+      <FirstSteps />
+      <Docked at="tb" order={1}>
+        <div className="view-toolbar">
+  {(drawing?.lineworkOrphans?.length ?? 0) > 0 && ownPlan && (
+            <button type="button" className="chip warn" title="The edges they were on are gone: remove them" onClick={() => void execute('view.lineworkReset', { id: ownPlan, orphans: true })}>
+              {drawing!.lineworkOrphans!.length} line edit(s) lost their edge · clean
+            </button>
+          )}
+                  {(drawing?.problems?.length ?? 0) > 0 && (
+            <button type="button" className="chip warn" title="The view range is out of order" onClick={() => useUi.setState({ dialog: 'viewRange' })}>view range: {drawing!.problems!.length} problem(s)</button>
+          )}
+          {storey && !siteView && <select className={`chip underlay-pick${under ? ' on' : ''}`} title="Underlay: another level's plan, another plan view or a reference beneath this one, faded, to snap to" aria-label="Underlay"
+            value={under ?? ''} onChange={(e) => {
+              const v = e.target.value || null;
+              if (v && isViewReference(nodes, v)) void execute('view.setUnderlay', { id: ownPlan ?? `plan:${storey.id}`, viewId: v });
+              else if (ownPlan) void execute('view.setUnderlay', { id: ownPlan, storeyId: v });
+              else setUnderlay(storey.id, v);
+              if (traceOff) toggleTrace(traceKey);
+            }}>
+            <option value="">No underlay</option>
+            {[...nodes.values()].filter((n) => n.type === 'IfcBuildingStorey' && n.id !== storey.id)
+              .sort((a, b) => Number(a.props.elevation ?? 0) - Number(b.props.elevation ?? 0))
+              .map((n) => <option key={n.id} value={n.id}>{`Underlay: ${n.name}`}</option>)}
+            {/* Any other plan view, or a reference (stage 4 of docs/plan-trace-reference.md). */}
+            {referenceViews(nodes, ownPlan).length > 0 && <optgroup label="Views and references">
+              {referenceViews(nodes, ownPlan).map((n) => <option key={n.id} value={n.id} data-no-i18n>{n.name}</option>)}
+            </optgroup>}
+          </select>}
+          {storey && !siteView && <button type="button" className={`chip trace-toggle${under && !traceOff ? ' on' : ''}`} data-testid="plan-trace" disabled={!under}
+            title="Trace: show or hide the underlay (Alt+T); Alt+Shift+T steps it to the level below, above, none" aria-pressed={!!under && !traceOff} onClick={() => toggleTrace(traceKey)}>Trace</button>}
+          {lockOn && <button type="button" className="chip" data-testid="plan-lock-optout" title="Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)" aria-pressed={lockOptOut} onClick={() => setLockOptOut(!lockOptOut)}>{lockOptOut ? 'Own view' : 'Locked'}</button>}
+          {storey && !siteView && <button type="button" className="icon" data-testid="plan-trace-cycle" title="Trace reference: the level below, the level above, none (Alt+Shift+T)" aria-label="Trace reference: next" onClick={() => cycleTrace()}><ArrowUpDown size={14} /></button>}
+          {under && !traceOff && !siteView && <>
+            <CommitInput type="color" className="underlay-color" title={VIEW_KEPT.underlayColour} aria-label="Underlay colour" value={underStyle.color ?? '#808080'}
+              onDraft={(v) => setDraftStyle({ key: ownPlan ?? storey?.id ?? '', style: { ...underStyle, color: v } })} onCommit={(v) => keepUnderStyle({ color: v })} />
+            {underStyle.color && <button type="button" className="icon" title="Underlay in grey (no tint)" aria-label="Underlay in grey (no tint)"
+              onClick={() => keepUnderStyle({ color: null })}>×</button>}
+            <CommitInput type="range" className="underlay-opacity" min={5} max={100} step={5} title={VIEW_KEPT.underlayOpacity} aria-label="Underlay opacity" value={String(Math.round(underStyle.opacity * 100))}
+              onDraft={(v) => setDraftStyle({ key: ownPlan ?? storey?.id ?? '', style: { ...underStyle, opacity: Number(v) / 100 } })} onCommit={(v) => keepUnderStyle({ opacity: Number(v) / 100 })} />
+          </>}
+          {!siteView && <button type="button" className="icon" title="View range" aria-label="View range" onClick={() => useUi.setState({ dialog: 'viewRange' })}><Layers size={14} /></button>}
+          <button type="button" className={`icon${planDrawing ? ' on' : ''}`} title={planDrawing ? 'Drawing: hatches and pens (click for modelling lines)' : 'Modelling lines (click for the drawing)'} aria-label={planDrawing ? 'Drawing: hatches and pens (click for modelling lines)' : 'Modelling lines (click for the drawing)'}
+            onClick={() => useUi.setState({ planDrawing: !planDrawing })}><PenLine size={14} /></button>
+          <ScalePicker viewId={planViewOf} scale={shownScale} />
+          <StructurePicker viewId={planViewOf} kind="plan" />
+          <ScaleChip pxPerMetre={view.scale} scale={shownScale} onActual={host.actual} />
+          {planViewOf && (
+            <button type="button" className={`icon${oriented ? ' on' : ''}`} data-testid="plan-orientation"
+              title={oriented ? 'Rotated view: change its orientation or set north up again' : 'Rotate view: turn the plan on screen and on its sheets'} aria-label={oriented ? 'Rotated view: change its orientation or set north up again' : 'Rotate view: turn the plan on screen and on its sheets'}
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                const id = planViewOf;
+                const following = orientationValue === FOLLOW_UCS;
+                const levelLabels = ownPlan ? nodes.get(ownPlan)?.props.levelLabels === true : false;
+                // Levelled labels that overlap nudged apart (decision 4830): on with Adjust annotations unless switched off.
+                const nudgeLabels = levelLabels && nodes.get(ownPlan!)?.props.nudgeLabels !== false;
+                openContextMenu(r.left, r.bottom + 4, [
+                  { label: 'North up (not rotated)', checked: !oriented && !following, onSelect: () => void setOrientation(id, null) },
+                  { label: 'Rotate view…', checked: oriented && !following, onSelect: async () => {
+                    const v = await ask('Rotate view', [numberField('angle', 'Direction shown horizontal (° from X)', Math.round(orientation * 1e6) / 1e6)]);
+                    if (v && Number.isFinite(Number(v.angle))) void setOrientation(id, Number(v.angle));
+                  } },
+                  { label: 'Rotate view to align with an edge', onSelect: () => void startCommand('ALIGNVIEW') },
+                  { label: 'Follow the UCS', checked: following, disabled: ucsAngle == null, onSelect: () => void setOrientation(id, FOLLOW_UCS) },
+                  ...(Math.abs(northAngle) > 1e-9 ? [{ label: 'True north up', checked: oriented && !following && Math.abs(normalizeDeg(orientation - northAngle)) < 1e-6, onSelect: () => void setOrientation(id, northAngle) }] : []),
+                  // Forum topic 641 (contributed by Antonio J. Estepa Giraldez): a saved plan's ordinary labels kept level on its screen.
+                  { label: 'Adjust annotations', hint: 'Ordinary texts, tags and room stamps stay level on screen and on sheets', checked: levelLabels, disabled: !ownPlan,
+                    onSelect: () => void execute('view.setOrientation', { id, levelLabels: !levelLabels }) },
+                  { label: 'Move overlapping labels apart', hint: 'Levelled labels nobody placed by hand are nudged clear of each other', checked: nudgeLabels, disabled: !ownPlan || !levelLabels,
+                    onSelect: () => void execute('view.setOrientation', { id, nudgeLabels: !nudgeLabels }) },
+                ]);
+              }}><RotateCw size={14} /></button>
+          )}
+          {Math.abs(northAngle) > 1e-9 && !oriented && (
+            <button type="button" className={`icon${trueNorth ? ' on' : ''}`} data-testid="plan-true-north"
+              title={trueNorth ? VIEW_KEPT.trueNorthOn : VIEW_KEPT.trueNorthOff} aria-label={trueNorth ? VIEW_KEPT.trueNorthOn : VIEW_KEPT.trueNorthOff}
+              onClick={() => { if (storey) void setTrueNorth(ownPlan ?? `plan:${storey.id}`, !trueNorth, ownPlan ? null : remembered); }}><Compass size={14} /></button>
+          )}
+          {storey && <button type="button" className="icon" data-testid="plan-export-dxf" title="Export the plan as DXF: in the plan's, the base point's or the map's coordinates"
+            onClick={async (e) => {
               const r = e.currentTarget.getBoundingClientRect();
-              const id = planViewOf;
-              const following = orientationValue === FOLLOW_UCS;
-              openContextMenu(r.left, r.bottom + 4, [
-                { label: 'North up (not rotated)', checked: !oriented && !following, onSelect: () => void setOrientation(id, null) },
-                { label: 'Rotate view…', checked: oriented && !following, onSelect: async () => {
-                  const v = await ask('Rotate view', [numberField('angle', 'Direction shown horizontal (° from X)', Math.round(orientation * 1e6) / 1e6)]);
-                  if (v && Number.isFinite(Number(v.angle))) void setOrientation(id, Number(v.angle));
-                } },
-                { label: 'Rotate view to align with an edge', onSelect: () => void startCommand('ALIGNVIEW') },
-                { label: 'Follow the UCS', checked: following, disabled: ucsAngle == null, onSelect: () => void setOrientation(id, FOLLOW_UCS) },
-                ...(Math.abs(northAngle) > 1e-9 ? [{ label: 'True north up', checked: oriented && !following && Math.abs(normalizeDeg(orientation - northAngle)) < 1e-6, onSelect: () => void setOrientation(id, northAngle) }] : []),
-              ]);
-            }}><RotateCw size={14} /></button>
-        )}
-        {Math.abs(northAngle) > 1e-9 && !oriented && (
-          <button type="button" className={`icon${trueNorth ? ' on' : ''}`} data-testid="plan-true-north"
-            title={trueNorth ? VIEW_KEPT.trueNorthOn : VIEW_KEPT.trueNorthOff}
-            onClick={() => { if (storey) void setTrueNorth(ownPlan ?? `plan:${storey.id}`, !trueNorth, ownPlan ? null : remembered); }}><Compass size={14} /></button>
-        )}
-        {storey && <button type="button" className="icon" data-testid="plan-export-dxf" title="Export the plan as DXF: in the plan's, the base point's or the map's coordinates"
-          onClick={async (e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            const id = ownPlan ?? `plan:${storey.id}`;
-            // The view's own name (a named plan, a site plan); the storey's for the storey's plan (filming, decision 1154).
-            const name = planFileName(ownPlan ? nodes.get(ownPlan)?.name : null, storey.name, 'dxf');
-            // The export profile last chosen (forum topic 361, decision 1512): its layers, colours, hatches and metadata.
-            const profiles = await dxfProfiles();
-            const loc = useLocation.getState().loc;
-            // Choosing a profile in its submenu keeps it and opens the menu again, to choose the coordinates.
-            const show = (profile: string) => {
-              const run = (coords: 'internal' | 'project' | 'map') => void exportFile('export.dxf', { id, coords, ...profileArg(profile) }, name, 'dxf');
-              const chosen = profiles.find((p) => p.id === profile);
-              openContextMenu(r.left, r.bottom + 4, [
-                { label: oriented ? 'In the plan’s coordinates, turned as it shows (mm)' : 'In the plan’s coordinates (mm)', onSelect: () => run('internal') },
-                { label: 'From the project base point (mm)', onSelect: () => run('project') },
-                { label: 'In map coordinates (E, N in metres)', disabled: !surveyPoint(loc), onSelect: () => run('map') },
-                ...(profiles.length ? [{ label: 'DXF profile', hint: chosen && !chosen.builtIn ? undefined : chosen?.name, onSelect: () => {},
-                  submenu: profileItems(profiles, profile, show, false) }] : []),
-              ]);
-            };
-            show(currentDxfProfile(profiles));
-          }}><FileDown size={14} /><span className="small">DXF</span></button>}
-      </div>
+              const id = ownPlan ?? `plan:${storey.id}`;
+              // The view's own name (a named plan, a site plan); the storey's for the storey's plan (filming, decision 1154).
+              const name = planFileName(ownPlan ? nodes.get(ownPlan)?.name : null, storey.name, 'dxf');
+              // The export profile last chosen (forum topic 361, decision 1512): its layers, colours, hatches and metadata.
+              const profiles = await dxfProfiles();
+              const loc = useLocation.getState().loc;
+              // Choosing a profile in its submenu keeps it and opens the menu again, to choose the coordinates.
+              const show = (profile: string) => {
+                const run = (coords: 'internal' | 'project' | 'map') => void exportFile('export.dxf', { id, coords, ...profileArg(profile) }, name, 'dxf');
+                const chosen = profiles.find((p) => p.id === profile);
+                openContextMenu(r.left, r.bottom + 4, [
+                  { label: oriented ? 'In the plan’s coordinates, turned as it shows (mm)' : 'In the plan’s coordinates (mm)', onSelect: () => run('internal') },
+                  { label: 'From the project base point (mm)', onSelect: () => run('project') },
+                  { label: 'In map coordinates (E, N in metres)', disabled: !surveyPoint(loc), onSelect: () => run('map') },
+                  ...(profiles.length ? [{ label: 'DXF profile', hint: chosen && !chosen.builtIn ? undefined : chosen?.name, onSelect: () => {},
+                    submenu: profileItems(profiles, profile, show, false) }] : []),
+                ]);
+              };
+              show(currentDxfProfile(profiles));
+            }}><FileDown size={14} /><span className="small">DXF</span></button>}
+        </div>
+      </Docked>
       <ViewZoom paper />
+      <DisplayMenu2D plan={true} />
       <KeyPlan mode="plan" frame={measured ? screenCorners(toWorld, size.w, size.h) : null} onLookAt={(p) => go({ ...view, cx: p.x, cy: p.y })} />
       <svg ref={svgRef} className={`plan-svg${canvasCursorClass({ gesture: tool?.gesture, placed: pts.length, hasTool: !!tool, stepWant: cadStep?.want, hasStep: !!cadStep, hovering: !!hoverId })}`} data-testid="plan" data-view={planViewAttr({ cx: view.cx, cy: view.cy, scale: view.scale, turn: rot })}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { drag.current = null; setBox(null); if (carrying()) carryEnd(); }}

@@ -26,9 +26,11 @@ interface MepPrefs {
   pendingMain: string | null;
   /** Whose open-end marks the plans show (report #285). */
   openMarks: OpenMarks;
+  /** The 3D views write each port's name beside it (forum topic 451, item 6). */
+  portNames: boolean;
 }
 
-export const useMep = create<MepPrefs>(() => ({ systemId: null, pair: null, plane: null, elevation: null, square: true, direct: false, pending: null, mainOffset: 1, mainDepth: 0.9, pendingMain: null, openMarks: readOpenMarks() }));
+export const useMep = create<MepPrefs>(() => ({ systemId: null, pair: null, plane: null, elevation: null, square: true, direct: false, pending: null, mainOffset: 1, mainDepth: 0.9, pendingMain: null, openMarks: readOpenMarks(), portNames: readPortNames() }));
 
 export const setMep = (patch: Partial<MepPrefs>): void => useMep.setState(patch);
 
@@ -47,6 +49,15 @@ export function readOpenMarks(): OpenMarks {
 }
 export function writeOpenMarks(m: OpenMarks): void {
   try { localStorage.setItem(MARKS_KEY, m); } catch { /* a convenience only */ }
+}
+
+const PORT_NAMES_KEY = 'lapin.mep.portNames';
+/** Whether the 3D views write the ports' names, as chosen on this machine (off by default). */
+export function readPortNames(): boolean {
+  try { return localStorage.getItem(PORT_NAMES_KEY) === '1'; } catch { return false; }
+}
+export function writePortNames(on: boolean): void {
+  try { localStorage.setItem(PORT_NAMES_KEY, on ? '1' : '0'); } catch { /* a convenience only */ }
 }
 
 /** Whether a plan draws open-end marks: while a system is edited (its own), or with "all" in a plan of the MEP discipline. */

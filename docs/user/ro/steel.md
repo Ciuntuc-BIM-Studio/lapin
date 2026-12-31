@@ -59,6 +59,14 @@ Pe un **plan**, conturul e bara văzută de sus: lățimea e a tălpilor, iar un
 
 **Oțel → Tipuri metalice** listează tipurile de bare ale proiectului cu greutatea pe metru și face altele noi: un profil din catalog (IPE, HEA, HEB, UPN, L, **RHS**, **CHS** și profilele generice formate la rece **C**, **Z** și **Σ**) sau o secțiune tubulară ori formată la rece **cu dimensiunile ei** (înălțime, lățime, grosime, rebord). Tipul nou poate fi un tip de bară, sau un **tip de grindă** ori **tip de stâlp** al structurii, ca uneltele Grindă și Stâlp să pună și ele oțel. Un clic pe un tip din listă îl face pe cel pe care îl pune Bară.
 
+Creionul de lângă un tip de bară îl schimbă: profilul, din catalog sau cu dimensiunile lui, și numele; barele lui urmează, iar un tip numit după secțiunea lui ia numele celei noi. **Schimbă tipul** îl aplică, un singur pas de anulare.
+
+![Un tip de bară schimbat în Tipuri metalice: profilul și numele, Schimbă tipul](shots/steel-type-change.webp)
+
+O bară a cărei secțiune e o cornieră, un U sau un profil format la rece C, Z sau Σ are **Oglindit** în Proprietăți: **Oglindește secțiunea** oglindește secțiunea față de axa ei verticală, ca să privească în cealaltă parte, și înapoi; pentru fiecare bară din selecție, un singur pas.
+
+![Rândul Oglindit și Oglindește secțiunea în Proprietățile unei corniere](shots/steel-flip-properties.webp)
+
 ![Dialogul Tipuri metalice](shots/steel-types.webp)
 
 Orice alt profil vine din biblioteci: **Dintr-o bibliotecă de profile…** caută în toate (vezi [Biblioteci de profile](profiles.md)).
@@ -120,6 +128,10 @@ Selectează un nod ca să-l vezi în Proprietăți: barele pe care le leagă, fi
 ![Un nod în Proprietăți](shots/steel-nodes-props.webp)
 
 Barele desenate de mână își primesc nodurile din **Steel → Găsește nodurile**: un picior sub fiecare bară verticală, un nod de streașină unde o bară e ajustată pe un stâlp, prinderea unui stâlp de fronton unde un stâlp e ajustat sub o bară, un nod de coamă unde două bare sunt tăiate în unghi una cu alta, o înnădire unde două bare merg în prelungire, cap la cap; pentru barele selectate, sau pentru tot modelul când nu e nimic selectat. **Steel → Piese metalice** face extrasul plăcilor, șuruburilor, ancorelor și sudurilor din noduri. Un nod șters dă barelor capetele înapoi; o bară ștearsă își ia nodurile cu ea; **Șterge hala** din configurator ia hala cu barele, nodurile și axele ei, într-un singur pas.
+
+**Oțel → Nod…** face un nod de felul ales pe barele selectate, unde Găsește nodurile nu face niciunul sau se vrea altul (o eclisă, un gușeu, o contrafișă): selectează întâi bara la care vin celelalte (stâlpul unui nod de streașină, căpriorul unei contrafișe), apoi pe celelalte; un picior de stâlp își ia stâlpul singur. Lapin află din poziția lor ce capăt al fiecărei bare îl leagă, le retrage cât cere nodul și îl selectează. Un singur pas de anulare.
+
+![Nod…: felul nodului cerut pentru barele selectate](shots/steel-connection-ask.webp)
 
 ## Elemente secundare
 

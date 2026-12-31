@@ -41,8 +41,8 @@ export function ScheduleChartsPanel({ id, charts, columns }: { id: string; chart
             <li key={c.id} className="row">
               <Icon size={13} />
               <span className="grow">{c.heading}</span>
-              <button type="button" className="icon mini" title="Change the chart" onClick={() => setDraft({ ...c, title: c.title ?? '' })}><Pencil size={11} /></button>
-              <button type="button" className="icon mini" title="Remove the chart" onClick={() => void execute('architecture.removeScheduleChart', { id, chartId: c.id })}><X size={11} /></button>
+              <button type="button" className="icon mini" title="Change the chart" aria-label="Change the chart" onClick={() => setDraft({ ...c, title: c.title ?? '' })}><Pencil size={11} /></button>
+              <button type="button" className="icon mini" title="Remove the chart" aria-label="Remove the chart" onClick={() => void execute('architecture.removeScheduleChart', { id, chartId: c.id })}><X size={11} /></button>
             </li>
           );
         })}
@@ -52,7 +52,7 @@ export function ScheduleChartsPanel({ id, charts, columns }: { id: string; chart
         <div className="chart-form">
           <div className="row seg" data-i18n-ctx="chart">
             {KINDS.map(([k, label, Icon]) => (
-              <button key={k} type="button" className={`icon${draft.kind === k ? ' on' : ''}`} title={label} onClick={() => setDraft({ ...draft, kind: k })}><Icon size={14} /></button>
+              <button key={k} type="button" className={`icon${draft.kind === k ? ' on' : ''}`} title={label} aria-label={label} onClick={() => setDraft({ ...draft, kind: k })}><Icon size={14} /></button>
             ))}
           </div>
           <label>Categories from

@@ -15,15 +15,15 @@ public static class Args
     /// <summary>A finite number under <paramref name="key"/>, required.</summary>
     public static double Number(JsonObject a, string key)
     {
-        if (a[key] == null) throw new CommandException($"Missing {key}.");
-        return Json.Number(a[key]) is { } n && double.IsFinite(n) ? n : throw new CommandException($"{key} must be a number.");
+        if (a[key] == null) throw Refusal.Invalid($"Missing {key}.");
+        return Json.Number(a[key]) is { } n && double.IsFinite(n) ? n : throw Refusal.Invalid($"{key} must be a number.");
     }
 
     /// <summary>A plan point given as <c>[x, y]</c> (finite numbers); <paramref name="what"/> names it in the refusal.</summary>
     public static Vec2 Point(JsonNode? n, string what)
     {
         if (n is JsonArray p && p.Count >= 2 && Json.Number(p[0]) is { } x && Json.Number(p[1]) is { } y && double.IsFinite(x) && double.IsFinite(y)) return new Vec2(x, y);
-        throw new CommandException($"The {what} is [x, y].");
+        throw Refusal.Invalid($"The {what} is [x, y].");
     }
 
     /// <summary>
@@ -64,21 +64,33 @@ public static class Args
     {
         if (a["points"] is JsonArray arr)
         {
-            if (arr.Count == 0) throw new CommandException("points is empty.");
+            if (arr.Count == 0) throw Refusal.Invalid("points is empty.");
             return arr.Select((n, i) => Point(n, $"point {i + 1} of points")).ToList();
         }
-        if (a["points"] != null) throw new CommandException("points is a list of [x, y].");
+        if (a["points"] != null) throw Refusal.Invalid("points is a list of [x, y].");
         var (p, q) = (Point(a, "x1", "y1"), Point(a, "x2", "y2"));
         return [p, new Vec2(q.X, p.Y), q, new Vec2(p.X, q.Y)];
     }
 
-    /// <summary>The ids a command addresses: <c>ids</c> (a list) and <c>id</c> (one), each once, in that order; what is not a string is skipped.</summary>
+    /// <summary>The ids a command addresses: <c>ids</c> (a list) and <c>id</c> (one), each once, in that order; what is not a string in the list is skipped, an <c>id</c> that is no text refused.</summary>
     public static IReadOnlyList<string> Ids(JsonObject a)
     {
         var ids = a["ids"] is JsonArray arr ? arr.Select(n => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null).OfType<string>().ToList() : [];
-        if ((string?)a["id"] is { } one) ids.Add(one);
+        if (Str(a["id"], "The id") is { } one) ids.Add(one);
         return ids.Distinct().ToList();
     }
+
+    /// <summary>
+    /// A text argument: null when absent (or JSON null), the text when it is one; anything else (a number, a list) refused with
+    /// "<paramref name="what"/> is a text." instead of the cast's InvalidOperationException, which the host takes for an engine bug
+    /// (audit 24.12.2026, E20: a script or an agent sending <c>{id: 123}</c>).
+    /// </summary>
+    public static string? Str(JsonNode? n, string what) => n switch
+    {
+        null => null,
+        JsonValue v when v.TryGetValue<string>(out var s) => s,
+        _ => throw Refusal.Invalid($"{what} is a text."),
+    };
 
     /// <summary>A join style by name: butt or mitre; null when not given.</summary>
     /// <summary>A path's arc: its rise off the chord (<c>arc</c>), or the arc through a third point (<c>x3</c>, <c>y3</c>); 0 for a straight one.</summary>
@@ -94,6 +106,6 @@ public static class Args
         null => null,
         "butt" => Platform.JoinStyle.Butt,
         "mitre" => Platform.JoinStyle.Mitre,
-        var other => throw new CommandException($"A join style is butt or mitre, not „{other}”."),
+        var other => throw Refusal.Invalid($"A join style is butt or mitre, not „{other}”."),
     };
 }

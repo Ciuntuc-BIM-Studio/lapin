@@ -327,8 +327,41 @@ public static class Texts
 
     public static IEnumerable<ViewMark> Marks(ViewContext c)
     {
-        foreach (var t in c.Model.OfClass(IfcClass.Annotation).Where(x => x.PredefinedType == "TEXT" && x.Str("viewId") == c.View.Id))
+        foreach (var source in c.Model.OfClass(IfcClass.Annotation).Where(x => x.PredefinedType == "TEXT" && x.Str("viewId") == c.View.Id))
         {
+            var mark = Mark(c, source, default);
+            // Levelled in a plan that adjusts its annotations (forum topic 641): a label the plan may nudge clear of others (decision 4830).
+            if (c.LabelAxis != 0 && source.Num("angle") == 0) mark.Label = Spot(c, source, mark);
+            yield return mark;
+        }
+    }
+
+    /// <summary>A levelled text's place for the nudging (<see cref="LabelNudges"/>): its box (its pick lines), moved by hand or not, drawn again moved.</summary>
+    static LabelSpot? Spot(ViewContext c, Entity source, ViewMark mark)
+    {
+        var box = mark.Lines.Where(l => l.Layer == "PICK").Select(l => l.A).Take(4).ToList();
+        if (box.Count < 4) return null;
+        return new LabelSpot(box, source.Bool(LabelNudges.ByHandKey), by =>
+        {
+            var again = Mark(c, source, by);
+            again.Label = Spot(c, source, again) is { } s ? s with { Redraw = _ => null } : null;
+            return again;
+        });
+    }
+
+    /// <summary>A text as the view draws it, its point moved by <paramref name="nudge"/> (a levelled label parted from another; zero: where it is).</summary>
+    static ViewMark Mark(ViewContext c, Entity source, Vec2 nudge)
+    {
+        {
+            // Render a transient layout so frames, rich runs and hit geometry share one basis.
+            var t = source;
+            if ((c.LabelAxis != 0 && source.Num("angle") == 0) || nudge != default)
+            {
+                var attrs = source.CloneAttrs();
+                if (c.LabelAxis != 0 && source.Num("angle") == 0) attrs["angle"] = c.LabelAxis;
+                if (nudge != default) { var p = Args.PointOf(source.Attrs["at"]) + nudge; attrs["at"] = new JsonArray(p.X, p.Y); }
+                t = source.With(attrs: attrs);
+            }
             // A model-sized text drawn at its scale's size (report #377); the box the editor reads keeps its own paper height.
             var own = StyleOf(c, t);
             var factor = SizeFactor(t, c.View, c.Scale);
@@ -342,8 +375,7 @@ public static class Texts
                 var rcolor = style.Color ?? "#000000";
                 var rl = RichMarks(c.Mm, x => PaperViews.Fill(c, x), t, rmk, style, Sized(rich, factor), rcolor);
                 Finish(t, rmk, rl, at, angle, rcolor, t.Str("background") is { Length: > 0 } rbg ? rbg : null, t.Bool("frame"), c.Mm, style.LeaderEnd, own.Height);
-                yield return rmk;
-                continue;
+                return rmk;
             }
             var body = PaperViews.Fill(c, t.Str("text") ?? "");
             var l = LayOut(style, c.Mm, t, body);
@@ -377,7 +409,7 @@ public static class Texts
                 mk.Text(line, color);
             }
             Finish(t, mk, l, at, angle, color, background, framed, c.Mm, style.LeaderEnd, own.Height);
-            yield return mk;
+            return mk;
         }
     }
 
@@ -531,6 +563,25 @@ public static class Texts
             return null;
         });
 
+        // Texts and tags placed by hand let move again (forum topic 641, decision 4913): {ids} → {cleared}, one undo step. Their
+        // placedByHand mark goes, so a levelled plan nudges them clear of others as any label; their points stay as they are.
+        // Other elements in the selection are passed over; a selection with no text or tag is refused.
+        r.Command("letLabelsMove", "Let labels move", (ctx, a) =>
+        {
+            var labels = Args.Ids(a).Select(ctx.Model.Get).Where(x => x is { Class: IfcClass.Annotation, PredefinedType: "TEXT" or "TAG" }).Cast<Entity>().ToList();
+            if (labels.Count == 0) throw new CommandException("Pick one or more texts or tags.");
+            var cleared = 0;
+            foreach (var t in labels)
+            {
+                if (!t.Bool(LabelNudges.ByHandKey)) continue;
+                var attrs = t.CloneAttrs();
+                attrs.Remove(LabelNudges.ByHandKey);
+                ctx.Replace(t.With(attrs: attrs));
+                cleared++;
+            }
+            return new JsonObject { ["cleared"] = cleared };
+        });
+
         // A text edited in place (forum topic 409): {id, text, rich?, textStyle?, side?, to?} → null, one undo step: its words and
         // their formatting (paragraphs of runs; plain words take a formatting that no longer says them off), its style, and its
         // box's side dragged while it was edited.
@@ -558,7 +609,7 @@ public static class Texts
         {
             var view = Views.Find(q.Model, (string?)a["viewId"] ?? "") ?? throw new CommandException("There is no such view.");
             var p = new JsonObject();
-            if ((string?)a["textStyle"] is { } ts) p["textStyle"] = ts;
+            if (((string?)a["textStyle"] ?? ToolDefaults.Style(q.Model, "textStyle")) is { } ts) p["textStyle"] = ts;
             if (Json.Number(a["textHeight"]) is { } th && th > 0) p["o.height"] = th;
             var style = Standards.ResolveText(DraftingResources.Book(q.Model), p);
             return new JsonObject

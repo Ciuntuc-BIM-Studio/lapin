@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DIVIDER, EMPTY_BAR, activeItems, barHasTool, clampBar, dividerLabel, isDivider, namedDivider, placeOf, readDock, tabName, withActiveTab, withBar, withBarTool, withDivider,
-  withNewTab, withPlace, withTabName, withoutBarItemAt, withoutBarTool, withoutTab,
+  DIVIDER, EMPTY_BAR, railPlaceOf, withRailPlace, activeItems, barHasTool, clampBar, dividerLabel, isDivider, namedDivider, placeOf, readDock, tabName, withActiveTab, withBar, withBarTool, withDivider,
+  withNewTab, withPlace, withClosed, withTabName, withoutBarItemAt, withoutBarTool, withoutTab,
 } from './ribbonDock';
 
 describe('ribbon dock', () => {
@@ -106,5 +106,32 @@ describe('ribbon dock', () => {
       expect(s.bars.a.mainName).toBe('Mine');
       expect(activeItems(s.bars.a)).toEqual(['x', '-', '-:G']);
     });
+  });
+
+  it('keeps the general tools rail at the right unless a workspace moved it to the left', () => {
+    const s = readDock(null);
+    expect(railPlaceOf(s, 'architecture')).toBe('right');
+    const left = withRailPlace(s, 'architecture', 'left');
+    expect(railPlaceOf(left, 'architecture')).toBe('left');
+    expect(railPlaceOf(left, 'mep')).toBe('right');
+    expect(withRailPlace(left, 'architecture', 'right').railPlace).toEqual({});
+  });
+  it('reads the rail places kept, anything unreadable left out', () => {
+    expect(readDock({ railPlace: { a: 'left', b: 'top', c: 7 } }).railPlace).toEqual({ a: 'left' });
+  });
+});
+
+describe('closing the floating toolbar (forum topic 661)', () => {
+  it('hides it with its tools kept, and is read back closed', () => {
+    const b = withClosed(withBarTool(EMPTY_BAR, 'a.tool'), true);
+    expect(b.closed).toBe(true);
+    expect(b.tools).toEqual(['a.tool']);
+    expect(readDock({ bars: { w: b } }).bars.w.closed).toBe(true);
+    expect(readDock({ bars: { w: { ...b, closed: 'yes' } } }).bars.w.closed).toBeUndefined();
+  });
+  it('is shown again by opening it, or by adding a tool to it', () => {
+    const closed = withClosed(EMPTY_BAR, true);
+    expect(withClosed(closed, false).closed).toBeUndefined();
+    expect(withBarTool(closed, 'b.tool').closed).toBeUndefined();
   });
 });

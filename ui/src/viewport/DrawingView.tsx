@@ -32,7 +32,7 @@ import { pickDrawing, pickDrawingAll } from './drawingPick';
 import { openContextMenu } from '../shell/ContextMenu';
 import { openContextOrQuad } from '../shell/quad';
 import { useHighlight } from '../app/highlight';
-import { createSimilarItems, groupItems } from '../shell/selectionMenu';
+import { createSimilarItems, groupItems, letLabelsMoveItems } from '../shell/selectionMenu';
 import { shapeOpItems } from '../modules/drafting/shapeBooleans';
 import { viewHideItems } from '../shell/viewHideMenu';
 import { regionOf, viewSheetItems } from '../shell/browserFind';
@@ -40,6 +40,7 @@ import { dimensionItems } from '../modules/drafting/dimensionMenu';
 import { symbolMenuItems } from '../modules/core/symbols/symbolTools';
 import { membersOf, pickTarget, shownSelection } from '../platform/groups';
 import { pickByMods, pickRegion, wholeOf } from '../platform/assemblies';
+import { takesPick, useSelectFilter } from '../app/selectFilter';
 import { modsOf, pansIn2d, regionMode, regionSelection, wheelFactor } from '../app/navStyle';
 import { clickAddsNow, currentNavStyle, dragMovesNow } from '../app/navStyleStore';
 import { clearShown, hiddenInDrawing, publishShown } from './cad/shown';
@@ -80,10 +81,14 @@ import { useFlatNavigator } from './useViewNavigator';
 import { ScaleChip, ScalePicker, StructurePicker } from './ScaleChip';
 import { KeyPlan } from './KeyPlan';
 import { ViewZoom } from './ViewZoom';
+import { DisplayMenu2D } from './DisplayMenu2D';
 import { elementViewTurn, turnableElementView, turnItems } from './elementViewTurn';
+import { movePartDim, partDimAt, partDimItems } from './partDimDrag';
+import type { MarkDto } from '../platform/module';
 import { isPaperView, openSheetOf, sheetOfPaper } from './paperView';
 import { insetFrameOf, insetUnder as insetUnderMarks, PLACES_INSETS } from './insetMap';
 import { tagTargets, trackTagHover, useTagHover, viewHasTags } from './tagTarget';
+import { Docked } from '../shell/OverlayDock';
 
 type View = View2;
 /**
@@ -136,7 +141,10 @@ export function DrawingView() {
   /** What a click would select under the cursor now (lit; null while a tool or a step takes the point). */
   const [hoverId, setHoverId] = useState<string | null>(null);
   /** A press; `carry`: the selection it was pressed on (a drag moves it, or copies it with Ctrl/⌘/Alt), from `base` (the press, snapped). */
-  const drag = useRef<{ x: number; y: number; view: View; moved: boolean; carry?: string[]; copy?: boolean; base?: Vec2; pan?: boolean; /** Pressed on an element that is not selected, to be moved: selected when the drag starts (reports #275, #313). */ pre?: string } | null>(null);
+  const drag = useRef<{ x: number; y: number; view: View; moved: boolean; carry?: string[]; copy?: boolean; base?: Vec2; pan?: boolean; /** Pressed on an element that is not selected, to be moved: selected when the drag starts (reports #275, #313). */ pre?: string; /** Pressed on one of an element view's part dimensions (decision 582): dragged off its place. */ partDim?: { key: string; mark: MarkDto; base: Vec2 } } | null>(null);
+  /** A part dimension being dragged: its mark and how far it has gone; or the one under the cursor, lit. */
+  const [partGhost, setPartGhost] = useState<{ mark: MarkDto; by: Vec2 } | null>(null);
+  const [partHover, setPartHover] = useState<MarkDto | null>(null);
   /** A selection box or lasso being dragged (screen px); Space turns the box into a lasso. */
   const [box, setBox] = useState<SelectDrag | null>(null);
   useLassoKey(!!box, setBox);
@@ -234,9 +242,15 @@ export function DrawingView() {
   /** `withLinks`: a linked element too (the plain selection's and the tag tool's: decision 4491, never another tool's). */
   const pickAny = useLeanCallback((p: Vec2, withLinks = false): string | null => {
     const lit = cycledId(usePickCycle.getState().cycle, cycleKey, p, 3 / v.scale);
+    // The plain selection (no tool, no command) takes only what the selection filter lets it (the Select menu, forum topic 643).
+    const plain = !tool?.gesture && !useCad.getState().step, f = useSelectFilter.getState();
+    const links = withLinks && (!plain || f.linked);
+    const takes = (id: string) => !plain || takesPick(id, nodes, f);
     // In an edit scope (a wall's profile sketched, a group edited) only its own are picked; the rest stays to snap to (forum topic 392).
-    return lit && markOwner(lit, nodes) && inScope(lit, nodes) && (withLinks || !isLinkedKey(lit, nodes)) ? lit : pickDrawing(p, 6 / v.scale, withLinks ? linkedMarks : drawing?.marks, nodes, (n) => inScope(n.id, nodes));
-  }, [drawing, linkedMarks, nodes, v.scale, cycleKey]);
+    if (lit && markOwner(lit, nodes) && inScope(lit, nodes) && (links || !isLinkedKey(lit, nodes)) && takes(lit)) return lit;
+    const marks = links ? linkedMarks : drawing?.marks;
+    return pickDrawing(p, 6 / v.scale, plain ? marks?.filter((m) => takesPick(m.id, nodes, f)) : marks, nodes, (n) => inScope(n.id, nodes));
+  }, [drawing, linkedMarks, nodes, v.scale, cycleKey, tool]);
   /** Whether what the cursor is over now may be a linked element: nothing runs, or the step running takes them (the tag tool's). */
   const linksNow = () => { const step = useCad.getState().step; return !tool?.gesture && (!step || !!step.linked); };
 
@@ -493,7 +507,10 @@ export function DrawingView() {
     at: () => rawHover.current,
     ids: (p) => {
       if (!cycleOpen(tool?.gesture?.kind, cadStep?.want, !!(drag.current || editor.dragging), [])) return [];
-      const marks = linksNow() ? linkedMarks : drawing?.marks;
+      const plain = !tool?.gesture && !useCad.getState().step, f = useSelectFilter.getState();
+      const all = linksNow() && (!plain || f.linked) ? linkedMarks : drawing?.marks;
+      // The plain selection's candidates are what the selection filter lets it take (forum topic 643).
+      const marks = plain ? all?.filter((m) => takesPick(m.id, nodes, f)) : all;
       return withFirst(pickDrawing(p, 6 / v.scale, marks, nodes, (n) => inScope(n.id, nodes)), pickDrawingAll(p, 6 / v.scale, marks, nodes).filter((x) => inScope(x, nodes)));
     },
     tol: () => 3 / v.scale,
@@ -540,38 +557,41 @@ export function DrawingView() {
 
   return (
     <div className="view-pane">
-      <div className="view-toolbar">
-        {paperSheet ? (
-          <>
-            {/* A sheet's paper (decision 620): what is drawn here prints on the sheet; its views are arranged on the sheet itself. */}
-            <span className="view-title">{String(paperSheet.props.number ?? '')} · {paperSheet.name} · <span className="muted">drawing on the sheet</span></span>
-            <button type="button" className="icon" data-testid="paper-back" title="Back to the sheet: place, move and crop its views there"
-              onClick={() => { const to = openSheetOf(id!); if (to) useUi.setState(to); }}><FileText size={14} /><span className="small">Sheet</span></button>
-          </>
-        ) : null}
-{(drawing?.lineworkOrphans?.length ?? 0) > 0 && id && (
-          <button type="button" className="chip warn" title="The edges they were on are gone: remove them" onClick={() => void execute('view.lineworkReset', { id: id, orphans: true })}>
-            {drawing!.lineworkOrphans!.length} line edit(s) lost their edge · clean
-          </button>
-        )}
-        {/* A reference's backdrop: a level's plan or another plan view, faded behind, snapped to (forum topic 270). */}
-        {id && node?.props.reference === true && <select className={`chip underlay-pick${backId ? ' on' : ''}`} data-testid="reference-backdrop" aria-label="Backdrop" title="Backdrop: a level's plan or a plan view behind the reference, faded, to place it against"
-          value={typeof node.props.underlay === 'string' ? node.props.underlay : ''}
-          onChange={(e) => { const x = e.target.value || null; void execute('view.setUnderlay', x && nodesAll.get(x)?.type === 'LapinView' ? { id, viewId: x } : { id, storeyId: x }); }}>
-          <option value="">No backdrop</option>
-          {storeysByHeight(nodesAll).map((n) => <option key={n.id} value={n.id} data-no-i18n>{n.name}</option>)}
-          {referenceViews(nodesAll, id).filter((n) => n.props.kind !== 'drafting').map((n) => <option key={n.id} value={n.id} data-no-i18n>{n.name}</option>)}
-        </select>}
-        {!paperSheet && node?.props.kind !== 'paper' && <ScalePicker viewId={id} scale={drawing?.scale ?? Number(node?.props.scale ?? 100)} />}
-        {!paperSheet && node?.props.kind !== 'plane' && node?.props.kind !== 'paper' && <StructurePicker viewId={id} kind={typeof node?.props.kind === 'string' ? node.props.kind : null} />}
-        <ScaleChip pxPerMetre={v.scale} scale={drawing?.scale ?? 100} onActual={host.actual} />
-        {id && turnableElementView(node) && (
-          <button type="button" className={`icon${Math.abs(elementViewTurn(node)) > 1e-9 ? ' on' : ''}`} data-testid="element-view-turn"
-            title="Turn view: turn this shop drawing view on screen and on its sheet"
-            onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openContextMenu(r.left, r.bottom + 4, turnItems(id, node)); }}><RotateCw size={14} /></button>
-        )}
-      </div>
+      <Docked at="tb" order={1}>
+        <div className="view-toolbar">
+          {paperSheet ? (
+            <>
+              {/* A sheet's paper (decision 620): what is drawn here prints on the sheet; its views are arranged on the sheet itself. */}
+              <span className="view-title">{String(paperSheet.props.number ?? '')} · {paperSheet.name} · <span className="muted">drawing on the sheet</span></span>
+              <button type="button" className="icon" data-testid="paper-back" title="Back to the sheet: place, move and crop its views there"
+                onClick={() => { const to = openSheetOf(id!); if (to) useUi.setState(to); }}><FileText size={14} /><span className="small">Sheet</span></button>
+            </>
+          ) : null}
+  {(drawing?.lineworkOrphans?.length ?? 0) > 0 && id && (
+            <button type="button" className="chip warn" title="The edges they were on are gone: remove them" onClick={() => void execute('view.lineworkReset', { id: id, orphans: true })}>
+              {drawing!.lineworkOrphans!.length} line edit(s) lost their edge · clean
+            </button>
+          )}
+          {/* A reference's backdrop: a level's plan or another plan view, faded behind, snapped to (forum topic 270). */}
+          {id && node?.props.reference === true && <select className={`chip underlay-pick${backId ? ' on' : ''}`} data-testid="reference-backdrop" aria-label="Backdrop" title="Backdrop: a level's plan or a plan view behind the reference, faded, to place it against"
+            value={typeof node.props.underlay === 'string' ? node.props.underlay : ''}
+            onChange={(e) => { const x = e.target.value || null; void execute('view.setUnderlay', x && nodesAll.get(x)?.type === 'LapinView' ? { id, viewId: x } : { id, storeyId: x }); }}>
+            <option value="">No backdrop</option>
+            {storeysByHeight(nodesAll).map((n) => <option key={n.id} value={n.id} data-no-i18n>{n.name}</option>)}
+            {referenceViews(nodesAll, id).filter((n) => n.props.kind !== 'drafting').map((n) => <option key={n.id} value={n.id} data-no-i18n>{n.name}</option>)}
+          </select>}
+          {!paperSheet && node?.props.kind !== 'paper' && <ScalePicker viewId={id} scale={drawing?.scale ?? Number(node?.props.scale ?? 100)} />}
+          {!paperSheet && node?.props.kind !== 'plane' && node?.props.kind !== 'paper' && <StructurePicker viewId={id} kind={typeof node?.props.kind === 'string' ? node.props.kind : null} />}
+          <ScaleChip pxPerMetre={v.scale} scale={drawing?.scale ?? 100} onActual={host.actual} />
+          {id && turnableElementView(node) && (
+            <button type="button" className={`icon${Math.abs(elementViewTurn(node)) > 1e-9 ? ' on' : ''}`} data-testid="element-view-turn"
+              title="Turn view: turn this shop drawing view on screen and on its sheet" aria-label="Turn view: turn this shop drawing view on screen and on its sheet"
+              onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openContextMenu(r.left, r.bottom + 4, turnItems(id, node)); }}><RotateCw size={14} /></button>
+          )}
+        </div>
+      </Docked>
       <ViewZoom paper />
+      <DisplayMenu2D plan={false} />
       {!paperSheet && node?.props.kind !== 'paper' && <KeyPlan mode="drawing" viewId={id} />}
       <svg ref={ref} className={`plan-svg drawing-svg${canvasCursorClass({ gesture: tool?.gesture, placed: pts.length, hasTool: !!tool, stepWant: cadStep?.want, hasStep: !!cadStep, hovering: !!hoverId })}`} data-testid="drawing"
         onWheel={(e) => {
@@ -599,6 +619,16 @@ export function DrawingView() {
           }
           if (middleTwice.current(e)) { fit(); return; }
           if (editor.onPointerDown(e)) return;
+          // Pressed on a part's dimension string on its element view (a shop drawing's): a drag moves it off its place.
+          if (e.button === 0 && id && !tool?.gesture && !useCad.getState().step && turnableElementView(node)) {
+            const { raw } = at(e);
+            const pd = partDimAt(id, raw, 6 / v.scale, drawing?.marks);
+            if (pd) {
+              drag.current = { x: e.clientX, y: e.clientY, view: v, moved: false, partDim: { ...pd, base: raw } };
+              (e.target as Element).setPointerCapture?.(e.pointerId);
+              return;
+            }
+          }
           // Pressed on what is selected, with no tool or command running: a drag carries the selection.
           let carry: string[] | undefined;
           let base: Vec2 | undefined;
@@ -618,6 +648,14 @@ export function DrawingView() {
           const d = drag.current;
           if (d) {
             if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4) d.moved = true;
+            if (d.partDim) {
+              if (d.moved) {
+                const r = ref.current!.getBoundingClientRect();
+                const to = toWorld(e.clientX - r.left, e.clientY - r.top);
+                setPartGhost({ mark: d.partDim.mark, by: { x: to.x - d.partDim.base.x, y: to.y - d.partDim.base.y } });
+              }
+              return;
+            }
             const step = useCad.getState().step;
             // Left drag on the selection: carried as a move grip carries it (the trace from the press, the readout, snaps from the base).
             if (d.moved && (e.buttons === 1 || autoholdOn()) && d.carry && d.base) {
@@ -663,10 +701,13 @@ export function DrawingView() {
             const idle = useHighlight.getState().preselect && (!g || selecting) && !d && !editor.dragging && (!step || (step.want === 'pick' && !step.highlight) || step.want === 'select');
             const id = idle ? (selecting && g && 'types' in g ? pickFor(here.raw, g.types)?.id ?? null : pickAny(here.raw, linksNow())) : null;
             setHoverId((cur) => (cur === id ? cur : id));
+            // A part dimension under the cursor, with nothing to do but select: lit, as it can be dragged.
+            const pd = !g && !step && !d && node && turnableElementView(node) ? partDimAt(node.id, here.raw, 6 / v.scale, drawing?.marks)?.mark ?? null : null;
+            setPartHover((cur) => (cur?.id === pd?.id ? cur : pd));
           }
           trackTagHover(here.raw, { pickElement: (q) => pickAny(q, true), pickTag: (q) => { const t = pickDrawing(q, 6 / v.scale, drawing?.marks, nodes, (n) => n.props.predefinedType === 'TAG'); return t ?? null; }, anyTags, busy: !!tool?.gesture || !!d });
         }}
-        onPointerCancel={() => { drag.current = null; setBox(null); if (carrying()) { carryEnd(); clearLiveRise(); } }}
+        onPointerCancel={() => { drag.current = null; setBox(null); setPartGhost(null); if (carrying()) { carryEnd(); clearLiveRise(); } }}
         onPointerUp={(e) => {
           if (editor.onPointerUp()) return;
           // Autohold: the button is let go, the body drag is not.
@@ -674,6 +715,15 @@ export function DrawingView() {
           spendOverride(e);
           const d = drag.current;
           drag.current = null;
+          if (d?.partDim) {
+            setPartGhost(null);
+            if (d.moved && id) {
+              const r = ref.current!.getBoundingClientRect();
+              const to = toWorld(e.clientX - r.left, e.clientY - r.top);
+              void movePartDim(id, d.partDim.key, { x: to.x - d.partDim.base.x, y: to.y - d.partDim.base.y });
+              return;
+            }
+          }
           if (box) {
             const b = box;
             setBox(null);
@@ -707,12 +757,14 @@ export function DrawingView() {
           if (d && !d.moved && e.button === 2 && !useCad.getState().step) {
             // On a grip with a menu of its own (a curtain wall's grid line: remove it, back to its rule; forum topic 401): that menu.
             if (!tool?.gesture && editor.onContextMenu(e)) return;
-            const under = pickAny(at(e).raw);
+            const here = at(e).raw;
+            const under = pickAny(here);
             const target = under ? pickTarget(under) : null;
+            const pd = id && turnableElementView(node) ? partDimAt(id, here, 6 / v.scale, drawing?.marks) : null;
             let sel = useUi.getState().selected;
             if (under && target && isDrafted(nodes.get(under)) && !sel.includes(target)) { select(target); sel = [target]; }
             // The Quad when it is chosen for the right click (in-app report #296, decision 4180): drafting views, sections and a sheet's paper.
-            openContextOrQuad(e.clientX, e.clientY, [...editor.cornerItems(e), ...drawOrderItems(sel.flatMap((id) => [id, ...membersOf(id)]), nodes), ...symbolMenuItems(sel, nodes), ...dimensionItems(), ...createSimilarItems(), ...shapeOpItems(), ...groupItems(), ...viewHideItems(id), ...viewSheetItems(sheetOfPaper(id) ?? id, nodes, sheetOfPaper(id) ? undefined : () => regionOf([toWorld(0, 0), toWorld(size.w, size.h)]))]);
+            openContextOrQuad(e.clientX, e.clientY, [...(pd && id ? partDimItems(id, pd.key, node) : []), ...editor.cornerItems(e), ...drawOrderItems(sel.flatMap((id) => [id, ...membersOf(id)]), nodes), ...symbolMenuItems(sel, nodes), ...dimensionItems(), ...letLabelsMoveItems(), ...createSimilarItems(), ...shapeOpItems(), ...groupItems(), ...viewHideItems(id), ...viewSheetItems(sheetOfPaper(id) ?? id, nodes, sheetOfPaper(id) ? undefined : () => regionOf([toWorld(0, 0), toWorld(size.w, size.h)]))]);
             return;
           }
           if (!d || d.moved || e.button !== 0) return;
@@ -751,6 +803,12 @@ export function DrawingView() {
         ))}
         {markPaths((linkedMarks ?? []).filter((m) => markSelected(m.id, shown)), 'sel', toScreen).map((p) => (
           <path key={p.key} className="plan-mark selected" d={p.d} />
+        ))}
+        {partHover && !partGhost && markPaths([partHover], 'partdim-hover', toScreen).map((p) => (
+          <path key={p.key} className="plan-mark plan-hover-mark" aria-hidden="true" data-testid="part-dim-hover" d={p.d} />
+        ))}
+        {partGhost && markPaths([{ id: partGhost.mark.id, segments: partGhost.mark.segments.map((c, i) => c + (i % 2 ? partGhost.by.y : partGhost.by.x)) }], 'partdim-ghost', toScreen).map((p) => (
+          <path key={p.key} className="plan-preview" data-testid="part-dim-ghost" d={p.d} fill="none" stroke="currentColor" strokeDasharray="5 4" opacity={0.7} />
         ))}
         {datum && <DatumMark at={toScreen(datum)} to={pts.length === 0 && hover ? toScreen(hover.point) : null} />}
         {pts.length > 0 && (() => {

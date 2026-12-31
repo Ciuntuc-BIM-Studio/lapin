@@ -34,6 +34,8 @@ Schimbă coloanele ghicite greșit, alege rândul pe care e antetul și dacă pr
 
 Tot opțional: **Sursa (furnizorul)**, un **Link** la pagina lui și data la care a fost **Preț verificat la**, păstrate pe fiecare rând.
 
+La **În proiect**, creionul de lângă o listă o redenumește sau îi schimbă moneda (lei sau euro), un pas de anulare; rândurile ei sunt ale fișierului, așa că o listă cu prețuri noi se importă din nou.
+
 **Șablon** salvează un CSV cu coloanele și câteva rânduri cu valori orientative scrise de Lapin, marcate *orientativ*: completează-l cu prețurile tale și importă-l. La **Șabloane**, **Adaugă în proiect** pune în proiect o listă gata făcută: **Lapin indicative prices** (valorile orientative ale lui Lapin, ca să încerci devizul înainte să ai prețurile tale) și listele aduse de modulele ediției, de pildă **Bilka – Dedeman (indicative, 24.11.2026)** pentru [panourile de acoperiș](roof-panels.md#cat-costa), fiecare rând cu sursa și data lui. Un șablon intră în proiect doar când ceri și e marcat *orientativ*: înlocuiește-i prețurile înainte să trimiți un deviz cuiva.
 
 ## Articole pe tipuri, reguli pe materiale
@@ -50,6 +52,8 @@ O piesă Studio este și ea un tip. Parametrii ei marcați la **Măsurat ca** î
 Articolul de pe tip are întâietate. Un strat pe care articolele tipului îl măsoară deja nu mai e prețuit de o regulă. Un articol pe elementul întreg îl prețuiește tot, deci regulile se dau la o parte. Pentru un perete stratificat, dă tipului un articol pe **miez** (zidăria, la volum) și reguli pentru finisaje (tencuiala, la arie). Peretele e atunci prețuit strat cu strat: zidăria la **Pereți**, tencuiala la **Finisaje și izolații**.
 
 **Execuție → Atribuie articole…** listează tipurile proiectului pe care le folosesc elementele și materialele straturilor lor. Fiecare rând pornește cu articolul pe care îl are, sau cu cel ales pentru un tip sau material cu același nume într-un proiect anterior, sau cu cel sugerat de Lapin: un cod scris în numele lui, sau articolul cu cele mai multe cuvinte comune (*zidărie*, *BCA*, *tencuială*, *C25/30*). Pentru un tip stratificat propune miezul. Scrie sau alege un cod, alege partea și măsura, bifează rândurile dorite și apasă **Aplică**: un singur pas de anulat. Alegerile tale sunt ținute minte pe acest calculator pentru proiectele următoare.
+
+Sub cele două tabele, **Regulile de articole din proiect** listează fiecare regulă din proiect, ale materialelor după nume și ale categoriilor (o regulă pentru *Izolație* prețuiește fiecare material din acea categorie, pusă de un script sau de o bibliotecă), cu articolul și măsura lor; × scoate una, într-un pas de anulare.
 
 Tipurile de cofraj și de schelă din organizarea de șantier (tabul **Teren**) aveau deja un cod de articol (decizia 152): el e un articol pe tip, măsurat după unitatea prețului.
 

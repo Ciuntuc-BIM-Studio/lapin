@@ -154,29 +154,61 @@ public static class MeshRecognition
                 }
                 // A notch open at the top (Stepped) is a recess as it is: no fill, no lintel over it, not joined with another layer's hole.
                 var holes = read.SelectMany(x => x!.Value.Holes).ToList();
+                // The openings its file voided it with (kept by the reference), and what fills each (report #384): a hole where one stands is
+                // that opening, its GlobalId kept, and its fill the file's, wherever the door's or window's box stands (a door's frame
+                // running past its hole, a glazed panel the full height of its wall: no box inside its hole, and its fill was lost).
+                var kept = KeptOpenings(current);
+                var keptUsed = new HashSet<string>();
+                ForeignFill FillOf(Entity fe, double width, double height)
+                {
+                    // As large as its opening (its own box takes its frame's overlap and architraves too).
+                    var ff = new ForeignFill(fe.Id, ClassOf(fe), fe.Name, width, height, null, null, null, Properties(fe));
+                    // Read by its parts (decision 1098): each separate piece of its body, in the wall's frame, opening towards its left.
+                    if (wallFrame is var (fo, fd, fr, fl) && prepared.TryGetValue(fe.Id, out var fp) && fp.Geometry is { Parts.Count: > 0 } fg)
+                    {
+                        var pieces = fg.Parts.SelectMany(part => BodyIntents.Pieces(BodyIntents.Merged(RecognitionFidelity.Meshes(new ElementGeometry([part]))))).ToList();
+                        var door = ClassOf(fe) == IfcClass.Door;
+                        if (JoineryFits.Read([.. pieces.Select(x => (IReadOnlyList<Vec3>)x.V)], fo, fd, fd.Perp, fr, door, fl) is { } fit && fit.Roles.Count == pieces.Count)
+                        {
+                            ff = ff with { OpensTowards = fd.Perp, Fit = fit };
+                            fillParts[fe.Id] = [.. pieces.Select((x, i) => (fit.Roles[i], x))];
+                        }
+                    }
+                    fills.Add(fe);
+                    return ff;
+                }
                 foreach (var h in JoinHoles([.. holes.Where(h => !h.Notch)]).Where(h => !Pocket(h, undersides)).Select(h => UnderPieces(h, undersides)).Concat(holes.Where(h => h.Notch)))
                 {
-                    var fill = h.Notch ? default : fillers.FirstOrDefault(f => !taken.Contains(f.E.Id) && !fills.Contains(f.E) && Inside(f.Box!.Value, h.Box));
-                    ForeignFill? ff = null;
-                    if (fill.E != null)
+                    // Openings of the file's side by side that read as one hole (glazed panels the wall's height, one beside the next):
+                    // each the opening its file drew, with its own fill.
+                    var several = kept.Where(k => !keptUsed.Contains(k.Id) && k.Prism != null && Inside(k.Box, h.Box)).ToList();
+                    if (several.Count >= 2)
                     {
-                        // As large as its opening (its own box takes its frame's overlap and architraves too).
-                        ff = new ForeignFill(fill.E.Id, ClassOf(fill.E), fill.E.Name, h.Width, h.Height, null, null, null, Properties(fill.E));
-                        // Read by its parts (decision 1098): each separate piece of its body, in the wall's frame, opening towards its left.
-                        if (wallFrame is var (fo, fd, fr, fl) && prepared.TryGetValue(fill.E.Id, out var fp) && fp.Geometry is { Parts.Count: > 0 } fg)
+                        foreach (var k in several)
                         {
-                            var pieces = fg.Parts.SelectMany(part => BodyIntents.Pieces(BodyIntents.Merged(RecognitionFidelity.Meshes(new ElementGeometry([part]))))).ToList();
-                            var door = ClassOf(fill.E) == IfcClass.Door;
-                            if (JoineryFits.Read([.. pieces.Select(x => (IReadOnlyList<Vec3>)x.V)], fo, fd, fd.Perp, fr, door, fl) is { } fit && fit.Roles.Count == pieces.Count)
-                            {
-                                ff = ff with { OpensTowards = fd.Perp, Fit = fit };
-                                fillParts[fill.E.Id] = [.. pieces.Select((x, i) => (fit.Roles[i], x))];
-                            }
+                            keptUsed.Add(k.Id);
+                            var own = fillers.FirstOrDefault(f => !taken.Contains(f.E.Id) && !fills.Contains(f.E) && k.Fillers.Contains(f.E.Id));
+                            openings.Add(new ForeignOpening(edit.Model.Get(k.Id) == null ? k.Id : edit.NewId(), k.Name, [k.Prism!], own.E != null ? FillOf(own.E, k.Width, k.Prism!.Sweep.Z) : null));
                         }
-                        fills.Add(fill.E);
+                        continue;
                     }
-                    openings.Add(new ForeignOpening(edit.NewId(), null, [h.Prism], ff));
+                    // A notch the file voided with an opening it fills (a glazed panel up to the wall's top) is that opening, filled; one
+                    // the file did not void stays a recess.
+                    var file = kept.FirstOrDefault(k => !keptUsed.Contains(k.Id) && Inside(k.Box, h.Box));
+                    if (file != null) keptUsed.Add(file.Id);
+                    var fill = file != null && fillers.FirstOrDefault(f => !taken.Contains(f.E.Id) && !fills.Contains(f.E) && file.Fillers.Contains(f.E.Id)) is { E: not null } declared
+                        ? declared
+                        : h.Notch ? default
+                        : fillers.FirstOrDefault(f => !taken.Contains(f.E.Id) && !fills.Contains(f.E) && Inside(f.Box!.Value, h.Box) && !kept.Any(k => k != file && k.Fillers.Contains(f.E.Id)));
+                    var ff = fill.E != null ? FillOf(fill.E, h.Width, h.Height) : null;
+                    openings.Add(new ForeignOpening(file != null && edit.Model.Get(file.Id) == null ? file.Id : edit.NewId(), file?.Name, [h.Prism], ff));
                 }
+                // An opening of the file's that left no hole in the triangles read (a glazed panel at the wall's end, the wall stopping
+                // short of it) and that a door or window fills: that opening as the file drew it, so its fill stays its fill.
+                foreach (var k in kept)
+                    if (!keptUsed.Contains(k.Id) && k.Prism is { } kp
+                        && fillers.FirstOrDefault(f => !taken.Contains(f.E.Id) && !fills.Contains(f.E) && k.Fillers.Contains(f.E.Id)) is { E: not null } declared)
+                        openings.Add(new ForeignOpening(edit.Model.Get(k.Id) == null ? k.Id : edit.NewId(), k.Name, [kp], FillOf(declared.E, k.Width, kp.Sweep.Z)));
             }
             var all = g.Parts.SelectMany(p => p.Solid.Vertices).ToList();
             var whole = bodies.Count == 0 ? null : new ForeignBody(current.Id, cls, current.Name, current.Str(TypeNameKey), current.Str("objectType"), storey,
@@ -323,6 +355,27 @@ public static class MeshRecognition
         var layers = wallLike ? [.. g.Parts.Where(p => p.Solid.Vertices.Min(q => q.Z) < pz0 + 2e-3 && p.Solid.Vertices.Max(q => q.Z) > pz1 - 2e-3)] : g.Parts.ToList();
         var read = layers.Select(p => PartShape(p.Solid, wallLike, cls == IfcClass.Slab, cls is IfcClass.Column or IfcClass.Pile or IfcClass.Footing)).ToList();
         return new(g, box, layers, read);
+    }
+
+    /// <summary>An opening a reference's file voided it with (<see cref="StoredBodies.OpeningsKey"/>): its GlobalId, name, box and the elements filling it.</summary>
+    sealed record KeptOpening(string Id, string? Name, (Vec3 Min, Vec3 Max) Box, HashSet<string> Fillers, ShapePrism? Prism, double Width);
+
+    static List<KeptOpening> KeptOpenings(Entity e)
+    {
+        var list = new List<KeptOpening>();
+        foreach (var o in (e.Attrs[StoredBodies.OpeningsKey] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            if ((string?)o["id"] is not { } id || o[StoredBodies.Key] is not JsonObject stored) continue;
+            var parts = StoredBodies.PartsOf(stored).ToList();
+            if (Measure.Bounds(parts.Select(p => p.Solid)) is not { } box) continue;
+            var fillers = (o["fills"] as JsonArray ?? []).OfType<JsonObject>().Select(x => (string?)x["id"]).OfType<string>().ToHashSet();
+            // Its body as an upright prism (an opening is a box through its wall, mostly), and its width: the longer side in plan.
+            var prism = parts.Count == 1 ? Upright(parts[0].Solid) : null;
+            var plan = prism?.Outer ?? [];
+            var width = plan.Count < 2 ? 0 : plan.Select((q, i) => (q.Xy - plan[(i + 1) % plan.Count].Xy).Length).Max();
+            list.Add(new KeptOpening(id, (string?)o["name"], box, fillers, prism, width));
+        }
+        return list;
     }
 
     /// <summary>Whether a door's or window's box stands in an opening's: its middle inside, give or take a frame.</summary>

@@ -13,6 +13,7 @@ import { notify, useUi } from '../../app/store';
 import { engine, execute, useSession } from '../../engine/session';
 import { GROUP, membersOf } from '../../platform/groups';
 import { hasModule } from '../../platform/brand';
+import { DialogFooter } from '../../shell/Dialog';
 
 interface FoundLayer { material: string; named: boolean; thickness: number; kind: 'solid' | 'framing' | 'air'; core: boolean; members: string[]; inside: number; insideMaterial?: string | null; studWidth?: number | null; spacing?: number | null }
 interface FoundOpening { along: number; sill: number; width: number; height: number; kind: 'opening' | 'door' | 'window'; fill?: string | null }
@@ -73,7 +74,7 @@ export function WallFromSolidsDialog() {
   return (
     <div className="dialog-backdrop" onClick={close}>
       <div className="dialog wide" role="dialog" aria-label="Make a layered wall from solids" data-testid="wall-from-solids" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Make a layered wall from solids</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Make a layered wall from solids</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">The selected solids, side by side across a wall, one per layer, become one wall of a type with those layers, with the openings that go through all of them.</p>
           <div className="field-row">
@@ -146,11 +147,9 @@ export function WallFromSolidsDialog() {
             </div>
           )}
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={!walls.length} onClick={() => void make()} data-testid="wfs-make">Make</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Make', disabled: !walls.length, onClick: () => void make(), 'data-testid': 'wfs-make' }} />
       </div>
     </div>
   );

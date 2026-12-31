@@ -30,7 +30,7 @@ Apoi, cât timp o unealtă de încărcare e pornită, bara oferă o **Zonă** l�
 
 Acolo unde cazul conduce o combinație la starea limită ultimă, Lapin face câte o combinație pentru fiecare așezare, cum recomandă SR EN 1992-1-1 5.1.3: toate zonele încărcate (păstrează combinația proprie a cazului, așa că oprirea ei înseamnă tot cea încărcată complet), zonele alternate încărcate și fiecare două zone vecine încărcate; un caz permanent cu zone ia γG,sup (1,35) pe zonele pe care le încarcă așezarea și γG,inf (0,80 în setul es, 1,00 în en) pe celelalte, așa că fiecare model de deschideri e o combinație proprie: zonele lui sunt luate ca acțiuni separate, partea favorabilă și cea nefavorabilă din SR EN 1990 6.4.3.1(4). Dă zone unui caz permanent doar unde se aplică asta, ca la o consolă și deschiderea din spatele ei; altfel SR EN 1990 (Tabelul A1.2(B), nota 3) ia toate acțiunile permanente din aceeași sursă cu un singur coeficient, iar SR EN 1992-1-1 5.1.3 păstrează γG pe toate deschiderile, ceea ce primește un caz permanent fără zone. Acestea sunt coeficienții acțiunilor permanente obișnuite; presiunea pământului, presiunea apei și celelalte seturi de coeficienți au ai lor (vezi ghidul de analiză). Greutatea proprie și orice încărcare pe tot cazul n-au zonă, deci în 6.10 și 6.10a rămân cu γG,sup în fiecare așezare; în 6.10b, fiecare acțiune permanentă nefavorabilă ia în schimb ξ·γG,sup (0,85 × 1,35 = 1,1475 cu valorile EN implicite), inclusiv greutatea proprie. Cu trei zone, o acțiune variabilă are cinci așezări. Alege **Toate așezările** lângă zone pentru fiecare dintre ele (7 pentru trei zone, 255 pentru opt): fiecare se rezolvă din nou în ordinul doi sau cu reazeme doar la compresiune, așa că rularea crește cu ele. Un caz permanent cu zone adaugă la așezările lui un model în plus, cel cu toate zonele la γG,inf: cu **Toate așezările**, 8 modele pentru trei zone și 256 pentru opt, iar modelele mai multor cazuri permanente cu zone se înmulțesc. Peste 256 de modele în total, Lapin nu face niciunul: cazurile permanente cu zone rămân cu γG,sup în fiecare zonă, iar o notă spune asta. Notele spun ce așezări s-au făcut și câte.
 
-În rest, cazul încarcă **toate zonele lui**: ca acțiune însoțitoare, în 6.10a (pentru un caz variabil; un caz permanent își păstrează aici coeficienții modelelor de deschideri), în combinațiile caracteristice, frecvente și cvasipermanente, într-o combinație a ta, în combinațiile listate de reguli și în cele ASCE 7. Combinațiile listate de reguli, cele ASCE 7 și ale tale nu iau niciodată modele de deschideri. O zonă fără încărcare e lăsată deoparte. În fișierul IFC fiecare zonă e un caz de încărcare separat (codul lui `Q-A:L`), așa că fiecare combinație a unei așezări numește zonele pe care le încarcă.
+Acolo unde cazul **însoțește** o altă acțiune, sau în 6.10a, ia aceste așezări sau niciuna: fiecare combinație ultimă care îl ia se face o dată pentru fiecare (EN 1990 6.4.3.2). Peste 1024 de combinații ultime, Lapin încarcă în schimb toate zonele fiecărui caz însoțitor, iar o notă o spune. În combinațiile caracteristice, frecvente și cvasipermanente, într-o combinație a ta, în combinațiile listate de reguli și în cele ASCE 7 încarcă **toate zonele lui**. Un caz permanent în 6.10a își păstrează coeficienții modelelor de deschideri. Combinațiile listate de reguli, cele ASCE 7 și ale tale nu iau niciodată modele de deschideri. O zonă fără încărcare e lăsată deoparte. În fișierul IFC fiecare zonă e un caz de încărcare separat (codul lui `Q-A:L`), așa că fiecare combinație a unei așezări numește zonele pe care le încarcă.
 
 ## Așezarea încărcărilor
 
@@ -102,7 +102,7 @@ Fila **Rezumat** arată, pentru fiecare caz, încărcările desenate și totalul
 
 ## Combinații
 
-Fila **Combinații** enumeră combinațiile cazurilor, așa cum le scrie norma, orientative: pentru starea limită ultimă 1,35 pe acțiunile permanente și 1,5 pe cea variabilă conducătoare, celelalte cu ψ0 al lor; pentru starea limită de serviciu cele caracteristice, frecvente și cvasipermanente. Un caz care nu conține nimic nu participă. Grupul stării limită ultime cuprinde și combinațiile accidentale și seismice pe care le adaugi.
+Fila **Combinații** enumeră combinațiile cazurilor, așa cum le scrie norma, orientative: pentru starea limită ultimă 1,35 pe acțiunile permanente și 1,5 pe cea variabilă conducătoare, celelalte cu ψ0 al lor; pentru starea limită de serviciu cele caracteristice, frecvente și cvasipermanente. Un caz care nu conține nimic nu participă. Grupul stării limită ultime cuprinde și combinațiile accidentale și seismice pe care le adaugi. Combinațiile de echilibru (EQU) au un grup al lor, când le ceri.
 
 ![Fila Combinații](shots/loads-combinations.webp)
 
@@ -116,10 +116,30 @@ Secțiunea **Coeficienți** din capul filei stabilește coeficienții parțiali 
 - **γG,sup, γG,inf, γQ.** Fiecare câmp arată valoarea în vigoare. Scrie valoarea ta și câmpul e marcat cu **Resetează**, care readuce valoarea setului.
 - **Expresia.** **6.10** (implicit) sau **6.10a și 6.10b**: două expresii, a doua cu ξ (0,85 recomandat, între 0,5 și 1) pe acțiunile permanente. CR 0-2012 are doar expresia ei 6.9 (6.10 din EN), așa că 6.10a și 6.10b rămân alegerea ta.
 - **ψ pe categorii.** Deschide tabelul ca să dai ψ0, ψ1 și ψ2 pentru o categorie (categoriile încărcărilor utile, zăpada, vântul); un rând gol ia valorile setului. ψ-ul propriu al unui caz (în fila Cazuri) are prioritate față de cel al categoriei.
+- **Combinații de echilibru (EQU).** Oprite dacă nu le bifezi. Vezi mai jos.
 
 ![Coeficienții proiectului](shots/loads-combination-factors.webp)
 
 Fiecare schimbare e un pas de undo; rulează din nou calculul ca să vezi efectul.
+
+### Echilibru (EQU)
+
+Bifează **Combinații de echilibru (EQU)** ca să verifici răsturnarea, alunecarea și ridicarea (EN 1990 6.4.2). Lapin face atunci aceste combinații pe lângă celelalte:
+
+- Fiecare caz permanent, și fiecare zonă a unuia cu zone, este o acțiune de sine stătătoare. Ia γG,sup acolo unde destabilizează și γG,inf acolo unde stabilizează, și se face fiecare amestec al celor două.
+- O acțiune variabilă se ia numai acolo unde destabilizează: cea conducătoare cu γQ, celelalte cu γQ ψ0, fiecare zonă pornită sau oprită. Acolo unde stabilizează, e lăsată deoparte.
+
+Coeficienții sunt un tabel aparte, deci γG,sup, γG,inf și γQ ai proiectului nu îi schimbă:
+
+| Set de coeficienți | γG,sup | γG,inf | γQ | Tabel |
+|---|---|---|---|---|
+| EN 1990 | 1,10 | 0,90 | 1,50 | A1.2(A) |
+| CR 0-2012 | 1,10 | 0,90 | 1,50 | 7.3 (ECH) |
+| CTE DB SE | 1,10 | 0,90 | 1,50 | 4.1, stabilitate |
+
+La CTE DB SE, împingerea pământului ia 1,35 și 0,80, iar presiunea apei 1,05 și 0,95. ASCE/SEI 7 nu are un astfel de tabel, deci nu se face nicio combinație, iar o notă o spune. Peste 2048 de combinații de echilibru nu se face niciuna, iar o notă o spune.
+
+Combinațiile de echilibru au înfășurătoarea lor, **Echilibru, EQU (înfășurătoare)**, în rezultate. Ele nu fac parte din înfășurătoarea ultimă, iar verificările de calcul nu le folosesc: compară reacțiunile cu ce ține structura jos.
 
 ### Oprirea unei combinații
 
@@ -132,6 +152,7 @@ Caseta **Pornit** de la începutul unui rând oprește sau pornește o combinaț
 - **Ultimă (SLU)** și **Accidentală**: înfășurătoarea ultimă și verificările (una accidentală se verifică cu γM al situației persistente, în favoarea siguranței).
 - **Caracteristică**, **Frecventă** și **Cvasipermanentă (SLS)**: înfășurătoarea de serviciu; cea caracteristică și verificările de săgeată.
 - **Seismică (cu AEd)**: coeficienții ei ± AEd, în înfășurătoarele seismică și ultimă, după ce sunt dați parametrii seismici.
+- **Echilibru (EQU)**: numai înfășurătoarea de echilibru.
 
 În rândul ei o poți redenumi, îi poți schimba felul, îi poți modifica coeficienții (creionul) sau o poți șterge. Dacă un caz de încărcare pe care îl numește a fost șters, rândul arată **Numește un caz de încărcare care nu mai există**, iar combinația rămâne în afara rezultatelor până îi dai din nou coeficienții. Un caz cu zone apare în rând ca cazul cu coeficientul scris de tine; analiza încarcă toate zonele cu acest coeficient.
 

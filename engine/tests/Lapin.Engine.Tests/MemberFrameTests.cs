@@ -175,6 +175,31 @@ public sealed class MemberFrameTests
     }
 
     [Fact]
+    public void A_script_places_another_frame_of_a_type_upright_along_x_or_along_the_axes_it_gives()
+    {
+        // structure.placeFrame: kept for scripts (the interface repeats frames with structure.repeatFrame).
+        var f = F();
+        var view = Section(f);
+        Convert(f, view, Howe(f, view, 0, 3));
+        var id = Frame(f);
+        var type = MemberFrameCommands.TypeOf(f.Model, f.Model.Get(id)!)!.Id;
+        var placed = (string)f.Run("structure.placeFrame", new JsonObject { ["typeId"] = type, ["origin"] = new JsonArray(10.0, 2.0, 0.5) })!["id"]!;
+        var (o, x, y, n) = MemberFrameCommands.PlacementOf(f.Model, f.Model.Get(placed)!);
+        Assert.Equal(0, (o - new Vec3(10, 2, 0.5)).Length, 9);
+        Assert.Equal(0, (x - new Vec3(1, 0, 0)).Length, 9);
+        Assert.Equal(0, (y - Vec3.UnitZ).Length, 9);
+        Assert.Equal(type, MemberFrameCommands.TypeOf(f.Model, f.Model.Get(placed)!)!.Id);
+        Assert.Equal(Members(f, id).Count, Members(f, placed).Count);
+        // Along y, its y axis made square to it.
+        var turned = (string)f.Run("structure.placeFrame", new JsonObject { ["typeId"] = type, ["origin"] = new JsonArray(0.0, 8.0, 0.0), ["xAxis"] = new JsonArray(0.0, 2.0, 0.0), ["yAxis"] = new JsonArray(0.0, 0.3, 1.0) })!["id"]!;
+        var (_, tx, ty, _) = MemberFrameCommands.PlacementOf(f.Model, f.Model.Get(turned)!);
+        Assert.Equal(0, (tx - new Vec3(0, 1, 0)).Length, 9);
+        Assert.Equal(0, (ty - Vec3.UnitZ).Length, 9);
+        Assert.Throws<CommandException>(() => f.Run("structure.placeFrame", new JsonObject { ["typeId"] = type }));
+        Assert.Throws<CommandException>(() => f.Run("structure.placeFrame", new JsonObject { ["typeId"] = id, ["origin"] = new JsonArray(0.0, 0.0, 0.0) }));
+    }
+
+    [Fact]
     public void A_truss_repeats_at_a_spacing_and_its_profiles_change_with_its_keys_kept()
     {
         var f = F();

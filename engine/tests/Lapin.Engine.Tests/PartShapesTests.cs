@@ -338,7 +338,7 @@ public sealed class PartShapesTests
         Assert.Equal(Volume(f, solid) * 2, Volume(f, id), 3);
         // The same from a file.
         var text = (string)f.Session.Query("studio.exportPart", O(("id", part)))!["text"]!;
-        Assert.NotNull(f.Run("studio.importPart", O(("text", text)))!["id"]);
+        Assert.NotNull(f.Run("library.import", O(("text", text)))!["id"]);
     }
 
     [Fact]

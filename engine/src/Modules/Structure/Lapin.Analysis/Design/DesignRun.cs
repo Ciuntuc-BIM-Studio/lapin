@@ -17,6 +17,8 @@ public sealed record MemberDesign(int Index, string Id, string SourceId, string 
     public LengthsInfo? Lengths { get; init; }
     /// <summary>The standard it was checked by, as the results name it (docs/plan-aci-aisc.md §2).</summary>
     public string? Standard { get; init; }
+    /// <summary>A column whose axial check could not be made (a mechanism), so its longitudinal steel is unknown.</summary>
+    public bool Unverified => Checks.Any(c => c is { Key: "concrete.column", Done: false });
     public Check? Governing
     {
         get
@@ -25,7 +27,9 @@ public sealed record MemberDesign(int Index, string Id, string SourceId, string 
             // but does not fail the member over it.
             var calcDone = Checks.Any(c => c.Key == "concrete.deflectionCalc" && c.Done);
             var done = Checks.Where(c => c.Done && !(calcDone && c.Key == "concrete.deflection")).ToList();
-            return (done.Count > 0 ? done.MaxBy(c => c.Utilisation) : Checks.MaxBy(c => c.Utilisation));
+            var worst = done.Count > 0 ? done.MaxBy(c => c.Utilisation) : Checks.MaxBy(c => c.Utilisation);
+            // With no axial check the member is not verified, unless another check already fails it.
+            return Unverified && !(worst?.Utilisation > 1 + 1e-9) ? Checks.First(c => c is { Key: "concrete.column", Done: false }) : worst;
         }
     }
     public double Utilisation => Governing?.Utilisation ?? 0;
@@ -36,14 +40,25 @@ public sealed record MemberDesign(int Index, string Id, string SourceId, string 
 /// asked (and, for concrete, only shown), and the lengths of the design set that governs its buckling check (or its most
 /// compressed one): about each axis the one used, where it came from and the αcr one.
 /// </summary>
-public sealed record LengthsInfo(double KLy, double KLz, string HowY, string HowZ, bool FromAlpha, bool Informative, SetLengths? Set, string? Combination, string? CombinationName);
+public sealed record LengthsInfo(double KLy, double KLz, string HowY, string HowZ, bool FromAlpha, bool Informative, SetLengths? Set, string? Combination, string? CombinationName)
+{
+    /// <summary>A concrete column's l0 from its end restraints (5.8.3.2), which it takes instead of k·L; null otherwise.</summary>
+    public UsedLength? UsedY { get; init; }
+    public UsedLength? UsedZ { get; init; }
+}
 
 /// <summary>A concrete slab's or wall's reinforcement (m²/m at each node, four layers) and its checks.</summary>
 public sealed record SurfaceDesign(string Group, string SourceId, string Name, string Kind, string Material, string? StoreyId, int[] Nodes, double[][] Layers, List<Check> Checks, List<string> Notes)
 {
+    /// <summary>A flat slab's virtual frames (Annex I), a reading beside the checks; null for a surface that is not one.</summary>
+    public FlatSlabResult? Frames { get; init; }
     public static readonly string[] LayerNames = ["asxBottom", "asyBottom", "asxTop", "asyTop"];
+    /// <summary>False for a slab with no effective depth to design the bars at: its layers are zeros that mean nothing, and its summary says not verified rather than 0 and ok.</summary>
+    public bool Designed { get; init; } = true;
     public Check? Governing => Checks.Where(c => c.Done).MaxBy(c => c.Utilisation);
     public double Utilisation => Governing?.Utilisation ?? 0;
+    /// <summary>Whether the surface was verified at all: designed, and at least one of its checks complete.</summary>
+    public bool Done => Designed && Checks.Any(c => c.Done);
 }
 
 /// <summary>
@@ -167,9 +182,23 @@ public sealed class DesignRun
         catch (CommandException ex) { Notes.Add(ex.Message); }
         try { CheckFootings(m, project); }
         catch (CommandException ex) { Notes.Add(ex.Message); }
+        try { CheckGlobalSecondOrder(m, project); }
+        catch (CommandException ex) { Notes.Add(ex.Message); }
         try { Practices(m); }
         catch (CommandException ex) { Notes.Add(ex.Message); }
         Ms = sw.Elapsed.TotalMilliseconds;
+    }
+
+    List<GlobalSecondOrder.Row> _secondOrder = [];
+
+    /// <summary>EN 1992-1-1 5.8.3.3 on the whole building; ACI 318 has its own stability index, which is not computed.</summary>
+    void CheckGlobalSecondOrder(IModelView m, JsonObject? project)
+    {
+        if (DesignStandards.ConcreteOf(project).Key == DesignStandards.Aci318) return;
+        _secondOrder = GlobalSecondOrder.Rows(Run, _concreteNdp, id => MaterialOf(m, id)?.Mat);
+        var over = _secondOrder.Where(r => r.Check.Done && r.Check.Utilisation > 1 + 1e-9).ToList();
+        if (over.Count > 0)
+            Notes.Add($"{over[0].Check.Clause}: second-order effects may not be ignored along {string.Join(" and ", over.Select(r => r.Direction))}, FV,Ed being over eq. (5.18)'s limit: take them into the design (5.8.2(6)); the column checks here assume a braced frame.");
     }
 
     SteelNdp _steelNdp = SteelNdp.RecommendedProfile;
@@ -239,6 +268,16 @@ public sealed class DesignRun
         // How many bars and shells meet at each node.
         var at = new Dictionary<int, int>();
         foreach (var e in members) { at[e.I] = at.GetValueOrDefault(e.I) + 1; at[e.J] = at.GetValueOrDefault(e.J) + 1; }
+        // The vertical bars by the node they rise from, for a column to find the one standing on its top without searching them all.
+        var risingFrom = new Dictionary<int, List<int>>();
+        for (var o = 0; o < members.Count && o < sp.Frames.Count; o++)
+        {
+            var q = members[o];
+            if (Math.Abs((q.Pj - q.Pi).Normalized().Z) <= Math.Sqrt(0.5)) continue;
+            var lower = q.Pi.Z <= q.Pj.Z ? q.I : q.J;
+            if (!risingFrom.TryGetValue(lower, out var list)) risingFrom[lower] = list = [];
+            list.Add(o);
+        }
         var shellNodes = p.Shells.SelectMany(s => s.Nodes).ToHashSet();
         var slabNodes = sp.Model.Shells.Where(s => s.Source.Kind == "slab").SelectMany(s => s.Nodes).ToHashSet();
         var serviceDefault = (int)(DesignSettings.Num(project, "serviceClass") ?? 1);
@@ -248,6 +287,8 @@ public sealed class DesignRun
         var steelStd = DesignStandards.SteelOf(project);
         var unchecked_ = new HashSet<string>();
         var alphaMembers = 0;
+        var unbracedDirs = Unbraced(sp);
+        EndRestraints? restraints = null;
         _whole ??= members.Select((x, i) => (x, i)).GroupBy(t => sp.Frames[t.i].Source.SourceId).ToDictionary(g => g.Key, g => g.Sum(t => t.x.L));
         for (var k = 0; k < members.Count && k < sp.Frames.Count; k++)
         {
@@ -270,6 +311,13 @@ public sealed class DesignRun
                 if (p.Held[node] is { } h) return h[3] && h[4] && h[5] ? End.Fixed : End.Pinned;
                 return at.GetValueOrDefault(node) <= 1 && !shellNodes.Contains(node) ? End.Free : End.Joined;
             }
+            // Whether another column stands on this piece's top: a vertical bar of another element that rises from its top node.
+            bool ColumnStandsAbove(int index)
+            {
+                var id = sp.Frames[index].Source.SourceId;
+                var top = members[index].Pj.Z >= members[index].Pi.Z ? members[index].J : members[index].I;
+                return risingFrom.TryGetValue(top, out var above) && above.Any(o => o != index && sp.Frames[o].Source.SourceId != id);
+            }
             // The span a buckling or a lateral torsional length is taken over: the piece, or more where a support placed on the bar holds
             // nothing across it (strong-axis buckling bends the bar along its local 2 axis, weak-axis buckling and lateral torsional
             // buckling along its local 3).
@@ -286,14 +334,44 @@ public sealed class DesignRun
             var (kz, hz) = Factor(4, spanZ);
             if (DesignSettings.Num(own, "ky") is { } oky) (ky, hy) = (oky, "k given");
             if (DesignSettings.Num(own, "kz") is { } okz) (kz, hz) = (okz, "k given");
-            var lcrY = DesignSettings.Num(own, "lcrY") ?? ky * spanY.Length;
-            var lcrZ = DesignSettings.Num(own, "lcrZ") ?? kz * spanZ.Length;
+            var bracing = DesignSettings.Bracing(project, own);
+            bool Sways(Vec3 deflects) => bracing == "unbraced" || bracing == "auto" && unbracedDirs.Contains(Math.Abs(deflects.X) >= Math.Abs(deflects.Y) ? "X" : "Y");
+            // 5.8.3.2: a concrete column's l0 from what restrains its ends, unless it is given or an end is free.
+            var restrainable = kind == "concrete" && vertical && concreteStd.Key != DesignStandards.Aci318;
+            UsedLength? FromRestraints(int r, (int First, int Last, double Length, double Offset) span, Vec3 deflects, double inertia, string factor, string length)
+            {
+                if (!restrainable || DesignSettings.Num(own, factor) != null || DesignSettings.Num(own, length) != null) return null;
+                var (first, last) = (members[span.First], members[span.Last]);
+                if (EndOf(first.I, first.ReleaseI[r]) == End.Free || EndOf(last.J, last.ReleaseJ[r]) == End.Free) return null;
+                restraints ??= new EndRestraints(sp, id => MaterialOf(m, id)?.Mat);
+                var d = deflects.Xy.Normalized();
+                double K(int node, bool released)
+                {
+                    if (released) return double.PositiveInfinity;
+                    var (stiffness, rigid) = restraints.At(node, d);
+                    if (rigid) return EffectiveLength.MinK;
+                    return stiffness > 0 ? Math.Max(EffectiveLength.MinK, e.E * inertia / span.Length / stiffness) : double.PositiveInfinity;
+                }
+                var (k1, k2) = (K(first.I, first.ReleaseI[r]), K(last.J, last.ReleaseJ[r]));
+                var sways = Sways(deflects);
+                var l0 = sways ? EffectiveLength.Unbraced(span.Length, k1, k2) : EffectiveLength.Braced(span.Length, k1, k2);
+                static string Said(double k) => double.IsPositiveInfinity(k) ? "∞" : Checks.F(k, "0.00");
+                return new UsedLength(l0, "restraints", $"{(sways ? "unbraced" : "braced")}, EN 1992-1-1 5.8.3.2(3) eq. {(sways ? "5.16" : "5.15")}: k1 = {Said(k1)}, k2 = {Said(k2)}");
+            }
+            var restraintY = FromRestraints(5, spanY, e.Ey, e.I33, "ky", "lcrY");
+            var restraintZ = FromRestraints(4, spanZ, e.Ez, e.I22, "kz", "lcrZ");
+            _unbracedColumns |= restraintY != null && Sways(e.Ey) || restraintZ != null && Sways(e.Ez);
+            var lcrY = DesignSettings.Num(own, "lcrY") ?? restraintY?.Lcr ?? ky * spanY.Length;
+            var lcrZ = DesignSettings.Num(own, "lcrZ") ?? restraintZ?.Lcr ?? kz * spanZ.Length;
             var cantilever = EndOf(e.I, false) == End.Free || EndOf(e.J, false) == End.Free;
             var restrained = !vertical && slabNodes.Contains(f.I) && slabNodes.Contains(f.J);
             var llt = DesignSettings.Num(own, "llt") ?? (restrained ? 0 : spanZ.Length);
             if (Math.Abs(spanY.Length - l) > 1e-9 || Math.Abs(spanZ.Length - l) > 1e-9)
                 notes.Add($"Cut at a support that holds nothing across it: the unbraced lengths run over {Checks.F(spanY.Length, "0.##")} m for the strong axis and {Checks.F(spanZ.Length, "0.##")} m for the weak axis and lateral torsional buckling, not this piece's {Checks.F(l, "0.##")} m (give lcrY, lcrZ or llt with analysis.setDesign to say otherwise).");
-            var lengths = $"Buckling lengths: strong axis {Checks.F(lcrY, "0.##")} m ({hy}), weak axis {Checks.F(lcrZ, "0.##")} m ({hz}); a braced frame assumed (a sway frame's k > 1 is the user's to give).";
+            var (howY, howZ) = (DesignSettings.Num(own, "lcrY") != null ? "given" : restraintY?.How ?? hy, DesignSettings.Num(own, "lcrZ") != null ? "given" : restraintZ?.How ?? hz);
+            var lengths = restraintY == null && restraintZ == null
+                ? $"Buckling lengths: strong axis {Checks.F(lcrY, "0.##")} m ({hy}), weak axis {Checks.F(lcrZ, "0.##")} m ({hz}); a braced frame assumed (a sway frame's k > 1 is the user's to give)."
+                : $"Buckling lengths: strong axis {Checks.F(lcrY, "0.##")} m ({howY}), weak axis {Checks.F(lcrZ, "0.##")} m ({howZ}). k at each end is the column's EI/l over the rotational stiffness of the cracked beams, slab strips, walls and supports there (at least 0.1), without the columns above or below (5.8.3.2(3) to (5)).";
             var fromAlpha = DesignSettings.FromAlpha(project, own);
             IReadOnlyDictionary<string, SetLengths>? bySet = null;
             if (fromAlpha && kind is "steel" or "timber" or "concrete")
@@ -340,6 +418,8 @@ public sealed class DesignRun
                     if (mm.Mat.Fc is not { } fc) { notes.Add(NoFck); checks = []; break; }
                     var c = cv with { Fck = fc.Value };
                     var column = src.Kind == "column" || vertical;
+                    var surface = (string?)own?["jointSurface"];
+                    if (column && surface != null) notes.Add("The joint between concretes (EN 1992-1-1 6.2.5) is checked on beams only.");
                     if (concreteStd.Key == DesignStandards.Aci318)
                     {
                         if (column)
@@ -349,9 +429,14 @@ public sealed class DesignRun
                             break;
                         }
                         (checks, need) = AciDesign.Check(AciBeamOf(m, project, own, src.SourceId, shape, l, fc.Value, k, e, cantilever, members, c.Ndp), sets);
+                        if (surface != null) checks.Add(new Check("concrete.joint", "Shear at the joint between concretes", "ACI 318-25 16.4", 0, [],
+                            "The joint is checked under EN 1992-1-1 6.2.5 only: ACI 318-25's horizontal shear (16.4) is not verified.", false));
                         break;
                     }
-                    var (sys, sk) = SystemOf(own, k, e, cantilever, members, c.Ndp);
+                    // After the ACI branch, which takes its cover from the project's setting or the rebar layout.
+                    var ownDiameters = OwnDiameters(m, src.SourceId, column);
+                    c = WithCover(c, project, slab: false, ownDiameters.Bar, ownDiameters.Stirrup);
+                    var (sys, sk, systemKey) = SystemOf(own, k, e, cantilever, members, c.Ndp);
                     var flange = column ? default : Flange(f, e, sys, members, sp.Model);
                     var endI = EndOf(e.I, e.ReleaseI[5]);
                     var endJ = EndOf(e.J, e.ReleaseJ[5]);
@@ -365,14 +450,33 @@ public sealed class DesignRun
                     else rootKnown = false;
                     var cm = new ConcreteMember(shape.Width, shape.Depth, l, column, c, lcrY, lcrZ, sk, sys)
                     {
-                        LengthsSource = lengths, Beff = flange.Beff, FlangeH1 = flange.Hf1, FlangeH2 = flange.Hf2, Flange1 = flange.Side1, Flange2 = flange.Side2,
+                        LengthsSource = lengths,
+                        FromRestraints = restraintY != null || restraintZ != null, Beff = flange.Beff, FlangeH1 = flange.Hf1, FlangeH2 = flange.Hf2, Flange1 = flange.Side1, Flange2 = flange.Side2,
                         SourceLength = _whole.GetValueOrDefault(src.SourceId, l),
                         CantileverFixedAtStart = fixedAtStart, CantileverRootKnown = rootKnown,
+                        SystemKey = systemKey, Partitions = (string?)own?[DesignSettings.PartitionsKey] == "yes", BendingSpan = spanY.Length,
                     };
                     var (pst, pbars) = Provided(m, src.SourceId, l);
-                    cm = cm with { ProvidedStirrups = pst, ProvidedBars = column ? pbars : null };
+                    // The starter bars are lapped only where the column's bars go on into one above (the type's starter bars always, auto where a
+                    // column stands on this one's top); hooks end them, and so does auto at the top storey, where there is no lap to compare with.
+                    var laps = column && pbars is { } && (pbars.Top == "starter" || (pbars.Top == "auto" && ColumnStandsAbove(k)));
+                    var (modelledBottom, modelledTop, _, _) = column ? default : ModelledBars(m, src.SourceId);
+                    cm = cm with
+                    {
+                        ProvidedStirrups = pst, ProvidedBars = column ? pbars?.Area : null,
+                        ProvidedBarDiameter = column ? pbars?.Diameter : null, ProvidedBarsPerFace = column ? pbars?.PerFace : null, ProvidedLap = laps ? pbars!.Lap : null,
+                        ProvidedBottom = modelledBottom, ProvidedTop = modelledTop,
+                        Joint = column ? null : JointOf(m, own, shape.Width, fc.Value, f, e, sp.Model),
+                    };
+                    var asked = FireResistanceAsked(own, project);
+                    if (!column && asked >= 90) cm = cm with { ContinuousSpan = ContinuousSpan(own, k) };
+                    if (ConcreteMembers.NoDepth(cm) is { } shallow)
+                    {
+                        checks = shallow;
+                        break;
+                    }
                     List<ForceSet> quasi = column ? [] : Run.MemberQuasiPermanentForces(k);
-                    (checks, need) = ConcreteMembers.Check(cm, sets, quasi, DesignSettings.Exposure(project));
+                    (checks, need) = ConcreteMembers.Check(cm, sets, quasi, DesignSettings.Exposure(project), asked);
                     if (ConcreteMembers.LeverArmRatio(cm, sets) is { } arm)
                         _bestPracticeMeasures.Add(new BestPracticeRuleSection.Measure("concrete.leverArm", src.SourceId, src.Name, arm.Ratio, arm.Set.Key, arm.Set.Name,
                             arm.AsMinGoverns ? AsMinGoverns : null));
@@ -412,13 +516,14 @@ public sealed class DesignRun
                 ?? (sets.Count > 0 ? sets.Where(x => !x.Seismic).DefaultIfEmpty(sets[0]).MaxBy(x => x!.Compression)!.Key : null);
             SetLengths? shown = bySet != null && shownKey != null && bySet.TryGetValue(shownKey, out var sl) ? sl : null;
             if (informative && shown != null && (shown.Y.FromAlpha != null || shown.Z.FromAlpha != null))
-                notes.Add($"From αcr (shown only, not used): l0 {(shown.Y.FromAlpha is { } ay ? Checks.F(ay, "0.##") + " m" : "–")} about the strong axis, {(shown.Z.FromAlpha is { } az ? Checks.F(az, "0.##") + " m" : "–")} about the weak one, under „{sets.First(x => x.Key == shownKey).Name}”: the analysis' EI is uncracked, and EN 1992-1-1 5.8.3.2 gives l0 by its own formulae (the checks keep k·L).");
+                notes.Add($"From αcr (shown only, not used): l0 {(shown.Y.FromAlpha is { } ay ? Checks.F(ay, "0.##") + " m" : "–")} about the strong axis, {(shown.Z.FromAlpha is { } az ? Checks.F(az, "0.##") + " m" : "–")} about the weak one, under „{sets.First(x => x.Key == shownKey).Name}”: the analysis' EI is uncracked, and EN 1992-1-1 5.8.3.2 gives l0 by its own formulae (the checks keep {(restraintY != null || restraintZ != null ? "those" : "k·L")}).");
             Members.Add(new MemberDesign(k, e.Id, src.SourceId, src.Name, kind, mm.Mat.Grade, src.Kind, storey, checks, need, notes)
             {
                 Standard = kind switch { "steel" => steelStd.Label, "concrete" => concreteStd.Label, _ => "SR EN 1995-1-1" },
-                Lengths = new LengthsInfo(lcrY, lcrZ, DesignSettings.Num(own, "lcrY") != null ? "given" : hy, DesignSettings.Num(own, "lcrZ") != null ? "given" : hz, bySet != null, informative && bySet != null,
-                    informative ? (shown == null ? null : new SetLengths(Informed(shown.Y, lcrY), Informed(shown.Z, lcrZ), shown.Text)) : shown,
-                    shown != null ? shownKey : null, shown != null ? sets.First(x => x.Key == shownKey).Name : null),
+                Lengths = new LengthsInfo(DesignSettings.Num(own, "lcrY") ?? ky * spanY.Length, DesignSettings.Num(own, "lcrZ") ?? kz * spanZ.Length,
+                    DesignSettings.Num(own, "lcrY") != null ? "given" : hy, DesignSettings.Num(own, "lcrZ") != null ? "given" : hz, bySet != null, informative && bySet != null,
+                    informative ? (shown == null ? null : new SetLengths(Informed(shown.Y, lcrY, restraintY), Informed(shown.Z, lcrZ, restraintZ), shown.Text)) : shown,
+                    shown != null ? shownKey : null, shown != null ? sets.First(x => x.Key == shownKey).Name : null) { UsedY = restraintY, UsedZ = restraintZ },
             });
         }
         Sway(sp);
@@ -429,9 +534,54 @@ public sealed class DesignRun
 
     bool _prepared;
     Dictionary<string, double>? _whole;
+    /// <summary>A concrete column took eq. 5.16's unbraced length (<see cref="Sway"/> says so).</summary>
+    bool _unbracedColumns;
+    ILookup<int, int>? _barsAtNode;
+    HashSet<int>? _carried;
 
-    /// <summary>A concrete member's αcr length beside the k·L it keeps (shown only, §14.24).</summary>
-    static UsedLength Informed(UsedLength u, double kL) => new(kL, "k", "EN 1992-1-1 5.8.3.2: l0 by its own rules; the αcr one shown only", u.FromAlpha, u.Alpha, u.Mode);
+    /// <summary>
+    /// For the piece of a continuous beam at a support the beam runs on over (a support, a column, a wall, with another bar in line
+    /// beyond it): the span it belongs to between carriers, its pieces joined across the nodes nothing carries (another beam framing
+    /// in). Null for every other piece, whose own steel is not that support's. A bar's span system overrides what the model shows: a
+    /// piece at any carrier for an end or interior span, none otherwise.
+    /// </summary>
+    double? ContinuousSpan(JsonObject? own, int k)
+    {
+        var sp = Run.Problem;
+        var members = sp.Members;
+        _barsAtNode ??= members.SelectMany((x, i) => new[] { (Node: x.I, i), (Node: x.J, i) }).ToLookup(t => t.Node, t => t.i);
+        // What carries: a support's node, and a node of a column (a bar nearer upright than level) or of a wall.
+        _carried ??= Enumerable.Range(0, sp.Problem.Held.Count).Where(n => sp.Problem.Held[n] != null)
+            .Concat(members.Where(x => Math.Abs((x.Pj - x.Pi).Normalized().Z) > Math.Sqrt(0.5)).SelectMany(x => new[] { x.I, x.J }))
+            .Concat(sp.Problem.Shells.Where(s => sp.Surfaces.TryGetValue(s.Group ?? "", out var surface) && surface.Kind == "wall").SelectMany(s => s.Nodes))
+            .ToHashSet();
+        var dir = (members[k].Pj - members[k].Pi).Normalized();
+        int? Beyond(int piece, int node) => _barsAtNode[node].Where(i => i != piece && Math.Abs(Vec3.Dot((members[i].Pj - members[i].Pi).Normalized(), dir)) > 0.99)
+            .Select(i => (int?)i).FirstOrDefault();
+        var (length, continuous, reaches) = (members[k].L, false, false);
+        foreach (var start in new[] { members[k].I, members[k].J })
+        {
+            var (piece, node) = (k, start);
+            if (_carried.Contains(node))
+            {
+                reaches = true;
+                continuous |= Beyond(k, node) != null;
+            }
+            while (!_carried.Contains(node) && Beyond(piece, node) is { } next)
+            {
+                piece = next;
+                node = members[piece].I == node ? members[piece].J : members[piece].I;
+                length += members[piece].L;
+            }
+        }
+        if ((string?)own?["system"] is { } given) continuous = given is "end" or "interior";
+        return reaches && continuous ? length : null;
+    }
+
+    /// <summary>A concrete member's αcr length beside the length it keeps (shown only, §14.24).</summary>
+    static UsedLength Informed(UsedLength u, double used, UsedLength? restraints) => restraints != null
+        ? restraints with { FromAlpha = u.FromAlpha, Alpha = u.Alpha, Mode = u.Mode }
+        : new(used, "k", "EN 1992-1-1 5.8.3.2: l0 by its own rules; the αcr one shown only", u.FromAlpha, u.Alpha, u.Mode);
 
     /// <summary>
     /// A member's lengths in each design set from the structure's buckling (§14.24, <see cref="BucklingLengthRule"/>): the set's
@@ -477,7 +627,9 @@ public sealed class DesignRun
     void Sway(StructuralProblem sp)
     {
         var unbraced = Unbraced(sp);
-        if (unbraced.Count > 0)
+        if (unbraced.Count > 0 && _unbracedColumns)
+            Notes.Add($"No wall or bracing along {string.Join(" and ", unbraced)}: the frame looks unbraced (sway) that way. Concrete columns with no free end and no k or length of their own take EN 1992-1-1 eq. 5.16's unbraced lengths there unless set braced (analysis.setDesign bracing). Other buckling lengths assume a braced frame unless taken from αcr; give them their own (k > 1, analysis.setDesign ky / kz or lcrY / lcrZ).");
+        else if (unbraced.Count > 0)
             Notes.Add(Members.Any(x => x.Lengths?.FromAlpha == true && !x.Lengths.Informative)
                 ? $"No wall or bracing along {string.Join(" and ", unbraced)}: the frame looks unbraced (sway) that way; the members with their lengths from αcr take the sway modes (§14.24), the others assume a braced frame (k > 1 theirs to give, analysis.setDesign)."
                 : $"No wall or bracing along {string.Join(" and ", unbraced)}: the frame looks unbraced (sway) that way. The buckling lengths assume a braced frame; give the columns' own (k > 1, analysis.setDesign ky / kz or lcrY / lcrZ).");
@@ -525,10 +677,46 @@ public sealed class DesignRun
     }
 
     /// <summary>
+    /// The diameters a member's own reinforcement gives: its type's stirrups when they are on, and its largest bar (a column's, from
+    /// its type's column bars, or a beam's, from the bars modelled on its faces); null for what the model does not give.
+    /// </summary>
+    (double? Bar, double? Stirrup) OwnDiameters(IModelView m, string sourceId, bool column)
+    {
+        double? bar = null, stirrup = null;
+        if (m.RelatingOf(sourceId, IfcClass.RelDefinesByType) is { } type)
+        {
+            if (type.Attrs[StirrupLayout.Key] is JsonObject s && StirrupLayout.From(s) is { Enabled: true } sl) stirrup = sl.Diameter;
+            if (column && type.Attrs[ColumnBarLayout.Key] is JsonObject b && ColumnBarLayout.From(b) is { Enabled: true } bl) bar = bl.Diameter;
+        }
+        if (!column)
+        {
+            var modelled = ModelledBars(m, sourceId);
+            bar = modelled.BottomBar is { } bb ? Math.Max(bb, modelled.TopBar ?? 0) : modelled.TopBar;
+        }
+        return (bar, stirrup);
+    }
+
+    /// <summary>
+    /// The values with the cover to the stirrups that EN 1992-1-1 4.4.1 derives for this concrete when the project asks for it
+    /// (<c>coverFrom: design</c>), said once in the run's notes; the project's own cover when it does not, or when cmin,dur is neither
+    /// given nor in Table 4.4N (the note says so).
+    /// </summary>
+    ConcreteValues WithCover(ConcreteValues c, JsonObject? project, bool slab, double? bar = null, double? stirrup = null)
+    {
+        // cmin,b is the bond of the member's own bars and stirrups where the model gives them; the project's diameters stand for the rest.
+        // The effective depth keeps the project's, as it does when the cover is the setting's.
+        if (CoverDesign.Basis(project, c.Ndp, bar ?? c.Bar, stirrup ?? c.Stirrup) is not { } basis) return c;
+        var r = CoverDesign.Design(basis, c.FckMpa, slab);
+        var note = CoverDesign.Describe(basis, r, c.FckMpa, c.Cover);
+        if (!Notes.Contains(note)) Notes.Add(note);
+        return r.Why is null ? c with { Cover = r.Specified } : c;
+    }
+
+    /// <summary>
     /// The project's concrete values (analysis.setDesign): its NDP profile's values, with fyk, the cover and diameters, γc, γs and
     /// αcc the project's own when given; the profile defaults to EN 1992-1-1's recommended values.
     /// </summary>
-    static ConcreteValues Values(IModelView m, JsonObject? project)
+    internal static ConcreteValues Values(IModelView m, JsonObject? project)
     {
         var ndp = ConcreteNdp.Of(m, DesignSettings.Choice(project, ConcreteNdp.Key, ConcreteNdp.NamesFor(m)));
         var d = new ConcreteValues(25e6) { Ndp = ndp };
@@ -611,12 +799,24 @@ public sealed class DesignRun
     }
 
     /// <summary>
-    /// The plan rings (outsides anticlockwise, holes clockwise) of the slabs at the level of a point, whose plan reaches it; null
-    /// when no slab is there.
+    /// A beam's joint as its design values give it (analysis.setDesign jointSurface and jointWidth, the web's width unless
+    /// given), with the fck of the weaker of its own concrete and the slabs' it carries (6.2.5(1)).
     /// </summary>
-    static List<(List<Vec2[]> Rings, double Hf)>? LevelSlab(AnalyticalModel model, Vec2 at, double z)
+    BeamJoint? JointOf(IModelView m, JsonObject? own, double bw, double fck, AFrame f, FrameElement e, AnalyticalModel model)
     {
-        var found = new List<(List<Vec2[]>, double)>();
+        if ((string?)own?["jointSurface"] is not { } surface || !JointShear.Surfaces.Contains(surface)) return null;
+        foreach (var slab in LevelSlab(model, (e.Pi.Xy + e.Pj.Xy) * 0.5, f.I.At.Z) ?? [])
+            if (MaterialOf(m, slab.MaterialId) is { } sm && sm.Mat.Kind == "concrete" && sm.Mat.Fc is { } fc) fck = Math.Min(fck, fc.Value);
+        return new BeamJoint(surface, DesignSettings.Num(own, "jointWidth") ?? bw, fck);
+    }
+
+    /// <summary>
+    /// The plan rings (outsides anticlockwise, holes clockwise) of the slabs at the level of a point, whose plan reaches it, each
+    /// with its thickness and material; null when no slab is there.
+    /// </summary>
+    static List<(List<Vec2[]> Rings, double Hf, string? MaterialId)>? LevelSlab(AnalyticalModel model, Vec2 at, double z)
+    {
+        var found = new List<(List<Vec2[]>, double, string?)>();
         foreach (var s in model.Shells.GroupBy(s => s.Source.SourceId).Select(g => g.First().Source))
         {
             if (s.Kind != "slab" || s.Outline is not { Count: >= 3 } outline || Math.Abs(s.Z + Vec2.Dot(s.Gradient, at) - z) > 0.02) continue;
@@ -626,14 +826,14 @@ public sealed class DesignRun
             if (Polygon2.Inside(slab, at) || Polygon2.Inside(slab, at + new Vec2(0.03, 0)) || Polygon2.Inside(slab, at - new Vec2(0.03, 0))
                 || Polygon2.Inside(slab, at + new Vec2(0, 0.03)) || Polygon2.Inside(slab, at - new Vec2(0, 0.03)))
             {
-                found.Add((slab, s.Thickness));
+                found.Add((slab, s.Thickness, s.MaterialId));
             }
         }
         return found.Count > 0 ? found : null;
     }
 
     /// <summary>The span/depth system (Table 7.4N): given, or from its ends (a free end a cantilever; an end continuing into another beam in line).</summary>
-    static (string Name, double K) SystemOf(JsonObject? own, int k, FrameElement e, bool cantilever, List<FrameElement> members, ConcreteNdp ndp)
+    static (string Name, double K, string Key) SystemOf(JsonObject? own, int k, FrameElement e, bool cantilever, List<FrameElement> members, ConcreteNdp ndp)
     {
         var given = (string?)own?["system"];
         if (given != null) return Sys(given);
@@ -643,10 +843,10 @@ public sealed class DesignRun
             .Any(x => Math.Abs(Vec3.Dot((x.Pj - x.Pi).Normalized(), dir)) > 0.9);
         var n = (Continues(e.I, e.ReleaseI[5]) ? 1 : 0) + (Continues(e.J, e.ReleaseJ[5]) ? 1 : 0);
         return Sys(n == 2 ? "interior" : n == 1 ? "end" : "simple");
-        (string, double) Sys(string s) => s switch
+        (string, double, string) Sys(string s) => s switch
         {
-            "cantilever" => ("cantilever", ndp.KOf(s)), "end" => ("end span of a continuous beam", ndp.KOf(s)), "interior" => ("interior span", ndp.KOf(s)),
-            "flat" => ("flat slab", ndp.KOf(s)), _ => ("simply supported", ndp.KOf(s)),
+            "cantilever" => ("cantilever", ndp.KOf(s), s), "end" => ("end span of a continuous beam", ndp.KOf(s), s), "interior" => ("interior span", ndp.KOf(s), s),
+            "flat" => ("flat slab", ndp.KOf(s), s), _ => ("simply supported", ndp.KOf(s), "simple"),
         };
     }
 
@@ -654,14 +854,14 @@ public sealed class DesignRun
     /// What the element's type provides (the rebar module's settings on it, read as it lays them): the stirrups' Asw/s zone by zone
     /// over the bar's length <paramref name="l"/>, and a column's bars.
     /// </summary>
-    static (IReadOnlyList<StirrupZone>? Stirrups, double? Bars) Provided(IModelView m, string sourceId, double l)
+    static (IReadOnlyList<StirrupZone>? Stirrups, ColumnBarLayout? Bars) Provided(IModelView m, string sourceId, double l)
     {
         if (m.RelatingOf(sourceId, IfcClass.RelDefinesByType) is not { } type) return (null, null);
         IReadOnlyList<StirrupZone>? st = null;
-        double? bars = null;
+        ColumnBarLayout? bars = null;
         if (type.Attrs[StirrupLayout.Key] is JsonObject s && StirrupLayout.From(s) is { Enabled: true } sl)
-            st = sl.Along(l).Where(z => z.Step > 0).Select(z => new StirrupZone(z.From, z.To, sl.AswS(z.Step))).ToList();
-        if (type.Attrs[ColumnBarLayout.Key] is JsonObject b && ColumnBarLayout.From(b) is { Enabled: true } bl) bars = bl.Area;
+            st = sl.Along(l).Where(z => z.Step > 0).Select(z => new StirrupZone(z.From, z.To, sl.AswS(z.Step), z.Step)).ToList();
+        if (type.Attrs[ColumnBarLayout.Key] is JsonObject b && ColumnBarLayout.From(b) is { Enabled: true } bl) bars = bl;
         return (st is { Count: > 0 } ? st : null, bars);
     }
 
@@ -681,8 +881,7 @@ public sealed class DesignRun
         var bar = DesignSettings.Num(project, "bar") ?? 0.016;
         double D(double? dia) => shape.Depth - (cover + stirrup + (dia ?? bar) / 2);
         var zones = layout?.Along(l).Where(z => z.Step > 0).Select(z => new AciStirrupZone(z.From, z.To, layout.AswS(z.Step), z.Step)).ToList();
-        var (sys, _) = SystemOf(own, k, e, cantilever, members, ndp);
-        var system = sys switch { "cantilever" => "cantilever", "end span of a continuous beam" => "end", "interior span" => "interior", "flat slab" => "flat", _ => "simple" };
+        var (_, _, system) = SystemOf(own, k, e, cantilever, members, ndp);
         return new AciBeam(shape.Width, shape.Depth, l, fc, fy, fy, D(bars.BottomBar), D(bars.TopBar))
         {
             System = system, BottomProvided = bars.Bottom, TopProvided = bars.Top, Stirrups = zones is { Count: > 0 } ? zones : null, Cover = layout?.Cover,
@@ -692,13 +891,25 @@ public sealed class DesignRun
     Dictionary<string, List<Entity>>? _barsByHost;
 
     /// <summary>
+    /// The bars hosted by a beam or slab, by host, cached for this run's model revision, each bar once across any one section. Two kinds of
+    /// entity keep a bar's host, layer, diameter and counts without being steel beside it: a copy made by <c>rebar.duplicateAs</c>, which only
+    /// stands for the bar already in place, and the second piece of a bar <c>rebar.split</c> cut, which continues the first end to end (it is
+    /// the one carrying a lap offset). The first piece stands for the bar, as a section away from the lap sees it.
+    /// </summary>
+    List<Entity>? BarsOf(IModelView m, string sourceId)
+    {
+        _barsByHost ??= m.OfClass("LapinRebar").Where(b => b.Str("host") is { Length: > 0 } && b.Str("original") == null && !(b.NumOrNull("lapOffset") is { } lo && Math.Abs(lo) > 1e-9))
+            .GroupBy(b => b.Str("host")!).ToDictionary(g => g.Key, g => g.ToList());
+        return _barsByHost.GetValueOrDefault(sourceId);
+    }
+
+    /// <summary>
     /// The bars the rebar module models on a beam's faces (<c>LapinRebar</c> hosted by it, layer Top or Bottom): each face's area
     /// (m², the bars × their copies across, as if all cross one section) and its largest diameter; null for a face without bars.
     /// </summary>
     (double? Bottom, double? Top, double? BottomBar, double? TopBar) ModelledBars(IModelView m, string sourceId)
     {
-        _barsByHost ??= m.OfClass("LapinRebar").Where(b => b.Str("host") is { Length: > 0 }).GroupBy(b => b.Str("host")!).ToDictionary(g => g.Key, g => g.ToList());
-        if (!_barsByHost.TryGetValue(sourceId, out var list)) return (null, null, null, null);
+        if (BarsOf(m, sourceId) is not { } list) return (null, null, null, null);
         (double? Area, double? Bar) Face(string layer)
         {
             double area = 0, dia = 0;
@@ -815,7 +1026,7 @@ public sealed class DesignRun
                 nodal ??= Run.UlsShellNodal();
                 // A roof's planes are one source and one surface; any plane that rises takes the whole deck out of the rib checks.
                 var sloping = sp.Model.Shells.Any(x => x.Source.SourceId == info.SourceId && x.Source.Gradient.Length > 1e-6);
-                Surfaces.Add(Reinforcement(m, rebarCover, g, info, cv with { Fck = fc.Value }, storey, shells, keys, nodal, sets, srcShell?.Source, sloping));
+                Surfaces.Add(Reinforcement(m, rebarCover, g, info, WithCover(cv with { Fck = fc.Value }, project, slab: info.Kind == "slab", SlabSets(m, info.SourceId).Select(x => x.NumOrNull("diameter")).Max()), storey, shells, keys, nodal, sets, srcShell?.Source, sloping));
             }
         }
         foreach (var (kind, names) in unchecked_)
@@ -1130,6 +1341,10 @@ public sealed class DesignRun
             { Combination = combos[w.Combo].Key, CombinationName = combos[w.Combo].Name, X = 0 };
     }
 
+    /// <summary>The fire resistance R (minutes) an element must hold: its own, else the project's; 0 where neither asks one.</summary>
+    static int FireResistanceAsked(JsonObject? own, JsonObject? project) =>
+        (int)Math.Ceiling(DesignSettings.Num(own, "fireResistance") ?? DesignSettings.Num(project, "fireResistance") ?? 0);
+
     SurfaceDesign Reinforcement(IModelView m, double rebarCover, string g, (string SourceId, string Name, string Kind, Vec3 Normal) info, ConcreteValues c, string? storey, List<int> shells,
         (string Group, int Node)[] keys, List<ShellForces[]> nodal, List<(string Key, string Name, List<(int Case, double Factor)> Terms)> sets, AnalyticalShell? source, bool sloping)
     {
@@ -1141,7 +1356,18 @@ public sealed class DesignRun
         var (dx, dy) = (t - c.Edge, t - c.Edge - c.Bar);
         var slab = info.Kind == "slab";
         var notes = new List<string>();
+        var fire = FireResistanceAsked(DesignSettings.Element(m, info.SourceId), DesignSettings.Project(m));
         var asMin = slab ? ConcreteDesign.MinAs(1, dx, c) : 0.001 * t;
+        // A wall's local x is horizontal. A profile's share of Ac is both faces together, so half goes in each. By height, a node's share
+        // is the wall's own (9.21's reduced one in the upper part, where the profile states it): its z above the lowest node of the wall.
+        var zBase = nodes.Length > 0 ? nodes.Min(n => p.Nodes[n].Z) : 0;
+        var wallHeight = nodes.Length > 0 ? nodes.Max(n => p.Nodes[n].Z) - zBase : 0;
+        var wallShares = nodes.Select(n => slab ? null : ConcreteDesign.WallHorizontalMinAt(t, c, p.Nodes[n].Z - zBase, wallHeight)).ToArray();
+        var wallHorizontal = wallShares.Select(s => s / 2 ?? Math.Max(0.25 * asMin, 0.0005 * t)).ToArray();
+        var reducedNote = !slab && c.Ndp.WallHorizontalRatioReduced is { } reducedShare && wallHeight > 2.5 && wallShares.Any(s => s is not null)
+            ? $" Above {Checks.F(Math.Max(wallHeight / 2, 2.5), "0.0")} m, half the wall or 2.5 m whichever is higher, the least share is the reduced {Checks.F(reducedShare, "0.###")} Ac (the Spanish guide's eq. 9.21, Figure 9.5.2.a); "
+              + "the reduction between vertical joints closer than 7.5 m is not checked, since no joints are modelled."
+            : "";
         var fyd = c.Fyd;
         var (worstV, worstVAt, worstVSet) = (0.0, -1, -1);
         var (worstC, worstCAt, worstCSet) = (0.0, -1, -1);
@@ -1159,6 +1385,8 @@ public sealed class DesignRun
                     ? RibbedSlab.DesignTwoWay(ribs.First, second, ribs.SecondSpan, c, nodes, idx, supported, nodal, combos)
                     : RibbedSlab.Design(ribs.First, c, nodes, idx, supported, nodal, combos);
                 ribChecks.AddRange(RibRowsNotVerified(c, nodes));
+                if (fire > 0)
+                    ribChecks.Add(FireResistance.RibbedFloor(c, fire, Math.Min(ribs.First.Section.Width, ribs.Second?.Width ?? ribs.First.Section.Width), ribs.First.Section.Flange, ribs.Second != null));
                 var ribNotes = new List<string>
                 {
                     ribs.Second != null
@@ -1174,7 +1402,10 @@ public sealed class DesignRun
             }
             if (ribNote != null) notes.Add(ribNote);
         }
-        for (var j = 0; j < idx.Length; j++)
+        // A slab no deeper than its cover and bars (the cover from the design, 4.4.1, can take it all) has no effective depth to design
+        // the bars or check the shear at: the rows stay, not verified, where bars of zero area and a shear that passes would say it is fine.
+        var noDepth = slab && (dx <= 1e-6 || dy <= 1e-6);
+        for (var j = 0; j < (noDepth ? 0 : idx.Length); j++)
         {
             for (var si = 0; si < nodal.Count; si++)
             {
@@ -1199,16 +1430,28 @@ public sealed class DesignRun
                 }
                 for (var l = 0; l < 4; l++) layers[l][j] = Math.Max(layers[l][j], a[l]);
             }
-            for (var l = 0; l < 4; l++) layers[l][j] = Math.Max(layers[l][j], slab ? asMin : l % 2 == 1 ? asMin : Math.Max(0.25 * asMin, 0.0005 * t));
+            for (var l = 0; l < 4; l++) layers[l][j] = Math.Max(layers[l][j], slab || l % 2 == 1 ? asMin : wallHorizontal[j]);
         }
         var checks = new List<Check>();
         var max = layers.Select(x => x.Length > 0 ? x.Max() : 0).ToArray();
         var asMax = 0.04 * t;
-        checks.Add(new Check("concrete.shellBars", slab ? "Slab reinforcement (Wood–Armer)" : "Wall reinforcement (simplified)", slab ? $"{c.Ndp.Norm} 6.1, 9.3.1.1" : $"{c.Ndp.Norm} 9.6",
-            Math.Max(max[0] + max[2], max[1] + max[3]) / asMax,
-            [new("as,x bottom", max[0] * 1e4, "cm²/m"), new("as,y bottom", max[1] * 1e4, "cm²/m"), new("as,x top", max[2] * 1e4, "cm²/m"), new("as,y top", max[3] * 1e4, "cm²/m"), new("as,min", asMin * 1e4, "cm²/m")],
-            slab ? "Wood–Armer's moments at each node (the patch-recovered values), the rectangular block on a metre's strip; utilisation: the bars needed over 0.04 Ac."
-                 : "Each face's bars from n/2 ± m/z (n tension positive, z the bars' lever arm); bottom: the face away from the wall's normal; minimum 9.6.2 / 9.6.3."));
+        if (noDepth)
+        {
+            var depths = new Shown[] { new("dx", dx * 1000, "mm"), new("dy", dy * 1000, "mm") };
+            var shallow = $"The slab ({Checks.F(t * 1000, "0.###")} mm) is too shallow for its cover and bars (cover {Checks.F(c.Cover * 1000, "0.###")} mm, stirrup {Checks.F(c.Stirrup * 1000, "0.###")} mm, bar {Checks.F(c.Bar * 1000, "0.###")} mm): "
+                + $"the effective depth is {Checks.F(dx * 1000, "0.###")} mm along x and {Checks.F(dy * 1000, "0.###")} mm along y, so there is no depth to ";
+            checks.Add(new Check("concrete.shellBars", "Slab reinforcement (Wood–Armer)", $"{c.Ndp.Norm} 6.1, 9.3.1.1", 0, depths, shallow + "design the bars at: the row is not verified.", false));
+            checks.Add(new Check("concrete.slabShear", "Slab shear without shear reinforcement", $"{c.Ndp.Norm} 6.2.2", 0, depths, shallow + "check the shear at: the row is not verified.", false));
+        }
+        else
+        {
+            checks.Add(new Check("concrete.shellBars", slab ? "Slab reinforcement (Wood–Armer)" : "Wall reinforcement (simplified)", slab ? $"{c.Ndp.Norm} 6.1, 9.3.1.1" : $"{c.Ndp.Norm} 9.6",
+                Math.Max(max[0] + max[2], max[1] + max[3]) / asMax,
+                [new("as,x bottom", max[0] * 1e4, "cm²/m"), new("as,y bottom", max[1] * 1e4, "cm²/m"), new("as,x top", max[2] * 1e4, "cm²/m"), new("as,y top", max[3] * 1e4, "cm²/m"), new("as,min", asMin * 1e4, "cm²/m"),
+                 .. wallShares.Any(s => s is not null) ? [new("as,min x", wallHorizontal.Max() * 1e4, "cm²/m")] : Array.Empty<Shown>()],
+                slab ? "Wood–Armer's moments at each node (the patch-recovered values), the rectangular block on a metre's strip; utilisation: the bars needed over 0.04 Ac."
+                     : "Each face's bars from n/2 ± m/z (n tension positive, z the bars' lever arm); bottom: the face away from the wall's normal; minimum 9.6.2 / 9.6.3." + reducedNote));
+        }
         if (slab && worstVAt >= 0)
             checks.Add(new Check("concrete.slabShear", "Slab shear without shear reinforcement", $"{c.Ndp.Norm} 6.2.2", worstV, [new("vEd/VRd,c", worstV, "")], "v = √(vx² + vy²) on a metre's strip, off the supports' lines (where the slab hands its shear to them); the columns' punching (6.4) is checked beside.")
             { Combination = sets[Math.Min(worstVSet, sets.Count - 1)].Key, CombinationName = sets[Math.Min(worstVSet, sets.Count - 1)].Name, X = 0 });
@@ -1221,7 +1464,62 @@ public sealed class DesignRun
                 checks.Add(SlabCrack(c, DesignSettings.Exposure(DesignSettings.Project(m)), idx, layers, t, dx, dy, quasi, Run.SlsqCombinations()));
             Punching(m, rebarCover, c, info.SourceId, nodes, idx, layers, sets, nodal, t, checks, notes);
         }
-        return new SurfaceDesign(g, info.SourceId, info.Name, info.Kind, "concrete", storey, nodes, layers, checks, notes);
+        if (fire > 0) checks.Add(slab ? FireResistance.SolidSlab(c, fire, t) : FireResistance.Wall(c, fire, t));
+        return new SurfaceDesign(g, info.SourceId, info.Name, info.Kind, "concrete", storey, nodes, layers, checks, notes)
+        {
+            Designed = !noDepth,
+            Frames = slab && !sloping ? FlatSlabFrames(c, info.SourceId, g, nodes, shells, dx, dy) : null,
+        };
+    }
+
+    /// <summary>
+    /// The virtual frames of a level flat slab on columns under the largest load an ultimate combination spreads over it. Null for a slab
+    /// that is not one (fewer than four columns under it, beams two ways into all of them or into one inside the grid) or with no such load.
+    /// </summary>
+    FlatSlabResult? FlatSlabFrames(ConcreteValues c, string sourceId, string group, int[] nodes, List<int> shells, double dx, double dy)
+    {
+        var sp = Run.Problem;
+        var p = sp.Problem;
+        var outline = sp.Model.Shells.FirstOrDefault(x => x.Source.SourceId == sourceId)?.Source.Outline;
+        if (outline is not { Count: >= 3 }) return null;
+        var onSlab = nodes.ToHashSet();
+        // The columns that carry the slab: a piece going down from its node (a column standing on the slab is a load, not a support).
+        var ends = ColumnEnds(onSlab).Where(x => x.Value.Any(y => (y.End == 0 ? sp.Frames[y.Member].J : sp.Frames[y.Member].I).At.Z < p.Nodes[x.Key].Z))
+            .ToDictionary(x => x.Key, x => x.Value);
+        if (ends.Count < 4) return null;
+        var beams = BeamDirections(ends);
+        var twoWays = ends.Keys.Where(n => beams.TryGetValue(n, out var dirs) && TwoWays(dirs)).ToHashSet();
+        if (twoWays.Count == ends.Count) return null;
+        if (Run.UltimateSurfaceLoad(shells) is not { } load) return null;
+
+        // The grid's first axis: the outline's longest side, turned into the quarter about +x.
+        var longest = Enumerable.Range(0, outline.Count).Select(k => outline[(k + 1) % outline.Count] - outline[k]).MaxBy(e => e.Length);
+        var angle = Math.Atan2(longest.Y, longest.X);
+        angle -= Math.Round(angle / (Math.PI / 2)) * (Math.PI / 2);
+        var axis = new Vec2(Math.Cos(angle), Math.Sin(angle));
+        var order = ends.Keys.Order().ToList();
+        var columns = order.Select(n =>
+        {
+            var frame = sp.Frames[ends[n][ColumnSupport(n, ends[n])].Member];
+            var (sh, turn) = (frame.Source.Section.Shape, frame.RotationDeg * Math.PI / 180 - angle);
+            var (along, across) = sh.Kind == "circle" ? (sh.Width, sh.Width)
+                : (Math.Abs(sh.Depth * Math.Cos(turn)) + Math.Abs(sh.Width * Math.Sin(turn)), Math.Abs(sh.Depth * Math.Sin(turn)) + Math.Abs(sh.Width * Math.Cos(turn)));
+            return new FlatSlabColumn(new Vec2(p.Nodes[n].X, p.Nodes[n].Y), along, across, beams.ContainsKey(n));
+        }).ToList();
+        var (alongD, acrossD) = Math.Abs(axis.X) >= Math.Abs(axis.Y) ? (dx, dy) : (dy, dx);
+        var result = FlatSlab.Frames(columns, outline, axis, load.P, alongD, acrossD, c);
+        // Beams into a column inside the grid make a beam-and-slab floor, whose beams carry what the frames would give the slab.
+        if (result.Reason == null && twoWays.Any(n => Inside(columns, axis, order.IndexOf(n)))) return null;
+        var walls = p.Shells.Where(x => x.Group != group && x.Group != null && sp.Surfaces.TryGetValue(x.Group, out var other) && other.Kind == "wall").Any(x => x.Nodes.Any(onSlab.Contains));
+        return result with { Combination = load.Key, CombinationName = load.Name, Walls = walls };
+
+        // Columns on both sides of it along both axes: not on an edge line of the grid.
+        static bool Inside(List<FlatSlabColumn> columns, Vec2 axis, int k)
+        {
+            var at = columns[k].At;
+            bool Both(Vec2 way) => columns.Any(x => Vec2.Dot(x.At - at, way) > 0.5) && columns.Any(x => Vec2.Dot(x.At - at, way) < -0.5);
+            return Both(axis) && Both(axis.Perp);
+        }
     }
 
     /// <summary>
@@ -1237,17 +1535,32 @@ public sealed class DesignRun
         if (Run.SlsqShellNodal() is { Count: > 0 })
             rows.Add(new Check("concrete.crack", "Crack width", $"{norm} 7.3.4, Table 7.1N", 0, [],
                 "The ribs of a ribbed floor are not checked for crack width here (7.3.4 of the rib's T-section is not worked out), so the row is not verified.", false));
+        rows.AddRange(PunchingRowsNotVerified(c, nodes,
+            "The slab is a ribbed floor: the punching shear at this column is not checked (the ribs' bars are not a slab's top mesh across the column, and the solid zone round it is not read), so the row is not verified."));
+        return rows;
+    }
+
+    /// <summary>
+    /// A punching row (6.4), not verified and with <paramref name="note"/> as its reason, for each column that meets the slab and has no
+    /// beams framing in along two plan ways: the columns the solid slab checks, under the keys and names of its rows.
+    /// </summary>
+    List<Check> PunchingRowsNotVerified(ConcreteValues c, int[] nodes, string note)
+    {
+        var rows = new List<Check>();
         var ends = ColumnEnds(nodes.ToHashSet());
         var beams = BeamDirections(ends);
         var shown = ColumnNames(ends);
         foreach (var n in ends.Keys.Order())
         {
             if (beams.TryGetValue(n, out var framed) && TwoWays(framed)) continue;
-            rows.Add(new Check($"concrete.punching:{Run.Problem.Problem.NodeIds[n]}", $"Punching shear (column {shown[n]})", $"{norm} 6.4", 0, [],
-                "The slab is a ribbed floor: the punching shear at this column is not checked (the ribs' bars are not a slab's top mesh across the column, and the solid zone round it is not read), so the row is not verified.", false));
+            rows.Add(PunchingRowNotVerified(c, n, shown[n], note));
         }
         return rows;
     }
+
+    /// <summary>One column's punching row (6.4), not verified, under the key and name of the row the solid slab makes for it.</summary>
+    Check PunchingRowNotVerified(ConcreteValues c, int node, string shown, string note) =>
+        new($"concrete.punching:{Run.Problem.Problem.NodeIds[node]}", $"Punching shear (column {shown})", $"{c.Ndp.Norm} 6.4", 0, [], note, false);
 
     /// <summary>
     /// The column pieces that meet a slab: an end whose solver node is one of the slab's (the mesher makes a bar's node a hard point
@@ -1376,7 +1689,7 @@ public sealed class DesignRun
         // set d, so the two settle in turns (three at most): at the project's depth, then at the depth its bars give. Not c.Edge,
         // which takes the stirrups out as well. The JRC's 210 mm slab of 30 mm cover and Ø16 settles at the 0.164 m it prints.
         var projectDepth = c.Cover + c.Bar;
-        if (outline is not { Count: >= 3 } || t - projectDepth <= 1e-6) return;
+        if (outline is not { Count: >= 3 }) return;
         var onSlab = nodes.ToHashSet();
         var at = nodes.Select((n, i) => (n, i)).ToDictionary(x => x.n, x => x.i);
         var ends = ColumnEnds(onSlab);
@@ -1442,21 +1755,32 @@ public sealed class DesignRun
             // counting them moves d. A set whose region edge meets the strip's edge that way makes the two trade places for ever, so
             // each pass is remembered; a depth seen twice means no settled pair exists, and the shallowest of them is taken, because
             // a shallower d raises vEd faster than vRd,c (vEd ∝ 1/d, vRd,c ∝ d^(-1/3) through ρl = As/(b d)) at a fixed load.
-            var d = t - projectDepth;
+            // A slab no deeper than the project's cover and bar (the cover from the design, 4.4.1, can take it all) has no strip to
+            // start from: it starts at the slab's thickness, the most a depth can be, so top bars laid with a smaller cover can still set one.
+            var noProjectDepth = t - projectDepth <= 1e-6;
+            var d = noProjectDepth ? t : t - projectDepth;
             var laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
+            // A set round the column over a region smaller than 3t either side does not hold the first strip: it is tried again over strips
+            // of half, a quarter and an eighth of the thickness, the first where bars are found setting the depth the passes below refine.
+            for (var shrink = 2; noProjectDepth && laid.DepthX == null && laid.DepthY == null && shrink <= 8; shrink *= 2)
+            {
+                d = t / shrink;
+                laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
+            }
             var seen = new List<double> { d };
             var unsettled = false;
             for (var pass = 0; pass < 8; pass++)
             {
                 var settled = t - ((laid.DepthX ?? projectDepth) + (laid.DepthY ?? projectDepth)) / 2;
-                if (settled <= 1e-6 || Math.Abs(settled - d) < 1e-9) break;
+                if (settled <= 1e-6) { d = settled; break; }
+                if (Math.Abs(settled - d) < 1e-9) break;
                 var repeat = seen.Exists(v => Math.Abs(v - settled) < 1e-9);
                 seen.Add(settled);
                 d = settled;
                 laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
                 if (repeat) { unsettled = true; break; }
             }
-            if (unsettled && seen.Min() < d)
+            if (unsettled && d > 1e-6 && seen.Min() < d)
             {
                 d = seen.Min();
                 laid = ProvidedSlabSteel.TopAt(setsOnSlab, outline, centre, cw, cd, d, rebarCover);
@@ -1465,7 +1789,7 @@ public sealed class DesignRun
             foreach (var said in laid.Skew) if (!notes.Contains(said)) notes.Add(said);
             // An opening that comes within the control perimeter's far reach cuts it (6.4.2(1), Figure 6.19), which is not worked out
             // here: the column is named rather than checked against a perimeter the opening would shorten.
-            if (holes.Any(hole => hole.Count >= 3 && PlanDistance(hole, centre) < far + 2 * d))
+            if (d > 1e-6 && holes.Any(hole => hole.Count >= 3 && PlanDistance(hole, centre) < far + 2 * d))
             {
                 openings.Add(shown);
                 continue;
@@ -1476,6 +1800,17 @@ public sealed class DesignRun
             if (framed != null && TwoWays(framed))
             {
                 onBeams.Add(shown);
+                continue;
+            }
+            // The bars at this column reach no deeper than the slab is thick: the row stays, not verified, with the depth it was worked
+            // from (the laid top bars', else the project's cover and bar), where leaving the column out would drop it from the list.
+            if (d <= 1e-6)
+            {
+                var laidHere = laid.DepthX != null || laid.DepthY != null;
+                checks.Add(PunchingRowNotVerified(c, n, shown,
+                    $"The slab ({Checks.F(t * 1000, "0.###")} mm) is no deeper than the depth of the top bars at this column ({Checks.F((t - d) * 1000, "0.###")} mm to their axis, "
+                    + (laidHere ? "from the top bars laid here and the cover and the bar where none reaches" : $"from the cover and the bar, {Checks.F(c.Cover * 1000, "0.###")} + {Checks.F(c.Bar * 1000, "0.###")} mm")
+                    + "), so there is no effective depth to check the punching shear at this column: the row is not verified."));
                 continue;
             }
             var forces = list.Select(x => Run.MemberForces(x.Member)).ToList();
@@ -1957,14 +2292,14 @@ public sealed class DesignRun
         o["members"] = new JsonArray(Members.Where(x => Takes(x.Material, x.StoreyId)).Select(x => (JsonNode)new JsonObject
         {
             ["id"] = x.Id, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["material"] = x.Material, ["grade"] = x.Grade, ["kind"] = x.Kind, ["storeyId"] = x.StoreyId,
-            ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Utilisation <= 1 + 1e-9, ["done"] = x.Checks.Any(c => c.Done), ["governing"] = Gov(x.Governing),
+            ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Utilisation <= 1 + 1e-9, ["done"] = x.Governing is { Done: true }, ["governing"] = Gov(x.Governing),
             ["lengths"] = LengthsJson(x.Lengths), ["standard"] = x.Standard,
         }).ToArray());
         o["surfaces"] = new JsonArray(Surfaces.Where(x => Takes(x.Material, x.StoreyId)).Select(x => (JsonNode)new JsonObject
         {
             ["id"] = x.Group, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["kind"] = x.Kind, ["material"] = x.Material, ["storeyId"] = x.StoreyId,
-            ["utilisation"] = double.IsFinite(x.Utilisation) ? Math.Round(x.Utilisation, 4) : 999, ["ok"] = x.Utilisation <= 1 + 1e-9, ["governing"] = Gov(x.Governing),
-            ["reinforcement"] = new JsonObject(SurfaceDesign.LayerNames.Select((n, i) => KeyValuePair.Create(n, (JsonNode?)Math.Round((x.Layers[i].Length > 0 ? x.Layers[i].Max() : 0) * 1e4, 3)))),
+            ["utilisation"] = double.IsFinite(x.Utilisation) ? Math.Round(x.Utilisation, 4) : 999, ["ok"] = x.Done && x.Utilisation <= 1 + 1e-9, ["done"] = x.Done, ["governing"] = Gov(x.Governing),
+            ["reinforcement"] = x.Designed ? new JsonObject(SurfaceDesign.LayerNames.Select((n, i) => KeyValuePair.Create(n, (JsonNode?)Math.Round((x.Layers[i].Length > 0 ? x.Layers[i].Max() : 0) * 1e4, 3)))) : null,
         }).ToArray());
         o["walls"] = new JsonArray(Walls.Where(x => WallChecked(x.Material) && Takes(x.Material, x.StoreyId)).Select(x => (JsonNode)new JsonObject
         {
@@ -1975,6 +2310,13 @@ public sealed class DesignRun
         {
             ["id"] = x.SourceId, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["material"] = "concrete", ["kind"] = x.Kind, ["storeyId"] = x.StoreyId,
             ["utilisation"] = Math.Round(x.Utilisation, 4), ["ok"] = x.Done && x.Utilisation <= 1 + 1e-9, ["done"] = x.Done, ["governing"] = Gov(x.Governing),
+        }).ToArray());
+        // A verdict on the whole building, so no storey filters it.
+        o["globalSecondOrder"] = new JsonArray(_secondOrder.Where(_ => material is null or "concrete").Select(r =>
+        {
+            var row = r.Check.ToJson();
+            row["direction"] = r.Direction;
+            return (JsonNode)row;
         }).ToArray());
         // The notices of the modules whose walls are listed (an experimental module's), for every table and colouring to show.
         o["notices"] = Strings(_checkers.Values.Where(c => c.Notice != null && Walls.Any(w => w.Material == c.Kind)).Select(c => c.Notice!));
@@ -2012,14 +2354,16 @@ public sealed class DesignRun
             ["id"] = id, ["indicative"] = true,
             ["members"] = new JsonArray(ms.Select(x => (JsonNode)new JsonObject
             {
-                ["id"] = x.Id, ["name"] = x.Name, ["material"] = x.Material, ["grade"] = x.Grade, ["kind"] = x.Kind, ["utilisation"] = Math.Round(x.Utilisation, 4), ["governing"] = Gov(x.Governing),
+                ["id"] = x.Id, ["name"] = x.Name, ["material"] = x.Material, ["grade"] = x.Grade, ["kind"] = x.Kind, ["utilisation"] = Math.Round(x.Utilisation, 4), ["done"] = x.Governing is { Done: true }, ["governing"] = Gov(x.Governing),
                 ["standard"] = x.Standard, ["checks"] = new JsonArray(x.Checks.Select(c => (JsonNode)c.ToJson()).ToArray()), ["notes"] = Strings(x.Notes),
-                ["reinforcement"] = x.Need is { } n ? NeedJson(n) : null, ["lengths"] = LengthsJson(x.Lengths),
+                ["reinforcement"] = x.Need is null ? null : NeedJson(x), ["lengths"] = LengthsJson(x.Lengths),
             }).ToArray()),
             ["surfaces"] = new JsonArray(ss.Select(x => (JsonNode)new JsonObject
             {
-                ["id"] = x.Group, ["name"] = x.Name, ["kind"] = x.Kind, ["utilisation"] = double.IsFinite(x.Utilisation) ? Math.Round(x.Utilisation, 4) : 999, ["governing"] = Gov(x.Governing),
+                ["id"] = x.Group, ["name"] = x.Name, ["kind"] = x.Kind, ["utilisation"] = double.IsFinite(x.Utilisation) ? Math.Round(x.Utilisation, 4) : 999,
+                ["ok"] = x.Done && x.Utilisation <= 1 + 1e-9, ["done"] = x.Done, ["governing"] = Gov(x.Governing),
                 ["checks"] = new JsonArray(x.Checks.Select(c => (JsonNode)c.ToJson()).ToArray()), ["notes"] = Strings(x.Notes),
+                ["frames"] = x.Frames == null ? null : FramesJson(x.Frames),
             }).ToArray()),
             ["walls"] = new JsonArray(ws.Select(x => (JsonNode)WallJson(x, true)).ToArray()),
             ["footings"] = new JsonArray(fs.Select(x => (JsonNode)new JsonObject
@@ -2033,8 +2377,34 @@ public sealed class DesignRun
     }
 
     /// <summary>
+    /// A flat slab's virtual frames: {p (kN/m²), combination, combinationName, spanish, walls, unevenSpans, reason, frames: [{axis,
+    /// line, lines, width, spans, sections: [{kind: exterior | interior | span, support, total (kN·m), column, middle: {width (m),
+    /// m (kN·m/m), as (cm²/m)}, concentrated (cm²/m), halfWidth (m), limit, over (kN·m)}]}]}.
+    /// </summary>
+    static JsonObject FramesJson(FlatSlabResult f)
+    {
+        static double R(double v) => Math.Round(v, 3);
+        static JsonObject Strip(FlatSlabStrip s) => new() { ["width"] = R(s.Width), ["m"] = R(s.M), ["as"] = R(s.As * 1e4) };
+        return new JsonObject
+        {
+            ["p"] = R(f.P), ["combination"] = f.Combination, ["combinationName"] = f.CombinationName, ["spanish"] = f.Spanish, ["walls"] = f.Walls,
+            ["unevenSpans"] = f.UnevenSpans, ["reason"] = f.Reason,
+            ["frames"] = new JsonArray(f.Frames.Select(x => (JsonNode)new JsonObject
+            {
+                ["axis"] = x.Axis, ["line"] = x.Line, ["lines"] = x.Lines, ["width"] = R(x.Width), ["spans"] = new JsonArray(x.Spans.Select(l => (JsonNode)R(l)).ToArray()),
+                ["sections"] = new JsonArray(x.Sections.Select(s => (JsonNode)new JsonObject
+                {
+                    ["kind"] = s.Kind == FrameMoment.Span ? "span" : s.Kind == FrameMoment.ExteriorSupport ? "exterior" : "interior", ["support"] = s.Support, ["total"] = R(s.Total),
+                    ["column"] = Strip(s.Column), ["middle"] = Strip(s.Middle), ["concentrated"] = s.Concentrated is { } a ? R(a * 1e4) : null,
+                    ["halfWidth"] = s.ConcentratedHalf is { } h ? R(h) : null, ["limit"] = s.Limit is { } t ? R(t) : null, ["over"] = s.Over is { } o ? R(o) : null,
+                }).ToArray()),
+            }).ToArray()),
+        };
+    }
+
+    /// <summary>
     /// A member's buckling lengths (§14.24): {fromAlpha, informative, combination, combinationName, y, z}, each axis {used,
-    /// source: given | k | alpha, how, kL, alpha (the αcr length), alphaCr, mode}.
+    /// source: given | k | restraints | alpha, how, kL, alpha (the αcr length), alphaCr, mode}.
     /// </summary>
     static JsonObject? LengthsJson(LengthsInfo? x)
     {
@@ -2049,15 +2419,22 @@ public sealed class DesignRun
         return new JsonObject
         {
             ["fromAlpha"] = x.FromAlpha, ["informative"] = x.Informative, ["combination"] = x.Combination, ["combinationName"] = x.CombinationName,
-            ["y"] = Axis(x.KLy, x.HowY, x.Set?.Y), ["z"] = Axis(x.KLz, x.HowZ, x.Set?.Z),
+            ["y"] = Axis(x.KLy, x.HowY, x.Set?.Y ?? x.UsedY), ["z"] = Axis(x.KLz, x.HowZ, x.Set?.Z ?? x.UsedZ),
         };
     }
 
-    static JsonObject NeedJson(Required n) => new()
+    static JsonObject NeedJson(MemberDesign x)
     {
-        ["bottom"] = Math.Round(n.Bottom * 1e4, 3), ["top"] = Math.Round(n.Top * 1e4, 3), ["total"] = Math.Round(n.Total * 1e4, 3), ["stirrups"] = Math.Round(n.Stirrups * 1e4, 3),
-        ["side"] = Math.Round(n.Side * 1e4, 3), ["unit"] = "cm² (stirrups cm²/m)",
-    };
+        var n = x.Need!;
+        var o = new JsonObject
+        {
+            ["bottom"] = Math.Round(n.Bottom * 1e4, 3), ["top"] = Math.Round(n.Top * 1e4, 3), ["total"] = Math.Round(n.Total * 1e4, 3), ["stirrups"] = Math.Round(n.Stirrups * 1e4, 3),
+            ["side"] = Math.Round(n.Side * 1e4, 3), ["unit"] = "cm² (stirrups cm²/m)",
+        };
+        // A column with no axial check holds only As,min as its total, which would read as the steel it needs.
+        if (x.Unverified) o.Remove("total");
+        return o;
+    }
 
     static JsonObject SectionJson(WallSection s) => new()
     {
@@ -2141,10 +2518,10 @@ public sealed class DesignRun
             ["indicative"] = true, ["unit"] = "cm² (bars), cm²/m (stirrups, surfaces)",
             ["members"] = new JsonArray(Members.Where(x => x.Need != null && Takes(x.Id, x.SourceId)).Select(x => (JsonNode)new JsonObject
             {
-                ["id"] = x.Id, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["kind"] = x.Kind, ["required"] = NeedJson(x.Need!),
+                ["id"] = x.Id, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["kind"] = x.Kind, ["required"] = NeedJson(x),
                 ["provided"] = x.Checks.FirstOrDefault(c => c.Key is "concrete.stirrupsProvided" or "concrete.barsProvided") is { } pc ? pc.ToJson() : null,
             }).ToArray()),
-            ["surfaces"] = new JsonArray(Surfaces.Where(x => Takes(x.Group, x.SourceId)).Select(x =>
+            ["surfaces"] = new JsonArray(Surfaces.Where(x => x.Designed && Takes(x.Group, x.SourceId)).Select(x =>
             {
                 var so = new JsonObject { ["id"] = x.Group, ["sourceId"] = x.SourceId, ["name"] = x.Name, ["kind"] = x.Kind };
                 for (var l = 0; l < 4; l++) so[SurfaceDesign.LayerNames[l]] = Math.Round((x.Layers[l].Length > 0 ? x.Layers[l].Max() : 0) * 1e4, 3);
@@ -2165,7 +2542,7 @@ public sealed class DesignRun
         var l = Array.IndexOf(SurfaceDesign.LayerNames, layer);
         if (l < 0) return null;
         var s = Surfaces.FirstOrDefault(x => x.Group == group);
-        if (s == null) return null;
+        if (s is not { Designed: true }) return null;
         var j = Array.IndexOf(s.Nodes, node);
         return j >= 0 ? s.Layers[l][j] * 1e4 : null;
     }

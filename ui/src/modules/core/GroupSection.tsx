@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Copy, Feather, Group, PencilRuler, PenLine, Ungroup, Unlink, MousePointer2 } from 'lucide-react';
+import { Copy, Feather, Group, PencilRuler, PenLine, Trash2, Ungroup, Unlink, MousePointer2 } from 'lucide-react';
 import { isDesktop } from '../../engine/files';
 import { fileName, openOptimize } from '../../engine/ifcOptimize';
 import type { NodeDto } from '../../engine/protocol';
@@ -38,6 +38,7 @@ export function GroupSection({ node }: { node: NodeDto }) {
         {kind && <button type="button" className="btn" data-action="group-kind-open" title={kind.openTitle} onClick={() => kind.open(node)}><PencilRuler size={14} />{kind.openLabel}</button>}
         <button type="button" className="btn" data-action="group-edit" title={kind ? 'Its members picked one by one' : 'Double-click a member to do the same'} onClick={() => openGroup(node.id)}><PencilRuler size={14} />Edit group</button>
         <button type="button" className="btn" data-action="group-ungroup" onClick={() => void ungroup([node.id])}><Ungroup size={14} />{kind?.ungroupLabel ?? 'Ungroup'}</button>
+        {kind?.remove && <button type="button" className="btn" data-action="group-kind-remove" title={kind.remove.title} onClick={() => void kind.remove!.run(node)}><Trash2 size={14} />{kind.remove.label}</button>}
         <button type="button" className="btn" onClick={() => useUi.setState({ selected: members, selection: members[members.length - 1] ?? null })}><MousePointer2 size={14} />Select members</button>
         <button type="button" className="btn" data-action="group-manager" title="Every group, visible, grey or invisible, in the project and in this view" onClick={() => openGroupManager()}><Group size={14} />Group Manager</button>
         {instances.length > 0 && <button type="button" className="btn" data-action="component-instances" onClick={() => useUi.setState({ selected: instances, selection: node.id })}><Copy size={14} />Select instances</button>}

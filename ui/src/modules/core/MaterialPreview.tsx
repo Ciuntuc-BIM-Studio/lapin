@@ -14,6 +14,7 @@ import { useSession } from '../../engine/session';
 import { lookOf } from '../../viewport/look';
 import { previewMaterial } from '../../viewport/materialLook';
 import { imageOf, imageTexture, reliefOf, sizeOf, textureFor, textureOf, tileOf, TILE, whenImagesLoad, withRelief } from '../../viewport/textures';
+import { photoOf } from '../../viewport/photoTextures';
 
 interface Stage { renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera; sphere: THREE.Mesh; env: THREE.Texture }
 
@@ -76,7 +77,9 @@ export function MaterialPreview({ material, size = 168 }: { material: NodeDto; s
     const draw = () => {
       const look = lookOf(material);
       const color = typeof material.props.color === 'string' ? material.props.color : '#c9ced6';
-      const own = imageOf(material, nodes);
+      // Its own image, else the photographed set it shows in 3D (forum topic 660, decision 5083), else its drawn texture.
+      const photo = photoOf(material, nodes);
+      const own = imageOf(material, nodes) ?? photo?.own ?? null;
       const kind = own ? null : textureOf(material, 'side');
       // A copy of the shared texture, repeated on the sphere as the material's tile lies on the model (the sphere is π m round, π/2 m high).
       const base = own ? imageTexture(own) : kind ? textureFor(kind, color) : null;
@@ -109,7 +112,7 @@ export function MaterialPreview({ material, size = 168 }: { material: NodeDto; s
         c.needsUpdate = true;
         return c;
       };
-      s.sphere.material = withRelief(previewMaterial(map ? 0xffffff : color, map, look, s.env), reliefOf(material, nodes), look.normalStrength, look.bumpStrength, copy, look.aoStrength, true);
+      s.sphere.material = withRelief(previewMaterial(photo?.tint ?? (map ? 0xffffff : color), map, look, s.env), photo ? photo.relief : reliefOf(material, nodes), look.normalStrength, look.bumpStrength, copy, look.aoStrength, true);
       s.renderer.render(s.scene, s.camera);
     };
     draw();

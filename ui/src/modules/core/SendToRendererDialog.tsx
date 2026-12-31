@@ -9,7 +9,7 @@
 
 import { useMemo, useState } from 'react';
 import { Store, X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useUi } from '../../app/store';
 import { engine, execute, useSession } from '../../engine/session';
 import { isDesktop, pickPath } from '../../engine/files';
@@ -104,7 +104,7 @@ export function SendToRendererDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog render-dialog" role="dialog" aria-label="Send to renderer" data-testid="send-to-renderer" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Send to renderer</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Send to renderer</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {!available && <p className="small warn" role="note">Send to renderer needs the desktop app: the browser cannot keep a file up to date. Export the model with File → Export 3D… instead.</p>}
           <dl className="fields">
@@ -166,13 +166,13 @@ export function SendToRendererDialog() {
           {result && result.notes.length > 0 && <ul className="small muted render-notes">{result.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
           {plan.kind === 'unavailable' && available && <p className="small muted">{plan.reason}</p>}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <span className="grow" />
           <button type="button" onClick={close}>{result ? 'Close' : 'Cancel'}</button>
           <button type="button" className="btn primary" data-action="render-send" disabled={busy || plan.kind === 'unavailable'} onClick={() => void run()}>
             {busy ? 'Writing…' : plan.kind === 'update' ? 'Update and write' : 'Send'}
           </button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

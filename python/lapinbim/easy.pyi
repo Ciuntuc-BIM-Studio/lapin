@@ -6,7 +6,7 @@ from ._model import Element
 
 Storey = str | float | Element | None
 
-def wall(start: Sequence[float], end: Sequence[float], h: float | None = None, *, storey: Storey = None, type: Any = None, join: bool | None = None, join_style: Any = None, reference: Any = None, remember_reference: bool | None = None, flip: bool | None = None, top: float | None = None, lean: Any = None, lean_from: Any = None, opening_cut: Any = None, thickness_top: float | None = None, plumb_face: str | None = None, taper_layer: float | None = None, x3: float | None = None, y3: float | None = None, base: float | None = None, height: float | None = None, base_offset: float | None = None, top_offset: float | None = None) -> Element | Obj:
+def wall(start: Sequence[float], end: Sequence[float], h: float | None = None, *, storey: Storey = None, type: Any = None, join: bool | None = None, join_style: Any = None, reference: Any = None, remember_reference: bool | None = None, top: float | None = None, flip: bool | None = None, lean: Any = None, lean_from: Any = None, opening_cut: Any = None, thickness_top: float | None = None, plumb_face: str | None = None, taper_layer: float | None = None, x3: float | None = None, y3: float | None = None, base: float | None = None, height: float | None = None, base_offset: float | None = None, top_offset: float | None = None) -> Element | Obj:
     """A wall from `start` to `end` ((x, y) in metres), `h` high."""
 
 def slab(points: Sequence[Sequence[float]], t: float | None = None, *, storey: Storey = None, type: Any = None, arcs: Any = None, offset: float | None = None, thickness: float | None = None) -> Element | Obj:

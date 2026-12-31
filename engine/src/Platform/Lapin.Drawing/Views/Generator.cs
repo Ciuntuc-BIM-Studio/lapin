@@ -589,23 +589,50 @@ public static class Generator
     }
 
     /// <summary>
-    /// A cut area (even-odd loops, view metres, up the view's y) kept only within <paramref name="depth"/> under its boundary above
-    /// each point: the area less itself moved down by the depth (the ground's band under its line, however the line rises and falls
-    /// or steps at a platform's cut). Its loops, and the sides to draw as cut lines: those of the area itself (its top, its ends),
-    /// not the band's bottom. Null when nothing is left.
+    /// A cut area (even-odd loops, view metres, up the view's y) kept only within <paramref name="depth"/> of the ground's line: under
+    /// its boundary above each point (the area less itself moved down by the depth), and beside each upright face of it standing
+    /// over lower ground (a platform's cut, a cutting's wall), as wide as the depth, down to the band under the lower ground, so
+    /// the band runs on unbroken round a pit as the body does in 3D (in-app reports #394–#395, decision 5103). Its loops, and the
+    /// sides to draw as cut lines: those of the area itself (its top, its upright faces, its ends), not the band's inner edges.
+    /// Null when nothing is left.
     /// </summary>
     public static (List<Vec2[]> Loops, List<(Vec2 A, Vec2 B)> Lines)? Band(IReadOnlyList<Vec2[]> loops, double depth)
     {
-        var segs = new List<RegionBooleans.Seg>();
+        const double eps = 1e-6;
         var down = new Vec2(0, -depth);
-        // The area's own sides first: where the moved copy's side lies on one of them (an end standing upright), the area's tag holds.
-        for (var k = 0; k < 2; k++)
-            foreach (var l in loops)
-                for (var i = 0; i < l.Length; i++)
-                {
-                    var (a, b) = (l[i], l[(i + 1) % l.Length]);
-                    segs.Add(k == 0 ? new(a, b, 0, 0) : new(a + down, b + down, 1, 1));
-                }
+        // What lies deeper than the band: the area moved down by the depth, less the earth beside each upright face of the ground
+        // standing over lower ground (as wide as the depth, from the top down to a depth under the lower ground), each its own shape.
+        var core = new List<RegionBooleans.Seg>();
+        foreach (var l in loops)
+            for (var i = 0; i < l.Length; i++)
+                core.Add(new(l[i] + down, l[(i + 1) % l.Length] + down, 1, 0));
+        var beside = 0;
+        foreach (var l in loops)
+            for (var i = 0; i < l.Length; i++)
+            {
+                var (a, b) = (l[i], l[(i + 1) % l.Length]);
+                if (Math.Abs(a.X - b.X) > eps || Math.Abs(a.Y - b.Y) < eps) continue;
+                var x = a.X;
+                var (left, right) = (TopAt(loops, x - eps), TopAt(loops, x + eps));
+                if (left == null || right == null || Math.Abs(left.Value - right.Value) < eps) continue;
+                // The earth stands on the higher side; the face runs from the lower ground up to the higher.
+                var side = left > right ? -1.0 : 1.0;
+                var (lo, hi) = (Math.Max(Math.Min(a.Y, b.Y), Math.Min(left.Value, right.Value)), Math.Min(Math.Max(a.Y, b.Y), Math.Max(left.Value, right.Value)));
+                if (hi - lo < eps) continue;
+                var (x0, x1) = side < 0 ? (x - depth, x) : (x, x + depth);
+                var (y0, y1) = (lo - depth, hi + eps);
+                beside++;
+                Vec2[] r = [new(x0, y0), new(x1, y0), new(x1, y1), new(x0, y1)];
+                for (var k = 0; k < 4; k++) core.Add(new(r[k], r[(k + 1) % 4], 2, beside));
+            }
+        var deep = beside == 0 ? null : RegionBooleans.Apply(core, beside + 1, RegionBooleans.Op.Subtract);
+        var segs = new List<RegionBooleans.Seg>();
+        foreach (var l in loops)
+            for (var i = 0; i < l.Length; i++) segs.Add(new(l[i], l[(i + 1) % l.Length], 0, 0));
+        if (deep == null) segs.AddRange(core.Select(c => c with { Operand = 1 }));
+        else
+            foreach (var ring in deep.SelectMany(r => r.Holes.Prepend(r.Outer)))
+                for (var i = 0; i < ring.Pts.Count; i++) segs.Add(new(ring.Pts[i], ring.Pts[(i + 1) % ring.Pts.Count], 1, 1));
         var regions = RegionBooleans.Apply(segs, 2, RegionBooleans.Op.Subtract);
         if (regions.Count == 0) return null;
         var outLoops = new List<Vec2[]>();
@@ -616,20 +643,6 @@ public static class Generator
             for (var i = 0; i < ring.Pts.Count; i++)
                 if (ring.Tags[i] == 0) outLines.Add((ring.Pts[i], ring.Pts[(i + 1) % ring.Pts.Count]));
         }
-        // An upright face of the ground standing over lower ground beside it (a platform's cut, a cutting's wall) is the ground's line
-        // all the way down to that ground, though the band under its top stops a depth lower: the stretch under the band, drawn.
-        const double eps = 1e-6;
-        foreach (var l in loops)
-            for (var i = 0; i < l.Length; i++)
-            {
-                var (a, b) = (l[i], l[(i + 1) % l.Length]);
-                if (Math.Abs(a.X - b.X) > eps || Math.Abs(a.Y - b.Y) < eps) continue;
-                var x = a.X;
-                var (inside, outside) = (TopAt(loops, x - eps) ?? double.NegativeInfinity, TopAt(loops, x + eps) ?? double.NegativeInfinity);
-                if (inside < outside) (inside, outside) = (outside, inside);
-                var (lo, hi) = (Math.Max(Math.Min(a.Y, b.Y), outside), Math.Min(Math.Max(a.Y, b.Y), inside - depth));
-                if (double.IsFinite(outside) && hi - lo > eps) outLines.Add((new Vec2(x, lo), new Vec2(x, hi)));
-            }
         return (outLoops, outLines);
     }
 

@@ -17,7 +17,10 @@ import { findCommand, useCad } from '../viewport/cad/session';
 import { FieldRow } from './PropertiesPanel';
 import { ToolTypePicker } from './ToolPropertiesPanel';
 import { mainFields } from './mainFields';
+import { selectionTag } from './selectionTag';
+import { t } from '../i18n';
 import { toolHint } from './ViewportHud';
+import { localPrompt } from '../viewport/cad/prompts';
 
 /** How many of the selection's main fields the bar shows (the card shows the first three of the same list). */
 export const INFO_BAR_FIELDS = 5;
@@ -35,7 +38,7 @@ export function infoSubject(s: { tool: string | null; command: string | null; se
 
 /** The command line's prompt as it shows it now (a command's step, else the tool's hint), or null. */
 export function promptOf(s: { command: string | null; step: { prompt: string } | null; hint: string | null }): string | null {
-  if (s.step && s.command) return `${s.command}: ${s.step.prompt}`;
+  if (s.step && s.command) return `${s.command}: ${localPrompt(s.step.prompt)}`;
   return s.hint;
 }
 
@@ -54,7 +57,7 @@ export function InfoBar({ look }: { look?: InfoBarLook } = {}) {
   return (
     <div className={`info-bar${folded ? ' folded' : ''}`} role="region" aria-label="Info bar" data-testid="info-bar">
       <button type="button" className="icon mini info-bar-fold" data-action="info-bar-fold" aria-expanded={!folded}
-        title={folded ? 'Show the Info bar' : 'Fold the Info bar to one line'} onClick={fold}>{folded ? <ChevronDown size={13} /> : <ChevronUp size={13} />}</button>
+        title={folded ? 'Show the Info bar' : 'Fold the Info bar to one line'} aria-label={folded ? 'Show the Info bar' : 'Fold the Info bar to one line'} onClick={fold}>{folded ? <ChevronDown size={13} /> : <ChevronUp size={13} />}</button>
       {subject.kind === 'tool' ? <ToolInfo id={subject.id} folded={folded} />
         : subject.kind === 'command' ? <CommandInfo name={subject.name} folded={folded} />
         : subject.kind === 'selection' ? <SelectionInfo id={subject.id} folded={folded} />
@@ -104,15 +107,17 @@ function CommandInfo({ name, folded }: { name: string; folded: boolean }) {
 function SelectionInfo({ id, folded }: { id: string; folded: boolean }) {
   const node = useSession((s) => s.nodes.get(id));
   const info = useSession((s) => s.info);
-  const count = useUi((s) => s.selected.length);
+  const selected = useUi((s) => s.selected);
+  const count = selected.length;
+  const nodes = useSession((s) => s.nodes);
   if (!node) return null;
-  const cls = info?.nodeTypes.find((t) => t.type === node.type);
+  const tag = selectionTag(selected.map((i) => { const n = nodes.get(i); return n ? info?.nodeTypes.find((c) => c.type === n.type)?.label ?? n.type : ''; }).filter(Boolean));
+  const cls = info?.nodeTypes.find((c) => c.type === node.type);
   const fields = node.editable ? mainFields(cls?.fields, node.props, INFO_BAR_FIELDS) : [];
   return (
     <>
       <span className="info-bar-what">
-        <b data-i18n-ctx="class">{cls?.label ?? node.type}</b>
-        {count > 1 && <span className="muted" data-no-i18n> · {count}</span>}
+        {tag.kind === 'mixed' ? <b data-no-i18n>{count} {t('elements')}</b> : <><b data-i18n-ctx="class">{cls?.label ?? node.type}</b>{count > 1 && <span className="muted" data-no-i18n> · {count}</span>}</>}
         <span className="muted small" data-no-i18n> {node.name}</span>
       </span>
       {!folded && fields.length > 0 && <dl className="fields info-bar-fields">{fields.map((f) => <FieldRow key={f.key} node={node} field={f} />)}</dl>}

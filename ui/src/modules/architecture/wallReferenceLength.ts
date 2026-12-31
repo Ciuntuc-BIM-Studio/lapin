@@ -33,6 +33,24 @@ export const AXIS_LENGTH_TIP = 'The length of the wall\'s axis, the core\'s cent
 /** The tip of the arc rise, one phrase for the translations. */
 export const ARC_RISE_TIP = 'How far the wall\'s arc rises off its chord (0: straight). A wall that keeps a reference line rises off that line, whose ends stay where they are.';
 
+/** The tip of the arc radius (GitHub #387), one phrase for the translations. */
+export const ARC_RADIUS_TIP = 'The arc\'s radius at the wall\'s reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.';
+
+/** The tip of the arc angle (GitHub #387), one phrase for the translations. */
+export const ARC_ANGLE_TIP = 'The angle the wall\'s arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.';
+
+/**
+ * A curved wall's radius and angle as the engine derives them (GitHub #387; `arcRadius` at the reference line it keeps, else
+ * at its axis, and `arcAngle` in degrees); null for a straight wall. Typed, `architecture.setWallArcRadius` and
+ * `architecture.setWallArcAngle` keep the arc's centre.
+ */
+export function shownArcRadius(node: NodeDto): number | null {
+  return typeof node.props.arcRadius === 'number' ? node.props.arcRadius : null;
+}
+export function shownArcAngle(node: NodeDto): number | null {
+  return typeof node.props.arcAngle === 'number' ? node.props.arcAngle : null;
+}
+
 /**
  * Which length Properties calls Length (GitHub #233: one length, along the reference line): a wall that keeps a reference
  * line, once the engine has measured it, shows the line's as Length and its axis's apart, read only; any other wall its axis's.

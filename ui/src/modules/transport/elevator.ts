@@ -24,7 +24,8 @@ export interface Preview {
   section?: { items: SectionBox[]; levels: { name: string; z: number; served: boolean; id: string }[]; top: number; bottom: number; width: number };
   summary?: [string, string][];
   checks?: string[];
-  suggested?: { load: number; persons: number };
+  /** What EN 81-20 gives the car, and the shaft the car takes with its drive's clearances (report #389). */
+  suggested?: { load: number; persons: number; shaftWidth?: number; shaftDepth?: number };
   /** A vacuum lift's values are indicative: the maker's data decide. */
   indicative?: boolean;
 }
@@ -48,6 +49,17 @@ export function setLandingAngle(map: Record<string, number> | undefined, storeyI
   const next = { ...(map ?? {}) };
   if (angle == null) delete next[storeyId]; else next[storeyId] = ((angle % 360) + 360) % 360;
   return Object.keys(next).length ? next : null;
+}
+
+/**
+ * A shaft's clear width or depth in the configurator (in-app report #389): its own (a maker's) when set, else the one the car
+ * takes with its drive's clearances, as the engine's preview suggests it.
+ */
+export function shaftSize(props: Record<string, unknown>, suggested: Preview['suggested'] | undefined, key: 'shaftWidth' | 'shaftDepth'): { value: number | null; own: boolean } {
+  const own = props[key];
+  if (typeof own === 'number' && own > 0) return { value: own, own: true };
+  const derived = suggested?.[key];
+  return { value: typeof derived === 'number' ? derived : null, own: false };
 }
 
 /** What the tool puts down: a style (the catalogue's or the project's) and a turn. */

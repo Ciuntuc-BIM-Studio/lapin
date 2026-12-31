@@ -5,7 +5,7 @@
  * a door in a portal, the hole's size, head and finish staying and the type standing inside it).
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { select, useUi } from '../../app/store';
@@ -120,7 +120,7 @@ export function OpeningDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Wall opening" data-dialog="wall-opening" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Wall opening</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Wall opening</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body row" style={{ alignItems: 'flex-start', gap: 16 }}>
           <dl className="fields">
             <dt>Width</dt><dd><LengthField metres={draft.width} min={0.05} onCommit={(m) => m != null && set({ width: m })} /></dd>
@@ -163,10 +163,9 @@ export function OpeningDialog() {
             <button type="button" className="btn" data-action="opening-change" onClick={() => void change()}>Change</button>
           </div>
         </div>
-        <footer className="dialog-foot">
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-action="opening-apply" disabled={!dirty} onClick={() => void apply()}>Apply</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Apply', 'data-action': 'opening-apply', disabled: !dirty, onClick: () => void apply() }} />
       </div>
     </div>
   );

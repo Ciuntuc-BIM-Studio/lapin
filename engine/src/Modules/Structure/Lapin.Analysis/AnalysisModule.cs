@@ -328,7 +328,7 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
             var only = a["only"] is null ? null : (string?)a["only"] is { } o && OneWay.Choices.Contains(o) ? o : throw new CommandException("Only is tension, compression or null.");
             foreach (var id in ids)
             {
-                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
                 if (UserLoads.Classes.Contains(e.Class) || e.Class == LoadCases.Class || e.Class == UserCombinations.Class) throw new CommandException("Only a bar works one way.");
                 var attrs = e.CloneAttrs();
                 if (only != null) attrs[OneWay.Key] = only; else attrs.Remove(OneWay.Key);
@@ -351,7 +351,7 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
             if (ids.Count == 0) throw new CommandException(a.ContainsKey("purlins") ? "No framed roof names its purlins." : "Select the bars.");
             foreach (var id in ids)
             {
-                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
                 if (UserLoads.Classes.Contains(e.Class) || e.Class == LoadCases.Class || e.Class == UserCombinations.Class) throw new CommandException("Only a bar is braced by sheeting.");
                 if (SheetingSettings.Of(e) == on) continue;
                 var attrs = e.CloneAttrs();
@@ -394,8 +394,12 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
         // {id?}: the reinforcement the concrete bars and surfaces need, with what their types provide.
         r.Query("reinforcement", (q, a) => Design.DesignRun.Of(q).ReinforcementJson((string?)a["id"]));
         r.Query("designOptions", (q, _) => Design.DesignSettings.ToJson(q.Model));
+        // {fck | material, thickness, nodes, struts, ties}: a plane strut-and-tie model the caller gives, checked (6.5).
+        // catalogue description: A plane strut-and-tie model you give, checked to EN 1992-1-1 6.5: each member's force by equilibrium, and every strut, tie, node, anchorage and bearing.
+        r.Query("strutAndTie", (q, a) => Design.StrutAndTie.Check(q.Model, a));
         // {ids?, ky?, kz?, lcrY?, lcrZ?, llt?, serviceClass?, system?} on elements, {serviceClass?, cover?, bar?, stirrup?, fyk?, fvk0?, gammaM?}
-        // or {steelInteraction?: A | B, snowDuration?: short | medium} on the project; null back to the default. One undo step.
+        // or {steelInteraction?: A | B, snowDuration?: short | medium, coverFrom?: setting | design, coverControl?, concreteQuality?, workingLife?, aggregate?, coverDurability?}
+        // on the project; null back to the default. One undo step.
         r.Command("setDesign", "Design values", (ctx, a) => { Design.DesignSettings.Write(ctx, a); return null; });
 
         // {ids, axial: true | false | null}: whether the bars work axially only (a rod, a tie: pinned at their ends, their weight
@@ -408,7 +412,7 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
             bool? axial = a["axial"] is null ? null : a["axial"] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : throw new CommandException("Axial is true, false or null.");
             foreach (var id in ids)
             {
-                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
                 if (UserLoads.Classes.Contains(e.Class) || e.Class == LoadCases.Class) throw new CommandException("Only a bar works axially.");
                 var attrs = e.CloneAttrs();
                 if (axial is { } x) attrs[FrameReleases.AxialKey] = x; else attrs.Remove(FrameReleases.AxialKey);
@@ -429,7 +433,7 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
             var (ri, rj) = (End(a["i"], "i"), End(a["j"], "j"));
             foreach (var id in ids)
             {
-                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
                 if (UserLoads.Classes.Contains(e.Class) || e.Class == LoadCases.Class) throw new CommandException("Releases are a bar's.");
                 var attrs = e.CloneAttrs();
                 var own = attrs[FrameReleases.Key] as JsonObject is { } had ? (JsonObject)had.DeepClone() : new JsonObject();

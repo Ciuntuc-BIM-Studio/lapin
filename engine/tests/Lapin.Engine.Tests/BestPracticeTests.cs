@@ -196,7 +196,14 @@ public class BestPracticeTests
         // Those beams' bars are As,min on both faces, as the reinforcement says.
         var bars = f.Session.Query("analysis.reinforcement", [])!["members"]!.AsArray().Select(x => x!.AsObject()).ToDictionary(x => (string)x["sourceId"]!);
         Assert.All(notMeasured, r => Assert.Equal((double)bars[(string)r["elementId"]!]["required"]!["bottom"]!, (double)bars[(string)r["elementId"]!]["required"]!["top"]!, 3));
-        Assert.All(measured, r => Assert.Equal(2.844, (double)bars[(string)r["elementId"]!]["required"]!["bottom"]!, 3));
+        // The measured beams' 2.84 cm² of bending, read from the bending row: the bottom face's required steel also carries its share
+        // of the torsion their slab puts in them (EN 1992-1-1 6.3).
+        Assert.All(measured, r =>
+        {
+            var lines = f.Session.Query("analysis.check", new JsonObject { ["id"] = (string)r["elementId"]! })!["members"]!.AsArray()[0]!["checks"]!.AsArray();
+            var bending = lines.Single(c => (string?)c!["key"] == "concrete.bending")!;
+            Assert.Equal(2.844, (double)bending["values"]!.AsArray().Single(v => (string?)v!["name"] == "As bottom")!["value"]!, 3);
+        });
         Assert.Equal("Office rule", (string)rows[0]["source"]!);
 
         // At 1.0 d every arm read passes (z is never more than d) and the others stay not measured, and neither an utilisation nor a

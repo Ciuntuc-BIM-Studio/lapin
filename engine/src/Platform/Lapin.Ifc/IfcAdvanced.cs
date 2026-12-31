@@ -16,6 +16,9 @@ public sealed partial class IfcModel
     /// <summary>A representation item of the file (a B-rep, an extrusion…) as triangles in its own coordinates (no placement), or null when it is not one Lapin reads.</summary>
     public MeshBuilder? ItemMesh(int id) => File.Get(new StepRef(id)) is { } s ? Solid(s) : null;
 
+    /// <summary>An IfcAxis2Placement of the file as a transform (its origin in metres), the identity when there is none.</summary>
+    public Xf Axis2Placement(int id) => Axis2(new StepRef(id));
+
     MeshBuilder AdvancedFaces(IEnumerable<StepEntity> faces)
     {
         var m = new MeshBuilder();
@@ -33,25 +36,69 @@ public sealed partial class IfcModel
             }).Where(l => l.Count >= 2).ToList();
             var outer = bounds.FindIndex(b => b.Type == "IFCFACEOUTERBOUND");
             if (outer > 0) (loops[0], loops[outer]) = (loops[outer], loops[0]);
-            var face = surface.Type switch
+            // ISO 10303-42 (IFC4 alike): a face faces the way its surface's normal does, the other way when its same_sense is false.
+            // A surface's own triangles face its normal (a plane's axis, a cylinder's or sphere's outside, a NURBS grid's u × v), so
+            // they are turned when the face's sense is false. A face drawn flat by its loops (one on a surface not read as itself)
+            // faces as its outer loop goes, already the face's own way: its sense is not applied again.
+            MeshBuilder? face = null;
+            var bySurface = true;
+            switch (surface.Type)
             {
-                "IFCBSPLINESURFACEWITHKNOTS" or "IFCRATIONALBSPLINESURFACEWITHKNOTS" when loops.Count <= 1 => SplineGrid(surface),
-                "IFCSPHERICALSURFACE" or "IFCTOROIDALSURFACE" => Doubly(loops, surface),
-                "IFCCYLINDRICALSURFACE" or "IFCCONICALSURFACE" or "IFCSURFACEOFREVOLUTION" => Unrolled(loops, Axis2(surface[0])),
-                _ => Planar(loops),
-            };
-            if (!sameSense) face.T.ReverseInPlace();
+                case "IFCBSPLINESURFACEWITHKNOTS" or "IFCRATIONALBSPLINESURFACEWITHKNOTS":
+                    if (loops.Count > 0 && Spline.Of(this, surface) is { } sp)
+                    {
+                        // Meshed from its loops on the patch; a patch bounded by its own sides that will not map so (closing to a
+                        // point both ways) is a grid with its sides' points.
+                        face = Mapped(loops, sp.PolesInU ? new Swapped(sp) : sp, sameSense) ?? NaturalGrid(loops, sp);
+                    }
+                    if (face == null && loops.Count <= 1) face = SplineGrid(surface);
+                    break;
+                case "IFCSPHERICALSURFACE" or "IFCTOROIDALSURFACE":
+                    face = RoundOf(surface) is { } round ? Mapped(loops, round, sameSense) : null;
+                    face ??= Doubly(loops, surface);
+                    break;
+                case "IFCCYLINDRICALSURFACE" or "IFCCONICALSURFACE":
+                    face = Mapped(loops, TurnedOf(surface, loops), sameSense) ?? Unrolled(loops, Axis2(surface[0]));
+                    break;
+                case "IFCSURFACEOFREVOLUTION": face = Unrolled(loops, Axis2(surface[0])); break;
+                case "IFCPLANE": face = Planar(loops, Axis2(surface[0]).Z); break;
+            }
+            if (face == null) { face = Planar(loops); bySurface = false; }
+            if (bySurface && !sameSense) face.T.ReverseInPlace();
             m.Append(face);
         }
         return m;
     }
 
-    static MeshBuilder Planar(List<List<Vec3>> loops)
+    Round? RoundOf(StepEntity surface)
+    {
+        var sphere = surface.Type == "IFCSPHERICALSURFACE";
+        double major = Num(surface[1]) * _len, minor = sphere ? major : Num(surface[2]) * _len;
+        return major > 1e-9 && minor > 1e-9 ? new Round(Axis2(surface[0]), major, minor, sphere) : null;
+    }
+
+    /// <summary>A cylinder or a cone (ISO 10303-42: its radius at its placement, a cone's semi-angle), its angle scaled by the loops' reach from its axis.</summary>
+    Turned TurnedOf(StepEntity surface, List<List<Vec3>> loops)
+    {
+        var frame = Axis2(surface[0]);
+        var r0 = Num(surface[1]) * _len;
+        var slope = surface.Type == "IFCCONICALSURFACE" ? Math.Tan(Num(surface[2]) * _angle) : 0;
+        var reach = loops.SelectMany(l => l).Select(p => Radial(p, frame).Length).DefaultIfEmpty(r0).Max();
+        return new Turned(frame, r0, slope, Math.Max(reach, r0));
+    }
+
+    /// <summary>
+    /// A flat face from its loops: wound about <paramref name="normal"/> (a plane's own, so the face faces its surface whichever way
+    /// its loops go), else about its outer loop's.
+    /// </summary>
+    static MeshBuilder Planar(List<List<Vec3>> loops, Vec3? normal = null)
     {
         var m = new MeshBuilder();
         if (loops.Count == 0 || loops[0].Count < 3) return m;
         var idx = loops.Select(l => l.Select(m.Add).ToArray()).ToList();
-        m.Polygon(idx[0], [.. idx.Skip(1)]);
+        if (normal is { } n && n.Length > 1e-12)
+            m.T.AddRange(Triangulator.Face(m.V, idx[0], [.. idx.Skip(1).Where(h => h.Length >= 3)], n.Normalized()));
+        else m.Polygon(idx[0], [.. idx.Skip(1)]);
         return m;
     }
 
@@ -296,22 +343,44 @@ public sealed partial class IfcModel
         return (span - p, N);
     }
 
+    /// <summary>
+    /// A NURBS curve as points by the chord rule (<see cref="Chords.Along"/>), cut first at its corners (knots as many times over as
+    /// its degree), so a corner stays a point of it and a circle written as quarter arcs comes out as <see cref="Chords.Circle"/>
+    /// sides. A curve of degree 1 is its control polygon.
+    /// </summary>
     List<Vec3> SplineCurve(StepEntity c)
     {
         var p = (int)Num(c[0]);
         var ctrl = Refs(c[1]).Select(r => Point(new StepRef(r))).ToList();
         var U = KnotVector(c[6], c[5]);
         var w = c.Type.StartsWith("IFCRATIONAL", StringComparison.Ordinal) && c[8] is List<object?> wl ? wl.Select(Num).ToList() : null;
-        if (ctrl.Count <= p || U.Length != ctrl.Count + p + 1) return ctrl;
-        var steps = Math.Clamp(ctrl.Count * 4, 8, 96);
-        double u0 = U[p], u1 = U[ctrl.Count];
-        return [.. Enumerable.Range(0, steps + 1).Select(k =>
+        if (ctrl.Count <= p || U.Length != ctrl.Count + p + 1 || p < 1) return ctrl;
+        if (p == 1) return ctrl;
+        Vec3 At(double u)
         {
-            var (first, N) = Basis(U, p, ctrl.Count, u0 + (u1 - u0) * k / steps);
+            var (first, N) = Basis(U, p, ctrl.Count, u);
             Vec3 s = Vec3.Zero; double sw = 0;
             for (var i = 0; i <= p; i++) { var wi = w?[first + i] ?? 1; s += ctrl[first + i] * (N[i] * wi); sw += N[i] * wi; }
             return sw > 0 ? s * (1 / sw) : s;
-        })];
+        }
+        double u0 = U[p], u1 = U[ctrl.Count];
+        // The distinct knots inside the domain, and those where the curve may turn a corner.
+        var cuts = new List<double> { u0 };
+        var spans = new List<int> { 0 };
+        var last = u0;
+        for (var i = p + 1; i < ctrl.Count; i++)
+        {
+            if (U[i] <= last + 1e-12 || U[i] >= u1 - 1e-12) continue;
+            last = U[i];
+            var mult = U.Count(k => Math.Abs(k - U[i]) <= 1e-12);
+            spans[^1]++;
+            if (mult >= p) { cuts.Add(U[i]); spans.Add(0); }
+        }
+        cuts.Add(u1); spans[^1]++;
+        var o = new List<Vec3> { At(u0) };
+        for (var k = 0; k + 1 < cuts.Count; k++)
+            foreach (var t in Chords.Along(At, cuts[k], cuts[k + 1], Math.Clamp(spans[k] * 4 * (p + 1), 32, 2048)).Skip(1)) o.Add(At(t));
+        return o;
     }
 
     /// <summary>A NURBS surface over its whole domain, as a grid of quads (finer with more control points).</summary>

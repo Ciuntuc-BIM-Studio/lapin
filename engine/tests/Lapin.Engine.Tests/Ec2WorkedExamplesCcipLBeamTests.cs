@@ -23,11 +23,11 @@ namespace Lapin.Engine.Tests;
 /// the load test pins EN 1990 Table A1.1's category E (ψ0 = 1.0), which Lapin takes for storage.
 /// </para>
 /// <para>
-/// Five things the book does are not what Lapin makes: the cover and fire axis distance (4.2.2), the frame analysis with its
-/// 15 % redistribution and alternate-span arrangement (4.2.4), a U-bar's anchorage by the stress it carries (4.2.5), the bars'
-/// clear spacing and layers (4.2.6) and the shear at d from the support's face (6.2.1(8)); the first four have a test, skipped,
-/// that names the gap and holds the book's figures, and the last is recorded in the shear test, where Lapin reads the larger
-/// shear at the support's axis. Two more are differences in what an existing check takes, recorded where they arise: the
+/// Four things the book does are not what Lapin makes: the cover and fire axis distance (4.2.2), the frame analysis with its
+/// 15 % redistribution and alternate-span arrangement (4.2.4), the bars' clear spacing and layers (4.2.6) and the shear at d from
+/// the support's face (6.2.1(8)); the first three have a test, skipped, that names the gap and holds the book's figures, and the
+/// last is recorded in the shear test, where Lapin reads the larger shear at the support's axis. The U-bars' anchorage by the
+/// stress they carry (4.2.5) is <see cref="BarAnchorage"/>'s and runs. Two more are differences in what an existing check takes, recorded where they arise: the
 /// minimum moment at a support (4.2.5) and the flange and long-span factors of the span/depth ratio (4.2.6).
 /// </para>
 /// </summary>
@@ -258,7 +258,7 @@ public class Ec2WorkedExamplesCcipLBeamTests
     }
 
     [Fact]
-    public void Clause_7_4_2_the_CCIP_L_beam_span_AB_deflection_ratio_without_the_flange_and_long_span_factors()
+    public void Clause_7_4_2_the_CCIP_L_beam_span_AB_deflection_ratio_with_the_flange_and_long_span_factors()
     {
         // §4.2.6 b), pages 111-112: ρ = As,req/Ac = 4158/[350 × 668 + (1780 − 350) × 300] = 0.63 % on the area above the tension
         // steel (PD 6687), over ρ0 = √30/1000 = 0.55 %, so eq. 7.16b: N = 11 + 1.5 √30 ρ0/ρ = 18.2. The permissible l/d is
@@ -270,23 +270,37 @@ public class Ec2WorkedExamplesCcipLBeamTests
         Assert.Equal(16.9, 18.2 * 1.3 * 0.80 * 0.77 * 1.16, 1);
         Assert.Equal(13.5, 9000.0 / 668, 1);
         // The three factors are 7.4.2(2)'s and 7.17's, in the Código Estructural too (p. 98402): ×0.8 for a flange over three
-        // webs wide (beff/bw = 5.1), ×7/leff for a span over 7 m that carries partitions (7.0/9.0), ×310/σs (the book's 500/fyk ×
-        // As,prov/As,req = 4824/4158 = 1.16). Lapin's check takes N and K alone, and takes ρ on the web, not the book's area above
-        // the tension steel: ρ = 3999/(350 × 689) = 1.66 %, over ρ0, so N = 13.7 and its limit 17.8 where the book's is 16.9.
-        // Both pass the 9000/689 = 13.06 the one layer gives, at utilisation 0.73 against the book's 13.5/16.9 = 0.80.
+        // webs wide (beff/bw = 5.1), ×7/leff for a span over 7 m that carries partitions (7.0/9.0 = 0.78, the book's 0.77), ×310/σs
+        // (the book's 500/fyk × As,prov/As,req = 4824/4158 = 1.16). Lapin takes ρ on the web, not the book's area above the tension
+        // steel: ρ = 3999/(350 × 689) = 1.66 %, over ρ0, so N = 13.7 and its limit before the factors 17.83 where the book's is 18.2 × 1.3.
+        // Both pass the 9000/689 = 13.06 the one layer gives. ρ on the web alone (1.66 % against the book's 0.63 %) already lowers N
+        // and F1 lowers it again for the same flange, which PD 6687's area above the steel avoids: Lapin's limit is the more cautious.
         var c = Bars(C30Uk);
         var l = 9.0;
-        var (checks, _) = ConcreteMembers.Check(Beam(c, l, beff: 1.78), [Set(l, x => 1148 * 4 * x * (l - x) / (l * l), _ => 0)]);
-        var deflection = Get(checks, "concrete.deflection");
-        Assert.Equal(13.0624, V(deflection, "L/d"), 4);
-        Assert.Equal(1.3, V(deflection, "K"), 9);
-        Assert.Equal(1.6583, V(deflection, "ρ"), 4);
-        Assert.Equal(17.8277, V(deflection, "limit"), 4);
-        Assert.Equal(0.7327, deflection.Utilisation, 4);
-        Assert.Contains("without the 310/σs and long-span factors", deflection.Note);
-        // The book's three factors on Lapin's N as it stands: 17.83 × 0.8 × (7/9) × 1.16 = 12.9, under the 13.06 it checks. They
-        // would double count the flange: they need ρ taken on the area above the tension steel first, as the page's note says.
-        Assert.Equal(12.87, 17.8277 * 0.8 * (7.0 / 9.0) * (4824.0 / 4158), 2);
+        ForceSet Moments() => Set(l, x => 1148 * 4 * x * (l - x) / (l * l), _ => 0);
+
+        var (flangeOnly, need) = ConcreteMembers.Check(Beam(c, l, beff: 1.78), [Moments()]);
+        var row = Get(flangeOnly, "concrete.deflection");
+        Assert.Equal(13.0624, V(row, "L/d"), 4);
+        Assert.Equal(1.3, V(row, "K"), 9);
+        Assert.Equal(1.6583, V(row, "ρ"), 4);
+        Assert.Equal(0.8, V(row, "F1"), 9);
+        Assert.Equal(1.0, V(row, "F2"), 9);
+        Assert.Equal(1.0, V(row, "F3"), 9);
+        Assert.Equal(17.8277 * 0.8, V(row, "limit"), 3);
+        Assert.Equal(0.9159, row.Utilisation, 4);
+
+        // With the partitions the book names (F2 = 7/9) and its six H32, 4824 mm² (the book's As,prov), F3 is Lapin's
+        // 4824/3999 = 1.2063 (the book's 4824/4158 = 1.16, its As,req being larger).
+        var member = Beam(c, l, beff: 1.78) with { ProvidedBottom = 4824e-6, Partitions = true };
+        var (full, _) = ConcreteMembers.Check(member, [Moments()]);
+        row = Get(full, "concrete.deflection");
+        Assert.Equal(3998.96, need.Bottom * 1e6, 2);
+        Assert.Equal(7.0 / 9.0, V(row, "F2"), 9);
+        Assert.Equal(1.20631, V(row, "F3"), 5);
+        Assert.Equal(13.3814, V(row, "limit"), 3);
+        Assert.Equal(0.9762, row.Utilisation, 4);
+        Assert.True(row.Utilisation < 1);
     }
 
     // ── 4.2.7, support B (pp. 112-114) ──
@@ -477,17 +491,43 @@ public class Ec2WorkedExamplesCcipLBeamTests
 
     // ── What Lapin does not make yet (each skipped, with the book's figures) ──
 
-    [Fact(Skip = "Gap: Lapin has no cover or exposure design. The book (4.2.2, pp. 105-106) works cnom = cmin + Δcdev (4.4.1.2(3)) with cmin = max(cmin,b; cmin,dur) from BS 8500-1 Table A4 (XC3/XC4 and XF1 underside: 25 mm; XC1 top: 15 mm) and checks 2 hours' fire (REI 120, EN 1992-1-2 Table 5.6: axis distance 35 mm). Lapin takes the cover as a setting (ConcreteValues.Cover), with no cmin,dur table, no Δcdev, and no fire resistance check.")]
-    public void Section_4_2_2_the_CCIP_L_beam_cover_and_fire_axis_distance()
+    [Fact]
+    public void Section_4_2_2_a_the_CCIP_L_beam_cover_is_32_plus_10_to_the_bars_and_35_to_the_links()
     {
-        // Underside and sides: cmin,b = 32 mm (the bar), cmin,dur = 25, Δcdev = 10: cnom = 32 + 10 = 42 mm to the main bars or
-        // 25 + 10 = 35 mm to the links; the book uses 35 mm to the link, 45 mm to the bars. Top, XC1: 15 + 10 = 25 mm to the links.
-        Assert.Equal(42, Math.Max(32, 25) + 10);
-        Assert.Equal(35, 25 + 10);
-        Assert.Equal(25, 15 + 10);
+        // §4.2.2 a), printed page 105 (Exp. 4.1, 4.4.1.2(3)): 32 mm main bars and 10 mm links; cmin,dur = 25 mm for XC3/XC4 with XF1
+        // and C30/37 (BS 8500-1 Table A4, given as the project's cmin,dur); Δcdev = 10 mm with no measurement of cover. To the main
+        // bars cnom = 32 + 10 = 42 mm; to the links 25 + 10 = 35 mm, which the book uses, "giving cnom = 45 mm to main bars" with the link.
+        var ndp = ConcreteNdp.RecommendedProfile;
+        var bars = CoverDesign.Nominal(bar: 0.032, link: 0, durability: 0.025, deviation: 0.010, aggregate: 0, ndp);
+        Assert.Equal(0.032, bars.Min, 9);
+        Assert.Equal(0.042, bars.Nominal, 9);
+        Assert.Equal(0.045, bars.Specified, 9);
+        var links = CoverDesign.Nominal(bar: 0.032, link: 0.010, durability: 0.025, deviation: 0.010, aggregate: 0, ndp);
+        Assert.Equal(0.025, links.Min, 9);
+        Assert.Equal(0.035, links.Nominal, 9);
+        Assert.Equal(0.035, links.Specified, 9);
+        Assert.Equal(0.045, links.Specified + 0.010, 9);
+    }
+
+    [Fact]
+    public void Section_4_2_2_a_the_CCIP_L_beam_top_cover_is_35_to_the_links_where_the_bars_bond_governs()
+    {
+        // The top face, printed page 106: XC1 gives cmin,dur = 15 mm (BS 8500-1), and the book's "15 + 10 = 25 mm to links" is that
+        // durability cover alone. The 32 mm bars' bond asks 32 − 10 = 22 mm to the links, over 15 mm, so cmin is 22 mm and cnom 32
+        // mm, at the next 5 mm 35 mm: the "Use cnom = 35 mm to links (giving cnom = 45 mm to main bars)" the book takes.
+        var top = CoverDesign.Nominal(bar: 0.032, link: 0.010, durability: 0.015, deviation: 0.010, aggregate: 0, ConcreteNdp.RecommendedProfile);
+        Assert.Equal(0.022, top.MinBond, 9);
+        Assert.Equal(0.022, top.Min, 9);
+        Assert.Equal(0.032, top.Nominal, 9);
+        Assert.Equal(0.035, top.Specified, 9);
+    }
+
+    [Fact(Skip = "Gap: Lapin has no fire resistance check. The book (4.2.2 b), p. 105) checks 2 hours' fire (REI 120, EN 1992-1-2 Table 5.6: axis distance 35 mm) of the beam with 35 mm cover to a 10 mm link; the cover design reads the bond and durability minima of EN 1992-1-1 4.4.1.2 and not the fire's.")]
+    public void Section_4_2_2_b_the_CCIP_L_beam_fire_axis_distance()
+    {
         // Fire: 35 mm nominal cover to a 10 mm link puts the bars' axis at 35 + 10 + 16 = 61 mm, over the 35 mm required.
         Assert.True(35 + 10 + 16 > 35);
-        throw new Xunit.Sdk.XunitException("Lapin has no cover or fire check to compare with the book's figures above yet.");
+        throw new Xunit.Sdk.XunitException("Lapin has no fire check to compare with the book's figures above yet.");
     }
 
     [Fact(Skip = "Gap: Lapin cannot reproduce the book's frame analysis (4.2.4, pp. 106-107, Table 4.2 and Figures 4.7-4.8). It applies no moment redistribution (EN 1992-1-1 5.5; the limit on xu/d is one profile number, not a function of δ) and loads no alternate-spans arrangement (Cl. 5.1.3, UK NA Table NA.1 option b), so a two-span edge beam on 350 mm columns with 15 % redistribution at the central support has no result of Lapin's to set against 1148, 684, 1394, 195 and 108 kN·m or 646, 1098, 794 and 499 kN.")]
@@ -501,14 +541,32 @@ public class Ec2WorkedExamplesCcipLBeamTests
         throw new Xunit.Sdk.XunitException("Lapin has no redistribution or alternate-span load arrangement to compare with the book's figures above yet.");
     }
 
-    [Fact(Skip = "Gap: Lapin has no check of a bar's anchorage by the stress it carries, and none for a U-bar in a column. The book (4.2.5, pp. 108-109) takes the distance A the bars run into the column from the bend geometry of BS 8666 (Figure 4.9: 1006 mm), σsd = fyd As,req/As,prov = 274 MPa, and finds lb,rqd = 731 mm < 1006 mm. Lapin's only anchorage length is PileBars.Lbd for a pile's bars, at σsd = fyd with no α factors (the anchorage test above records it).")]
+    [Fact]
     public void Section_4_2_5_the_CCIP_L_beam_U_bars_are_anchored_in_the_column()
     {
-        // Distance A = 2 [350 − 2 (35 + 10)] − 32/2 − 32/2 + 750 − 2 (35 + 10) − 2 × 32/2 − (4 − π)(3.5 + 0.5) × 32 = 488 + 628 − 110.
-        var a = 2 * (350 - 2 * (35 + 10)) - 16 - 16 + 750 - 2 * (35 + 10) - 2 * 16 - (4 - Math.PI) * (3.5 + 0.5) * 32;
-        Assert.Equal(1006.0, a, 0);
-        Assert.True(731 < a);
-        throw new Xunit.Sdk.XunitException("Lapin has no beam-bar anchorage check to compare with the book's figures above yet.");
+        // §4.2.5, pages 108-109: the 2 H32 U-bars run A = 2 [350 − 2 (35 + 10)] − 32/2 − 32/2 + 750 − 2 (35 + 10) − 2 × 32/2 −
+        // (4 − π)(3.5 + 0.5) × 32 = 488 + 628 − 110 = 1006 mm into the column, the two straight runs of 488 and 628 mm on the bar's
+        // axis less what its two 90° bends take off, each on the axis radius of the 7 φ mandrel of Table 8.2.2.a, 4 φ = 128 mm.
+        var bend = RebarShapes.BendRadius(0.032);
+        Assert.Equal(0.128, bend, 9);
+        var a = BarAnchorage.AxisLength([2 * (0.350 - 2 * (0.035 + 0.010)) - 0.016 - 0.016, 0.750 - 2 * (0.035 + 0.010) - 2 * 0.016], [(Math.PI / 2, bend), (Math.PI / 2, bend)]);
+        Assert.Equal(1006.0, a * 1000, 0);
+        // The bars carry σsd = fyd As,req/As,prov = 434.8 × 1012/1608 = 273.6 MPa. The book takes α = 1 "conservatively", which is a
+        // cover of one bar's diameter here (α2 = 1). lb,rqd = (32/4)(273.6/fbd) with fbd = 2.25 fctd = 3.041 MPa for C30/37, whose
+        // fctd Lapin takes as 0.7 fctm/γc = 1.352 MPa: 719.8 mm, which is 1.5 % under the book's 731 mm for the table's rounded
+        // fctk,0.05 = 2.0 (fctd 1.33). lb,min is 10 φ = 320 mm (the page prints 250 mm), under it, so lbd = lb,rqd, short of A.
+        var c = C30;
+        var sigma = BarAnchorage.StressOf(c.Fyd, 1012e-6, 1608e-6);
+        Assert.Equal(273.63, sigma / 1000, 2);
+        var lbd = BarAnchorage.Design(0.032, 0.032, sigma, c);
+        Assert.Equal(1.0, lbd.Alpha2, 9);
+        Assert.Equal(719.8, lbd.LbRqd * 1000, 1);
+        Assert.InRange(lbd.LbRqd * 1000, 731 * 0.98, 731);
+        Assert.Equal(320.0, lbd.LbMin * 1000, 9);
+        Assert.Equal(lbd.LbRqd, lbd.Lbd, 9);
+        Assert.True(lbd.Lbd < a);
+        // At full stress (σsd = fyd, a bar the bending needs whole) the same bar needs 1144 mm and does not fit: the engine is what tells the two apart.
+        Assert.True(BarAnchorage.Design(0.032, 0.032, c.Fyd, c).Lbd > a);
     }
 
     [Fact(Skip = "Gap: Lapin does not lay the bars of a beam out, so it cannot test their clear spacing or put a second layer's centroid into d. The book (4.2.6, pp. 110-111) finds 5 H32 in a 350 mm web leave (350 − 2 × (35 + 10) − 32)/4 − 32 = 25 mm between bars, under max(32; 20 + 5) = 32 mm (Cl. 8.2(2) and the UK annex), and takes 4 H32 B1 + 2 H32 B3 in two layers, d = 668 mm. Lapin's check asks for an area and a single layer's d.")]

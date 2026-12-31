@@ -224,7 +224,17 @@ const shows = (now: string, english: string, ctx?: string | null) => now === eng
 /** The meaning an element's phrases take (`data-i18n-ctx` on it or around it). */
 const ctxOf = (el: Element | null) => el?.closest('[data-i18n-ctx]')?.getAttribute('data-i18n-ctx') ?? null;
 
-const skip = (el: Element | null) => !!el?.closest('svg, textarea, [contenteditable], [data-no-i18n]');
+/**
+ * Where the translator leaves phrases alone: what is typed in (a textarea, an editable box), what opts out, and a drawing's own
+ * marks (an SVG's text and titles are the engine's). An HTML control standing in an SVG's `foreignObject` (a sheet's view
+ * buttons, forum topic 648) is the interface's, so it is translated.
+ */
+export function skipsTranslation(el: { closest: (selector: string) => unknown } | null): boolean {
+  if (!el) return false;
+  if (el.closest('textarea, [contenteditable], [data-no-i18n]')) return true;
+  return !!el.closest('svg') && !el.closest('foreignObject');
+}
+const skip = (el: Element | null) => skipsTranslation(el);
 
 function textNode(n: Text) {
   if (skip(n.parentElement)) return;
@@ -257,7 +267,9 @@ function walk(node: Node) {
   if (node.nodeType === Node.TEXT_NODE) { textNode(node as Text); return; }
   if (node.nodeType !== Node.ELEMENT_NODE) return;
   const el = node as Element;
-  if (el.tagName === 'svg' || el.tagName === 'TEXTAREA') return;
+  if (el.tagName === 'TEXTAREA') return;
+  // A drawing's marks are left alone; only the interface's controls it holds (foreignObject) are translated.
+  if (el.tagName === 'svg') { el.querySelectorAll('foreignObject').forEach((f) => { attributes(f); for (const c of Array.from(f.childNodes)) walk(c); }); return; }
   attributes(el);
   for (const c of Array.from(el.childNodes)) walk(c);
 }

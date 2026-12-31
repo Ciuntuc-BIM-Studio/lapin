@@ -610,9 +610,9 @@ export async function openStartupFile(): Promise<void> {
       return;
     }
     // An IFC brings its own storeys: the new project starts with a ground floor only.
-    await engine.call('project.new', { plain: !/\.dxf$/i.test(name) });
+    await engine.call('project.new', { plain: !/\.(dxf|dwg)$/i.test(name) });
     enter();
-    if (/\.dxf$/i.test(name)) { dxfFile.current = { name, path }; useUi.setState({ dialog: 'importDxf' }); return; }
+    if (/\.(dxf|dwg)$/i.test(name)) { dxfFile.current = { name, path }; useUi.setState({ dialog: 'importDxf' }); return; }
     // An IFC opened on its own: what of it comes in chosen first, as for an import.
     await surveyIfc({ name, path }, 'auto', 'ifc', true);
   } catch (e) {
@@ -666,10 +666,17 @@ export async function importLogo(viewId: string, width = 0.03): Promise<string |
   return r?.id ?? null;
 }
 
-/** A DXF into the view in front, as Lapin's own drafting: the file is picked here, the rest is asked in the import dialog. */
+/**
+ * The CAD drawings File → Import DXF or DWG… and Link DXF or DWG… pick: a DWG is read by Lapin's DWG reader into the same drawing
+ * a DXF gives (DWG 2004 to 2018), so the dialog, its options and the import are the same (docs/dxf-import.md, DWG).
+ */
+export const CAD_EXTENSIONS = ['dxf', 'dwg'];
+const CAD_FILTER = [{ name: 'DXF or DWG drawing', extensions: CAD_EXTENSIONS }];
+
+/** A DXF or a DWG into the view in front, as Lapin's own drafting: the file is picked here, the rest is asked in the import dialog. */
 export async function importDxf(): Promise<void> {
-  const picked = isDesktop() ? null : await pickFile('DXF', 'dxf');
-  const path = isDesktop() ? await pickPath('open', undefined, [{ name: 'DXF', extensions: ['dxf'] }]) : picked?.name ?? null;
+  const picked = isDesktop() ? null : await pickFile('DXF or DWG drawing', CAD_EXTENSIONS);
+  const path = isDesktop() ? await pickPath('open', undefined, CAD_FILTER) : picked?.name ?? null;
   if (!path) return;
   dxfFile.current = picked ? { name: picked.name, data: toBase64(picked.bytes) } : { name: path.split(/[\\/]/).pop() ?? path, path };
   useUi.setState({ dialog: 'importDxf' });
@@ -680,8 +687,8 @@ export async function importDxf(): Promise<void> {
  * same dialog as the import asks where it lands and which layers show, the engine reads it into tiles the plan draws.
  */
 export async function linkDxf(): Promise<void> {
-  const picked = isDesktop() ? null : await pickFile('DXF', 'dxf');
-  const path = isDesktop() ? await pickPath('open', undefined, [{ name: 'DXF', extensions: ['dxf'] }]) : picked?.name ?? null;
+  const picked = isDesktop() ? null : await pickFile('DXF or DWG drawing', CAD_EXTENSIONS);
+  const path = isDesktop() ? await pickPath('open', undefined, CAD_FILTER) : picked?.name ?? null;
   if (!path) return;
   dxfFile.current = picked ? { name: picked.name, data: toBase64(picked.bytes), mode: 'xref' } : { name: path.split(/[\\/]/).pop() ?? path, path, mode: 'xref' };
   useUi.setState({ dialog: 'importDxf' });

@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Lapin.Analysis.Design;
 using Lapin.Architecture;
 using Lapin.Drafting;
 using Lapin.Rebar;
@@ -14,21 +15,20 @@ namespace Lapin.Engine.Tests;
 /// tests. Its numbers agree with the Código Estructural's own Arts. 49.5.1 (the coefficients m and β, the least net length) and
 /// 49.5.2.2 (the table of α), BOE-A-2021-13681 pages 97802-97806, except where a test says so.
 /// <para>
-/// What exists and what does not. Four things of the section the engine has, and those tests run: the mandrel of Table 8.2.2.a
-/// (<see cref="RebarShapes.Mandrel"/>), the tails of hooks and patillas (<see cref="RebarShapes.HookLength"/>), the lap of a
-/// bar by default, 50 diameters, which is the page 128 practice of twice the anchorage length for bars up to ϕ16 in B 500,
-/// and the splices of every other bar moved by 1.3 laps (<see cref="RebarSets"/>), which is Figure 8.2.7.b's limit of one section.
-/// The engine has no check of the section's numbers: no bond position of a bar (8.2.1), no basic anchorage length by the
-/// coefficient m (8.2.3), no net length by β (8.2.4), no lap length by α (8.2.6), no clear distance between lapped bars
-/// (8.2.7), no transverse reinforcement at a lap (8.2.8). A lap in Lapin is the user's length. So the other tests are skipped
-/// with that gap named, to be re-pointed at the check when it exists; they call the stubs at the end of this class, which say
-/// what each takes.
+/// What runs. The mandrel of Table 8.2.2.a (<see cref="RebarShapes.Mandrel"/>), the tails of hooks and patillas
+/// (<see cref="RebarShapes.HookLength"/>), the lap of a bar by default, 50 diameters, which is the page 128 practice of twice the
+/// anchorage length for bars up to ϕ16 in B 500, and the splices of every other bar moved by 1.3 laps (<see cref="RebarSets"/>), which
+/// is Figure 8.2.7.b's limit of one section, are the rebar module's. The section's numbers are the engine's analysis module's: the bond
+/// position of a bar (8.2.1, <see cref="BarAnchorage.Condition"/>), the coefficient m, the basic length lb, the net length by β and the lap
+/// by α (8.2.3 to 8.2.6, <see cref="BeamTestAnchorage"/>), the clear distances between lapped bars (8.2.7) and the transverse
+/// steel at a lap (8.2.8, <see cref="BarAnchorage"/>, whose rules are Anejo 19 8.7.2 and 8.7.4's too). The helpers at the end of this
+/// class only convert the guide's millimetres and centimetres to the engine's metres.
 /// </para>
 /// <para>
-/// The anchorage the engine does have, <see cref="Lapin.Analysis.Design.FootingDesign.Anchorage"/>, is EN 1992-1-1 8.4.2-8.4.4
-/// (the Código Estructural's Anejo 19 8.4), the route page 120 names for bars whose bond is certified by the geometry of the
-/// ribs. This section prints the other route, for bars certified by the beam test, whose lengths are shorter: ϕ16 bars in HA-25
-/// and B 500 in good bond are 400 mm here (Table 8.2.3.b) and 646 mm by lb,rqd of 8.4.3. The tests do not take one for the other.
+/// The anchorage of <see cref="BarAnchorage"/> and <see cref="FootingDesign.Anchorage"/> is EN 1992-1-1 8.4.2-8.4.4 (the Código
+/// Estructural's Anejo 19 8.4), the route page 120 names for bars whose bond is certified by the geometry of the ribs. This section
+/// prints the other route, for bars certified by the beam test, whose lengths are shorter: ϕ16 bars in HA-25 and B 500 in good bond
+/// are 400 mm here (Table 8.2.3.b) and 646 mm by lb,rqd of 8.4.3. The tests do not take one for the other.
 /// </para>
 /// <para>
 /// Where the guide reads differently from itself or from the Código Estructural, and what the tests take. (1) Eq. 8.5 prints
@@ -52,10 +52,6 @@ namespace Lapin.Engine.Tests;
 /// </summary>
 public class Ec2SpainGuideAnchorageLapsTests
 {
-    const string Gap = "Gap: the engine has no anchorage or lap check of the guide's §8.2: no bond position of a bar (8.2.1), no m of Table 8.2.3.a or lb of "
-        + "eqs. 8.2-8.5, no net length by β (eqs. 8.6-8.7), no α of Table 8.2.6.a, no clear distance of eqs. 8.9-8.11 and no transverse steel at a lap (8.2.8). "
-        + "The only anchorage length is FootingDesign.Anchorage, EN 1992-1-1 8.4.2-8.4.4, the other route of page 120, and a lap is the user's length.";
-
     static Fixture F() => new(new ArchitectureModule(), new StructureModule(), new DraftingModule(), new RebarModule());
 
     static string Id(JsonNode? r) => (string)r!["id"]!;
@@ -151,7 +147,7 @@ public class Ec2SpainGuideAnchorageLapsTests
         Assert.Equal(2 * basicCm / 100.0, new RebarSettings().LapOf(phi / 1000.0), 9);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_8_2_1_the_position_of_a_bar_is_I_in_good_bond_or_II()
     {
         // §8.2.1, printed pages 120-121: position I, good bond, for the vertical bars and those inclined up to 45° to the vertical, and for
@@ -173,7 +169,7 @@ public class Ec2SpainGuideAnchorageLapsTests
         Assert.Equal(Bond.I, BarPosition(45, 500, 40));
     }
 
-    [Theory(Skip = Gap)]
+    [Theory]
     [InlineData(25, 400, 1.2)]
     [InlineData(30, 400, 1.0)]
     [InlineData(35, 400, 0.9)]
@@ -193,7 +189,7 @@ public class Ec2SpainGuideAnchorageLapsTests
         Assert.Equal(printed, CoefficientM(fck, fyk), 9);
     }
 
-    [Theory(Skip = Gap)]
+    [Theory]
     [InlineData(10, 25, 35)]
     [InlineData(12, 30, 42)]
     [InlineData(16, 40, 56)]
@@ -211,7 +207,7 @@ public class Ec2SpainGuideAnchorageLapsTests
         Assert.Equal(positionIICm, Math.Round(1.4 * positionIPrinted, MidpointRounding.AwayFromZero));
     }
 
-    [Theory(Skip = Gap)]
+    [Theory]
     [InlineData(25, 400, 20, 480, 672)]
     [InlineData(40, 400, 12, 240, 336)]
     [InlineData(30, 500, 16, 400, 560)]
@@ -228,7 +224,7 @@ public class Ec2SpainGuideAnchorageLapsTests
         Assert.Equal(positionIIMm, BasicAnchorage(fck, fyk, phi, Bond.II), 6);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_8_2_4_eq_8_6_and_table_8_2_4_a_the_net_length_is_the_basic_one_by_beta_and_by_the_steel_not_needed()
     {
         // §8.2.4, printed pages 122-123: lb,net = lb β As,nec/As,real (eq. 8.6), β from Table 8.2.4.a: 1 for a straight bar; 0.7 for a patilla,
@@ -246,7 +242,7 @@ public class Ec2SpainGuideAnchorageLapsTests
         Assert.Equal(266.6667, NetAnchorage(400, 16, End.WeldedBar, tension: false, asNec: 0.8, asReal: 1), 4);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_8_2_4_eq_8_7_the_net_length_is_not_under_10_phi_150_mm_and_a_third_of_the_basic_length_or_two_thirds_compressed()
     {
         // §8.2.4, printed page 123, eq. 8.7: lb,net ≥ the largest of 10 ϕ, 150 mm and lb/3 in tension (2 lb/3 in compression), which is also
@@ -260,7 +256,7 @@ public class Ec2SpainGuideAnchorageLapsTests
         Assert.Equal(625.0, NetAnchorage(937.5, 25, End.Straight, tension: false, asNec: 0.5, asReal: 1), 6);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_8_2_4_figure_8_2_4_b_a_bend_on_12_phi_or_more_takes_no_reduction_but_counts_its_curve()
     {
         // §8.2.4, printed pages 124-125, Figure 8.2.4.b (b): a bend of a mandrel D ≥ 12 ϕ is no patilla for the length: β = 1 and the length
@@ -271,7 +267,7 @@ public class Ec2SpainGuideAnchorageLapsTests
         Assert.Equal(224.0, NetAnchorage(400, 16, End.HookOrBend, tension: true, asNec: 0.8, asReal: 1), 6);
     }
 
-    [Theory(Skip = Gap)]
+    [Theory]
     [InlineData(20, 1.2, 480)]
     [InlineData(25, 1.4, 560)]
     [InlineData(33, 1.6, 640)]
@@ -288,7 +284,7 @@ public class Ec2SpainGuideAnchorageLapsTests
         Assert.Equal(400.0, LapLength(400, percentLapped, aInPhi: 8, compression: true), 6);
     }
 
-    [Theory(Skip = Gap)]
+    [Theory]
     [InlineData(20, 1.0, 400)]
     [InlineData(25, 1.1, 440)]
     [InlineData(33, 1.2, 480)]
@@ -302,7 +298,7 @@ public class Ec2SpainGuideAnchorageLapsTests
         Assert.Equal(lapMm, LapLength(400, percentLapped, aInPhi: 12, compression: false), 6);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_8_2_6_eq_8_8_the_lap_length_of_phi20_in_HA_30_with_a_third_of_the_bars_lapped()
     {
         // §8.2.6, printed page 126, eq. 8.8: ls = α lb,net. ϕ20 in HA-30 and B 500, position I: m = 1.3 (Table 8.2.3.a), lb = 1.3 × 400 = 520 mm
@@ -317,7 +313,7 @@ public class Ec2SpainGuideAnchorageLapsTests
         Assert.Equal(442.0, LapLength(NetAnchorage(lb, 20, End.Straight, tension: false, asNec: 0.85, asReal: 1), 33, aInPhi: 15, compression: true), 6);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_8_2_7_eqs_8_9_and_8_10_the_clear_distance_between_two_lapped_bars_in_tension()
     {
         // §8.2.7, printed pages 126-127: two lapped bars stand a clear distance ss apart that is under 4 ϕ and 50 mm (eq. 8.9, the lesser), and
@@ -339,7 +335,7 @@ public class Ec2SpainGuideAnchorageLapsTests
         Assert.Equal(0.0, LappedBarsClearDistance(12, 16, tension: false).MinExclusive, 9);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_8_2_7_eq_8_11_and_page_127_the_distances_between_adjacent_laps()
     {
         // §8.2.7, printed page 127: the transverse distance between the bars of two adjacent laps is over the larger of 2 ϕ and 20 mm (eq. 8.11), and
@@ -353,7 +349,7 @@ public class Ec2SpainGuideAnchorageLapsTests
         Assert.True(450 > closest);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_8_2_8_a_lap_needs_transverse_steel_the_area_of_its_largest_bar_unless_it_is_under_20_mm_or_under_a_quarter_lapped()
     {
         // §8.2.8, printed page 128: the transverse steel across a lap totals the area of the largest lapped bar of the section, and no separate
@@ -369,53 +365,80 @@ public class Ec2SpainGuideAnchorageLapsTests
         Assert.True(TransverseAtLap(20, percentLapped: 25, aInPhi: 15, lapMm: 800, tension: true).Required);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_8_2_8_figure_8_2_8_a_the_transverse_steel_stands_in_the_outer_thirds_of_the_lap_and_beyond_it_in_compression()
     {
         // §8.2.8, printed pages 128-129, Figure 8.2.8.a: half the transverse steel stands in each outer third of the lap, at most 150 mm apart; for bars
         // compressed one bar also stands 4 ϕ outside each end of the lap. ϕ25 lapped over 1000 mm with 60 %: 490.9 mm² in all, 245.4 mm² in 0-333.3 mm
         // and in 666.7-1000 mm, nothing in the middle third; compressed, with one bar more at 100 mm beyond each end.
         var tension = TransverseAtLap(25, percentLapped: 60, aInPhi: 20, lapMm: 1000, tension: true);
-        Assert.Equal([(0.0, 1000.0 / 3, 245.437), (2000.0 / 3, 1000.0, 245.437)], tension.Zones.Select(z => (z.FromMm, z.ToMm, Math.Round(z.AreaMm2, 3))).ToArray());
+        Assert.Equal(2, tension.Zones.Count);
+        var thirds = new[] { (From: 0.0, To: 1000.0 / 3), (From: 2000.0 / 3, To: 1000.0) };
+        for (var i = 0; i < 2; i++)
+        {
+            Assert.Equal(thirds[i].From, tension.Zones[i].FromMm, 6);
+            Assert.Equal(thirds[i].To, tension.Zones[i].ToMm, 6);
+            Assert.Equal(245.437, tension.Zones[i].AreaMm2, 3);
+        }
         Assert.Equal(0.0, tension.OutsideMm, 9);
         Assert.Equal(100.0, TransverseAtLap(25, percentLapped: 60, aInPhi: 20, lapMm: 1000, tension: false).OutsideMm, 9);
     }
 
-    // The checks the engine lacks, as the tests above ask them.
+    // The engine's checks in the guide's units (mm, cm, %): the tests above read the printed tables, the engine works in metres.
 
     enum Bond { I, II }
 
     enum End { Straight, HookOrBend, WeldedBar, BendOnLargeMandrel }
 
+    static BondCondition Condition(Bond bond) => bond == Bond.I ? BondCondition.Good : BondCondition.Poor;
+
+    static BeamTestEnd EndOf(End end) => end switch
+    {
+        End.HookOrBend => BeamTestEnd.HookOrBend,
+        End.WeldedBar => BeamTestEnd.WeldedBar,
+        End.BendOnLargeMandrel => BeamTestEnd.BendOnLargeMandrel,
+        _ => BeamTestEnd.Straight,
+    };
+
     /// <summary>The position of a bar (8.2.1): its angle with the horizontal (°), the member's depth and the bar's distance from the member's top edge (mm).</summary>
-    static Bond BarPosition(double angleToHorizontalDeg, double memberDepthMm, double distanceFromTopMm) => throw new NotImplementedException(Gap);
+    static Bond BarPosition(double angleToHorizontalDeg, double memberDepthMm, double distanceFromTopMm) =>
+        BarAnchorage.Condition(angleToHorizontalDeg, memberDepthMm / 1000, distanceFromTopMm / 1000) == BondCondition.Good ? Bond.I : Bond.II;
 
     /// <summary>m of Table 8.2.3.a for a concrete's fck (MPa) and a steel's fyk (400 for B 400, 500 for B 500).</summary>
-    static double CoefficientM(int fckMpa, int fykMpa) => throw new NotImplementedException(Gap);
+    static double CoefficientM(int fckMpa, int fykMpa) => BeamTestAnchorage.CoefficientM(fckMpa, fykMpa);
 
     /// <summary>The basic anchorage length lb (mm) of eqs. 8.2 and 8.3 of a bar of ϕ mm in the position.</summary>
-    static double BasicAnchorage(int fckMpa, int fykMpa, int phiMm, Bond bond) => throw new NotImplementedException(Gap);
+    static double BasicAnchorage(int fckMpa, int fykMpa, int phiMm, Bond bond) => BeamTestAnchorage.BasicLength(fckMpa, fykMpa, phiMm / 1000.0, Condition(bond)) * 1000;
 
     /// <summary>The net anchorage length (mm) of eqs. 8.6 and 8.7 from a basic length lb, with As,nec and As,real in the same unit.</summary>
-    static double NetAnchorage(double basicMm, int phiMm, End end, bool tension, double asNec, double asReal, bool coverUnder3Phi = false) => throw new NotImplementedException(Gap);
+    static double NetAnchorage(double basicMm, int phiMm, End end, bool tension, double asNec, double asReal, bool coverUnder3Phi = false) =>
+        BeamTestAnchorage.NetLength(basicMm / 1000, phiMm / 1000.0, EndOf(end), tension, asNec, asReal, coverUnder3Phi) * 1000;
 
     /// <summary>α of Table 8.2.6.a: the share of bars lapped in the section (%) and the distance a between the nearest laps in ϕ.</summary>
-    static double LapCoefficient(double percentLapped, double aInPhi, bool compression) => throw new NotImplementedException(Gap);
+    static double LapCoefficient(double percentLapped, double aInPhi, bool compression) => BeamTestAnchorage.LapCoefficient(percentLapped, aInPhi, compression);
 
     /// <summary>The lap length ls (mm) of eq. 8.8, α lb,net.</summary>
-    static double LapLength(double netMm, double percentLapped, double aInPhi, bool compression) => throw new NotImplementedException(Gap);
+    static double LapLength(double netMm, double percentLapped, double aInPhi, bool compression) => BeamTestAnchorage.LapLength(netMm / 1000, percentLapped, aInPhi, compression) * 1000;
 
     /// <summary>The clear distance ss between two lapped bars (mm): over <c>MinExclusive</c> (eq. 8.10, none in compression) and under <c>Max</c> (eq. 8.9); Tmax the aggregate's size (mm).</summary>
-    static (double MinExclusive, double Max) LappedBarsClearDistance(int phiMm, double aggregateMm, bool tension = true) => throw new NotImplementedException(Gap);
+    static (double MinExclusive, double Max) LappedBarsClearDistance(int phiMm, double aggregateMm, bool tension = true)
+    {
+        var (min, max) = BarAnchorage.LappedBarsClearDistance(phiMm / 1000.0, aggregateMm / 1000, tension);
+        return (min * 1000, max * 1000);
+    }
 
     /// <summary>The least transverse distance (mm), exclusive, between the bars of two adjacent laps (eq. 8.11).</summary>
-    static double MinDistanceBetweenAdjacentLaps(int phiMm) => throw new NotImplementedException(Gap);
+    static double MinDistanceBetweenAdjacentLaps(int phiMm) => BarAnchorage.MinDistanceBetweenAdjacentLaps(phiMm / 1000.0) * 1000;
 
     /// <summary>The least distance (mm), exclusive, between the axes of adjacent laps along the bars (page 127): lb.</summary>
-    static double MinDistanceBetweenLapAxes(double basicMm) => throw new NotImplementedException(Gap);
+    static double MinDistanceBetweenLapAxes(double basicMm) => BeamTestAnchorage.MinDistanceBetweenLapAxes(basicMm / 1000) * 1000;
 
     /// <summary>The transverse steel at a lap (8.2.8): whether it is asked, its total area, whether it must be links or U bars, where it stands and the bar placed outside the lap in compression.</summary>
-    static TransverseSteel TransverseAtLap(int largestPhiMm, double percentLapped, double aInPhi, double lapMm, bool tension) => throw new NotImplementedException(Gap);
+    static TransverseSteel TransverseAtLap(int largestPhiMm, double percentLapped, double aInPhi, double lapMm, bool tension)
+    {
+        var t = BarAnchorage.TransverseAtLap(largestPhiMm / 1000.0, percentLapped, aInPhi, lapMm / 1000, tension);
+        return new TransverseSteel(t.Required, t.TotalArea * 1e6, t.LinksOrUBars, [.. t.Zones.Select(z => (z.From * 1000, z.To * 1000, z.Area * 1e6))], t.OutsideLength * 1000);
+    }
 
     sealed record TransverseSteel(bool Required, double TotalAreaMm2, bool LinksOrUBars, IReadOnlyList<(double FromMm, double ToMm, double AreaMm2)> Zones, double OutsideMm);
 }

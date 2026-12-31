@@ -57,9 +57,9 @@ export function ReferencesGroup({ folded, toggle }: { folded: boolean; toggle: (
   return (
     <div className="tree-group" data-testid="browser-references">
       <div className="tree-label">
-        <button type="button" className="icon mini fold" title={folded ? 'Expand' : 'Collapse'} aria-expanded={!folded} onClick={toggle}>{folded ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
+        <button type="button" className="icon mini fold" title={folded ? 'Expand' : 'Collapse'} aria-label={folded ? 'Expand' : 'Collapse'} aria-expanded={!folded} onClick={toggle}>{folded ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
         <FileImage size={13} />References<span className="count">{refs.length}</span>
-        <button type="button" className="icon mini" data-reference-new title="New reference: a drawing of its own (import a PDF, an image or a DXF into it), shown in the plan in front" onClick={() => void create()}><Plus size={14} /></button>
+        <button type="button" className="icon mini" data-reference-new title="New reference: a drawing of its own (import a PDF, an image or a DXF into it), shown in the plan in front" aria-label="New reference: a drawing of its own (import a PDF, an image or a DXF into it), shown in the plan in front" onClick={() => void create()}><Plus size={14} /></button>
       </div>
       {!folded && refs.length === 0 && <p className="muted small pad">No references yet: + makes one to import a PDF, an image or a DXF into, kept apart from the views; File → Import → Link DXF… links one.</p>}
       {!folded && refs.map((n) => {
@@ -67,15 +67,15 @@ export function ReferencesGroup({ folded, toggle }: { folded: boolean; toggle: (
         const shown = !!use?.visible;
         return (
           <span key={n.id} className="tree-row reference-row" data-reference-row={n.id} onContextMenu={menu(n)}>
-            <button type="button" className="icon mini" data-reference="eye" disabled={!plan.id} aria-pressed={shown} title={shown ? 'Shown in this plan: click to hide it' : 'Not shown in this plan: click to show it'}
+            <button type="button" className="icon mini" data-reference="eye" disabled={!plan.id} aria-pressed={shown} title={shown ? 'Shown in this plan: click to hide it' : 'Not shown in this plan: click to show it'} aria-label={shown ? 'Shown in this plan: click to hide it' : 'Not shown in this plan: click to show it'}
               onClick={() => set(n.id, { visible: !shown })}>{shown ? <Eye size={12} /> : <EyeOff size={12} />}</button>
             <button type="button" className="tree-item" data-no-i18n="" title={isXref(n) ? 'A linked DXF: its placement and layers in Properties' : 'Double-click to edit it'}
               onClick={() => useUi.setState({ selection: n.id, selected: [n.id] })} onDoubleClick={() => open(n)}>{n.name}</button>
             {use && shown && <>
               <input key={`${n.id}:${use.opacity}`} type="range" className="reference-opacity" min={5} max={100} step={5} defaultValue={Math.round(use.opacity * 100)} title="Opacity in this plan" aria-label="Opacity in this plan"
                 onPointerUp={(e) => set(n.id, { opacity: Number((e.target as HTMLInputElement).value) / 100 })} onKeyUp={(e) => set(n.id, { opacity: Number((e.target as HTMLInputElement).value) / 100 })} />
-              <button type="button" className={`icon mini reference-uo${use.over ? ' on' : ''}`} data-reference="uo" title={use.over ? 'Over the plan: click to put it under' : 'Under the plan: click to put it over'} onClick={() => set(n.id, { over: !use.over })}>{use.over ? 'O' : 'U'}</button>
-              <button type="button" className={`icon mini${use.print ? ' on' : ''}`} data-reference="print" aria-pressed={use.print} title={use.print ? 'Printed on this plan\'s sheets: click to keep it on screen only' : 'On screen only: click to print it on this plan\'s sheets'}
+              <button type="button" className={`icon mini reference-uo${use.over ? ' on' : ''}`} data-reference="uo" title={use.over ? 'Over the plan: click to put it under' : 'Under the plan: click to put it over'} aria-label={use.over ? 'Over the plan: click to put it under' : 'Under the plan: click to put it over'} onClick={() => set(n.id, { over: !use.over })}>{use.over ? 'O' : 'U'}</button>
+              <button type="button" className={`icon mini${use.print ? ' on' : ''}`} data-reference="print" aria-pressed={use.print} title={use.print ? 'Printed on this plan\'s sheets: click to keep it on screen only' : 'On screen only: click to print it on this plan\'s sheets'} aria-label={use.print ? 'Printed on this plan\'s sheets: click to keep it on screen only' : 'On screen only: click to print it on this plan\'s sheets'}
                 onClick={() => (isXref(n) ? void execute('drafting.updateXref', { id: n.id, print: !use.print }) : set(n.id, { print: !use.print }))}><Printer size={12} /></button>
             </>}
           </span>

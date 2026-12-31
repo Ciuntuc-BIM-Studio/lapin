@@ -5,7 +5,7 @@
  * at once; the remembered choices are listed, each forgotten on its own.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { useUi } from '../../app/store';
@@ -41,7 +41,7 @@ export function MapTypesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Map imported types" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Map imported types</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Map imported types</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Each type an import made can become one of the project's own: its elements take the project's type, and the imported one goes. A wall keeps its core where it was.</p>
           {rows.length === 0 ? <p className="muted">No imported types: an IFC, Fragments or mesh import makes them.</p> : (
@@ -84,12 +84,10 @@ export function MapTypesDialog() {
             </>
           )}
         </div>
-        <footer className="dialog-foot">
-          {error && <p className="error-text" role="alert">{error}</p>}
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Close</button>
-          <button type="button" className="btn primary" disabled={busy || chosen.length === 0} onClick={() => void map()}>{busy ? 'Mapping…' : 'Map'}</button>
-        </footer>
+        <DialogFooter mode="commit"
+          cancel={{ onClick: close, label: 'Close' }}
+          primary={{ label: busy ? 'Mapping…' : 'Map', disabled: busy || chosen.length === 0, onClick: () => void map() }}
+          error={error} />
       </div>
     </div>
   );

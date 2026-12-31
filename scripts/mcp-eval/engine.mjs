@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createRouter } from '../lapin-rpc.mjs';
 
 const decode = (buf) => {
   const b = Buffer.from(buf);
@@ -30,10 +31,10 @@ export async function connect(port) {
   const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`);
   ws.binaryType = 'arraybuffer';
   await new Promise((res, rej) => { ws.onopen = res; ws.onerror = () => rej(new Error('no engine')); });
-  let n = 0;
-  const pend = new Map();
-  ws.onmessage = (e) => { const m = decode(e.data); if (m.event) return; const p = pend.get(m.id); if (p) { pend.delete(m.id); m.error ? p.rej(new Error(m.error)) : p.res(m.result); } };
-  const call = (method, params = {}) => new Promise((res, rej) => { const id = ++n; pend.set(id, { res, rej }); ws.send(JSON.stringify({ id, method, params })); });
+  // A snapshot of a big model comes in parts, joined by the router (forum topic 666).
+  const router = createRouter((id, method, params) => ws.send(JSON.stringify({ id, method, params })));
+  ws.onmessage = (e) => router.onMessage(decode(e.data));
+  const call = (method, params = {}) => router.call(method, params);
   return {
     call,
     execute: (command, args = {}) => call('doc.execute', { command, args }),

@@ -124,8 +124,8 @@ public sealed class ScriptToolTests : IDisposable
         var f = Project();
         var hub = new EngineHub(f.Session, PackageFiles.Create());
         var script = new Recorder();
-        var window = new Recorder();
-        var second = new Recorder();
+        var window = new Recorder { Window = true };
+        var second = new Recorder { Window = true };
         foreach (var c in new[] { script, window, second }) hub.Add(c);
 
         // Asked: no answer yet (the script's connection is not held: it may still call), the windows get the question.
@@ -155,7 +155,7 @@ public sealed class ScriptToolTests : IDisposable
         var f = Project();
         var hub = new EngineHub(f.Session, PackageFiles.Create());
         var script = new Recorder();
-        var window = new Recorder();
+        var window = new Recorder { Window = true };
         hub.Add(script);
         hub.Add(window);
         await hub.Handle(Call(1, "script.ask", Question()), script);
@@ -182,7 +182,7 @@ public sealed class ScriptToolTests : IDisposable
         var f = Project();
         var hub = new EngineHub(f.Session, PackageFiles.Create());
         var script = new Recorder();
-        var window = new Recorder();
+        var window = new Recorder { Window = true };
         var guest = new Recorder { Caller = new Caller("guest-1", "editor") };
         foreach (var c in new[] { script, window, guest }) hub.Add(c);
 
@@ -244,7 +244,7 @@ public sealed class ScriptToolTests : IDisposable
         // lapin.ui.image (forum topic 340): an SVG with Thai text as text, a PNG as base64, an HTML page; nothing else.
         var hub = new EngineHub(Project().Session, PackageFiles.Create());
         var script = new Recorder();
-        var window = new Recorder();
+        var window = new Recorder { Window = true };
         hub.Add(script);
         hub.Add(window);
         static JsonObject Image(string mime, string? content = null, string? base64 = null)
@@ -281,7 +281,7 @@ public sealed class ScriptToolTests : IDisposable
         var token = hub.Scripts.NewKernelToken();
         var kernel = new Recorder();
         var terminal = new Recorder();
-        var window = new Recorder();
+        var window = new Recorder { Window = true };
         foreach (var c in new[] { kernel, terminal, window }) hub.Add(c);
         await hub.Handle(Call(1, "script.join", new JsonObject { ["token"] = token }), kernel);
         await hub.Handle(Call(2, "script.ask", Question()), kernel);

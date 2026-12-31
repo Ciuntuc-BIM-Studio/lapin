@@ -30,6 +30,10 @@ import { basePoint, surveyPoint, toFrame, toMap, ucsOf, useLocation, type Locati
 import { usePrefs, type CoordSystem } from '../../app/prefs';
 import { cadLog } from '../../viewport/cad/session';
 import { t } from '../../i18n';
+import { useSession } from '../../engine/session';
+import { num, storeys } from '../../engine/model';
+import { datumNow } from '../../viewport/elevationReadout';
+import { pointReadout, type Readout } from './pointReadout';
 
 type V3 = { x: number; y: number; z: number };
 
@@ -140,19 +144,23 @@ export const angleText = (deg: number): string => `${deg.toFixed(1)}°`;
  * A closed loop measured, held in the view it was drawn in (decision 1166) until the next click or Esc: its points (the first
  * again last) in that view's coordinates, `where` the kind of view (a plan, a section or elevation, the 3D view).
  */
-export interface HeldMeasure { points: V3[]; where: 'plan' | 'drawing' | '3d' }
+export interface HeldMeasure { points: V3[]; where: 'plan' | 'drawing' | '3d'; /** Point mode (forum topic 664): the point's coordinates, written beside it until the next click. */ readout?: Readout }
 export const useMeasureHeld = create<{ held: HeldMeasure | null }>(() => ({ held: null }));
 export function holdMeasure(held: HeldMeasure | null): void { useMeasureHeld.setState({ held }); }
-/** The loop held let go (a click or Esc in the view): true when there was one, so the click or the key is spent on it. */
-export function dismissHeldMeasure(): boolean {
-  if (!useMeasureHeld.getState().held) return false;
+/**
+ * The loop held let go (a click or Esc in the view): true when there was one, so the click or the key is spent on it.
+ * A point's readout (Point mode) is let go by a click too, but the click goes on to read the next point (`forClick`).
+ */
+export function dismissHeldMeasure(forClick = false): boolean {
+  const held = useMeasureHeld.getState().held;
+  if (!held) return false;
   useMeasureHeld.setState({ held: null });
-  return true;
+  return !(forClick && held.readout);
 }
 // Another tool, or none: the loop goes with Measure.
 useUi.subscribe((s, p) => { if (s.tool !== p.tool && useMeasureHeld.getState().held) holdMeasure(null); });
 
-export type MeasureMode = 'distance' | 'area';
+export type MeasureMode = 'distance' | 'area' | 'point';
 const useMeasureMode = create<{ mode: MeasureMode }>(() => ({ mode: 'distance' }));
 export const measureMode = (): MeasureMode => useMeasureMode.getState().mode;
 export function setMeasureMode(mode: MeasureMode): void {
@@ -166,13 +174,14 @@ function ModeOption() {
   const mode = useMeasureMode((s) => s.mode);
   return createElement('select', {
     className: `cad-layer${mode === 'area' ? ' on' : ''}`, value: mode, 'data-testid': 'measure-mode',
-    title: 'A chain of distances with their running total, or a closed outline: its area and perimeter in the plane that best fits it',
+    title: 'A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z',
     onChange: (e: { target: { value: string } }) => setMeasureMode(e.target.value as MeasureMode),
-  }, createElement('option', { value: 'distance' }, 'Distance'), createElement('option', { value: 'area' }, 'Area'));
+  }, createElement('option', { value: 'distance' }, 'Distance'), createElement('option', { value: 'area' }, 'Area'), createElement('option', { value: 'point' }, 'Point coordinates'));
 }
 
 const DISTANCE: Gesture = { kind: 'polyline', closes: true };
 const AREA: Gesture = { kind: 'polygon' };
+const POINT: Gesture = { kind: 'point' };
 
 /** What the chip says while the points are picked: the running total, or the outline's area and perimeter. */
 export function measureInfo(points: readonly V3[], mode: MeasureMode): string | null {
@@ -237,9 +246,36 @@ export function sayPoints(points: readonly P[], where: 'plan' | 'drawing' | '3d'
   for (let i = k; i < points.length; i++) cadLog(pointLine(i + 1, points[i], loc, system, t));
 }
 
+/**
+ * Point mode (forum topic 664, decision 5261): the point clicked, its coordinates written on the command line and beside it in the
+ * 3D view (X, Y, Z from ±0.00, Z from its storey, the altitude when the project has one), the numbers copied for pasting.
+ */
+export function readPoint(p: Vec2 | undefined, z: number | undefined): void {
+  if (!p) return;
+  const loc = useLocation.getState().loc;
+  const system = coordSystemOf(loc, usePrefs.getState().coords);
+  if (z == null) {
+    // A plan, a section or a drafting view: the point's own X and Y.
+    cadLog(pointLine(1, p, loc, system, t));
+    copyText(`${formatLength(p.x)}\t${formatLength(p.y)}`);
+    return;
+  }
+  const state = useSession.getState();
+  const stories = storeys(state).map((s) => ({ name: s.name, elevation: num(s, 'elevation') }));
+  const ro = pointReadout({ x: p.x, y: p.y, z }, loc, system, datumNow(), stories);
+  holdMeasure({ points: [{ x: p.x, y: p.y, z }], where: '3d', readout: ro });
+  cadLog(pointLine(1, { x: p.x, y: p.y, z }, loc, system, t));
+  copyText(ro.copy);
+}
+
+/** Text on the clipboard where the shell allows it; a refusal is not an error (the readout stays on screen). */
+function copyText(text: string): void {
+  try { void navigator.clipboard?.writeText(text).catch(() => undefined); } catch { /* no clipboard here */ }
+}
+
 export const measure: ToolDef = {
   id: 'measure', label: 'Measure', icon: Ruler, shortcut: 'ME',
-  get gesture(): Gesture { return measureMode() === 'area' ? AREA : DISTANCE; },
+  get gesture(): Gesture { const m = measureMode(); return m === 'area' ? AREA : m === 'point' ? POINT : DISTANCE; },
   mode: () => measureMode(),
   options: ModeOption,
   inSpace: true,
@@ -248,6 +284,7 @@ export const measure: ToolDef = {
   liveInfo: (points) => measureInfo(points, measureMode()),
   complete: ({ points, heights }) => {
     const inSpace = !!heights && heights.length === points.length;
+    if (measureMode() === 'point') { readPoint(points[0], inSpace ? heights![0] : undefined); return; }
     if (measureMode() === 'area') {
       if (points.length < 3) return;
       const o = outlineArea(points.map((p, i) => ({ x: p.x, y: p.y, z: inSpace ? heights![i] : 0 })));

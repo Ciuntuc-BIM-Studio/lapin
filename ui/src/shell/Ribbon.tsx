@@ -28,8 +28,9 @@ import { useMenuOpen } from './openMenu';
 import { TabStrip, WorkspaceSwitch } from './TabStrip';
 import { useInterface, visibleTabIds } from '../app/interface';
 import { hiddenCount, useHiddenTools, useToolsDialogTab, visibleGroups } from '../app/hiddenTools';
-import { MY_TAB, isMyTab, tabList, useMyTools } from '../app/myTools';
+import { MY_TAB, isMyTab, tabInWorkspace, tabList, useMyTools } from '../app/myTools';
 import { placeOf, useRibbonDock } from '../app/ribbonDock';
+import { openContextMenu, type MenuItem } from './ContextMenu';
 import { MyToolsBand, toolDragProps, toolMenu } from './MyToolsBand';
 import { pressTool, shownPulldownTool, usePulldownActive } from './pulldown';
 import { SplitArrow } from './SplitArrow';
@@ -46,6 +47,7 @@ import { useNativeMenuActive } from './nativeMenuState';
 
 export { wheelAcross } from './wheelAcross';
 import { wheelAcross } from './wheelAcross';
+import { MODIFY_TAB_ID, useModifyTab } from './modifyTab';
 
 /** A command's first binding, as a menu shows it. */
 function Keys({ id }: { id: string }) {
@@ -225,6 +227,24 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
   const wrap = (tl: ToolDef, kind: 'large' | 'row', btn: React.ReactNode, key = tl.id) => tl.split
     ? <div className={`tool-split ${kind}`} key={key}>{btn}<SplitArrow tool={tl} /></div>
     : btn;
+  // Essentials (audit P27): a group keeps its large tools and gathers its small ones, when it has two or more, under one More ▾.
+  const essentials = usePrefs((p) => p.ribbonDensity) === 'essentials';
+  const folded = (g: { tools: ToolDef[]; small?: ToolDef[] }): boolean => essentials && g.tools.length > 0 && (g.small?.length ?? 0) >= 2;
+  const moreMenu = (g: RibbonGroupDef & { small?: ToolDef[] }, e: React.MouseEvent<HTMLButtonElement>) => {
+    const btn = e.currentTarget;
+    const r = btn.getBoundingClientRect();
+    const items: MenuItem[] = (g.small ?? []).map((tl) => {
+      const shown = shownOf(tl);
+      return { label: shown.label, icon: <GroupIcon tool={shown} group={g} size={14} strokeWidth={1.6} />, checked: on(tl), disabled: off(tl), shortcut: bindingText(tl.id).split(', ')[0] || undefined, onSelect: () => press(tl, btn) };
+    });
+    openContextMenu(r.left, r.bottom + 2, items);
+  };
+  const moreButton = (g: RibbonGroupDef & { small?: ToolDef[] }, kind: 'row' | 'icon') => (
+    <button type="button" key={`${g.label}-more`} className={`tool ${kind === 'icon' ? 'icon-only' : 'small'} group-more${(g.small ?? []).some(on) ? ' on' : ''}`} data-testid="group-more" data-group-more={g.label}
+      title="More tools of this group" aria-label="More tools of this group" onClick={(e) => moreMenu(g, e)}>
+      {kind === 'icon' ? null : <span>More</span>}<ChevronDown size={kind === 'icon' ? 14 : 10} strokeWidth={2} aria-hidden />
+    </button>
+  );
   // The ⚙ sits beside the scrolling band, not over its last button (a flyout or a dropped band has no room for it beside: it stays in the band).
   const beside = !drop && !flyout;
   const shell = (band: React.ReactNode) => beside ? <div className="band-shell">{band}{gear}</div> : band;
@@ -233,7 +253,7 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
       {tab.groups.map((g, gi) => (
         <div className="group-inline" key={g.label} role="group" aria-label={g.label}>
           {flyout ? <span className="group-flyout-label">{g.label}</span> : gi > 0 && <span className="group-rule" aria-hidden />}
-          {[...g.tools, ...(g.small ?? [])].map((tl) => {
+          {[...g.tools, ...(folded(g) ? [] : g.small ?? [])].map((tl) => {
             const shown = shownOf(tl);
             return wrap(tl, 'row', (
               <button type="button" key={tl.id} className={`tool icon-only${on(tl) ? ' on' : ''}`} disabled={off(tl)} onClick={(e) => press(tl, e.currentTarget)} {...dragTool(tl)} title={hint(shown.id, shown.label, g.label)} data-tip-tool={shown.id} aria-label={shown.label} data-pulldown={tl.items?.length ? tl.id : undefined}>
@@ -265,7 +285,8 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
                 </button>
               ));
             })}
-            {g.small && g.small.length > 0 && (
+            {g.small && g.small.length > 0 && folded(g) && <div className="small-tools">{moreButton(g, 'row')}</div>}
+            {g.small && g.small.length > 0 && !folded(g) && (
               <div className="small-tools">
                 {g.small.map((tl) => {
                   const shown = shownOf(tl);
@@ -288,30 +309,47 @@ export function Band({ tab: all, icons, onPicked, drop, flyout }: { tab: RibbonT
   );
 }
 
+/**
+ * The Modify tab's two habits: it is left when it goes (the selection empties) so the next selection does not land on it
+ * unasked, and, when the user chose "Go to Modify when I select", a selection from nothing goes to it.
+ */
+function useModifyTabFollow(): void {
+  const has = useUi((s) => s.selected.length > 0);
+  const on = usePrefs((p) => p.modifyTab);
+  const go = usePrefs((p) => p.modifyTabGo);
+  const scoped = useScope((s) => !!s.scope?.tab);
+  useEffect(() => {
+    if (!has || !on) { if (useUi.getState().tab === MODIFY_TAB_ID) useUi.setState({ tab: null }); return; }
+    if (go && !scoped && useUi.getState().tab !== MODIFY_TAB_ID) useUi.setState({ tab: MODIFY_TAB_ID });
+  }, [has, on, go, scoped]);
+}
+
 /** A My tools tab as the tab strip knows it; its band is MyToolsBand's. */
 const myTabDef = (id: string, label: string, order: number): RibbonTabDef => ({ id, label, groups: [], order });
 
 /** The workspace's tabs in its order (View → Interface…, the start screen), My tools first; the current one gone, the first stands in. */
 export function useRibbonTabs(): { tabs: RibbonTabDef[]; own: RibbonTabDef[]; tab: RibbonTabDef | undefined } {
   const workspace = useInterface((s) => s.workspace);
-  const mine = useInterface((s) => s.mine);
-  const hiddenTabs = useInterface((s) => s.hiddenTabs);
+  const workspaces = useInterface((s) => s.workspaces);
   const mineTabs = useMyTools((s) => s.tabs);
   const all = ribbonTabs();
-  const own = visibleTabIds({ workspace, mine, hiddenTabs }, all).map((id) => all.find((t) => t.id === id)!);
+  const own = visibleTabIds({ workspace, workspaces }, all).map((id) => all.find((t) => t.id === id)!);
   // My tools (decision 479) stands first in every workspace; the tab the app opens on stays the first of the workspace.
-  // The user's other tabs (decision 2780) follow the workspace's, in every workspace.
-  const [first, ...more] = tabList(mineTabs);
+  // The user's other tabs (decision 2780) follow the workspace's, in every workspace they are shown in (forum topic 539: all, until chosen).
+  const [first, ...more] = tabList(mineTabs).filter((t) => tabInWorkspace(t, workspace));
   // An edit scope's contextual tab (decision 3676) stands last, only while the scope is on.
   const contextual = useScope((st) => st.scope?.tab);
-  const tabs = [myTabDef(MY_TAB, first.label, -1), ...own, ...more.map((t, i) => myTabDef(t.id, t.label, 1000 + i)), ...(contextual ? [contextual] : [])];
   const tabId = useUi((s) => s.tab) ?? own[0]?.id;
+  // The Modify tab (U2): beside the others while something is selected; its groups are worked out only while it is the current tab.
+  const modify = useModifyTab(tabId);
+  const tabs = [myTabDef(MY_TAB, first.label, -1), ...own, ...more.map((t, i) => myTabDef(t.id, t.label, 1000 + i)), ...(modify ? [modify] : []), ...(contextual ? [contextual] : [])];
   return { tabs, own, tab: tabs.find((t) => t.id === tabId) ?? own[0] ?? tabs[0] };
 }
 
 export function Ribbon() {
   const workspace = useInterface((s) => s.workspace);
   const { tabs, tab } = useRibbonTabs();
+  useModifyTabFollow();
   // The ribbon docked at a side of the view (decision 1470): its tabs are the rail's (RibbonRail), the top keeps the brand and the commands.
   const side = useRibbonDock((d) => placeOf(d, workspace)) !== 'top';
   // The Classic menus instead of the ribbon (the Info bar layout's choice, app/classicMenus.ts): no tabs, no bands, the menus in their place.
@@ -369,7 +407,7 @@ export function Ribbon() {
   return (
     <header className={`topbar ribbon-${mode}${side ? ' ribbon-side' : ''}${menus ? ' ribbon-menus' : ''}${keytips ? ' keytips' : ''}${keysAlways ? ' keys-always' : ''}`} ref={host}>
       <div className="tabs-row">
-        <button type="button" className="brand" onClick={() => !isGuest() && useUi.setState({ screen: 'start' })} title="Start screen"><BrandName /></button>
+        <button type="button" className="brand" onClick={() => !isGuest() && useUi.setState({ screen: 'start' })} title="Start screen" aria-label="Start screen"><BrandName /></button>
         <QuickAccess />
         {native ? (menus ? null : <WorkspaceSwitch />) : menus ? <ClassicMenuBar /> : <>
         {/* The menus File, Edit, Project and Tools stand in the tabs' row, before the tabs (the Help menu stays at its end with Ask Me). */}
@@ -382,12 +420,12 @@ export function Ribbon() {
         {menus || side ? <span className="tabs-fill" /> : <TabStrip tabs={tabs} current={tab?.id} open={mode === 'dropdown' && (dropped || pinned)} onPick={pickTab} />}
         {!side && !menus && mode === 'dropdown' && (
           <button type="button" className={`icon ribbon-pin${pinned ? ' on' : ''}`} data-testid="ribbon-pin" aria-pressed={pinned}
-            title={pinned ? 'Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab' : 'Pin the ribbon: it stays open under the tabs'}
+            title={pinned ? 'Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab' : 'Pin the ribbon: it stays open under the tabs'} aria-label={pinned ? 'Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab' : 'Pin the ribbon: it stays open under the tabs'}
             onClick={() => setRibbonOpen({ pinned: !pin })}>{pinned ? <PinOff size={14} /> : <Pin size={14} />}</button>
         )}
         <Participants />
         <button type="button" className="search" onClick={() => useUi.setState({ dialog: 'palette' })}><Search size={14} />Commands… {paletteKeys && <kbd data-no-i18n>{paletteKeys.split(', ')[0]}</kbd>}</button>
-        <button type="button" className="icon" title="Theme" onClick={() => { const next = quickToggleTheme(theme, usePrefs.getState().lastLight); setPrefs({ theme: next }); useUi.setState({ theme: next }); }}>{theme !== 'graphite' ? <Moon size={15} /> : <Sun size={15} />}</button>
+        <button type="button" className="icon" title="Theme" aria-label="Theme" onClick={() => { const next = quickToggleTheme(theme, usePrefs.getState().lastLight); setPrefs({ theme: next }); useUi.setState({ theme: next }); }}>{theme !== 'graphite' ? <Moon size={15} /> : <Sun size={15} />}</button>
         <HelpMenu />
       </div>
       {tab && !side && !menus && mode === 'large' && (isMyTab(tab.id) ? <MyToolsBand key={tab.id} tabId={tab.id} icons={false} /> : <Band tab={tab} icons={false} />)}

@@ -107,6 +107,8 @@ sealed class FakeArchicad(ArchicadAnswers answers) : IArchicadTransport
                 list.Add(have.Contains(g) && Entry(name, key, g) is { } e ? e.DeepClone() : new JsonObject { ["error"] = new JsonObject { ["code"] = 2, ["message"] = "No element." } });
             return Ok(new JsonObject { [key] = list });
         }
+        // GetAttributesByType of one type recorded on its own (GetAttributesByType.Fill), as ReplayTransport has it.
+        if ((string?)p["attributeType"] is { } type && Answers.Answers.ContainsKey($"{name}.{type}")) name = $"{name}.{type}";
         if (!Answers.Answers.TryGetValue(name, out var recorded) || recorded.Count == 0)
             return new JsonObject { ["succeeded"] = false, ["error"] = new JsonObject { ["code"] = 404, ["message"] = $"No answer recorded for {name}." } };
         return (JsonObject)recorded[0].DeepClone();

@@ -78,7 +78,7 @@ public sealed record SupportSettings(double?[]? Springs, double? Winkler, bool C
         }
         foreach (var id in ids)
         {
-            var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+            var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
             if (!Classes.Contains(e.Class)) throw new CommandException($"„{e.Name}” is no footing, pile, column base or slab: springs are a support's.");
             if (e.Class == IfcClass.Slab && a.ContainsKey("springs") && a["springs"] is not null) throw new CommandException("A slab on the ground takes Winkler's ks (winkler), not springs.");
             if (e.Class == "LapinSteelNode" && ks != null) throw new CommandException("A column base takes springs, not Winkler's ks: it has no footprint.");

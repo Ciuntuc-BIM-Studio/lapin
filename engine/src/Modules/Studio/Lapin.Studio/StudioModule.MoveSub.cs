@@ -152,7 +152,9 @@ public sealed partial class StudioModule
         // catalogue returns: {id, route: "step" | "body" | "slide", step?, merged?, folded, absorbed?: [draftId], slid?: [draftId], dryRun?}
         var m = ctx.Model;
         var e = m.Get((string?)a["id"] ?? "") ?? throw new CommandException("Which solid: give its id.");
-        if (MoveSubRefused(e) is { } refused) throw new CommandException(refused);
+        if (MoveSubRefused(e) is { } refused)
+            throw new CommandException(e.Str("operation") == null && (Pins.IsReference(e) || ReferenceLayers.IsReference(e)) ? Refusal.Reference : Refusal.WrongKind,
+                e.Str("operation") == null && !(Pins.IsReference(e) || ReferenceLayers.IsReference(e)) && !ExternalBodies.IsOwned(e) ? Refusal.NotMovedHereMessage : refused, refused, [e.Id]);
         var by = Features.P(a["by"]) ?? throw new CommandException("How far: give by as [dx, dy, dz].");
         if (by.Length < 1e-9) throw new CommandException("Move by more than nothing.");
         var foldWord = (string?)a["fold"] ?? "auto";
@@ -187,6 +189,10 @@ public sealed partial class StudioModule
                 ? $"„{e.Name}” has steps on its body: the move is a step after them (leave the route out)."
                 : $"„{e.Name}” has a history (its sketch and steps): the move is a step of it; make it a plain body first to edit the body itself.");
         var bodyRoute = route == "body" || (route == "auto" && plain);
+        // A body of several parts (a window's frame, sash and glass; an imported OBJ's groups) would be written back as one, in the
+        // first part's name, colour and material (audit E11): refused, each part keeps its own.
+        if (bodyRoute && ((e.Attrs[BodyKey] as JsonObject)?["parts"] as JsonArray)?.Count is > 1 and var n)
+            throw new CommandException($"„{e.Name}” is made of {n} parts, each with its own name, colour and material: moving its corners would make them one. Move the parts' own corners in the element it was made from, or make a solid of one part.");
 
         // The model's points taken to where the move is done: the steps' frame (before the solid is placed), and for a body solid
         // its stored body's own frame (from the middle of its foot, turned by its rotation).
@@ -303,7 +309,7 @@ public sealed partial class StudioModule
         if (bodyRoute)
         {
             var outcome = SubMove.Apply(body, points, move, fold, chains, SubReach, loops);
-            if (outcome.Solid is not { } moved) throw new CommandException(Sentence(outcome.Refused ?? "the move could not be made."));
+            if (outcome.Solid is not { } moved) throw MoveRefused(e, outcome.Refused);
             if (!dry)
             {
                 var stored = (JsonObject)e.Attrs[BodyKey]!;
@@ -342,7 +348,7 @@ public sealed partial class StudioModule
             before = body;
         }
         var (done, problem) = SubSteps.Run(before, step);
-        if (done?.Solid == null) throw new CommandException(Sentence(problem ?? done?.Refused ?? "the move could not be made."));
+        if (done?.Solid == null) throw MoveRefused(e, problem ?? done?.Refused);
         if (!dry)
         {
             if (merge) steps[^1] = step; else steps.Add(step);
@@ -383,6 +389,18 @@ public sealed partial class StudioModule
 
     /// <summary>The kernel's reason as a sentence of its own.</summary>
     static string Sentence(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+
+    /// <summary>
+    /// A move <see cref="SubMove"/> refused (audit P16b): <see cref="Refusal.SelfIntersect"/> when the body would cross or fold over
+    /// itself, else <see cref="Refusal.Geometry"/>; the reason as the user message when it holds no coordinates, a general one when it does.
+    /// </summary>
+    static CommandException MoveRefused(Entity e, string? why)
+    {
+        var text = Sentence(why ?? "the move could not be made.");
+        var code = text.Contains("cross itself", StringComparison.Ordinal) || text.Contains("fold over itself", StringComparison.Ordinal)
+            || text.Contains("inside out", StringComparison.Ordinal) ? Refusal.SelfIntersect : Refusal.Geometry;
+        return new CommandException(code, text.Any(char.IsDigit) ? Refusal.MoveRefusedMessage : text, text, [e.Id]);
+    }
 
     /// <summary>
     /// <c>studio.subStar {id, picks}</c>: the corners picked (in the model) and every face touching them, as their outlines, holes and

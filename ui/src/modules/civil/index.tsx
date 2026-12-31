@@ -5,10 +5,12 @@
  * plantings that stand on it (docs/spec-site.md).
  */
 
+import { PROFILE_VIEW, ProfileViewSection } from './ProfileViewSection';
 import { create } from 'zustand';
 import { activate } from '../../platform/modules';
 import { pulldownTool, splitTool } from '../../shell/pulldown';
-import { promptText } from '../../shell/prompts';
+import { phrase, promptText } from '../../shell/prompts';
+import { ask, choiceField } from '../../shell/AskBox';
 import { BrickWall, Cloud, Combine, Globe, Landmark, TrainFrontTunnel as TunnelIcon, Crop, Hexagon, Layers, MousePointerClick, PenLine, Scissors, Building2, Crosshair, FileDown, FileUp, Fence, Image as ImageIcon, ImagePlus, Map as MapIcon, MapPin, Mountain, MoveVertical, Paintbrush, Route, Shovel, Spline, Sprout, TreeDeciduous, TrendingDown, Waves } from 'lucide-react';
 import { PlatformIcon, TerrainIcon } from '../../icons';
 import type { Grip, Grip3D, GripView, LapinModule, RefLine, ToolDef, Vec2 } from '../../platform/module';
@@ -22,7 +24,10 @@ import { execute, query, useSession } from '../../engine/session';
 import { formatLength, levelUnit, parseLevel, unitName } from '../../engine/unitsStore';
 import { downloadLandXml, pickBinary, pickText, pickFiles } from './survey';
 import { datumOf } from './surveyPoints';
+import { confirmGeo, confirmRw5 } from './geoConfirm';
+import { codeFields, codeUses, sameCodes, type CodeUse, type JobCode } from './surveyCodes';
 import { TerrainSection } from './TerrainSection';
+import { breakline } from './breakline';
 import { FeatureLineSection } from './FeatureLineSection';
 import { profileOnLine, sectionLine } from './profileTools';
 import { GradingSection, gradeBetweenEdges, gradeRoad, gradedArea, slopeToGround } from './gradingTools';
@@ -34,6 +39,7 @@ import { isDitch, setBrush, useBrush, useTerrainEdit, type BrushKind } from './p
 import { doubleClickHandlers } from '../../platform/scope';
 import { doubleClickEditsOn } from '../../viewport/doubleClickEdit';
 import { MAX_POINT_GRIPS, decorateCornerGrips, terrainPlanPointGrips, terrainPointGrips } from './pointGrips';
+import { spotGrips } from './spotLevels';
 import { useCamera } from '../../viewport/camera';
 import { EntourageSection, entourage, entourageArea, entourageRow, useBillboardEntries, useEntouragePrefs } from './entourage';
 import { lazyPart } from '../../platform/lazyPart';
@@ -51,6 +57,7 @@ const PortalDialog = lazyPart(() => import('./PortalDialog').then((m) => m.Porta
 const TunnelDialog = lazyPart(() => import('./TunnelDialog').then((m) => m.TunnelDialog), { title: 'Tunnel lining' });
 const MapImportDialog = lazyPart(() => import('./MapImportDialog').then((m) => m.MapImportDialog), { title: 'Import from map' });
 const PlantCatalogueDialog = lazyPart(() => import('./PlantCatalogueDialog').then((m) => m.PlantCatalogueDialog), { title: 'More species' });
+const SurveyCodesDialog = lazyPart(() => import('./SurveyCodesDialog').then((m) => m.SurveyCodesDialog), { title: 'Survey codes' });
 const TerrainPointsDialog = lazyPart(() => import('./TerrainPointsDialog').then((m) => m.TerrainPointsDialog), { title: 'Terrain from points' });
 
 const refuseDatum = () => notify('That elevation does not read: type a number in the project\'s unit (empty: the suggested one).');
@@ -79,6 +86,78 @@ const terrainFromLandXml: ToolDef = {
   }),
 };
 
+/**
+ * A terrain from a GNSS controller's job in RW5 (issue #293: CHC LandStar, Carlson SurvCE/SurvPC): the codes chosen go into the
+ * surface, shots less precise in height than the limit typed stay out; the job's own UTM zone places it.
+ */
+const terrainFromRw5: ToolDef = {
+  id: 'civil.rw5', label: 'Terrain from GNSS job (RW5)', icon: Crosshair,
+  run: () => {
+    // The project the import was started in (its IfcProject's GlobalId), taken before the file is read: if another is opened
+    // meanwhile (while the file is read or the questions are open), the job is not put into it (review of #325).
+    const projectId = () => { for (const n of useSession.getState().nodes.values()) if (n.type === 'IfcProject') return n.id; return null; };
+    const startedIn = projectId();
+    void pickText('.rw5').then(async (file) => {
+      if (!file) return;
+      const job = await query<{ points: number; codes: JobCode[]; mapCrs?: string }>('civil.rw5Codes', { text: file.text });
+      if (!job) { notify('The file is not an RW5 job with stored points.'); return; }
+      // What each code is: in the surface, drawn beside it, or left out; as the project's table has it, and kept in it when asked.
+      let codes: { uses: Record<string, CodeUse>; remember: boolean } | undefined;
+      const inJob = sameCodes(job.codes);
+      if (inJob.length > 1 || inJob.some((c) => c.use && c.use !== 'ground')) {
+        const picked = await ask(phrase('Terrain from GNSS job (RW5)'), codeFields(inJob), { message: phrase('What are the points of each code?') });
+        if (!picked) return;
+        codes = codeUses(inJob, picked);
+        if (!Object.values(codes.uses).includes('ground')) { notify('No code goes into the surface: nothing to import.'); return; }
+      }
+      // Asked only when the file allows both; a job with no reference system is in local coordinates without a question.
+      let placement: string | undefined;
+      if (job.mapCrs) {
+        const where = [{ value: 'map', label: `${phrase('Georeferenced')} (${job.mapCrs})` }, { value: 'local', label: phrase('Local coordinates') }];
+        const way = await ask(phrase('Terrain from GNSS job (RW5)'), [choiceField('placement', phrase('Coordinates'), 'map', where)],
+          { message: phrase('Do you want the survey georeferenced or in local coordinates?') });
+        if (!way) return;
+        placement = String(way.placement);
+      }
+      const limit = await promptText('Leave out shots less precise in height than ({unit}; empty: keep all):', '', { unit: 'm' });
+      if (limit == null) return;
+      const maxSigmaZ = limit.trim() === '' ? undefined : Number(limit.replace(',', '.'));
+      // A finite length above 0: 1e309 reads as Infinity, which JSON sends as null (no limit), so it is refused here.
+      if (maxSigmaZ !== undefined && !(Number.isFinite(maxSigmaZ) && maxSigmaZ > 0)) { notify('The precision limit is a length above 0 m (empty: keep all).'); return; }
+      const args = { text: file.text, ...(codes ?? {}), ...(placement ? { placement } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}) };
+      const geo = await confirmRw5(args);
+      if (!geo) return;
+      if (projectId() !== startedIn) { notify('Another project was opened meanwhile: the job was not imported.'); return; }
+      const storeyId = useUi.getState().storeyId;
+      const r = await execute('civil.importRw5', { ...args, ...geo, ...(storeyId ? { storeyId } : {}) }) as
+        { points: number; leftByCode: number; features?: string[]; leftBySigma: string[]; ellipsoidal?: boolean; localized?: boolean;
+          placement: 'map' | 'local'; crs?: string; fromGps?: boolean; fileSystem?: string; asProject?: boolean; surveyPointSet?: boolean; unreduced?: number } | null;
+      if (!r) return;
+      // One notice: notify replaces the one before, so the counts and every warning go together, each part in the language chosen.
+      notify([
+        phrase(`Terrain from the job: ${r.points} points; left out: ${r.leftByCode} by code, ${r.leftBySigma.length} by precision.`),
+        r.features?.length ? phrase(`Points drawn beside the surface: ${r.features.length}.`) : '',
+        r.ellipsoidal ? phrase('The job\'s heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.') : '',
+        // Where it was put and why, from what the file says: never deduced from the instrument.
+        r.placement === 'map' ? phrase(`Georeferenced in ${r.crs}.`)
+          : r.asProject ? phrase("Its numbers were read as the project's map coordinates: check that the survey is in the same system.")
+            : phrase("In local coordinates: the points keep the file's numbers, with no coordinate system."),
+        r.surveyPointSet ? phrase("The project had no place on the map: its survey point was set at the first point.") : '',
+        r.fromGps ? phrase("Placed from the file's GPS positions; the heights are the file's.") : '',
+        r.localized ? phrase("The job's grid is a local one (a localization, a scale point or a base on local coordinates).")
+          : r.fileSystem ? phrase(`The file names the system “${r.fileSystem}”, which Lapin does not know.`) : '',
+        r.unreduced ? phrase(`Total-station shots with only angles and distances, not computed and left out: ${r.unreduced}.`) : '',
+      ].filter(Boolean).join(' '));
+    });
+  },
+};
+
+/** What a point surveyed under each code is, for this project's imports (issue #293, step 2). */
+const surveyCodes: ToolDef = {
+  id: 'civil.surveyCodes', label: 'Survey codes', icon: MapPin,
+  run: () => useUi.setState({ dialog: 'surveyCodes' }),
+};
+
 /** Where an import landed, said once: the system and how many elements. */
 const landed = (what: string, n: number) => notify(`${n} ${what} imported, in the project's coordinates (Manage → Location shows its system and survey point).`);
 
@@ -97,7 +176,10 @@ const terrainFromDxf: ToolDef = {
       chosen = answer.split(',').map((x) => x.trim()).filter(Boolean);
     }
     const storeyId = useUi.getState().storeyId;
-    const r = await execute('civil.importDxfPoints', { data: file.data, name: file.name, ...(chosen?.length ? { layers: chosen } : {}), ...(storeyId ? { storeyId } : {}) }) as { points: number; crs?: string; unknownSystem?: boolean } | null;
+    // The file's coordinate system said or chosen first (forum topic 645): a DXF names none.
+    const geo = await confirmGeo('dxfPoints', { data: file.data, ...(chosen?.length ? { layers: chosen } : {}) });
+    if (!geo) return;
+    const r = await execute('civil.importDxfPoints', { data: file.data, name: file.name, ...(chosen?.length ? { layers: chosen } : {}), ...geo, ...(storeyId ? { storeyId } : {}) }) as { points: number; crs?: string; unknownSystem?: boolean } | null;
     if (r?.unknownSystem) notify("Survey points imported with the file's own numbers: they look like map coordinates, but their system is not one Lapin knows (Stereo 70, Lambert-93, UTM, Web Mercator, WGS 84). Name it in Manage → Location, or convert the drawing first.");
     else if (r) landed('survey points', r.points);
   }),
@@ -109,7 +191,9 @@ const geoJson: ToolDef = {
   run: () => void pickText('.geojson,.json').then(async (file) => {
     if (!file) return;
     const storeyId = useUi.getState().storeyId;
-    const r = await execute('civil.importGeoJson', { text: file.text, ...(storeyId ? { storeyId } : {}) }) as { ids: string[] } | null;
+    const geo = await confirmGeo('geoJson', { text: file.text });
+    if (!geo) return;
+    const r = await execute('civil.importGeoJson', { text: file.text, ...geo, ...(storeyId ? { storeyId } : {}) }) as { ids: string[] } | null;
     if (r) landed('feature(s)', r.ids.length);
   }),
 };
@@ -120,7 +204,9 @@ const cityJson: ToolDef = {
   run: () => void pickText('.json,.city.json').then(async (file) => {
     if (!file) return;
     const storeyId = useUi.getState().storeyId;
-    const r = await execute('civil.importCityJson', { text: file.text, ...(storeyId ? { storeyId } : {}) }) as { ids: string[] } | null;
+    const geo = await confirmGeo('cityJson', { text: file.text });
+    if (!geo) return;
+    const r = await execute('civil.importCityJson', { text: file.text, ...geo, ...(storeyId ? { storeyId } : {}) }) as { ids: string[] } | null;
     if (r) landed('building(s)', r.ids.length);
   }),
 };
@@ -138,9 +224,13 @@ const orthophoto: ToolDef = {
     const data = await toBase64(image.file);
     const mime = tiff ? 'image/tiff' : /png$/i.test(image.file.name) ? 'image/png' : 'image/jpeg';
     const storeyId = useUi.getState().storeyId;
+    const worldFile = world ? await world.file.text() : undefined;
+    const geo = await confirmGeo('orthophoto', { data, ...(worldFile ? { worldFile } : {}) });
+    if (!geo) return;
     const r = await execute('civil.addOrthophoto', {
       data, mime, name: image.file.name.replace(/\.[^.]+$/, ''),
-      ...(world ? { worldFile: await world.file.text() } : {}),
+      ...(worldFile ? { worldFile } : {}),
+      ...geo,
       ...(storeyId ? { storeyId } : {}),
     });
     if (r) notify('Orthophoto laid under the site.');
@@ -153,22 +243,31 @@ const fromMap: ToolDef = {
   run: () => useUi.setState({ dialog: 'mapImport' }),
 };
 
-/** A terrain from a GeoTIFF DEM raster (.tif / .tiff, optionally with a .tfw world file). */
+/**
+ * A terrain from an elevation raster: a GeoTIFF DEM (.tif / .tiff, optionally with a .tfw world file) or an Esri ASCII grid
+ * (.asc, optionally with the .prj beside it naming its system: forum topic 645). The file's coordinate system is said or
+ * chosen first.
+ */
 const terrainFromDem: ToolDef = {
-  id: 'civil.dem', label: 'DEM / GeoTIFF', icon: Mountain,
-  run: () => void pickFiles('.tif,.tiff,.tfw,.wld').then(async (files) => {
+  id: 'civil.dem', label: 'DEM / GeoTIFF / ASC', icon: Mountain,
+  run: () => void pickFiles('.tif,.tiff,.tfw,.wld,.asc,.prj').then(async (files) => {
     if (!files.length) return;
     const tiff = files.find((f) => /\.tiff?$/i.test(f.file.name));
+    const asc = files.find((f) => /\.asc$/i.test(f.file.name));
     const world = files.find((f) => /\.(tfw|wld)$/i.test(f.file.name));
-    if (!tiff) { notify('Pick a GeoTIFF DEM file (.tif or .tiff).'); return; }
+    const prj = files.find((f) => /\.prj$/i.test(f.file.name));
+    if (!tiff && !asc) { notify('Pick a GeoTIFF DEM (.tif, .tiff) or an Esri ASCII grid (.asc).'); return; }
     const tolStr = await promptText('Vertical tolerance for TIN simplification ({unit}):', formatLength(0.25, levelUnit()), { unit: unitName(levelUnit()) });
     if (tolStr == null) return;
     const maxError = Math.max(0.01, parseLevel(tolStr) ?? 0.25);
-    const data = await toBase64(tiff.file);
+    const source: Record<string, unknown> = tiff
+      ? { data: await toBase64(tiff.file), ...(world ? { worldFile: await world.file.text() } : {}) }
+      : { asc: await asc!.file.text(), ...(prj ? { prj: await prj.file.text() } : {}) };
+    const geo = await confirmGeo('dem', source);
+    if (!geo) return;
     const storeyId = useUi.getState().storeyId;
     const r = await execute('civil.importDem', {
-      data, name: tiff.file.name.replace(/\.[^.]+$/, ''), maxError,
-      ...(world ? { worldFile: await world.file.text() } : {}),
+      ...source, name: (tiff ?? asc)!.file.name.replace(/\.[^.]+$/, ''), maxError, ...geo,
       ...(storeyId ? { storeyId } : {}),
     }) as { points: number; gridWidth: number; gridHeight: number } | null;
     if (r) notify(`Terrain created from ${r.gridWidth}×${r.gridHeight} DEM (${r.points} TIN points).`);
@@ -593,10 +692,11 @@ const terrainOutlineTools = splitTool('civil.terrainOutlineTools', [terrainOnOut
 const splitMergeTerrain = pulldownTool('civil.splitMergeTerrain', 'Split terrain', splitTerrain.icon, [splitTerrain, mergeTerrains]);
 const landXmlTools = pulldownTool('civil.landXmlTools', 'Terrain from LandXML', terrainFromLandXml.icon, [terrainFromLandXml, landXmlOut]);
 const profileTools = pulldownTool('civil.profileTools', 'Section line', sectionLine.icon, [sectionLine, profileOnLine]);
-const terrainImportTools = pulldownTool('civil.terrainImportTools', 'Import terrain', terrainFromDem.icon, [terrainFromDem, terrainFromHeightmap, terrainFromPointCloud, terrainFromDxf, terrainFromContours]);
+const terrainImportTools = pulldownTool('civil.terrainImportTools', 'Import terrain', terrainFromDem.icon, [terrainFromDem, terrainFromHeightmap, terrainFromPointCloud, terrainFromDxf, terrainFromRw5, surveyCodes, terrainFromContours]);
 const mapDataTools = pulldownTool('civil.mapDataTools', 'Import map data', orthophoto.icon, [orthophoto, geoJson, cityJson, buildingsFromPointCloud]);
 const platformTools = splitTool('civil.platformTools', [platform, platformHole]);
 const sculptTools = splitTool('civil.sculptTools', [sculpt('raise', 'Raise', MoveVertical, 'SU'), sculpt('lower', 'Lower', Shovel, 'SL'), sculpt('flatten', 'Flatten', Mountain, 'FN'), sculpt('smooth', 'Smooth', Paintbrush, 'SS'), brush]);
+const breaklineTools = pulldownTool('civil.breaklineTools', 'Breakline', breakline.icon, [breakline, breaklineFromLinework]);
 const pathTools = splitTool('civil.pathTools', [path, roadFromLinework, corridor]);
 const hardscapeTools = splitTool('civil.hardscapeTools', [hardscape, hardscapeSlope]);
 const plantTools = splitTool('civil.plantTools', [plant, plantingZone]);
@@ -628,7 +728,7 @@ const civil: LapinModule = {
   tabs: [{
     id: 'site', label: 'Site', order: 40, include: ['groups'],
     groups: [
-      { label: 'Terrain', tools: [terrainFromFile, flatTerrain, terrainOutlineTools, parcel], small: [terrainBoundary, splitMergeTerrain, slopeTag, landXmlTools, spot, breaklineFromLinework] },
+      { label: 'Terrain', tools: [terrainFromFile, flatTerrain, terrainOutlineTools, parcel], small: [terrainBoundary, splitMergeTerrain, slopeTag, landXmlTools, spot, breaklineTools] },
       { label: 'Grading', tools: [featureLine, contourAt, dragContour, gradeBetweenEdges, slopeToGround], small: [profileTools, gradedArea, gradeRoad] },
       { label: 'Import', tools: [fromMap], small: [terrainImportTools, mapDataTools] },
       { label: 'Earthworks', tools: [platformTools, ditch, sculptTools], small: [subregion] },
@@ -658,6 +758,8 @@ const civil: LapinModule = {
         ...(n.props.outlinePoints === true || edit ? decorateCornerGrips(n, boundary, askPointElevation, edit) : boundary),
         // In a plan only (it names its view): the 3D view has the points' own height grips.
         ...(edit && view?.view ? terrainPlanPointGrips(n, useCamera.getState().target, askPointElevation) : []),
+        // Its spot levels (SP), in a plan: dragged, their elevation clicked or typed (report 388).
+        ...(view?.view && n.props.predefinedType === 'TERRAIN' ? spotGrips(n, askPointElevation) : []),
       ];
     },
     // In a plan only (it names its view): in 3D a corner's plan grips would stand on the storey's level, under the ground; there it has its height grips.
@@ -692,6 +794,8 @@ const civil: LapinModule = {
   },
   propertySections: [
     { id: 'terrain', label: 'Terrain', classes: ['IfcGeographicElement'], component: TerrainSection },
+    // A profile drawing changed after it is made (its scale, exaggeration, cross sections' width and stations).
+    { id: 'profileView', label: 'Profile drawing', classes: [PROFILE_VIEW], component: ProfileViewSection, replacesFields: () => true },
     { id: 'featureLine', label: 'Feature line', classes: ['LapinFeatureLine'], component: FeatureLineSection, replacesFields: () => true },
     { id: 'earthwork', label: 'Earthwork', classes: ['IfcEarthworksCut'], component: EarthworkSection, replacesFields: () => true },
     { id: 'path', label: 'Path', classes: ['IfcPavement'], component: PathSection, replacesFields: () => true },
@@ -708,7 +812,7 @@ const civil: LapinModule = {
   planOverlays: [ProfilePlanOverlay],
   // Billboards in the Place catalogue (in-app idea #312, decision 3727): the project's picture kinds.
   placeSources: [{ id: 'billboards', label: 'Billboards', order: 55, useEntries: useBillboardEntries, manage: { label: 'Entourage kinds…', run: () => useUi.setState({ dialog: 'entourageKinds' }) } }],
-  dialogs: { brush: BrushDialog, corridor: CorridorDialog, entourageKinds: EntourageKindsDialog, portal: PortalDialog, tunnel: TunnelDialog, hardscapeTypes: HardscapeTypesDialog, mapImport: MapImportDialog, plantCatalogue: PlantCatalogueDialog, terrainPoints: TerrainPointsDialog },
+  dialogs: { brush: BrushDialog, corridor: CorridorDialog, entourageKinds: EntourageKindsDialog, portal: PortalDialog, tunnel: TunnelDialog, hardscapeTypes: HardscapeTypesDialog, mapImport: MapImportDialog, plantCatalogue: PlantCatalogueDialog, surveyCodes: SurveyCodesDialog, terrainPoints: TerrainPointsDialog },
   editType: { LapinHardscapeType: (id: string) => { useHardscapeTypeEdit.setState({ id }); useUi.setState({ dialog: 'hardscapeTypes' }); } },
 };
 

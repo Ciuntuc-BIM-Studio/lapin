@@ -13,7 +13,7 @@ O găsești în două locuri:
 
 ## Desenezi încăperile
 
-**Arhitectură → Compartimentare** estompează planul și pune comenzile compartimentării în locul Proprietăților; **Gata** (sau <kbd>Esc</kbd>) o închide. **Compartimentare nouă** pornește de la trei travei pe două (axele A–D, 1–3), programul unei case mici și parterul ca o singură încăpere de tăiat. Fiecare gest e un pas pe care **Anulare** îl ia înapoi.
+**Arhitectură → Compartimentare** estompează planul și pune comenzile compartimentării în locul Proprietăților; **Gata** (sau <kbd>Esc</kbd>) o închide. **Compartimentare nouă** pornește de la trei travei pe două (axele A–D, 1–3), programul unei case mici și parterul ca o singură încăpere de tăiat. Fiecare gest e un pas pe care **Anulare** îl ia înapoi. **Șterge compartimentarea** scoate din proiect compartimentarea afișată, după ce te întreabă: ce a construit rămâne, pereți, plăci și încăperi de sine stătătoare, iar **Anulare** aduce compartimentarea înapoi.
 
 ![Unealta de compartimentare: o casă cu două niveluri pe axele ei, programul și cerințele alături](shots/space-layout-tool.webp)
 

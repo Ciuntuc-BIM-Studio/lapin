@@ -20,13 +20,225 @@ public static class GeoImportCommands
         throw new CommandException($"Which {what} file?");
     }
 
+    /// <summary>An RW5 job's text (text, or data in base64), refused when it holds no stored point.</summary>
+    static string Rw5Text(JsonObject a)
+    {
+        var t = (string?)a["text"] is { Length: > 0 } x ? x : (string?)a["data"] is { Length: > 0 } d ? Base64Text(d) : throw new CommandException("Which RW5 file?");
+        if (!Rw5.Is(t)) throw new CommandException("The file is not an RW5 job with stored points (GS or SP records).");
+        return t;
+    }
+
+    /// <summary>Data in base64 as UTF-8 text; data that is not base64 is refused with a plain message.</summary>
+    static string Base64Text(string d)
+    {
+        try { return System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(d)); }
+        catch (FormatException) { throw new CommandException("The file is not an RW5 job with stored points (GS or SP records)."); }
+    }
+
+    /// <summary>
+    /// What each point of a job is (issue #293, step 2): in the surface (Taken), drawn beside it (Features), or left out by its code
+    /// (ByCode: how many) or by its precision (BySigma: their names; maxSigmaZ, m, the surface's alone). A code's use is the import's
+    /// own (codes: those of the surface, the rest left out; or uses: {code: ground | feature | ignore}), else the project's table's
+    /// (<see cref="SurveyCodes"/>), else ground: the codes nobody has said anything of are in Unlisted.
+    /// </summary>
+    sealed record Rw5Split(List<Rw5.Point> Taken, List<Rw5.Point> Features, int ByCode, JsonArray BySigma, List<string> Unlisted);
+
+    static Rw5Split Rw5Points(IModelView m, Rw5.Job job, JsonObject a)
+    {
+        // codes: a list of the codes to take (text; "" for points without one); anything else is refused, never read as "all".
+        HashSet<string>? codes = a["codes"] switch
+        {
+            null => null,
+            JsonArray arr => arr.Select(x => x is JsonValue v && v.TryGetValue<string>(out var c) ? c : throw new CommandException("The codes to take are a list of texts.")).ToHashSet(StringComparer.Ordinal),
+            _ => throw new CommandException("The codes to take are a list of texts."),
+        };
+        var uses = Rw5Uses(a);
+        if (codes != null && uses != null) throw new CommandException("Give the codes to take, or each code's use, not both.");
+        // maxSigmaZ: a length above 0 (m); none: every shot. A value that does not read is refused, not ignored.
+        double? maxSigmaZ = a["maxSigmaZ"] is null ? null
+            : Json.Number(a["maxSigmaZ"]) is { } ms && ms > 0 ? ms : throw new CommandException("The precision limit (maxSigmaZ) is a length above 0 m.");
+        var table = SurveyCodes.Of(m);
+        var own = uses?.ToDictionary(x => x.Code, x => x.Use, SurveyCodes.Same);
+        var byCode = 0;
+        var o = new Rw5Split([], [], 0, [], []);
+        foreach (var p in job.Points)
+        {
+            var code = p.Code.Trim();
+            string use;
+            if (codes != null) use = codes.Contains(p.Code) ? SurveyCodes.Ground : SurveyCodes.Ignore;
+            else if (own != null && own.TryGetValue(code, out var said)) use = said;
+            else if (SurveyCodes.UseOf(table, code) is { } kept) use = kept;
+            else
+            {
+                use = SurveyCodes.Ground;
+                if (!o.Unlisted.Contains(code, SurveyCodes.Same)) o.Unlisted.Add(code);
+            }
+            if (use == SurveyCodes.Feature) { o.Features.Add(p); continue; }
+            if (use == SurveyCodes.Ignore) { byCode++; continue; }
+            if (maxSigmaZ is { } lim && p.SigmaZ is { } sz && sz > lim) { o.BySigma.Add((JsonNode)p.Name); continue; }
+            o.Taken.Add(p);
+        }
+        return o with { ByCode = byCode };
+    }
+
+    /// <summary>An import's own use of each code (uses: {code: ground | feature | ignore}); null when it gives none.</summary>
+    static List<(string Code, string Use)>? Rw5Uses(JsonObject a) => a["uses"] switch
+    {
+        null => null,
+        JsonObject o => SurveyCodes.Read(new JsonArray([.. o.Select(x => (JsonNode)new JsonObject { ["code"] = x.Key, ["use"] = x.Value?.DeepClone() })])),
+        _ => throw new CommandException("Each code's use is {code: ground, feature or ignore}."),
+    };
+
+    /// <summary>
+    /// Where a job's points are: its grid's system when known (Grid), the one they are placed in (Crs; null: local coordinates),
+    /// whether that is from their raw GPS positions, and their coordinates in it.
+    /// </summary>
+    static (string? Grid, string? Crs, bool FromGps, List<(double X, double Y)> Where) Rw5Where(Rw5.Job job, List<Rw5.Point> taken, JsonObject a)
+    {
+        // Georeferenced or in local coordinates ("map" / "local"): asked when the job can be both, else as the job is. What
+        // instrument measured it does not say: only what the file holds does. A system is never guessed from the numbers.
+        var placement = (string?)a["placement"];
+        if (placement is not (null or "map" or "local")) throw new CommandException("The placement is map or local.");
+        var asked = (string?)a["crs"] is { Length: > 0 } c0 ? c0 : null;
+        if (asked != null && GeoRef.Get(asked) == null) throw new CommandException($"The coordinate system {asked} is not one Lapin knows.");
+        var grid = asked ?? (GeoRef.Get(job.Crs) != null ? job.Crs : null);
+        var crs = placement == "local" ? null : grid;
+        // A job on a local grid whose points all have their raw GPS position: placed from those, the heights the file's own.
+        var fromGps = placement == "map" && grid == null;
+        if (fromGps && (job.MapCrs == null || GeoRef.Get(job.MapCrs) == null))
+            throw new CommandException("The job names no known coordinate system and its points have no GPS positions: it can only be in local coordinates.");
+        if (fromGps) crs = job.MapCrs;
+        var where = taken.Select(p => { if (!fromGps) return (X: p.E, Y: p.N); var g = p.Gps!.Value; return GeoRef.FromWgs84(crs!, g.Lon, g.Lat); }).ToList();
+        return (grid, crs, fromGps, where);
+    }
+
+    /// <summary>
+    /// The check of the other georeferenced imports (<see cref="GeoChecks.Assess"/>) for a job's points. One placed in a system goes
+    /// through it as it is. One in local coordinates is never given a system guessed from its numbers: map-sized ones are read as the
+    /// project's own when it is on the map, so there it says how far they land, and "unknown" when nobody has said they are local.
+    /// </summary>
+    static GeoCheck Rw5Check(IModelView m, string? crs, List<(double X, double Y)> where, bool saidLocal)
+    {
+        if (crs != null) return GeoImport.Assess(m, crs, where);
+        var project = Location.Crs(m);
+        if (where.Count == 0 || !GeoRef.LooksLikeMap(where) || !GeoRef.Georeferenced(m) || Location.Survey(m) is not { } sv)
+            return new("local", null, null, project, GeoRef.Georeferenced(m), null);
+        var km = (GeoRef.ToPlan(m, where.Average(p => p.X), where.Average(p => p.Y)) - sv.At).Length / 1000;
+        return new(km > GeoImport.FarKm ? "inconsistent" : project != null && !saidLocal ? "unknown" : "ok", null, project, project, true, km);
+    }
+
     /// <summary>The surveyed elevation of ±0.00: the one given, else the first terrain's, else the lowest height rounded down to the metre.</summary>
     static double Datum(ICommandContext ctx, JsonObject a, IEnumerable<double> zs) =>
         Json.Number(a["datum"]) ?? ctx.Model.OfClass(IfcClass.GeographicElement).FirstOrDefault(Terrains.IsTerrain)?.NumOrNull("datum")
         ?? (zs.Any() ? Math.Floor(zs.Min()) : 0);
 
+    /// <summary>The elevation grid an importDem call gives: a GeoTIFF (data), an Esri ASCII grid (asc, with its prj), or a height grid.</summary>
+    static ElevationGrid DemGrid(JsonObject a)
+    {
+        ElevationGrid grid;
+        if ((string?)a["asc"] is { Length: > 0 } asc)
+        {
+            try { return AscGrid.Read(asc, AscGrid.CrsOfPrj((string?)a["prj"])); }
+            catch (FormatException e) { throw new CommandException(e.Message); }
+        }
+
+        if ((string?)a["data"] is { Length: > 0 } b64)
+        {
+            var bytes = Convert.FromBase64String(b64);
+            var wf = (string?)a["worldFile"] is { Length: > 0 } wft ? Orthophotos.WorldFile(wft) : null;
+            grid = GeoTiff.ReadDem(bytes, wf);
+        }
+        else
+        {
+            var w = (int)(Json.Number(a["width"]) ?? 0);
+            var h = (int)(Json.Number(a["height"]) ?? 0);
+            if (w < 2 || h < 2) throw new CommandException("Give a GeoTIFF file or an elevation grid (width × height ≥ 2×2).");
+            var heights = ReadHeights(a, w * h);
+            double[] transform;
+            if (a["corners"] is JsonArray cs && cs.Count == 4)
+            {
+                var corners = cs.Select(x => x is JsonArray p && p.Count >= 2 ? (Json.Number(p[0]) ?? 0, Json.Number(p[1]) ?? 0) : (0.0, 0.0)).ToArray();
+                transform = ElevationGrid.TransformFromCorners(corners, w, h);
+            }
+            else if ((string?)a["worldFile"] is { Length: > 0 } wft && Orthophotos.WorldFile(wft) is { } wf)
+                transform = wf;
+            else
+                throw new CommandException("Give the grid's four corners or a world file.");
+            grid = new ElevationGrid(w, h, heights, transform, (string?)a["crs"]);
+        }
+        return grid;
+    }
+
+    /// <summary>
+    /// A file's coordinates and the system it names, as the import of that kind reads them (for <c>civil.geoCheck</c>, forum
+    /// topic 645): dxfPoints (data or text, layers), geoJson and cityJson (text), orthophoto (data and worldFile, or corners),
+    /// dem (data, asc or a height grid).
+    /// </summary>
+    static (string? Crs, List<(double X, double Y)> Sample) GeoSample(IModelView m, JsonObject a)
+    {
+        switch ((string?)a["kind"])
+        {
+            case "dxfPoints":
+            {
+                var layers = (a["layers"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToHashSet();
+                var raw = GeoImport.DxfSurvey(DxfReader.Read(Text(a, "DXF")), layers, a["contours"] is not JsonValue cv || !cv.TryGetValue<bool>(out var c) || c);
+                return (null, raw.Select(p => (p.X, p.Y)).Take(1000).ToList());
+            }
+            case "geoJson":
+            {
+                var (features, fileCrs) = GeoImport.GeoJson(Text(a, "GeoJSON"));
+                return (fileCrs, features.SelectMany(f => f.Rings.SelectMany(rg => rg)).Select(p => (p.X, p.Y)).Take(1000).ToList());
+            }
+            case "cityJson":
+            {
+                var (buildings, fileCrs) = GeoImport.CityJson(Text(a, "CityJSON"));
+                return (fileCrs, buildings.SelectMany(b => b.Surfaces.SelectMany(s => s.Outer)).Select(p => (p.X, p.Y)).Take(1000).ToList());
+            }
+            case "orthophoto":
+            {
+                if (a["corners"] is JsonArray cs && cs.Count == 4)
+                    return (null, cs.Select(x => x is JsonArray p && p.Count >= 2 ? (Json.Number(p[0]) ?? 0, Json.Number(p[1]) ?? 0) : (0.0, 0.0)).ToList());
+                var bytes = Convert.FromBase64String((string?)a["data"] ?? "");
+                var wf = (string?)a["worldFile"] is { Length: > 0 } wft ? Orthophotos.WorldFile(wft) : null;
+                if (GeoTiff.IsTiff(bytes)) { var rgb = GeoTiff.ReadOrthophoto(bytes, wf); return (rgb.Crs, rgb.MapCorners.ToList()); }
+                if (wf == null) throw new CommandException("Give the image's world file (.jgw, .pgw, .wld) or its four corners.");
+                var size = Orthophotos.PixelSize(bytes) ?? throw new CommandException("The image's size cannot be read.");
+                return (null, Orthophotos.MapCorners(wf, size.W, size.H).ToList());
+            }
+            case "dem":
+            {
+                var grid = DemGrid(a);
+                return (grid.Crs, grid.SampleMapCoords());
+            }
+            default: throw new CommandException("Which kind of file: dxfPoints, geoJson, cityJson, orthophoto, dem or rw5?");
+        }
+    }
+
     public static void Register(IModuleRegistry r)
     {
+        // What a georeferenced file's coordinates would be read in before it is imported (forum topic 645): the system it or
+        // the caller names, else the project's, else what the numbers suggest; whether they land near the project. The
+        // interface asks the user to confirm or choose the system when it is unknown or does not fit (GeoImport.Assess).
+        r.Query("geoCheck", (q, a) =>
+        {
+            // A GNSS job says where its points are by itself (kind rw5, with the import's codes, maxSigmaZ, placement and crs).
+            if ((string?)a["kind"] == "rw5")
+            {
+                var job = Rw5.Read(Rw5Text(a));
+                var taken = Rw5Points(q.Model, job, a).Taken;
+                var (_, crs, _, where) = Rw5Where(job, taken, a);
+                var rw = Rw5Check(q.Model, crs, where, (string?)a["placement"] == "local").ToJson();
+                rw["points"] = taken.Count;
+                return rw;
+            }
+            var (fileCrs, sample) = GeoSample(q.Model, a);
+            var o = GeoImport.Assess(q.Model, (string?)a["crs"] ?? fileCrs, sample).ToJson();
+            o["points"] = sample.Count;
+            return o;
+        });
+
+        SurveyCodes.Register(r);
+
         r.Class(new(SiteFeatures.Class, "Site feature",
         [
             new("kind", "Kind", "choice", Choices: SiteFeatures.Kinds), new("source", "From", "text", ReadOnly: true),
@@ -49,7 +261,7 @@ public static class GeoImportCommands
             var sample = raw.Select(p => (p.X, p.Y)).ToList();
             // Map-sized numbers in a system Lapin does not know (a DXF names none): kept as they are, and said.
             var unknown = GeoRef.Get((string?)a["crs"]) == null && GeoRef.LooksLikeMap(sample) && GeoImport.Guess(sample) == null && Location.Crs(ctx.Model) == null;
-            var place = GeoImport.Placer(ctx, (string?)a["crs"], sample);
+            var place = GeoImport.Placer(ctx, (string?)a["crs"], sample, GeoImport.Confirmed(a));
             var pts = raw.Select(p => { var q = place(p.X, p.Y); return new Vec3(q.X, q.Y, p.Z); }).ToList();
             var result = Terrain(ctx, a, pts, (string?)a["name"] ?? "Terrain from DXF");
             if (Location.Crs(ctx.Model) is { } system) result["crs"] = system;
@@ -64,13 +276,105 @@ public static class GeoImportCommands
             return new JsonArray([.. GeoImport.DxfSurveyLayers(doc).Select(x => (JsonNode)new JsonObject { ["layer"] = x.Layer, ["points"] = x.Points })]);
         });
 
+        // A GNSS controller's job in RW5 (issue #293): its stored points in the system its header names, the codes chosen
+        // (codes, or uses and the project's table of survey codes) and the shots precise enough (maxSigmaZ, m) in the surface; a
+        // feature's points are drawn beside it, the others counted, not taken.
+        r.Command("importRw5", "Terrain from GNSS job", (ctx, a) =>
+        {
+            var job = Rw5.Read(Rw5Text(a));
+            var split = Rw5Points(ctx.Model, job, a);
+            var taken = split.Taken;
+            if (taken.Count < 3) throw new CommandException($"{taken.Count} point(s) of the job are left for the surface: a terrain needs three.");
+            // The surface's points first: the first of them anchors a project with no place, and they alone are checked against it.
+            var (grid, crs, fromGps, all) = Rw5Where(job, [.. taken, .. split.Features], a);
+            var where = all.Take(taken.Count).ToList();
+            // Map-sized local numbers in a georeferenced project are read as that project's own coordinates: said.
+            var asProject = crs == null && GeoRef.LooksLikeMap(where) && GeoRef.Georeferenced(ctx.Model);
+            // Such numbers in a project with no place on the map give it one: its survey point, on the first point. Said too.
+            var anchors = crs == null && GeoRef.LooksLikeMap(where) && !GeoRef.Georeferenced(ctx.Model);
+            // A surface that keeps its file's triangles does not cover points added to it: the survey is a terrain of its own there.
+            if ((string?)a["terrainId"] is { } onto && ctx.Model.Get(onto) is { } t1 && Terrains.IsTerrain(t1) && Terrains.FacesOf(t1).Count > 0)
+                throw new CommandException(KeepsTriangles);
+            // Far from the project's survey point: refused until the user has checked it, as the other imports are (forum topic 645).
+            var check = Rw5Check(ctx.Model, crs, where, (string?)a["placement"] == "local");
+            // A project whose survey point has no system (a local job set it): its numbers are this system's when they lie where the job
+            // does, and it is given the system; elsewhere they are another grid's, and no confirmation puts the two together.
+            if (crs != null && Location.Crs(ctx.Model) == null && GeoRef.Georeferenced(ctx.Model))
+            {
+                if (check.Status == "inconsistent") throw new CommandException(OwnGrid);
+                var (e0, n0) = GeoRef.ToMap(ctx.Model, new Vec2(0, 0));
+                Location.Georeference(ctx, crs, e0, n0);
+            }
+            else if (check.Status == "inconsistent" && !GeoImport.Confirmed(a)) throw GeoChecks.Refusal(check);
+            var place = crs != null ? GeoImport.Placer(ctx, crs, where, confirm: true) : GeoImport.PlacerAsIs(ctx, where);
+            var pts = taken.Select((p, i) => { var q = place(where[i].X, where[i].Y); return new Vec3(q.X, q.Y, p.Z); }).ToList();
+            var result = Terrain(ctx, a, pts, (string?)a["name"] is { Length: > 0 } nm ? nm : job.Name is { Length: > 0 } jn ? jn : "Terrain from GNSS");
+            result["leftByCode"] = split.ByCode;
+            result["leftBySigma"] = split.BySigma;
+            // The features: points of the site, named as surveyed; their code, height and precision are a property set (Survey), so the
+            // Properties panel, a tag and an export read them as they do any other.
+            if (split.Features.Count > 0)
+            {
+                var storey = Storey(ctx, a);
+                var made = new JsonArray();
+                for (var i = 0; i < split.Features.Count; i++)
+                {
+                    var p = split.Features[i];
+                    var q = place(all[taken.Count + i].X, all[taken.Count + i].Y);
+                    var of = new JsonObject { ["Code"] = p.Code, ["Elevation"] = Math.Round(p.Z, 4) };
+                    if (p.SigmaH is { } sh) of["SigmaH"] = sh;
+                    if (p.SigmaZ is { } sv) of["SigmaZ"] = sv;
+                    made.Add((JsonNode)SiteFeatures.Add(ctx, storey, "point", p.Name, [new Vec3(q.X, q.Y, p.Z)], true, "RW5", new JsonObject { ["Survey"] = of }).Id);
+                }
+                result["features"] = made;
+            }
+            // remember: the uses given go into the project's table, in the same undo step.
+            if (a["remember"] is JsonValue rm && rm.TryGetValue<bool>(out var keep) && keep && Rw5Uses(a) is { } uses)
+                SurveyCodes.Write(ctx, SurveyCodes.Learn(SurveyCodes.Of(ctx.Model), uses));
+            if (split.Unlisted.Count > 0 && SurveyCodes.Of(ctx.Model).Count > 0) result["unlistedCodes"] = new JsonArray([.. split.Unlisted.Select(x => (JsonNode)x)]);
+            if (Location.Crs(ctx.Model) is { } system) result["crs"] = system;
+            if (job.Crs != null) result["fileCrs"] = job.Crs;
+            result["placement"] = crs != null ? "map" : "local";
+            if (fromGps) result["fromGps"] = true;
+            if (grid == null) result["unknownSystem"] = true;
+            if (grid == null && job.SystemName != null) result["fileSystem"] = job.SystemName;
+            if (asProject) result["asProject"] = true;
+            if (anchors) result["surveyPointSet"] = true;
+            if (job.Unreduced > 0) result["unreduced"] = job.Unreduced;
+            if (job.Geoid == false) result["ellipsoidal"] = true;
+            if (job.Localized) result["localized"] = true;
+            return result;
+        });
+
+        // An RW5 job before importing it: its codes with how many points each, its system, and whether its heights are ellipsoidal.
+        r.Query("rw5Codes", (q, a) =>
+        {
+            var job = Rw5.Read(Rw5Text(a));
+            // What the project's table says of each (none: not in it).
+            var table = SurveyCodes.Of(q.Model);
+            var codes = new JsonArray([.. job.Points.GroupBy(p => p.Code, StringComparer.Ordinal).Select(g => (JsonNode)new JsonObject
+            {
+                ["code"] = g.Key,
+                ["points"] = g.Count(),
+                ["use"] = SurveyCodes.UseOf(table, g.Key),
+                ["worstSigmaZ"] = g.Max(p => p.SigmaZ) is { } w ? Math.Round(w, 4) : null,
+            })]);
+            var o = new JsonObject { ["name"] = job.Name, ["points"] = job.Points.Count, ["codes"] = codes, ["unit"] = job.Unit };
+            if (job.Crs != null) o["crs"] = job.Crs;
+            // It can be georeferenced as well as local: the dialog asks which.
+            if (GeoRef.Get(job.MapCrs) != null) o["mapCrs"] = job.MapCrs;
+            if (job.Geoid == false) o["ellipsoidal"] = true;
+            if (job.Localized) o["localized"] = true;
+            return o;
+        });
+
         // GeoJSON: areas (one alone: the parcel), lines, points; a parcel also outlines the terrain's parcel when it has none.
         r.Command("importGeoJson", "Import GeoJSON", (ctx, a) =>
         {
             var (features, fileCrs) = GeoImport.GeoJson(Text(a, "GeoJSON"));
             if (features.Count == 0) throw new CommandException("The file has no feature with coordinates.");
             var crs = (string?)a["crs"] ?? fileCrs;
-            var place = GeoImport.Placer(ctx, crs, features.SelectMany(f => f.Rings.SelectMany(rg => rg)).Select(p => (p.X, p.Y)).Take(1000).ToList());
+            var place = GeoImport.Placer(ctx, crs, features.SelectMany(f => f.Rings.SelectMany(rg => rg)).Select(p => (p.X, p.Y)).Take(1000).ToList(), GeoImport.Confirmed(a));
             var storey = Storey(ctx, a);
             var areas = features.Count(f => f.Kind == "area");
             var parcelAll = a["parcels"] is JsonValue pv && pv.TryGetValue<bool>(out var pa) && pa;
@@ -100,7 +404,7 @@ public static class GeoImportCommands
             var (buildings, fileCrs) = GeoImport.CityJson(Text(a, "CityJSON"));
             if (buildings.Count == 0) throw new CommandException("The file has no building with surfaces.");
             var all = buildings.SelectMany(b => b.Surfaces.SelectMany(s => s.Outer)).ToList();
-            var place = GeoImport.Placer(ctx, (string?)a["crs"] ?? fileCrs, all.Select(p => (p.X, p.Y)).Take(1000).ToList());
+            var place = GeoImport.Placer(ctx, (string?)a["crs"] ?? fileCrs, all.Select(p => (p.X, p.Y)).Take(1000).ToList(), GeoImport.Confirmed(a));
             var datum = Datum(ctx, a, all.Select(p => p.Z));
             var storey = Storey(ctx, a);
             var ids = new JsonArray();
@@ -159,7 +463,7 @@ public static class GeoImportCommands
                 var size = Orthophotos.PixelSize(Images.Bytes(img)) ?? throw new CommandException("The image's size cannot be read.");
                 map = Orthophotos.MapCorners(wf, size.W, size.H);
             }
-            var place = GeoImport.Placer(ctx, (string?)a["crs"] ?? tiffCrs, map.ToList());
+            var place = GeoImport.Placer(ctx, (string?)a["crs"] ?? tiffCrs, map.ToList(), GeoImport.Confirmed(a));
             var corners = map.Select(p => place(p.X, p.Y)).ToList();
             var e = new Entity(ctx.NewId(), Orthophotos.Class, img.Name, new JsonObject
             {
@@ -170,41 +474,17 @@ public static class GeoImportCommands
             return new JsonObject { ["id"] = e.Id };
         });
 
-        // A terrain from a DEM raster: either a GeoTIFF file (data: base64) or a height grid (width, height, heights / heightsF32, corners or worldFile).
+        // A terrain from a DEM raster: a GeoTIFF file (data: base64), an Esri ASCII grid (asc: its text, prj: the .prj beside it;
+        // forum topic 645) or a height grid (width, height, heights / heightsF32, corners or worldFile).
         r.Command("importDem", "Terrain from DEM", (ctx, a) =>
         {
-            ElevationGrid grid;
-            if ((string?)a["data"] is { Length: > 0 } b64)
-            {
-                var bytes = Convert.FromBase64String(b64);
-                var wf = (string?)a["worldFile"] is { Length: > 0 } wft ? Orthophotos.WorldFile(wft) : null;
-                grid = GeoTiff.ReadDem(bytes, wf);
-            }
-            else
-            {
-                var w = (int)(Json.Number(a["width"]) ?? 0);
-                var h = (int)(Json.Number(a["height"]) ?? 0);
-                if (w < 2 || h < 2) throw new CommandException("Give a GeoTIFF file or an elevation grid (width × height ≥ 2×2).");
-                var heights = ReadHeights(a, w * h);
-                double[] transform;
-                if (a["corners"] is JsonArray cs && cs.Count == 4)
-                {
-                    var corners = cs.Select(x => x is JsonArray p && p.Count >= 2 ? (Json.Number(p[0]) ?? 0, Json.Number(p[1]) ?? 0) : (0.0, 0.0)).ToArray();
-                    transform = ElevationGrid.TransformFromCorners(corners, w, h);
-                }
-                else if ((string?)a["worldFile"] is { Length: > 0 } wft && Orthophotos.WorldFile(wft) is { } wf)
-                    transform = wf;
-                else
-                    throw new CommandException("Give the grid's four corners or a world file.");
-                grid = new ElevationGrid(w, h, heights, transform, (string?)a["crs"]);
-            }
-
+            var grid = DemGrid(a);
             var maxError = Json.Number(a["maxError"]) ?? 0.25;
             var maxPoints = (int)(Json.Number(a["maxPoints"]) ?? 3000);
             var sample = grid.SampleMapCoords();
             if (sample.Count == 0) throw new CommandException("The elevation grid has no valid height values.");
             var crs = (string?)a["crs"] ?? grid.Crs;
-            var place = GeoImport.Placer(ctx, crs, sample);
+            var place = GeoImport.Placer(ctx, crs, sample, GeoImport.Confirmed(a));
             var pts = grid.Simplify(place, maxError, maxPoints);
             if (pts.Count < 3) throw new CommandException("The elevation grid yielded fewer than three valid points.");
             var result = Terrain(ctx, a, pts, (string?)a["name"] ?? "Terrain from DEM");
@@ -258,7 +538,7 @@ public static class GeoImportCommands
                             sample.Add((px, py));
                             if (sample.Count >= 500) break;
                         }
-            var place = GeoImport.Placer(ctx, (string?)a["crs"], sample);
+            var place = GeoImport.Placer(ctx, (string?)a["crs"], sample, GeoImport.Confirmed(a));
             var terrains = ContextBuildings.AllTerrains(ctx.Model);
             var storey = Storey(ctx, a);
             var source = (string?)a["source"] ?? "OpenStreetMap";
@@ -346,6 +626,10 @@ public static class GeoImportCommands
         throw new CommandException("Give elevations as heights (number[]) or heightsF32 (base64 float32).");
     }
 
+    const string OwnGrid = "The project is on a local grid of its own: set its coordinate system in Manage → Location, or import the job in local coordinates.";
+
+    const string KeepsTriangles = "This terrain keeps the triangles of the file it came from: its points cannot be replaced. Import the survey as a new terrain.";
+
     static JsonObject Terrain(ICommandContext ctx, JsonObject a, List<Vec3> pts, string name)
     {
         if (!Tin.Spans(pts)) throw new CommandException("The points lie in a line: no terrain.");
@@ -358,10 +642,19 @@ public static class GeoImportCommands
             if (replaceInside && pts.Count >= 3)
             {
                 var hull = Polygon2.ConvexHull(pts.Select(p => p.Xy).ToList()).ToList();
-                if (hull.Count >= 3) existing = existing.Where(p => !Polygon2.Contains(hull, p.Xy)).ToList();
+                // One where a new point stands goes too, on the patch's edge as well: the new height counts. Others on the edge stay.
+                static (long, long) At(Vec3 p) => ((long)Math.Round(p.X * 1e6), (long)Math.Round(p.Y * 1e6));
+                var taken = pts.Select(At).ToHashSet();
+                var kept = hull.Count >= 3 ? existing.Where(p => !Polygon2.Contains(hull, p.Xy) && !taken.Contains(At(p))).ToList() : existing;
+                // A surface that keeps its file's triangles names its points by index: taking some out would leave the triangles on
+                // other points, or holes. The survey goes in as a terrain of its own there (#293, step 4).
+                if (kept.Count < existing.Count && Terrains.FacesOf(t0).Count > 0)
+                    throw new CommandException(KeepsTriangles);
+                existing = kept;
             }
             var all = existing.Concat(pts).ToList();
             attrs["points"] = Terrains.PointsJson(all);
+            Cage.Prune(attrs, all);
             ctx.Replace(t0.With(attrs: attrs));
             return new JsonObject { ["id"] = t0.Id, ["points"] = pts.Count, ["totalPoints"] = all.Count };
         }

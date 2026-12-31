@@ -167,3 +167,10 @@ public static class WallTop
         return n;
     }
 }
+
+/// <summary>The walls a level leaves without a height (forum topic 404, decision 4983): their top going to a level at or under their base.</summary>
+sealed class WallLevelHeights : ILevelHeights
+{
+    public IEnumerable<Entity> Collapsed(IModelView m) =>
+        m.OfClass(IfcClass.Wall).Where(w => WallTop.Of(w) != null && WallTop.Level(m, w) is { } level && level - WallTop.Base(m, w) < WallTop.MinHeight);
+}

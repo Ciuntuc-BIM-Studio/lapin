@@ -7,7 +7,7 @@
 
 import { Settings2 } from 'lucide-react';
 import { useUi } from '../../app/store';
-import { BeamOffsetOption, BeamSlopeOption, ColumnLeanOption, ColumnOffsetOption } from './beamOptions';
+import { BeamOffsetOption, BeamSlopeOption, ColumnLeanOption, ColumnOffsetOption, ColumnTopOffsetOption } from './beamOptions';
 import { TypeOption, type PickKind } from './typePick';
 
 function NewMember({ kind, children }: { kind: PickKind; children: React.ReactNode }) {
@@ -16,16 +16,16 @@ function NewMember({ kind, children }: { kind: PickKind; children: React.ReactNo
       <div className="row" style={{ gap: 4, alignItems: 'center' }}>
         <span className="eyebrow">Type</span>
         <TypeOption kind={kind} />
-        <button type="button" className="icon" title="Edit types…" onClick={() => useUi.setState({ dialog: 'structureTypes' })}><Settings2 size={14} /></button>
+        <button type="button" className="icon" title="Edit types…" aria-label="Edit types…" onClick={() => useUi.setState({ dialog: 'structureTypes' })}><Settings2 size={14} /></button>
       </div>
       <div className="col" style={{ gap: 4, marginTop: 6 }}>{children}</div>
     </div>
   );
 }
 
-/** The Column tool's: its type, base offset and lean. */
+/** The Column tool's: its type, base and top offsets and lean. */
 export function ColumnToolProperties() {
-  return <NewMember kind="column"><ColumnOffsetOption /><ColumnLeanOption /></NewMember>;
+  return <NewMember kind="column"><ColumnOffsetOption /><ColumnTopOffsetOption /><ColumnLeanOption /></NewMember>;
 }
 
 /** The Beam tool's: its type, top offset, and the end top or slope of a sloped beam. */

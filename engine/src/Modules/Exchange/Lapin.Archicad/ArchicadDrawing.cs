@@ -7,7 +7,7 @@ namespace Lapin.Archicad;
 
 /// <summary>
 /// What a read of Archicad's 2D needs beside the elements' details (decision 882, A4; Q3 answered yes on 26.11.2026): the pens the
-/// elements name (colour, width on paper: Tapir's <c>GetPens</c>), the line types and fills by guid (names; a fill's kind), and each
+/// elements name (colour, width on paper: Tapir's <c>GetPens</c>, else the model pen set's from <c>GetPenTables</c>), the line types and fills by guid (names; a fill's kind), and each
 /// linear dimension's witness points (<c>GetDimensionData</c>).
 /// </summary>
 public sealed record ArchicadDrawingData(IReadOnlyDictionary<int, (string Color, double Width)> Pens, IReadOnlyDictionary<string, string> LineTypes,
@@ -94,7 +94,14 @@ public static class ArchicadDrawing
                     penTable[(int)ix] = ($"#{B(col?["red"]):x2}{B(col?["green"]):x2}{B(col?["blue"]):x2}", Json.Number(p["width"]) ?? 0.25);
                 }
             }
-            catch (CommandException ex) { notes.Add($"Archicad's pens were not read ({ex.Message}): the 2D drawing takes its layers' colours and pens."); }
+            catch (CommandException ex)
+            {
+                // Tapir's schemas name no GetPens: the pen set active for model views instead (GetPenTables, report #385).
+                var penNotes = new List<string>();
+                var (table, _) = ArchicadGraphics.ModelPens(c, penNotes, ct);
+                foreach (var (ix, pen) in table) if (pens.Contains(ix)) penTable[ix] = pen;
+                if (penTable.Count == 0) notes.Add($"Archicad's pens were not read ({ex.Message}): the 2D drawing takes its layers' colours and pens.");
+            }
         var lineTypes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         try
         {

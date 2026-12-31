@@ -122,3 +122,18 @@ describe('a new revision of an earlier issue (ISO 19650: the same documents issu
     expect(revisionFits('X1', null)).toBe(false);
   });
 });
+
+describe('a revision from the issue\'s date', () => {
+  it('accepts {revision.date} with a pattern, and fits any series', () => {
+    expect(isRevision('{revision.date:yyMMdd}')).toBe(true);
+    expect(isRevision('{revision.date}')).toBe(true);
+    expect(isRevision('{sheet.date:yyMMdd}')).toBe(false);
+    expect(revisionFits('{revision.date:yyMMdd}', { lastRevision: 'P05' })).toBe(true);
+  });
+  it('proposes the last revision code again, else P/C as before', () => {
+    expect(revisionFor({ lastRevision: '261230', revisionCode: '{revision.date:yyMMdd}' }, false, 'P07')).toBe('{revision.date:yyMMdd}');
+    expect(revisionFor(null, false, '261230', '{revision.date:yyMMdd}')).toBe('{revision.date:yyMMdd}');
+    expect(revisionFor({ lastRevision: 'P01' }, false, 'P07')).toBe('P02');
+    expect(revisionFor(null, false, 'P07', null)).toBe('P08');
+  });
+});

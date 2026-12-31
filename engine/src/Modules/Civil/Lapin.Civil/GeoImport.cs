@@ -19,20 +19,28 @@ namespace Lapin.Civil;
 /// </summary>
 public static class GeoImport
 {
+    /// <summary>How far (km) from the project's survey point a file's coordinates may land before they are taken for a wrong system (<see cref="GeoChecks.FarKm"/>).</summary>
+    public const double FarKm = GeoChecks.FarKm;
+
+    /// <summary>Where a file's coordinates are read from, and whether that needs the user's word (<see cref="GeoChecks.Assess"/>, shared with the drafting DXF import).</summary>
+    public static GeoCheck Assess(IModelView m, string? crs, IReadOnlyList<(double X, double Y)> sample) => GeoChecks.Assess(m, crs, sample);
+
     /// <summary>
-    /// How the file's coordinates land in the plan: converted from the file's
-    /// system to the project's, then through the survey point; small local
-    /// coordinates with no system stay as they are.
+    /// How the file's coordinates land in the plan: converted from the system <see cref="Assess"/> reads them in to the
+    /// project's, then through the survey point; small local coordinates with no system stay as they are. Coordinates that
+    /// would land far from the project (<c>inconsistent</c>) are refused unless <paramref name="confirm"/> says the user
+    /// checked them (forum topic 645): a wrong zone moves a site hundreds of kilometres.
     /// </summary>
-    public static Func<double, double, Vec2> Placer(ICommandContext ctx, string? fileCrs, IReadOnlyList<(double X, double Y)> sample)
+    public static Func<double, double, Vec2> Placer(ICommandContext ctx, string? fileCrs, IReadOnlyList<(double X, double Y)> sample, bool confirm = false)
     {
-        if (sample.Count == 0) return (x, y) => new Vec2(x, y);
-        var known = GeoRef.Get(fileCrs);
-        var local = known == null && !GeoRef.LooksLikeMap(sample);
-        if (local) return (x, y) => new Vec2(x, y);
-        var from = known?.Id ?? Guess(sample) ?? Location.Crs(ctx.Model);
+        var check = Assess(ctx.Model, fileCrs, sample);
+        if (check.Status == "local") return (x, y) => new Vec2(x, y);
+        if (check.Status == "inconsistent" && !confirm) throw GeoChecks.Refusal(check);
+        var from = check.From;
         var project = Location.Crs(ctx.Model) ?? from;
-        if (from != null && GeoRef.Get(from)?.Geographic == true && project == from) project = GeoRef.Stereo70;
+        // A file in longitude and latitude ties a project with no system in the projected one of its place (Stereo 70 over
+        // Romania, as before; ETRS89 / UTM over Europe, forum topic 645; else the WGS 84 UTM zone).
+        if (from != null && GeoRef.Get(from)?.Geographic == true && project == from) project = GeoRef.PlaceCrs(sample.Average(p => p.X), sample.Average(p => p.Y));
         (double, double) ToProject(double x, double y) => from != null && project != null && GeoRef.Get(from) != null && GeoRef.Get(project) != null ? GeoRef.Convert(from, project, x, y) : (x, y);
         if (!GeoRef.Georeferenced(ctx.Model))
         {
@@ -42,6 +50,22 @@ public static class GeoImport
         var m = ctx.Model;
         return (x, y) => { var (e, n) = ToProject(x, y); return GeoRef.ToPlan(m, e, n); };
     }
+
+    /// <summary>
+    /// Like <see cref="Placer"/> for coordinates whose system is not known, with no guess from the numbers: they are taken
+    /// as they are, as the project's system when it has one (map-sized ones set the survey point when the project has
+    /// none, as the project's own coordinates), and small local ones stay as they are.
+    /// </summary>
+    public static Func<double, double, Vec2> PlacerAsIs(ICommandContext ctx, IReadOnlyList<(double X, double Y)> sample)
+    {
+        if (sample.Count == 0 || !GeoRef.LooksLikeMap(sample)) return (x, y) => new Vec2(x, y);
+        if (!GeoRef.Georeferenced(ctx.Model)) Location.Georeference(ctx, Location.Crs(ctx.Model), Math.Round(sample[0].X), Math.Round(sample[0].Y));
+        var m = ctx.Model;
+        return (x, y) => GeoRef.ToPlan(m, x, y);
+    }
+
+    /// <summary>Whether a command's arguments confirm coordinates that do not fit the project (<see cref="Placer"/>).</summary>
+    public static bool Confirmed(JsonObject a) => GeoChecks.Confirmed(a);
 
     /// <summary>The system map coordinates look like (<see cref="GeoRef.Guess"/>).</summary>
     public static string? Guess(IReadOnlyList<(double X, double Y)> pts) => GeoRef.Guess(pts);

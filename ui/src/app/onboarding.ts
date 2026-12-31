@@ -134,6 +134,26 @@ export function roleStepsFor(workspace: WorkspaceId): MissionStepDef[] {
   }
 }
 
+/** A button of the first-steps strip over an empty plan (audit P9): the five tasks a new user does first, each arming its tool. */
+export interface FirstStep { id: 'wall' | 'door' | 'dimension' | 'section' | 'sheet'; label: string; toolId: string; shortcut?: string }
+
+/**
+ * The strip's tasks, from the missions' own step list where a mission has the task (the wall and the door from the Architecture
+ * mission, the dimension and the sheet from the Drafting one: their tool ids and shortcuts), and the section, which no mission has.
+ */
+export function firstSteps(): FirstStep[] {
+  const of = (ws: WorkspaceId, id: string) => roleStepsFor(ws).find((s) => s.id === id);
+  const list: (FirstStep | null)[] = [
+    { id: 'wall', label: 'Draw a wall', toolId: of('architecture', 'arch.wall')?.toolId ?? 'architecture.wall', shortcut: of('architecture', 'arch.wall')?.shortcut },
+    { id: 'door', label: 'Place a door', toolId: of('architecture', 'arch.opening')?.toolId ?? 'architecture.door', shortcut: of('architecture', 'arch.opening')?.shortcut },
+    { id: 'dimension', label: 'Add dimensions', toolId: of('drafting', 'cad.dim')?.toolId ?? 'drafting.dimension', shortcut: of('drafting', 'cad.dim')?.shortcut },
+    { id: 'section', label: 'Make a section', toolId: 'view.section', shortcut: 'SE' },
+    { id: 'sheet', label: 'Put views on a sheet', toolId: of('drafting', 'cad.sheet')?.toolId ?? 'sheet' },
+  ];
+  // A tool the edition does not have is left out (a product without drafting has no dimension or sheet).
+  return list.filter((x): x is FirstStep => x !== null);
+}
+
 export const allStepsFor = (workspace: WorkspaceId): MissionStepDef[] => [...roleStepsFor(workspace), ...BASICS_STEPS];
 
 export interface MissionGhostTarget {

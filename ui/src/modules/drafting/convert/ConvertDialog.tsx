@@ -14,6 +14,7 @@ import { notify, useUi } from '../../../app/store';
 import { mergeOptions } from '../../core/tables/tableModel';
 import { convertDrafting, convertedMessage, convertHandoffs, listConverters, previewConversion, useConvert, type Converter, type ConvertPreview } from './convert';
 import { OptionFields, PreviewList } from './OptionFields';
+import { DialogFooter } from '../../../shell/Dialog';
 
 /** The modules' names, for the groups of the list. */
 const MODULE_NAMES: Record<string, string> = { architecture: 'Architecture', structure: 'Structure', rebar: 'Reinforcement', steel: 'Steel', civil: 'Site', wood: 'Timber', mep: 'MEP' };
@@ -76,7 +77,7 @@ export function ConvertDialog() {
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Convert drafting">
       <div className="dialog convert-dialog" data-dialog="convert">
-        <header className="dialog-head"><span className="panel-title">Convert to…</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Convert to…</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {converters && converters.length === 0 && <p className="muted">This view's drafting has nothing it can be converted to in this edition.</p>}
           {converters && converters.length > 0 && (
@@ -112,12 +113,10 @@ export function ConvertDialog() {
             </>
           )}
         </div>
-        <footer className="dialog-foot">
-          <label title="The drafted shapes stay under the new elements, as an underlay to check them against"><input type="checkbox" data-field="convert-keep" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep the drafting</label>
-          <span className="grow" />
-          <button type="button" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-field="convert-run" disabled={!handoff && (!converter || busy || !preview || preview.ok === 0)} onClick={() => void run()}>{handoff ? 'Continue…' : busy ? 'Converting…' : 'Convert'}</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: handoff ? 'Continue…' : busy ? 'Converting…' : 'Convert', 'data-field': 'convert-run', disabled: !handoff && (!converter || busy || !preview || preview.ok === 0), onClick: () => void run() }}
+          extra={<><label title="The drafted shapes stay under the new elements, as an underlay to check them against"><input type="checkbox" data-field="convert-keep" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep the drafting</label></>} />
       </div>
     </div>
   );

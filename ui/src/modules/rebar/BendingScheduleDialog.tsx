@@ -27,7 +27,7 @@ export function BendingScheduleDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Bending schedule" data-dialog="bendingSchedule" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Bending schedule (standard)</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Bending schedule (standard)</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {s.rows.length === 0 ? <p className="muted">There are no bars to schedule yet.</p> : (
             <table className="layer-table bending-table" data-testid="bending-schedule">

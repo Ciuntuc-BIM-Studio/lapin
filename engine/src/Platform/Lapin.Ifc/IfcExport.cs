@@ -356,10 +356,20 @@ public static partial class IfcExport
             ClassedGroupElements();
             if (CoveredFloors > 0) Notes.Add($"{CoveredFloors} floor{(CoveredFloors == 1 ? "'s plain body covers its" : "s' plain bodies cover their")} edge beams, overlapping them; the floors' and the beams' quantities are as before.");
             if (ExactBodies > 0) Notes.Add($"{ExactBodies} bod{(ExactBodies == 1 ? "y" : "ies")} written exactly, as IfcAdvancedBrep.");
+            // Openings whose void could not be the native cut's (forum topic 612): said once, the first few named; a takeoff
+            // from the voided bodies would not be the native one there.
+            if (voidProblems.Count > 0)
+            {
+                var said = $"{voidProblems.Count} opening{(voidProblems.Count == 1 ? " was" : "s were")} written as {(voidProblems.Count == 1 ? "its" : "their")} nominal box, not as the wall's body is cut: the voided body's volume differs from the net quantities there. "
+                    + string.Join(" ", voidProblems.Take(3)) + (voidProblems.Count > 3 ? " …" : "");
+                Notes.Add(said);
+                Warnings.Add(said);
+            }
             ProvisionVoids();
             Assemblies();
             CurtainWallParts();
             Areas();
+            BuildingSets();
             Network();
             carry?.Finish(buildingRef);
             Finish();
@@ -1302,7 +1312,7 @@ public static partial class IfcExport
             // A light fixture's light as IFC's light source (docs/plan-render.md, S2).
             if (LightRep(e, geo, fr) is { } light) reps.Add(light);
             var shape = reps.Count > 0 ? f.Add("IFCPRODUCTDEFINITIONSHAPE", Null, Null, L(reps)) : Null;
-            var (height, width) = Overall(e, type);
+            var (height, width) = Overall(e, type, parts);
             // Its type in IFC's terms (the mirrored type for an element that is its type's mirror image), which the element repeats.
             var mirrored = at?.Mirrored == true;
             var terms = type != null && joinery != null ? joinery.Type(m, type, mirrored) : null;
@@ -1312,7 +1322,7 @@ public static partial class IfcExport
             // A foreign element: its class and attributes as its file wrote them.
             var src = e.Attrs[IfcSource.Key] as JsonObject;
             // Its Tag: its own mark (IFC's identifier at the occurrence, forum topic 177), else its category's rule's (decision 737), else its id as before.
-            var entity = (src != null ? Carried(src, e, place, shape) : null) ?? Product(kind, Gid(e.Id), e.Name, kind.ObjectType ?? type?.Name, place, shape, (e.Str("mark") ?? MarkRules.Evaluate(m, e)) is { Length: > 0 } ownMark ? ownMark : e.Id, height, width, terms, operationOfType: type?.Str("ifcOperation"),
+            var entity = (src != null ? Carried(src, e, place, shape, parts) : null) ?? Product(kind, Gid(e.Id), e.Name, kind.ObjectType ?? type?.Name, place, shape, (e.Str("mark") ?? MarkRules.Evaluate(m, e)) is { Length: > 0 } ownMark ? ownMark : e.Id, height, width, terms, operationOfType: type?.Str("ifcOperation"),
                 construction: kind.Class == IfcClass.Pile ? e.Str("construction") ?? type?.Str("construction") : null);
             written[e.Id] = entity;
             if (at == null) placeOf[e.Id] = (place, z0);
@@ -1954,7 +1964,7 @@ public static partial class IfcExport
             }
             var zoneRefs = new Dictionary<string, string>();
             // A zone's own values (decision 1205: a scheme's site, coefficients, totals, targets): its zone written even with no area yet.
-            var values = s.Catalog.All<IIfcAreas>().SelectMany(x => x.Zones(m, s.Catalog)).ToList();
+            var values = s.Catalog.All<IIfcAreas>().SelectMany(x => x.Zones(m, s.Catalog, id => s.Geometry(id))).ToList();
             foreach (var v in values)
                 if (!zones.ContainsKey(v.ZoneKey)) zones[v.ZoneKey] = (v.ZoneName, v.ZoneObjectType, []);
             foreach (var (key, z) in zones)
@@ -1973,6 +1983,22 @@ public static partial class IfcExport
                 f.Add("IFCRELASSIGNSTOGROUP", Gid(project.Id, "area-group-members:" + key), Null, Null, Null, L(g.Members), Null, zone);
                 if (zoneRefs.TryGetValue(g.Parent, out var parent))
                     f.Add("IFCRELASSIGNSTOGROUP", Gid(project.Id, "area-group-in:" + key), Null, Null, Null, L(new[] { zone }), Null, parent);
+            }
+        }
+
+        /// <summary>
+        /// The sets the modules write on the IfcBuilding (decision 5011: the building summary, Lapin_BuildingSummary), worked out from
+        /// the model as exported; not for a selection's file (its building is the project's). GlobalIds from the building and the set.
+        /// </summary>
+        void BuildingSets()
+        {
+            if (o.Selection != null) return;
+            var buildingId = Spatial.Building(m)?.Id ?? project.Id;
+            foreach (var set in s.Catalog.All<IIfcBuildingValues>().SelectMany(x => x.Sets(m, s.Catalog, id => s.Geometry(id))))
+            {
+                if (set.Values.Count == 0) continue;
+                Define(buildingRef, f.Add("IFCPROPERTYSET", Gid(buildingId, "set:" + set.PropertySet), Null, S(set.PropertySet), Null,
+                    L(set.Values.Select(p => Single(p.Name, p.Number is { } n ? Typed(p.Measure, R(n)) : Typed("IFCLABEL", S(p.Text ?? "")))))), Gid(buildingId, "set-rel:" + set.PropertySet));
             }
         }
 
@@ -2037,12 +2063,17 @@ public static partial class IfcExport
         /// (a PredefinedType), with its GlobalId and name as the model has them and its placement and body as
         /// written here; null when nothing of it was kept.
         /// </summary>
-        string? Carried(JsonObject src, Entity e, string place, string shape)
+        string? Carried(JsonObject src, Entity e, string place, string shape, IReadOnlyList<GeometryPart> parts)
         {
             if (IfcCarry.Writer.ClassOf(src) is not var (type, count) || count < 8) return null;
             var args = new string[count];
             for (var i = 0; i < count; i++)
                 args[i] = i switch { 0 => Gid(e.Id), 1 => Null, 2 => S(e.Name), 5 => place, 6 => shape, _ => IfcCarry.Writer.ArgOf(src, i) ?? Null };
+            // A door or window imported before its carried IFC was kept in SI (report #384): its overall size in metres, its file's unit
+            // told by its body's height (a door 2751 high in a body 2.751 m high was in millimetres).
+            if (src[IfcCarry.SiKey] == null && type is "IFCDOOR" or "IFCWINDOW" or "IFCDOORSTANDARDCASE" or "IFCWINDOWSTANDARDCASE" && count > 9
+                && IfcCarry.LegacyLengthUnit(IfcCarry.Writer.ArgOf(src, 8), parts.Select(p => Measure.Bounds(p.Solid)).OfType<(Vec3 Min, Vec3 Max)>()) is { } k && k != 1)
+                for (var i = 8; i <= 9; i++) args[i] = IfcCarry.ScaledReal(args[i], k);
             return f.Add(type, args);
         }
 
@@ -2073,15 +2104,24 @@ public static partial class IfcExport
             };
         }
 
-        (double? Height, double? Width) Overall(Entity e, Entity? type)
+        (double? Height, double? Width) Overall(Entity e, Entity? type, List<GeometryPart>? parts = null)
         {
             // A door or a window, or what is written as one (a gate: its type's clear width and height).
-            if (e.Class is not (IfcClass.Door or IfcClass.Window) && e.Str("exportAs") is not (IfcClass.Door or IfcClass.Window)) return (null, null);
+            if (e.Class is not (IfcClass.Door or IfcClass.Window) && IfcReclass.WrittenClass(m, e) is not (IfcClass.Door or IfcClass.Window)) return (null, null);
             // A door at a size of its own (a curtain wall's, filling its cell).
             if (s.Catalog.Get<IJoineryIfc>()?.Size(m, e) is { } own) return (own.Height, own.Width);
             var spec = type?.Attrs["spec"] as JsonObject;
             var opening = m.RelatingOf(e.Id, IfcClass.RelFillsElement);
-            return (Json.Number(spec?["height"]) ?? opening?.NumOrNull("height"), Json.Number(spec?["width"]) ?? opening?.NumOrNull("width"));
+            var h = Json.Number(spec?["height"]) ?? opening?.NumOrNull("height");
+            var w = Json.Number(spec?["width"]) ?? opening?.NumOrNull("width");
+            if (h != null && w != null || parts == null) return (h, w);
+            // A Studio part or another body written as a door or window, with no type or opening to size it (report #384): its
+            // body's size, the height its rise, the width the longer side of its footprint's box.
+            var boxes = parts.Select(p => Measure.Bounds(p.Solid)).OfType<(Vec3 Min, Vec3 Max)>().ToList();
+            if (boxes.Count == 0) return (h, w);
+            var lo = new Vec3(boxes.Min(b => b.Min.X), boxes.Min(b => b.Min.Y), boxes.Min(b => b.Min.Z));
+            var hi = new Vec3(boxes.Max(b => b.Max.X), boxes.Max(b => b.Max.Y), boxes.Max(b => b.Max.Z));
+            return (h ?? hi.Z - lo.Z, w ?? Math.Max(hi.X - lo.X, hi.Y - lo.Y));
         }
 
         /// <summary>A path element's axis, start to end, as IFC's Axis representation.</summary>
@@ -2219,9 +2259,13 @@ public static partial class IfcExport
             {
                 var r = f.Add("IFCMATERIALLAYER", Material(l.Material), R(l.Thickness), Null, S(l.Name ?? m.Get(l.Material)?.Name), S(l.Note), S(l.Core ? "Core" : l.Category), l.Priority is { } p ? I(Math.Clamp(p, 0, 100)) : Null);
                 // A wall's layer going on into the floors' layers ranked under it (topic #30): Lapin's own properties of the layer, the bodies built as they are.
-                if (l.ExtendDown == true || l.ExtendUp == true)
-                    f.Add("IFCMATERIALPROPERTIES", S(LayerJoinsSetName), Null,
-                        L(new[] { Single("ExtendToFloorBelow", Typed("IFCBOOLEAN", l.ExtendDown == true ? True : False)), Single("ExtendToFloorAbove", Typed("IFCBOOLEAN", l.ExtendUp == true ? True : False)) }), r);
+                // And one turning the wall's free ends (GitHub #333, decision 4740): WrapsAtEnds, written only when set.
+                if (l.ExtendDown == true || l.ExtendUp == true || l.Wraps == true)
+                {
+                    var joins = new List<string> { Single("ExtendToFloorBelow", Typed("IFCBOOLEAN", l.ExtendDown == true ? True : False)), Single("ExtendToFloorAbove", Typed("IFCBOOLEAN", l.ExtendUp == true ? True : False)) };
+                    if (l.Wraps == true) joins.Add(Single("WrapsAtEnds", Typed("IFCBOOLEAN", True)));
+                    f.Add("IFCMATERIALPROPERTIES", S(LayerJoinsSetName), Null, L(joins), r);
+                }
                 // A declared R of the product at this thickness, which the U-value took over d/λ.
                 // And a declared sd (m), which the Glaser check took over μ·d: both in the layer's one Lapin_LayerThermal.
                 var thermal = new List<string>();
@@ -2428,10 +2472,13 @@ public static partial class IfcExport
             }
             if (grouped) return;
             // A script's element (element.createBody): a part naming no material is of its element's; its parts of several, a constituent set.
+            // So too any element Lapin builds of parts in several materials (forum topic 612, first patched by Trauma for furniture,
+            // sanitary ware and ceilings), not written over its parts. A reference's body (a file's, kept as it was) is left as its
+            // file had it: nothing is added to it.
             var ownMaterial = ExternalBodies.MaterialOfElement(m, e);
             var mats = parts.Select(p => p.Material ?? ownMaterial).OfType<string>().Distinct().ToList();
             if (mats.Count == 1) UseMaterial(mats[0], entity);
-            else if (mats.Count > 1 && ExternalBodies.IsOwned(e) && PartConstituentsOf(e, parts, ownMaterial) is { } partSet) Associate(partSet, entity);
+            else if (mats.Count > 1 && (ExternalBodies.IsOwned(e) || !StoredBodies.Has(e)) && PartConstituentsOf(e, parts, ownMaterial) is { } partSet) Associate(partSet, entity);
         }
 
         /// <summary>Whether a wall's thickness varies along its length (<c>thicknessEnd</c> other than its layers' total, decision 1480).</summary>
@@ -2442,7 +2489,7 @@ public static partial class IfcExport
             || s.Catalog.All<IIfcLayerSets>().Any(x => x.ThicknessVaries(m, e));
 
         /// <summary>
-        /// A script's element of several materials (element.createBody, its parts' own): an IfcMaterialConstituentSet, one constituent per
+        /// An element of several materials (a script's, element.createBody, its parts' own; or one Lapin builds of parts, forum topic 612): an IfcMaterialConstituentSet, one constituent per
         /// part that is made of a project material (named by the part, a part with none of its own in its element's), one set per
         /// combination, shared. Null when fewer than two parts are.
         /// </summary>
@@ -2781,6 +2828,17 @@ public static partial class IfcExport
         }
 
         /// <summary>The element's openings with their bodies, voiding it; a void that is an element of its own (a platform in the terrain) is related at the end, in IFC 4.3.</summary>
+        /// <summary>What the openings' voids could not be made as the native cut (forum topic 612): said once in the notes.</summary>
+        readonly List<string> voidProblems = [];
+
+        /// <summary>A host's body as its openings cut it (the native one, the quantities'), which its IFC voids are made to leave; null for one without wall openings.</summary>
+        ElementGeometry? NativeCut(Entity host)
+        {
+            if (host.Class != IfcClass.Wall) return null;
+            try { return s.Geometry(host.Id); }
+            catch (Exception ex) when (ex is ModelException or InvalidOperationException or ArgumentException) { return null; }
+        }
+
         void Openings(Entity e, string entity, string place, double z0, IVoidShapes? voids)
         {
             foreach (var rel in m.RelationsOf(e.Id, IfcClass.RelVoidsElement).Where(r => r.Relating == e.Id).ToList())
@@ -2817,7 +2875,8 @@ public static partial class IfcExport
                         pendingVoids.Add((rel, e.Id, oid));
                         continue;
                     }
-                    var solid = voids?.Shape(op, m);
+                    // Its void as the wall's native cut has it (forum topic 612): the host's body less it is the host's net body.
+                    var solid = voids?.ExportShape(op, m, s.Catalog, NativeCut(e), voidProblems);
                     var shape = solid != null ? f.Add("IFCPRODUCTDEFINITIONSHAPE", Null, Null, L(new[] { BodyOf([Brep(solid, null, Frame.AtZ(z0))]) })) : Null;
                     var opening = f.Add("IFCOPENINGELEMENT", Gid(op.Id), Null, S(op.Name), Null, Null, Place(place, 0), shape, S(op.Id), E("OPENING"));
                     written[op.Id] = opening;

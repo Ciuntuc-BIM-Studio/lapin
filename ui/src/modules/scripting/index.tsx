@@ -17,6 +17,8 @@ import { addContentInstaller, contentInstallers } from '../../platform/extension
 import { runExtension } from './scriptTools';
 import { refTools } from './refPick';
 import { RefHighlight3D, RefHighlightPlan } from './RefHighlight';
+import { MadeBySection, madeIds } from './MadeBySection';
+import { useSession } from '../../engine/session';
 
 const ScriptView = lazyPart(() => import('./ScriptPanel').then((m) => m.ScriptPanel), { title: 'Script', inline: true });
 
@@ -49,6 +51,8 @@ const scripting: LapinModule = {
   legacyTools: refTools,
   overlays3d: [RefHighlight3D],
   planOverlays: [RefHighlightPlan],
+  // Made by a notebook cell's last run (scripting.madeBy): the notebook and the cell, and Open.
+  propertySections: [{ id: 'madeBy', label: 'Notebook', classes: ['*'], shows: (n) => madeIds(useSession.getState().nodes).has(n.id), component: MadeBySection }],
 };
 
 export default scripting;

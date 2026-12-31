@@ -10,6 +10,7 @@ import type { NodeDto, RelationDto } from '../engine/protocol';
 import { useSession } from '../engine/session';
 import { enterScope, useScope } from './scope';
 import { ARRAY, arrayItemOf, arrayMembers } from './arrays';
+import { useSelectFilter } from '../app/selectFilter';
 
 export const GROUP = 'IfcGroup';
 export const ASSIGNS = 'IfcRelAssignsToGroup';
@@ -50,6 +51,10 @@ export function membersOf(groupId: string, relations: Relations = useSession.get
   return [...(membersIndex(relations).get(groupId) ?? [])];
 }
 
+/** The selection level's pick of an id below the top (set by assemblies.ts, which knows the chains of wholes), or undefined: the element. */
+let levelPick: ((id: string) => string | undefined) | null = null;
+export function setLevelPick(f: (id: string) => string | undefined): void { levelPick = f; }
+
 /** What a module makes a pick of an element select instead (Studio: a part's member picks its placed part), or undefined. */
 type PickRedirect = (id: string) => string | undefined;
 const redirects: PickRedirect[] = [];
@@ -66,10 +71,17 @@ export function pickTarget(id: string | null | undefined): string | null {
     const it = useSession.getState().nodes.get(scope.id)?.type === ARRAY ? arrayItemOf(id) : undefined;
     return it?.array === scope.id ? it.root : id;
   }
-  const g = groupOf(id);
-  if (g) return arrayItemOf(g)?.array ?? g;
-  const it = arrayItemOf(id);
-  if (it) return it.array;
+  // The Select menu's selection level (forum topic 643): below the top, a member of a group or an array is picked at its level
+  // of the chain (assemblies.ts' hook), or itself, without Edit group.
+  if (useSelectFilter.getState().level !== 'top') {
+    const at = levelPick?.(id);
+    if (at) return at;
+  } else {
+    const g = groupOf(id);
+    if (g) return arrayItemOf(g)?.array ?? g;
+    const it = arrayItemOf(id);
+    if (it) return it.array;
+  }
   for (const f of redirects) { const to = f(id); if (to) return to; }
   return id;
 }
@@ -104,7 +116,8 @@ export function shownSelection(selected: readonly string[], nodes: ReadonlyMap<s
 /**
  * A kind of group a module owns (a shell's: what it built, decision 3811): a double-click opens the module's own edit mode
  * (`open`) instead of the group's, its properties offer that as `openLabel`, Ungroup asks `ungroupConfirm` first and is called
- * `ungroupLabel`, and it takes no IFC class (`classless`).
+ * `ungroupLabel`, and it takes no IFC class (`classless`). `remove`: what the module offers beside them, in the right-click menu
+ * and the group's properties (a shell deleted, what it built kept: decision 3811).
  */
 export interface GroupKind {
   is: (node: NodeDto) => boolean;
@@ -114,6 +127,7 @@ export interface GroupKind {
   ungroupLabel?: string;
   ungroupConfirm?: string;
   classless?: boolean;
+  remove?: { label: string; title?: string; run: (node: NodeDto) => void | Promise<void> };
 }
 const kinds: GroupKind[] = [];
 export function addGroupKind(k: GroupKind): void { if (!kinds.includes(k)) kinds.push(k); }

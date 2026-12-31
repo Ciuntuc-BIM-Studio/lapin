@@ -59,7 +59,7 @@ export function SheetNumberingTab() {
             <tr key={`${i}:${d.name}`}>
               <td><Cell label="Discipline" value={d.name} onDone={(v) => { if (v) save({ ...s, disciplines: s.disciplines.map((x, j) => (j === i ? { ...x, name: v } : x)) }); }} /></td>
               <td><Cell label="Code" value={d.code} size={5} onDone={(v) => save({ ...s, disciplines: s.disciplines.map((x, j) => (j === i ? { ...x, code: v } : x)) })} /></td>
-              <td className="row-tools"><button type="button" className="icon mini" title="Remove" onClick={() => save({ ...s, disciplines: s.disciplines.filter((_, j) => j !== i) })}><Trash2 size={12} /></button></td>
+              <td className="row-tools"><button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => save({ ...s, disciplines: s.disciplines.filter((_, j) => j !== i) })}><Trash2 size={12} /></button></td>
             </tr>
           ))}
         </tbody>
@@ -77,7 +77,7 @@ export function SheetNumberingTab() {
               <td><Cell label="Series" value={t.series} size={6} number onDone={(v) => { const n = whole(v, 0); if (n != null) save({ ...s, types: s.types.map((x, j) => (j === i ? { ...x, series: n } : x)) }); }} /></td>
               <td><Cell label="Step" value={t.step} size={3} number onDone={(v) => { const n = whole(v, 1); if (n) save({ ...s, types: s.types.map((x, j) => (j === i ? { ...x, step: n } : x)) }); }} /></td>
               {s.on && <td data-no-i18n>{info.next?.[t.id] ?? ''}</td>}
-              <td className="row-tools">{t.id !== 'general' && <button type="button" className="icon mini" title="Remove" onClick={() => save({ ...s, types: s.types.filter((_, j) => j !== i) })}><Trash2 size={12} /></button>}</td>
+              <td className="row-tools">{t.id !== 'general' && <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => save({ ...s, types: s.types.filter((_, j) => j !== i) })}><Trash2 size={12} /></button>}</td>
             </tr>
           ))}
         </tbody>

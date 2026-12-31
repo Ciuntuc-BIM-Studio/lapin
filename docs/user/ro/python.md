@@ -66,6 +66,7 @@ O celulă rulată a doua oară nu adaugă o a doua copie: în singurul ei pas de
 - Dacă ai schimbat de mână un element făcut de celulă (mutat, redenumit, editat), rularea întreabă întâi: **Înlocuiește-le** (rezultatul nou al celulei), **Le păstrez pe ale mele** (elementul tău rămâne și de acum e al tău) sau **Oprește rularea**.
 - O valoare schimbată de celulă unuia dintre elementele tale și schimbată din nou de altcineva între timp rămâne cum e, iar terminalul spune asta.
 - Pe o celulă de cod, **Selectează ce a făcut celula** îi selectează elementele în vederi, iar **Șterge ce a făcut celula** le șterge (un singur pas de anulare).
+- Un element făcut de ultima rulare a unei celule o spune în **Proprietăți**, la **Notebook**: *Făcut de notebook-ul* și celula; **Deschide** arată acel notebook cu celula în față (un notebook cu modificări nesalvate nu e înlocuit niciodată). Rulată din nou, celula îl înlocuiește.
 - Ce a făcut fiecare celulă se păstrează în proiect pentru scripturile proiectului (salvat cu fișierul, niciodată scris pe elemente sau într-un export IFC); pentru un notebook din dosarul tău sau unul nou, doar în sesiunea aceasta.
 
 ### Celule de rezultat
@@ -462,6 +463,8 @@ Când un script importă un pachet pe care Python-ul lui nu îl are, panoul spun
 Un script poate face orice poți face tu pe acest calculator: rulează în Python-ul tău, cu drepturile tale. Rulează scripturi scrise de tine sau în care ai încredere; un script al proiectului și unul instalat întreabă mai întâi.
 
 Un invitat al unei sesiuni partajate nu poate rula scripturi pe calculatorul tău, nu poate pune unul în proiectul tău și nici nu poate șterge, redenumi sau muta un script al proiectului; un script se conectează doar la Lapin-ul de pe propriul lui calculator, iar întrebările lui se pun doar în fereastra ta.
+
+Doar tu, la fereastra Lapin, poți da acordul: să ai încredere într-un script al proiectului, să răspunzi la întrebarea unui script, să instalezi sau să pornești o extensie, să lași un site să se conecteze sau să pornești partajarea. Un script, un agent AI sau orice alt program de pe acest calculator este refuzat, chiar dacă lucrează cu Lapin (*Only the person at the Lapin window can trust scripts, install extensions or let others in.*); poate totuși să retragă încrederea, să oprească o extensie sau să oprească partajarea.
 
 ## Pentru dezvoltatori
 

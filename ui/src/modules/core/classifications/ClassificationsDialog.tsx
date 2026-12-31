@@ -57,7 +57,7 @@ export function ClassificationsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide templates classifications-dialog" role="dialog" aria-label="Classifications" data-dialog="classifications" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Classifications</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Classifications</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <div className="tabs-inline">
             <button type="button" className={`tab-chip${tab === 'systems' ? ' on' : ''}`} data-field="class-tab-systems" onClick={() => setTab('systems')}>Systems</button>

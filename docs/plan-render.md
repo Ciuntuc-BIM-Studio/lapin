@@ -108,6 +108,19 @@ Platforma (deschisă, în toate edițiile) ține tot ce e randare: materialele P
 
 Din `plan-visualisation.md` §3: panorame 360° (6 fețe → echirectangular 4K/8K, metadatele GPano), trasee de cameră (Catmull-Rom), video cadru cu cadru prin WebCodecs și un multiplexor MP4 al Lapin, time-lapse cu soarele. Toate refolosesc S5 (plăcile, coada) și S4 (urmărirea razelor pe cadru, cu denoise).
 
+### S8. Camerele, setările camerei și fila Render (forum 660, decizia 5040)
+
+Cerut de Leo9idas (forum 660, punctele 1–3); Ionuț, 29.12.2026: randarea se acoperă în Lapin (gratuit, MIT), direct în aplicație.
+
+- **O singură sursă**: o cameră *este* o vedere 3D salvată (ca în Revit), nu un element nou. Vederea își ține deja `camera` {azimuth, pitch, distance, target, fov, ortho, twoPoint, aspect}; ochiul se **derivă** (ținta minus direcția privirii ori distanța), nu se salvează. O vedere 3D „pusă în plan” are în plus `cameraStorey` (nivelul pe ale cărui planuri se desenează). Simbolul din plan, mânerele, Properties și vederea 3D citesc și scriu același `camera`: ce muți în plan se vede în 3D și invers.
+- **`view.setCamera` extins** (un pas): pe lângă camera întreagă de azi, o parte din ea: `eye` [x, y, z] și/sau `target` (ochiul mutat ține ținta; ținta mutată singură ține ochiul), `fov`, `ortho`, `twoPoint`, `aspect`; restul rămâne. **{3D}** (vederea proiectului) ține acum doar *obiectivul*: `fov`, `ortho`, `twoPoint` în `project.view3d.camera`; fără ele, 45° și perspectiva, ca până acum (nimic de adus la zi: un proiect vechi nu are cheia).
+- **`view.placeCamera`** (un pas): {eye: [x, y], target: [x, y], storeyId, eyeHeight? (1,60 m), targetHeight? (cât ochiul), fov?, name?} face o vedere 3D „Camera N” pusă pe nivel; cu `id` pune în plan o vedere 3D care există. Instrumentul **Camera** din plan: clic ochiul, clic ținta, apoi se deschide vederea ei.
+- **În plan**: simbolul (corpul camerei la ochi, conul vizual după câmpul vizual orizontal până la țintă, ținta ca un cerc mic; benzi paralele la ortografic), doar pe ecran (ca planurile de referință: nu se tipărește pe planșe și în PDF), ascuns de categoria de adnotări **Cameras** din Visibility/Graphics. Mânere: ochiul, ținta și mutarea întregii camere; Move, Rotate și Copy merg pe ea (`CameraPlacement`).
+- **IFC**: o cameră nu e element de construcție, deci nu se exportă în IFC (ca vederile 3D de azi); camerele merg deja în GLB/USD (R1) și în BCF prin observații.
+- **Properties → Camera** pentru orice vedere 3D: proiecția (perspectivă, două puncte, ortografic), câmpul vizual; la o vedere salvată și ochiul și ținta (X, Y, Z; la o cameră pusă, înălțimile față de nivelul ei).
+- **Fila Render**: scurtături, nimic mutat: Camera, vederile 3D salvate, Soarele și cerul, un grup Lights (îl umple LIGHT cu Place light), Materials, Render, Render settings, Panorama and video, Render queue, Display quality, Send to renderer, Send to Blender.
+- **Teste**: motorul (comenzile, derivarea ochi ↔ poză, simbolul din plan, ascunderea, un pas de anulare, Move/Rotate) și interfața (fila, meniul clasic, mânerele).
+
 ## 4. Licențele
 
 | Ce | Licența | Unde | Stare |

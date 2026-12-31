@@ -249,7 +249,8 @@ public class CurvedRevealTests(ITestOutputHelper output)
     /// Taken from the build before the curved walls' details (forum topic 288); retaken for GitHub issue #153, whose only change
     /// here is the window's plan: its detailed sills drawn under the cut in place of the plain boards' rectangles they replace
     /// (the parts and the quantities as before). Retaken 30.11.2026 with the values to the nanometre, so Linux x64 and macOS
-    /// arm64 agree (CI's Linux runner differed in the last bit of one rotated sill's corner).
+    /// arm64 agree (CI's Linux runner differed in the last bit of one rotated sill's corner). Retaken 28.12.2026 for the window's plan
+    /// symbol (Akani, forum chat 18.12.2026): no jamb lines, the frame's outline at LOD 100, the glass's faces as lines; the parts as before.
     /// </summary>
-    const string StraightPrint = "B2EB78C5BADBDB7CBACC06240EF8F5B1A688D2F347B8937F3B76C2D8EAC8B8A6";
+    const string StraightPrint = "4C88F7D38BAC63BB86B86E5F979CB74E6267798DC9CDCEFA7CEC2F03D4DDEB8C";
 }

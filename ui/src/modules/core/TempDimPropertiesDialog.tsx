@@ -7,7 +7,7 @@
 
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useUi } from '../../app/store';
 import { setPrefs, usePrefs } from '../../app/prefs';
 import { TempDimSettings } from '../../viewport/TempDimSettings';
@@ -21,19 +21,17 @@ export function TempDimPropertiesDialog() {
   const ok = () => { setPrefs({ tempDimRef: choice.walls, tempDimOpeningRef: choice.openings }); close(); };
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog temp-dim-dialog" role="dialog" aria-label="Temporary dimension properties" data-testid="temp-dim-dialog" onClick={(e) => e.stopPropagation()}
+      <div data-enter="own" className="dialog temp-dim-dialog" role="dialog" aria-label="Temporary dimension properties" data-testid="temp-dim-dialog" onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); ok(); } else if (e.key === 'Escape') { e.preventDefault(); close(); } }}>
-        <header className="dialog-head"><span className="panel-title">Temporary dimension properties</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Temporary dimension properties</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Temporary dimensions measure from:</p>
           <TempDimSettings value={choice} onChange={setChoice} name="temp-dim-dialog" />
           <p className="muted small">Kept for you on this computer, for every project. A click on a dimension&rsquo;s dot still changes that one dimension; a right click on it makes its end the default.</p>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" data-testid="temp-dim-cancel" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-testid="temp-dim-ok" onClick={ok}>OK</button>
-        </footer>
+        <DialogFooter mode="commit"
+          cancel={{ onClick: close, 'data-testid': 'temp-dim-cancel' }}
+          primary={{ label: 'Apply', 'data-testid': 'temp-dim-ok', onClick: ok }} />
       </div>
     </div>
   );

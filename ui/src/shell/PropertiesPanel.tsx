@@ -6,12 +6,15 @@
  */
 
 import { useShallow } from 'zustand/react/shallow';
+import { WhyLine } from './WhyLine';
 import { useScope } from '../platform/scope';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { AlignHorizontalJustifyCenter, ChevronRight, Code2, CopyCheck, EyeOff, Focus, ListOrdered, Pipette, Search, Trash2 } from 'lucide-react';
 import { LengthCell } from './cells';
 import { panelFocus, panelKeys } from './cellKeys';
 import { useUi } from '../app/store';
+import { parsePartId } from '../app/selectFilter';
+import { PartPanel } from './PartPanel';
 import { usePrefs } from '../app/prefs';
 import { governor, setPanelWidth, usePanels } from '../app/panels';
 import { activeStorey, execute, useSession } from '../engine/session';
@@ -43,6 +46,7 @@ import { PartBoundary } from './PartBoundary';
 import { FieldRow } from './FieldRow';
 import { Group } from './PropsGroup';
 import { toElevation } from './props/genericRows';
+import { ColumnsBar, usePropsColumns } from './props/ColumnsBar';
 import { DescriptorGroups, DescriptorModelTab, descriptorLayout } from './props/DescriptorPanel';
 import { DimensionDiagram, initialPropsTab, isAdvancedModelSection, PROPS_TABS, propsTabOf, rememberPropsTab, type PropsTab } from './propsTabs';
 import { startCommand } from '../viewport/cad/session';
@@ -201,6 +205,9 @@ function SelectionPanel({ selection }: { selection: string | null }) {
   }
   // A part of an element selected on its own (owner#tag: a stair's railing), shown by its owner's module.
   const owner = !node && !axis && selection?.includes('#') ? nodes.get(selection.slice(0, selection.indexOf('#'))) : undefined;
+  // A part picked at the Select menu's part level (owner#part:key, forum topic 643): read-only, whatever the owner's class.
+  const part = owner ? parsePartId(selection) : null;
+  if (owner && part) return <PartPanel owner={owner} partKey={part.key} />;
   const Sub = owner ? subSelectionPanel(owner.type) : null;
   if (owner && Sub && selection) return <Sub owner={owner} tag={selection.slice(selection.indexOf('#') + 1)} id={selection} />;
   if (!node) return <FrontViewPanel />;
@@ -228,7 +235,7 @@ function FrontViewPanel() {
     return (
       <aside className="panel props" aria-label="Properties">
         <div className="panel-head"><span className="eyebrow">3D view</span><span className="panel-title" data-no-i18n>3D</span></div>
-        {propertySections('LapinView').filter((s) => s.id === 'viewSettings').map((s) => <Group key={s.id} id={s.id} label={s.label}><s.component node={view3d} /></Group>)}
+        {propertySections('LapinView').filter((s) => s.id === 'camera' || s.id === 'viewSettings').map((s) => <Group key={s.id} id={s.id} label={s.label}><s.component node={view3d} /></Group>)}
       </aside>
     );
   }
@@ -261,6 +268,7 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
   const setTab = (t: PropsTab) => { rememberPropsTab(node.type, t); setTabState(t); };
   const [matchedTabs, setMatchedTabs] = useState<Set<PropsTab>>(() => new Set());
   const body = useRef<HTMLElement>(null);
+  const columns = usePropsColumns(body);
   useEffect(() => { setTabState(initialPropsTab(node.type)); }, [node.id, node.type]);
   useFilter(body, filter, [node, nodes, tab]);
   // Track which tabs contain filter matches so non-active tabs highlight when searching (forum topic 296).
@@ -300,13 +308,14 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
     ? fieldsShown(cls.fields, sections, node, sameKind(node).map((id) => nodes.get(id)).filter((n): n is NodeDto => !!n)).filter((f) => f.key !== elevation?.key)
     : [];
   // A class with a layout of its own (forum topic 571: the wall's) has its panel built from descriptor files; the others keep this one.
-  const layout = descriptorLayout(node, sections, dimFields);
+  const userArrangement = usePrefs((p) => p.propsUser[node.type]);
+  const layout = descriptorLayout(node, sections, dimFields, userArrangement);
   const unplaced = (s: PropertySectionDef) => !layout || !layout.placed.has(s.id);
   const renderSection = (s: PropertySectionDef) => (
     <Group key={s.id} id={s.id} label={s.label}><PartBoundary part={`Properties: ${s.label}`} compact resetKey={node.id}><s.component node={node} /></PartBoundary></Group>
   );
   return (
-    <aside className={`panel props props-tabbed${compact ? ' props-compact' : ''}`} aria-label="Properties" ref={body} onKeyDown={panelKeys} onFocus={panelFocus}>
+    <aside className={`panel props props-tabbed${compact ? ' props-compact' : ''}`} aria-label="Properties" ref={body} style={columns.style} data-stacked={columns.stack ? '' : undefined} onKeyDown={panelKeys} onFocus={panelFocus}>
       <div className="props-resize" onPointerDown={startResize} title="Drag to widen the panel" />
       <div className="props-shell">
         <div className="props-main">
@@ -320,9 +329,9 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
               </div>
               {canQuickAct && (
                 <div className="props-quick-actions" role="toolbar" aria-label="Quick actions">
-                  <button type="button" className="icon" title="Match properties (MA)" onClick={() => void startCommand('MATCHPROP')}><Pipette size={14} /></button>
-                  <button type="button" className="icon" title="Isolate selection" onClick={() => isolateSelection()}><Focus size={14} /></button>
-                  <button type="button" className="icon" title="Select similar" onClick={() => selectSimilarHere()}><CopyCheck size={14} /></button>
+                  <button type="button" className="icon" title="Match properties (MA)" aria-label="Match properties (MA)" onClick={() => void startCommand('MATCHPROP')}><Pipette size={14} /></button>
+                  <button type="button" className="icon" title="Isolate selection" aria-label="Isolate selection" onClick={() => isolateSelection()}><Focus size={14} /></button>
+                  <button type="button" className="icon" title="Select similar" aria-label="Select similar" onClick={() => selectSimilarHere()}><CopyCheck size={14} /></button>
                 </div>
               )}
             </div>
@@ -332,7 +341,9 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
             </div>
           </div>
           <div className="props-content">
+            <ColumnsBar />
             {notShown && <p className="muted small pad props-not-shown" data-testid="not-shown-here"><EyeOff size={12} /> Not shown in this view: hidden by its graphics, a filter, a phase, Hide / Isolate, its range or a level put away. A click or a box here does not take it.</p>}
+            {!inFront && <WhyLine node={node} />}
             {!node.editable && <p className="muted small pad">This element belongs to a module this edition does not have: it is shown and kept, not edited.</p>}
             {node.props.scriptOwned === true && <p className="muted small pad props-script-owned" data-testid="script-owned"><Code2 size={12} /> <span>Made by a script:</span> <b>{String(node.props.owner ?? '')}</b><br /><span>Its shape is changed in the script; here it moves, turns, copies and is cut like any element.</span></p>}
 
@@ -462,14 +473,18 @@ function ElementPanel({ node, inFront }: { node: NodeDto; inFront?: boolean }) {
             <div data-props-tab="data" id={`props-pane-data-${node.id}`} role="tabpanel" aria-labelledby={`props-tab-data-${node.id}`} className={tab === 'data' ? 'props-pane' : 'props-pane props-pane-hidden'}>
               {layout && <DescriptorGroups tab="data" node={node} layout={layout} sections={sections} fields={dimFields} />}
               {dataSections.filter(unplaced).map(renderSection)}
-              {/* Its IFC class, predefined type and object type, where its module lets them be chosen (forum topic 451, Mike's point 1). */}
-              {node.editable && <IfcClassGroup node={node} />}
               {node.editable && <Group id="params" label="Parameters"><ParamsSection node={node} /></Group>}
               {/* The codes of the classification systems the project holds (docs/plan-user-extensibility.md §7.3). */}
               {node.editable && node.type !== 'IfcProject' && <Group id="classification" label="Classification"><ClassificationSection node={node} /></Group>}
               <DependenciesSection node={node} />
+            </div>
+
+            {/* ── Tab 5: IFC (forum topic 571, step 4): the same for every class ─────── */}
+            <div data-props-tab="ifc" id={`props-pane-ifc-${node.id}`} role="tabpanel" aria-labelledby={`props-tab-ifc-${node.id}`} className={tab === 'ifc' ? 'props-pane' : 'props-pane props-pane-hidden'}>
+              {/* Its IFC class, predefined type and object type, where its module lets them be chosen (forum topic 451, Mike's point 1). */}
+              {node.editable && <IfcClassGroup node={node} />}
               <IfcPropertiesSection node={node} />
-              <details className="sect advanced">
+              <details className="sect advanced" open>
                 <summary><ChevronRight size={12} /> <span className="eyebrow">Advanced · IFC data</span></summary>
                 <dl className="fields">
                   <dt>Class</dt><dd>{node.type}{typeof node.props.predefinedType === 'string' ? ` · ${node.props.predefinedType}` : ''}</dd>

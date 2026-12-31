@@ -12,9 +12,22 @@
 
 import { create } from 'zustand';
 
-export interface Display { grid: boolean; thinLines: boolean; drafts3d: boolean; dxf3d: boolean; zoomToCursor: boolean; orbitSelection: boolean; drillSelect: boolean; sketchupKeys: boolean; dragMove3d: boolean; gizmo3d: boolean; directInput3d: boolean; directInput2d: boolean }
+/** Where the 3D view's gizmo stands on a selection: never, in Studio (its tab, or solids selected), or on every selection. */
+export type GizmoMode = 'off' | 'studio' | 'always';
+export const GIZMO_MODES: readonly GizmoMode[] = ['off', 'studio', 'always'];
+
+export interface Display { grid: boolean; thinLines: boolean; drafts3d: boolean; dxf3d: boolean; zoomToCursor: boolean; orbitSelection: boolean; drillSelect: boolean; sketchupKeys: boolean; dragMove3d: boolean; gizmoMode: GizmoMode; directInput3d: boolean; directInput2d: boolean }
 
 const KEY = 'lapin.display';
+
+/**
+ * The gizmo's mode as stored: `gizmoMode` when it is one of the three; else the old switch `gizmo3d`: true reads 'always', false (or
+ * nothing: the old default was written with every display change, so an explicit "off" cannot be told from it) the new default 'studio'.
+ */
+export function gizmoModeOf(o: { gizmoMode?: unknown; gizmo3d?: unknown } | null): GizmoMode {
+  if (o && GIZMO_MODES.includes(o.gizmoMode as GizmoMode)) return o.gizmoMode as GizmoMode;
+  return o?.gizmo3d === true ? 'always' : 'studio';
+}
 
 /** What was kept, anything unreadable left at its default (the grid shown, the pens' widths). */
 export function readDisplay(stored: unknown): Display {
@@ -23,7 +36,7 @@ export function readDisplay(stored: unknown): Display {
   return { grid: !(obj && o.grid === false), thinLines: !!(obj && o.thinLines === true), drafts3d: !(obj && o.drafts3d === false), dxf3d: !(obj && o.dxf3d === false),
     zoomToCursor: !(obj && o.zoomToCursor === false), orbitSelection: !(obj && o.orbitSelection === false),
     drillSelect: !!(obj && o.drillSelect === true), sketchupKeys: !!(obj && o.sketchupKeys === true),
-    dragMove3d: !(obj && o.dragMove3d === false), gizmo3d: !!(obj && o.gizmo3d === true),
+    dragMove3d: !(obj && o.dragMove3d === false), gizmoMode: gizmoModeOf(obj ? o : null),
     directInput3d: !(obj && o.directInput3d === false), directInput2d: !!(obj && o.directInput2d === true) };
 }
 
@@ -59,8 +72,14 @@ export const toggleDirectInput = (view3d: boolean) => (view3d ? setDisplay({ dir
 /** Pressing on a selected element in 3D and dragging moves it (docs/plan-3d-modelling.md), on by default; off, the drag orbits. */
 export const toggleDragMove3d = () => setDisplay({ dragMove3d: !useDisplay.getState().dragMove3d });
 
-/** The gizmo on the 3D view's selection (viewport/Gizmo3D.tsx; in-app idea #322, forum topic 541), off by default: an addition to grips, Move and Rotate. */
-export const toggleGizmo3d = () => setDisplay({ gizmo3d: !useDisplay.getState().gizmo3d });
+/**
+ * The gizmo on the 3D view's selection (viewport/Gizmo3D.tsx; in-app idea #322, forum topic 541, docs/plan-gizmo-universal.md): shown in
+ * Studio by default (its tab, or Studio solids selected), never, or on every selection. Move, Copy and Rotate show it for their own
+ * handles whatever the mode.
+ */
+export const nextGizmoMode = (m: GizmoMode): GizmoMode => GIZMO_MODES[(GIZMO_MODES.indexOf(m) + 1) % GIZMO_MODES.length];
+export const setGizmoMode = (gizmoMode: GizmoMode) => setDisplay({ gizmoMode });
+export const cycleGizmoMode = () => setGizmoMode(nextGizmoMode(useDisplay.getState().gizmoMode));
 
 /** A pen's width on screen (px): its paper width at the view's scale, within what a screen shows well; one pixel with thin lines. */
 export const screenWidth = (paperMm: number, pxPerMm: number, thin: boolean): number => (thin ? 1 : Math.min(4, Math.max(0.5, paperMm * pxPerMm)));

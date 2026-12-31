@@ -43,10 +43,17 @@ class LapinWarning(UserWarning):
 class LapinError(Exception):
     """The engine refused a call (its message is the user's), or there is no engine to call."""
 
-    def __init__(self, message: str, method: str | None = None, name: str | None = None):
+    def __init__(self, message: str, method: str | None = None, name: str | None = None, reply: dict | None = None):
         super().__init__(message)
         self.method = method
         self.name = name
+        reply = reply or {}
+        #: The refusal's stable code ("not-found", "refused-pinned", …), when the engine gave one; None otherwise.
+        self.code: str | None = reply.get("code")
+        #: The ids of the elements the refusal is about (the one pinned, the host to select).
+        self.focus_ids: list[str] = list(reply.get("focusIds") or [])
+        #: What the window shows the user (no ids, no IFC class names); the message itself is the engine's text.
+        self.user_message: str | None = reply.get("userMessage")
 
 
 def _jsonable(o: Any) -> Any:
@@ -379,7 +386,7 @@ class Lapin:
                 raise slot.error
             msg = slot.msg
             if msg.get("error"):
-                raise LapinError(msg["error"], method, (params or {}).get("command") or (params or {}).get("name"))
+                raise LapinError(msg["error"], method, (params or {}).get("command") or (params or {}).get("name"), msg)
             # What went wrong beside a call that still went through (a save that could not carry a damaged version part
             # over, the recovery journal not written): a Python warning each.
             for w in msg.get("warnings") or []:

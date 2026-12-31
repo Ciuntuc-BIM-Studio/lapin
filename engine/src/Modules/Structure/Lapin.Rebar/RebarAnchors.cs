@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Lapin.Geometry;
 using Lapin.Model;
 using Lapin.Platform;
@@ -108,6 +109,36 @@ public static class RebarAnchors
             }
         }
         throw new CommandException($"The bar has no anchor „{key}”.");
+    }
+
+    /// <summary>
+    /// A bar's cover changed (its own typed, or taken away for the host's or the project's): its anchors stand for the formwork,
+    /// so they stay where they were and the bar is laid again the new cover inside them, square to each face: the origin's
+    /// anchor first (the bar moves), then the end's and the start's (the legs come in or go out). A U caught on a wall's corner
+    /// with 25 mm, given 40, keeps its anchors on the corner and its legs come 15 mm in (GitHub #382, decision 5102). Nothing
+    /// changes when the command also gives the bar's shape, parameters or place (those win), or the bar has no anchor.
+    /// </summary>
+    public static void KeepOnCoverChange(IModelView m, Entity before, JsonObject attrs, JsonObject args, RebarSettings st)
+    {
+        if (args.ContainsKey("params") || args.ContainsKey("at") || args.ContainsKey("shape") || args.ContainsKey("vertices") || args.ContainsKey("rotation")) return;
+        var after = before.With(attrs: attrs);
+        var (was, _) = CoverOf(m, before, st);
+        var (now, _) = CoverOf(m, after, st);
+        if (Math.Abs(now - was) < 1e-9) return;
+        RebarSpec s;
+        Vec2 at;
+        try { (s, at) = (Rebars.SpecOf(after), Rebars.At(after)); }
+        catch (CommandException) { return; }
+        var anchors = Anchors(Rebars.SpecOf(before), Rebars.At(before), was);
+        if (anchors.Count == 0) return;
+        try
+        {
+            foreach (var key in new[] { Origin, End, Start })
+                if (anchors.FirstOrDefault(x => x.Key == key) is { } a) (at, s) = Drag(s, at, now, key, a.At);
+        }
+        catch (CommandException) { return; }
+        attrs["at"] = Rebars.J(at);
+        attrs["params"] = new JsonObject(s.Params.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value)));
     }
 
     /// <summary>The shape's grip that drives the coordinate of <paramref name="vertex"/> along <paramref name="u"/>'s axis.</summary>

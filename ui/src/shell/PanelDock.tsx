@@ -101,7 +101,7 @@ export function FloatingPanel({ panel, children }: { panel: PanelId; children: R
   return (
     <div className={`side float-panel ${panel === 'browser' ? 'browser-side' : 'props-side'}`} data-panel-id={panel} data-testid={`float-${panel}`}
       style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }} onPointerDown={(e) => beginPanelDrag(e, panel)}>
-      <button type="button" className="icon mini panel-fold" title="Dock the panel" onClick={() => toggleFloat(panel, win())}><Dock size={13} /></button>
+      <button type="button" className="icon mini panel-fold" title="Dock the panel" aria-label="Dock the panel" onClick={() => toggleFloat(panel, win())}><Dock size={13} /></button>
       {children}
       <div className="float-resize" onPointerDown={resize} role="separator" />
     </div>

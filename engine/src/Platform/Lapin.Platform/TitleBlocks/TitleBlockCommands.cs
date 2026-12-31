@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
+using Lapin.Drawing;
 using Lapin.Model;
 
 namespace Lapin.Platform;
@@ -176,6 +178,18 @@ public static partial class TitleBlocks
                 ["textStyles"] = new JsonArray(book.TextStyles.Select(t => (JsonNode)new JsonObject { ["id"] = t.Id, ["name"] = t.Name, ["height"] = t.Height, ["bold"] = t.Bold, ["italic"] = t.Italic, ["font"] = t.Font }).ToArray()),
                 ["patterns"] = new JsonArray(Lapin.Drawing.Hatch.HatchLibrary.BuiltInPatterns.Concat(DraftingResources.Patterns(q.Model)).Select(p => p.Name).Distinct().Select(n => (JsonNode)n).ToArray()),
             };
+        });
+
+        // A date as the project's format or a pattern being typed writes it (forum topic 662), for the settings' preview: the engine's own
+        // writing, in the drawings' language; {pattern?, upper?, date? (yyyy-MM-dd; today)} → {text, error}.
+        r.Query("standards.datePreview", (q, a) =>
+        {
+            var book = DraftingResources.Book(q.Model);
+            var pattern = (string?)a["pattern"] is { Length: > 0 } given ? given : book.DateFormat ?? DrawingDates.Default;
+            var upper = a.ContainsKey("upper") ? DrawingDates.UpperOf(a["upper"]) : book.DateUpper;
+            var date = DateOnly.TryParseExact((string?)a["date"], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : DateOnly.FromDateTime(DateTime.Now);
+            var error = DrawingDates.Formats.Contains(pattern) ? null : DrawingDates.Check(pattern);
+            return new JsonObject { ["text"] = error == null ? DrawingDates.Write(date, pattern, upper, book.DrawingLang) : null, ["error"] = error, ["pattern"] = pattern, ["upper"] = upper };
         });
 
         // What a sheet types for its title block (forum 90): the usual fields and its template's own {sheet.*} ones, each with its

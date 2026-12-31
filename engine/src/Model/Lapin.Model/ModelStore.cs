@@ -238,6 +238,10 @@ public sealed class ModelStore : IModelView
 
     public int Order(string id) => _order.GetValueOrDefault(id, int.MaxValue);
     internal int? OrderOf(string id) => _order.TryGetValue(id, out var o) ? o : null;
+    /// <summary>The place the next new entity or relationship takes; set (never back) when a kept model is put back with its places.</summary>
+    internal int Next { get => _next; set => _next = Math.Max(_next, value); }
+    /// <summary>A place taken for an entity or relationship put later (a recorded edit done again: <see cref="History.Replay"/>).</summary>
+    internal int Reserve() => _next++;
 
     internal void Put(Entity e, int? order = null)
     {

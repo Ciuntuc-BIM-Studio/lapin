@@ -10,6 +10,9 @@
  */
 
 import { create } from 'zustand';
+import { readBar } from './selectionBar';
+import { readUserLayouts, type UserLayout } from '../shell/props/userLayout';
+import { NAME_WIDTH_MAX, NAME_WIDTH_MIN } from '../shell/props/columns';
 import type { SnapMode } from '../viewport/cad/snaps';
 import { DEFAULT_SNAP_LOOK, readSnapLook, type SnapLook } from '../viewport/cad/snapLook';
 import { DIM_REFS, OPENING_DIM_REFS, type DimRef, type OpeningDimRef } from '../viewport/lineDims';
@@ -101,15 +104,26 @@ export interface Prefs {
   clickOutAccepts: boolean;
   /** A double click on an element opens its edit mode (forum topic 383, decision 1167): a floor's sketch, a roof's configurator…; off: only a group, a view and a dimension open as before. */
   doubleClickEdits: boolean;
+  /**
+   * A click on a permanent dimension's value asks for it (forum topic 404, post 8; decision 4947), the selection kept: with an
+   * element selected at one end of the segment, that element moves and the other end stays. Off: a double click, as before.
+   */
+  dimensionValueClick: boolean;
   /** Properties unfolds when something is selected or a tool with settings starts (report 185, decision 1272); off: it stays as the user left it. */
   openPropsOnSelect: boolean;
   /**
    * Where temporary dimensions in plan measure from and to (decision 733, the old Lapin's "Wall dimension snap"): core faces,
    * faces (finish), axis / centre, the centre of the core (decision 738), or the reference line (a wall's kept line, else its
    * axis, to the other's near face: as before).
-   * For walls, columns and beams, selected or being drawn; a dimension's dot still cycles that one dimension.
+   * For walls, columns and beams, selected or being drawn; a dimension's dot still cycles that one dimension. The reference line
+   * by default (GitHub #379, decision 4944; the faces of core before).
    */
   tempDimRef: DimRef;
+  /**
+   * Whether the user chose `tempDimRef` (Preferences, Annotate → Temporary dimensions…, a dot's "make this the default"): kept
+   * preferences that still hold the old default, the faces of core, unchosen, take the reference line.
+   */
+  tempDimRefChosen: boolean;
   /**
    * Where a door's, a window's or an opening's temporary dimensions measure from (decision 738, the Temporary Dimension
    * Properties' "Doors and windows"): its edges (openings) or its centre (centrelines); a dot still switches one dimension.
@@ -155,6 +169,14 @@ export interface Prefs {
   iconColours: IconColours;
   /** The compact Properties panel (forum topic 439, T5, decision 2660): rows of 18 px, groups that fold with a one-line summary, a dot and a reset where a value differs from its type. Off keeps the panel as it was (the default). */
   compactProps: boolean;
+  /** The Properties panel's divider between the names and the values, as a percentage of a row (forum topic 571, decision 5180); null: the panel's own default. Kept on this computer. */
+  propsNameWidth: number | null;
+  /** The Properties panel as the user arranged it, per IFC class: only what differs from the default layout (My properties, moved and hidden rows, drag steps; decision 5181). */
+  propsUser: Record<string, UserLayout>;
+  /** The Modify tab (docs/plan-ui-consistency.md, U2): a contextual tab beside the others while something is selected, with every command that applies. On by default; off keeps the ribbon as it was. */
+  modifyTab: boolean;
+  /** …and selecting something goes to it (for those who want the toolbar to become the context). Off by default: the tab only appears. */
+  modifyTabGo: boolean;
   /** The tints: `default`, or `safe` (told apart by people who see colour differently). */
   iconPalette: IconPalette;
   methodPalettePos: { x: number; y: number } | null;
@@ -170,6 +192,12 @@ export interface Prefs {
    */
   viewCube: boolean;
   selectionToolbar: boolean;
+  /** The selection toolbar's own list (app/selectionBar.ts, U3): the fixed commands and dividers before the suggested ones; null is the default (Move, Copy, Rotate, Mirror, Delete, Properties). */
+  selectionBar: string[] | null;
+  /** The old arrangement (kept a release, docs/plan-ui-consistency.md): the selection toolbar with its seven fixed buttons, and Suggest tools on the floating toolbar, apart. Off: one merged toolbar. */
+  classicBars: boolean;
+  /** The edge the docked Quick tools rail stands at (docs/plan-ui-consistency.md, U4): the left (default) or the right, beside the window's edge; never over the drawing. */
+  quickToolsEdge: 'left' | 'right';
   healthRadar: boolean;
   microTips: boolean;
   quickWalkSplit: boolean;
@@ -188,6 +216,14 @@ export interface Prefs {
   interfaceStyle: InterfaceStyleId | null;
   /** The first-start choice of an interface style was shown (chosen or skipped), or this profile is older than it: never asked again. */
   styleAsked: boolean;
+  /** How much of each ribbon group shows (audit P27): its large tools and one More ▾ with the small ones (Essentials), or everything (All, the default). */
+  ribbonDensity: RibbonDensity;
+  /** The user picked the density themselves (Preferences → Interface): a role card no longer sets it. */
+  ribbonDensityChosen: boolean;
+  /** The program the user is used to (audit P37, app/usedTo.ts): its words rank first in Commands…; null: none. */
+  usedTo: UsedToId | null;
+  /** The first-wall strip over an empty plan (audit P9, shell/FirstSteps.tsx) was dismissed or the first wall was drawn: never shown again. */
+  firstStepsDone: boolean;
   /** File → Share session… through a relay of the user's own (decision 1115; wss://…/relay); null: Lapin's (or LAPIN_RELAY when set). */
   shareRelay: string | null;
   /** The port File → Share session… on this local network tries first (the next free when taken). */
@@ -231,6 +267,12 @@ export function clampUiTextSize(v: unknown): number {
 /** The interface styles offered at the first start (issue #112): what each sets is in app/interfaceStyle.ts. */
 export const INTERFACE_STYLE_IDS = ['beginner', 'revit', 'autocad', 'sketchup'] as const;
 export type InterfaceStyleId = (typeof INTERFACE_STYLE_IDS)[number];
+/** The ribbon's densities (audit P27). */
+export const RIBBON_DENSITIES = ['all', 'essentials'] as const;
+export type RibbonDensity = (typeof RIBBON_DENSITIES)[number];
+/** The programs a user can say they are used to (audit P37). */
+export const USED_TO_IDS = ['revit', 'archicad', 'autocad', 'sketchup', 'vectorworks'] as const;
+export type UsedToId = (typeof USED_TO_IDS)[number];
 /** The intervals Autosave offers, minutes (0: off). */
 export const AUTOSAVE_MINUTES: readonly number[] = [0, 5, 10, 15, 30];
 /** The undo step limits Preferences offers (0: every step, the default). */
@@ -269,8 +311,10 @@ export const DEFAULT_PREFS: Prefs = {
   openingAlong: { from: 'start', point: 'centre' },
   clickOutAccepts: false,
   doubleClickEdits: true,
+  dimensionValueClick: true,
   openPropsOnSelect: true,
-  tempDimRef: 'core',
+  tempDimRef: 'reference',
+  tempDimRefChosen: false,
   tempDimOpeningRef: 'openings',
   nudgeStep: 0,
   snapDivisions: [3, 4],
@@ -292,6 +336,13 @@ export const DEFAULT_PREFS: Prefs = {
   suggestNearCursor: false,
   iconColours: 'off',
   compactProps: false,
+  propsNameWidth: null,
+  propsUser: {},
+  modifyTab: true,
+  selectionBar: null,
+  classicBars: false,
+  quickToolsEdge: 'left',
+  modifyTabGo: false,
   iconPalette: 'default',
   methodPalettePos: null,
   tactileSounds: false,
@@ -301,6 +352,7 @@ export const DEFAULT_PREFS: Prefs = {
   flowChosen: false,
   interfaceStyle: null,
   styleAsked: false,
+  ribbonDensity: 'all', ribbonDensityChosen: false, usedTo: null, firstStepsDone: false,
   shareRelay: null,
   shareLanPort: 47830,
   autosaveMinutes: 0,
@@ -359,8 +411,9 @@ export function readPrefs(stored: unknown): Prefs {
     recordConstraintsDraft: o.recordConstraintsDraft === true,
     clickOutAccepts: o.clickOutAccepts === true,
     doubleClickEdits: o.doubleClickEdits !== false,
+    dimensionValueClick: o.dimensionValueClick !== false,
     openPropsOnSelect: o.openPropsOnSelect !== false,
-    tempDimRef: pick(o.tempDimRef, DIM_REFS, d.tempDimRef),
+    ...tempDimRefOf(o),
     tempDimOpeningRef: pick(o.tempDimOpeningRef, OPENING_DIM_REFS, d.tempDimOpeningRef),
     nudgeStep: typeof o.nudgeStep === 'number' && Number.isFinite(o.nudgeStep) && o.nudgeStep > 0 ? Math.min(1, Math.max(0.001, o.nudgeStep)) : 0,
     snapDivisions: divisionsOf(o.snapDivisions) ?? d.snapDivisions,
@@ -381,6 +434,13 @@ export function readPrefs(stored: unknown): Prefs {
     suggestTools: o.suggestTools === true,
     suggestNearCursor: o.suggestNearCursor === true,
     compactProps: o.compactProps === true,
+    propsNameWidth: readNameWidth(o.propsNameWidth),
+    propsUser: readUserLayouts(o.propsUser),
+    modifyTab: o.modifyTab !== false,
+    selectionBar: readBar(o.selectionBar),
+    classicBars: o.classicBars === true,
+    quickToolsEdge: o.quickToolsEdge === 'right' ? 'right' : 'left',
+    modifyTabGo: o.modifyTabGo === true,
     iconColours: pick(o.iconColours, ['off', 'discipline'] as const, d.iconColours),
     iconPalette: pick(o.iconPalette, ['default', 'safe'] as const, d.iconPalette),
     methodPalettePos: palettePos(o.methodPalettePos),
@@ -388,11 +448,18 @@ export function readPrefs(stored: unknown): Prefs {
     nativeMenu: o.nativeMenu !== false,
     // Until the user chose them, the Flow extras are on: settings kept while they were off by default hold false for each.
     ...(Object.fromEntries(FLOW_EXTRAS.map((k) => [k, o.flowChosen === true ? o[k] === true : true])) as Record<FlowExtra, boolean>),
+    // One selection toolbar (U3): Suggest tools used to be on its own, so either on means the merged toolbar is on.
+    ...(o.suggestTools === true ? { selectionToolbar: true } : {}),
     roleHotbars: o.roleHotbars === true,
     flowChosen: o.flowChosen === true,
     interfaceStyle: pick<InterfaceStyleId | null>(o.interfaceStyle, INTERFACE_STYLE_IDS, null),
     // Preferences kept before the choice existed are a profile already in use: it is not asked there (Preferences offers it).
     styleAsked: o.styleAsked === true || (stored != null && typeof stored === 'object' && !('styleAsked' in stored)),
+    ribbonDensity: pick(o.ribbonDensity, RIBBON_DENSITIES, 'all'),
+    ribbonDensityChosen: o.ribbonDensityChosen === true,
+    usedTo: pick<UsedToId | null>(o.usedTo, USED_TO_IDS, null),
+    // A profile kept from before the strip existed is in use already: it never sees the strip.
+    firstStepsDone: o.firstStepsDone === true || (stored != null && typeof stored === 'object' && !('firstStepsDone' in stored)),
     shareRelay: typeof o.shareRelay === 'string' && /^wss?:\/\/\S+$/i.test(o.shareRelay.trim()) ? o.shareRelay.trim() : null,
     shareLanPort: typeof o.shareLanPort === 'number' && Number.isInteger(o.shareLanPort) && o.shareLanPort >= 1024 && o.shareLanPort <= 65535 ? o.shareLanPort : d.shareLanPort,
     autosaveMinutes: pick(o.autosaveMinutes, AUTOSAVE_MINUTES, d.autosaveMinutes),
@@ -405,6 +472,22 @@ export function readPrefs(stored: unknown): Prefs {
       point: pick((o.openingAlong as { point?: unknown } | undefined)?.point, ['start', 'centre', 'end'] as const, d.openingAlong.point),
     },
   };
+}
+
+/**
+ * The temporary dimensions' reference and whether the user chose it (GitHub #379, decision 4944). Kept with the flag: as kept,
+ * the default when not chosen. Kept before the flag existed, when the faces of core were the default: any other reference was
+ * the user's choice, the faces of core the default they never changed, now the reference line.
+ */
+function tempDimRefOf(o: Partial<Record<keyof Prefs, unknown>>): Pick<Prefs, 'tempDimRef' | 'tempDimRefChosen'> {
+  const kept = DIM_REFS.includes(o.tempDimRef as DimRef) ? (o.tempDimRef as DimRef) : null;
+  const chosen = 'tempDimRefChosen' in o ? o.tempDimRefChosen === true && kept != null : kept != null && kept !== 'core';
+  return { tempDimRef: chosen && kept ? kept : DEFAULT_PREFS.tempDimRef, tempDimRefChosen: chosen };
+}
+
+/** The Properties divider: a percentage between the least and the most the names may take, else the default (null). */
+function readNameWidth(v: unknown): number | null {
+  return typeof v === 'number' && Number.isFinite(v) ? Math.min(NAME_WIDTH_MAX, Math.max(NAME_WIDTH_MIN, Math.round(v))) : null;
 }
 
 /** A palette's kept position: two finite numbers, else none. */
@@ -427,7 +510,8 @@ export function setPrefs(patch: Partial<Prefs>): void {
   // A Flow extra switched is the user's choice from then on.
   const chosen = FLOW_EXTRAS.some((k) => k in patch) ? { flowChosen: true } : {};
   const devChosen = 'developerExtras' in patch ? { developerChosen: true } : {};
-  usePrefs.setState(readPrefs({ ...usePrefs.getState(), ...patch, ...lastLight, ...chosen, ...devChosen }));
+  const dimChosen = 'tempDimRef' in patch && !('tempDimRefChosen' in patch) ? { tempDimRefChosen: true } : {};
+  usePrefs.setState(readPrefs({ ...usePrefs.getState(), ...patch, ...lastLight, ...chosen, ...devChosen, ...dimChosen }));
   try { localStorage.setItem(KEY, JSON.stringify(usePrefs.getState())); } catch { /* kept for this session */ }
 }
 

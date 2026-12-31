@@ -205,4 +205,34 @@ public sealed class JoineryCopiesTests
         f.Session.Edit("reordered", edit => edit.Replace(glass.With(attrs: sorted)));
         Assert.Equal(before, Item(f.Session.Snapshot(), window).Instance!.Mesh);
     }
+
+    [Fact]
+    public void A_copys_reveal_carries_its_texture_in_the_world_as_its_wall_has_it_and_its_frame_keeps_its_own()
+    {
+        // Two windows of one body at different places and turns (GitHub #340, decision 4743): their reveals' texture coordinates are
+        // the box laid on the reveal where it stands, as the wall's render has it, so the pattern runs on round the corner.
+        var f = new Fixture();
+        var type = f.Type("Rendered", ("Render", 0.015, false), ("Brick", 0.25, true), ("Plaster", 0.015, false));
+        var a = Window(f, Wall(f, 0, 0, 0, type: type), 2.3);
+        var b = Window(f, Wall(f, 3, 7, 33, type: type), 4.1, new JsonObject { ["sill"] = 1.2 });
+        var snap = f.Session.Snapshot();
+        Assert.Equal(AssertPlaced(f, snap, a), AssertPlaced(f, snap, b));
+        foreach (var id in new[] { a, b })
+        {
+            var item = Item(snap, id);
+            var g = f.Session.Geometry(id)!;
+            var uvs = item.Instance!.Uvs;
+            Assert.NotNull(uvs);
+            for (var k = 0; k < g.Parts.Count; k++)
+            {
+                var part = g.Parts[k];
+                if (part.Key?.StartsWith("reveal", StringComparison.Ordinal) != true) { Assert.Null(uvs![k]); continue; }
+                var world = part.Tessellate();
+                var expected = TextureProjection.Box(world.Positions, world.Normals);
+                var own = uvs![k]!;
+                Assert.Equal(expected.Length, own.Length);
+                for (var i = 0; i < own.Length; i++) Assert.True(Math.Abs(expected[i] - own[i]) < 5e-4, $"{id} {part.Key} uv {i}: {own[i]} for {expected[i]}");
+            }
+        }
+    }
 }

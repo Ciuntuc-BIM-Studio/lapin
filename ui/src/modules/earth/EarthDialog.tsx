@@ -30,7 +30,7 @@ export function EarthDialog() {
         <header className="dialog-head">
           <span className="panel-title">Earth walls</span>
           <span className="badge small">Experimental</span>
-          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body" data-testid="earth-dialog">
           <EarthNotice />

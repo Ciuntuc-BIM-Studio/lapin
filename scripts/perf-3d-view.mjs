@@ -38,7 +38,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-import { engineEnv } from './engine-env.mjs';
+import { engineEnv, newWindowToken, windowUrl } from './engine-env.mjs';
 import { resolveProduct } from './product.mjs';
 import { buildTower } from './stress-tower.mjs';
 
@@ -93,16 +93,17 @@ const ready = (child, text, name) => new Promise((res, rej) => {
 });
 
 const [enginePort, uiPort] = [await free(), await free()];
+const windowToken = newWindowToken();
 const config = process.env.LAPIN_ENGINE_CONFIG ?? 'Debug';
 // PERF_ENGINE_ROOT: another checkout's engine (its build) under this one's interface: which side a change is on.
 const engineRoot = process.env.PERF_ENGINE_ROOT ?? root;
 const engine = spawn('dotnet', [join(engineRoot, `engine/src/Host/Lapin.Host/bin/${config}/net10.0/Lapin.Host.dll`), '--product', manifest, '--modules-dir', join(engineRoot, 'engine/artifacts/modules'),
-  '--user-dir', join(temp, 'user'), '--port', String(enginePort), '--parent-pid', String(process.pid)], { env: engineEnv() });
+  '--user-dir', join(temp, 'user'), '--port', String(enginePort), '--parent-pid', String(process.pid)], { env: { ...engineEnv(), LAPIN_WINDOW_TOKEN: windowToken } });
 children.push(engine);
 engine.stderr.on('data', (d) => { if (process.env.PERF_ENGINE_LOG) process.stderr.write(d); });
 const ui = spawn('pnpm', ['--filter', 'ui', 'exec', 'vite', '--port', String(uiPort), '--strictPort'], {
   cwd: root, detached: true,
-  env: { ...process.env, VITE_ENGINE_URL: `ws://127.0.0.1:${enginePort}/ws`, LAPIN_PRODUCT_FILE: manifest, LAPIN_VITE_CACHE_DIR: join(root, 'ui', 'node_modules', '.vite-perf3d') },
+  env: { ...process.env, VITE_ENGINE_URL: windowUrl(enginePort, windowToken), LAPIN_PRODUCT_FILE: manifest, LAPIN_VITE_CACHE_DIR: join(root, 'ui', 'node_modules', '.vite-perf3d') },
 });
 ui.group = true;
 children.push(ui);

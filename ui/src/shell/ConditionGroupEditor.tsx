@@ -70,7 +70,7 @@ function ConditionRow({ c, onChange, onRemove, testPrefix, live }: { c: UConditi
       {shape === 'list' && <DraftInput aria-label="Values" data-testid={`${testPrefix}-value`} list={list} placeholder="values, by commas" value={(c.values ?? []).join(', ')}
         onCommit={(t) => { const v = splitList(t); if (JSON.stringify(v) !== JSON.stringify(c.values ?? [])) onChange(edited(c, { values: v })); }} />}
       <datalist id={list}>{values.map((v) => <option key={v} value={v} />)}</datalist>
-      <button type="button" className="icon mini" title="Remove the rule" onClick={onRemove}><Trash2 size={12} /></button>
+      <button type="button" className="icon mini" title="Remove the rule" aria-label="Remove the rule" onClick={onRemove}><Trash2 size={12} /></button>
     </div>
   );
 }
@@ -85,7 +85,7 @@ function GroupView({ group, onChange, onRemove, props, depth }: { group: UGroup;
         {!props.fixedMatch && <select aria-label="Match" data-testid={`${prefix}-match`} value={group.matchAll ? 'all' : 'any'} onChange={(e) => onChange({ ...group, matchAll: e.target.value === 'all' })}>
           <option value="all">{all}</option><option value="any">{any}</option>
         </select>}
-        {onRemove && <button type="button" className="icon mini" title="Remove the group" onClick={onRemove}><Trash2 size={12} /></button>}
+        {onRemove && <button type="button" className="icon mini" title="Remove the group" aria-label="Remove the group" onClick={onRemove}><Trash2 size={12} /></button>}
       </div>}
       {group.conditions.map((c, i) => (
         <ConditionRow key={i} c={c} testPrefix={prefix} live={!!props.live}

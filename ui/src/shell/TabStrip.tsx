@@ -6,9 +6,10 @@
 
 import { useLayoutEffect, useRef, useState, type DragEvent } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { ALWAYS_SHOWN_TABS, chooseWorkspace, useInterface, visibleTabIds, WORKSPACE_IDS, WORKSPACE_LABELS, type WorkspaceId } from '../app/interface';
+import { ALWAYS_SHOWN_TABS, chooseWorkspace, useInterface, visibleTabIds, workspaceIds, workspaceName, isBuiltinWorkspace } from '../app/interface';
 import { ribbonTabs } from '../platform/modules';
 import { useUi } from '../app/store';
+import { useRecentTabs } from '../app/recentTabs';
 import { openContextMenu, type MenuItem } from './ContextMenu';
 import { MY_TAB, changeMyTabs, isMyTab, moveMyTab, tabList, useMyTools } from '../app/myTools';
 import { addToMyTools, carriesTool, deleteCustomTab, newCustomTab, openMyToolsDialog, renameCustomTab, toolOfDrag } from './MyToolsBand';
@@ -19,16 +20,17 @@ import type { RibbonTabDef } from '../platform/module';
 export function WorkspaceSwitch() {
   const s = useInterface();
   const all = ribbonTabs();
-  const offered = WORKSPACE_IDS.filter((w) => (w === 'mine' ? s.mine !== null || s.workspace === 'mine' : w === 'all' || visibleTabIds({ ...s, workspace: w }, all).length > 1));
+  const offered = workspaceIds(s).filter((w) => !isBuiltinWorkspace(w) || w === 'all' || visibleTabIds({ ...s, workspace: w }, all).length > 1);
   const open = (e: React.MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    const items: MenuItem[] = offered.map((w) => ({ label: WORKSPACE_LABELS[w], checked: s.workspace === w, onSelect: () => chooseWorkspace(w as WorkspaceId) }));
+    const items: MenuItem[] = offered.map((w) => ({ label: workspaceName(s, w), checked: s.workspace === w, onSelect: () => chooseWorkspace(w) }));
+    items.push({ label: 'Workspaces…', onSelect: () => useUi.setState({ dialog: 'workspaces' }) });
     items.push({ label: 'Customise the tabs…', onSelect: () => useUi.setState({ dialog: 'interface' }) });
     openContextMenu(r.left, r.bottom + 2, items);
   };
   return (
     <button type="button" className="workspace-switch" data-testid="workspace-switch" title="Workspace: the tabs a discipline works with" onClick={open}>
-      <span>{WORKSPACE_LABELS[s.workspace]}</span><ChevronDown size={13} />
+      <span>{workspaceName(s, s.workspace)}</span><ChevronDown size={13} />
     </button>
   );
 }
@@ -45,13 +47,17 @@ export function fitTabs(widths: number[], available: number, more: number): numb
 /**
  * The tabs shown and those under More ▾: the first that fit, with the current one and those always kept (`keep`: View, where the
  * section box, the windows and Interface… are; filming, decision 1154: at the default width it went under More) put in the last
- * places, in the tabs' order, when they would be left out. In a strip too narrow for them all, only the current one is kept.
+ * places, in the tabs' order, when they would be left out (`keep` is in the order of what matters: View, then the two tabs used last,
+ * app/recentTabs.ts). In a strip too narrow for them all, the last of them go first, down to the current one.
  */
 export function splitTabs<T extends { id: string }>(tabs: T[], fit: number, current: string | undefined, keep: readonly string[] = []): { shown: T[]; more: T[] } {
   if (fit >= tabs.length) return { shown: tabs, more: [] };
   const want = (ids: (string | undefined)[]) => new Set(ids.filter((id): id is string => !!id && tabs.some((t) => t.id === id)));
-  let pinned = want([current, ...keep]);
-  if (fit <= pinned.size) pinned = want([current]);
+  // In the order of what matters most: the current tab, then those always kept (View), then the two used last (audit P27). A strip too
+  // narrow for them all drops the last of these first, down to the current tab alone.
+  const order = [...want([current, ...keep])];
+  while (order.length > 1 && fit <= order.length) order.pop();
+  const pinned = fit <= order.length ? want([current]) : new Set(order);
   // The first `room` tabs and the pinned ones after them fill the `fit` places (at least the current one when none fit).
   let room = fit;
   for (;;) {
@@ -81,7 +87,9 @@ export function TabStrip({ tabs, current, open, onPick }: { tabs: RibbonTabDef[]
     ro.observe(el);
     return () => ro.disconnect();
   }, [key, tabs.length]);
-  const { shown, more } = splitTabs(tabs, fit, current, ALWAYS_SHOWN_TABS);
+  // The two tabs used last stay in sight with View (audit P27), not only the first ones that fit.
+  const recent = useRecentTabs((r) => r.tabs);
+  const { shown, more } = splitTabs(tabs, fit, current, ['modify.selection', ...ALWAYS_SHOWN_TABS, ...recent]);
   // A tool dragged from another tab onto the My tools tab goes in it (decision 479); held there a moment, the tab opens, so the tool can be dropped in its place.
   const [hot, setHot] = useState<string | null>(null);
   // A My tools tab's name typed in place (a double-click, or Rename in its menu).

@@ -20,7 +20,7 @@ function Frame({ title, children }: { title: string; children: ReactNode }) {
       <div className="dialog">
         <header className="dialog-head">
           <span className="panel-title">{title}</span>
-          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">{children}</div>
       </div>

@@ -135,6 +135,24 @@ public sealed partial class AnalysisRun
         return o;
     }
 
+    /// <summary>
+    /// The largest vertical load the supports carry in an ultimate combination (kN, down positive; the seismic bounds left out,
+    /// as their design is EN 1998's) and the combination. Null with no support reaction.
+    /// </summary>
+    public (double Load, string Key, string Name)? UlsVerticalLoad()
+    {
+        var u = Uls();
+        (double Load, string Key, string Name)? most = null;
+        for (var i = 0; i < u.States.Count; i++)
+        {
+            var reactions = u.States[i].Reactions;
+            if (u.Seismic[i] || reactions.Count == 0) continue;
+            var load = reactions.Values.Sum(r => r[2]);
+            if (most == null || load > most.Value.Load) most = (load, u.Sets[i].Key, u.Sets[i].Name);
+        }
+        return most;
+    }
+
     /// <summary>The factor a combination's terms put on its permanent cases (the largest when they differ); null when it holds none.</summary>
     double? PermanentFactorOf(List<(int Case, double Factor)> terms)
     {
@@ -289,6 +307,23 @@ public sealed partial class AnalysisRun
         var u = Uls();
         var run = u.States.FirstOrDefault(s => s.Seismic != null)?.Seismic?.Run;
         return (u.Sets, u.Durations, u.Seismic, run);
+    }
+
+    /// <summary>
+    /// The largest load per unit area (kN/m², downwards) an ultimate combination spreads over these shells, and that combination:
+    /// its surface loads (self weight, area loads and line loads spread over a slab) over their area. Loads on nodes and bars are not
+    /// in it. Null when no ultimate combination loads them.
+    /// </summary>
+    public (double P, string Key, string Name)? UltimateSurfaceLoad(IReadOnlyList<int> shells)
+    {
+        var p = Problem.Problem;
+        var area = shells.ToDictionary(k => k, k => VecMath.NewellNormal(p.Shells[k].Nodes.Select(n => p.Nodes[n]).ToList()).Length);
+        var total = area.Values.Sum();
+        var cases = Problem.Cases.ToDictionary(c => c.Loads.Id, c => c.Loads.Surface.Where(x => area.ContainsKey(x.Shell)).Sum(x => -x.Q.Z * area[x.Shell]));
+        var best = Combinations.Where(c => c.Kind == UserCombinations.Uls)
+            .Select(c => (P: c.Factors.Sum(f => f.Value * cases.GetValueOrDefault(f.Case.Id)) / total, c.Key, c.Name))
+            .OrderByDescending(x => x.P).FirstOrDefault();
+        return total > 0 && best.P > 0 ? best : null;
     }
 
     /// <summary>The characteristic SLS combinations as factors on the cases.</summary>

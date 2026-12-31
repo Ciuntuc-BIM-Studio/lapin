@@ -241,7 +241,10 @@ public static class ProjectInfo
         var was = i >= 0 ? list[i] : new Custom(CheckKey(ctx.Model, key), key, "text", "other", null);
         var newKey = a.ContainsKey("newKey") ? CheckKey(ctx.Model, (string?)a["newKey"], was.Key) : was.Key;
         var type = a.ContainsKey("type") ? (string?)a["type"] is { } t && CustomTypes.Contains(t) ? t : throw new CommandException($"A parameter is {string.Join(", ", CustomTypes)}.") : was.Type;
-        var value = a.ContainsKey("value") ? CheckValue(type, (string?)a["value"]) : CheckValue(type, was.Value);
+        // A value given as a number (a script's value=2.4) is read as one (audit 28.12.2026): the cast to text threw, which the host takes for an engine bug.
+        var given = a["value"] is JsonValue jv && !jv.TryGetValue<string>(out _) && Json.Number(jv) is { } number
+            ? number.ToString("R", System.Globalization.CultureInfo.InvariantCulture) : Args.Str(a["value"], "A parameter's value");
+        var value = a.ContainsKey("value") ? CheckValue(type, given) : CheckValue(type, was.Value);
         var next = new Custom(newKey,
             a.ContainsKey("label") ? ((string?)a["label"])?.Trim() is { Length: > 0 } l ? l : newKey : was.Label == was.Key ? newKey : was.Label, type,
             a.ContainsKey("group") ? ((string?)a["group"])?.Trim() is { Length: > 0 } g ? g : "other" : was.Group, value);

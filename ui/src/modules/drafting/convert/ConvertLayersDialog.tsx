@@ -13,6 +13,7 @@ import { pickFile, saveFile } from '../../../engine/files';
 import { layerMappingText, mergeOptions, parseMappingFile, recallLayer, rememberLayers, type LayerEntry } from '../../core/tables/tableModel';
 import { convertDrafting, convertedMessage, listConverters, previewConversion, useConvert, type Converter, type ConvertPreview, type DraftLayer } from './convert';
 import { OptionFields, PreviewList } from './OptionFields';
+import { DialogFooter } from '../../../shell/Dialog';
 
 type Row = LayerEntry & { shapes: number };
 
@@ -86,7 +87,7 @@ export function ConvertLayersDialog() {
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Convert layers">
       <div className="dialog wide convert-dialog" data-dialog="convert-layers">
-        <header className="dialog-head"><span className="panel-title">Convert layers…</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Convert layers…</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {converters && converters.length === 0 && <p className="muted">This view's drafting has nothing it can be converted to in this edition.</p>}
           {rows.length === 0 && converters && converters.length > 0 && <p className="muted">This view has no drafted lines, polylines, arcs or circles.</p>}
@@ -129,12 +130,10 @@ export function ConvertLayersDialog() {
             </>
           )}
         </div>
-        <footer className="dialog-foot">
-          <label title="The drafted shapes stay as the underlay the elements were made from"><input type="checkbox" data-field="layers-keep" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep the drafting</label>
-          <span className="grow" />
-          <button type="button" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-field="layers-run" disabled={busy || map.length === 0 || !preview || preview.ok === 0} onClick={() => void run()}>{busy ? 'Converting…' : 'Convert'}</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: busy ? 'Converting…' : 'Convert', 'data-field': 'layers-run', disabled: busy || map.length === 0 || !preview || preview.ok === 0, onClick: () => void run() }}
+          extra={<><label title="The drafted shapes stay as the underlay the elements were made from"><input type="checkbox" data-field="layers-keep" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> Keep the drafting</label></>} />
       </div>
     </div>
   );

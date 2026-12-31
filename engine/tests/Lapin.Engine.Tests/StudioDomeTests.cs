@@ -198,6 +198,44 @@ public class StudioDomeTests
     static JsonObject Geodesic(double span) => new() { ["shell"] = "hemisphere", ["span"] = span, ["tessellation"] = "geodesic", ["frequency"] = 3, ["node"] = "none" };
 
     [Fact]
+    public void Open_vents_turn_out_about_their_highest_side_and_shut_ones_stay_on_the_shell()
+    {
+        var f = F();
+        JsonObject Spec(double open) { var s = Geodesic(10); s["fill"] = "all"; s["fillKind"] = "vent"; s["ventOpen"] = open; return s; }
+        var shut = (string)f.Run("studio.addDome", new JsonObject { ["spec"] = Spec(0), ["at"] = new JsonArray(0.0, 0.0), ["storeyId"] = f.Storey })!["id"]!;
+        var open = (string)f.Run("studio.addDome", new JsonObject { ["spec"] = Spec(30), ["at"] = new JsonArray(0.0, 0.0), ["storeyId"] = f.Storey })!["id"]!;
+        Dictionary<string, Solid> Vents(string id) => f.Session.Geometry(id)!.Parts.Where(p => p.Key!.StartsWith("dome-panel:", StringComparison.Ordinal)).ToDictionary(p => p.Key!, p => p.Solid);
+        var (a, b) = (Vents(shut), Vents(open));
+        Assert.Equal(105, a.Count);
+        Assert.Equal(a.Keys.ToHashSet(), b.Keys.ToHashSet());
+        var moved = 0;
+        foreach (var (key, s0) in a)
+        {
+            var s1 = b[key];
+            // Turned about its top side: that side's two corners stay where they were, the panel's middle goes out from the dome's centre.
+            Assert.True(Enumerable.Range(0, s0.Vertices.Length).Count(i => (s0.Vertices[i] - s1.Vertices[i]).Length < 1e-6) >= 2, $"{key}: no hinge kept");
+            Vec3 Mid(Solid s) => s.Vertices.Aggregate(default(Vec3), (q, v) => q + v) * (1.0 / s.Vertices.Length);
+            var (m0, m1) = (Mid(s0), Mid(s1));
+            if ((m1 - m0).Length > 0.05) moved++;
+            Assert.True(m1.Length >= m0.Length - 1e-6, $"{key}: in by {(m0.Length - m1.Length) * 1000:0} mm");
+            Assert.Equal(Measure.Volume(s0), Measure.Volume(s1), 6);
+        }
+        Assert.Equal(a.Count, moved);
+
+        // Each vent says its hinge and how it opens (element.bodies carries it): the shut panel turned by them is the open one.
+        var bodies = f.Session.Query("element.bodies", new JsonObject { ["ids"] = new JsonArray(shut) })!;
+        var part = bodies["elements"]![0]!["parts"]!.AsArray().First(p => ((string?)p!["key"])!.StartsWith("dome-panel:", StringComparison.Ordinal))!;
+        var props = part["properties"]!;
+        Assert.Equal("true", (string?)props["Operable"]);
+        var h = ((string)props["Hinge"]!).Split(',').Select(v => double.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        var sense = int.Parse((string)props["OpeningSense"]!);
+        var (ha, hb) = (new Vec3(h[0], h[1], h[2]), new Vec3(h[3], h[4], h[5]));
+        var vent = (string)part["key"]!;
+        var turned = a[vent].Vertices.Select(v => Features.Turn(v, ha, (hb - ha).Normalized(), sense * 30 * Math.PI / 180)).ToArray();
+        Assert.All(Enumerable.Range(0, turned.Length), i => Assert.True((turned[i] - b[vent].Vertices[i]).Length < 1e-6));
+    }
+
+    [Fact]
     public void A_dome_is_one_undo_step_and_keeps_its_parts_keys_when_its_span_changes()
     {
         var f = F();

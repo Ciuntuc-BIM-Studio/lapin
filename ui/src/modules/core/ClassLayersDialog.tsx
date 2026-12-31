@@ -7,7 +7,7 @@
 
 import { useEffect, useState } from 'react';
 import { FileDown, FileUp, Plus, RotateCcw, Trash2, X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { pickFile, saveFile } from '../../engine/files';
@@ -62,7 +62,7 @@ export function ClassLayersDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Layers by IFC class" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Layers by IFC class</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Layers by IFC class</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Each element of an IFC class goes to the layer named here; the layers missing are made. Only the layer changes: the class and everything else stay. A class not listed keeps its layer.</p>
           {!map ? <p className="muted">Loading…</p> : (
@@ -88,7 +88,7 @@ export function ClassLayersDialog() {
                       <td><input className="cell" value={r.class} aria-label="IFC class" data-no-i18n onChange={(e) => set(i, { class: e.target.value })} aria-invalid={twice.has(r.class.trim().toLowerCase()) || undefined} /></td>
                       <td><input className="cell" value={r.layer} aria-label="Layer" data-no-i18n maxLength={64} onChange={(e) => set(i, { layer: e.target.value })} /></td>
                       <td className="muted">{map.used[r.layer.trim()] ?? 0}</td>
-                      <td><button type="button" className="icon" title="Remove" onClick={() => setRows((rs) => rs.filter((_, k) => k !== i))}><Trash2 size={14} /></button></td>
+                      <td><button type="button" className="icon" title="Remove" aria-label="Remove" onClick={() => setRows((rs) => rs.filter((_, k) => k !== i))}><Trash2 size={14} /></button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -97,13 +97,13 @@ export function ClassLayersDialog() {
             </>
           )}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           {error && <p className="error-text" role="alert">{error}</p>}
           <span className="grow" />
           <button type="button" className="btn" disabled={!changed || busy} onClick={() => void save()}>Save mapping</button>
           <button type="button" className="btn" disabled={!selection.length || busy} onClick={() => void apply(selection)}>Apply to the selection</button>
           <button type="button" className="btn primary" disabled={busy || !map} data-testid="class-layers-apply" onClick={() => void apply(null)}>Apply to every element</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

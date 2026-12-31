@@ -12,7 +12,7 @@ import { fieldModel, searchGroups, type FieldGroupDef, type FieldModel } from '.
 import { FACETS, TEXT_FACET, fieldLabel } from './conditionGroup';
 
 /** The model, asked once per model version and shared by every picker open. */
-const useModel = create<{ version: number; model: FieldModel | null; load: (version: number) => void }>((set, get) => ({
+export const useModel = create<{ version: number; model: FieldModel | null; load: (version: number) => void }>((set, get) => ({
   version: -1, model: null,
   load: (version) => {
     if (get().version === version) return;
@@ -21,10 +21,15 @@ const useModel = create<{ version: number; model: FieldModel | null; load: (vers
   },
 }));
 
-export function useFieldModel(): FieldModel | null {
+/**
+ * The project's fields, read only while `wanted` (a picker being open): every picker of a schedule's editor mounts with the
+ * dialog, and each version change after a field was added asked the engine, which reads every element, for the model again
+ * whether anyone opened a picker or not (forum topic 121: the freeze with many fields on a big model).
+ */
+export function useFieldModel(wanted = true): FieldModel | null {
   const version = useSession((s) => s.version);
   const { model, load } = useModel();
-  useEffect(() => { load(version); }, [version, load]);
+  useEffect(() => { if (wanted) load(version); }, [wanted, version, load]);
   return model;
 }
 
@@ -35,8 +40,8 @@ const FACET_GROUP: FieldGroupDef = {
 };
 
 export function FieldPicker({ value, onPick, placeholder = 'Pick a field…', testId, facets = false, extra }: { value: string; onPick: (token: string) => void; placeholder?: string; testId?: string; facets?: boolean; extra?: FieldGroupDef[] }) {
-  const model = useFieldModel();
   const [open, setOpen] = useState(false);
+  const model = useFieldModel(open);
   const [typed, setTyped] = useState('');
   const box = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top?: number; bottom?: number; left: number; maxH: number } | null>(null);

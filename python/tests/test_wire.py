@@ -100,6 +100,15 @@ class NameTests(unittest.TestCase):
         self.assertIn("Returns: {rejected}", Entry({"name": "scan.zones", "returns": "{rejected}"}, "query").doc())
         self.assertIsNone(Entry({"name": "x.y", "args": []}, "command").returns)
 
+    def test_a_description_and_an_old_name_kept_for_one_release_are_in_the_docstring(self):
+        e = Entry({"name": "mep.heatLoss", "args": [], "description": "Every room's heat loss and its emitters' output."}, "query")
+        self.assertEqual(e.description, "Every room's heat loss and its emitters' output.")
+        self.assertIn("Every room's heat loss", e.doc())
+        old = Entry({"name": "studio.createFamily", "label": "New part", "args": [], "deprecated": True, "use": "studio.createPart"}, "command")
+        self.assertEqual(old.use, "studio.createPart")
+        self.assertTrue(old.doc().startswith("Deprecated: use studio.createPart."))
+        self.assertIsNone(Entry({"name": "x.y", "use": "x.z"}, "command").use)
+
     def test_the_repos_catalogue_has_the_scan_tools_with_their_notes(self):
         path = Path(__file__).resolve().parents[2] / "engine/src/Platform/Lapin.Protocol/catalogue.json"
         if not path.exists():

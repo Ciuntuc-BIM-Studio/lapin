@@ -46,6 +46,22 @@ describe('the macro recorder (decision 489, stage 3)', () => {
     expect(r.lines[0]).toBe('wall_type1 = lapin.architecture.create_wall_type(name="Mine", layers=[{"material": "Brick", "thickness": 0.25, "core": True}])');
   });
 
+  it('writes an adjusted step with the values it has in the end (Adjust last operation; audit 28.12.2026)', () => {
+    const r = new Recording();
+    r.add(exec('drafting.offset', { viewId: 'V', id: 'L', distance: 0.5 }, { id: 'C' }), ctx());
+    // The panel's distance changed twice: the engine did the step again in its place, and so does the script.
+    r.add({ method: 'doc.amendLast', params: { args: { distance: 0.8 } }, result: { id: 'C' } }, ctx());
+    expect(r.add({ method: 'doc.amendLast', params: { args: { distance: 1.2 } }, result: { id: 'C' } }, ctx())).toEqual(['offset1 = lapin.drafting.offset(view_id="V", id="L", distance=1.2)']);
+    expect(r.lines).toEqual(['offset1 = lapin.drafting.offset(view_id="V", id="L", distance=1.2)']);
+    // A move's drop point goes with its displacement, as the engine carries it.
+    r.add(exec('element.transform', { ids: ['OLD'], by: [1, 0, 0], at: [5, 5, 0] }), ctx());
+    r.add({ method: 'doc.amendLast', params: { args: { by: [3, 0.5, 0] } } }, ctx({ carries: (command, arg) => (command === 'element.transform' && arg === 'by' ? 'at' : null) }));
+    expect(r.lines[1]).toBe('lapin.element.transform(ids=[lapin.model["OLD"]], by=[3, 0.5, 0], at=[7, 5.5, 0])');
+    // An undo takes the adjusted step out whole.
+    r.add({ method: 'doc.undo', params: {} }, ctx());
+    expect(r.lines).toHaveLength(1);
+  });
+
   it('binds a result of several ids, and a batch’s results inside its block', () => {
     const r = new Recording();
     expect(r.add(exec('analysis.defaultCases', {}, { ids: ['C1', 'C2'] }), ctx())).toEqual(['default_cases1 = lapin.analysis.default_cases()']);

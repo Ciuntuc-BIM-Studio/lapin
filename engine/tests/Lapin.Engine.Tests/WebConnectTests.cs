@@ -146,6 +146,13 @@ public sealed class WebConnectTests : IDisposable
         Assert.True((bool)ask["wantsEdit"]!);
         // A site never answers its own question.
         Assert.NotNull(Error(await site.Call("pair.answer", new JsonObject { ["requestId"] = (string?)ask["requestId"], ["decision"] = "always", ["edit"] = true })));
+        // Nor does a program on this computer (an AI agent): only the window lets a site in (decision 4800).
+        await using var program = Connect(hub, window: false);
+        Assert.Equal(EngineHub.WindowOnly, Error(await program.Call("pair.answer", new JsonObject { ["requestId"] = (string?)ask["requestId"], ["decision"] = "always", ["edit"] = true })));
+        Assert.Equal(EngineHub.WindowOnly, Error(await program.Call("sites.set", new JsonObject { ["origin"] = "https://evil.example", ["edit"] = true })));
+        // A site's connection is never the window, whatever it shows.
+        await using var posing = Connect(hub, Site, window: true);
+        Assert.NotNull(Error(await posing.Call("pair.answer", new JsonObject { ["requestId"] = (string?)ask["requestId"], ["decision"] = "always", ["edit"] = true })));
 
         var answered = Result(await window.Call("pair.answer", new JsonObject { ["requestId"] = (string?)ask["requestId"], ["decision"] = "once", ["edit"] = false }));
         Assert.Equal("once", (string?)answered["decision"]);
@@ -377,13 +384,14 @@ public sealed class WebConnectTests : IDisposable
         return (JsonObject)reply["result"]!;
     }
 
-    Peer Connect(EngineHub hub, string? site = null)
+    /// <param name="window">Whether it came with the window token (decision 4800): this computer's connections are the window here.</param>
+    Peer Connect(EngineHub hub, string? site = null, bool window = true)
     {
         var toClient = new Pipe(new PipeOptions(useSynchronizationContext: false));
         var toServer = new Pipe(new PipeOptions(useSynchronizationContext: false));
         var server = WebSocket.CreateFromStream(new Wire(toServer.Reader, toClient.Writer), isServer: true, null, TimeSpan.Zero);
         var client = WebSocket.CreateFromStream(new Wire(toClient.Reader, toServer.Writer), isServer: false, null, TimeSpan.Zero);
-        _ = hub.Serve(server, _cts.Token, site);
+        _ = hub.Serve(server, _cts.Token, site, window);
         return new Peer(client);
     }
 

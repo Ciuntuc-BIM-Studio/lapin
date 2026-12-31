@@ -11,7 +11,7 @@ import type { NodeDto } from '../../engine/protocol';
 import { axisGrips, pt } from '../../viewport/gripKit';
 import { splitTool } from '../../shell/pulldown';
 import { notify, useUi } from '../../app/store';
-import { execute } from '../../engine/session';
+import { execute, useSession } from '../../engine/session';
 import { activate } from '../../platform/modules';
 import { RebarRunSection, RebarSection } from './RebarSection';
 import { RebarSetSection } from './RebarSetSection';
@@ -85,6 +85,21 @@ const run: ToolDef = {
   gesture: { kind: 'twoPoints' },
   options: PartitionOptions,
   complete: async ({ points: [a, b] }, ctx) => { await ctx.execute('rebar.addRun', { viewId: ctx.viewId, start: [a.x, a.y], end: [b.x, b.y], ...partitionArg() }); },
+};
+/**
+ * The selected bar spread along a line in its view (GitHub #341): the line's two ends (a host's slanted edge snapped), the bar's copies
+ * at a step by the covers to begin with (150 mm); the count, the mode and the step in its properties, the ends by their grips.
+ */
+const spreadLine: ToolDef = {
+  id: 'rebar.spreadLine', label: 'Spread along a line', icon: Rows3,
+  gesture: { kind: 'twoPoints' },
+  complete: async ({ points: [a, b] }, ctx) => {
+    const id = useUi.getState().selected[0];
+    const bar = id ? useSession.getState().nodes.get(id) : undefined;
+    if (!bar || bar.type !== 'LapinRebar') { notify('Select the bar to spread first.'); return; }
+    if (bar.props.viewId !== ctx.viewId) { notify('Draw the line in the view the bar is drawn in.'); return; }
+    await ctx.execute('rebar.update', { id: bar.id, spread: { start: [a.x, a.y], end: [b.x, b.y], mode: 'fill', step: 0.15 } });
+  },
 };
 /** Bars laid over a slab, a footing or a wall, in layers (decision 730): a click on the host. */
 const setTool: ToolDef = {
@@ -216,7 +231,7 @@ function labelGrips(_node: NodeDto, view?: GripView): Grip[] {
 
 /** A bar's grips as the engine drew them: its shape's (each drives a parameter), its point, its label's place (`rebar.update`); through an inset, where the inset shows them. */
 function barGrips(node: NodeDto, view?: GripView): Grip[] {
-  const data = view?.mark?.data as { grips?: { key: string; at: number[] }[]; anchors?: AnchorData[]; at?: number[]; label?: LabelData } | undefined;
+  const data = view?.mark?.data as { grips?: { key: string; at: number[] }[]; anchors?: AnchorData[]; at?: number[]; label?: LabelData; spread?: { start: number[]; end: number[] } } | undefined;
   const { show, back, host } = mapping(view?.mark);
   const viewId = host ?? (typeof node.props.viewId === 'string' ? node.props.viewId : undefined);
   const step = (key: string) => (to: Vec2) => { const p = back(to); return { command: 'rebar.grip', args: { id: node.id, key, point: [p.x, p.y] } }; };
@@ -229,6 +244,11 @@ function barGrips(node: NodeDto, view?: GripView): Grip[] {
   }
   // The anchors standing the cover outside the bar (decision 226): dragged onto the formwork's face, the bar stops the cover inside.
   grips.push(...anchorGrips(data?.anchors, step, show));
+  // The spread line's ends (GitHub #341), dragged onto a host's edge.
+  for (const end of ['start', 'end'] as const) {
+    const p = pt(data?.spread?.[end]);
+    if (p) grips.push({ key: `spread:${end}`, kind: 'end', at: show(p), title: 'Drag: the spread line\'s end', step: (to) => { const q = back(to); return { command: 'rebar.update', args: { id: node.id, spread: { [end]: [q.x, q.y] } } }; } });
+  }
   grips.push(...labelPlaceGrips(data?.label, 'label', (patch) => ({ command: 'rebar.update', args: { id: node.id, label: patch } }), { show, back }));
   // The same bar seen in other views (dots in the cross-section) has its label there too.
   return [...grips.map((g) => ({ ...g, view: viewId })), ...labelGrips(node, view)];
@@ -251,6 +271,7 @@ const barTools: ToolDef = splitTool('rebar.barTools', [straight, lBar, uBar, pol
 const barInSection: ToolDef = splitTool('rebar.barInSection', [dot, asSection]);
 const freeBarTools: ToolDef = splitTool('rebar.freeBarTools', [freeBar, freeBarFromLine]);
 const setTools: ToolDef = splitTool('rebar.setTools', [setTool, setInRegion]);
+const alongTools: ToolDef = splitTool('rebar.alongTools', [alongEdges, spreadLine]);
 const scheduleTools: ToolDef = splitTool('rebar.scheduleTools', [schedule, bendingSchedule, barShapes]);
 
 export const rebarModule: LapinModule = {
@@ -261,7 +282,7 @@ export const rebarModule: LapinModule = {
     id: 'rebar', label: 'Simple rebar', order: 35, include: ['groups'],
     groups: [
       { label: 'Sections', tools: [sectionHere, sectionAcross, insetView] },
-      { label: 'Bars', tools: [barTools, stirrup], small: [barInSection, alongEdges, splitBar] },
+      { label: 'Bars', tools: [barTools, stirrup], small: [barInSection, alongTools, splitBar] },
       { label: 'Distribution', tools: [run] },
       { label: 'Free bars', tools: [freeBarTools], small: [barToModel] },
       { label: 'Sets', tools: [setTools] },

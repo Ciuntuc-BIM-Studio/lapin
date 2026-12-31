@@ -64,7 +64,7 @@ export interface ClassLayout {
 export const TAB_ALIASES: Readonly<Record<string, PropsTab>> = {
   Design: 'model', 'Model (3D)': 'model', model: 'model',
   Display: 'view', '2D / View': 'view', view: 'view',
-  Data: 'data', 'Data / Info': 'data', data: 'data', IFC: 'data',
+  Data: 'data', 'Data / Info': 'data', data: 'data', IFC: 'ifc', ifc: 'ifc',
   '4D / 5D': 'plan', '4D': 'plan', '5D': 'plan', plan: 'plan',
 };
 

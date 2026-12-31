@@ -176,7 +176,7 @@ function Publishing({ server, project, name, offers, withModel }: { server: stri
   return (
     <div className="cde-publishing" data-cde-publishing>
       <p className="eyebrow">Publishing
-        <button type="button" className="icon" title="Refresh" onClick={() => { setData(null); load(); who.reload(); }}><RefreshCw size={12} /></button>
+        <button type="button" className="icon" title="Refresh" aria-label="Refresh" onClick={() => { setData(null); load(); who.reload(); }}><RefreshCw size={12} /></button>
         <button type="button" className="link small" data-cde="handover-report" disabled={busy} title="The issues, their comments and the journal of who changed what, as an Excel workbook" onClick={() => void run(() => exportHandover(server, project, name))}><FileSpreadsheet size={12} /> Handover report (XLSX)</button>
       </p>
       <div className="cde-tabs" role="tablist">
@@ -287,7 +287,7 @@ function SubmissionsQueue({ server, project, who, onDecided, checks, files = fal
         <select aria-label="Show" value={filter} onChange={(e) => setFilter(e.target.value as SubmissionStatus | '')}>
           {FILTERS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
         </select>
-        <button type="button" className="icon" title="Refresh" onClick={() => { setList(null); load(); }}><RefreshCw size={12} /></button>
+        <button type="button" className="icon" title="Refresh" aria-label="Refresh" onClick={() => { setList(null); load(); }}><RefreshCw size={12} /></button>
         {mayAdd && <button type="button" className={`btn${submitting ? ' primary' : ''}`} data-cde="submit-files-open" title="Another program's drawings and models (PDF, DXF, IFC) from this computer, issued through this queue" onClick={() => setSubmitting(!submitting)}><FilePlus2 size={13} />Submit files…</button>}
       </div>
       {submitting && <SubmitFilesForm server={server} project={project} onClose={() => setSubmitting(false)} onDone={(s) => { setSubmitting(false); setFilter('pending'); setList(null); load(); setOpen(s.id); }} />}
@@ -475,7 +475,7 @@ export function OutboxList({ server }: { server: string }) {
   useEffect(() => { setData(null); load(); }, [load]);
   return (
     <div className="cde-outbox" data-cde-outbox>
-      <p className="eyebrow">E-mail outbox <button type="button" className="icon" title="Refresh" onClick={() => { setData(null); load(); }}><RefreshCw size={12} /></button></p>
+      <p className="eyebrow">E-mail outbox <button type="button" className="icon" title="Refresh" aria-label="Refresh" onClick={() => { setData(null); load(); }}><RefreshCw size={12} /></button></p>
       <div className="cde-actions">
         <select aria-label="Show" value={status} onChange={(e) => setStatus(e.target.value as OutboxItem['status'] | '')}>
           <option value="">All</option><option value="pending">Waiting</option><option value="sent">Sent</option><option value="failed">Failed</option>

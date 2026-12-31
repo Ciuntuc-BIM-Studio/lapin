@@ -88,6 +88,24 @@ Cu **Desenează 2D-ul din Archicad pe planul fiecărui nivel** bifat, elementele
 
 Fiecare își păstrează **culoarea și grosimea peniței** și **tipul de linie** (cel mai apropiat dintre ale Lapin: continuă, întreruptă, punctată, linie-punct). **Layer-ele** din Archicad devin straturi de desen cu aceleași nume, iar fiecare element își păstrează layer-ul din Archicad în proprietăți. Curbele spline (Tapir le dă punctele, nu curba pe care Archicad o trage prin ele), etichetele cu simbol și cotele radiale, unghiulare și de nivel rămân pe dinafară și sunt numărate în raport. Ia ultima versiune din Archicad actualizează și 2D-ul pe loc, după guid-ul din Archicad, și șterge ce a fost șters.
 
+### Cum se desenează secțiunile
+
+O primire aduce cu ea și felul în care Archicad desenează pereții și plăcile tăiate, din **setul de penițe activ pentru vederile modelului** din Archicad:
+
+| Archicad | Lapin |
+|---|---|
+| Hașura de secțiune a unui material de construcție | hașura de secțiune a materialului lui (**Gestionare → Materiale → Grafică 2D**, *Secțiune*): modelul din proiect cel mai apropiat de numele hașurii, ca la hașurile 2D de mai sus (un model al proiectului cu chiar numele hașurii are întâietate; o hașură plină, plină; una goală, fără hașură); un nume care nu numește niciun model lasă hașura pe care o dă numele materialului |
+| Penița ei de prim-plan | culoarea și grosimea hașurii |
+| Penița ei de fundal | culoarea de umplere de sub hașură |
+| Orientarea hașurii | de unde pornește hașura: originea proiectului → vederea, originea elementului → elementul, potrivire pe strat → stratul |
+| Liniile de contur exterior și interior ale unui compozit | liniile de secțiune ale primului și ultimului strat din tipul de perete sau de placă (culoarea peniței, grosimea, tipul de linie) |
+| Liniile de separare ale unui compozit | liniile de separare ale straturilor (fiecare strat ia cea mai groasă dintre separările de o parte și de alta a lui: în Lapin liniile sunt pe strat, nu pe fiecare graniță) |
+| Penița liniilor de capăt ale unui strat din mijloc | linia de secțiune a acelui strat |
+
+**Setările tale au întâietate.** Un material sau un tip de perete pe care l-ai restilizat în Lapin își păstrează grafica la o primire ulterioară și la Ia ultima versiune; unul pe care nu l-ai atins urmează Archicad când i se schimbă acolo hașura sau penițele (Ia ultima versiune îl restilizează chiar dacă niciun element nu s-a schimbat). Un material pe care proiectul îl stilizase deja înainte de prima primire își păstrează stilul. **Resetează** un material (Gestionare → Materiale) și următoarea primire îl stilizează din nou după Archicad.
+
+Nu vin, pentru că Tapir nu le dă: setul de penițe al unei anumite vederi (setul propriu al unei vederi din harta vederilor: se folosește setul modelului), modelul de linii propriu al unei hașuri (Lapin desenează modelul cel mai apropiat după nume; fă un model al proiectului cu numele hașurii ca să se potrivească exact), tipurile liniilor de capăt ale straturilor, hașurile de acoperire și setările liniilor netăiate.
+
 ## Ia ultima versiune din Archicad
 
 După o primire, Lapin păstrează cu proiectul un semn al stării din Archicad (în istoricul lui, niciodată în model sau într-un commit). **Fișier → Colaborare → Ia ultima versiune din Archicad** întreabă Archicad ce s-a schimbat de la acel semn și citește doar elementele create sau modificate între timp (cu ușile și ferestrele unui perete și cu peretele unei uși sau ferestre), șterge pe cele șterse în Archicad și le actualizează pe celelalte pe loc, cu GlobalId-urile păstrate, măsurate de aceeași poartă de fidelitate ca la primire. E un singur pas de anulare. Elementele care nu s-au schimbat nu sunt atinse. Mutarea unui perete în Archicad schimbă de obicei și pereții îmbinați cu el și ferestrele din el; Lapin le citește din nou și le lasă cum sunt când nimic din ele nu s-a schimbat.

@@ -17,6 +17,8 @@ import { arcOf, isArc } from '../arc';
 import { referenceArc } from '../wallReference';
 import { xy } from '../../platform/vec';
 import { nearestLine, type Line, type Shape } from './shapes';
+import { alignCandidates, pickCandidate, type AlignCandidate, type AlignLineKind } from './alignLines';
+import { holdLines } from '../../modules/drafting/dimensionTool';
 import { cadHost, cadLog, ctrlWasHeld, frameArg, registerCommand, submit, useCad, type Step } from './session';
 import { useUi } from '../../app/store';
 import { sketchPlaneOpen } from '../sketch/sketch3d';
@@ -38,36 +40,33 @@ export function parallel(r: Line, l: Line): boolean {
   return Math.abs(u.x * v.y - u.y * v.x) / (lu * lv) <= Math.sin(ALIGN_TOLERANCE);
 }
 
-/** What an element offers to align by in this view: its lines here (a plan's modelling lines, a grid axis's or a plane's line), and a straight wall's, beam's or footing's axis and kept reference line. */
-export function elementLines(id: string): Shape[] {
-  const out: Shape[] = [...(cadHost()?.outlinesOf?.(id) ?? [])];
-  if (!cadHost()?.isPlan?.()) return out;
+/** What an element offers to align by in this view, with what each is: a plan's modelling lines (faces, edges), and a straight wall's, beam's or footing's axis, kept reference line and core faces (report 390). */
+export function elementCandidates(id: string): AlignCandidate[] {
+  const outlines = cadHost()?.outlinesOf?.(id) ?? [];
+  if (!cadHost()?.isPlan?.()) return alignCandidates(undefined, outlines);
   const n = useSession.getState().nodes.get(id);
-  if (n) {
-    const axis = arcOf(n.props);
-    if (axis && !isArc(axis)) out.push({ type: 'line', a: axis.a, b: axis.b });
-    const ref = referenceArc(n.props);
-    if (ref && !isArc(ref.arc)) out.push({ type: 'line', a: ref.arc.a, b: ref.arc.b });
-  }
-  return out;
+  const w = n?.type.startsWith('IfcWall') ? holdLines().find((l) => l.id === id) : undefined;
+  return alignCandidates(n, outlines, w ? { a: w.a, b: w.b, faces: w.faces, core: w.core, arc: w.arc } : null);
 }
+
+/** The same lines as shapes. */
+export const elementLines = (id: string): Shape[] => elementCandidates(id).map((c) => asShape(c.line));
 
 /**
  * What lies under the cursor to align by, as the click takes it (the same picks): a drafted shape's straight piece, else an
- * element's line nearest it; and what that line is (decision 1791).
+ * element's line nearest it; what that line is (decision 1791), and the element's other lines (report 390).
  */
-export function lineUnder(at: Vec2): { id: string; line: Line; kind: AlignLineKind } | null {
+export function lineUnder(at: Vec2): { id: string; line: Line; kind: AlignLineKind; others: Line[] } | null {
   const h = cadHost();
   if (!h) return null;
   const draft = h.pickDraft(at);
-  if (draft) { const l = nearestLine([draft.shape], at); return l ? { id: draft.id, line: l, kind: 'Line' } : null; }
+  if (draft) { const l = nearestLine([draft.shape], at); return l ? { id: draft.id, line: l, kind: 'Line', others: [] } : null; }
   const id = h.pickAny(at);
-  const l = id ? nearestLine(elementLines(id), at) : null;
-  return id && l ? { id, line: l, kind: lineKind(id, l) } : null;
+  const c = id ? pickCandidate(elementCandidates(id), at) : null;
+  return id && c ? { id, line: c.pick.line, kind: c.pick.kind, others: c.others.map((o) => o.line) } : null;
 }
 
-/** What a line Align takes is, as the cursor's label says it (decision 1791). */
-export type AlignLineKind = 'Wall face' | 'Wall axis' | 'Axis' | 'Reference line' | 'Grid axis' | 'Reference plane' | 'Edge' | 'Line';
+export type { AlignLineKind };
 
 /**
  * What an element's line is: a grid's axis, a reference plane, the element's axis or its kept reference line (the same line, either
@@ -90,7 +89,7 @@ export function lineKind(id: string, line: Line, nodes = useSession.getState().n
 }
 
 /** The line under the cursor, lit with what it is (decision 1791); `except`: the reference's element, which is not aligned to itself. */
-const lit = (at: Vec2, except?: string) => { const u = lineUnder(at); return u && u.id !== except ? { shapes: [asShape(u.line)], label: u.kind } : null; };
+const lit = (at: Vec2, except?: string) => { const u = lineUnder(at); return u && u.id !== except ? { shapes: [asShape(u.line)], others: u.others.map(asShape), label: u.kind } : null; };
 
 /** Whether an alignment to this reference can be locked (element.lockTo): a grid's axis (grid#tag) or a reference plane. */
 export function lockable(refId: string): boolean {
@@ -120,7 +119,7 @@ export function alignCommand(): Step | null {
     // The face, axis or line a click takes, lit before it with what it is (forum topic 421, decision 1791), not the whole element.
     highlight: (c) => lit(c),
     pick: (hit, at) => take(hit.id, nearestLine([hit.shape], at)),
-    pickElement: (id, at) => take(id, nearestLine(elementLines(id), at)),
+    pickElement: (id, at) => take(id, pickCandidate(elementCandidates(id), at)?.pick.line ?? null),
     element: () => { cadLog('Align works in a plan, a section or an elevation: pick the lines there.'); return reference(); },
     enter: () => null,
   });
@@ -157,7 +156,7 @@ export function alignCommand(): Step | null {
       preview: () => [asShape(ref)],
       highlight: (c) => lit(c, refId),
       pick: (hit, at) => go(hit.id, nearestLine([hit.shape], at), at),
-      pickElement: (id, at) => go(id, nearestLine(elementLines(id), at), at),
+      pickElement: (id, at) => go(id, pickCandidate(elementCandidates(id), at)?.pick.line ?? null, at),
       element: () => { cadLog('Align works in a plan, a section or an elevation: pick the lines there.'); return target(refId, ref, again); },
       enter: () => null,
     };

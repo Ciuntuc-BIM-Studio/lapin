@@ -118,6 +118,13 @@ public static partial class PartSketches
         var inProfile = new HashSet<string>();
         foreach (var (_, b) in bodies)
         {
+            if (FromRegions(b))
+            {
+                foreach (var r in (b["regions"] as JsonArray)!.OfType<JsonObject>())
+                    foreach (var k in (r["ids"] as JsonArray ?? []).Select(x => (string?)x).OfType<string>())
+                        inProfile.Add(k.LastIndexOf(':') is > 0 and var c ? k[..c] : k);
+                continue;
+            }
             if (Auto(b))
             {
                 foreach (var (o, hs) in AutoLoops(loops, (string?)b["shape"])) { inProfile.UnionWith(o.Ids); foreach (var h in hs) inProfile.UnionWith(h.Ids); }
@@ -161,6 +168,7 @@ public static partial class PartSketches
     /// <summary>What a body is made from on its sketch: one outline with the holes it names, or with <c>holes: "auto"</c> every one.</summary>
     internal static List<(List<Vec2> Outer, List<List<Vec2>> Holes)> Outlines(IReadOnlyList<(string Id, Shape Shape)> shapes, JsonObject body, string what)
     {
+        if (FromRegions(body)) return RegionOutlines(shapes, body, what);
         if (!Auto(body))
         {
             var (outer, holes) = ProfileLoops(shapes, (string?)body["shape"], (body["holes"] as JsonArray ?? []).Select(h => (string?)h).OfType<string>(), what);

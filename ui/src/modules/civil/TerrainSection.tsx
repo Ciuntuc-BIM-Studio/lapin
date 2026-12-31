@@ -11,6 +11,9 @@ import { MAX_POINT_GRIPS, outlinePointIndices, terrainControls, type PointGripMo
 import { formatLength, levelUnit, parseLevel } from '../../engine/unitsStore';
 import { VIEW_LEVEL_MODES, spotDatumChoice, spotDatumPatch } from '../../shell/levelDatum';
 import { SetbacksSection } from './SetbacksSection';
+import { activate } from '../../platform/modules';
+import { breakline } from './breakline';
+import { SimplifyRow, SpotLevelList } from './spotLevels';
 
 interface Legend { kind: string; area: number; bands: { key: string; label: string; color: string; area: number }[] }
 
@@ -23,6 +26,7 @@ export function TerrainSection({ node }: { node: NodeDto }) {
   const strokes = Array.isArray(node.props.sculpts) ? node.props.sculpts.length : 0;
   const spots = Array.isArray(node.props.spots) ? node.props.spots.length : 0;
   const slopes = Array.isArray(node.props.slopes) ? node.props.slopes.length : 0;
+  const breaklines = Array.isArray(node.props.breaklines) ? (node.props.breaklines as unknown[]).map((b) => (Array.isArray(b) ? b.length : 0)) : [];
   const subregions = Array.isArray(node.props.subregions) ? node.props.subregions.length : 0;
   const parcel = Array.isArray(node.props.parcel);
   const boundary = Array.isArray(node.props.boundary);
@@ -65,6 +69,7 @@ export function TerrainSection({ node }: { node: NodeDto }) {
               ? `Grips on the ${MAX_POINT_GRIPS} points nearest the 3D view's centre: move the view to reach the others.`
               : 'Drag a point\'s grip up or down in the 3D view, or click it to pick it and type its elevation.'}</div>}
           {editPoints && gripMode === 'all' && node.editable && <PickedPoints node={node} picked={picked ?? []} />}
+          {node.editable && count > 3 && <SimplifyRow node={node} />}
         </dd>
         <dt>Control cage</dt>
         <dd data-testid="terrain-cage">
@@ -91,6 +96,17 @@ export function TerrainSection({ node }: { node: NodeDto }) {
               {VIEW_LEVEL_MODES.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
             </select>
           </div>}
+          {spots > 0 && <SpotLevelList node={node} />}
+        </dd>
+        <dt title="Lines the terrain's triangles keep, a kerb or a ditch bottom: Site → Terrain → Breakline draws one">Breaklines</dt>
+        <dd data-testid="terrain-breaklines">{breaklines.length}
+          {node.editable && <> <button type="button" className="link small" data-testid="terrain-breakline-draw" onClick={() => activate(breakline)}>draw</button></>}
+          {breaklines.length > 0 && node.editable && <ul className="small" style={{ margin: '2px 0 0', paddingLeft: 14 }}>
+            {breaklines.map((n, i) => (
+              <li key={i}><span data-no-i18n>{i + 1}</span> · <span data-no-i18n>{n}</span> <span>points</span> <button type="button" className="link small" data-testid="terrain-breakline-remove"
+                onClick={() => void execute('civil.setBreakline', { id: node.id, remove: i })}>remove</button></li>
+            ))}
+          </ul>}
         </dd>
         <dt>Slope tags</dt>
         <dd>{slopes}{slopes > 0 && <> <button type="button" className="link small" onClick={() => void execute('civil.removeSlope', { id: node.id, all: true })}>clear</button></>}</dd>

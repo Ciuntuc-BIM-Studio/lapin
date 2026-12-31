@@ -121,7 +121,7 @@ public static class LapinPackage
                 file.Flush(flushToDisk: true);
             }
             if (report.Refuse is { } why && File.Exists(path)) throw new InvalidDataException(why);
-            File.Move(temp, path, overwrite: true);
+            Swap(temp, path);
             return report;
         }
         catch
@@ -130,6 +130,30 @@ public static class LapinPackage
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             throw;
         }
+    }
+
+    /// <summary>What a save keeps of the file it writes over, beside it: <c>house.lapin</c>'s previous copy is <c>house.lapin.bak</c>.</summary>
+    public const string BackupSuffix = ".bak";
+
+    /// <summary>The copy of the project's file as it was before the last save over it (<see cref="BackupSuffix"/>).</summary>
+    public static string BackupOf(string path) => path + BackupSuffix;
+
+    /// <summary>
+    /// The written file moved over the old one, the old one kept as <see cref="BackupOf"/> (audit 24.12.2026, E6): a save that writes
+    /// a wrong model never destroys the last good file. One copy, the one before the last save, replaced at each save; on Unix
+    /// a hard link, so nothing is copied. A disk where the copy cannot be kept still saves, without it.
+    /// </summary>
+    static void Swap(string temp, string path)
+    {
+        if (File.Exists(path))
+        {
+            try { File.Replace(temp, path, BackupOf(path), ignoreMetadataErrors: true); return; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or PlatformNotSupportedException)
+            {
+                if (!File.Exists(temp)) throw;
+            }
+        }
+        File.Move(temp, path, overwrite: true);
     }
 
     /// <summary>The package into a stream (a browser hands the bytes to the user to keep).</summary>

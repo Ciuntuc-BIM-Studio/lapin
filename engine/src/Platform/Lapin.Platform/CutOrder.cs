@@ -187,7 +187,7 @@ public static class CutOrder
             var materials = existing?.Attrs["materials"] is JsonObject mt ? (JsonObject)mt.DeepClone() : new JsonObject();
             foreach (var (id, v) in a["materials"] as JsonObject ?? [])
             {
-                var mat = ctx.Model.Get(id) is { Class: IfcClass.Material } x ? x : throw new CommandException($"There is no material {id}.");
+                var mat = ctx.Model.Get(id) is { Class: IfcClass.Material } x ? x : throw Refusal.Gone(id, detail: $"There is no material {id}.");
                 if (v is null) materials.Remove(id); else materials[id] = Priority(v, mat.Name);
             }
             var attrs = Kept(existing, "priorities", "materials");

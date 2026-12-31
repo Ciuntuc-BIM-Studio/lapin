@@ -13,6 +13,8 @@ namespace Lapin.Engine.Tests;
 /// Families of the user's own (docs/plan-user-extensibility.md §5.6): bodies whose corners and depths are formulas of parameters,
 /// an object's own values over the defaults, a body made only when its condition holds, turned and moved as any element, a family
 /// made from a sketch with its width and height parameters, written to IFC as the class it names; what does not read refused.
+/// Families are parts (decision 517): since the command triage of 24.12.2026 these cases run through the part commands, the
+/// family names being aliases kept for one release (CommandAliasTests).
 /// </summary>
 public sealed class FamilyTests
 {
@@ -32,9 +34,9 @@ public sealed class FamilyTests
             new JsonObject { ["name"] = "Shelf", ["plane"] = "xy", ["when"] = "HasShelf", ["offset"] = J(0, 0, "H"), ["points"] = J(J(0, 0), J("W", 0), J("W", "L"), J(0, "L")), ["depth"] = "T" }),
     };
 
-    static string Family(Fixture f, JsonObject def) => (string)f.Run("studio.createFamily", new JsonObject { ["name"] = "Bracket", ["def"] = def })!["id"]!;
+    static string Family(Fixture f, JsonObject def) => (string)f.Run("studio.createPart", new JsonObject { ["name"] = "Bracket", ["def"] = def })!["id"]!;
     static string Place(Fixture f, string family, double x = 0, double y = 0, double rotation = 0, JsonObject? values = null) =>
-        (string)f.Run("studio.placeFamily", new JsonObject { ["familyId"] = family, ["storeyId"] = f.Storey, ["at"] = J(x, y), ["rotation"] = rotation, ["values"] = values })!["id"]!;
+        (string)f.Run("studio.placePart", new JsonObject { ["typeId"] = family, ["storeyId"] = f.Storey, ["at"] = J(x, y), ["rotation"] = rotation, ["values"] = values })!["id"]!;
 
     [Fact]
     public void An_object_s_body_follows_its_family_s_formulas_and_its_own_values()
@@ -50,16 +52,16 @@ public sealed class FamilyTests
         Assert.Equal((0.4 * 0.02 + (0.3 - 0.02) * 0.02) * 0.1, volume, 9);
 
         // Its own width; a shelf when it asks for one.
-        f.Run("studio.setFamilyValues", new JsonObject { ["ids"] = J(a), ["values"] = new JsonObject { ["W"] = 0.6, ["HasShelf"] = true } });
+        f.Run("studio.setPartValues", new JsonObject { ["ids"] = J(a), ["values"] = new JsonObject { ["W"] = 0.6, ["HasShelf"] = true } });
         var g = f.Session.Geometry(a)!;
         Assert.Equal(2, g.Parts.Count);
         (min, max) = f.Bounds(a);
         Assert.Equal(0.6, max.X - min.X, 6);
         Assert.Equal(0.32, max.Z - min.Z, 6);
         // Back to the default with null.
-        f.Run("studio.setFamilyValues", new JsonObject { ["ids"] = J(a), ["values"] = new JsonObject { ["W"] = null, ["HasShelf"] = null } });
+        f.Run("studio.setPartValues", new JsonObject { ["ids"] = J(a), ["values"] = new JsonObject { ["W"] = null, ["HasShelf"] = null } });
         Assert.Single(f.Session.Geometry(a)!.Parts);
-        Assert.Throws<CommandException>(() => f.Run("studio.setFamilyValues", new JsonObject { ["ids"] = J(a), ["values"] = new JsonObject { ["Nope"] = 1 } }));
+        Assert.Throws<CommandException>(() => f.Run("studio.setPartValues", new JsonObject { ["ids"] = J(a), ["values"] = new JsonObject { ["Nope"] = 1 } }));
     }
 
     [Fact]
@@ -74,7 +76,7 @@ public sealed class FamilyTests
         Assert.Equal(1, min.Y, 6);
         f.Run("element.transform", new JsonObject { ["ids"] = J(a), ["op"] = "move", ["by"] = J(1, 0) });
         Assert.Equal(3, Args.PointOf(f.Model.Get(a)!.Attrs["at"]).X, 6);
-        Assert.Throws<CommandException>(() => f.Run("studio.deleteFamily", new JsonObject { ["id"] = fam }));
+        Assert.Throws<CommandException>(() => f.Run("studio.deletePart", new JsonObject { ["id"] = fam }));
     }
 
     [Fact]
@@ -116,10 +118,10 @@ public sealed class FamilyTests
         using var ms = new MemoryStream();
         IfcExport.Write(f.Session, ms, "family.ifc", new IfcExportOptions());
         Assert.Contains("IFCFURNISHINGELEMENT(", Encoding.UTF8.GetString(ms.ToArray()));
-        // A family file carries it to another project.
-        var text = (string)f.Session.Query("studio.exportFamily", new JsonObject { ["id"] = fam })!["text"]!;
+        // A part file carries it to another project.
+        var text = (string)f.Session.Query("studio.exportPart", new JsonObject { ["id"] = fam })!["text"]!;
         var g = F();
-        var copy = (string)g.Run("studio.importFamily", new JsonObject { ["text"] = text })!["id"]!;
+        var copy = (string)g.Run("library.import", new JsonObject { ["text"] = text })!["id"]!;
         Assert.Equal(0.4, g.Bounds(Place(g, copy)).Max.X - g.Bounds(g.Model.OfClass(Families.InstanceClass).First().Id).Min.X, 6);
     }
 }

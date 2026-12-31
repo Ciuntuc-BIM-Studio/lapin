@@ -65,7 +65,7 @@ export function FrameRows({ node }: { node: NodeDto }) {
         <dd>
           <span className="row" data-mep-in-box>
             <button type="button" className="link" data-no-i18n onClick={() => useUi.setState({ selected: [box.id], selection: box.id })}>{box.name}</button>
-            <button type="button" className="icon" title="Take out of the box" disabled={!node.editable} onClick={() => void execute('mep.takeOutDevice', { ids: [node.id] })}><X size={13} /></button>
+            <button type="button" className="icon" title="Take out of the box" aria-label="Take out of the box" disabled={!node.editable} onClick={() => void execute('mep.takeOutDevice', { ids: [node.id] })}><X size={13} /></button>
           </span>
         </dd>
       </>
@@ -89,7 +89,7 @@ export function FrameRows({ node }: { node: NodeDto }) {
             <li key={d.id}>
               <button type="button" className="link" data-no-i18n onClick={() => useUi.setState({ selected: [d.id], selection: d.id })}>{d.name}</button>
               <span className="muted small" data-no-i18n> · {d.modules} M{d.load > 0 ? ` · ${d.load} W` : ''}</span>
-              <button type="button" className="icon mini" title="Take out of the box" disabled={!node.editable} onClick={() => void execute('mep.takeOutDevice', { ids: [d.id] })}><X size={11} /></button>
+              <button type="button" className="icon mini" title="Take out of the box" aria-label="Take out of the box" disabled={!node.editable} onClick={() => void execute('mep.takeOutDevice', { ids: [d.id] })}><X size={11} /></button>
             </li>
           ))}
         </ul>

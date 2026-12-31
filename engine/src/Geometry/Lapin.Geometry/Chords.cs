@@ -57,6 +57,49 @@ public static class Chords
     }
 
     /// <summary>
+    /// Where a smooth curve <paramref name="at"/> from <paramref name="t0"/> to <paramref name="t1"/> (no corner between) is cut, by
+    /// the same rule as an arc: its bend read from <paramref name="dense"/> even pieces, each bend weighed by the <see cref="Step"/> an
+    /// arc of its radius may take, and the cuts put at equal shares of that sum, so every piece turns no more than such an arc's step
+    /// would. A circle comes out as <see cref="Count"/> even pieces, a straight curve as one. Both ends included.
+    /// </summary>
+    public static List<double> Along(Func<double, Vec3> at, double t0, double t1, int dense = 64, int min = 1)
+    {
+        dense = Math.Max(dense, 2);
+        var p = new Vec3[dense + 1];
+        for (var k = 0; k <= dense; k++) p[k] = at(t0 + (t1 - t0) * k / dense);
+        // Each inner point's bend over the step an arc of its radius may take, shared by the pieces either side (the ends take their neighbour's).
+        var m = new double[dense + 1];
+        for (var k = 1; k < dense; k++)
+        {
+            Vec3 a = p[k] - p[k - 1], b = p[k + 1] - p[k];
+            double la = a.Length, lb = b.Length;
+            if (la < 1e-15 || lb < 1e-15) continue;
+            var turn = Math.Acos(Math.Clamp(Vec3.Dot(a, b) / (la * lb), -1, 1));
+            if (turn < 1e-12) continue;
+            m[k] = turn / Step((la + lb) / 2 / turn);
+        }
+        if (dense > 1) { m[0] = m[1]; m[dense] = m[dense - 1]; }
+        var cum = new double[dense + 1];
+        for (var k = 0; k < dense; k++) cum[k + 1] = cum[k] + (m[k] + m[k + 1]) / 2;
+        var sum = cum[dense];
+        // A whisker of slack, so a circle drawn as a spline comes out with a circle's count, not one more.
+        var n = Math.Max(min, (int)Math.Ceiling(sum - 1e-2));
+        var o = new List<double>(n + 1) { t0 };
+        var j = 0;
+        for (var i = 1; i < n; i++)
+        {
+            if (!(sum > 1e-12)) { o.Add(t0 + (t1 - t0) * i / n); continue; }
+            var want = sum * i / n;
+            while (j < dense - 1 && cum[j + 1] < want) j++;
+            var seg = cum[j + 1] - cum[j];
+            var f = seg > 1e-15 ? Math.Clamp((want - cum[j]) / seg, 0, 1) : 0;
+            o.Add(t0 + (t1 - t0) * (j + f) / dense);
+        }
+        o.Add(t1);
+        return o;
+    }
+
+    /// <summary>
     /// The pieces an ellipse of semi-axes <paramref name="a"/> ≥ <paramref name="b"/> is made of over <paramref name="sweep"/>
     /// radians of its parameter: the step its major circle would take. An ellipse is that circle squeezed across its major axis, which
     /// brings every point nearer its chord, so no chord strays more than <see cref="Tolerance"/> from it either.

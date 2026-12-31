@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { initialSettings, PRESETS, presetOf, visibleTabIds, withPart, withPreset, withTab, withTabMoved, withWorkspace } from './interface';
+import {
+  initialSettings, PRESETS, presetOf, readWorkspaceFile, visibleTabIds, withNewWorkspace, withPart, withPreset, withTab, withTabMoved, withWorkspace, withWorkspaceCopied, withWorkspaceDeleted, withWorkspaceMoved,
+  withWorkspaceRenamed, workspaceFileText, workspaceIds, workspaceName,
+} from './interface';
 
 describe('the interface modes', () => {
   it('starts in Comfortable, on the desktop and the web, whatever the window, until the user chooses (decision 2620)', () => {
@@ -143,7 +146,7 @@ describe('the interface modes', () => {
 
   it('reads a workspace kept before tabs were merged with their new ids (decision 367)', () => {
     const s = initialSettings({ chosen: true, parts: PRESETS.compact, workspace: 'mine', mine: ['draft', 'finishes', 'furniture', 'sitework', 'site', 'planning', 'cost', 'view'] }, { web: false, height: 900 });
-    expect(s.mine).toEqual(['draft', 'interior', 'site', 'construction', 'view']);
+    expect(s.workspaces).toEqual([{ id: 'mine', name: 'My workspace', tabs: ['draft', 'interior', 'site', 'construction', 'view'], hidden: [] }]);
   });
 
   it('reads the tabs an older Lapin kept hidden as the user\'s own workspace', () => {
@@ -151,5 +154,88 @@ describe('the interface modes', () => {
     expect(s.workspace).toBe('mine');
     expect(shown(s)).toEqual(TABS.map((t) => t.id).filter((id) => !['site', 'mep'].includes(id)));
     expect(initialSettings(null, { web: false, height: 900 }).workspace).toBe('all');
+  });
+
+  describe('several workspaces of the user\'s own (forum topic 539)', () => {
+    const env = { web: false, height: 900 };
+    const base = () => withWorkspace(withPreset('comfortable'), 'architecture');
+
+    it('keeps the one workspace kept before as the first of them, with its id, its tabs and nothing lost', () => {
+      const s = initialSettings({ chosen: true, parts: PRESETS.compact, workspace: 'mine', mine: ['draft', 'site', 'view'] }, env);
+      expect(s.workspace).toBe('mine');
+      expect(workspaceIds(s)).toEqual(['all', 'beginner', 'architecture', 'structure', 'mep', 'site', 'drafting', 'mine']);
+      expect(workspaceName(s, 'mine')).toBe('My workspace');
+      expect(shown(s)).toEqual(['draft', 'site', 'view']);
+      // A workspace kept as "mine" with every tab but the hidden ones (before workspaces had tab lists).
+      const h = initialSettings({ chosen: true, parts: PRESETS.compact, workspace: 'mine', hiddenTabs: ['site'] }, env);
+      expect(shown(h)).toEqual(TABS.map((t) => t.id).filter((id) => id !== 'site'));
+    });
+
+    it('edits a built-in workspace into My workspace first, then a second edit of another built-in one into a new workspace', () => {
+      let s = withTab(base(), 'interior', false, TABS);
+      expect(s.workspace).toBe('mine');
+      expect(s.workspaces.map((w) => w.name)).toEqual(['My workspace']);
+      s = withWorkspace(s, 'mep');
+      s = withTab(s, 'annotate', false, TABS);
+      expect(s.workspace).not.toBe('mine');
+      expect(s.workspaces).toHaveLength(2);
+      expect(workspaceName(s, s.workspace)).toBe('MEP (mine)');
+      expect(shown(withWorkspace(s, 'mine'))).not.toContain('interior');
+      expect(shown(s)).not.toContain('annotate');
+    });
+
+    it('adds, renames, copies, moves and deletes workspaces; names stay different', () => {
+      const made = withNewWorkspace(base(), 'MEP costing', ['draft', 'construction', 'view']);
+      const id = made.id!;
+      expect(id).toMatch(/^ws-/);
+      let st = made.s;
+      expect(shown({ ...st, workspace: id })).toEqual(['draft', 'construction', 'view']);
+      st = withNewWorkspace(st, 'mep costing', ['view']).s;
+      expect(st.workspaces.map((w) => w.name)).toEqual(['MEP costing', 'mep costing 2']);
+      st = withNewWorkspace(st, 'Architecture', ['view']).s;
+      expect(st.workspaces[2].name).toBe('Architecture 2');
+      st = withWorkspaceRenamed(st, id, 'Costing');
+      expect(workspaceName(st, id)).toBe('Costing');
+      expect(withWorkspaceRenamed(st, id, '  ')).toBe(st);
+      expect(withWorkspaceRenamed(st, 'mep', 'X')).toBe(st);
+      const copy = withWorkspaceCopied(st, 'mep', TABS, 'MEP again');
+      expect(shown({ ...copy.s, workspace: copy.id! })).toEqual(['draft', 'mep', 'annotate', 'manage', 'construction', 'view']);
+      st = withWorkspaceMoved(copy.s, id, 1);
+      expect(st.workspaces.map((w) => w.id).indexOf(id)).toBe(1);
+      expect(withWorkspaceMoved(st, 'mep', 1)).toBe(st);
+      st = withWorkspaceDeleted({ ...st, workspace: id }, id);
+      expect(st.workspace).toBe('all');
+      expect(st.workspaces.some((w) => w.id === id)).toBe(false);
+    });
+
+    it('changes the tabs of the selected workspace in place, not the current one', () => {
+      let st = withNewWorkspace(withWorkspace(withPreset('comfortable'), 'all'), 'Costing', ['draft', 'view']).s;
+      const id = st.workspaces[0].id;
+      st = withTab(st, 'construction', true, TABS, id);
+      st = withTabMoved(st, 'construction', -1, TABS, id);
+      expect(st.workspace).toBe('all');
+      expect(shown({ ...st, workspace: id })).toEqual(['construction', 'draft', 'view']);
+    });
+
+    it('keeps them across a save and a read; a workspace that is gone leaves All; builtin ids and repeats are dropped', () => {
+      let st = withNewWorkspace(base(), 'A', ['draft', 'view']).s;
+      st = withWorkspace(st, st.workspaces[0].id);
+      const back = initialSettings(JSON.parse(JSON.stringify(st)), env);
+      expect(back.workspaces).toEqual(st.workspaces);
+      expect(back.workspace).toBe(st.workspace);
+      const odd = initialSettings({ chosen: true, parts: PRESETS.compact, workspace: 'ws-gone', workspaces: [{ id: 'mep', name: 'x', tabs: [] }, { id: 'ws-1', name: 'One', tabs: ['draft'] }, { id: 'ws-1', name: 'Two', tabs: [] }, 5] }, env);
+      expect(odd.workspace).toBe('all');
+      expect(odd.workspaces.map((w) => w.id)).toEqual(['ws-1']);
+    });
+
+    it('writes and reads a workspace file, merged tabs renamed and anything else refused', () => {
+      const text = workspaceFileText({ name: 'Costing', tabs: ['draft', 'cost', 'view'], kept: { hotbar: ['a'] } });
+      const f = readWorkspaceFile(text)!;
+      expect(f.name).toBe('Costing');
+      expect(f.tabs).toEqual(['draft', 'construction', 'view']);
+      expect(f.kept).toEqual({ hotbar: ['a'] });
+      expect(readWorkspaceFile('{"format":"lapin-my-tools"}')).toBeNull();
+      expect(readWorkspaceFile('nope')).toBeNull();
+    });
   });
 });

@@ -39,6 +39,67 @@ interface Described {
   cover?: number; coverSource?: 'own' | 'host' | 'settings';
   /** A bar: whether it can be cut with a lap, the stock length it is measured against, the lap it would get, and whether it is over the stock (decision 227). */
   splittable?: boolean; stockLength?: number; lap?: number; overStock?: boolean;
+  /** Across the drawing and along a spread line, as worked out now (GitHub #335, #341). */
+  across?: { count: number; mode: string }; spread?: { count: number; mode: string; length: number; step: number | null };
+}
+
+type AcrossJson = { count: number; mode: 'cover' | 'step' | 'fill'; step: number; offset?: number };
+type SpreadJson = { start: number[]; end: number[]; count: number; mode: 'cover' | 'step' | 'fill'; step: number };
+
+/**
+ * Across the drawing (decision 216): a count by the cover, a count at a step, or a step by the cover (GitHub #335), the count then worked
+ * out from the host and shown, not typed.
+ */
+function AcrossBlock({ node, d, set }: { node: NodeDto; d: Described | null; set: (args: Record<string, unknown>) => void }) {
+  const nodes = useSession((s) => s.nodes);
+  const across = (node.props.across as AcrossJson | undefined) ?? { count: 1, mode: 'cover', step: 0.05 };
+  const host = typeof node.props.host === 'string' ? nodes.get(node.props.host) : undefined;
+  const fill = across.mode === 'fill';
+  return (
+    <div data-field="rebar-across">
+    <div className="row small">
+      {fill
+        ? <span className="num" data-no-i18n title="Worked out from the host">{d?.across?.count ?? across.count}</span>
+        : <NumberField style={{ width: 44 }} value={across.count} min={1} max={200} integer onCommit={(n) => { if (n != null) set({ across: { ...across, count: n } }); }} />}
+      <span>×</span>
+      <select value={across.mode} onChange={(e) => set({ across: { ...across, mode: e.target.value as AcrossJson['mode'], step: e.target.value === 'fill' && across.mode !== 'fill' ? 0.15 : across.step } })}>
+        <option value="cover">by the cover</option><option value="step">at a step</option>
+        <option value="fill" disabled={!host}>at a step by the cover</option>
+      </select>
+      {across.mode !== 'cover' && <LengthField style={{ width: 64 }} metres={across.step} min={0.005} onCommit={(m) => { if (m != null) set({ across: { ...across, step: m } }); }} />}
+    </div>
+      {host && <p className="muted small">in <span data-no-i18n>{host.name}</span></p>}
+      {fill && <p className="muted small">The count follows the host: as many as fit between its covers at no more than this step.</p>}
+    </div>
+  );
+}
+
+/**
+ * Along a line in the drawing's plane (GitHub #341): drawn with Spread along a line, its ends dragged by their grips; by the covers at
+ * its ends (a count), a count at a step from the bar as drawn, or a step by the covers (the count from the line's length).
+ */
+function SpreadBlock({ node, d, set }: { node: NodeDto; d: Described | null; set: (args: Record<string, unknown>) => void }) {
+  const spread = node.props.spread as SpreadJson | undefined;
+  if (!spread) return <p className="muted small" data-field="rebar-spread">Spread along a line (Simple rebar → Bars) draws a line in this view for copies of the bar, such as along a wall's slanted edge.</p>;
+  const fill = spread.mode === 'fill';
+  return (
+    <div data-field="rebar-spread">
+    <div className="row small">
+      {fill
+        ? <span className="num" data-no-i18n>{d?.spread?.count ?? spread.count}</span>
+        : <NumberField style={{ width: 44 }} value={spread.count} min={1} max={200} integer onCommit={(n) => { if (n != null) set({ spread: { count: n } }); }} />}
+      <span>×</span>
+      <select value={spread.mode} onChange={(e) => set({ spread: { mode: e.target.value } })}>
+        <option value="cover">by the covers</option><option value="step">at a step</option><option value="fill">at a step by the covers</option>
+      </select>
+      {spread.mode !== 'cover' && <LengthField style={{ width: 64 }} metres={spread.step} min={0.005} onCommit={(m) => { if (m != null) set({ spread: { step: m } }); }} />}
+    </div>
+    <div className="row small">
+      {d?.spread && <span className="muted small"><span>Length</span><span data-no-i18n>: {lengthText(d.spread.length)}</span></span>}
+      <button type="button" className="link small" data-action="rebar-spread-remove" onClick={() => set({ spread: null })}>Remove</button>
+    </div>
+    </div>
+  );
 }
 
 /** What the engine says of the bar now: lengths, mass, bend radius. */
@@ -190,7 +251,6 @@ function SplitBlock({ node, d }: { node: NodeDto; d: Described }) {
 
 export function RebarSection({ node }: { node: NodeDto }) {
   const catalog = useRebarCatalog();
-  const nodes = useSession((s) => s.nodes);
   const d = useDescribed(node.id);
   const rules = useRebarRules();
   const lib = useShapeLibrary();
@@ -245,21 +305,9 @@ export function RebarSection({ node }: { node: NodeDto }) {
         <span className="muted small">along y</span>
       </div>
       <p className="eyebrow">Across the drawing</p>
-      {(() => {
-        const across = (node.props.across as { count: number; mode: 'cover' | 'step'; step: number } | undefined) ?? { count: 1, mode: 'cover', step: 0.05 };
-        const host = typeof node.props.host === 'string' ? nodes.get(node.props.host) : undefined;
-        return (
-          <div className="row small" data-field="rebar-across">
-            <NumberField style={{ width: 44 }} value={across.count} min={1} max={40} integer onCommit={(n) => { if (n != null) set({ across: { ...across, count: n } }); }} />
-            <span>×</span>
-            <select value={across.mode} onChange={(e) => set({ across: { ...across, mode: e.target.value as 'cover' | 'step' } })}>
-              <option value="cover">by the cover</option><option value="step">at a step</option>
-            </select>
-            {across.mode === 'step' && <LengthField style={{ width: 64 }} metres={across.step} min={0.005} onCommit={(m) => { if (m != null) set({ across: { ...across, step: m } }); }} />}
-            {host && <span className="muted small">in <span data-no-i18n>{host.name}</span></span>}
-          </div>
-        );
-      })()}
+      <AcrossBlock node={node} d={d} set={set} />
+      <p className="eyebrow">Along a line</p>
+      <SpreadBlock node={node} d={d} set={set} />
       {d && (
         <dl className="fields" data-field="rebar-describe">
           <dt>Label</dt><dd><span data-no-i18n>{d.label}</span></dd>

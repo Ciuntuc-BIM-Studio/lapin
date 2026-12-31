@@ -5,6 +5,7 @@ using Lapin.Host;
 using Lapin.Ifc;
 using Lapin.Model;
 using Lapin.Platform;
+using Xunit.Abstractions;
 
 namespace Lapin.Engine.Tests;
 
@@ -460,16 +461,17 @@ public class UnitBoundaryTests : IDisposable
         Assert.Equal(door.Id, Assert.Single(Carried(g, RoomOf(g, twin, key))).Id);
     }
 
-    [Fact]
-    public void A_block_of_many_flats_follows_an_edit_in_reasonable_time()
+    sealed record ManyFlats(Fixture F, string South, string Partition, string Stub, string Component);
+
+    /// <summary>A row of flats 8 m wide, each a partition, a stub and a room with its door: a type made of the first, copied to the rest.</summary>
+    static ManyFlats Flats(int count)
     {
         var f = new Fixture(new ArchitectureModule());
         var facade = f.Type("Facade 30", ("Brick", 0.3, true));
         var inner = f.Type("Partition 10", ("Brick", 0.1, true));
-        const int Flats = 60;
-        var south = f.Wall(0, 0, 8 * Flats, 0, facade);
-        f.Wall(8 * Flats, 6, 0, 6, facade);
-        for (var i = 0; i <= Flats; i++) f.Wall(8 * i, 0, 8 * i, 6, facade);
+        var south = f.Wall(0, 0, 8 * count, 0, facade);
+        f.Wall(8 * count, 6, 0, 6, facade);
+        for (var i = 0; i <= count; i++) f.Wall(8 * i, 0, 8 * i, 6, facade);
         var partition = f.Wall(4, 0, 4, 6, inner);
         var stub = f.Wall(4, 3, 8, 3, inner);
         var room = (string)f.Run("architecture.addRoom", new JsonObject { ["storeyId"] = f.Storey, ["x"] = 2, ["y"] = 3 })!["id"]!;
@@ -477,21 +479,44 @@ public class UnitBoundaryTests : IDisposable
             .Select(s => s!.AsObject()).First(s => (double)s["a"]![1]! < 1 && (double)s["b"]![1]! < 1)["index"]!.GetValue<int>();
         f.Run("architecture.setRoomOpenings", new JsonObject { ["id"] = room, ["on"] = true, ["items"] = new JsonArray(new JsonObject { ["key"] = "in", ["kind"] = "door", ["side"] = side }) });
         var made = f.Run("component.make", new JsonObject { ["ids"] = Ids(partition, stub, room), ["kind"] = "unit" })!;
-        var group = (string)made["id"]!;
-        var copying = System.Diagnostics.Stopwatch.StartNew();
-        for (var i = 1; i < Flats; i++) CopyBy(f, group, 8 * i);
-        copying.Stop();
-        Assert.Equal(Flats, Components.Instances(f.Model, (string)made["component"]!).Count());
-        Assert.Equal(Flats, RoomDoors(f).Count);
-        Assert.All(Components.Instances(f.Model, (string)made["component"]!), g => Assert.Equal(2, Stops(f, Members(f, g.Id).Single(e => e.Str(Components.MemberKey) == Key(f, partition)).Id).Count));
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        f.Run("element.update", new JsonObject { ["id"] = stub, ["attrs"] = new JsonObject { ["height"] = 2.5 } });
-        clock.Stop();
-        var wall = System.Diagnostics.Stopwatch.StartNew();
-        f.Run("element.update", new JsonObject { ["id"] = south, ["attrs"] = new JsonObject { ["height"] = 3.1 } });
-        wall.Stop();
-        Console.WriteLine($"{Flats} flats: copying {copying.ElapsedMilliseconds} ms, one wall carried {clock.ElapsedMilliseconds} ms, a building wall edited {wall.ElapsedMilliseconds} ms");
-        Assert.True(clock.ElapsedMilliseconds < 30_000, $"{clock.ElapsedMilliseconds} ms");
+        for (var i = 1; i < count; i++) CopyBy(f, (string)made["id"]!, 8 * i);
+        return new ManyFlats(f, south, partition, stub, (string)made["component"]!);
+    }
+
+    /// <summary>The stub 10 mm higher than it was, so every call is an edit carried to every flat.</summary>
+    static void RaiseStub(ManyFlats b) =>
+        b.F.Run("element.update", new JsonObject { ["id"] = b.Stub, ["attrs"] = new JsonObject { ["height"] = b.F.Model.Get(b.Stub)!.Num("height") + 0.01 } });
+
+    /// <summary>
+    /// A block of flats follows an edit of their type in reasonable time (decision 443). Checked by how the time grows, not by a
+    /// limit in seconds, which a slower runner breaks with nothing wrong (#81): the edit carried to 60 flats against the same edit carried to 15, timed in the
+    /// same run, each at its best of three, apart from the parallel tests (<see cref="Scaling.Serial"/>). The time grows with
+    /// about the square of the flats (17× for four times the flats), so the limit, 32, lies between that and the cube (64). Not
+    /// seen: a slowdown that is the same at both sizes, or a cubic part too small beside the rest to nearly double the ratio.
+    /// </summary>
+    [Collection(Scaling.Serial)]
+    public sealed class Timing(ITestOutputHelper output)
+    {
+        [Fact]
+        public void A_block_of_many_flats_follows_an_edit_in_reasonable_time()
+        {
+            const int few = 15, many = 60;
+            var (small, large) = (Flats(few), Flats(many));
+            var f = large.F;
+            IEnumerable<Entity> Block() => Components.Instances(f.Model, large.Component);
+            void EveryPartitionStopsInBothFacades() => Assert.All(Block(), g => Assert.Equal(2, Stops(f, Twin(f, g.Id, Key(f, large.Partition)).Id).Count));
+            Assert.Equal(many, Block().Count());
+            Assert.Equal(many, RoomDoors(f).Count);
+            EveryPartitionStopsInBothFacades();
+            var best = Scaling.Best(3, () => RaiseStub(small), () => RaiseStub(large));
+            var ratio = best[1] / best[0];
+            output.WriteLine($"an edit carried to {few} flats {best[0]:0} ms, to {many} flats {best[1]:0} ms, ratio {ratio:0.00}");
+            Assert.True(ratio < 32, $"an edit took {best[1]:0} ms in {many} flats, {ratio:0.0}× the {best[0]:0} ms in {few}");
+            var height = f.Model.Get(large.Stub)!.Num("height");
+            Assert.All(Block(), g => Assert.Equal(height, Twin(f, g.Id, Key(f, large.Stub)).Num("height"), 6));
+            f.Run("element.update", new JsonObject { ["id"] = large.South, ["attrs"] = new JsonObject { ["height"] = 3.1 } });
+            EveryPartitionStopsInBothFacades();
+        }
     }
 
     [Fact]

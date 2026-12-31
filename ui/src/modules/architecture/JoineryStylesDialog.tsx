@@ -19,6 +19,7 @@ import { SymbolPicker, useSymbolList } from '../core/symbols/SlotPicker';
 import { PendingDialog } from '../core/PendingDialog';
 import { openTypeDialog, typeToEdit } from '../../shell/typeToEdit';
 import { Strokes, type Drawing } from './JoineryDialog';
+import { DialogFooter } from '../../shell/Dialog';
 import {
   CATEGORY_LABELS, MODE_LABELS, classLabel, familiesIn, familyOf, geometryOffer, lodLabel, reclassified, shows, useJoineryTaxonomy, withLod,
   type JoineryClass, type Mismatch, type PlanSymbol, type Representations,
@@ -112,7 +113,7 @@ export function JoineryStylesDialog() {
       <div className="dialog wide fixed joinery-styles">
         <header className="dialog-head">
           <span className="panel-title">Door and window styles</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <div className="type-list">
@@ -191,7 +192,7 @@ export function JoineryStylesDialog() {
                       <label key={l} className="check"><input type="checkbox" data-lod={l} checked={(p.lods ?? []).includes(l)} onChange={(e) => setPlan(withLod(plan, i, l, e.target.checked))} />{lodLabel(l)}</label>
                     ))}</span>
                     <label className="check" title="Stretched along the wall to the opening's width"><input type="checkbox" checked={Boolean(p.fit)} onChange={(e) => setPlan(plan.map((x, j) => j === i ? { ...x, fit: e.target.checked } : x))} />Fit to width</label>
-                    <button type="button" className="icon" title="Remove" onClick={() => setPlan(plan.filter((_, j) => j !== i))}><Trash2 size={13} /></button>
+                    <button type="button" className="icon" title="Remove" aria-label="Remove" onClick={() => setPlan(plan.filter((_, j) => j !== i))}><Trash2 size={13} /></button>
                   </div>
                 ))}
                 <button type="button" className="btn small" data-action="style-add-plan-symbol" onClick={() => setPlan([...plan, { name: `Symbol ${plan.length + 1}`, symbol: null, lods: [], fit: false }])}><Plus size={12} /> Add plan symbol</button>
@@ -211,12 +212,13 @@ export function JoineryStylesDialog() {
             </div>
           ) : <div className="joinery-edit muted">Pick a door or window type.</div>}
         </div>
-        <footer className="dialog-foot">
-          <button type="button" className="btn" data-action="style-edit-geometry" disabled={!picked} onClick={() => openTypeDialog('joinery', picked)}><Pencil size={13} /> Edit geometry…</button>
+        <DialogFooter mode="commit"
+          cancel={{ onClick: close, label: 'Close' }}
+          primary={{ label: 'Apply', 'data-action': 'style-apply', disabled: !picked || busy, onClick: () => void apply() }}
+          extra={<>
+<button type="button" className="btn" data-action="style-edit-geometry" disabled={!picked} onClick={() => openTypeDialog('joinery', picked)}><Pencil size={13} /> Edit geometry…</button>
           <span className="spacer" />
-          <button type="button" className="btn" onClick={close}>Close</button>
-          <button type="button" className="btn primary" data-action="style-apply" disabled={!picked || busy} onClick={() => void apply()}>Apply</button>
-        </footer>
+</>} />
       </div>
     </div>
   );

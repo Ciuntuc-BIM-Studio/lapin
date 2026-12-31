@@ -67,7 +67,7 @@ def merge(info: dict, served: dict | None) -> dict:
 class Entry:
     """One command or query as a Python call: its engine name, kind, label and arguments (engine name → type)."""
 
-    __slots__ = ("name", "kind", "label", "module", "args", "notes", "returns", "py")
+    __slots__ = ("name", "kind", "label", "module", "args", "notes", "description", "returns", "use", "py")
 
     def __init__(self, raw: dict, kind: str):
         self.name: str = raw["name"]
@@ -77,8 +77,11 @@ class Entry:
         self.args: dict[str, str | None] = {a["name"]: a.get("type") for a in raw.get("args") or []}
         # What the catalogue says of an argument its name and type cannot (a roof's attrs.layers): engine name → note.
         self.notes: dict[str, str] = {a["name"]: a["doc"] for a in raw.get("args") or [] if a.get("doc")}
-        # What it gives back, where the engine's source says (``// catalogue returns: …``).
+        # What it does and gives back, where the engine's source says (``// catalogue description: …``, ``// catalogue returns: …``).
+        self.description: str | None = raw.get("description")
         self.returns: str | None = raw.get("returns")
+        # An old name kept for one release: the name to call instead.
+        self.use: str | None = raw.get("use") if raw.get("deprecated") else None
         # The Python name of each argument → the engine's.
         self.py: dict[str, str] = {}
         for a in self.args:
@@ -97,6 +100,10 @@ class Entry:
     def doc(self) -> str:
         what = "query" if self.kind == "query" else "command"
         head = f"{self.label} ({what} {self.name})." if self.label else f"The {what} {self.name}."
+        if self.use:
+            head = f"Deprecated: use {self.use}. " + head
+        if self.description:
+            head += f"\n\n{self.description}"
         tail = f"\n\nReturns: {self.returns}" if self.returns else ""
         if not self.args:
             return head + tail

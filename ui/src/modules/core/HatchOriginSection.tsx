@@ -1,7 +1,9 @@
 /**
  * The properties panel's hatch origin row: u and v of where the element's hatches start, and the way back (docs/plan-material-graphics.md,
  * stage 1). A room's (report #183) is where its floor finish hatch starts in plan, x and y from the lowest left corner of its bounds,
- * with a button that puts it on the room's lowest left corner as the plan in front shows it.
+ * with a button that puts it on the room's lowest left corner as the plan in front shows it. Any other element's textures start at its
+ * hatch origin in 3D, the exports and the render while linked (forum topic 660, decision 5080): a checkbox keeps them apart, and
+ * Align texture to hatch links again the ones kept apart.
  */
 
 import { RotateCcw } from 'lucide-react';
@@ -9,7 +11,7 @@ import { execute, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
 import { useUi } from '../../app/store';
 import { LengthCell } from '../../shell/cells';
-import { cornerArgs, hatchOriginOf, setOriginArgs, withCoordinate } from './hatchOrigin';
+import { cornerArgs, hatchOriginOf, setOriginArgs, textureApart, textureFollowsHatch, withCoordinate } from './hatchOrigin';
 
 export function HatchOriginSection({ node }: { node: NodeDto }) {
   const origin = hatchOriginOf(node);
@@ -42,6 +44,19 @@ export function HatchOriginSection({ node }: { node: NodeDto }) {
             aria-label="Reset the hatch origin" onClick={() => send(null)}><RotateCcw size={11} /></button>
         ) : <span className="muted small"> automatic</span>}
       </dd>
+      {!room && (
+        <>
+          <dt title="While ticked, the element's textures start at its hatch origin in the 3D view, the exports and the render, so bricks and tiles start at the same point as in the elevation. Setting the texture's origin then moves the hatch origin too">Texture follows the hatch</dt>
+          <dd>
+            <input type="checkbox" data-field="texture-follows-hatch" checked={textureFollowsHatch(node)}
+              onChange={(e) => void execute('element.setTextureMap', { ...(ids.length === 1 ? { id: ids[0] } : { ids }), followHatch: e.target.checked ? null : false })} />
+            {textureApart(node) && (
+              <button type="button" className="mini" data-action="align-texture-to-hatch" title="Start this element's textures where its hatch starts: every layer follows the hatch origin again, its own texture origins dropped (projection and rotation kept)"
+                onClick={() => void execute('element.alignTextureToHatch', ids.length === 1 ? { id: ids[0] } : { ids })}>Align texture to hatch</button>
+            )}
+          </dd>
+        </>
+      )}
       {room && (
         <dd>
           <button type="button" className="mini" data-action="hatch-origin-corner" title="Start the floor finish hatch at the room's lowest left corner, as this view shows it"

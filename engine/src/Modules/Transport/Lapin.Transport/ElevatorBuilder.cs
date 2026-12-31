@@ -38,6 +38,31 @@ public sealed partial class ElevatorLayout
     /// <summary>The material of the shaft's walls: the core of its wall type, else concrete (glass for a glass shaft).</summary>
     public required string? WallMaterial { get; init; }
 
+    /// <summary>The doors' panels (thick, and one behind the next on their sill's grooves), the landing door's inset in the shaft (its hanger and sill), the car door's off the car's front wall (its operator): with the sill gap a two-panel side door's zone is 290 mm, as makers' shafts have it (decision 4901).</summary>
+    public const double PanelThick = 0.03, PanelStep = 0.05, LandingInset = 0.03, CarDoorGap = 0.03;
+    /// <summary>Between the landing door's panels and the car door's: the sill gap (EN 81-20 5.3.4: 35 mm at most).</summary>
+    public const double SillGap = 0.03;
+    /// <summary>The car's walls.</summary>
+    public const double CarWall = 0.04;
+    /// <summary>How deep a door's stacked panels are.</summary>
+    public double PackDepth => Spec.PackDepth;
+
+    /// <summary>
+    /// What the shaft's size says (in-app report #389): narrower or shallower than the car and its drive's clearances need (a
+    /// maker's own sizes may be smaller: their data decide), or a through car's back doors away from their landings.
+    /// </summary>
+    public List<string> ShaftChecks()
+    {
+        var o = new List<string>();
+        if (Spec.Vacuum) return o;
+        var (dw, dd) = (Spec.DerivedShaftWidth, Spec.DerivedShaftDepth);
+        if (Wi < dw - 1e-6) o.Add($"The shaft is {Numbers.Mm(Wi)} mm wide: the car, its drive's clearances (the counterweight's or the jack's zone, the guide rails) and the landing doors' panels need {Numbers.Mm(dw)} mm.");
+        if (Di < dd - 1e-6) o.Add($"The shaft is {Numbers.Mm(Di)} mm deep: the car, its doors and the clearance behind it need {Numbers.Mm(dd)} mm.");
+        if (Spec.Through && Di > Spec.CabinDepth + 2 * Spec.DoorZone + 1e-3)
+            o.Add($"A through car stands at its front doors: its back doors are {Numbers.Mm(Di - Spec.CabinDepth - 2 * Spec.DoorZone)} mm further from the back landing doors than the sill gap.");
+        return o;
+    }
+
     public double ZB => Stops[0].Z;
     public double ZT => Stops[^1].Z;
     public double Travel => ZT - ZB;
@@ -144,16 +169,21 @@ public sealed partial class ElevatorLayout
         t = Math.Max(0.03, t);
         if (spec.Vacuum) return ResolveVacuum(m, spec, at, e.Num("rotation"), stops);
 
-        var (side, zone, front, back) = spec.Clearances;
+        var (side, zone, _, _) = spec.Clearances;
         var cw = spec.Counterweight;
-        if (spec.Through) back = front;
-        var w = spec.CabinWidth + (cw == "back" ? 2 * side : side + zone);
-        var d = spec.CabinDepth + front + (cw == "back" ? zone : back);
-        var wi = Math.Max(w, spec.DoorWallNeed + 0.1);
-        // The car between its clearances, in the middle of what the doors widened.
+        // The shaft: its own size (a maker's), else the car's with its drive's clearances (in-app report #389).
+        var (wi, d) = (spec.ShaftWidth, spec.ShaftDepth);
+        if (wi < spec.LeastShaftWidth - 1e-6 || d < spec.LeastShaftDepth - 1e-6)
+        {
+            problem = $"The car does not fit in the shaft: with its walls and doors it needs at least {Numbers.Mm(spec.LeastShaftWidth)} × {Numbers.Mm(spec.LeastShaftDepth)} mm clear; the shaft is {Numbers.Mm(wi)} × {Numbers.Mm(d)} mm.";
+            return null;
+        }
+        // The car between its clearances, in the middle of what the doors widened, its walls inside the shaft's.
         var (xa, xb) = (cw == "left" ? -wi / 2 + zone : -wi / 2 + side, cw == "right" ? wi / 2 - zone : wi / 2 - side);
-        var cx = (xa + xb) / 2;
-        var cy0 = -d / 2 + front;
+        var reach = wi / 2 - CarWall - spec.CabinWidth / 2;
+        var cx = Math.Clamp((xa + xb) / 2, -reach, reach);
+        // The car at its landing doors, whatever the shaft's depth: the door zone from the front, the rest behind it.
+        var cy0 = -d / 2 + spec.DoorZone;
         var dw = Math.Min(spec.DoorWidth, spec.CabinWidth);
         return new ElevatorLayout
         {
@@ -188,13 +218,13 @@ public sealed partial class ElevatorLayout
 
     static void Add(List<Solid> into, Solid? s) { if (s != null) into.Add(s); }
 
-    /// <summary>The landing doors' panels closed in the shaft's front (or back) wall at a stop: a centre door's halves, a side door's panels telescoped one behind the other.</summary>
+    /// <summary>A door's panels closed at a stop from <paramref name="inset"/>, stacked towards −y when <paramref name="back"/> (a landing door in the back wall, a car door in front of the car), else +y: a centre door's halves, a side door's panels telescoped one behind the other.</summary>
     void DoorPanels(List<Solid> into, double z, bool back, double inset, string tag)
     {
         var s = Spec;
         var h = s.DoorHeight;
         var n = s.DoorPanels;
-        const double thick = 0.03, step = 0.035;
+        const double thick = PanelThick, step = PanelStep;
         double Y(int i) => back ? inset - i * step : inset + i * step;
         if (s.DoorOpening == "centre")
         {
@@ -283,15 +313,16 @@ public sealed partial class ElevatorLayout
         if (glass.Count > 0) o.Add(("cabinGlass", "Car glass", glass, "glass"));
 
         var carDoors = new List<Solid>();
-        DoorPanels(carDoors, zb, false, Cy0 - cwall - 0.045, "carDoor");
-        if (s.Through) DoorPanels(carDoors, zb, true, Cy1 + cwall + 0.045, "carDoor");
+        // The car door's panels in front of the car's wall, stacked towards the landing door (report #389: one sill gap from it).
+        DoorPanels(carDoors, zb, true, Cy0 - CarWall - CarDoorGap, "carDoor");
+        if (s.Through) DoorPanels(carDoors, zb, false, Cy1 + CarWall + CarDoorGap, "carDoor");
         o.Add(("carDoors", "Car doors", carDoors, "doors"));
 
         var landing = new List<Solid>();
         foreach (var stop in served)
         {
-            DoorPanels(landing, stop.Z, false, y0 + 0.005, "landingDoor");
-            if (s.Through) DoorPanels(landing, stop.Z, true, y1 - 0.005, "landingDoor");
+            DoorPanels(landing, stop.Z, false, y0 + LandingInset, "landingDoor");
+            if (s.Through) DoorPanels(landing, stop.Z, true, y1 - LandingInset, "landingDoor");
         }
         o.Add(("landingDoors", "Landing doors", landing, "doors"));
 
@@ -350,10 +381,11 @@ public sealed partial class ElevatorLayout
         {
             var y = back ? Di / 2 : -Di / 2;
             var dir = back ? -1 : 1;
-            const double thick = 0.03, step = 0.035;
+            const double thick = PanelThick, step = PanelStep;
             var n = s.DoorPanels;
             // The landing door's panels just inside the shaft, the car door's in front of the car.
-            foreach (var (baseY, sign) in new[] { (y + dir * 0.005, dir), (back ? cy1 + 0.045 : cy0 - 0.045, dir) })
+            // The car door's stacked towards its landing door, off the car's wall (report #389).
+            foreach (var (baseY, sign) in new[] { (y + dir * LandingInset, dir), (back ? Cy1 + CarWall + CarDoorGap : Cy0 - CarWall - CarDoorGap, -dir) })
             {
                 if (s.DoorOpening == "centre")
                 {

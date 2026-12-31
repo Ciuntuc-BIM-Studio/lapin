@@ -6,7 +6,7 @@
 
 export interface GoverningDto { key: string; name: string; clause: string; combination: string; combinationName: string; utilisation: number }
 /** One axis' buckling length (docs/plan-fem.md §14.24): the one used (m), where it came from, and both candidates. */
-export interface LengthAxisDto { used: number; source: 'given' | 'k' | 'alpha' | string; how: string; kL: number; alpha?: number | null; alphaCr?: number | null; mode?: number | null }
+export interface LengthAxisDto { used: number | null; source: 'given' | 'k' | 'restraints' | 'alpha' | string; how: string; kL: number; alpha?: number | null; alphaCr?: number | null; mode?: number | null }
 export interface LengthsDto { fromAlpha: boolean; informative: boolean; combination?: string; combinationName?: string; y: LengthAxisDto; z: LengthAxisDto }
 export interface CheckedDto {
   id: string; sourceId: string; name: string; material: string; grade?: string; kind: string; storeyId?: string | null;
@@ -33,6 +33,8 @@ export interface ChecksDto {
   ok: boolean; indicative: boolean; ms?: number; members: CheckedDto[]; surfaces: SurfaceCheckedDto[]; walls: CheckedDto[]; notes: string[];
   /** The pad and strip footings (EN 1992-1-1 9.8.2); none from an older engine. */
   footings?: CheckedDto[];
+  /** EN 1992-1-1 5.8.3.3 in X and in Y, for a building with concrete walls; none from an older engine. */
+  globalSecondOrder?: SwayDto[];
   /** The standards the run took for concrete and steel. */
   standards?: { concrete: DesignStandardDto; steel: DesignStandardDto };
   /** What a module's walls must carry wherever they are shown (the experimental earth module's notice); none from an older engine. */
@@ -46,11 +48,42 @@ export interface CheckLineDto {
   key: string; name: string; clause: string; utilisation: number | null; ok: boolean; done?: boolean;
   combination?: string; combinationName?: string; x?: number; values?: CheckValueDto[]; note?: string;
 }
+/** Whether the building's global second-order effects may be ignored along one plan direction (eq. 5.18). */
+export interface SwayDto extends CheckLineDto { direction: 'X' | 'Y' }
+export type SwayVerdict = 'May be ignored' | 'May not be ignored' | 'Not verified';
+export interface SwayRow { direction: 'X' | 'Y'; load: string; limit: string; limitUncracked: string; storeys: string; height: string; stiffness: string; utilisation: number | null; verdict: SwayVerdict }
+
+/** The rows as the table writes them: kN, m and MN·m², a dash where a row not verified has no value. */
+export function swayRows(rows: readonly SwayDto[]): SwayRow[] {
+  return rows.map((r) => {
+    const value = (name: string, digits: number): string => num(r.values?.find((v) => v.name === name)?.value, digits);
+    const done = r.done !== false;
+    return {
+      direction: r.direction, load: value('FV,Ed', 0), limit: value('FV,lim', 0), limitUncracked: value('FV,lim uncracked', 0),
+      storeys: value('ns', 0), height: value('L', 2), stiffness: value('ΣEcdIc', 0),
+      utilisation: done ? r.utilisation : null, verdict: !done ? 'Not verified' : r.ok ? 'May be ignored' : 'May not be ignored',
+    };
+  });
+}
+
 export interface BarReinforcementDto { bottom?: number; top?: number; total?: number; stirrups?: number; side?: number; unit?: string }
 /** A footing's bottom steel each way (cm², whole bars of the project's diameter): a strip's is across it, per metre of its run. */
 export interface FootingReinforcementDto { asL: number; asB: number; barsL: number; barsB: number; unit?: string }
 export interface ElementCheckDto extends CheckedDto {
   checks: CheckLineDto[]; notes?: string[]; reinforcement?: BarReinforcementDto | ReinforcementLayersDto | FootingReinforcementDto | null;
+  /** A flat slab's virtual frames (a level concrete slab on columns, not a two-way slab on beams). */
+  frames?: FlatSlabFramesDto | null;
+}
+/** One strip of a virtual frame's section: its width (m), moment (kN·m/m) and steel (cm²/m). */
+export interface FrameStripDto { width: number; m: number; as: number }
+/** A support (numbered from 1) or the span after it: the total moment (kN·m), the strips', and at interior supports the steel over the column (cm²/m) within halfWidth (m) of its line; limit/over: what an edge column takes (kN·m). */
+export interface FrameSectionDto {
+  kind: 'exterior' | 'interior' | 'span'; support: number; total: number; column: FrameStripDto; middle: FrameStripDto;
+  concentrated: number | null; halfWidth: number | null; limit: number | null; over: number | null;
+}
+export interface FlatSlabFramesDto {
+  p: number; combination: string; combinationName: string; spanish: boolean; walls: boolean; unevenSpans: boolean; reason: 'grid' | null;
+  frames: { axis: 'x' | 'y'; line: number; lines: number; width: number; spans: number[]; sections: FrameSectionDto[] }[];
 }
 export interface ElementChecksDto { id: string; indicative: boolean; members: ElementCheckDto[]; surfaces: ElementCheckDto[]; walls: ElementCheckDto[]; footings?: ElementCheckDto[] }
 
@@ -76,13 +109,17 @@ export interface DesignOptionsDto {
   project: Record<string, number | string> | null;
   /** The steel the project's bars take, and the fyk the rules give it (Pa; null: none known), for "fyk from the bars' steel". */
   steel?: string; steelFyk?: number | null;
-  defaults: { serviceClass: number; cover: number; footingCover: number; bar: number; stirrup: number; fyk: number; fvk0: number; gammaM: number; gammaC: number; gammaS: number; alphaCc: number; gammaM0: number; gammaM1: number; gammaM2: number; gammaMSeismic: number; timberInst: number; timberFin: number; steelInteraction?: string; snowDuration?: string; bucklingLengths?: string; concreteNdp?: string; steelNdp?: string; timberNdp?: string; concreteStandard?: string; steelStandard?: string; exposureClass?: string };
+  defaults: { serviceClass: number; cover: number; footingCover: number; fireResistance: number; bar: number; stirrup: number; fyk: number; fvk0: number; gammaM: number; gammaC: number; gammaS: number; alphaCc: number; gammaM0: number; gammaM1: number; gammaM2: number; gammaMSeismic: number; timberInst: number; timberFin: number; workingLife?: number; aggregate?: number; coverDurability?: number; coverFrom?: string; coverControl?: string; concreteQuality?: string; steelInteraction?: string; snowDuration?: string; bucklingLengths?: string; bracing?: string; concreteNdp?: string; steelNdp?: string; timberNdp?: string; concreteStandard?: string; steelStandard?: string; exposureClass?: string };
   /** The standards a project may take, each material's Eurocode first (the default). */
   standards?: DesignStandardDto[];
   systems: string[];
   bucklingLengths?: string[];
+  /** Whether a concrete column is braced, for its effective length (EN 1992-1-1 5.8.3.2): auto, braced or unbraced. */
+  bracing?: string[];
   /** The concrete exposure classes a project may name: the crack-width limit wmax is read by them (EN 1992-1-1 Table 7.1N). */
   exposureClass?: string[];
+  /** Where the concrete cover comes from (the project's cover, or EN 1992-1-1 4.4.1's), the execution control that sets Δcdev and the concrete's quality control (Table 4.3N). */
+  coverFrom?: string[]; coverControl?: string[]; concreteQuality?: string[];
   /** The concrete NDP profiles a project may name: the recommended one, its rule pack's, then the code's (§12.13). */
   concreteNdp?: string[];
   /** The profile a project takes when it names none (the engine's own values); the list's empty choice says so. */
@@ -101,9 +138,9 @@ export function formatLength(v: number | null | undefined): string {
   return v == null || !Number.isFinite(v) ? '–' : v.toFixed(2);
 }
 
-/** The small marker of where a used length came from: "αcr", "k" or "given". */
+/** The small marker of where a used length came from: "αcr", "5.8.3.2" (the end restraints), "k" or "given". */
 export function lengthSource(a: Pick<LengthAxisDto, 'source'>): string {
-  return a.source === 'alpha' ? 'αcr' : a.source === 'given' ? 'given' : 'k';
+  return a.source === 'alpha' ? 'αcr' : a.source === 'restraints' ? '5.8.3.2' : a.source === 'given' ? 'given' : 'k';
 }
 
 /** One axis as the tooltip tells it: k·L, the αcr one (with αcr and the mode), the one used and why. */
@@ -172,11 +209,14 @@ export interface ElementRow {
   standard?: string;
 }
 
-/** Pieces of the analytical model share their element's id (sourceId): one row an element, its worst piece's utilisation, the worst first, the unchecked last. */
+/** Pieces of the analytical model share their element's id (sourceId): one row an element, its worst piece's utilisation, the worst
+ * first, the unchecked last. A concrete column's piece with no axial check leaves its element unchecked, unless another piece fails. */
 export function groupBySource(members: readonly CheckedDto[]): ElementRow[] {
   const by = new Map<string, ElementRow>();
+  const open = new Map<string, CheckedDto>();
   for (const m of members) {
     const u = isChecked(m) ? m.utilisation : null;
+    if (m.done === false && m.governing?.key === 'concrete.column') open.set(m.sourceId, m);
     const row = by.get(m.sourceId);
     if (!row) {
       by.set(m.sourceId, { sourceId: m.sourceId, name: m.name, material: m.material, grade: m.grade ?? '', kind: m.kind, storeyId: m.storeyId ?? null, pieces: 1, utilisation: u, ok: m.ok, governing: m.governing ?? null, lengths: m.lengths ?? null, standard: m.standard ?? undefined });
@@ -186,6 +226,14 @@ export function groupBySource(members: readonly CheckedDto[]): ElementRow[] {
     row.ok = row.ok && m.ok;
     if (u !== null && (row.utilisation === null || u > row.utilisation)) { row.utilisation = u; row.governing = m.governing ?? row.governing; row.lengths = m.lengths ?? row.lengths; }
     else if (!row.lengths && m.lengths) row.lengths = m.lengths;
+  }
+  for (const [sourceId, m] of open) {
+    const row = by.get(sourceId)!;
+    // Not the rounded utilisation: a piece just over 1 is sent as 1.
+    if (!row.ok) continue;
+    row.utilisation = null;
+    row.governing = m.governing ?? null;
+    row.lengths = m.lengths ?? row.lengths;
   }
   return [...by.values()].sort((a, b) => (b.utilisation ?? -1) - (a.utilisation ?? -1) || a.name.localeCompare(b.name));
 }
@@ -218,13 +266,7 @@ export function summary(rows: readonly { utilisation: number | null }[]): { chec
 
 /** An element's utilisation for colouring (the worst of its pieces), by its id; slabs, walls, footings and bars alike. */
 export function utilisationBySource(c: ChecksDto): Map<string, number | null> {
-  const out = new Map<string, number | null>();
-  for (const m of [...c.members, ...c.surfaces, ...c.walls, ...(c.footings ?? [])]) {
-    const u = isChecked(m) ? m.utilisation : null;
-    const had = out.get(m.sourceId);
-    if (had === undefined || (u !== null && (had === null || u > had))) out.set(m.sourceId, u);
-  }
-  return out;
+  return new Map(groupBySource([...c.members, ...c.surfaces, ...c.walls, ...(c.footings ?? [])]).map((r) => [r.sourceId, r.utilisation]));
 }
 
 // ── The slabs' and walls' reinforcement ──
@@ -319,16 +361,18 @@ export function barReinforcementText(r: BarReinforcementDto): { label: string; v
 
 // ── The design values ──
 
-export interface OwnDesign { ky?: number; kz?: number; lcrY?: number; lcrZ?: number; llt?: number; cb?: number; serviceClass?: number; system?: string; timberInst?: number; timberFin?: number; bucklingLengths?: string; ribSpacing?: number; ribWidth?: number; ribFlange?: number; ribAngle?: number; ribSpan?: number; ribTransverse?: number; ribBlocks?: string; ribWays?: string; ribSpacing2?: number; ribWidth2?: number; ribSpan2?: number }
+export interface OwnDesign { ky?: number; kz?: number; lcrY?: number; lcrZ?: number; llt?: number; cb?: number; serviceClass?: number; fireResistance?: number; system?: string; partitions?: string; timberInst?: number; timberFin?: number; bucklingLengths?: string; bracing?: string; ribSpacing?: number; ribWidth?: number; ribFlange?: number; ribAngle?: number; ribSpan?: number; ribTransverse?: number; ribBlocks?: string; ribWays?: string; ribSpacing2?: number; ribWidth2?: number; ribSpan2?: number; jointSurface?: string; jointWidth?: number }
 
 /** The element's own design values as the attribute holds them (anything else dropped). */
 export function ownDesign(attr: unknown): OwnDesign {
   if (!attr || typeof attr !== 'object') return {};
   const a = attr as Record<string, unknown>;
   const n = (k: string): number | undefined => (typeof a[k] === 'number' && Number.isFinite(a[k]) ? (a[k] as number) : undefined);
-  return { ky: n('ky'), kz: n('kz'), lcrY: n('lcrY'), lcrZ: n('lcrZ'), llt: n('llt'), cb: n('cb'), serviceClass: n('serviceClass'), system: typeof a.system === 'string' ? a.system : undefined, timberInst: n('timberInst'), timberFin: n('timberFin'), bucklingLengths: typeof a.bucklingLengths === 'string' ? a.bucklingLengths : undefined,
+  return { ky: n('ky'), kz: n('kz'), lcrY: n('lcrY'), lcrZ: n('lcrZ'), llt: n('llt'), cb: n('cb'), serviceClass: n('serviceClass'), fireResistance: n('fireResistance'), system: typeof a.system === 'string' ? a.system : undefined, partitions: typeof a.partitions === 'string' ? a.partitions : undefined, timberInst: n('timberInst'), timberFin: n('timberFin'), bucklingLengths: typeof a.bucklingLengths === 'string' ? a.bucklingLengths : undefined,
+    bracing: typeof a.bracing === 'string' ? a.bracing : undefined,
     ribSpacing: n('ribSpacing'), ribWidth: n('ribWidth'), ribFlange: n('ribFlange'), ribAngle: n('ribAngle'), ribSpan: n('ribSpan'), ribTransverse: n('ribTransverse'), ribBlocks: typeof a.ribBlocks === 'string' ? a.ribBlocks : undefined,
-    ribWays: typeof a.ribWays === 'string' ? a.ribWays : undefined, ribSpacing2: n('ribSpacing2'), ribWidth2: n('ribWidth2'), ribSpan2: n('ribSpan2') };
+    ribWays: typeof a.ribWays === 'string' ? a.ribWays : undefined, ribSpacing2: n('ribSpacing2'), ribWidth2: n('ribWidth2'), ribSpan2: n('ribSpan2'),
+    jointSurface: typeof a.jointSurface === 'string' ? a.jointSurface : undefined, jointWidth: n('jointWidth') };
 }
 
 /** A number typed: empty is null (the default again), a number as typed (a comma too), anything else undefined (not applied). */
@@ -337,6 +381,15 @@ export function parseDesignValue(text: string): number | null | undefined {
   if (s === '') return null;
   const v = Number(s);
   return Number.isFinite(v) ? v : undefined;
+}
+
+/** A concrete beam's joint surfaces (EN 1992-1-1 6.2.5(2)), by analysis.setDesign's words, from the smoothest. */
+export const JOINT_LABEL: Record<string, string> = { verySmooth: 'Very smooth surface', smooth: 'Smooth surface', rough: 'Rough surface', indented: 'Indented surface' };
+
+/** A typed joint width: as {@link parseDesignValue}, with a number outside what analysis.setDesign takes (0.05 to 3 m) not applied. */
+export function parseJointWidth(text: string): number | null | undefined {
+  const v = parseDesignValue(text);
+  return v == null || (v >= 0.05 && v <= 3) ? v : undefined;
 }
 
 /** The range of each rib value of a slab that analysis.setDesign takes (DesignSettings.Numbers); the engine refuses a number outside it. */
@@ -354,6 +407,20 @@ export function parseRibValue(key: RibKey, text: string): number | null | undefi
   return v >= min && v <= max ? v : undefined;
 }
 
+/** The range of the fire resistance R (minutes) that analysis.setDesign takes (DesignSettings.Numbers); the engine refuses a number outside it. */
+export const FIRE_RANGE = [0, 240] as const;
+
+/**
+ * A typed fire resistance R, in whole minutes: as {@link parseDesignValue}, with a number outside the engine's range, or one with a
+ * fraction, not applied (undefined), so the field goes back to its saved value. The project's field shows 4 significant digits,
+ * which holds a whole number of minutes up to 240 exactly and would hide a fraction.
+ */
+export function parseFireResistance(text: string): number | null | undefined {
+  const v = parseDesignValue(text);
+  if (v == null) return v;
+  return Number.isInteger(v) && v >= FIRE_RANGE[0] && v <= FIRE_RANGE[1] ? v : undefined;
+}
+
 export const SYSTEM_LABEL: Record<string, string> = {
   simple: 'Simply supported', end: 'End span', interior: 'Interior span', cantilever: 'Cantilever', flat: 'Flat slab',
 };
@@ -363,7 +430,11 @@ export const DESIGN_CLASSES = ['IfcSlab', 'IfcWall', 'IfcWallStandardCase', 'Ifc
 /** The project's design values as the fields write them (mm, MPa) and back (m, Pa). */
 export const PROJECT_FIELDS = [
   { key: 'cover', label: 'Cover (mm)', scale: 1000, title: 'The concrete cover to the stirrups' },
+  { key: 'workingLife', label: 'Working life (years)', scale: 1, title: "The design working life (10 to 200 years) that EN 1992-1-1 Table 4.3N's structural class reads when the cover comes from the design: 100 years or more raises the class by two (50 by default)" },
+  { key: 'aggregate', label: 'Aggregate (mm)', scale: 1000, title: "The nominal maximum aggregate size (EN 1992-1-1 4.4.1.2(3)): over the recommended 32 mm the bond cover cmin,b is 5 mm more (the concrete NDP profile can give other values); empty reads none" },
+  { key: 'coverDurability', label: 'cmin,dur (mm)', scale: 1000, title: "The durability cover cmin,dur as you give it, in place of Table 4.4N's: needed under a national annex whose own table Lapin does not hold (the Spanish profile), and for exposure classes with no column (XA)" },
   { key: 'footingCover', label: 'Footing cover (mm)', scale: 1000, title: "The concrete cover to a footing's bottom bars (EN 1992-1-1 4.4.1): 40 mm by default; the Spanish guide takes 70 mm against the ground" },
+  { key: 'fireResistance', label: 'Fire resistance R (min)', scale: 1, title: "The fire resistance R, in minutes, that a concrete beam, column, slab or wall must hold (30, 60, 90, 120, 180 or 240; 0: not checked; beams and columns of rectangular section, EN 1992-1-1), by the tabulated method of the Spanish guide (CTE DB SI Annex C); indicative" },
   { key: 'bar', label: 'Main bars (mm)', scale: 1000, title: 'The main bars\' diameter' },
   { key: 'stirrup', label: 'Stirrups (mm)', scale: 1000, title: 'The stirrups\' diameter' },
   { key: 'fyk', label: 'fyk (MPa)', scale: 1e-6, title: 'The reinforcement\'s characteristic yield strength' },

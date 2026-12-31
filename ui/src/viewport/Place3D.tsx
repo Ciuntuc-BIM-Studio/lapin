@@ -33,6 +33,7 @@ import { t } from '../i18n';
 import { clickStep, constrained, enterStep, isPointGesture, previewOf, storeyAt, typedPoint, type PointGesture } from './gesture3d';
 import { insideView, projector, snapAt, type ViewRefs } from './scene3d';
 import { arrowLock3, type Lock3, type Snapped3 } from './snap3d';
+import { nearestOnScreen, PRIORITY_REACH_PX } from './cad/priority';
 import { parseVcb } from './sketch/vcb';
 import { useMove3d } from './moveIn3d';
 import { playSound } from '../app/sounds';
@@ -40,6 +41,7 @@ import { usePrefs } from '../app/prefs';
 import { PrecisionPill } from './PrecisionPill';
 import { dismissHeldMeasure, useMeasureHeld } from '../modules/core/measure';
 import { MeasureMarks } from '../modules/core/MeasureMarks';
+import { Docked } from '../shell/OverlayDock';
 
 const HINT: Record<PointGesture['kind'], string> = {
   point: 'Click a point: on the level, or a corner or an edge of the model',
@@ -94,7 +96,7 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
   const placeAt = (p: Vec2, typed?: number, hit?: Snapped3 | null) => {
     if (!g || !tool) return;
     // A loop Measure closed and still shows (decision 1166): this click lets it go, it places no point.
-    if (tool.legLabels && !state.current.pts.length && dismissHeldMeasure()) return;
+    if (tool.legLabels && !state.current.pts.length && dismissHeldMeasure(true)) return;
     // In space a click straight above the first point (a facade's corner) does not close the chain: only the point itself does.
     const tol = 8 / pxPerM();
     const hz = hit && hit.kind !== 'On level' ? hit.point.z : level();
@@ -158,10 +160,18 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
     let last: { x: number; y: number } | null = null;
     let down: { x: number; y: number } | null = null;
     const base = (): Vec3 | null => { const p = state.current.pts; const q = p[p.length - 1]; return q ? { x: q.x, y: q.y, z: level() } : null; };
+    // A tool's own points first (an MEP run's ports, forum topic 451): taken within reach even where a wall stands in front.
+    const snapHere = (x: number, y: number): Snapped3 | null => {
+      const now = findTool(useUi.getState().tool);
+      const own = now?.gesture ? now.priorityPoints?.() : undefined;
+      const r = own?.length ? canvas.current?.getBoundingClientRect() : null;
+      const p = own && r ? nearestOnScreen(own, { x: x - r.left, y: y - r.top }, projector(refsRef.current), PRIORITY_REACH_PX) : null;
+      return p ? { point: p.at, kind: 'Named point', label: p.label } : snapAt(refsRef.current, x, y, { level: level(), base: base(), lock: state.current.lock, axes: ['red', 'green'] });
+    };
     const follow = () => {
       frame = 0;
       if (!last) return;
-      setAt(snapAt(refsRef.current, last.x, last.y, { level: level(), base: base(), lock: state.current.lock, axes: ['red', 'green'] }));
+      setAt(snapHere(last.x, last.y));
     };
     const onMove = (e: PointerEvent) => {
       if (e.buttons !== 0 || !insideView(canvas.current, e.clientX, e.clientY)) return;
@@ -191,7 +201,7 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
       if (e.button !== 0 || !d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4) return;
       // A click (not a drag, which turns the view): the point snapped where it is. The release goes on to the orbit
       // controls, which saw the press (the view's own click handling leaves point tools to this host).
-      const s = snapAt(refsRef.current, e.clientX, e.clientY, { level: level(), base: base(), lock: state.current.lock, axes: ['red', 'green'] });
+      const s = snapHere(e.clientX, e.clientY);
       if (s) placeRef.current({ x: s.point.x, y: s.point.y }, undefined, s);
     };
     const onKey = (e: KeyboardEvent) => {
@@ -261,9 +271,12 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
   const foot = at && Math.abs(at.point.z - z) > 1e-3 ? project({ x: at.point.x, y: at.point.y, z }) : null;
   const guide = at?.guide ? [project(at.guide.from), project(at.guide.to)] : null;
   const lastPt = pts[pts.length - 1];
+  // Measure's Point mode: the coordinates of the point last clicked, beside it (forum topic 664).
+  const readout = held?.where === '3d' && held.readout && pts.length === 0 ? held.readout : null;
+  const readoutAt = readout ? project(held!.points[0]) : null;
   // In space (Measure, Calibrate scale): the leg's true length, its heights counted.
   const label = lastPt && aim ? formatLength(Math.hypot(aim.x - lastPt.x, aim.y - lastPt.y, space ? heightAt(pts.length) - heightAt(pts.length - 1) : 0)) : '';
-  const markClass = at?.kind === 'Endpoint' ? 'sketch-end' : at?.kind === 'Midpoint' ? 'sketch-mid' : at?.kind === 'On edge' ? 'sketch-edge' : 'face-sketch-cursor';
+  const markClass = at?.kind === 'Endpoint' || at?.kind === 'Named point' ? 'sketch-end' : at?.kind === 'Midpoint' ? 'sketch-mid' : at?.kind === 'On edge' ? 'sketch-edge' : 'face-sketch-cursor';
   const storey = activeStorey();
   // What the tool measures so far, the cursor's point counted (Measure's running total, its area).
   // Each placed leg's length at its middle, every corner's angle (Measure, forum topic 360, decision 1166).
@@ -280,10 +293,17 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
         {pts.map((p, i) => { const s = project(w(p, space ? i : -1)); return s && <circle key={i} cx={s.x} cy={s.y} r={3.5} className="axis-origin" />; })}
         {cur && foot && <line x1={cur.x} y1={cur.y} x2={foot.x} y2={foot.y} className="sketch-guide blue" strokeDasharray="3 3" />}
         {cur && <circle cx={cur.x} cy={cur.y} r={at && at.kind !== 'On face' && at.kind !== 'On level' ? 5 : 3} className={markClass} />}
+        {readoutAt && <circle cx={readoutAt.x} cy={readoutAt.y} r={5} className="sketch-end" />}
         {tool.legLabels && pts.length > 0 && <MeasureMarks chain={measuring3} placed={pts.length} project={project} />}
-        {tool.legLabels && pts.length === 0 && held?.where === '3d' && <MeasureMarks chain={held.points} placed={held.points.length} project={project} held />}
+        {tool.legLabels && pts.length === 0 && held?.where === '3d' && !held.readout && <MeasureMarks chain={held.points} placed={held.points.length} project={project} held />}
       </svg>
-      {cur && at && <div className={`face-sketch-snap-name ${at.color ?? ''}`} style={{ left: cur.x + 10, top: cur.y + 8 }} data-place3d="inference" data-at={`${at.point.x.toFixed(3)},${at.point.y.toFixed(3)},${at.point.z.toFixed(3)}`}>{closing3 ? t('Close') : at.kind}</div>}
+      {cur && at && <div className={`face-sketch-snap-name ${at.color ?? ''}`} style={{ left: cur.x + 10, top: cur.y + 8 }} data-place3d="inference" data-at={`${at.point.x.toFixed(3)},${at.point.y.toFixed(3)},${at.point.z.toFixed(3)}`}>{closing3 ? t('Close') : at.label ?? at.kind}</div>}
+      {readout && readoutAt && (
+        <div className="point-readout" data-place3d="point-readout" style={{ left: readoutAt.x + 12, top: readoutAt.y + 34 }}>
+          {readout.lines.map((l) => <div key={l.label} className="point-readout-line"><span>{t(l.label)}</span><b>{l.value}</b></div>)}
+          <div className="point-readout-note">{t('Copied: X, Y, Z')}</div>
+        </div>
+      )}
       {cur && pts.length > 0 && (
         <PrecisionPill
           x={cur.x + 18}
@@ -291,7 +311,7 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
           text={text}
           placeholder={label || '…'}
           bad={Boolean(text && !typed)}
-          badge={lock ? lock.axis.toUpperCase() : at?.kind ?? null}
+          badge={lock ? lock.axis.toUpperCase() : at?.label ? null : at?.kind ?? null}
           badgeColor={lock?.axis ?? at?.color ?? null}
           ariaLabel="Measurements"
           dataTestAttr={{ 'data-place3d': 'vcb' }}
@@ -299,14 +319,16 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
           onEnter={() => enterRef.current()}
         />
       )}
-      <div className="axis-drag-chip mode-chip" data-place3d="chip">
-        <span>{tool.label}</span>
-        {info && <span className="mode-hint mode-info" data-place3d="info">{info}</span>}
-        {storey && !space && <><span>Placing on</span><span data-no-i18n>{storey.name}</span></>}
-        <span className="mode-hint">{g.kind === 'threePoints' && !g.arc && g.hint ? g.hint : HINT[g.kind]}</span>
-        {pts.length > 0 && <span className="mode-hint">{lock ? 'Locked: the arrow again lets go' : '→ red · ← green'}</span>}
-        <button type="button" className="mode-close" title="Done (Esc)" aria-label="Done" onClick={() => setTool(null)}><X size={12} /></button>
-      </div>
+      <Docked at="bc" order={3}>
+        <div className="axis-drag-chip mode-chip" data-place3d="chip">
+          <span>{tool.label}</span>
+          {info && <span className="mode-hint mode-info" data-place3d="info">{info}</span>}
+          {storey && !space && <><span>Placing on</span><span data-no-i18n>{storey.name}</span></>}
+          <span className="mode-hint">{g.kind === 'threePoints' && !g.arc && g.hint ? g.hint : HINT[g.kind]}</span>
+          {pts.length > 0 && <span className="mode-hint">{lock ? 'Locked: the arrow again lets go' : '→ red · ← green'}</span>}
+          <button type="button" className="mode-close" title="Done (Esc)" aria-label="Done" onClick={() => setTool(null)}><X size={12} /></button>
+        </div>
+      </Docked>
     </>
   );
 }

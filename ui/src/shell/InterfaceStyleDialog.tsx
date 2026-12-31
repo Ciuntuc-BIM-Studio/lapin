@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { Building2, GraduationCap, PenTool, Box } from 'lucide-react';
 import { useUi } from '../app/store';
-import { applyInterfaceStyle, INTERFACE_STYLES } from '../app/interfaceStyle';
+import { applyInterfaceStyle, INTERFACE_STYLES, smallWindow, styleOf } from '../app/interfaceStyle';
 import { setPrefs, usePrefs, type InterfaceStyleId } from '../app/prefs';
 import { Dialog } from './Dialog';
 
@@ -17,8 +17,12 @@ export function InterfaceStyleDialog() {
   const current = usePrefs((p) => p.interfaceStyle);
   const [pick, setPick] = useState<InterfaceStyleId>(current ?? 'beginner');
   useEffect(() => { if (!usePrefs.getState().styleAsked) setPrefs({ styleAsked: true }); }, []);
+  const small = typeof window !== 'undefined' && smallWindow(window.innerWidth, window.innerHeight);
+  // A small window starts with the Compact layout ticked (audit P28); it matters only where the style would be Comfortable.
+  const [compact, setCompact] = useState(small);
+  const offerCompact = small && styleOf(pick).preset === 'comfortable';
   const close = () => useUi.setState({ dialog: null });
-  const use = () => { applyInterfaceStyle(pick); close(); };
+  const use = () => { applyInterfaceStyle(pick, { compact: offerCompact && compact }); close(); };
   return (
     <Dialog title="Choose your interface style" onClose={close} className="interface-style-dialog" dataDialog="interface-style" testId="interface-style"
       footer={<>
@@ -32,7 +36,7 @@ export function InterfaceStyleDialog() {
           const on = pick === id;
           return (
             <button type="button" key={id} role="radio" aria-checked={on} data-style={id} className={`role-card${on ? ' on' : ''}`}
-              onClick={() => setPick(id)} onDoubleClick={() => { applyInterfaceStyle(id); close(); }}>
+              onClick={() => setPick(id)} onDoubleClick={() => { applyInterfaceStyle(id, { compact: small && styleOf(id).preset === 'comfortable' && compact }); close(); }}>
               <span className="role-icon"><Icon size={17} strokeWidth={1.6} /></span>
               <span className="role-body">
                 <span className="role-title">{title}</span>
@@ -42,6 +46,12 @@ export function InterfaceStyleDialog() {
           );
         })}
       </div>
+      {offerCompact && (
+        <label className="check-row interface-style-compact" data-testid="interface-style-compact">
+          <input type="checkbox" checked={compact} onChange={(e) => setCompact(e.target.checked)} />
+          <span>Use the Compact layout. Your window is small: Compact leaves more room for the drawing.</span>
+        </label>
+      )}
     </Dialog>
   );
 }

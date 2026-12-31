@@ -22,8 +22,8 @@ export interface DragAxis {
 }
 
 export type DragPreview =
-  /** The face swept by the distance: added when positive, taken away when negative. */
-  | { kind: 'prism'; outline: Vec3[] }
+  /** The face swept by the distance: added when positive, taken away when negative; `more`: other regions swept with it (R1). */
+  | { kind: 'prism'; outline: Vec3[]; more?: Vec3[][] }
   /** A panel on the face, the distance its thickness (into the body when positive), drawn dashed until it is made (decision 3182). */
   | { kind: 'panel'; outline: Vec3[] }
   /** The face's plane moved by the distance (where a split or a slice cuts). */
@@ -48,6 +48,11 @@ export interface AxisDragSpec {
   hint?: string;
   /** Choices shown in the chip as toggles (a slice's side): their labels, the one on. */
   options?: { label: string; values: { value: string; label: string }[]; value: string };
+  /**
+   * A second row of choices (what several regions become: Join, Cut, Intersect, New solid, A solid each; docs/plan-sketch-regions-parts.md
+   * R1), with keywords typed in the distance's box instead of a number (J, CUT, INT, NEW, EACH).
+   */
+  choice?: { label: string; values: { value: string; label: string }[]; value: string; keys?: Record<string, string> };
   /** Dropped (Esc, ×): what is left of it then (a shape drawn on a face stays a sketch); nothing when not given. */
   cancel?(): void;
   /**
@@ -58,7 +63,7 @@ export interface AxisDragSpec {
   /** It always makes a new solid (DME): the preview drawn in the new solid's colour, whatever the distance's sign. */
   newSolid?: boolean;
   /** Applies it; the drag ends whatever it returns. `alternate`: applied the other way (Ctrl held, or the chip's toggle on). */
-  commit(distance: number, axis: number, option?: string, alternate?: boolean): void | Promise<unknown>;
+  commit(distance: number, axis: number, option?: string, alternate?: boolean, choice?: string): void | Promise<unknown>;
 }
 
 interface AxisDragState {
@@ -69,6 +74,8 @@ interface AxisDragState {
   /** A typed value: while it parses, it is the distance and the mouse does not change it. */
   text: string;
   option: string | undefined;
+  /** The spec's `choice` on now. */
+  choice: string | undefined;
   /** The point of the model the distance was taken from (an endpoint, a midpoint or a crossing near the cursor), if any. */
   snap: { point: Vec3; kind: string } | null;
   /** The spec's alternate switched on in the chip (kept for the drag). */
@@ -77,7 +84,7 @@ interface AxisDragState {
   held: boolean;
 }
 
-const cleared = { spec: null, axis: 0, distance: 0, text: '', option: undefined, snap: null, alternate: false, held: false };
+const cleared = { spec: null, axis: 0, distance: 0, text: '', option: undefined, choice: undefined, snap: null, alternate: false, held: false };
 export const useAxisDrag = create<AxisDragState>(() => ({ ...cleared }));
 
 /** Whether the drag would be applied the other way now: the chip's toggle, flipped while Ctrl/⌘ is held; never without an alternate. */
@@ -88,7 +95,7 @@ const lastBy = new Map<string, number>();
 export const lastDistance = (title: string) => lastBy.get(title);
 
 export function beginAxisDrag(spec: AxisDragSpec): void {
-  useAxisDrag.setState({ ...cleared, spec, axis: spec.axes.length - 1, distance: spec.start ?? 0, option: spec.options?.value });
+  useAxisDrag.setState({ ...cleared, spec, axis: spec.axes.length - 1, distance: spec.start ?? 0, option: spec.options?.value, choice: spec.choice?.value });
 }
 
 export function endAxisDrag(): void {
@@ -108,7 +115,7 @@ export function cancelAxisDrag(): void {
  */
 export async function commitAxisDrag(typed: number | null, ctrl?: boolean): Promise<void> {
   const st = useAxisDrag.getState();
-  const { spec, axis, distance, option } = st;
+  const { spec, axis, distance, option, choice } = st;
   if (!spec) return;
   const alternate = alternateOn(ctrl == null ? st : { ...st, held: ctrl });
   let d = typed ?? distance;
@@ -116,7 +123,19 @@ export async function commitAxisDrag(typed: number | null, ctrl?: boolean): Prom
   endAxisDrag();
   if (Math.abs(d) < 1e-9 && !spec.zero) return;
   lastBy.set(spec.title, d);
-  await spec.commit(d, axis, option, alternate);
+  // The choice only when the spec offers one: the four arguments as they always were otherwise.
+  if (spec.choice) await spec.commit(d, axis, option, alternate, choice);
+  else await spec.commit(d, axis, option, alternate);
+}
+
+/** A keyword typed in the distance's box (J, CUT…): the choice it names set and the box emptied; false when it names none. */
+export function typedChoice(text: string): boolean {
+  const { spec } = useAxisDrag.getState();
+  const w = text.trim().toUpperCase();
+  const keys = spec?.choice?.keys;
+  if (!keys || !w || !(w in keys)) return false;
+  useAxisDrag.setState({ choice: keys[w], text: '' });
+  return true;
 }
 
 const dot = (a: Vec3, b: Vec3) => a.x * b.x + a.y * b.y + a.z * b.z;

@@ -275,9 +275,12 @@ public static class RoomFinishes
 
     /// <summary>What a room's finish laid: its finish parts, and the skirting and slab made for it.</summary>
     public static IEnumerable<Entity> Laid(IModelView m, string roomId) =>
-        m.OfClass(Class).Where(e => e.Str("roomId") == roomId)
-            .Concat(m.OfClass(Skirtings.Class).Where(e => e.Str("finishOf") == roomId))
-            .Concat(m.OfClass(IfcClass.Slab).Where(e => e.Str("finishOf") == roomId));
+        PartsOf(m, roomId)
+            .Concat(AttrIndex.Of(m, Skirtings.Class, "finishOf", roomId))
+            .Concat(AttrIndex.Of(m, IfcClass.Slab, "finishOf", roomId));
+
+    /// <summary>A room's finish parts, in the document's order: from an index per revision, not the class searched for each room (audit E15).</summary>
+    public static IReadOnlyList<Entity> PartsOf(IModelView m, string roomId) => AttrIndex.Of(m, Class, "roomId", roomId);
 
     static void Clear(ICommandContext ctx, Entity room)
     {
@@ -469,7 +472,9 @@ public static class RoomFinishes
     static List<Along> OpeningsAlong(IModelView m, string? storeyId, Rooms.Outline o)
     {
         var found = new List<Along>();
-        var onStorey = m.OfClass(IfcClass.Wall).Where(w => Spatial.StoreyOf(m, w.Id)?.Id == storeyId && w.Attrs["start"] != null).ToList();
+        // The walls near the outline only (audit E14), not every wall of the model (a curved wall's cells reach its rise round its chord).
+        var near = WallsNear.Along(m, o.Loops.SelectMany(l => WallsNear.Sides(l, true)));
+        var onStorey = near.Where(w => Spatial.StoreyOf(m, w.Id)?.Id == storeyId && w.Attrs["start"] != null).ToList();
         var walls = onStorey.Where(w => PathCurve.Of(w) is not { IsArc: true }).ToList();
         foreach (var loop in o.Loops)
             for (var k = 0; k < loop.Count; k++)
@@ -658,7 +663,7 @@ public static class RoomFinishes
     {
         Rooms.Outline? net = null;
         double? ceiling = null, floor = null;
-        foreach (var e in m.OfClass(Class).Where(e => e.Str("roomId") == room.Id))
+        foreach (var e in PartsOf(m, room.Id))
         {
             if (SpecOf(m, e) is not { } spec) continue;
             switch (e.Str("part"))
@@ -702,7 +707,7 @@ public static class RoomFinishes
 
     /// <summary>How far in from the walls' faces the room's walls finish is at the floor (<see cref="WallFace(RoomFinishSpec)"/>); 0 without one.</summary>
     public static double WallFaceOf(IModelView m, Entity room) =>
-        m.OfClass(Class).Where(e => e.Str("roomId") == room.Id && e.Str("part") == "walls")
+        PartsOf(m, room.Id).Where(e => e.Str("part") == "walls")
             .Select(e => SpecOf(m, e) is { } spec ? WallFace(spec) : 0).DefaultIfEmpty(0).Max();
 
     /// <summary>
@@ -1091,7 +1096,7 @@ public sealed class RoomFinishSchedule : IScheduleSource
             var storey = Spatial.StoreyOf(m, room.Id)?.Name ?? "";
             var label = string.Join(" ", new[] { room.Str("number"), room.Name }.Where(x => !string.IsNullOrWhiteSpace(x)));
             var finish = m.Get(room.Str("finishType")!)?.Name ?? "";
-            foreach (var e in m.OfClass(RoomFinishes.Class).Where(x => x.Str("roomId") == room.Id).OrderBy(x => Array.IndexOf(RoomFinishes.PartNames, x.Str("part"))))
+            foreach (var e in RoomFinishes.PartsOf(m, room.Id).OrderBy(x => Array.IndexOf(RoomFinishes.PartNames, x.Str("part"))))
                 foreach (var x in RoomFinishes.Measures(q.Geometry(e.Id)))
                     o.Add(new(storey, label, finish, Capital(x.Part), ByThickness(m, x.Material, x.Thickness), x.Gross, x.Net, null, x.Volume, room.Id));
             foreach (var s in m.OfClass(Skirtings.Class).Where(x => x.Str("finishOf") == room.Id))

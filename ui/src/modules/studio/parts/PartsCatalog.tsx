@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Copy, HardDriveDownload, MapPin, PencilRuler, Plus } from 'lucide-react';
+import { Copy, Eraser, HardDriveDownload, MapPin, PencilRuler, Plus, Trash2 } from 'lucide-react';
 import { notify } from '../../../app/store';
 import { execute, useSession } from '../../../engine/session';
 import { t as tr } from '../../../i18n';
@@ -18,6 +18,7 @@ import { startPlacingPart } from '../families/FamilyTools';
 import { saveToLibrary } from '../PartsEditorBar';
 import { editPartOfType } from './partEditing';
 import { pictureKey } from './partPictureModel';
+import { purgeParts, removePart, unusedParts } from './removePart';
 
 type Wire = ReturnType<typeof wireframe>;
 const cache = new Map<string, Wire | null>();
@@ -41,7 +42,7 @@ function usePartPicture(f: FamilyDto): Wire | null | undefined {
 
 const problem = () => { const e = useSession.getState().error; if (e) notify(e); return !!e; };
 
-function PartCard({ f }: { f: FamilyDto }) {
+function PartCard({ f, all }: { f: FamilyDto; all: FamilyDto[] }) {
   const wire = usePartPicture(f);
   const [busy, setBusy] = useState(false);
   const run = async (what: () => Promise<unknown>) => { setBusy(true); try { await what(); } finally { setBusy(false); } };
@@ -60,6 +61,7 @@ function PartCard({ f }: { f: FamilyDto }) {
         <button type="button" className="icon mini" data-action="part-duplicate" disabled={busy} title="Duplicate" aria-label="Duplicate"
           onClick={() => void run(async () => { await execute('studio.duplicatePart', { id: f.id }); problem(); })}><Copy size={13} /></button>
         <button type="button" className="icon mini" data-action="part-save-library" disabled={busy} title="Save to library: keep it on this computer" aria-label="Save to library" onClick={() => void run(() => saveToLibrary(f.id, f.name))}><HardDriveDownload size={13} /></button>
+        <button type="button" className="icon mini" data-action="part-delete" disabled={busy} title="Delete it from the project (in use: another part takes its place)" aria-label="Delete" onClick={() => void run(async () => { await removePart(f, all); problem(); })}><Trash2 size={13} /></button>
       </span>
     </div>
   );
@@ -79,9 +81,12 @@ export function PartsCatalog() {
   };
   return (
     <div className="catalog-parts" data-testid="catalog-parts">
-      <div className="row"><button type="button" className="btn small" disabled={busy} data-action="part-new" title="A new part, opened in the Parts editor" onClick={() => void newPart()}><Plus size={12} />New part</button></div>
+      <div className="row">
+        <button type="button" className="btn small" disabled={busy} data-action="part-new" title="A new part, opened in the Parts editor" onClick={() => void newPart()}><Plus size={12} />New part</button>
+        {families.length > 0 && <button type="button" className="btn small" disabled={busy} data-action="parts-purge" title="Delete every part nothing uses: no object of it, no device type drawn with it" onClick={() => void purgeParts(unusedParts(families, useSession.getState().nodes)).then(problem)}><Eraser size={12} />Purge unused</button>}
+      </div>
       {loaded && families.length === 0 && <p className="muted small pad">No parts yet: start a new one, or make one from a sketch (Draft → right-click).</p>}
-      <div className="catalog-cards">{families.map((f) => <PartCard key={f.id} f={f} />)}</div>
+      <div className="catalog-cards">{families.map((f) => <PartCard key={f.id} f={f} all={families} />)}</div>
       <p className="muted small pad">A click places it; open it in the Parts editor to change its sketches, bodies and parameters.</p>
     </div>
   );

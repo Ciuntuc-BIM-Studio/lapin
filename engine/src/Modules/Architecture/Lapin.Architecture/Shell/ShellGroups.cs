@@ -270,9 +270,10 @@ public static class ShellGroups
             foreach (var shell in shells)
                 if (byShell.TryGetValue(shell.Id, out var members) && members.Count > 0)
                 {
-                    var group = new Entity(GlobalId.New(), Groups.Class, shell.Name, new JsonObject { [Key] = shell.Id });
+                    // Ids derived from the shell's, so every load of the same file makes the same group (audit 24.12.2026, E4).
+                    var group = new Entity(GlobalId.Derive(shell.Id, "shellGroup"), Groups.Class, shell.Name, new JsonObject { [Key] = shell.Id });
                     es.Add(group);
-                    rs.Add(new Relation(GlobalId.New(), Groups.Rel, group.Id, [.. members.Distinct()]));
+                    rs.Add(new Relation(GlobalId.Derive(shell.Id, "shellGroup/members"), Groups.Rel, group.Id, [.. members.Distinct()]));
                 }
             return (es, rs);
         }

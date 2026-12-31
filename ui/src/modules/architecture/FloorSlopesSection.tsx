@@ -31,7 +31,7 @@ function GradeInput({ value, onCommit }: { value: number; onCommit: (g: number) 
   );
 }
 
-const Remove = ({ onClick }: { onClick: () => void }) => <button type="button" className="icon" title="Remove" onClick={onClick}><X size={12} /></button>;
+const Remove = ({ onClick }: { onClick: () => void }) => <button type="button" className="icon" title="Remove" aria-label="Remove" onClick={onClick}><X size={12} /></button>;
 
 /** One top's things (the floor's own, or a region's): its edge slopes, drains, points and lines, each editable in place. */
 function Items({ id, top, region, editable }: { id: string; top: SlopeTop; region: number | null; editable: boolean }) {

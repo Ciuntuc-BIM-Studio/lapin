@@ -62,11 +62,11 @@ function LayersTable({ layers, onChange, pieces, testId }: { layers: FinishLayer
             <td><MaterialPicker value={l.material} onChange={(material) => set(i, { material })} /></td>
             <td className="num"><LengthField metres={l.thickness} min={0} onCommit={(m) => { if (m != null && m >= 0) set(i, { thickness: m }); }} /></td>
             <td className="row-tools">
-              <button type="button" className="icon mini" title="Up" onClick={() => move(i, -1)}>↑</button>
-              <button type="button" className="icon mini" title="Down" onClick={() => move(i, 1)}>↓</button>
-              {pieces && <button type="button" className="icon mini" data-testid="finish-part-add" title="Another material up the height (tiles to 2.10 m; the layer's own above)"
+              <button type="button" className="icon mini" title="Up" aria-label="Up" onClick={() => move(i, -1)}>↑</button>
+              <button type="button" className="icon mini" title="Down" aria-label="Down" onClick={() => move(i, 1)}>↓</button>
+              {pieces && <button type="button" className="icon mini" data-testid="finish-part-add" title="Another material up the height (tiles to 2.10 m; the layer's own above)" aria-label="Another material up the height (tiles to 2.10 m; the layer's own above)"
                 onClick={() => set(i, { parts: [...(l.parts ?? []), { material: 'Ceramic tiles', height: (l.parts ?? []).length === 0 ? 2.1 : 0.5 }] })}><Layers size={12} /></button>}
-              <button type="button" className="icon mini" title="Remove" onClick={() => onChange(layers.filter((_, k) => k !== i))}><Trash2 size={12} /></button>
+              <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => onChange(layers.filter((_, k) => k !== i))}><Trash2 size={12} /></button>
             </td>
           </tr>,
           pieces && (l.parts ?? []).length > 0 && (
@@ -78,7 +78,7 @@ function LayersTable({ layers, onChange, pieces, testId }: { layers: FinishLayer
                     <MaterialPicker value={p.material} onChange={(material) => setPart(i, k, { material })} allowEmpty placeholder="nothing" />
                     <LengthField className="layer-height" metres={p.height} min={0} title="How high this piece goes" onCommit={(m) => { if (m != null && m > 0) setPart(i, k, { height: m }); }} />
                     <LengthField className="layer-height" metres={p.thickness ?? null} blank placeholder={formatLength(l.thickness)} min={0} title="Its own thickness (empty: the layer's)" onCommit={(m) => setPart(i, k, { thickness: m && m > 0 ? m : null })} />
-                    <button type="button" className="icon mini" title="Remove the piece" onClick={() => set(i, { parts: (l.parts ?? []).filter((_, j) => j !== k) })}><X size={11} /></button>
+                    <button type="button" className="icon mini" title="Remove the piece" aria-label="Remove the piece" onClick={() => set(i, { parts: (l.parts ?? []).filter((_, j) => j !== k) })}><X size={11} /></button>
                   </span>
                 ))}
                 <span className="muted small">then {l.material} to the top</span>
@@ -181,7 +181,7 @@ export function RoomFinishesDialog() {
       <div className="dialog wide">
         <header className="dialog-head">
           <span className="panel-title">Room finishes</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <ul className="type-list">
@@ -287,7 +287,7 @@ export function RoomFinishField({ node }: { node: NodeDto }) {
         <option value="">none</option>
         {types.map((t) => <option key={t.id} value={t.id} data-no-i18n>{t.name}</option>)}
       </select>
-      <button type="button" className="icon mini" title="Room finishes…" onClick={() => useUi.setState({ dialog: 'roomFinishes', roomFinishTypeId: current || null })}><Settings2 size={12} /></button>
+      <button type="button" className="icon mini" title="Room finishes…" aria-label="Room finishes…" onClick={() => useUi.setState({ dialog: 'roomFinishes', roomFinishTypeId: current || null })}><Settings2 size={12} /></button>
     </span>
   );
 }

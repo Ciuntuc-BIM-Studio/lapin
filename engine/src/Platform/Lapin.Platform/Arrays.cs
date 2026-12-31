@@ -938,6 +938,15 @@ public static partial class Arrays
     {
         public JsonNode? After(ICommandContext ctx, IEdit edit, string command, JsonObject args, JsonNode? result)
         {
+            // A batch's steps each in turn (Match Properties, grips, scripts send their type changes as one): audit 24.12.2026, E9.
+            if (command == "edit.batch")
+            {
+                if (args["steps"] is JsonArray steps)
+                    foreach (var step in steps.OfType<JsonObject>())
+                        if (step["command"] is JsonValue cv && cv.TryGetValue<string>(out var name) && name != "edit.batch" && step["args"] is JsonObject stepArgs)
+                            Copies(ctx, edit.RelationChanges, name, stepArgs);
+                return result;
+            }
             Copies(ctx, edit.RelationChanges, command, args);
             return result;
         }

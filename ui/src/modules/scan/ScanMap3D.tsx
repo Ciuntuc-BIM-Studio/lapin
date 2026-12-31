@@ -5,6 +5,7 @@
  * the view says what is shown, its scale, and Stop. The 3D host carries `data-scan-deviation` (the points drawn) while shown.
  */
 
+import { Docked } from '../../shell/OverlayDock';
 import { useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { Square } from 'lucide-react';
@@ -71,21 +72,23 @@ export function ScanMapCard() {
   const view = useUi((s) => s.view);
   if (!map || view !== '3d') return null;
   return (
-    <div className="sel-card scan-card" role="region" aria-label="Scan deviation" data-testid="scan-card">
-      <div className="row between">
-        <b>Scan deviation</b>
-        <button type="button" className="btn mini" data-testid="scan-stop" title="Take the colour map off the view" onClick={stopMap}><Square size={11} /> Stop</button>
+    <Docked at="bl" order={4}>
+      <div data-overlay="scan-card" className="sel-card scan-card" role="region" aria-label="Scan deviation" data-testid="scan-card">
+        <div className="row between">
+          <b>Scan deviation</b>
+          <button type="button" className="btn mini" data-testid="scan-stop" title="Take the colour map off the view" onClick={stopMap}><Square size={11} /> Stop</button>
+        </div>
+        <div className="small"><b data-no-i18n>{map.name}</b></div>
+        <div className="small"><span>Tolerance</span> <span data-no-i18n>{formatMm(map.tolerance)}</span></div>
+        <div className="scan-bands">
+          {legendRows(map.tolerance).map((r) => (
+            <div key={r.label} className="row small scan-band"><span className="scan-swatch" style={{ background: `rgb(${r.colour.join(',')})` }} /><span data-no-i18n>{r.label}</span></div>
+          ))}
+        </div>
+        <p className="muted small">Outside the element +, inside −</p>
+        <p className="muted small"><span data-no-i18n>{map.total > map.count ? `${map.count.toLocaleString()} / ${map.total.toLocaleString()}` : map.count.toLocaleString()}</span> <span>points</span></p>
+        {map.notes.map((n) => <p key={n} className="warn-text small">{n}</p>)}
       </div>
-      <div className="small"><b data-no-i18n>{map.name}</b></div>
-      <div className="small"><span>Tolerance</span> <span data-no-i18n>{formatMm(map.tolerance)}</span></div>
-      <div className="scan-bands">
-        {legendRows(map.tolerance).map((r) => (
-          <div key={r.label} className="row small scan-band"><span className="scan-swatch" style={{ background: `rgb(${r.colour.join(',')})` }} /><span data-no-i18n>{r.label}</span></div>
-        ))}
-      </div>
-      <p className="muted small">Outside the element +, inside −</p>
-      <p className="muted small"><span data-no-i18n>{map.total > map.count ? `${map.count.toLocaleString()} / ${map.total.toLocaleString()}` : map.count.toLocaleString()}</span> <span>points</span></p>
-      {map.notes.map((n) => <p key={n} className="warn-text small">{n}</p>)}
-    </div>
+    </Docked>
   );
 }

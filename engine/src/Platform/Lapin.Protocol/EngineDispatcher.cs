@@ -540,7 +540,36 @@ public sealed record Caller(string Author, string Role)
 }
 
 /// <summary>A reply to one call: its id, and its result or why it failed; Warnings: what went wrong beside a call that went through (a save that could not carry everything over, the recovery journal not written).</summary>
-public sealed record Reply(JsonNode? Id, object? Result, string? Error = null, IReadOnlyList<string>? Warnings = null);
+public sealed record Reply(JsonNode? Id, object? Result, string? Error = null, IReadOnlyList<string>? Warnings = null)
+{
+    /// <summary>
+    /// The error contract (audit P16b), beside <see cref="Error"/>, which stays the engine's text for every reader that knows only it
+    /// (scripts, the MCP bridge, older windows): the refusal's stable code, what the user reads (no ids, no IFC class names;
+    /// <c>{name}</c> the first focus element's name and <c>{class}</c> <see cref="Class"/>, filled in by the window), the elements it
+    /// is about, and the technical detail. All absent for a refusal Lapin does not know the kind of.
+    /// </summary>
+    public string? Code { get; init; }
+    public string? UserMessage { get; init; }
+    public IReadOnlyList<string>? FocusIds { get; init; }
+    public string? Detail { get; init; }
+    public string? Class { get; init; }
+
+    /// <summary>A failed call's reply: <paramref name="text"/> as its error, with the contract's fields when the refusal carries them.</summary>
+    public static Reply Failed(JsonNode? id, Exception ex, string? text = null)
+    {
+        var error = text ?? ex.Message;
+        return ex is CommandException { Code: { } code } c
+            ? new Reply(id, null, error)
+            {
+                Code = code,
+                UserMessage = c.UserMessage ?? c.Message,
+                FocusIds = c.FocusIds.Count > 0 ? c.FocusIds : null,
+                Detail = c.Message,
+                Class = c.Class,
+            }
+            : new Reply(id, null, error);
+    }
+}
 
 /// <summary>What the engine pushes after anything that changed the document.</summary>
 public sealed record DiffEvent(string Event, Diff Data);
@@ -781,7 +810,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
         // null Value throws, an engine bug, logged below.
         catch (Exception ex) when (ex is ModelException or JsonException or IOException or UnauthorizedAccessException or FormatException or InvalidDataException)
         {
-            return (BinaryFrame.Encode(new Reply(id, null, ex.Message), ContractsOnly), null);
+            return (BinaryFrame.Encode(Reply.Failed(id, ex), ContractsOnly), null);
         }
         // A server out of reach (no network, a name that does not resolve, the browser's fetch refused) or a call that timed out.
         catch (Exception ex) when (ex is TaskCanceledException || Unreachable(ex))
@@ -878,7 +907,8 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 // Not a reader's: a site let in to read (docs/plan-web-connect.md) changes nothing.
                 if (!editor && role != ReaderRole && (string?)p["command"] is { } command && SiteCommands.Contains(command)) return null;
                 return editor ? null : "You joined to look: ask the host to let you edit.";
-            case "doc.undo" or "doc.redo" or "project.convertToNative":
+            // Adjust last operation (docs/plan-adjust-last.md): only the caller's own last step, which the session checks.
+            case "doc.undo" or "doc.redo" or "doc.amendLast" or "project.convertToNative":
                 return editor ? null : "You joined to look: ask the host to let you edit.";
             // A command tried on a copy (decision 1792): what the guest could run, for the halftone before the click; read only,
             // with its impact too (forum topic 404), under the same rule.
@@ -982,7 +1012,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
     /// <summary>The role of a connection from another site the user has not let in: refused everything.</summary>
     public const string NoRole = "none";
 
-    public static readonly HashSet<string> SiteCommands =["planning.markDone", "planning.markStarted", "planning.unmark", "planning.setProgress", "planning-pro.addPhoto", "planning-pro.addReport"];
+    public static readonly HashSet<string> SiteCommands =["planning.markDone", "planning.markStarted", "planning.unmark", "planning.setProgress", "planning.addSiteReport", "planning.updateSiteReport", "planning-pro.addPhoto", "planning-pro.addReport"];
 
     /// <summary>The keys that name a file or a folder on the computer that reads them.</summary>
     static readonly HashSet<string> PathKeys = new(StringComparer.OrdinalIgnoreCase) { "path", "paths", "folder", "directory", "dir" };
@@ -1108,7 +1138,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                     var converted = HotLinks.ConvertSeparate(session, held, bytes, out var convertedDiff);
                     return (new JsonObject { ["converted"] = converted.Elements, ["hash"] = source.Hash }, convertedDiff);
                 }
-                var diff = session.Execute(command, p["args"] as JsonObject ?? [], out var result);
+                var diff = session.Execute(command, CommandCatalogue.Coerce(session, command, p["args"] as JsonObject ?? []), out var result);
                 return (result?.DeepClone(), diff);
             }
             // A command tried before it is made (forum topic 421, decision 1792): what it would change, the model left as it is.
@@ -1116,7 +1146,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             case "doc.preview":
             {
                 var command = (string?)p["command"] ?? throw new CommandException("The command is missing.");
-                var args = p["args"] as JsonObject ?? [];
+                var args = CommandCatalogue.Coerce(session, command, p["args"] as JsonObject ?? []);
                 return (p["impact"] is JsonValue iv && iv.TryGetValue<bool>(out var impact) && impact ? session.PreviewImpact(command, args) : session.Preview(command, args), null);
             }
             // A step held open by a script's run (docs/plan-python-scripting.md §8): its commands one undo step, the connection's own;
@@ -1134,6 +1164,13 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             case "doc.cell": session.MarkCell((string?)p["cell"]); return (new JsonObject { ["cell"] = (string?)p["cell"] }, null);
             case "doc.commit": return (null, session.Commit());
             case "doc.rollback": return (null, session.Rollback());
+            // Adjust last operation (docs/plan-adjust-last.md, decision 4801): {args: {name: value}} the caller's last step done again with
+            // those of its values (the state's `adjust` names them) in its place, one undo step still, its new elements keeping their ids.
+            case "doc.amendLast":
+            {
+                var diff = session.AmendLast(p["args"] as JsonObject ?? throw new CommandException("Which values: {args: {name: value}}."), out var result);
+                return (result?.DeepClone(), diff);
+            }
             // {count}: that many steps in one go (the Undo and Redo lists, forum topic 555, decision 3872); none, one, as always.
             case "doc.undo": return (null, session.Undo(session.Author, StepCount()));
             case "doc.redo": return (null, session.Redo(session.Author, StepCount()));
@@ -1153,7 +1190,10 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
                 return (new JsonObject { ["limit"] = session.History.Limit, ["budgetMb"] = session.History.ByteBudget / (double)(1 << 20) }, null);
             }
             case "doc.query":
-                return (session.Query((string?)p["name"] ?? throw new CommandException("The query is missing."), p["args"] as JsonObject ?? [])?.DeepClone(), null);
+            {
+                var name = (string?)p["name"] ?? throw new CommandException("The query is missing.");
+                return (session.Query(name, CommandCatalogue.Coerce(session, name, p["args"] as JsonObject ?? [], query: true))?.DeepClone(), null);
+            }
             case "view.caps": return (session.Caps(ClipPlanes(p["planes"]), drawing: (string?)p["style"] == "drawing", scale: Json.Number(p["scale"]) is { } sc && sc > 0 ? sc : 50, layers: ViewStyles.LayersOf(p["layers"]), fine: p["fine"] is JsonValue fv && fv.TryGetValue<bool>(out var fb) && fb,
                 maquette: p["maquette"] is JsonValue mv && mv.TryGetValue<bool>(out var mb) && mb), null);
             // What a 3D view at LOD 400 draws finer than the render (decision 415): {id, ids}; no ids, every such element.

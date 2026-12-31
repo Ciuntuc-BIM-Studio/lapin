@@ -5,6 +5,9 @@
  * the bar stands in the ribbon's own row and the ribbon's tabs and bands are not drawn (Ribbon.tsx); otherwise it is a band above the
  * ribbon (the layout's `aboveRibbon` slot).
  *
+ * The pointer: a title clicked opens its menu, another title hovered while one is open opens that one; the menu stays open as the
+ * pointer leaves it (report 387) until a command runs, Esc, or a click outside the menus.
+ *
  * Keyboard: Alt and a letter of a menu's name opens it (the letter is underlined; one an Alt shortcut already has is not used),
  * ↑ ↓ move, → opens a submenu or goes to the next menu, ← closes it or goes to the previous one, Enter runs, Esc closes.
  */
@@ -131,7 +134,10 @@ function MenuView({ menu, mn, prev, next }: { menu: ClassicMenu; mn: { key: stri
     <span className="menu-host classic-menu" data-classic-menu={menu.id}>
       {button}
       {open && (
-        <div className="menu classic" role="menu" aria-label={name} ref={refFocus} onMouseLeave={() => set(false)} onKeyDown={onKey}>
+        // It stays open as the pointer leaves it, as a menu bar's menus do: a command, Esc, a click elsewhere or another title closes it.
+        // Closing on the pointer's leave lost Design → Architecture on the way to its submenu (report 387, Windows): any pixel off
+        // both menus on the way (a seam, the interface text size's zoom) closed the menu and its submenu with it.
+        <div className="menu classic" role="menu" aria-label={name} ref={refFocus} onKeyDown={onKey}>
           <Entries entries={menu.entries} onRun={run} />
         </div>
       )}

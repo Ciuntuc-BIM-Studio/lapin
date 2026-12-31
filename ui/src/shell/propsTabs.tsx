@@ -9,17 +9,18 @@
 
 import type { NodeDto } from '../engine/protocol';
 
-export type PropsTab = 'model' | 'view' | 'data' | 'plan';
+export type PropsTab = 'model' | 'view' | 'data' | 'plan' | 'ifc';
 
 export const PROPS_TABS: readonly { id: PropsTab; label: string }[] = [
   { id: 'model', label: 'Model (3D)' },
   { id: 'view', label: '2D / View' },
   { id: 'data', label: 'Data / Info' },
   { id: 'plan', label: '4D / 5D' },
+  { id: 'ifc', label: 'IFC' },
 ];
 
 const VIEW_SECTIONS = new Set([
-  'viewSettings', 'storeyLevels', 'titleBlock', 'inset', 'callout', 'planRegion', 'markerSymbol',
+  'viewSettings', 'storeyLevels', 'titleBlock', 'inset', 'callout', 'markerSymbol',
   'elementGraphics', 'hatchOrigin', 'sectionLine', 'detail', 'annotation', 'dimension', 'tag',
 ]);
 
@@ -35,9 +36,10 @@ const PLAN_SECTIONS = new Set([
 /**
  * Sections whose id reads like a discipline's but which hold the element itself: a column's, beam's, footing's or pile's
  * Structure section is its type (and so its size), its material and its level (report 241: under Data / Info the type of a
- * column could not be found where its dimensions are).
+ * column could not be found where its dimensions are). A plan region's range is the region itself (forum topic 635: under
+ * 2D / View it was not found, and the Model tab offered only a list that moved the region to another plan).
  */
-const MODEL_SECTIONS = new Set(['structure']);
+const MODEL_SECTIONS = new Set(['structure', 'planRegion']);
 
 const ADVANCED_MODEL_SECTIONS = new Set([
   'autoJoin', 'array', 'group', 'light', 'cleanups', 'overrides',
@@ -49,7 +51,8 @@ export function propsTabOf(sectionId: string): PropsTab {
   if (MODEL_SECTIONS.has(sectionId)) return 'model';
   if (VIEW_SECTIONS.has(sectionId) || k.includes('view') || k.includes('graphic') || k.includes('hatch') || k.includes('symbol') || k.includes('callout') || k.includes('titleblock')) return 'view';
   if (PLAN_SECTIONS.has(sectionId) || k.includes('phase') || k.includes('cost') || (k.includes('plan') && !k.includes('plant') && !k.includes('plane')) || k.includes('quant') || k.includes('sched') || k.includes('4d') || k.includes('5d')) return 'plan';
-  if (DATA_SECTIONS.has(sectionId) || k.includes('thermal') || k.includes('struct') || k.includes('analys') || k.includes('rebar') || k.includes('classif') || k.includes('ifc')) return 'data';
+  if (DATA_SECTIONS.has(sectionId) || k.includes('thermal') || k.includes('struct') || k.includes('analys') || k.includes('rebar') || k.includes('classif')) return 'data';
+  if (k.includes('ifc')) return 'ifc';
   return 'model';
 }
 

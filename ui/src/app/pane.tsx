@@ -5,6 +5,9 @@ import { useUi, type Pane } from './store';
 
 export const PaneContext = createContext(0);
 
+/** True inside a pane's own tree (not in the app's root, where the active pane stands for it). */
+export const InPaneContext = createContext(false);
+
 /** The index of the pane this component is in (0 outside the workspace's panes). */
 export const usePaneIndex = () => useContext(PaneContext);
 

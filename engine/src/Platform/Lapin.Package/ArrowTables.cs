@@ -214,18 +214,40 @@ public static class ArrowTables
         if (array.IsNull(row)) return null;
         switch (kind)
         {
-            case Kind.Number: return JsonValue.Create(((DoubleArray)array).GetValue(row)!.Value);
+            case Kind.Number: return Number(((DoubleArray)array).GetValue(row)!.Value);
             case Kind.Bool: return JsonValue.Create(((BooleanArray)array).GetValue(row)!.Value);
             case Kind.Numbers:
             {
                 var items = (DoubleArray)((ListArray)array).GetSlicedValues(row);
                 var o = new JsonArray();
-                for (var i = 0; i < items.Length; i++) o.Add((JsonNode)items.GetValue(i)!.Value);
+                for (var i = 0; i < items.Length; i++) o.Add(Number(items.GetValue(i)!.Value));
                 return o;
             }
             case Kind.Text: return JsonValue.Create(((StringArray)array).GetString(row));
             default: return JsonNode.Parse(((StringArray)array).GetString(row));
         }
+    }
+
+    /// <summary>
+    /// A number read back as JSON text reads it (the journal, a JSON column): a whole number reads as an int or a long as well as
+    /// a double, so a reader's <c>TryGetValue&lt;int&gt;</c> finds the item index or count it saved (audit 24.12.2026, E5); a
+    /// fraction a double. The small whole numbers' elements are made once.
+    /// </summary>
+    internal static JsonNode Number(double d)
+    {
+        if (d != Math.Truncate(d) || Math.Abs(d) >= 1e15 || double.IsNegative(d) && d == 0) return JsonValue.Create(d);
+        var n = (long)d;
+        if (n >= SmallMin && n < SmallMin + Small.Length) return JsonValue.Create(Small[n - SmallMin])!;
+        return JsonValue.Create(Element(n))!;
+    }
+
+    const long SmallMin = -1024;
+    static readonly JsonElement[] Small = [.. Enumerable.Range(0, 1024 + 8192).Select(i => Element(SmallMin + i))];
+
+    static JsonElement Element(long n)
+    {
+        using var doc = JsonDocument.Parse(n.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        return doc.RootElement.Clone();
     }
 
     static Int32Array Ints(IEnumerable<int> values)

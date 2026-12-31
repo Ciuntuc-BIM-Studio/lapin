@@ -118,7 +118,7 @@ export function CurtainWallDialog() {
       <div className="dialog wide">
         <header className="dialog-head">
           <span className="panel-title">Curtain walls</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <ul className="type-list">

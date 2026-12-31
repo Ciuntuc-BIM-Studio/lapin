@@ -265,6 +265,36 @@ public sealed class RenderRealisticTests
         Assert.Equal(0, Plants(Export(new JsonObject { ["realistic"] = true, ["plants"] = "simple" })));
     }
 
+    /// <summary>
+    /// USD carries the realistic plants too (for Cycles through Hydra, Lapin Render's final render): the prototypes once (in an over, not drawn),
+    /// each plant an Xform referring to its prototype (place, turn, scale), its leaves cut out of the atlas by the
+    /// image's alpha and tinted in a picture of their own, packed in the USDZ.
+    /// </summary>
+    [Fact]
+    public void A_usd_export_carries_the_plants_as_instances_of_their_prototypes()
+    {
+        var p = Make();
+        Realistic(p.D, Payload(p, p.Zone, p.Tree));
+        var path = Path.Combine(p.Dir, "site.usdz");
+        Assert.Null((string?)Call(p.D, "project.exportMesh", new JsonObject { ["format"] = "usdz", ["path"] = path, ["realistic"] = true })["error"]);
+        var zip = File.ReadAllBytes(path);
+        var text = System.Text.Encoding.UTF8.GetString(zip);
+        var reply = Call(p.D, "doc.query", new JsonObject { ["name"] = "civil.plantInstances", ["args"] = new JsonObject { ["ids"] = new JsonArray(p.Zone, p.Tree) } })["result"]!["items"]!.AsArray();
+        var plantCount = reply.Sum(item => item!["plants"]!.AsArray().Count / 7);
+        Assert.Contains("over \"_PlantPrototypes\"", text);
+        // Every plant an instance of its prototype, placed, turned and scaled.
+        Assert.Equal(plantCount, System.Text.RegularExpressions.Regex.Matches(text, @"def Xform ""[^""]*"" \(\s*prepend references = </[^>]*/_PlantPrototypes/V_").Count);
+        Assert.Contains("float xformOp:rotateZ", text);
+        Assert.Contains("float3 xformOp:scale", text);
+        // The leaves' tinted pictures packed.
+        Assert.Contains("_tint1.png", text);
+        // The leaves cut out by the atlas's alpha, in a tinted material of their own.
+        Assert.Contains("float inputs:opacityThreshold = 0.45", text);
+        Assert.Contains("float inputs:opacity.connect", text);
+        // Their bodies are not drawn: the plantings' own meshes are gone (no part kept).
+        Assert.DoesNotContain("carries the plantings as their simple bodies", (string?)Call(p.D, "project.exportMesh", new JsonObject { ["format"] = "usda", ["path"] = Path.Combine(p.Dir, "site.usda"), ["realistic"] = true })["result"]?["notes"]?.ToJsonString() ?? "");
+    }
+
     [Fact]
     public void A_planting_changed_since_its_plants_were_grown_goes_as_its_body_and_says_so()
     {

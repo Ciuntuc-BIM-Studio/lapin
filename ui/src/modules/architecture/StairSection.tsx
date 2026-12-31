@@ -97,8 +97,8 @@ export function StairSection({ node }: { node: NodeDto }) {
       {n?.sketch && <p className="muted small">Drawn by sketch: its sides and risers are its shape. Edit sketch to change them.</p>}
       <dl className="fields">
         {!n?.sketch && <><dt>Width</dt><dd><MmInput value={num('width')} placeholder={n ? mm(n.width) : ''} onCommit={(v) => set({ width: v })} /></dd></>}
-        {!n?.sketch && (!ramp || n?.shape === 'l' || n?.shape === 'u') && <dt>Turn</dt>}
-        {!n?.sketch && (!ramp || n?.shape === 'l' || n?.shape === 'u') && <dd><select value={(node.props.turn as string | undefined) ?? 'left'} onChange={(e) => set({ turn: e.target.value })}><option value="left">left</option><option value="right">right</option></select></dd>}
+        {!n?.sketch && (!ramp || n?.shape === 'l' || n?.shape === 'u' || n?.shape === 'square') && <dt>Turn</dt>}
+        {!n?.sketch && (!ramp || n?.shape === 'l' || n?.shape === 'u' || n?.shape === 'square') && <dd><select value={(node.props.turn as string | undefined) ?? 'left'} onChange={(e) => set({ turn: e.target.value })}><option value="left">left</option><option value="right">right</option></select></dd>}
         <dt>Base offset</dt><dd><MmInput value={num('baseOffset') ?? 0} onCommit={(v) => set({ baseOffset: v ?? 0 })} /></dd>
         <dt>Rise</dt>
         <dd><MmInput value={num('rise')} placeholder={n?.ownRise != null ? mm(n.ownRise) : 'to the storey'} onCommit={(v) => set({ rise: v })} /></dd>
@@ -126,17 +126,23 @@ export function StairSection({ node }: { node: NodeDto }) {
         <dd><NumberField value={num('risers')} placeholder={n ? String(n.risers) : ''} blank integer min={1} max={60} onCommit={(v) => set({ risers: v })} /> <span className="muted small">{n ? `${n.flights.join(' + ')}${n.winders ? ` + ${n.winders} winders` : ''}` : ''}</span></dd>
         <dt>Riser</dt><dd><MmInput value={num('riserHeight')} placeholder={n ? mm(n.riserHeight) : ''} onCommit={(v) => set({ riserHeight: v })} /></dd>
         <dt>Tread</dt><dd><MmInput value={num('tread')} placeholder={n ? mm(n.tread) : ''} onCommit={(v) => set({ tread: v })} /></dd>
-        {n?.sweep == null && !(n?.turn === 'winders' && (n.shape === 'l' || n.shape === 'u')) && <><dt>Landing length</dt><dd><MmInput value={num('landing')} placeholder={n ? mm(n.landing) : ''} onCommit={(v) => set({ landing: v })} /></dd></>}
+        {n?.sweep == null && n?.shape !== 'square' && !(n?.turn === 'winders' && (n.shape === 'l' || n.shape === 'u')) && <><dt>Landing length</dt><dd><MmInput value={num('landing')} placeholder={n ? mm(n.landing) : ''} onCommit={(v) => set({ landing: v })} /></dd></>}
         {n?.sweep == null && n?.shape === 'l' && n?.turn !== 'winders' && <><dt>Landing width</dt><dd><MmInput value={num('landingWidth')} placeholder={n ? mm(n.landing) : ''} onCommit={(v) => set({ landingWidth: v })} /></dd></>}
         {n?.sweep == null && n?.shape !== 'straight' && <><dt>Landing after step</dt><dd><NumberField testId="stair-landing-riser" value={num('landingRiser')} placeholder={n?.flights?.[0] ? String(n.flights[0]) : ''} blank integer min={1} max={60} onCommit={(v) => set({ landingRiser: v })} /></dd></>}
         {n?.turn === 'winders' && n.corners && <>
-          <dt>{n.shape === 'u' ? 'Winders, corner 1' : 'Winders'}</dt>
+          <dt>{n.shape === 'u' || n.shape === 'square' ? 'Winders, corner 1' : 'Winders'}</dt>
           <dd><NumberField testId="stair-winders" value={num('winders')} placeholder={String(n.corners[0])} blank integer min={1} max={6} onCommit={(v) => set({ winders: v })} /></dd>
           {n.shape === 'u' && <>
             <dt>Winders, corner 2</dt>
             <dd><NumberField testId="stair-winders-end" value={num('windersEnd')} placeholder={String(n.corners[1] ?? n.corners[0])} blank integer min={1} max={6} onCommit={(v) => set({ windersEnd: v })} /></dd>
             <dt>Treads between</dt>
             <dd><NumberField testId="stair-treads-between" value={num('treadsBetween')} placeholder={String(n.between ?? 0)} blank integer min={0} max={12} onCommit={(v) => set({ treadsBetween: v })} /></dd>
+          </>}
+          {n.shape === 'square' && <>
+            <dt>Winders, corner 2</dt>
+            <dd><NumberField testId="stair-winders-mid" value={num('windersMid')} placeholder={String(n.corners[1] ?? n.corners[0])} blank integer min={1} max={6} onCommit={(v) => set({ windersMid: v })} /></dd>
+            <dt>Winders, corner 3</dt>
+            <dd><NumberField testId="stair-winders-end" value={num('windersEnd')} placeholder={String(n.corners[2] ?? n.corners[0])} blank integer min={1} max={6} onCommit={(v) => set({ windersEnd: v })} /></dd>
           </>}
         </>}
         {n?.sweep != null && <><dt>Turns through</dt>

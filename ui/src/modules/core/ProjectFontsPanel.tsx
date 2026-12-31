@@ -87,7 +87,7 @@ export function ProjectFontsPanel({ project, library, libraryAvailable, onChange
             <li key={f.id} className="row">
               <span data-no-i18n>{f.family}</span>
               <span className="muted small" data-no-i18n>{(f.faces ?? []).map((x) => x.style).filter(Boolean).join(', ')} · {f.fileName} {sizeText(f.size)}</span>
-              <button type="button" className="icon-btn" title="Remove the font from the project: texts in it print in Lapin Sans (or in the font installed on this computer)" onClick={() => void execute('fonts.remove', { id: f.id })}><Trash2 size={13} /></button>
+              <button type="button" className="icon-btn" title="Remove the font from the project: texts in it print in Lapin Sans (or in the font installed on this computer)" aria-label="Remove the font from the project: texts in it print in Lapin Sans (or in the font installed on this computer)" onClick={() => void execute('fonts.remove', { id: f.id })}><Trash2 size={13} /></button>
             </li>
           ))}
         </ul>
@@ -106,7 +106,7 @@ export function ProjectFontsPanel({ project, library, libraryAvailable, onChange
                 <span data-no-i18n>{f.family}</span>
                 <span className="muted small" data-no-i18n>{f.styles.join(', ')} · {f.fileName}</span>
                 {f.keepable && <button type="button" className="mini" title="Keep this font in the project too, so it travels with it" onClick={() => void execute('fonts.keep', { family: f.family }).then(onChanged)}>Keep in project</button>}
-                <button type="button" className="icon-btn" title="Remove the file from your fonts on this computer" onClick={() => void removeFromLibrary(f.fileName)}><Trash2 size={13} /></button>
+                <button type="button" className="icon-btn" title="Remove the file from your fonts on this computer" aria-label="Remove the file from your fonts on this computer" onClick={() => void removeFromLibrary(f.fileName)}><Trash2 size={13} /></button>
               </li>
             ))}
           </ul>

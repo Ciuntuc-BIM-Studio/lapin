@@ -24,6 +24,7 @@ import { arrowLock3, SNAP_REACH_PX, type Snapped3 } from '../../viewport/snap3d'
 import { dragBy, dragTarget, redoneBy } from '../../viewport/subDrag';
 import { keptFlat, lineMoves, planeSnap, planeUnderCursor, previewMove, type V3 } from './subMove';
 import { checkSubMove, commitSubMove, endSubMove, redoSubMoveAs, useSubMove } from './subMoveStore';
+import { Docked } from '../../shell/OverlayDock';
 
 /** How long the pointer rests before the engine is asked whether the move would cross the body (§7). */
 const DRY_RUN_MS = 150;
@@ -48,6 +49,13 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
 
   // Left when the view is not 3D or the solid is gone; the move just dropped forgotten when the model changes otherwise.
   useEffect(() => { if (job && (view !== '3d' || !nodes.get(job.id))) endSubMove(); }, [job, view, nodes]);
+  // The model stepped (Ctrl+Z, a guest's edit) while a move is on: its star and picks belong to the old geometry, so the move ends.
+  const jobVersion = useRef<number | null>(null);
+  useEffect(() => {
+    if (!job) { jobVersion.current = null; return; }
+    if (jobVersion.current === null) { jobVersion.current = version; return; }
+    if (version !== jobVersion.current) { jobVersion.current = null; endSubMove(); }
+  }, [!!job, version]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const a = useSubMove.getState().after; if (a && a.version !== version) useSubMove.setState({ after: null }); }, [version]);
   useEffect(() => { invalidate?.current?.(); }, [job?.id, invalidate]);
 
@@ -174,6 +182,9 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
     window.addEventListener('pointermove', onMove, true);
     window.addEventListener('pointerdown', onDown, true);
     window.addEventListener('pointerup', onUp, true);
+    // A pointer the system cancelled (pen, touch, an OS gesture) drops a drag from the arrow like Esc.
+    const onCancel = () => { swallowUp = false; if (useSubMove.getState().job?.drag) endSubMove(); };
+    window.addEventListener('pointercancel', onCancel, true);
     window.addEventListener('keydown', onKey, true);
     return () => {
       cancelAnimationFrame(frame);
@@ -181,6 +192,7 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
       window.removeEventListener('pointermove', onMove, true);
       window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('pointerup', onUp, true);
+      window.removeEventListener('pointercancel', onCancel, true);
       window.removeEventListener('keydown', onKey, true);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -242,12 +254,14 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
           {len > 1e-6 || job.text ? ` · ${job.text || formatLength(len)}` : ''}
         </div>
       )}
-      <div className={`subpick-chip mode-chip submove-chip${refused ? ' refused' : ''}`} data-submove="chip">
-        <span>{what}</span>
-        {refused ? <span className="error-text" data-submove="refused">{refused}</span>
-          : <span className="mode-hint">{preview?.folded ? <><span>Folds</span> {preview.folded}</> : null}{job.fold === 'other' ? <> · <span>the other diagonal</span></> : null}</span>}
-        <span className="mode-hint">Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc</span>
-      </div>
+      <Docked at="bc" order={4}>
+        <div className={`subpick-chip mode-chip submove-chip${refused ? ' refused' : ''}`} data-submove="chip">
+          <span>{what}</span>
+          {refused ? <span className="error-text" data-submove="refused">{refused}</span>
+            : <span className="mode-hint">{preview?.folded ? <><span>Folds</span> {preview.folded}</> : null}{job.fold === 'other' ? <> · <span>the other diagonal</span></> : null}</span>}
+          <span className="mode-hint">Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc</span>
+        </div>
+      </Docked>
     </>
   );
 }

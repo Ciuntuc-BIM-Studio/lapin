@@ -64,7 +64,7 @@ export function GreenhouseSection({ node }: { node: Node }) {
               </optgroup>
             ))}
           </select>
-          <button type="button" className="icon" title="Greenhouse types…" onClick={openTypes}><Settings2 size={14} /></button>
+          <button type="button" className="icon" title="Greenhouse types…" aria-label="Greenhouse types…" onClick={openTypes}><Settings2 size={14} /></button>
         </dd>
         <dt>Length (m)</dt><dd><Num value={num('length', 20)} min={1} onCommit={(v) => set({ length: v })} testId="garden-gh-length" /></dd>
         <dt>Width (m)</dt><dd><Num value={num('width', 6)} min={1} onCommit={(v) => set({ width: v })} testId="garden-gh-width" /></dd>
