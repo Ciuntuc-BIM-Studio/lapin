@@ -404,6 +404,19 @@ public sealed class StructureModule : ILapinModule
             return new JsonObject { ["id"] = f.Id };
         });
 
+        // Strip foundations under walls (decision 5253): each on its wall's core centre, the cores' corners met, the top at the
+        // wall's base, on the storey under the walls'. Run again, each wall's foundation is moved under it, its id kept.
+        r.Command("footingsUnderWalls", "Foundations under walls", (ctx, a) =>
+        {
+            // catalogue wallIds: the walls to found (ids); none: every wall of storeyId.
+            // catalogue storeyId: the storey whose walls are founded when no walls are named (default: the storey nearest ±0.00).
+            // catalogue foundationStoreyId: the storey the foundations go on (default: the one under the walls' storey, else theirs).
+            // catalogue typeId: a strip foundation type (default: the project's first, else the standard one with its stem).
+            // catalogue stem: false: the concrete footing alone (a profile type), without the stem wall.
+            // catalogue joinStyle: how the foundations join at corners (mitre, butt…), as walls do.
+            return FootingsUnderWalls.Found(ctx, a, Paths(ctx), Style(a["joinStyle"]));
+        });
+
         r.Command("createPadType", "New pad footing type", (ctx, a) =>
         {
             var given = NewTypeArgs.Read(a, IfcClass.FootingType);

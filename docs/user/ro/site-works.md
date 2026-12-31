@@ -62,6 +62,19 @@ Ce stă lipit de o față nu se cofrează: alt perete, un stâlp. Placa turnată
 
 ![Planul de cofraj al parterului](shots/formwork-plan.webp)
 
+## Săpături
+
+**Săpătură din fundații** (tabul Site, **Terasamente**) sapă pentru fundațiile selectate, altfel pentru toate fundațiile proiectului, casă cu casă: fundațiile ale căror săpături se ating sau se apropie sunt o singură săpătură. Dialogul întreabă cum se sapă:
+
+- **Sapă ca**: tranșee, o groapă, sau tranșee făcute o singură groapă când terenul rămas între două dintre ele ar fi mai îngust decât o bermă (0,60 m).
+- **Spațiu de lucru** lângă fiecare fundație (0,30 m), **taluzul** pereților ca orizontal pe vertical (0,5), sau pereți **sprijiniți**, verticali, a căror arie se numără.
+- **Strat vegetal decopertat întâi** (0,20 m): o decopertare peste casă, cu 1,50 m dincolo de fundații, iar tranșeele săpate de sub ea.
+- **Coeficient de afânare** (1,25), pentru volumele afânate.
+
+Sunt valori orientative de exemplu: pune-le pe ale tale pentru teren și șantier, în dialog sau apoi în proprietățile fiecărei săpături. Săpătura pornește de la teren, dacă există, altfel de la nivelul cel mai apropiat de ±0,00, și coboară până sub fundații (și sub betonul de egalizare, dacă dai unul). O săpătură își urmează fundațiile: muți o fundație și tranșeea ei se mută; rulezi din nou comanda și aceleași săpături se refac. Se fac în faza de execuție, deci apar în vederile acelei faze, nu în clădirea terminată; **Săpături** e categoria lor în Vizibilitate / Grafică, iar planurile le desenează conturul de sus cu linie întreruptă.
+
+Fiecare săpătură arată volumul săpat în banc și afânat, cât ocupă fundațiile din el, umplutura, pământul de transportat (afânat), adâncimea și ariile. **Extras de săpături** (sub săgeata extraselor) le pune într-un tabel cu totaluri. IFC le scrie ca IfcEarthworksCut (TRENCH, EXCAVATION sau TOPSOILREMOVAL; proxy în IFC4), cu volumele în `Lapin_EarthworkQuantities`.
+
 ## Ce numără
 
 Fiecare schelă și fiecare cofraj își arată cantitățile în proprietăți:

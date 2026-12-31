@@ -62,6 +62,19 @@ Whatever stands against a face is left out: another wall, a column. A floor cast
 
 ![The ground floor's formwork plan](shots/formwork-plan.webp)
 
+## Excavations
+
+**Excavation from foundations** (Site tab, **Earthworks**) digs for the footings selected, else for every footing of the project, house by house: footings whose digs meet, or come close, are one excavation. The dialog asks how to dig:
+
+- **Dig as**: trenches, one pit, or trenches turned into one pit when the ground left between two of them would be narrower than a berm (0.60 m).
+- **Working space** beside each footing (0.30 m), the **slope** of the sides as horizontal per vertical (0.5), or **shored** sides, vertical, whose area is counted.
+- **Topsoil stripped first** (0.20 m): a topsoil strip over the house, 1.50 m past the footings, and the trenches dug from under it.
+- **Swell factor** (1.25), for the loose volumes.
+
+These are indicative sample values: set your own for the soil and the site, in the dialog or later in each excavation's properties. The dig starts from the terrain when there is one, else from the level nearest ±0.00, and goes down to the footings' underside (and their blinding, when you give one). An excavation follows its footings live: move a footing and its trench moves; run the command again and the same excavations are laid out anew. They are made in the execution phase, so they show in views of that phase and not in the finished building; **Excavations** is their category in Visibility / Graphics, and plans draw their top outline dashed.
+
+Each excavation lists the cut in the bank and loose, what the foundations take of it, the backfill, the spoil to haul (loose), its depth and its areas. **Excavation schedule** (under the schedules' arrow) lists them with totals. IFC writes them as IfcEarthworksCut (TRENCH, EXCAVATION or TOPSOILREMOVAL; a proxy in IFC4) with the volumes in `Lapin_EarthworkQuantities`.
+
 ## What they count
 
 Each scaffold and formwork lists its quantities in its properties:

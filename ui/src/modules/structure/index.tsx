@@ -34,6 +34,7 @@ import { memberFramesSchedule, replaceFrameLines, trussFromLines } from './membe
 import { MemberFrameSection } from './MemberFrameSection';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
+const FoundationsUnderWallsDialog = lazyPart(() => import('./FoundationsUnderWallsDialog').then((m) => m.FoundationsUnderWallsDialog), { title: 'Foundations under walls' });
 const StructureTypesDialog = lazyPart(() => import('./StructureTypesDialog').then((m) => m.StructureTypesDialog), { title: 'Structure types' });
 
 const column: ToolDef = {
@@ -152,6 +153,8 @@ const swap = restyle('Swap', 'structure.swap', ArrowLeftRight, { swap: true });
 
 /** Variants of one element under one button (forum topic 439, docs/plan-ui-consolidation.md T1): a click presses the tool shown, the arrow lists the others; each keeps its id and letters. */
 const columnTools: ToolDef = splitTool('structure.columnTools', [column, atGrid]);
+/** A strip foundation under each wall selected (else of the active storey), on its core (decision 5253). */
+const footingsUnderWalls: ToolDef = { id: 'structure.footingsUnderWalls', label: 'Foundations under walls', icon: StripFootingIcon, run: () => useUi.setState({ dialog: 'footingsUnderWalls' }) };
 const padTools: ToolDef = splitTool('structure.padTools', [pad, padsUnderColumns]);
 const pileTools: ToolDef = splitTool('structure.pileTools', [pile, pileCap, pilesUnderFootings]);
 
@@ -197,7 +200,7 @@ const structure: LapinModule = {
       { label: 'Frame', tools: [columnTools, beam] },
       // Members from lines (decision 3266): a truss or a frame drawn as lines, one element.
       { label: 'Trusses', tools: [splitTool('structure.trussTools', [trussFromLines, replaceFrameLines, memberFramesSchedule])] },
-      { label: 'Foundation', tools: [strip, padTools, pileTools] },
+      { label: 'Foundation', tools: [splitTool('structure.stripTools', [strip, footingsUnderWalls]), padTools, pileTools] },
       { label: 'Types', tools: [types] },
     ],
   }],
@@ -207,7 +210,7 @@ const structure: LapinModule = {
     { id: 'structure', label: 'Structure', classes: ['IfcColumn', 'IfcBeam', 'IfcFooting', 'IfcPile'], component: StructureSection },
     { id: 'memberFrame', label: 'Members', classes: ['LapinMemberFrame'], component: MemberFrameSection },
   ],
-  dialogs: { structureTypes: StructureTypesDialog },
+  dialogs: { structureTypes: StructureTypesDialog, footingsUnderWalls: FoundationsUnderWallsDialog },
   // Edit type… (decision 735): the dialog opened on the element's type.
   editType: Object.fromEntries(['IfcColumnType', 'IfcBeamType', 'IfcFootingType', 'IfcPileType'].map((c) => [c, (id: string) => openTypeDialog('structureTypes', id)])),
   // A selected column's or beam's temporary dimensions, read-only while one is placed or drawn (decision 733).

@@ -7,7 +7,7 @@
  * configurator sets; each created and struck in the execution phase.
  */
 
-import { Building2, Construction, Layers, Map as MapIcon, MousePointerClick, SlidersHorizontal, Table2 } from 'lucide-react';
+import { Building2, Construction, Layers, Shovel, Map as MapIcon, MousePointerClick, SlidersHorizontal, Table2 } from 'lucide-react';
 import type { Grip, LapinModule, RefLine, ToolDef, Vec2 } from '../../platform/module';
 import type { NodeDto } from '../../engine/protocol';
 import { toPairs } from '../../viewport/gripKit';
@@ -28,6 +28,10 @@ import { createScheduleOf } from '../../shell/fieldSchedule';
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const ScaffoldDialog = lazyPart(() => import('./ScaffoldDialog').then((m) => m.ScaffoldDialog), { title: 'Scaffolds' });
 const FormworkDialog = lazyPart(() => import('./FormworkDialog').then((m) => m.FormworkDialog), { title: 'Formwork' });
+const ExcavationDialog = lazyPart(() => import('./ExcavationDialog').then((m) => m.ExcavationDialog), { title: 'Excavation from foundations' });
+
+/** Trenches or a pit dug for the footings selected (else every footing), house by house (decision 5253). */
+const excavation: ToolDef = { id: 'sitework.excavation', label: 'Excavation from foundations', icon: Shovel, run: () => useUi.setState({ dialog: 'excavation' }) };
 
 const selectedOf = (...classes: string[]): string[] => {
   const nodes = useSession.getState().nodes;
@@ -115,7 +119,7 @@ const formworkPlan = (look: 'up' | 'down'): ToolDef => ({
 const scaffoldTypes: ToolDef = { id: 'sitework.scaffoldTypes', label: 'Scaffold types…', icon: SlidersHorizontal, run: () => useUi.setState({ dialog: 'scaffoldTypes' }) };
 const formworkTypes: ToolDef = { id: 'sitework.formworkTypes', label: 'Formwork types…', icon: SlidersHorizontal, run: () => useUi.setState({ dialog: 'formworkTypes' }) };
 
-const schedule = (kind: 'formwork' | 'scaffold', label: string): ToolDef => ({
+const schedule = (kind: 'formwork' | 'scaffold' | 'excavation', label: string): ToolDef => ({
   id: `sitework.schedule.${kind}`, label, icon: Table2,
   run: () => void createScheduleOf(kind).then((r) => { if (r) notify(`${label} made: it is in the project browser, under Schedules.`); }),
 });
@@ -141,7 +145,7 @@ const lineRefs = (n: NodeDto): RefLine[] => { const pts = fromPairs(n.props.path
 const scaffoldTools = splitTool('sitework.scaffoldTools', [scaffold, scaffoldOnWalls]);
 const formworkTools = splitTool('sitework.formworkTools', [formworkOnSelection, formworkOnFace]);
 const formworkPlans = splitTool('sitework.formworkPlans', [formworkPlan('up'), formworkPlan('down')]);
-const siteSchedules = pulldownTool('sitework.schedules', 'Formwork schedule', Table2, [schedule('formwork', 'Formwork schedule'), schedule('scaffold', 'Scaffold schedule')]);
+const siteSchedules = pulldownTool('sitework.schedules', 'Formwork schedule', Table2, [schedule('formwork', 'Formwork schedule'), schedule('scaffold', 'Scaffold schedule'), schedule('excavation', 'Excavation schedule')]);
 
 const sitework: LapinModule = {
   id: 'sitework',
@@ -153,6 +157,7 @@ const sitework: LapinModule = {
     groups: [
       { label: 'Scaffolding', tools: [scaffoldTools], small: [scaffoldTypes] },
       { label: 'Formwork', tools: [formworkTools], small: [formworkTypes] },
+      { label: 'Earthworks', tools: [excavation] },
       { label: 'Drawings', tools: [formworkPlans, siteSchedules] },
     ],
   }],
@@ -162,7 +167,7 @@ const sitework: LapinModule = {
     { id: 'scaffold', label: 'Scaffold', classes: ['LapinScaffold'], component: ScaffoldSection, replacesFields: () => true },
     { id: 'formwork', label: 'Formwork', classes: ['LapinFormwork'], component: FormworkSection, replacesFields: () => true },
   ],
-  dialogs: { scaffoldTypes: ScaffoldDialog, formworkTypes: FormworkDialog },
+  dialogs: { scaffoldTypes: ScaffoldDialog, formworkTypes: FormworkDialog, excavation: ExcavationDialog },
   typeFields: { LapinScaffoldType: ScaffoldTypeFields, LapinFormworkType: FormworkTypeFields },
   // Edit type… (decision 735): the dialog opened on the element's type.
   editType: {

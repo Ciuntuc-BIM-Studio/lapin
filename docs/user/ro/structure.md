@@ -118,6 +118,7 @@ Cât pui un stâlp, cotele apar, doar de citit, de la stâlpul de sub cursor (se
   Ca grinda, are **Linie** / **Arc** în bară; **Fundație continuă curbă** (<kbd>CF</kbd>) o pornește pe **Arc**.
 - **Fundație izolată** (<kbd>PF</kbd>): dă clic sub un stâlp. Cât timp unealta e pornită, se agață de centrele stâlpilor nivelului planului și ai nivelului de deasupra.
 - **Fundații izolate sub stâlpi** pune o fundație izolată sub fiecare stâlp selectat care nu are una, în centrul lui și rotită ca el. Fără stâlpi selectați, ia stâlpii nivelului planului (într-un plan de fundații, pe cei ai nivelului de deasupra).
+- **Fundații sub pereți** (sub săgeata **Fundație continuă**) pune o fundație continuă sub fiecare perete selectat, altfel sub toți pereții nivelului activ. Axa ei e pe mijlocul miezului portant al peretelui, oricare ar fi linia de referință a peretelui, așa că talpa și soclul stau exact sub miez; liniile miezurilor se întâlnesc în colțuri și în T, deci fundațiile se îmbină acolo. Merg pe nivelul ales, implicit cel de sub nivelul pereților, iar partea lor de sus e la baza peretelui (**Decalaj față de nivel** al fundației face diferența). Rulează din nou după ce muți pereții: fundația fiecărui perete se mută sub el și își păstrează identitatea.
 
 Desenează fundațiile pe nivelul **Foundations** sau dă-le un plan propriu.
 
