@@ -701,7 +701,7 @@ public class Rw5Tests
         text = Lined.Replace("E 1015.0000,EL101.0000", "E 1015.0000,EL104.0000");
         var g = F();
         Assert.Equal(["wall1 F", "wall1 T"], Held(ImportLines(g, text)));
-        Assert.Empty(Held(ImportLines(F(), text, new JsonObject { ["trust"] = new JsonArray("wall1 F", "wall1 T") })));
+        Assert.Empty(Held(ImportLines(F(), text, new JsonObject { ["trust"] = new JsonArray("WALL1 f", "wall1 T") })));
     }
 
     [Fact]
@@ -711,6 +711,14 @@ public class Rw5Tests
         var upright = Lined.Replace("N 5010.4000,E 1015", "N 5009.9000,E 1015");
         var r = ImportLines(F(), upright);
         Assert.Equal((2, "wall1 T"), ((int)r["breaklines"]!, string.Join(",", Held(r))));
+        // Said before the import, by the point, and not as something to vouch for.
+        static List<(string, string, string?)> Said(string text) => [.. ((JsonArray)((JsonObject)F().Session.Query("civil.rw5Lines", new JsonObject { ["text"] = text, ["lineUses"] = WallAndFence.DeepClone() })!)["doubts"]!)
+            .Select(d => ((string)d!["kind"]!, (string)d["line"]!, (string?)d["other"]))];
+        Assert.Equal([("clash", "wall1 T", "wall1 F")], Said(upright));
+        // A foot that comes back onto itself 5 m up; its label in other capitals is the same line to vouch for.
+        var back = LineJob(("1", 0, 0, 0, "g"), ("2", 40, 0, 0, "g"), ("3", 0, 40, 0, "g"), ("5", 10, 10, 0, "FENCE1 F"), ("6", 20, 10, 0, "FENCE1 F"), ("7", 20, 15, 0, "FENCE1 F"), ("8", 15, 10, 5, "FENCE1 F"));
+        Assert.Equal([("clash", "FENCE1 F", "FENCE1 F")], Said(back));
+        Assert.Equal(["FENCE1 F"], Held(ImportLines(F(), back, new JsonObject { ["trust"] = new JsonArray("fence1 f") })));
         // The same place at two heights.
         r = ImportLines(F(), Lined.Replace("N 5010.4000", "N 5010.0000"));
         Assert.Equal(["wall1 T"], Held(r));
