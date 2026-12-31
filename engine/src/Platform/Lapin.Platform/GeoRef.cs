@@ -98,7 +98,7 @@ public static class GeoRef
     /// ships with Lapin, so a code is known when it is here. Extendable: a grid is one row (its parameters and its usual
     /// shift to WGS 84 as epsg.io gives them, and a test against PROJ's numbers); <see cref="Offered"/> lists it in Location.
     /// UTM zones on WGS 84 (EPSG:32601–32660, 32701–32760) and on ETRS89 (EPSG:25828–25838, Europe's: Spain's 25829–25831,
-    /// forum topic 645) are known by their code without a row.
+    /// forum topic 645) are known by their code without a row, and so are Italy's on RDN2008 (EPSG:7791–7793, issue #293).
     /// </summary>
     public static readonly IReadOnlyList<KnownCrs> Table =
     [
@@ -115,10 +115,16 @@ public static class GeoRef
     ];
 
     /// <summary>The systems offered for a project.</summary>
-    public static readonly string[] Offered = [Stereo70, Lambert93, GreekGrid, "EPSG:25830", "EPSG:25829", "EPSG:25831", "EPSG:32634", "EPSG:32635", "EPSG:32632", "EPSG:32633", Wgs84, WebMercator];
+    public static readonly string[] Offered = [Stereo70, Lambert93, GreekGrid, "EPSG:25830", "EPSG:25829", "EPSG:25831", "EPSG:32634", "EPSG:32635", "EPSG:32632", "EPSG:32633", "EPSG:7791", "EPSG:7792", Wgs84, WebMercator];
 
     /// <summary>Whether a code is an ETRS89 / UTM zone (EPSG:25828–25838: zones 28N to 38N over Europe).</summary>
     public static bool EtrsUtm(int code) => code is >= 25828 and <= 25838;
+
+    /// <summary>
+    /// The zone of an RDN2008 / UTM code, Italy's network (issue #293): 32 to 34 for EPSG:7791–7793, and for EPSG:6707–6709, the same
+    /// grids with their axes listed northing first (Lapin reads each number by what it is, so they are one); null for another.
+    /// </summary>
+    public static int? RdnZone(int code) => code is >= 7791 and <= 7793 ? code - 7759 : code is >= 6707 and <= 6709 ? code - 6675 : null;
 
     static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (Crs Crs, CrsDef Def)?> cache = new();
 
@@ -169,6 +175,12 @@ public static class GeoRef
                 var zone = code - 25800;
                 var d = ProjString.Parse($"+proj=utm +zone={zone} +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs");
                 return (new Crs($"EPSG:{code}", $"ETRS89 / UTM zone {zone}N", "ETRS89", "Transverse Mercator", false, d.Proj), d);
+            }
+            // RDN2008 / UTM: ETRS89 as Italy realizes it (ETRF2000 at 2008.0), taken as WGS 84 as ETRS89 is (PROJ's null shift).
+            if (RdnZone(code) is { } rdn)
+            {
+                var d = ProjString.Parse($"+proj=utm +zone={rdn} +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs");
+                return (new Crs($"EPSG:{code}", $"RDN2008 / UTM zone {rdn}N{(code < 7000 ? " (N-E)" : "")}", "RDN2008", "Transverse Mercator", false, d.Proj), d);
             }
             return null;
         });
@@ -527,7 +539,7 @@ public static class GeoRef
         var n0 = (sv.Northing ?? 0) - (sn * sv.At.X + c * sv.At.Y);
         var known = Get(crs);
         var code = crs != null && known is not { Custom: true } ? Code(crs) : 0;
-        string? zone = code is >= 32601 and <= 32660 ? $"{code - 32600}N" : code is >= 32701 and <= 32760 ? $"{code - 32700}S" : EtrsUtm(code) ? $"{code - 25800}N" : null;
+        string? zone = code is >= 32601 and <= 32660 ? $"{code - 32600}N" : code is >= 32701 and <= 32760 ? $"{code - 32700}S" : EtrsUtm(code) ? $"{code - 25800}N" : RdnZone(code) is { } rdn ? $"{rdn}N" : null;
         // A custom system goes by the name the project gives it (its PROJ string is its description).
         if (known is { Custom: true }) known = known with { Name = Location.CrsName(m) ?? known.Name };
         return new MapTie(known is { Custom: true } ? known.Name : known?.Id ?? crs ?? "Site grid", known, zone, e0, n0, b.Elevation, c, sn, Location.SetSurvey(m) == null, utm);
