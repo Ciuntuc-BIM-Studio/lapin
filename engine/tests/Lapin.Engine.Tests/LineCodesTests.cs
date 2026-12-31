@@ -59,7 +59,7 @@ public class LineCodesTests
         var d = Doubts([.. Good, S("7", "wlal1 T", 30, 0, 102)]);
         Assert.Equal([new("near", "wlal1 T", "7", "wall"), new("single", "wlal1 T", "7"), new("unpaired", "wlal1 T", "7")], d);
         // A foot and a top swapped: the foot is above the top there.
-        Assert.Contains(new LineCodes.Doubt("upside", "wall1 F", "2"), Doubts([Good[0], Good[1] with { At = new Vec3(10, 0, 102.5) }, .. Good[2..]]));
+        Assert.Contains(new LineCodes.Doubt("upside", "wall1 F", "2", "wall1 T"), Doubts([Good[0], Good[1] with { At = new Vec3(10, 0, 102.5) }, .. Good[2..]]));
         // Within the survey's own precision it is not.
         Assert.Empty(Doubts([Good[0], Good[1] with { At = new Vec3(10, 0, 102.03) }, .. Good[2..]]));
         // A point of another wall typed as this one's: far away.
@@ -69,4 +69,23 @@ public class LineCodesTests
         Assert.Contains(new LineCodes.Doubt("crosses", "steps1 F", "4", "steps1 F"), Doubts(S("1", "steps1 F", 0, 0, 0), S("2", "steps1 F", 10, 0, 0), S("3", "steps1 F", 10, 5, 0), S("4", "steps1 F", 5, -5, 0)));
         Assert.DoesNotContain(Doubts([.. Good, S("7", "wall2 F", 20, 0, 100), S("8", "wall2 F", 20, 9, 100)]), x => x.Kind == "crosses");
     }
+
+    [Fact]
+    public void Lines_that_meet_clash_only_where_their_heights_do()
+    {
+        LineCodes.Line L(params (double X, double Y, double Z)[] p) => LineCodes.Of(p.Select(q => new Vec3(q.X, q.Y, q.Z)));
+        var wall = L((0, 0, 100), (10, 0, 100));
+        // A corner shot once for each, the survey's few centimetres apart; one a step higher; a line across at one height, and at another.
+        Assert.False(LineCodes.Clash(wall, L((10, 0.005, 100.03), (10, 9, 100))));
+        Assert.True(LineCodes.Clash(wall, L((10, 0.005, 100.3), (10, 9, 100))));
+        Assert.False(LineCodes.Clash(wall, L((5, -5, 99), (5, 5, 101))));
+        Assert.True(LineCodes.Clash(wall, L((5, -5, 101), (5, 5, 101))));
+        // A line that comes back onto itself higher up; a loop closed within the survey's precision.
+        Assert.True(LineCodes.CrossesItself(L((0, 0, 0), (10, 0, 0), (10, 5, 0), (5, 0, 5))));
+        Assert.False(LineCodes.CrossesItself(L((0, 0, 0), (10, 0, 0), (10, 5, 0), (0, 0.005, 0.03))));
+    }
+
+    [Fact]
+    public void A_misshapen_code_is_said_with_the_name_it_has() =>
+        Assert.All(new string[][] { ["wall", "walling"], ["walling", "wall"] }, names => Assert.Equal("walling1 T", Assert.Single(LineCodes.Misshapen([("1", "walling1T")], names)).Other));
 }

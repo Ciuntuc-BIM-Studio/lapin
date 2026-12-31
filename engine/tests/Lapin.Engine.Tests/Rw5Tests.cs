@@ -705,7 +705,7 @@ public class Rw5Tests
     }
 
     [Fact]
-    public void Lines_that_cross_never_hold_the_surface_and_of_a_wall_shot_upright_the_foot_does()
+    public void Lines_that_cross_at_two_heights_never_hold_the_surface_and_of_a_wall_shot_upright_the_foot_does()
     {
         // The top shot over the foot, to and fro across it.
         var upright = Lined.Replace("N 5010.4000,E 1015", "N 5009.9000,E 1015");
@@ -723,6 +723,12 @@ public class Rw5Tests
         r = ImportLines(f, across, new JsonObject { ["terrainId"] = (string)first["id"]!, ["trust"] = new JsonArray("wall2 F") });
         Assert.Equal(["wall2 F"], Held(r));
         Assert.Equal(3, Terrains.Breaklines(f.Model.Get((string)first["id"]!)!).Count);
+        // Its points are out of the surface with it: the three of the ground alone were added.
+        Assert.Equal((3, 13 + 3), ((int)r["points"]!, Terrains.Points(f.Model.Get((string)first["id"]!)!).Count));
+        // Across the wall's foot at its own height, and said to be right: both hold the surface, with a point where they cross.
+        var level = LineJob(("30", 20, 7, 101, "kerb1 F"), ("31", 20, 10.2, 101, "kerb1 F"));
+        r = ImportLines(F(), Lined + level[level.IndexOf("\n--GS,PN30")..], new JsonObject { ["lineUses"] = new JsonObject { ["wall"] = "both", ["fence"] = "foot", ["kerb"] = "foot" }, ["trust"] = new JsonArray("kerb1 F", "wall1 F", "wall1 T") });
+        Assert.Equal((4, 0), ((int)r["breaklines"]!, Held(r).Length));
     }
 
     [Fact]
