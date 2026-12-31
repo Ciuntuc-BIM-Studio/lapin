@@ -74,12 +74,28 @@ public sealed record LineImport(string Top, string Foot, IReadOnlyList<Rw5.Point
         if (a["codes"] == null)
             doubts.AddRange(LineCodes.Misshapen(points.Where(p => !taken.Contains(p.Name)).Select(p => (p.Name, p.Code)),
                 [.. (table?.Names.Select(x => x.Name) ?? []).Concat(all.Select(l => l.Code.Name)).Distinct(SurveyCodes.Same)], top, foot));
+        // What the surface cannot hold whatever is said: told before the import, by the point to look at, in place of a plain crossing.
+        var wanted = lines.Where(Wanted).ToList();
+        for (var i = 0; i < wanted.Count; i++)
+        {
+            if (LineCodes.SelfAt(wanted[i]) is { } self) Clashes(wanted[i], wanted[i], self);
+            for (var j = 0; j < i; j++)
+            {
+                var (x, y) = LineCodes.Pair(wanted[i], wanted[j]) && wanted[j].Code.Top ? (wanted[j], wanted[i]) : (wanted[i], wanted[j]);
+                if (LineCodes.ClashAt(x, y) is { } at) Clashes(x, y, at);
+            }
+        }
+        void Clashes(LineCodes.Line x, LineCodes.Line y, string at)
+        {
+            doubts.RemoveAll(d => d.Kind == "crosses" && (d.Line == x.Label && d.Other == y.Label || d.Line == y.Label && d.Other == x.Label));
+            doubts.Add(new LineCodes.Doubt("clash", x.Label, at, y.Label));
+        }
         var trust = (a["trust"] as JsonArray)?.Select(x => x is JsonValue v && v.TryGetValue<string>(out var s) ? s : null).OfType<string>().ToHashSet(SurveyCodes.Same) ?? [];
         var held = doubts.Where(d => Holding.Contains(d.Kind)).SelectMany(d => d.Kind switch
         {
             "crosses" or "upside" => new[] { d.Line, d.Other! },
             _ => [d.Line],
-        }).ToHashSet();
+        }).ToHashSet(SurveyCodes.Same);
         held.ExceptWith(trust);
         // One height at each place: lines that cross at two are out, but of a wall's own top and foot the foot stays.
         var surface = lines.Where(l => Wanted(l) && !held.Contains(l.Label)).ToList();

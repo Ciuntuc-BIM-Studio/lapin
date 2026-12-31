@@ -25,7 +25,8 @@ public static partial class LineCodes
     /// <c>single</c> (a line of one point), <c>unpaired</c> (a top without a foot, or the reverse), <c>upside</c> (Point, of the
     /// foot, is higher than the top there; Other is the top), <c>long</c> (the segment that ends at Point is far longer than its line's others),
     /// <c>crosses</c> (Line crosses Other, or itself, at the segment that ends at Point), <c>form</c> (Point's code has a line's name
-    /// but not its number and letter, or not the space between them; Line is empty, Other a code that is well written).
+    /// but not its number and letter, or not the space between them; Line is empty, Other a code that is well written), <c>clash</c>
+    /// (said by <see cref="LineImport"/>: near Point, Line meets Other at another height, or itself, so the surface cannot hold both).
     /// </summary>
     public sealed record Doubt(string Kind, string Line, string Point, string? Other = null);
 
@@ -142,19 +143,30 @@ public static partial class LineCodes
     /// Whether two lines cross in plan, or touch (a point of one within 1 cm of the other), at heights further apart than the survey's
     /// own precision: no surface holds both. At one height they may: a kerb across another, two walls shot at the corner they share.
     /// </summary>
-    public static bool Clash(Line a, Line b)
+    public static bool Clash(Line a, Line b) => ClashAt(a, b) != null;
+
+    /// <summary>The point near which two lines clash (<see cref="Clash"/>); null when they do not.</summary>
+    public static string? ClashAt(Line a, Line b)
     {
         for (var i = 0; i + 1 < a.Shots.Count; i++)
             for (var j = 0; j + 1 < b.Shots.Count; j++)
                 if (Cross((a.Shots[i].At.Xy, a.Shots[i + 1].At.Xy), (b.Shots[j].At.Xy, b.Shots[j + 1].At.Xy))
-                    && Math.Abs(Gap(a.Shots[i].At, a.Shots[i + 1].At, b.Shots[j].At, b.Shots[j + 1].At)) > HeightNoise) return true;
-        return Rests(a, b) || Rests(b, a);
+                    && Math.Abs(Gap(a.Shots[i].At, a.Shots[i + 1].At, b.Shots[j].At, b.Shots[j + 1].At)) > HeightNoise) return a.Shots[i + 1].Point;
+        return Resting(a, b) ?? Resting(b, a);
     }
 
     /// <summary>Whether two lines cross in plan at any height, or touch at different ones.</summary>
     public static bool Meet(Line a, Line b) => Segments(a).Any(s => Segments(b).Any(t => Cross(s, t))) || Rests(a, b) || Rests(b, a);
 
-    static bool Rests(Line a, Line b) => a.Shots.Any(p => HeightNear(b, p.At.Xy, 0.01) is { } z && Math.Abs(p.At.Z - z) > HeightNoise);
+    static bool Rests(Line a, Line b) => Resting(a, b) != null;
+
+    /// <summary>The first point of a line that is on another at another height.</summary>
+    static string? Resting(Line a, Line b)
+    {
+        foreach (var p in a.Shots)
+            if (HeightNear(b, p.At.Xy, 0.01) is { } z && Math.Abs(p.At.Z - z) > HeightNoise) return p.Point;
+        return null;
+    }
 
     /// <summary>The height between two segments where they cross in plan.</summary>
     static double Gap(Vec3 a0, Vec3 a1, Vec3 b0, Vec3 b1)
@@ -167,13 +179,19 @@ public static partial class LineCodes
     }
 
     /// <summary>Whether a line crosses itself in plan, or comes back to touch itself at another height; one closed on its first point does not.</summary>
-    public static bool CrossesItself(Line l)
+    public static bool CrossesItself(Line l) => SelfAt(l) != null;
+
+    /// <summary>The point near which a line meets itself (<see cref="CrossesItself"/>); null when it does not.</summary>
+    public static string? SelfAt(Line l)
     {
         var s = Segments(l).ToList();
         for (var p = 0; p < l.Shots.Count; p++)
             for (var i = 0; i < s.Count; i++)
-                if (i != p && i != p - 1 && HeightNear(l with { Shots = [l.Shots[i], l.Shots[i + 1]] }, l.Shots[p].At.Xy, 0.01) is { } z && Math.Abs(l.Shots[p].At.Z - z) > HeightNoise) return true;
-        return Enumerable.Range(0, s.Count).Any(i => Enumerable.Range(0, Math.Max(0, i - 1)).Any(j => Cross(s[i], s[j])));
+                if (i != p && i != p - 1 && HeightNear(l with { Shots = [l.Shots[i], l.Shots[i + 1]] }, l.Shots[p].At.Xy, 0.01) is { } z && Math.Abs(l.Shots[p].At.Z - z) > HeightNoise) return l.Shots[p].Point;
+        for (var i = 0; i < s.Count; i++)
+            for (var j = 0; j + 1 < i; j++)
+                if (Cross(s[i], s[j])) return l.Shots[i + 1].Point;
+        return null;
     }
 
     /// <summary>Whether two lines are of one wall: the same name and number.</summary>
