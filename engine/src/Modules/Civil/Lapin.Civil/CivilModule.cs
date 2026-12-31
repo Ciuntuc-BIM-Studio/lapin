@@ -848,6 +848,9 @@ sealed class Ground : IGround
     {
         return Terrains.Under(model, new Vec2(x, y)) is { } t ? Terrains.Of(t).ElevationAt(x, y) : null;
     }
+
+    public GroundBody? BodyUnder(IModelView model, IServices services, double x, double y) =>
+        Terrains.Under(model, new Vec2(x, y)) is { } t && Terrains.LevelledOf(t, model, services) is { } l ? new GroundBody(t.Id, l.Body) : null;
 }
 
 /// <summary>What a section can follow on the site: a path's, a retaining wall's or a ditch's axis (from the station it starts at), a site feature's line.</summary>

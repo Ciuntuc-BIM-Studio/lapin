@@ -21462,6 +21462,14 @@ export const TH: Record<string, string> = {
   "Swell factor": "ค่าการขยายตัวของดิน",
   "Every footing of the project (select footings to dig only for those).": "ฐานรากทั้งหมดของโครงการ (เลือกฐานรากเพื่อขุดเฉพาะส่วนนั้น).",
   "Indicative sample values: set your own for the soil and the site.": "ค่าตัวอย่างโดยประมาณ: กำหนดค่าของคุณเองตามดินและหน้างาน.",
+  "Dug, working days before the footings (sample 2)": "ขุด, วันทำงานก่อนฐานราก (ตัวอย่าง 2)",
+  "Backfilled, working days after (sample 1)": "ถมกลับ, วันทำงานหลังจากนั้น (ตัวอย่าง 1)",
+  "Dug before its footings are cast, filled back after what stands in it": "ขุดก่อนเทฐานราก ถมกลับหลังสิ่งที่อยู่ในนั้นเสร็จ",
+  "Excavations on their footings' tasks": "งานขุดในงานของฐานราก",
+  "Formwork, scaffolding and excavations": "แบบหล่อ นั่งร้าน และงานขุด",
+  "The dig does not reach into the terrain under it: it starts from the level drawn.": "การขุดไม่ถึงภูมิประเทศด้านล่าง: เริ่มจากระดับที่วาดไว้.",
+  "Its own top is under the ground: the earth over it is not dug.": "ระดับบนของมันเองอยู่ใต้ดิน: ดินด้านบนไม่ถูกขุด.",
+  "Excavations need the boolean library (manifold) to be dug out of the ground, missing here.": "งานขุดต้องใช้ไลบรารีบูลีน (manifold) เพื่อขุดออกจากภูมิประเทศ ซึ่งไม่มีที่นี่.",
 };
 
 /** Phrases with a number or a name in them. */

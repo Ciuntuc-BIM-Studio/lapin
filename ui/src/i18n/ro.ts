@@ -15239,6 +15239,14 @@ export const RO: Record<string, string> = {
   "Swell factor": "Coeficient de afânare",
   "Every footing of the project (select footings to dig only for those).": "Toate fundațiile proiectului (selectează fundații ca să sapi doar pentru ele).",
   "Indicative sample values: set your own for the soil and the site.": "Valori orientative de exemplu: pune-le pe ale tale pentru teren și șantier.",
+  "Dug, working days before the footings (sample 2)": "Săpat, zile lucrătoare înainte de fundații (exemplu 2)",
+  "Backfilled, working days after (sample 1)": "Umplut la loc, zile lucrătoare după (exemplu 1)",
+  "Dug before its footings are cast, filled back after what stands in it": "Săpată înainte de turnarea fundațiilor, umplută la loc după ce e gata ce stă în ea",
+  "Excavations on their footings' tasks": "Săpături pe sarcinile fundațiilor lor",
+  "Formwork, scaffolding and excavations": "Cofraje, schele și săpături",
+  "The dig does not reach into the terrain under it: it starts from the level drawn.": "Săpătura nu ajunge în terenul de sub ea: pornește de la cota desenată.",
+  "Its own top is under the ground: the earth over it is not dug.": "Cota ei proprie e sub teren: pământul de deasupra nu se sapă.",
+  "Excavations need the boolean library (manifold) to be dug out of the ground, missing here.": "Săpăturile au nevoie de biblioteca booleană (manifold) ca să fie scoase din teren; aici lipsește.",
 };
 
 /** Phrases with a number or a name in them. */

@@ -15278,6 +15278,14 @@ export const ZH: Record<string, string> = {
   "Swell factor": "松散系数",
   "Every footing of the project (select footings to dig only for those).": "项目中的所有基础（选择基础则只为它们开挖）。",
   "Indicative sample values: set your own for the soil and the site.": "示例参考值：请根据土质和现场设置您自己的数值。",
+  "Dug, working days before the footings (sample 2)": "开挖，基础之前的工作日（示例 2）",
+  "Backfilled, working days after (sample 1)": "回填，之后的工作日（示例 1）",
+  "Dug before its footings are cast, filled back after what stands in it": "在基础浇筑前开挖，在其中的构件完成后回填",
+  "Excavations on their footings' tasks": "随其基础任务的开挖",
+  "Formwork, scaffolding and excavations": "模板、脚手架与开挖",
+  "The dig does not reach into the terrain under it: it starts from the level drawn.": "开挖未到达其下方的地形：从所绘标高开始。",
+  "Its own top is under the ground: the earth over it is not dug.": "其自身顶标高低于地面：其上方的土不开挖。",
+  "Excavations need the boolean library (manifold) to be dug out of the ground, missing here.": "开挖需要布尔运算库（manifold）才能从地形中挖出；此处缺少。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

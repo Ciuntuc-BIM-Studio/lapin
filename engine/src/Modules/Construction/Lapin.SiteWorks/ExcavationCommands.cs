@@ -149,7 +149,7 @@ public static class ExcavationCommands
         return ctx.Model.Get(made.Id)!;
     }
 
-    /// <summary>An excavation's settings changed: {id, kind?, workingSpace?, slope? | slopeAngle?, shoring?, swell?, blinding?, minBerm?, top? (null: the ground), topsoil?, depth?, margin?}.</summary>
+    /// <summary>An excavation's settings changed: {id, kind?, workingSpace?, slope? | slopeAngle?, shoring?, swell?, blinding?, minBerm?, top? (null: the ground), topsoil?, depth?, margin?, digDays?, backfillDays?}.</summary>
     public static JsonNode? Update(ICommandContext ctx, JsonObject a)
     {
         var e = Spatial.Require(ctx.Model, (string?)a["id"], Excavations.Class);
@@ -160,7 +160,7 @@ public static class ExcavationCommands
             if (!Excavations.Kinds.Contains(kind) || (kind == "topsoil") != topsoilKind) throw new CommandException(topsoilKind ? "A topsoil strip stays one." : "An excavation is a trench, a pit or either (auto).");
             attrs["kind"] = kind;
         }
-        foreach (var k in Numbers.Append("topsoil").Append("depth"))
+        foreach (var k in Numbers.Append("topsoil").Append("depth").Append("digDays").Append("backfillDays"))
         {
             if (a.ContainsKey(k) && a[k] is null) { attrs.Remove(k); continue; }
             if (Json.Number(a[k]) is not { } v) continue;

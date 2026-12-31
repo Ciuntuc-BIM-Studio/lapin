@@ -15285,6 +15285,14 @@ export const PL: Record<string, string> = {
   "Swell factor": "Współczynnik spulchnienia",
   "Every footing of the project (select footings to dig only for those).": "Wszystkie fundamenty projektu (zaznacz fundamenty, by kopać tylko dla nich).",
   "Indicative sample values: set your own for the soil and the site.": "Przykładowe wartości orientacyjne: wpisz własne dla gruntu i budowy.",
+  "Dug, working days before the footings (sample 2)": "Wykopany, dni robocze przed fundamentami (przykład 2)",
+  "Backfilled, working days after (sample 1)": "Zasypany, dni robocze po (przykład 1)",
+  "Dug before its footings are cast, filled back after what stands in it": "Wykopany przed betonowaniem fundamentów, zasypany po ukończeniu tego, co w nim stoi",
+  "Excavations on their footings' tasks": "Wykopy w zadaniach ich fundamentów",
+  "Formwork, scaffolding and excavations": "Szalunki, rusztowania i wykopy",
+  "The dig does not reach into the terrain under it: it starts from the level drawn.": "Wykop nie sięga terenu pod nim: zaczyna się od narysowanego poziomu.",
+  "Its own top is under the ground: the earth over it is not dug.": "Jego własna góra jest pod terenem: ziemia nad nią nie jest wykopywana.",
+  "Excavations need the boolean library (manifold) to be dug out of the ground, missing here.": "Wykopy potrzebują biblioteki boolowskiej (manifold), by wyciąć je z terenu; tu jej brak.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

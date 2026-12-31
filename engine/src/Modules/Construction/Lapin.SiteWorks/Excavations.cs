@@ -77,7 +77,7 @@ public static class Excavations
     /// <summary>One footing's dig: its bottom outline (counter-clockwise, widened by the working space) at its underside; the footing's sole, parts and their bottom area.</summary>
     public sealed record Piece(string Footing, Vec2[] Bottom, double Z, IReadOnlyList<Solid> Bodies, double SoleArea);
 
-    static ElementGeometry? FootingGeometry(Entity f, IModelView m, IServices s)
+    static ElementGeometry? ElementBody(Entity f, IModelView m, IServices s)
     {
         try { return (StoredBodies.Has(f) ? new GeometryProducer(StoredBodies.Geometry) : s.Get<IGeometryProducers>()?.Geometry(f.Class))?.Invoke(f, m, s); }
         catch (CommandException) { return null; }
@@ -89,7 +89,7 @@ public static class Excavations
         var o = new List<Piece>();
         foreach (var f in footings)
         {
-            if (FootingGeometry(f, m, s) is not { Parts.Count: > 0 } g) { problems.Add($"{f.Name} has no body to dig for."); continue; }
+            if (ElementBody(f, m, s) is not { Parts.Count: > 0 } g) { problems.Add($"{f.Name} has no body to dig for."); continue; }
             var bodies = g.Parts.Select(p => p.Solid).Where(x => x.Vertices.Length > 0).ToList();
             if (bodies.Count == 0) continue;
             var sole = bodies.MinBy(b => b.Vertices.Min(v => v.Z))!;
@@ -199,8 +199,20 @@ public static class Excavations
 
     // ─────────────────────────────────────────────────────────── the body
 
-    /// <summary>What a build worked out, for its quantities.</summary>
-    public sealed record Dig(string Kind, double Top, double Bottom, double Cut, double Occupied, double TopArea, double BottomArea, double SideArea, double Swell, bool Shoring);
+    /// <summary>
+    /// What a build worked out, for its quantities, the terrain it is dug out of and the work schedule: its kind, its top (the
+    /// ground's average over it, or its own) and bottom, the cut, what stands in it, its areas; the solid it takes out of the terrain
+    /// (<see cref="Cutter"/>, its sides raised through the ground) and that terrain; the elements standing in it (<see cref="Occupiers"/>).
+    /// </summary>
+    public sealed record Dig(string Kind, double Top, double Bottom, double Cut, double Occupied, double TopArea, double BottomArea, double SideArea, double Swell, bool Shoring)
+    {
+        public Solid? Cutter { get; init; }
+        public string? Terrain { get; init; }
+        public IReadOnlyList<string> Occupiers { get; init; } = [];
+        /// <summary>The lowest and highest ground along its top (the same as <see cref="Top"/> on a flat top).</summary>
+        public double TopMin { get; init; }
+        public double TopMax { get; init; }
+    }
 
     static readonly ConditionalWeakTable<ElementGeometry, Dig> Built = new();
 
@@ -215,15 +227,44 @@ public static class Excavations
 
     public static string NameOf(string kind) => kind switch { "pit" => "Foundation pit", "topsoil" => "Topsoil strip", _ => "Foundation trench" };
 
-    public static ElementGeometry Geometry(Entity e, IModelView m, IServices s)
+    /// <summary>How far over the highest ground sampled a dig's raised sides go, so they come out of the ground everywhere (m).</summary>
+    public const double Clearance = 1.0;
+
+    static readonly RevisionCache<ElementGeometry> Builds = new();
+
+    /// <summary>The excavation's body, worked out once a model revision (its own build, the terrain it is dug out of and the schedule ask it).</summary>
+    public static ElementGeometry Geometry(Entity e, IModelView m, IServices s) => Builds.Get(e, m, v => Build(e, v, s));
+
+    /// <summary>What an excavation's build worked out (<see cref="Dig"/>), or null when it digs nothing.</summary>
+    public static Dig? DigOf(Entity e, IModelView m, IServices s) => DigOf(Geometry(e, m, s));
+
+    /// <summary>
+    /// What an excavation digs, before what stands in it is measured: its body, the solid it takes out of the terrain and that
+    /// terrain, its kind, top and bottom, its pieces; or why it digs nothing (<see cref="Shaped.Body"/> null). The terrain reads
+    /// this alone, so an edit of what stands in the dig (a wall over it) does not build the terrain again.
+    /// </summary>
+    public sealed record Shaped(Solid? Body, Solid? Cutter, string? Terrain, string Kind, double Top, double Bottom, IReadOnlyList<Piece> Pieces, IReadOnlyList<Entity> Footings, Spec Spec, IReadOnlyList<string> Problems);
+
+    static readonly RevisionCache<Shaped> Shapes = new();
+
+    /// <summary>The excavation's shape (<see cref="Shaped"/>), worked out once a model revision.</summary>
+    public static Shaped ShapeOf(Entity e, IModelView m, IServices s) => Shapes.Get(e, m, v => Shape(e, v, s));
+
+    static Shaped Shape(Entity e, IModelView m, IServices s)
     {
+        Shaped None(Spec sp, params IReadOnlyList<string> why) => new(null, null, null, sp.Kind, 0, 0, [], [], sp, why);
         var footings = FootingsOf(m, e);
-        if (footings.Count == 0) return new ElementGeometry([], Diagnostics: ["The footings this excavation was dug for are gone."]);
         var spec = SpecOf(e);
+        if (footings.Count == 0) return None(spec, "The footings this excavation was dug for are gone.");
         var problems = new List<string>();
         var pieces = Pieces(m, s, footings, spec.Kind == "topsoil" ? 0 : spec.WorkingSpace, spec.Kind == "topsoil" ? 0 : spec.Blinding, problems);
-        if (pieces.Count == 0) return new ElementGeometry([], Diagnostics: problems.Count > 0 ? problems : ["The footings have no body to dig for."]);
+        if (pieces.Count == 0) return None(spec, problems.Count > 0 ? problems : ["The footings have no body to dig for."]);
         var top = TopLevel(m, s, spec, pieces.SelectMany(p => p.Bottom));
+        var booleans = s.Get<ISolidBooleans>();
+        // On a terrain, with no top of its own (decision 5287): the dig's sides go on up through the ground and the ground's body
+        // cuts it, so its top is the ground's surface, facet by facet, however the site slopes.
+        var ground = spec.Top == null && booleans != null && s.Get<IGround>() is { } gs && Centre(pieces) is var at ? gs.BodyUnder(m, s, at.X, at.Y) : null;
+        var raised = ground != null ? RaisedTop(m, s, spec, pieces, top) : top;
         var solids = new List<Solid>();
         string kind;
         double bottom;
@@ -233,13 +274,22 @@ public static class Excavations
             var hull = Hull(pieces.SelectMany(p => p.Bottom));
             var ring = spec.Margin > 0 ? Polygon2.Offset(hull, [spec.Margin]) : [.. hull];
             bottom = top - spec.Depth;
-            if (Prism.ExtrudeFootprint(ring, bottom, spec.Depth, "topsoil") is { } slab) solids.Add(slab);
+            if (ground != null)
+            {
+                // Everything over the ground let down by the depth, inside the ring: the earth stripped is that within the ground.
+                var low = LowestGround(m, s, ring, out var highest) - spec.Depth - 0.5;
+                if (double.IsFinite(highest)) raised = Math.Max(raised, highest + Clearance);
+                if (Prism.ExtrudeFootprint(ring, Math.Min(low, bottom - 0.5), raised - Math.Min(low, bottom - 0.5), "topsoil") is { } prism
+                    && Try(() => booleans!.Difference(prism, [SolidBuilder.Translate(ground.Body, new Vec3(0, 0, -spec.Depth))], "topsoil")) is { } over)
+                    solids.Add(over);
+            }
+            else if (Prism.ExtrudeFootprint(ring, bottom, spec.Depth, "topsoil") is { } slab) solids.Add(slab);
         }
         else
         {
             var deep = pieces.Where(p => p.Z < top - 1e-3).ToList();
             if (deep.Count < pieces.Count) problems.Add("A footing stands above the top of the dig: nothing is dug for it.");
-            if (deep.Count == 0) return new ElementGeometry([], Diagnostics: problems);
+            if (deep.Count == 0) return None(spec, problems);
             kind = Resolve(spec, deep, top);
             bottom = deep.Min(p => p.Z);
             if (kind == "pit")
@@ -247,52 +297,237 @@ public static class Excavations
                 // The whole at the shallowest underside, the deeper footings' trenches on below it.
                 var floor = deep.Max(p => p.Z);
                 var hull = Hull(deep.SelectMany(p => p.Bottom)).ToArray();
-                if (Loft(hull, floor, TopOf(hull, top - floor, spec.Batter), top) is { } pit) solids.Add(pit);
+                if (Loft(hull, floor, TopOf(hull, raised - floor, spec.Batter), raised) is { } pit) solids.Add(pit);
                 foreach (var p in deep.Where(p => p.Z < floor - 1e-3))
-                    if (Loft(p.Bottom, p.Z, TopOf(p.Bottom, top - p.Z, spec.Batter), top) is { } t) solids.Add(t);
+                    if (Loft(p.Bottom, p.Z, TopOf(p.Bottom, raised - p.Z, spec.Batter), raised) is { } t) solids.Add(t);
             }
             else
                 foreach (var p in deep)
-                    if (Loft(p.Bottom, p.Z, TopOf(p.Bottom, top - p.Z, spec.Batter), top) is { } t) solids.Add(t);
+                    if (Loft(p.Bottom, p.Z, TopOf(p.Bottom, raised - p.Z, spec.Batter), raised) is { } t) solids.Add(t);
         }
-        if (solids.Count == 0) return new ElementGeometry([], Diagnostics: ["Nothing is left to dig."]);
+        if (solids.Count == 0) return None(spec, "Nothing is left to dig.");
         Solid body;
         if (solids.Count == 1) body = solids[0];
-        else if (s.Get<ISolidBooleans>() is { } booleans)
+        else if (booleans != null)
         {
             try { body = booleans.Union(solids, "excavation") ?? Parts.Combine(solids, "excavation"); }
             catch (InvalidOperationException ex) { problems.Add($"The pieces could not be united ({ex.Message}): the volume counts their overlaps twice."); body = Parts.Combine(solids, "excavation"); }
         }
         else { problems.Add("The pieces need the boolean library (manifold) to be united: the volume counts their overlaps twice."); body = Parts.Combine(solids, "excavation"); }
 
-        // What the foundations take of the dig: their parts below its top, and the blinding under them.
-        var occupied = 0.0;
-        if (kind != "topsoil")
-            foreach (var p in pieces)
+        // The raised dig cut by the ground (less the topsoil stripped first): what is dug, its top the ground's own facets. The dig
+        // goes on below a terrain's base as it was drawn.
+        Solid? cutter = null;
+        string? terrain = null;
+        if (ground != null)
+        {
+            var earth = spec.Topsoil > 0 && kind != "topsoil" ? SolidBuilder.Translate(ground.Body, new Vec3(0, 0, -spec.Topsoil)) : ground.Body;
+            if (Try(() => booleans!.Intersection(body, earth, "excavation")) is { Faces.Length: > 0 } dug)
             {
-                foreach (var b in p.Bodies) occupied += VolumeBelow(b, top);
-                occupied += p.SoleArea * spec.Blinding;
+                cutter = body;
+                terrain = ground.Terrain;
+                var baseZ = earth.Vertices.Min(v => v.Z);
+                if (body.Vertices.Min(v => v.Z) < baseZ - 1e-6 && Measure.Bounds(body) is { } bb
+                    && Prism.ExtrudeFootprint([new(bb.Min.X - 1, bb.Min.Y - 1), new(bb.Max.X + 1, bb.Min.Y - 1), new(bb.Max.X + 1, bb.Max.Y + 1), new(bb.Min.X - 1, bb.Max.Y + 1)], bb.Min.Z - 1, baseZ - bb.Min.Z + 1) is { } under
+                    && Try(() => booleans!.Intersection(body, under, "excavation")) is { Faces.Length: > 0 } deeper)
+                    dug = Try(() => booleans!.Union([dug, deeper], "excavation")) ?? dug;
+                body = dug;
             }
+            else problems.Add("The dig does not reach into the terrain under it: it starts from the level drawn.");
+        }
+        else if (spec.Top != null && s.Get<IGround>() is { } own && Centre(pieces) is var c2 && own.BodyUnder(m, s, c2.X, c2.Y) is { } under2)
+        {
+            // A top of its own: dug as drawn, and taken out of the terrain so (a top under the ground leaves the earth over it).
+            cutter = body;
+            terrain = under2.Terrain;
+            if (own.ElevationAt(m, c2.X, c2.Y) is { } g0 && g0 > top + spec.Topsoil + 0.05) problems.Add("Its own top is under the ground: the earth over it is not dug.");
+        }
+        return new Shaped(body, cutter, terrain, kind, top, bottom, pieces, footings, spec, problems);
+    }
+
+    static ElementGeometry Build(Entity e, IModelView m, IServices s)
+    {
+        var sh = ShapeOf(e, m, s);
+        if (sh.Body is not { } body) return new ElementGeometry([], Diagnostics: [.. sh.Problems]);
+        var (kind, top, bottom, pieces, footings, spec, cutter, terrain) = (sh.Kind, sh.Top, sh.Bottom, sh.Pieces, sh.Footings, sh.Spec, sh.Cutter, sh.Terrain);
+        var problems = sh.Problems.ToList();
+        var booleans = s.Get<ISolidBooleans>();
+
+        // What stands in the dig: the foundations, and what else is below its top inside it (basement walls, a slab's bottom layers, pipes).
+        var occupied = 0.0;
+        var occupiers = new List<string>();
+        if (kind != "topsoil")
+        {
+            if (booleans != null) occupied = Occupied(m, s, booleans, e, body, footings, occupiers);
+            else
+                foreach (var p in pieces) foreach (var b in p.Bodies) occupied += VolumeBelow(b, top);
+            foreach (var p in pieces) occupied += p.SoleArea * spec.Blinding;
+        }
         var (topArea, bottomArea, sideArea) = (0.0, 0.0, 0.0);
-        var plan = new List<PlanItem>();
+        var (topMin, topMax) = (double.PositiveInfinity, double.NegativeInfinity);
         for (var i = 0; i < body.Faces.Length; i++)
         {
             var f = body.Faces[i];
             var area = Measure.FaceArea(body, i);
-            if (f.Normal.Z > 0.99)
+            // Up: the top (the ground's facets on a terrain); a battered side, wider up, looks outward and down.
+            if (f.Normal.Z > 1e-3)
             {
                 topArea += area;
-                plan.Add(new PlanItem("dashed", true, f.Outer.Select(k => body.Vertices[k].Xy).ToList()));
-                foreach (var h in f.Holes) plan.Add(new PlanItem("dashed", true, h.Select(k => body.Vertices[k].Xy).ToList()));
+                foreach (var k in f.Outer) (topMin, topMax) = (Math.Min(topMin, body.Vertices[k].Z), Math.Max(topMax, body.Vertices[k].Z));
             }
             else if (f.Normal.Z < -0.99) bottomArea += area;
             else sideArea += area;
         }
+        if (!double.IsFinite(topMin)) (topMin, topMax) = (top, top);
+        var plan = TopOutline(body).Select(loop => new PlanItem("dashed", true, loop)).ToList();
         var material = e.Str("material") is { } mid && m.Get(mid) != null ? mid : null;
         var part = new GeometryPart(NameOf(kind), material != null ? Materials.ColorOf(m, material) : Color, body, material, "excavation");
         var g = new ElementGeometry([part], plan, null, problems.Count > 0 ? problems : null);
-        Built.AddOrUpdate(g, new Dig(kind, top, bottom, Measure.Volume(body), occupied, topArea, bottomArea, sideArea, spec.Swell, spec.Shoring));
+        Built.AddOrUpdate(g, new Dig(kind, top, bottom, Measure.Volume(body), occupied, topArea, bottomArea, sideArea, spec.Swell, spec.Shoring)
+        {
+            Cutter = cutter, Terrain = terrain, Occupiers = occupiers, TopMin = topMin, TopMax = topMax,
+        });
         return g;
+    }
+
+    static Solid? Try(Func<Solid?> f)
+    {
+        try { return f(); }
+        catch (InvalidOperationException) { return null; }
+    }
+
+    static Vec2 Centre(IReadOnlyList<Piece> pieces)
+    {
+        var pts = pieces.SelectMany(p => p.Bottom).ToList();
+        return new Vec2(pts.Average(p => p.X), pts.Average(p => p.Y));
+    }
+
+    /// <summary>
+    /// How high a dig's raised sides go on a terrain: <see cref="Clearance"/> over the highest ground sampled at its pieces' corners
+    /// and their tops' (battered out to the average ground, then to that height again). A hill rising more than the clearance
+    /// between the corners sampled would be cut flat there; trenches and pits are seldom so wide.
+    /// </summary>
+    static double RaisedTop(IModelView m, IServices s, Spec spec, IReadOnlyList<Piece> pieces, double top)
+    {
+        var ground = s.Get<IGround>()!;
+        var high = top + spec.Topsoil;
+        double Sample(double level)
+        {
+            var max = double.NegativeInfinity;
+            foreach (var p in pieces)
+                foreach (var q in p.Bottom.Concat(TopOf(p.Bottom, Math.Max(0, level - p.Z), spec.Batter)).Append(Polygon2.Centroid(p.Bottom)))
+                    if (ground.ElevationAt(m, q.X, q.Y) is { } z) max = Math.Max(max, z);
+            return max;
+        }
+        var first = Sample(high);
+        if (double.IsFinite(first)) high = Math.Max(high, first);
+        var second = Sample(high + Clearance);
+        if (double.IsFinite(second)) high = Math.Max(high, second);
+        return high + Clearance;
+    }
+
+    /// <summary>The lowest ground at an outline's corners (for a topsoil strip's prism to start under), and the highest; ±∞ when none is under it.</summary>
+    static double LowestGround(IModelView m, IServices s, IReadOnlyList<Vec2> ring, out double highest)
+    {
+        var ground = s.Get<IGround>()!;
+        var zs = ring.Select(p => ground.ElevationAt(m, p.X, p.Y)).OfType<double>().ToList();
+        highest = zs.Count > 0 ? zs.Max() : double.NegativeInfinity;
+        return zs.Count > 0 ? zs.Min() : double.PositiveInfinity;
+    }
+
+    /// <summary>The classes of what may stand in a dig (decision 5287): foundations, walls, floors, columns, piles, beams and the networks' runs.</summary>
+    public static readonly string[] StandIn =
+        [IfcClass.Footing, IfcClass.Wall, IfcClass.Slab, IfcClass.Column, IfcClass.Pile, IfcClass.Beam, "IfcPipeSegment", "IfcPipeFitting", "IfcDuctSegment", "IfcCableCarrierSegment", "IfcDistributionChamberElement"];
+
+    /// <summary>
+    /// The volume the elements standing in the dig take of it: each part's common volume with the dig's body (manifold), for the
+    /// elements of <see cref="StandIn"/> round its box (read near, <see cref="NearReads"/>: an element added elsewhere does not build
+    /// the excavation again), its own footings always; the elements that take some listed in <paramref name="occupiers"/>.
+    /// </summary>
+    static double Occupied(IModelView m, IServices s, ISolidBooleans booleans, Entity excavation, Solid body, IReadOnlyList<Entity> footings, List<string> occupiers)
+    {
+        if (Measure.Bounds(body) is not { } box) return 0;
+        var near = (box.Min - new Vec3(1, 1, 1), box.Max + new Vec3(1, 1, 1));
+        var seen = new HashSet<string>();
+        var candidates = new List<Entity>(footings);
+        foreach (var cls in StandIn)
+            foreach (var c in NearReads.Candidates(m, cls, near))
+            {
+                if (footings.Any(f => f.Id == c.Id)) continue;
+                // Sorted by the place in their attributes first, an axis's box with a metre round it; the rest by their bodies.
+                if (c.Attrs["start"] is JsonArray && c.Attrs["end"] is JsonArray)
+                {
+                    var (a, b) = (Joins.Start(c), Joins.End(c));
+                    var arc = Math.Abs(c.NumOrNull(PathCurve.Key) ?? 0) + 2;
+                    if (Math.Max(a.X, b.X) + arc < near.Item1.X || Math.Min(a.X, b.X) - arc > near.Item2.X || Math.Max(a.Y, b.Y) + arc < near.Item1.Y || Math.Min(a.Y, b.Y) - arc > near.Item2.Y) continue;
+                }
+                if (Spatial.StoreyOf(m, c.Id) is { } st && st.Num("elevation") > box.Max.Z + 1e-6) continue;
+                if (m.Get(c.Id) is { } got) candidates.Add(got);
+            }
+        var total = 0.0;
+        foreach (var c in candidates)
+        {
+            if (c.Id == excavation.Id || !seen.Add(c.Id) || ElementBody(c, m, s) is not { Parts.Count: > 0 } g) continue;
+            var mine = 0.0;
+            foreach (var p in g.Parts)
+            {
+                if (!p.HasSolid || Measure.Bounds(p.Solid) is not { } pb || pb.Min.X > box.Max.X || pb.Max.X < box.Min.X || pb.Min.Y > box.Max.Y || pb.Max.Y < box.Min.Y || pb.Min.Z > box.Max.Z || pb.Max.Z < box.Min.Z) continue;
+                if (Try(() => booleans.Intersection(body, p.Solid, "occupied")) is { Faces.Length: > 0 } common) mine += Measure.Volume(common);
+            }
+            if (mine > 1e-6) { total += mine; occupiers.Add(c.Id); }
+        }
+        return total;
+    }
+
+    /// <summary>
+    /// The outline of a body's top in plan: the loops its up-facing faces leave once the edges two of them share are taken away (a
+    /// terrain's facets make one top of many), each counter-clockwise round the top, clockwise round a hole.
+    /// </summary>
+    public static List<List<Vec2>> TopOutline(Solid body)
+    {
+        static (long, long, long) K(Vec3 p) => ((long)Math.Round(p.X * 1e6), (long)Math.Round(p.Y * 1e6), (long)Math.Round(p.Z * 1e6));
+        var edges = new Dictionary<((long, long, long) A, (long, long, long) B), (Vec3 A, Vec3 B)>();
+        foreach (var f in body.Faces)
+        {
+            if (f.Normal.Z <= 1e-3) continue;
+            foreach (var loop in f.Holes.Prepend(f.Outer))
+                for (var i = 0; i < loop.Length; i++)
+                {
+                    var (a, b) = (body.Vertices[loop[i]], body.Vertices[loop[(i + 1) % loop.Length]]);
+                    var (ka, kb) = (K(a), K(b));
+                    if (ka == kb) continue;
+                    if (!edges.Remove((kb, ka))) edges[(ka, kb)] = (a, b);
+                }
+        }
+        var from = edges.GroupBy(x => x.Key.A).ToDictionary(g => g.Key, g => new Queue<((long, long, long) B, Vec3 A)>(g.Select(x => (x.Key.B, x.Value.A))));
+        var loops = new List<List<Vec2>>();
+        foreach (var start in from.Keys.ToList())
+            while (from.TryGetValue(start, out var q) && q.Count > 0)
+            {
+                var loop = new List<Vec2>();
+                var at = start;
+                for (var guard = 0; guard < edges.Count + 1 && from.TryGetValue(at, out var next) && next.Count > 0; guard++)
+                {
+                    var (b, a) = next.Dequeue();
+                    loop.Add(a.Xy);
+                    at = b;
+                    if (at == start) break;
+                }
+                if (loop.Count >= 3) loops.Add(Simplify(loop));
+            }
+        return loops;
+    }
+
+    /// <summary>A loop with its corners in line (the facets' shared corners along a straight side) left out.</summary>
+    static List<Vec2> Simplify(List<Vec2> loop)
+    {
+        var o = new List<Vec2>(loop.Count);
+        for (var i = 0; i < loop.Count; i++)
+        {
+            var (a, p, b) = (loop[(i + loop.Count - 1) % loop.Count], loop[i], loop[(i + 1) % loop.Count]);
+            if (Math.Abs(Vec2.Cross(p - a, b - p)) > 1e-9 * Math.Max(1, (b - a).Length) || Vec2.Dot(p - a, b - p) < 0) o.Add(p);
+        }
+        return o.Count >= 3 ? o : loop;
     }
 
     /// <summary>The solid between an outline at <paramref name="z0"/> and the same count of points at <paramref name="z1"/>, its sides planar (each outline's edges parallel).</summary>

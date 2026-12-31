@@ -42,6 +42,7 @@ On the right is the **preview**: the tasks the generator would make, as bars, ea
 - **Split by storey**: a task a storey for the steps that go storey by storey (the structure, the masonry, the finishes); untick it for a task a step.
 - **Demolition first**: the elements the phases demolish go into a **Demolition** task before all the others (its IFC kind DEMOLITION). Existing elements that stay are no task's.
 - **Formwork** and **Scaffolding**: whether these temporary elements live by their hosts' tasks (below).
+- **Excavations**: whether each excavation is dug before its footings' task starts and filled back after the last task on what stands in it (Site works, Excavations); off, it goes into the Earthworks task.
 - **Keep the tasks made by hand**: when the schedule is generated again (below).
 
 ### The Sequence tab

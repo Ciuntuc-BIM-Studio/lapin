@@ -21484,6 +21484,14 @@ export const VI: Record<string, string> = {
   "Swell factor": "Hệ số nở rời",
   "Every footing of the project (select footings to dig only for those).": "Mọi móng của dự án (chọn móng để chỉ đào cho chúng).",
   "Indicative sample values: set your own for the soil and the site.": "Giá trị mẫu tham khảo: hãy đặt giá trị của bạn cho đất và công trường.",
+  "Dug, working days before the footings (sample 2)": "Đào, số ngày làm việc trước móng (ví dụ 2)",
+  "Backfilled, working days after (sample 1)": "Lấp lại, số ngày làm việc sau (ví dụ 1)",
+  "Dug before its footings are cast, filled back after what stands in it": "Đào trước khi đổ móng, lấp lại sau khi những gì đứng trong đó xong",
+  "Excavations on their footings' tasks": "Hố đào theo công việc của móng",
+  "Formwork, scaffolding and excavations": "Cốp pha, giàn giáo và hố đào",
+  "The dig does not reach into the terrain under it: it starts from the level drawn.": "Hố đào không chạm tới địa hình bên dưới: nó bắt đầu từ cao độ đã vẽ.",
+  "Its own top is under the ground: the earth over it is not dug.": "Đỉnh riêng của nó nằm dưới mặt đất: phần đất phía trên không được đào.",
+  "Excavations need the boolean library (manifold) to be dug out of the ground, missing here.": "Hố đào cần thư viện boolean (manifold) để được đào khỏi địa hình; ở đây thiếu.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

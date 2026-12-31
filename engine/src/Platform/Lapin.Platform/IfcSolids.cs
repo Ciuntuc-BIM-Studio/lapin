@@ -77,6 +77,9 @@ public interface IIfcExportKind
 {
     /// <summary>The class, predefined type and object type to write the element as; null: not this module's to say.</summary>
     IfcExportKind? KindOf(IModelView model, Entity element);
+
+    /// <summary>The same, with the elements' built geometry by id, for a kind its body decides (an excavation's trench or pit, decision 5287).</summary>
+    IfcExportKind? KindOf(IModelView model, Entity element, Func<string, ElementGeometry?> geometry) => KindOf(model, element);
 }
 
 /// <summary>An element's IFC class, predefined type and object type (<see cref="IIfcExportKind"/>), and whether it is written over its parts.</summary>

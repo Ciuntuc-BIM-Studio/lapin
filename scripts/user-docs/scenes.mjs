@@ -11313,7 +11313,6 @@ export const scenes = [
       for (const y of [0, 6]) await t.cmd('structure.addBeam', { storeyId: s, x1: 0, y1: y, x2: 12, y2: y });
       for (const x of [0, 6, 12]) await t.cmd('structure.addBeam', { storeyId: s, x1: x, y1: 0, x2: x, y2: 6 });
       const f = await t.storey('Foundations');
-      await t.button('Structure', { exact: true });
       await t.shot('ribbon-structure', { of: '.topbar', pad: 0 });
       // Decision 507: Pad footings under columns, nothing selected on the ground floor: one under each column, in the Foundations level, its top on the column's base.
       await t.ui({ storeyId: s, selection: null, selected: [] });
@@ -11507,7 +11506,6 @@ export const scenes = [
       await t.until(async () => (await t.page.locator('[data-testid=structural-source]').count()) >= 1 && (await t.page.locator('[data-testid=structural-source]').first().innerText()).startsWith('by rule'), 'an unset wall shows the rule');
       await t.ui({ selection: null, selected: [] });
       // The Structure tab: Structural wall and Structural floor, their walls and floors ticked as drawn.
-      await t.button('Structure', { exact: true });
       await t.tool('structure.wall');
       t.expect(await t.page.locator('[data-testid=draw-structural]').count() === 1, 'Structural wall offers its tick in the bar');
       t.expect(await t.page.locator('[data-testid=draw-structural]').isChecked(), 'ticked by default');
@@ -11543,7 +11541,6 @@ export const scenes = [
     touches: ['core', 'analysis'],
     async run(t) {
       await t.fresh();
-      await t.button('Structure', { exact: true });
       await t.until(async () => (await t.page.locator('[data-split-arrow="analysis.support"]').count()) === 1, 'the Support button has a small arrow');
       await t.page.locator('[data-split-arrow="analysis.support"]').click();
       await t.page.locator('.context-menu').waitFor({ timeout: 10_000 });
@@ -11571,7 +11568,6 @@ export const scenes = [
       await t.cmd('architecture.addRoom', { storeyId: storey, x: 9.5, y: 4, name: 'Bedroom', function: 'Bedroom' });
       const rooms = (await t.nodes()).filter((n) => n.type === 'IfcSpace');
       t.expect(rooms.length === 2, `two rooms placed, found ${rooms.length}`);
-      await t.button('Structure', { exact: true });
       await t.shot('ribbon-loads', { of: '.topbar', pad: 0 });
       // Load cases… → the standard set.
       await t.tool('analysis.cases');
@@ -11694,7 +11690,6 @@ export const scenes = [
       await t.cmd('analysis.defaultCases', {});
       await t.cmd('analysis.addAreaLoad', { storeyId: first, points: [[0, 0], [6, 0], [6, 4], [0, 4]], value: 5 });
       await t.wait(600);
-      await t.button('Structure', { exact: true });
       await t.shot('ribbon-analysis', { of: '.topbar', pad: 0 });
       // Run analysis: the results open.
       await t.tool('analysis.run');
@@ -11861,7 +11856,6 @@ export const scenes = [
       await t.cmd('analysis.defaultCases', {});
       await t.cmd('analysis.addAreaLoad', { storeyId: first, points: [[0, 0], [6, 0], [6, 4], [0, 4]], value: 5 });
       await t.wait(600);
-      await t.button('Structure', { exact: true });
       await t.tool('analysis.run');
       const dialog = t.page.locator('[aria-label="Analysis results"]');
       await t.until(async () => (await dialog.locator('[data-testid=analysis-maxima]').count()) > 0, 'the Analysis results dialog lists the largest values');
@@ -11922,7 +11916,6 @@ export const scenes = [
       await t.cmd('analysis.defaultCases', {});
       await t.cmd('analysis.addAreaLoad', { storeyId: first, points: [[0, 0], [6, 0], [6, 4], [0, 4]], value: 5 });
       await t.wait(600);
-      await t.button('Structure', { exact: true });
       await t.tool('analysis.run');
       const dialog = t.page.locator('[aria-label="Analysis results"]');
       await t.until(async () => (await dialog.locator('[data-testid=analysis-maxima]').count()) > 0, 'the Analysis results dialog lists the largest values');
@@ -11990,7 +11983,6 @@ export const scenes = [
       await t.until(async () => (await t.page.locator('[data-testid=analysis-maxima]').count()) > 0, 'the analysis ran');
       // The Earth walls dialog: the notice, each wall's rules and checks.
       await t.ui({ dialog: null });
-      await t.button('Structure', { exact: true });
       await t.tool('earth.walls');
       const dialog = t.page.locator('[aria-label="Earth walls"]');
       await t.until(async () => (await dialog.locator('[data-testid=earth-wall-row]').count()) === 5, 'the dialog lists the five earth walls');
@@ -14205,6 +14197,51 @@ export const scenes = [
       await orbit({ azimuth: 2.6, pitch: -0.25, distance: 30, target: { x: -1, y: -10, z: 1 } });
       await t.wait(1500);
       await t.shot('entourage-crowd-3d', { of: 'canvas', pad: 0 });
+    },
+  },
+  {
+    // Foundations under walls (decision 5253): the ground floor's walls founded on their cores, the footings seen from below the floor.
+    id: 'footings-under-walls',
+    touches: ['structure', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      await house(t, { roof: false });
+      await t.ui({ selection: null, selected: [] });
+      await t.tool('structure.footingsUnderWalls');
+      t.expect(await t.page.locator('[role=dialog][aria-label="Foundations under walls"]').count() === 1, 'the Foundations under walls dialog');
+      await t.button('Place', { exact: true });
+      await t.until(async () => (await t.nodes()).filter((n) => n.type === 'IfcFooting').length >= 5, 'a strip footing under each of the five walls');
+      await open3d(t);
+      const orbit = (view) => t.page.evaluate(async (v) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo(v, false), view);
+      await orbit({ azimuth: 2.4, pitch: 0.12, distance: 24, target: { x: 6, y: 4, z: -0.6 } });
+      await t.wait(1500);
+      await t.shot('footings-under-walls', { of: 'canvas', pad: 0 });
+    },
+  },
+  {
+    // Excavations dug out of a sloping terrain (decision 5287): the house's footings, the trench round them, the view on the
+    // execution phase showing the hole in the ground with the earth body in it.
+    id: 'excavations',
+    touches: ['sitework', 'structure', 'civil', 'phases'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      await t.cmd('civil.addTerrain', { storeyId: storey, points: [[-14, -12, -0.9], [26, -12, 0.3], [26, 20, 0.9], [-14, 20, -0.3], [6, 4, 0]], datum: 0, depth: 3 });
+      await t.cmd('structure.footingsUnderWalls', {});
+      await t.ui({ selection: null, selected: [] });
+      await t.button('Site', { exact: true });
+      await t.tool('sitework.excavation');
+      t.expect(await t.page.locator('[role=dialog][aria-label="Excavation from foundations"]').count() === 1, 'the Excavation from foundations dialog');
+      await t.button('Dig', { exact: true });
+      await t.until(async () => (await t.nodes()).some((n) => n.type === 'LapinExcavation'), 'an excavation round the house');
+      const dig = (await t.nodes()).find((n) => n.type === 'LapinExcavation');
+      // The execution phase active: the trench shows, dug out of the terrain.
+      await t.cmd('phases.setActive', { phase: dig.props.phaseCreated });
+      await open3d(t);
+      const orbit = (view) => t.page.evaluate(async (v) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo(v, false), view);
+      await orbit({ azimuth: 2.3, pitch: -0.5, distance: 26, target: { x: 6, y: 4, z: -0.5 } });
+      await t.wait(2000);
+      await t.shot('excavation-terrain', { of: 'canvas', pad: 0 });
     },
   },
   {

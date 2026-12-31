@@ -21440,6 +21440,14 @@ export const UK: Record<string, string> = {
   "Swell factor": "Коефіцієнт розпушення",
   "Every footing of the project (select footings to dig only for those).": "Усі фундаменти проєкту (виберіть фундаменти, щоб копати лише під них).",
   "Indicative sample values: set your own for the soil and the site.": "Орієнтовні приклади значень: задайте свої для ґрунту та майданчика.",
+  "Dug, working days before the footings (sample 2)": "Викопано, робочих днів до фундаментів (приклад 2)",
+  "Backfilled, working days after (sample 1)": "Засипано, робочих днів після (приклад 1)",
+  "Dug before its footings are cast, filled back after what stands in it": "Копається до бетонування фундаментів, засипається після того, що в ній стоїть",
+  "Excavations on their footings' tasks": "Котловани на завданнях їхніх фундаментів",
+  "Formwork, scaffolding and excavations": "Опалубка, риштування та котловани",
+  "The dig does not reach into the terrain under it: it starts from the level drawn.": "Виїмка не сягає рельєфу під нею: вона починається з накресленої позначки.",
+  "Its own top is under the ground: the earth over it is not dug.": "Її власний верх нижче землі: ґрунт над ним не виймається.",
+  "Excavations need the boolean library (manifold) to be dug out of the ground, missing here.": "Виїмкам потрібна булева бібліотека (manifold), щоб вирізати їх із рельєфу; тут її немає.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

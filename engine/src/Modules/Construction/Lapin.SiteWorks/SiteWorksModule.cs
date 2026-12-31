@@ -43,10 +43,15 @@ public sealed class SiteWorksModule : ILapinModule
             new("swell", "Swell factor (sample 1.25)", "number", Min: 1, Max: 3), new("blinding", "Blinding under the footings", "length", Min: 0),
             new("minBerm", "Pit when the ground left is under (sample 0.60)", "length", Min: 0), new("top", "Top (blank: the ground)", "length"),
             new("topsoil", "Topsoil stripped first", "length", Min: 0), new("depth", "Topsoil depth", "length", Min: 0.01), new("margin", "Topsoil margin (sample 1.50)", "length", Min: 0),
+            new("digDays", "Dug, working days before the footings (sample 2)", "number", Min: 0, Max: 100), new("backfillDays", "Backfilled, working days after (sample 1)", "number", Min: 0, Max: 100),
         ], Excavations.Color));
         r.Geometry(Excavations.Class, Excavations.Geometry);
         r.Quantities(Excavations.Class, Excavations.Quantities);
         r.Service<IScheduleSource>(new ExcavationSchedule());
+        // Dug out of the terrain while it is shown, filled back where it is not; written to IFC as its body is; on the schedule (decision 5287).
+        r.Service<IGroundCuts>(new ExcavationGroundCuts());
+        r.Service<IViewPartFilter>(new ExcavationBackfill());
+        r.Service<IIfcExportKind>(new ExcavationExportKind());
         r.Catalog("scaffoldDefault", Scaffolds.DefaultSpec());
         r.Catalog("slabFormworkDefault", Formwork.DefaultSpec("slab"));
         r.Catalog("beamFormworkDefault", Formwork.DefaultSpec("beam"));

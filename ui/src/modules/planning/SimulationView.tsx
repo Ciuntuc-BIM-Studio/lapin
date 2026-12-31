@@ -161,7 +161,7 @@ function SimulationSettings({ look, onClose }: { look: SimLookDto; onClose: () =
       <div className="gantt-link-title"><span>Simulation settings</span><button type="button" className="icon mini" title="Close" aria-label="Close" onClick={onClose}><X size={12} /></button></div>
       {colour('active', 'Under way')}
       {colour('demolishing', 'Being demolished')}
-      {colour('temporary', 'Formwork and scaffolding')}
+      {colour('temporary', 'Formwork, scaffolding and excavations')}
       {colour('planned', 'Ghosts')}
       <label>Not started <select value={look.plannedMode} onChange={(e) => set({ plannedMode: e.target.value })} data-testid="sim-planned">
         <option value="hide">hidden</option><option value="ghost">as ghosts</option>

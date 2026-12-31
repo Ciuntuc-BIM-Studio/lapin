@@ -21430,6 +21430,14 @@ export const LT: Record<string, string> = {
   "Swell factor": "Purenimo koeficientas",
   "Every footing of the project (select footings to dig only for those).": "Visi projekto pamatai (pažymėkite pamatus, kad kastumėte tik jiems).",
   "Indicative sample values: set your own for the soil and the site.": "Orientacinės pavyzdinės vertės: įrašykite savo pagal gruntą ir statybvietę.",
+  "Dug, working days before the footings (sample 2)": "Iškasta, darbo dienos prieš pamatus (pavyzdys 2)",
+  "Backfilled, working days after (sample 1)": "Užpilta, darbo dienos po (pavyzdys 1)",
+  "Dug before its footings are cast, filled back after what stands in it": "Iškasama prieš betonuojant pamatus, užpilama baigus tai, kas joje stovi",
+  "Excavations on their footings' tasks": "Iškasos jų pamatų užduotyse",
+  "Formwork, scaffolding and excavations": "Klojiniai, pastoliai ir iškasos",
+  "The dig does not reach into the terrain under it: it starts from the level drawn.": "Iškasa nesiekia po ja esančio reljefo: ji prasideda nuo nubraižyto lygio.",
+  "Its own top is under the ground: the earth over it is not dug.": "Jos pačios viršus yra po žeme: žemė virš jo nekasama.",
+  "Excavations need the boolean library (manifold) to be dug out of the ground, missing here.": "Iškasoms reikia logikos operacijų bibliotekos (manifold), kad jos būtų iškastos reljefe; čia jos nėra.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

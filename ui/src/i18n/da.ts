@@ -15280,6 +15280,14 @@ export const DA: Record<string, string> = {
   "Swell factor": "Løsningsfaktor",
   "Every footing of the project (select footings to dig only for those).": "Alle fundamenter i projektet (vælg fundamenter for kun at grave til dem).",
   "Indicative sample values: set your own for the soil and the site.": "Vejledende eksempelværdier: angiv dine egne for jord og byggeplads.",
+  "Dug, working days before the footings (sample 2)": "Udgravet, arbejdsdage før fundamenterne (eksempel 2)",
+  "Backfilled, working days after (sample 1)": "Tilfyldt, arbejdsdage efter (eksempel 1)",
+  "Dug before its footings are cast, filled back after what stands in it": "Udgravet før fundamenterne støbes, tilfyldt når det, der står i den, er færdigt",
+  "Excavations on their footings' tasks": "Udgravninger på deres fundamenters opgaver",
+  "Formwork, scaffolding and excavations": "Forskalling, stilladser og udgravninger",
+  "The dig does not reach into the terrain under it: it starts from the level drawn.": "Udgravningen når ikke ned i terrænet under den: den starter fra det tegnede niveau.",
+  "Its own top is under the ground: the earth over it is not dug.": "Dens egen top ligger under terrænet: jorden over den graves ikke.",
+  "Excavations need the boolean library (manifold) to be dug out of the ground, missing here.": "Udgravninger kræver det booleske bibliotek (manifold) for at blive gravet ud af terrænet; det mangler her.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

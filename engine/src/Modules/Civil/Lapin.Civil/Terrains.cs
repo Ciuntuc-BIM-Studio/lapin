@@ -763,7 +763,32 @@ public static class Terrains
             else problems.Add("Ditches, paths and hardscapes need the boolean library (manifold), missing here.");
         }
         var material = e.Str("material");
-        var parts = new List<GeometryPart> { new("Ground", Materials.ColorOf(m, material) is "#c9ced6" ? Color : Materials.ColorOf(m, material), body, material, "ground") { LodKeepsEdges = true, CutBand = SectionBandOf(e) } };
+        var groundColor = Materials.ColorOf(m, material) is "#c9ced6" ? Color : Materials.ColorOf(m, material);
+        // What other modules dig out of it (decision 5287: an excavation): taken out of the body, the earth each took a part of its
+        // own, which a view draws only while it does not show the excavation (filled back), so the ground is whole there.
+        var backfills = new List<GeometryPart>();
+        var cuts = services?.All<IGroundCuts>().SelectMany(c => c.CutsOf(m, services, e)).ToList() ?? [];
+        if (cuts.Count > 0)
+        {
+            if (services?.Get<ISolidBooleans>() is { } booleans)
+            {
+                var box = Measure.Bounds(body);
+                foreach (var cut in cuts)
+                {
+                    if (box is not { } b || Measure.Bounds(cut.Cutter) is not { } c || c.Min.X > b.Max.X || c.Max.X < b.Min.X || c.Min.Y > b.Max.Y || c.Max.Y < b.Min.Y || c.Min.Z > b.Max.Z) continue;
+                    try
+                    {
+                        if (booleans.Intersection(body, cut.Cutter) is not { } earth || earth.Faces.Length == 0) continue;
+                        body = booleans.Difference(body, [cut.Cutter], "terrain") ?? body;
+                        backfills.Add(new GeometryPart("Backfill", groundColor, earth, material, GroundCut.Key(cut.Element)) { CutBand = SectionBandOf(e) });
+                    }
+                    catch (InvalidOperationException ex) { problems.Add($"{m.Get(cut.Element)?.Name ?? "An excavation"}: could not be dug out of the ground ({ex.Message})."); }
+                }
+            }
+            else problems.Add("Excavations need the boolean library (manifold) to be dug out of the ground, missing here.");
+        }
+        var parts = new List<GeometryPart> { new("Ground", groundColor, body, material, "ground") { LodKeepsEdges = true, CutBand = SectionBandOf(e) } };
+        parts.AddRange(backfills);
         foreach (var sr in SubregionsOf(e))
             if (SubregionPart(t, sr, m) is { } part) parts.Add(part);
         if (e.Str("analysis") is { } kind && kind != "none" && Analysis.Of(m, e, kind) is { } analysis) parts.AddRange(Analysis.Overlay(analysis));

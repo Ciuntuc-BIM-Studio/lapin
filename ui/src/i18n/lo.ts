@@ -15339,6 +15339,14 @@ export const LO: Record<string, string> = {
   "Swell factor": "ຄ່າການຂະຫຍາຍຕົວຂອງດິນ",
   "Every footing of the project (select footings to dig only for those).": "ຮາກຖານທັງໝົດຂອງໂຄງການ (ເລືອກຮາກຖານເພື່ອຂຸດສະເພາະສ່ວນນັ້ນ).",
   "Indicative sample values: set your own for the soil and the site.": "ຄ່າຕົວຢ່າງໂດຍປະມານ: ກຳນົດຄ່າຂອງທ່ານເອງຕາມດິນ ແລະ ໜ້າງານ.",
+  "Dug, working days before the footings (sample 2)": "ຂຸດ, ມື້ເຮັດວຽກກ່ອນຮາກຖານ (ຕົວຢ່າງ 2)",
+  "Backfilled, working days after (sample 1)": "ຖົມຄືນ, ມື້ເຮັດວຽກຫຼັງຈາກນັ້ນ (ຕົວຢ່າງ 1)",
+  "Dug before its footings are cast, filled back after what stands in it": "ຂຸດກ່ອນເທຮາກຖານ, ຖົມຄືນຫຼັງຈາກສິ່ງທີ່ຢູ່ໃນນັ້ນແລ້ວ",
+  "Excavations on their footings' tasks": "ການຂຸດໃນວຽກຂອງຮາກຖານ",
+  "Formwork, scaffolding and excavations": "ແບບຫຼໍ່, ນັ່ງຮ້ານ ແລະ ການຂຸດ",
+  "The dig does not reach into the terrain under it: it starts from the level drawn.": "ການຂຸດບໍ່ໄປຮອດພື້ນດິນລຸ່ມ: ມັນເລີ່ມຈາກລະດັບທີ່ແຕ້ມ.",
+  "Its own top is under the ground: the earth over it is not dug.": "ລະດັບເທິງຂອງມັນເອງຢູ່ລຸ່ມດິນ: ດິນຂ້າງເທິງບໍ່ຖືກຂຸດ.",
+  "Excavations need the boolean library (manifold) to be dug out of the ground, missing here.": "ການຂຸດຕ້ອງການຫ້ອງສະໝຸດບູລີນ (manifold) ເພື່ອຂຸດອອກຈາກພື້ນດິນ; ບໍ່ມີຢູ່ນີ້.",
 };
 
 /** Phrases with a number or a name in them. */
