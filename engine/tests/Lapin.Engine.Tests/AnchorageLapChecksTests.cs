@@ -216,10 +216,11 @@ public class AnchorageLapChecksTests
     [Fact]
     public void A_column_type_s_bars_and_lap_reach_the_columns_checks_of_the_model()
     {
-        // A column of the 6 × 4 m frame under a 5 kN/m² floor needs 5.4 cm² for its bending and 0.9 cm² for its torsion's longitudinal steel
-        // (6.3 cm², the Bars provided check's "As required"). The type's eight bars φ16 (three a face) give 16.085 cm², so
-        // σsd = 434.78·6.3/16.085 = 170.29 N/mm² and lb,rqd = 4·170.29/2.6932 = 252.92 mm; the lap's l0 is 1.5·252.92 = 379.38 mm
-        // (above l0,min = 15·16 = 240 mm), against the 0.5 m the type sets: 0.75876. A type that names no lap lays
+        // A column of the 6 × 4 m frame under a 5 kN/m² floor needs 6.3 cm² for its bending (with the creep factor Kφ of 5.8.8.3, about
+        // 1.19 on each axis, GitHub #272; 5.4 cm² with Kφ = 1) and 0.9 cm² for its torsion's longitudinal steel (7.2 cm², the Bars provided
+        // check's "As required"). The type's eight bars φ16 (three a face) give 16.085 cm², so σsd = 434.78·7.2/16.085 = 194.62 N/mm²
+        // and lb,rqd = 4·194.62/2.6932 = 289.05 mm; the lap's l0 is 1.5·289.05 = 433.58 mm (above l0,min = 15·16 = 240 mm), against
+        // the 0.5 m the type sets: 0.86716. A type that names no lap lays
         // its starter bars a metre (the rebar module's own default), which the check reads as well.
         var t = AnalysisRunTests.Frame6x4(rebar: true);
         var f = t.F;
@@ -240,10 +241,10 @@ public class AnchorageLapChecksTests
         Bars(new JsonObject { ["top"] = "starter", ["lap"] = 0.5 });
         var lap = CheckOf("concrete.lap");
         Assert.True((bool)lap["done"]!);
-        Assert.Equal(170.2915, Value(lap, "σsd"), 2);
-        Assert.Equal(379.381, Value(lap, "l0"), 2);
+        Assert.Equal(194.6188, Value(lap, "σsd"), 2);
+        Assert.Equal(433.578, Value(lap, "l0"), 2);
         Assert.Equal(500, Value(lap, "lap provided"), 6);
-        Assert.Equal(0.7588, (double)lap["utilisation"]!, 4);
+        Assert.Equal(0.8672, (double)lap["utilisation"]!, 4);
         // Anchorage lengths are listed beside it, not verified: the support's depth is not in the model.
         Assert.False((bool)CheckOf("concrete.anchorage")["done"]!);
         // Left to the column above (auto), a column with none on it (the frame's) ends its bars in hooks: there is no lap to compare with.
