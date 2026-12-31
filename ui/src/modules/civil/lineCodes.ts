@@ -56,12 +56,17 @@ export function doubtText(d: LineDoubt): string {
   }
 }
 
-/** How many doubts are shown at once, but for those of one line, which come together (the box scrolls); the rest come once these are settled. */
+/** How many doubts are shown at once, but for those of lines that hang together, which come together (the box scrolls); the rest come once these are settled. */
 export const DOUBTS_SHOWN = 6;
 
 /** The doubts that name a line and keep it out of the surface until it is vouched for (a single point, a code badly written, a clash do not wait for that). */
 const holding = (d: LineDoubt, line: string) => !['single', 'form', 'clash'].includes(d.kind) && (d.line === line || (d.kind !== 'near' && d.other === line));
-const clashes = (doubts: LineDoubt[], line: string) => doubts.some((d) => d.kind === 'clash' && (d.line === line || d.other === line));
+/** Whether two labels are of one wall, its top and its foot: the same but for the letter. */
+const pair = (a: string, b: string) => { const wall = (l: string) => l.replace(/\s+\S+$/, '').toUpperCase(); return a !== b && wall(a) === wall(b); };
+/** Whether a clash keeps a line out whatever is said: any it is in, but for a wall's own top on its foot, where the foot stays (the engine names the top first). */
+const clashes = (doubts: LineDoubt[], line: string) => doubts.some((d) => d.kind === 'clash' && (d.line === line || (d.other === line && !pair(d.line, line))));
+/** The lines a doubt is about. */
+const about = (d: LineDoubt): string[] => [d.line, ...(d.kind === 'near' || d.kind === 'form' || d.other == null ? [] : [d.other])].filter(Boolean);
 
 /**
  * The lines that can be vouched for with these doubts shown: those kept out, every doubt of theirs in sight. One that meets another
@@ -120,16 +125,20 @@ export async function settleLines(text: string, title: string, start: LineArgs):
       continue;
     }
     // A line's doubts are asked again once a clash that kept it out whatever was said is gone: only then can it be vouched for.
-    const key = (d: LineDoubt) => JSON.stringify([d.kind, d.line, d.point, d.other, clashes(r.doubts, d.line)]);
+    const key = (d: LineDoubt) => JSON.stringify([d.kind, d.line, d.point, d.other, ...about(d).map((l) => clashes(r.doubts, l))]);
     // A line vouched for before one of its doubts was seen is not vouched for: read again without it, and asked with all of them.
     const trust = (args.trust ?? []).filter((l) => r.doubts.every((d) => !holding(d, l) || seen.has(key(d))));
     if (trust.length < (args.trust ?? []).length) { args = { ...args, trust }; continue; }
     const fresh = r.doubts.filter((d) => !seen.has(key(d)));
     if (fresh.length === 0) return args;
-    // With them every doubt of the lines they name, so that a line is vouched for knowing them all.
+    // With them every doubt of the lines they name, and of the lines those name in turn, so that a line is vouched for knowing them all.
     const first = fresh.slice(0, DOUBTS_SHOWN);
-    const named = new Set(first.flatMap((d) => [d.line, d.kind === 'near' || d.kind === 'form' ? '' : d.other ?? '']).filter(Boolean));
-    const shown = r.doubts.filter((d) => first.includes(d) || named.has(d.line) || (d.kind !== 'near' && d.kind !== 'form' && d.other != null && named.has(d.other)));
+    const named = new Set(first.flatMap(about));
+    for (let before = -1; before < named.size;) {
+      before = named.size;
+      for (const d of r.doubts) if (about(d).some((l) => named.has(l))) about(d).forEach((l) => named.add(l));
+    }
+    const shown = r.doubts.filter((d) => first.includes(d) || about(d).some((l) => named.has(l)));
     const lines = vouchable(shown, r.doubts, r.held);
     const more = fresh.filter((d) => !shown.includes(d)).length;
     const message = [

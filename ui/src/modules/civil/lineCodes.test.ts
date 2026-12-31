@@ -105,6 +105,27 @@ describe('lines from survey codes (issue #293)', () => {
     expect((await done)!).toMatchObject({ recode: { 4: 'wall3 F' }, trust: ['wall1 F'] });
   });
 
+  it("lets a foot be vouched for when only its own top clashes with it, and the top once that clash is gone", async () => {
+    const upside: LineDoubt = { kind: 'upside', line: 'wall1 F', point: '2', code: 'wall1 F', other: 'wall1 T', top: false };
+    const own: LineDoubt = { kind: 'clash', line: 'wall1 T', point: '5', code: 'wall1 T', other: 'wall1 F', top: true };
+    expect(vouchable([upside, own], [upside, own], ['wall1 F', 'wall1 T'])).toEqual(['wall1 F']);
+    query.mockResolvedValueOnce(job({ doubts: [upside, { ...own, other: 'wall2 F' }], held: ['wall1 F', 'wall1 T'] })).mockResolvedValue(job({ doubts: [upside], held: ['wall1 F', 'wall1 T'] }));
+    const done = settleLines('x', 'title', { lineUses: { wall: 'both' }, letters: { top: 'T', foot: 'F' } });
+    expect((await answer({ 'p:5': 'wall3 T' })).fields.map((f) => f.key)).toEqual(['p:2', 'p:5', 't:wall1 F']);
+    expect((await answer({ 't:wall1 F': '1', 't:wall1 T': '1' })).fields.map((f) => f.key)).toEqual(['p:2', 't:wall1 F', 't:wall1 T']);
+    expect((await done)!.trust).toEqual(['wall1 F', 'wall1 T']);
+  });
+
+  it('shows the doubts of lines that hang together at once, so that each can be vouched for', async () => {
+    const long = (line: string, n: number): LineDoubt[] => Array.from({ length: n }, (_, i) => ({ kind: 'long', line, point: `${line}${i}`, code: line, top: false }));
+    const cross = (line: string, other: string): LineDoubt => ({ kind: 'crosses', line, point: `${line}x`, code: line, other, top: false });
+    const doubts = [...long('A1 F', 5), ...long('B1 F', 1), ...long('D1 F', 5), ...long('E1 F', 1), cross('B1 F', 'A1 F'), cross('C1 F', 'B1 F'), cross('D1 F', 'C1 F'), cross('E1 F', 'D1 F')];
+    query.mockResolvedValue(job({ doubts, held: ['A1 F', 'B1 F', 'C1 F', 'D1 F', 'E1 F'] }));
+    const done = settleLines('x', 'title', { lineUses: {}, letters: { top: 'T', foot: 'F' } });
+    expect((await answer({})).fields.filter((f) => f.key.startsWith('t:')).length).toBe(5);
+    expect(await done).toMatchObject({ trust: [] });
+  });
+
   it('does not ask again what was left as it is, asks the use of a name a correction brings in, and drops the import on cancel', async () => {
     query.mockResolvedValue(job({ doubts: [near], held: ['wlal1 T'] }));
     let done = settleLines('x', 'title', { lineUses: {}, letters: { top: 'T', foot: 'F' } });
