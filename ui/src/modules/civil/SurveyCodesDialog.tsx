@@ -108,7 +108,7 @@ export function SurveyCodesDialog() {
             {(['top', 'foot'] as const).map((k) => (
               <label key={k} style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                 <span>{k === 'top' ? 'Letter of the top' : 'Letter of the foot'}</span>
-                <input value={letters[k] ?? lines[k]} maxLength={3} style={{ width: 44 }} data-field={`survey-line-${k}`}
+                <input value={letters[k] ?? lines[k]} disabled={!ready} maxLength={3} style={{ width: 44 }} data-field={`survey-line-${k}`}
                   onChange={(e) => setLetters({ ...letters, [k]: e.target.value })} onBlur={keepLetters}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); keepLetters(); } }} />
               </label>

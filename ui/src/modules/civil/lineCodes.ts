@@ -54,7 +54,7 @@ export function doubtText(d: LineDoubt): string {
   }
 }
 
-/** How many doubts are shown at once: the box must stay inside the window; the rest come once these are settled. */
+/** How many doubts are shown at once, but for those of one line, which come together (the box scrolls); the rest come once these are settled. */
 export const DOUBTS_SHOWN = 6;
 
 /** The fields for the doubts shown: each point's code, to correct, and each line kept out of the surface, to vouch for. */
@@ -77,16 +77,17 @@ export function doubtAnswers(doubts: LineDoubt[], picked: Record<string, string 
   return { recode: Object.fromEntries(recode), trust: Object.entries(picked).filter(([k, v]) => k.startsWith('t:') && String(v) === '1').map(([k]) => k.slice(2)) };
 }
 
-export interface LineArgs { lineUses: Record<string, LineUse>; letters: Letters; recode?: Record<string, string>; trust?: string[] }
+export interface LineArgs { lineUses: Record<string, LineUse>; letters: Letters; recode?: Record<string, string>; trust?: string[]; maxSigmaZ?: number }
 
-/** The job's lines, read with the project's letters; in a project with none, with the language's, else T and F. */
+/** The job's lines, read with the project's letters; in a project with none, with the language's, or with T and F when those read more of its points. */
 export async function readLines(text: string, lang: Lang): Promise<JobLines | null> {
   const first = await query<JobLines>('civil.rw5Lines', { text });
   if (!first || first.known) return first ?? null;
   const own = lettersOf(lang);
   if (own.top === first.top && own.foot === first.foot) return first;
   const r = await query<JobLines>('civil.rw5Lines', { text, letters: own });
-  return r && r.names.length > 0 ? r : first;
+  const read = (x: JobLines) => x.names.reduce((n, l) => n + l.points, 0);
+  return r && read(r) >= read(first) && read(r) > 0 ? r : first;
 }
 
 /**

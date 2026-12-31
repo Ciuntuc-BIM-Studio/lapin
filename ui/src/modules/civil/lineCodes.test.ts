@@ -55,6 +55,10 @@ describe('lines from survey codes (issue #293)', () => {
     query.mockReset();
     query.mockResolvedValueOnce(job({ known: false })).mockResolvedValueOnce(job({ foot: 'P', names: [] }));
     expect((await readLines('x', 'it'))!.foot).toBe('F');
+    // T for the top in both: the reading that knows the feet too is the job's.
+    query.mockReset();
+    query.mockResolvedValueOnce(job({ known: false })).mockResolvedValueOnce(job({ foot: 'P', names: [{ name: 'wall', lines: 1, points: 3 }] }));
+    expect((await readLines('x', 'it'))!.foot).toBe('F');
   });
 
   it('reads the job again with a code corrected, and is done when nothing new is in doubt', async () => {
@@ -63,6 +67,15 @@ describe('lines from survey codes (issue #293)', () => {
     expect((await answer({ 'p:7': 'wall1 T' })).message).toContain('has one point only: 7.');
     expect((await done)!.recode).toEqual({ 7: 'wall1 T' });
     expect(query.mock.calls[1][1].recode).toEqual({ 7: 'wall1 T' });
+  });
+
+  it('lets a wall whose foot is above its top be vouched for whole, and keeps the precision limit in every reading', async () => {
+    const upside: LineDoubt = { kind: 'upside', line: 'wall1 F', point: '2', code: 'wall1 F', other: 'wall1 T', top: false };
+    query.mockResolvedValue(job({ doubts: [upside], held: ['wall1 F', 'wall1 T'] }));
+    const done = settleLines('x', 'title', { lineUses: { wall: 'both' }, letters: { top: 'T', foot: 'F' }, maxSigmaZ: 0.05 });
+    await answer({ 't:wall1 F': '1', 't:wall1 T': '1' });
+    expect(await done).toMatchObject({ trust: ['wall1 F', 'wall1 T'], maxSigmaZ: 0.05 });
+    expect(query.mock.calls.every((c) => c[1].maxSigmaZ === 0.05)).toBe(true);
   });
 
   it('does not ask again what was left as it is, asks the use of a name a correction brings in, and drops the import on cancel', async () => {

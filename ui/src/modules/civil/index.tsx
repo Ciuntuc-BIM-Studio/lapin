@@ -111,18 +111,26 @@ const terrainFromRw5: ToolDef = {
       const ofLines = new Set(found?.codes ?? []);
       const inJob = sameCodes(job.codes.filter((c) => !ofLines.has(c.code)));
       let lines: LineArgs | undefined;
-      if (names.length > 0 || inJob.length > 1 || inJob.some((c) => c.use && c.use !== 'ground')) {
+      const mistakes = (found?.doubts.length ?? 0) > 0;
+      if (names.length > 0 || mistakes || inJob.length > 1 || inJob.some((c) => c.use && c.use !== 'ground')) {
         const fields = codeFields(inJob);
         const picked = await ask(phrase('Terrain from GNSS job (RW5)'), [...fields.slice(0, -1), ...lineFields(names), ...fields.slice(-1)], { message: phrase('What are the points of each code?') });
         if (!picked) return;
         codes = codeUses(inJob, picked);
         const uses = lineUses(names, picked);
         if (!Object.values(codes.uses).includes('ground') && !Object.values(uses).some((u) => u === 'both' || u === 'foot')) { notify('No code goes into the surface: nothing to import.'); return; }
-        if (found && names.length > 0) {
-          const settled = await settleLines(file.text, phrase('Terrain from GNSS job (RW5)'), { lineUses: uses, letters: { top: found.top, foot: found.foot } });
-          if (!settled) return;
-          lines = settled;
-        }
+        if (found && (names.length > 0 || mistakes)) lines = { lineUses: uses, letters: { top: found.top, foot: found.foot } };
+      }
+      const limit = await promptText('Leave out shots less precise in height than ({unit}; empty: keep all):', '', { unit: 'm' });
+      if (limit == null) return;
+      const maxSigmaZ = limit.trim() === '' ? undefined : Number(limit.replace(',', '.'));
+      // A finite length above 0: 1e309 reads as Infinity, which JSON sends as null (no limit), so it is refused here.
+      if (maxSigmaZ !== undefined && !(Number.isFinite(maxSigmaZ) && maxSigmaZ > 0)) { notify('The precision limit is a length above 0 m (empty: keep all).'); return; }
+      // After the limit: a shot it leaves out is out of its line too, which may put the line in doubt.
+      if (lines) {
+        const settled = await settleLines(file.text, phrase('Terrain from GNSS job (RW5)'), { ...lines, ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}) });
+        if (!settled) return;
+        lines = settled;
       }
       // Asked only when the file allows both; a job with no reference system is in local coordinates without a question.
       let placement: string | undefined;
@@ -133,11 +141,6 @@ const terrainFromRw5: ToolDef = {
         if (!way) return;
         placement = String(way.placement);
       }
-      const limit = await promptText('Leave out shots less precise in height than ({unit}; empty: keep all):', '', { unit: 'm' });
-      if (limit == null) return;
-      const maxSigmaZ = limit.trim() === '' ? undefined : Number(limit.replace(',', '.'));
-      // A finite length above 0: 1e309 reads as Infinity, which JSON sends as null (no limit), so it is refused here.
-      if (maxSigmaZ !== undefined && !(Number.isFinite(maxSigmaZ) && maxSigmaZ > 0)) { notify('The precision limit is a length above 0 m (empty: keep all).'); return; }
       const args = { text: file.text, ...(codes ?? {}), ...(lines ?? {}), ...(placement ? { placement } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}) };
       const geo = await confirmRw5(args);
       if (!geo) return;
