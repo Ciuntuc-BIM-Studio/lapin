@@ -177,14 +177,14 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
     <>
       {shapes.length > 0 && <svg className="grip-overlay subpick-overlay" data-subpick="shapes">{shapes}</svg>}
       {filter.open && (
-        <Docked at="tc" order={6}>
+        <Docked at="bl" order={6}>
           <div className="subpick-bar mode-chip" data-subpick="filter">
             <span>Select</span>
             <button type="button" className="mode-toggle" data-mode="faces" aria-pressed={filter.faces} onClick={() => setFilter({ faces: !filter.faces })} title="Pick the face under the cursor instead of the object">Faces</button>
             <button type="button" className="mode-toggle" data-mode="edges" aria-pressed={filter.edges} onClick={() => setFilter({ edges: !filter.edges })} title="Pick the edge under the cursor instead of the object">Edges</button>
             <button type="button" className="mode-toggle" data-mode="vertices" aria-pressed={filter.vertices} onClick={() => setFilter({ vertices: !filter.vertices })} title="Pick a corner of a Studio solid under the cursor, to move it">Vertices</button>
             <button type="button" className="mode-toggle" data-mode="boundaries" aria-pressed={filter.boundaries} onClick={() => setFilter({ boundaries: !filter.boundaries })} title="Pick a closed region of the outlines drawn on the level">Boundaries</button>
-            <button type="button" className="mode-toggle" data-mode="ctrl" aria-pressed={filter.ctrl} onClick={() => setFilter({ ctrl: !filter.ctrl })} title="Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off">Ctrl picks faces and edges</button>
+            <button type="button" className="mode-toggle" data-mode="ctrl" aria-pressed={filter.ctrl} onClick={() => setFilter({ ctrl: !filter.ctrl })} title="Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off">Ctrl</button>
             <button type="button" className="mode-close" title="Close: every mode off" aria-label="Close" data-subpick="close" onClick={closeFilter}><X size={12} /></button>
           </div>
         </Docked>
