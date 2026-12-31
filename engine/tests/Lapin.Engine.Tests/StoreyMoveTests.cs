@@ -99,6 +99,55 @@ public class StoreyMoveTests
         Assert.All(members, m => Assert.Equal(3, f.Bounds(m).Min.Z, 6));
     }
 
+    /// <summary>One unit cube as an STL (Z up), imported with the options given; the reference made.</summary>
+    static string Cube(Fixture f, string name, JsonObject options)
+    {
+        double[][] c = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
+        int[][] tris = [[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5], [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]];
+        var sb = new StringBuilder("solid cube\n");
+        foreach (var t in tris)
+        {
+            sb.Append("facet normal 0 0 0\nouter loop\n");
+            foreach (var k in t) sb.Append($"vertex {c[k][0]} {c[k][1]} {c[k][2]}\n");
+            sb.Append("endloop\nendfacet\n");
+        }
+        sb.Append("endsolid cube\n");
+        MeshImport.Run(f.Session, Encoding.UTF8.GetBytes(sb.ToString()), name, options, null, out _);
+        var group = Groups.All(f.Model).Single(g => g.Name == Path.GetFileNameWithoutExtension(name)).Id;
+        return Groups.MembersOf(f.Model, group).Single();
+    }
+
+    [Fact]
+    public void A_mesh_imported_on_an_upper_storey_stands_on_its_level_and_moves_with_the_level()
+    {
+        // Forum topic 657: a chair imported on the first floor stood at ±0.00 while on the first floor, so Move to storey to the
+        // ground floor, where it showed, took it down to the basement's level, and Move to storey to the first floor did nothing.
+        var f = new Fixture();
+        var ground = f.Storey;
+        var basement = (string)f.Run("storey.create", new JsonObject { ["name"] = "Basement", ["elevation"] = -3, ["height"] = 3 })!["id"]!;
+        var first = Upper(f);
+        Assert.Equal(3, f.Model.Get(first)!.Num("elevation"), 9);
+        var chair = Cube(f, "chair.stl", new JsonObject { ["storeyId"] = first, ["scale"] = 1 });
+        Assert.Equal(first, Spatial.StoreyOf(f.Model, chair)!.Id);
+        Assert.Equal(3, f.Bounds(chair).Min.Z, 6);
+        // On the basement, it stands on the basement's level.
+        var low = Cube(f, "low.stl", new JsonObject { ["storeyId"] = basement, ["scale"] = 1 });
+        Assert.Equal(-3, f.Bounds(low).Min.Z, 6);
+        // keepHeights: the file's heights are the project's.
+        var kept = Cube(f, "kept.stl", new JsonObject { ["storeyId"] = first, ["scale"] = 1, ["keepHeights"] = true });
+        Assert.Equal(0, f.Bounds(kept).Min.Z, 6);
+        // Classed Furniture and moved to the ground floor with the level: it stands on ±0.00, on the ground floor.
+        var group = Groups.Of(f.Model, chair)!.Id;
+        f.Run("group.setClass", new JsonObject { ["id"] = group, ["class"] = "Furniture" });
+        f.Run("element.moveToStorey", new JsonObject { ["ids"] = new JsonArray(group), ["storeyId"] = ground });
+        Assert.Equal(ground, Spatial.StoreyOf(f.Model, chair)!.Id);
+        Assert.Equal(0, f.Bounds(chair).Min.Z, 6);
+        // The element itself (picked inside its group) back to the first floor.
+        f.Run("element.moveToStorey", new JsonObject { ["ids"] = new JsonArray(chair), ["storeyId"] = first });
+        Assert.Equal(first, Spatial.StoreyOf(f.Model, chair)!.Id);
+        Assert.Equal(3, f.Bounds(chair).Min.Z, 6);
+    }
+
     [Fact]
     public void An_imported_mesh_group_is_copied_to_another_storey_but_an_IFC_reference_is_not()
     {

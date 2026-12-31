@@ -12,6 +12,7 @@ import { openContextMenu } from '../shell/ContextMenu';
 import { setRenderProfile, useRenderProfile, type RenderProfile } from './render3d';
 import { setDiagram, useDiagram } from './diagram';
 import { displayMenuItems } from './viewMenus';
+import { setGridAxes3d, useGridAxes3d } from './gridAxes3d';
 import { Docked } from '../shell/OverlayDock';
 
 /** The render profile the white model went on over, to go back to. */
@@ -28,7 +29,8 @@ export function DisplayMenu3D() {
             const r = e.currentTarget.getBoundingClientRect();
             const ui = useUi.getState();
             openContextMenu(r.left, r.bottom + 4, displayMenuItems(
-              { visualStyle: ui.visualStyle, fog: ui.fog, profile: useRenderProfile.getState().profile, whiteModel: useRenderProfile.getState().profile === 'diagram' && useDiagram.getState().variant === 'white' },
+              { visualStyle: ui.visualStyle, fog: ui.fog, profile: useRenderProfile.getState().profile, whiteModel: useRenderProfile.getState().profile === 'diagram' && useDiagram.getState().variant === 'white',
+                gridAxes: { atStorey: useGridAxes3d.getState().atStorey, sphere: useGridAxes3d.getState().bubble === 'sphere' } },
               {
                 setStyle: (style) => useUi.setState({ visualStyle: style }),
                 toggleXray: () => {
@@ -46,6 +48,8 @@ export function DisplayMenu3D() {
                   setDiagram({ variant: 'white' });
                   setRenderProfile('diagram');
                 },
+                toggleGridAtStorey: () => setGridAxes3d({ atStorey: !useGridAxes3d.getState().atStorey }),
+                toggleGridSphere: () => setGridAxes3d({ bubble: useGridAxes3d.getState().bubble === 'sphere' ? 'flat' : 'sphere' }),
                 open: (dialog) => useUi.setState({ dialog }),
               }));
           }}><Eye size={14} /><span>Display</span></button>

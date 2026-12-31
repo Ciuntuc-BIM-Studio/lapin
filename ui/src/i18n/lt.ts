@@ -21371,6 +21371,14 @@ export const LT: Record<string, string> = {
   "A part cannot take its own place.": "Detalė negali užimti savo pačios vietos.",
   "A type cannot take its own place.": "Tipas negali užimti savo paties vietos.",
   "There is no such device type to take its place.": "Tokio įrenginio tipo, kuris užimtų jo vietą, nėra.",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Taško koordinatės",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Atstumų grandinė su einamąja suma, uždaras kontūras (jo plotas ir perimetras geriausiai tinkančioje plokštumoje) arba vienas taškas: jo X, Y ir Z",
+  "Z (from ±0.00)": "Z (nuo ±0.00)",
+  "On storey": "Aukšte",
+  "Copied: X, Y, Z": "Nukopijuota: X, Y, Z",
+  "Axes at the working storey": "Ašys darbo aukšte",
+  "Axis bubbles as spheres": "Ašių burbulai kaip rutuliai",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

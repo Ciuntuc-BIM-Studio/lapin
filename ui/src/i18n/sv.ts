@@ -21403,6 +21403,14 @@ export const SV: Record<string, string> = {
   "A part cannot take its own place.": "En del kan inte ta sin egen plats.",
   "A type cannot take its own place.": "En typ kan inte ta sin egen plats.",
   "There is no such device type to take its place.": "Det finns ingen sådan enhetstyp som kan ta dess plats.",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Punktkoordinater",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "En kedja av avstånd med löpande summa, en sluten kontur (dess area och omkrets i det plan som passar bäst) eller en enda punkt: dess X, Y och Z",
+  "Z (from ±0.00)": "Z (från ±0.00)",
+  "On storey": "På våningen",
+  "Copied: X, Y, Z": "Kopierat: X, Y, Z",
+  "Axes at the working storey": "Axlar på arbetsvåningen",
+  "Axis bubbles as spheres": "Axelbubblor som klot",
 };
 
 /** Phrases with a number or a name in them. */

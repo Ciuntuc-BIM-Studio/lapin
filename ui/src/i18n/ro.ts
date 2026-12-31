@@ -15180,6 +15180,14 @@ export const RO: Record<string, string> = {
   "A part cannot take its own place.": "O piesă nu își poate lua propriul loc.",
   "A type cannot take its own place.": "Un tip nu își poate lua propriul loc.",
   "There is no such device type to take its place.": "Nu există un astfel de tip de aparat care să îi ia locul.",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Coordonatele unui punct",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Un lanț de distanțe cu totalul lor curent, un contur închis (aria și perimetrul lui în planul care i se potrivește cel mai bine) sau un singur punct: X, Y și Z",
+  "Z (from ±0.00)": "Z (față de ±0.00)",
+  "On storey": "Pe nivelul",
+  "Copied: X, Y, Z": "Copiat: X, Y, Z",
+  "Axes at the working storey": "Axe la nivelul de lucru",
+  "Axis bubbles as spheres": "Bulele axelor ca sfere",
 };
 
 /** Phrases with a number or a name in them. */

@@ -21736,6 +21736,14 @@ export const JA: Record<string, string> = {
   "A part cannot take its own place.": "部品は自分自身の代わりにはなれません。",
   "A type cannot take its own place.": "タイプは自分自身の代わりにはなれません。",
   "There is no such device type to take its place.": "代わりになる器具タイプがありません。",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "点の座標",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "累計付きの距離の連なり、閉じた輪郭（最もよく合う平面での面積と周長）、または1点：そのX、Y、Z",
+  "Z (from ±0.00)": "Z（±0.00から）",
+  "On storey": "階",
+  "Copied: X, Y, Z": "コピーしました：X, Y, Z",
+  "Axes at the working storey": "作業中の階に通り芯を置く",
+  "Axis bubbles as spheres": "通り芯の記号を球にする",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

@@ -21381,6 +21381,14 @@ export const RU: Record<string, string> = {
   "A part cannot take its own place.": "Деталь не может занять собственное место.",
   "A type cannot take its own place.": "Тип не может занять собственное место.",
   "There is no such device type to take its place.": "Такого типа устройства, который занял бы его место, нет.",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Координаты точки",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Цепочка расстояний с накопленной суммой, замкнутый контур (его площадь и периметр в плоскости, которая подходит лучше всего) или одна точка: её X, Y и Z",
+  "Z (from ±0.00)": "Z (от ±0.00)",
+  "On storey": "На этаже",
+  "Copied: X, Y, Z": "Скопировано: X, Y, Z",
+  "Axes at the working storey": "Оси на рабочем этаже",
+  "Axis bubbles as spheres": "Маркеры осей в виде шаров",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

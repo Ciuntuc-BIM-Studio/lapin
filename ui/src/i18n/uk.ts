@@ -21381,6 +21381,14 @@ export const UK: Record<string, string> = {
   "A part cannot take its own place.": "Деталь не може посісти власне місце.",
   "A type cannot take its own place.": "Тип не може посісти власне місце.",
   "There is no such device type to take its place.": "Такого типу пристрою, який посів би його місце, немає.",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Координати точки",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Ланцюжок відстаней із накопиченою сумою, замкнений контур (його площа й периметр у площині, що найкраще йому підходить) або одна точка: її X, Y і Z",
+  "Z (from ±0.00)": "Z (від ±0.00)",
+  "On storey": "На поверсі",
+  "Copied: X, Y, Z": "Скопійовано: X, Y, Z",
+  "Axes at the working storey": "Осі на робочому поверсі",
+  "Axis bubbles as spheres": "Маркери осей у вигляді куль",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

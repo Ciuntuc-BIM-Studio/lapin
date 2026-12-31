@@ -21503,6 +21503,14 @@ export const HE: Record<string, string> = {
   "A part cannot take its own place.": "חלק אינו יכול לתפוס את מקומו שלו.",
   "A type cannot take its own place.": "סוג אינו יכול לתפוס את מקומו שלו.",
   "There is no such device type to take its place.": "אין סוג התקן כזה שיתפוס את מקומו.",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "קואורדינטות של נקודה",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "שרשרת מרחקים עם הסכום המצטבר, קווי מתאר סגורים (השטח וההיקף שלהם במישור המתאים ביותר) או נקודה אחת: ה־X, ה־Y וה־Z שלה",
+  "Z (from ±0.00)": "Z (מ־±0.00)",
+  "On storey": "בקומה",
+  "Copied: X, Y, Z": "הועתק: X, Y, Z",
+  "Axes at the working storey": "צירים בקומת העבודה",
+  "Axis bubbles as spheres": "בועות הצירים ככדורים",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

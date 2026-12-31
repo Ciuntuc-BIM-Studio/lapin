@@ -21403,6 +21403,14 @@ export const TH: Record<string, string> = {
   "A part cannot take its own place.": "ชิ้นส่วนย่อยไม่สามารถมาแทนที่ตัวเองได้.",
   "A type cannot take its own place.": "ชนิดไม่สามารถมาแทนที่ตัวเองได้.",
   "There is no such device type to take its place.": "ไม่มีชนิดอุปกรณ์เช่นนั้นมาแทนที่.",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "พิกัดของจุด",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "ชุดของระยะทางพร้อมผลรวมสะสม เส้นขอบปิด (พื้นที่และเส้นรอบรูปในระนาบที่เหมาะที่สุด) หรือจุดเดียว: ค่า X, Y และ Z ของจุดนั้น",
+  "Z (from ±0.00)": "Z (จาก ±0.00)",
+  "On storey": "บนชั้น",
+  "Copied: X, Y, Z": "คัดลอกแล้ว: X, Y, Z",
+  "Axes at the working storey": "แกนที่ชั้นที่กำลังทำงาน",
+  "Axis bubbles as spheres": "ลูกโป่งแกนเป็นทรงกลม",
 };
 
 /** Phrases with a number or a name in them. */

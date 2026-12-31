@@ -15226,6 +15226,14 @@ export const PL: Record<string, string> = {
   "A part cannot take its own place.": "Część nie może zająć własnego miejsca.",
   "A type cannot take its own place.": "Typ nie może zająć własnego miejsca.",
   "There is no such device type to take its place.": "Nie ma takiego typu urządzenia, który zająłby jego miejsce.",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Współrzędne punktu",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Łańcuch odległości z sumą bieżącą, zamknięty kontur (jego pole i obwód w płaszczyźnie najlepiej do niego dopasowanej) albo jeden punkt: jego X, Y i Z",
+  "Z (from ±0.00)": "Z (od ±0.00)",
+  "On storey": "Na kondygnacji",
+  "Copied: X, Y, Z": "Skopiowano: X, Y, Z",
+  "Axes at the working storey": "Osie na kondygnacji roboczej",
+  "Axis bubbles as spheres": "Dymki osi jako kule",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

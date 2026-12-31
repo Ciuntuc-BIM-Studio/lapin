@@ -21346,6 +21346,14 @@ export const EL: Record<string, string> = {
   "A part cannot take its own place.": "Ένα τεμάχιο δεν μπορεί να πάρει τη δική του θέση.",
   "A type cannot take its own place.": "Ένας τύπος δεν μπορεί να πάρει τη δική του θέση.",
   "There is no such device type to take its place.": "Δεν υπάρχει τέτοιος τύπος συσκευής για να πάρει τη θέση.",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Συντεταγμένες σημείου",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Μια αλυσίδα αποστάσεων με το τρέχον άθροισμά τους, ένα κλειστό περίγραμμα (το εμβαδόν και η περίμετρός του στο επίπεδο που του ταιριάζει καλύτερα) ή ένα μόνο σημείο: τα X, Y και Z του",
+  "Z (from ±0.00)": "Z (από ±0.00)",
+  "On storey": "Στον όροφο",
+  "Copied: X, Y, Z": "Αντιγράφηκε: X, Y, Z",
+  "Axes at the working storey": "Άξονες στον όροφο εργασίας",
+  "Axis bubbles as spheres": "Φυσαλίδες αξόνων ως σφαίρες",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

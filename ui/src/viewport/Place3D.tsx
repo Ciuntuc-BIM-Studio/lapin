@@ -96,7 +96,7 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
   const placeAt = (p: Vec2, typed?: number, hit?: Snapped3 | null) => {
     if (!g || !tool) return;
     // A loop Measure closed and still shows (decision 1166): this click lets it go, it places no point.
-    if (tool.legLabels && !state.current.pts.length && dismissHeldMeasure()) return;
+    if (tool.legLabels && !state.current.pts.length && dismissHeldMeasure(true)) return;
     // In space a click straight above the first point (a facade's corner) does not close the chain: only the point itself does.
     const tol = 8 / pxPerM();
     const hz = hit && hit.kind !== 'On level' ? hit.point.z : level();
@@ -271,6 +271,9 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
   const foot = at && Math.abs(at.point.z - z) > 1e-3 ? project({ x: at.point.x, y: at.point.y, z }) : null;
   const guide = at?.guide ? [project(at.guide.from), project(at.guide.to)] : null;
   const lastPt = pts[pts.length - 1];
+  // Measure's Point mode: the coordinates of the point last clicked, beside it (forum topic 664).
+  const readout = held?.where === '3d' && held.readout && pts.length === 0 ? held.readout : null;
+  const readoutAt = readout ? project(held!.points[0]) : null;
   // In space (Measure, Calibrate scale): the leg's true length, its heights counted.
   const label = lastPt && aim ? formatLength(Math.hypot(aim.x - lastPt.x, aim.y - lastPt.y, space ? heightAt(pts.length) - heightAt(pts.length - 1) : 0)) : '';
   const markClass = at?.kind === 'Endpoint' || at?.kind === 'Named point' ? 'sketch-end' : at?.kind === 'Midpoint' ? 'sketch-mid' : at?.kind === 'On edge' ? 'sketch-edge' : 'face-sketch-cursor';
@@ -290,10 +293,17 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
         {pts.map((p, i) => { const s = project(w(p, space ? i : -1)); return s && <circle key={i} cx={s.x} cy={s.y} r={3.5} className="axis-origin" />; })}
         {cur && foot && <line x1={cur.x} y1={cur.y} x2={foot.x} y2={foot.y} className="sketch-guide blue" strokeDasharray="3 3" />}
         {cur && <circle cx={cur.x} cy={cur.y} r={at && at.kind !== 'On face' && at.kind !== 'On level' ? 5 : 3} className={markClass} />}
+        {readoutAt && <circle cx={readoutAt.x} cy={readoutAt.y} r={5} className="sketch-end" />}
         {tool.legLabels && pts.length > 0 && <MeasureMarks chain={measuring3} placed={pts.length} project={project} />}
-        {tool.legLabels && pts.length === 0 && held?.where === '3d' && <MeasureMarks chain={held.points} placed={held.points.length} project={project} held />}
+        {tool.legLabels && pts.length === 0 && held?.where === '3d' && !held.readout && <MeasureMarks chain={held.points} placed={held.points.length} project={project} held />}
       </svg>
       {cur && at && <div className={`face-sketch-snap-name ${at.color ?? ''}`} style={{ left: cur.x + 10, top: cur.y + 8 }} data-place3d="inference" data-at={`${at.point.x.toFixed(3)},${at.point.y.toFixed(3)},${at.point.z.toFixed(3)}`}>{closing3 ? t('Close') : at.label ?? at.kind}</div>}
+      {readout && readoutAt && (
+        <div className="point-readout" data-place3d="point-readout" style={{ left: readoutAt.x + 12, top: readoutAt.y + 34 }}>
+          {readout.lines.map((l) => <div key={l.label} className="point-readout-line"><span>{t(l.label)}</span><b>{l.value}</b></div>)}
+          <div className="point-readout-note">{t('Copied: X, Y, Z')}</div>
+        </div>
+      )}
       {cur && pts.length > 0 && (
         <PrecisionPill
           x={cur.x + 18}

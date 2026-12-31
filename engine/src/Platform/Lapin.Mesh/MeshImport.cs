@@ -33,7 +33,7 @@ public sealed record MeshImportResult(int Elements, int Triangles, IReadOnlyList
 /// dependency. Each piece (an OBJ object or group, a glTF node's mesh, the
 /// whole STL) becomes a reference drawn from its stored body
 /// (<see cref="StoredBodies"/>), on the storey asked for (else the lowest),
-/// shown and snapped to; Studio makes one an editable solid. glTF is metres
+/// shown and snapped to, its heights counted from that storey's level (<c>keepHeights</c>: the file's own); Studio makes one an editable solid. glTF is metres
 /// and Y up by its rule; OBJ and STL say neither, so the import takes the
 /// unit (<c>scale</c>: 0.001 for millimetres) and which way is up (<c>up</c>:
 /// y or z; OBJ is read Y up, STL Z up, unless told). A COLLADA file states both:
@@ -103,11 +103,19 @@ public static class MeshImport
         var editable = options["editable"] is JsonValue ev && ev.TryGetValue<bool>(out var eb) && eb;
         EditableReport? report = null;
         var made = new List<string>();
+        var raised = false;
         // The pieces come in as one group named after the file (docs/groups.md).
         diff = session.Edit($"Import {name}", outer => Groups.Around(outer, Path.GetFileNameWithoutExtension(name), edit =>
         {
             var storey = (string?)options["storeyId"] is { Length: > 0 } sid && edit.Model.Get(sid) is { Class: IfcClass.BuildingStorey } given ? given
                 : Spatial.EnsureStorey(edit, session.Product);
+            // Its heights count from the storey's level, as an element drawn there does (forum topic 657: a chair imported on the
+            // first floor stood at ±0.00, so Move to storey to where it showed took it a storey lower); keepHeights: the file's
+            // heights are the project's.
+            if (!raised && !Flag(options["keepHeights"]) && storey.Num("elevation") is var level && level != 0 && double.IsFinite(level))
+                foreach (var p in pieces)
+                    for (var i = 0; i < p.Vertices.Count; i++) p.Vertices[i] += new Vec3(0, 0, level);
+            raised = true;
             // Pieces naming one element are its parts (a PLY mesh's colours); the others an element each.
             foreach (var g in pieces.Select((p, i) => (p, i)).GroupBy(x => x.p.Element ?? $"\u0000{x.i}"))
             {

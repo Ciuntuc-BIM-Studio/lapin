@@ -15280,6 +15280,14 @@ export const LO: Record<string, string> = {
   "A part cannot take its own place.": "ຊິ້ນສ່ວນບໍ່ສາມາດມາແທນທີ່ຕົວມັນເອງໄດ້.",
   "A type cannot take its own place.": "ປະເພດບໍ່ສາມາດມາແທນທີ່ຕົວມັນເອງໄດ້.",
   "There is no such device type to take its place.": "ບໍ່ມີປະເພດອຸປະກອນດັ່ງກ່າວມາແທນທີ່.",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "ພິກັດຂອງຈຸດ",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "ລະບົບຂອງໄລຍະທາງພ້ອມຜົນລວມສະສົມ, ເສັ້ນຂອບປິດ (ເນື້ອທີ່ ແລະ ເສັ້ນອ້ອມຮອບໃນຮະນາບທີ່ເໝາະສົມທີ່ສຸດ) ຫຼື ຈຸດດຽວ: ຄ່າ X, Y ແລະ Z ຂອງມັນ",
+  "Z (from ±0.00)": "Z (ຈາກ ±0.00)",
+  "On storey": "ເທິງຊັ້ນ",
+  "Copied: X, Y, Z": "ສຳເນົາແລ້ວ: X, Y, Z",
+  "Axes at the working storey": "ແກນຢູ່ຊັ້ນທີ່ກຳລັງເຮັດວຽກ",
+  "Axis bubbles as spheres": "ຟອງແກນເປັນຮູບກົມ",
 };
 
 /** Phrases with a number or a name in them. */

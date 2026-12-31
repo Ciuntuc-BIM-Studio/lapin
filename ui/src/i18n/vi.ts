@@ -21425,6 +21425,14 @@ export const VI: Record<string, string> = {
   "A part cannot take its own place.": "Một bộ phận không thể thế chỗ chính nó.",
   "A type cannot take its own place.": "Một loại không thể thế chỗ chính nó.",
   "There is no such device type to take its place.": "Không có loại thiết bị nào như vậy để thế chỗ.",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Tọa độ của một điểm",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Một chuỗi khoảng cách với tổng cộng dồn, một đường bao kín (diện tích và chu vi trong mặt phẳng khớp nhất) hoặc một điểm: X, Y và Z của nó",
+  "Z (from ±0.00)": "Z (từ ±0.00)",
+  "On storey": "Trên tầng",
+  "Copied: X, Y, Z": "Đã sao chép: X, Y, Z",
+  "Axes at the working storey": "Trục tại tầng đang làm việc",
+  "Axis bubbles as spheres": "Bong bóng trục dạng hình cầu",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

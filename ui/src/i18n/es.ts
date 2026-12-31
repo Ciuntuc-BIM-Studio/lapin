@@ -15226,6 +15226,14 @@ export const ES: Record<string, string> = {
   "A part cannot take its own place.": "Una pieza no puede ocupar su propio lugar.",
   "A type cannot take its own place.": "Un tipo no puede ocupar su propio lugar.",
   "There is no such device type to take its place.": "No existe ese tipo de dispositivo para ocupar su lugar.",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Coordenadas de un punto",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Una cadena de distancias con su total acumulado, un contorno cerrado (su área y perímetro en el plano que mejor se le ajusta) o un solo punto: su X, Y y Z",
+  "Z (from ±0.00)": "Z (desde ±0.00)",
+  "On storey": "En la planta",
+  "Copied: X, Y, Z": "Copiado: X, Y, Z",
+  "Axes at the working storey": "Ejes en la planta de trabajo",
+  "Axis bubbles as spheres": "Burbujas de los ejes como esferas",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

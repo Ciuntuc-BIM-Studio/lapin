@@ -23,6 +23,7 @@ import { createInterface } from 'node:readline';
 import { modelOf, previewSummary, overview, elements, aggregate, neighbors, path as modelPath, pick } from './lapin-mcp-model.mjs';
 import { embedSettings, ollamaEmbedder, buildIndex, hybridFind } from './lapin-mcp-embed.mjs';
 import { typedTools, profileOf, SMALL_KEEPS, SMALL_INSTRUCTIONS, SHORT, compact } from './lapin-mcp-tools.mjs';
+import { createRouter } from './lapin-rpc.mjs';
 import { buildGraph, find, line, signature, describeNode, related, closest } from './lapin-mcp-graph.mjs';
 
 const VERSION = '0.1.0';
@@ -136,8 +137,7 @@ const returnNotes = (args) => Object.fromEntries([...args].filter(([, d]) => d.r
 const withArgs = (args, name) => (args.get(name)?.keys.length ? `(${args.get(name).keys.join(', ')})` : '');
 
 let ws = null;
-let next = 1;
-const pending = new Map();
+const router = createRouter((id, method, params) => ws.send(JSON.stringify({ id, method, params })));
 
 async function connect() {
   if (ws && ws.readyState === WebSocket.OPEN) return ws;
@@ -146,30 +146,15 @@ async function connect() {
   ws = new WebSocket(`ws://127.0.0.1:${port}/ws`);
   ws.binaryType = 'arraybuffer';
   await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = () => reject(new Error(`Lapin's engine did not answer on port ${port}.`)); });
-  ws.onmessage = (ev) => {
-    const msg = decode(ev.data);
-    if (msg.event) return; // diffs are for the window
-    const p = pending.get(msg.id);
-    if (!p) return;
-    pending.delete(msg.id);
-    // The engine's error contract (audit P16b): its stable code beside the text, which stays the message.
-    if (msg.error) p.reject(Object.assign(new Error(msg.error), msg.code ? { code: msg.code, focusIds: msg.focusIds ?? [] } : {}));
-    // A reply's warnings (a save that could not carry something over from the file it was read from, the recovery journal
-    // not written) to whoever asked for them; the result alone otherwise.
-    else p.resolve(p.full ? { result: msg.result, warnings: msg.warnings ?? [] } : msg.result);
-  };
-  ws.onclose = () => { ws = null; catalogue = null; graph = null; embedIndex = null; for (const p of pending.values()) p.reject(new Error('The engine closed.')); pending.clear(); };
+  ws.onmessage = (ev) => router.onMessage(decode(ev.data));
+  ws.onclose = () => { ws = null; catalogue = null; graph = null; embedIndex = null; router.closed(); };
   return ws;
 }
 
-/** One call; with `full`, its result and the reply's warnings: {result, warnings}. */
+/** One call; with `full`, its result and the reply's warnings: {result, warnings}. A snapshot comes whole (scripts/lapin-rpc.mjs). */
 async function call(method, params = {}, full = false) {
-  const sock = await connect();
-  const id = next++;
-  return new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject, full });
-    sock.send(JSON.stringify({ id, method, params }));
-  });
+  await connect();
+  return router.call(method, params, full);
 }
 
 // ─── A document's pictures as SVG (as ui/src/modules/core/documents/docModel.ts pensToSvg makes them) ──

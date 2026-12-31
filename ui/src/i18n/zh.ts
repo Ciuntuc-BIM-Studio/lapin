@@ -15219,6 +15219,14 @@ export const ZH: Record<string, string> = {
   "A part cannot take its own place.": "零件不能接替它自己。",
   "A type cannot take its own place.": "类型不能接替它自己。",
   "There is no such device type to take its place.": "没有这样的设备类型可以接替。",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "点的坐标",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "带累计总长的一串距离、闭合轮廓（其在最贴合平面内的面积和周长），或单个点：它的 X、Y 和 Z",
+  "Z (from ±0.00)": "Z（自 ±0.00 起）",
+  "On storey": "所在楼层",
+  "Copied: X, Y, Z": "已复制：X, Y, Z",
+  "Axes at the working storey": "轴线置于当前工作楼层",
+  "Axis bubbles as spheres": "轴号气泡显示为球体",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
