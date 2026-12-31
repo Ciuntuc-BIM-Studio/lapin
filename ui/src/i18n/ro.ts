@@ -15478,6 +15478,8 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Line (.+): the segment to point (.+) is much longer than its others\.$/, (m) => `Linia ${m[1]}: segmentul până la punctul ${m[2]} este mult mai lung decât celelalte.`],
   [/^Line (.+) crosses line (.+) before point (.+)\.$/, (m) => `Linia ${m[1]} intersectează linia ${m[2]} înainte de punctul ${m[3]}.`],
   [/^Point (.+): “(.*)” is not written as a line's code, like (.+)\.$/, (m) => `Punctul ${m[1]}: „${m[2]}” nu este scris ca un cod de linie, de exemplu ${m[3]}.`],
+  [/^Line (.+) meets itself near point (.+): it can only be drawn\.$/, (m) => `Linia ${m[1]} se întâlnește pe sine lângă punctul ${m[2]}: poate fi doar desenată.`],
+  [/^Line (.+) meets line (.+) at another height near point (.+): the surface cannot hold both\.$/, (m) => `Linia ${m[1]} întâlnește linia ${m[2]} la altă cotă lângă punctul ${m[3]}: suprafața nu le poate cuprinde pe amândouă.`],
   [/^And (\d+) more after these\.$/, (m) => `Și încă ${m[1]} după acestea.`],
   [/^Lines drawn: (\d+), breaklines of the surface: (\d+)\.$/, (m) => `Linii desenate: ${m[1]}, linii de frângere ale suprafeței: ${m[2]}.`],
   [/^Kept out of the surface, in doubt or crossing another: (.+)\.$/, (m) => `Lăsate în afara suprafeței, îndoielnice sau intersectând alta: ${m[1]}.`],
