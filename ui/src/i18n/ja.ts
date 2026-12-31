@@ -22032,6 +22032,8 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Line (.+): the segment to point (.+) is much longer than its others\.$/, (m) => `線 ${m[1]}: 点 ${m[2]} までの区間がほかよりずっと長くなっています。`],
   [/^Line (.+) crosses line (.+) before point (.+)\.$/, (m) => `線 ${m[1]} は点 ${m[3]} の手前で線 ${m[2]} と交差しています。`],
   [/^Point (.+): “(.*)” is not written as a line's code, like (.+)\.$/, (m) => `点 ${m[1]}: 「${m[2]}」は線のコードの書き方ではありません (例: ${m[3]})。`],
+  [/^Line (.+) meets itself near point (.+): it can only be drawn\.$/, (m) => `線 ${m[1]} は点 ${m[2]} の付近で自分自身と交わっているため、作図のみ可能です。`],
+  [/^Line (.+) meets line (.+) at another height near point (.+): the surface cannot hold both\.$/, (m) => `線 ${m[1]} は点 ${m[3]} の付近で異なる高さの線 ${m[2]} と接しています。サーフェスに両方を入れることはできません。`],
   [/^And (\d+) more after these\.$/, (m) => `このあとさらに ${m[1]} 件あります。`],
   [/^Lines drawn: (\d+), breaklines of the surface: (\d+)\.$/, (m) => `作図した線: ${m[1]}、サーフェスのブレークライン: ${m[2]}。`],
   [/^Kept out of the surface, in doubt or crossing another: (.+)\.$/, (m) => `疑わしいか、ほかの線と交差するため、サーフェスに入れなかった線: ${m[1]}。`],

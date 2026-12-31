@@ -21799,6 +21799,8 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Line (.+): the segment to point (.+) is much longer than its others\.$/, (m) => `קו ${m[1]}: הקטע עד נקודה ${m[2]} ארוך בהרבה מהאחרים.`],
   [/^Line (.+) crosses line (.+) before point (.+)\.$/, (m) => `קו ${m[1]} חוצה את קו ${m[2]} לפני נקודה ${m[3]}.`],
   [/^Point (.+): “(.*)” is not written as a line's code, like (.+)\.$/, (m) => `נקודה ${m[1]}: “${m[2]}” אינו כתוב כקוד של קו, למשל ${m[3]}.`],
+  [/^Line (.+) meets itself near point (.+): it can only be drawn\.$/, (m) => `קו ${m[1]} פוגש את עצמו ליד נקודה ${m[2]}: אפשר רק לשרטט אותו.`],
+  [/^Line (.+) meets line (.+) at another height near point (.+): the surface cannot hold both\.$/, (m) => `קו ${m[1]} פוגש את קו ${m[2]} בגובה אחר ליד נקודה ${m[3]}: המשטח אינו יכול להכיל את שניהם.`],
   [/^And (\d+) more after these\.$/, (m) => `ועוד ${m[1]} אחרי אלה.`],
   [/^Lines drawn: (\d+), breaklines of the surface: (\d+)\.$/, (m) => `קווים ששורטטו: ${m[1]}, קווי שבר של המשטח: ${m[2]}.`],
   [/^Kept out of the surface, in doubt or crossing another: (.+)\.$/, (m) => `הושארו מחוץ למשטח, בספק או חוצים אחר: ${m[1]}.`],
