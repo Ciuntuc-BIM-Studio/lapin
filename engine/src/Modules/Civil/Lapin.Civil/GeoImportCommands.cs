@@ -39,9 +39,14 @@ public static class GeoImportCommands
     /// What each point of a job is (issue #293, step 2): in the surface (Taken), drawn beside it (Features), or left out by its code
     /// (ByCode: how many) or by its precision (BySigma: their names; maxSigmaZ, m, the surface's alone). A code's use is the import's
     /// own (codes: those of the surface, the rest left out; or uses: {code: ground | feature | ignore}), else the project's table's
-    /// (<see cref="SurveyCodes"/>), else ground: the codes nobody has said anything of are in Unlisted.
+    /// (<see cref="SurveyCodes"/>), else ground: the codes nobody has said anything of are in Unlisted. The points of lines go by
+    /// their lines (<see cref="LineImport"/>), those of the ones that hold the surface after the ground's own.
     /// </summary>
-    sealed record Rw5Split(List<Rw5.Point> Taken, List<Rw5.Point> Features, int ByCode, JsonArray BySigma, List<string> Unlisted);
+    sealed record Rw5Split(List<Rw5.Point> Taken, List<Rw5.Point> Features, int ByCode, JsonArray BySigma, List<string> Unlisted, LineImport Lines);
+
+    /// <summary>The precision limit (maxSigmaZ): a length above 0 (m); none: every shot. A value that does not read is refused, not ignored.</summary>
+    static double? MaxSigmaZ(JsonObject a) => a["maxSigmaZ"] is null ? null
+        : Json.Number(a["maxSigmaZ"]) is { } ms && ms > 0 ? ms : throw new CommandException("The precision limit (maxSigmaZ) is a length above 0 m.");
 
     static Rw5Split Rw5Points(IModelView m, Rw5.Job job, JsonObject a)
     {
@@ -54,15 +59,15 @@ public static class GeoImportCommands
         };
         var uses = Rw5Uses(a);
         if (codes != null && uses != null) throw new CommandException("Give the codes to take, or each code's use, not both.");
-        // maxSigmaZ: a length above 0 (m); none: every shot. A value that does not read is refused, not ignored.
-        double? maxSigmaZ = a["maxSigmaZ"] is null ? null
-            : Json.Number(a["maxSigmaZ"]) is { } ms && ms > 0 ? ms : throw new CommandException("The precision limit (maxSigmaZ) is a length above 0 m.");
+        var maxSigmaZ = MaxSigmaZ(a);
+        var lines = LineImport.Of(m, job, a, maxSigmaZ);
         var table = SurveyCodes.Of(m);
         var own = uses?.ToDictionary(x => x.Code, x => x.Use, SurveyCodes.Same);
-        var byCode = 0;
-        var o = new Rw5Split([], [], 0, [], []);
-        foreach (var p in job.Points)
+        var byCode = lines.LeftOut;
+        var o = new Rw5Split([], [], 0, [.. lines.BySigma.Select(x => (JsonNode)x)], [], lines);
+        foreach (var p in lines.Points)
         {
+            if (lines.Taken.Contains(p.Name)) continue;
             var code = p.Code.Trim();
             string use;
             if (codes != null) use = codes.Contains(p.Code) ? SurveyCodes.Ground : SurveyCodes.Ignore;
@@ -78,6 +83,9 @@ public static class GeoImportCommands
             if (maxSigmaZ is { } lim && p.SigmaZ is { } sz && sz > lim) { o.BySigma.Add((JsonNode)p.Name); continue; }
             o.Taken.Add(p);
         }
+        o.Features.AddRange(lines.Singles);
+        var by = lines.Points.ToDictionary(p => p.Name, StringComparer.Ordinal);
+        o.Taken.AddRange(lines.Lines.Where(l => l.Surface).SelectMany(l => l.Line.Shots).Select(s => by[s.Point]));
         return o with { ByCode = byCode };
     }
 
@@ -286,7 +294,7 @@ public static class GeoImportCommands
             var taken = split.Taken;
             if (taken.Count < 3) throw new CommandException($"{taken.Count} point(s) of the job are left for the surface: a terrain needs three.");
             // The surface's points first: the first of them anchors a project with no place, and they alone are checked against it.
-            var (grid, crs, fromGps, all) = Rw5Where(job, [.. taken, .. split.Features], a);
+            var (grid, crs, fromGps, all) = Rw5Where(job, [.. taken, .. split.Features, .. split.Lines.Drawn], a);
             var where = all.Take(taken.Count).ToList();
             // Map-sized local numbers in a georeferenced project are read as that project's own coordinates: said.
             var asProject = crs == null && GeoRef.LooksLikeMap(where) && GeoRef.Georeferenced(ctx.Model);
@@ -324,13 +332,50 @@ public static class GeoImportCommands
                     var of = new JsonObject { ["Code"] = p.Code, ["Elevation"] = Math.Round(p.Z, 4) };
                     if (p.SigmaH is { } sh) of["SigmaH"] = sh;
                     if (p.SigmaZ is { } sv) of["SigmaZ"] = sv;
+                    if (split.Lines.FieldCodes.TryGetValue(p.Name, out var typed)) of["FieldCode"] = typed;
                     made.Add((JsonNode)SiteFeatures.Add(ctx, storey, "point", p.Name, [new Vec3(q.X, q.Y, p.Z)], true, "RW5", new JsonObject { ["Survey"] = of }).Id);
                 }
                 result["features"] = made;
             }
+            // The lines: each drawn on the site at its heights, and those that hold the surface its breaklines too.
+            if (split.Lines.Lines.Count > 0)
+            {
+                var storey = Storey(ctx, a);
+                var next = taken.Count + split.Features.Count;
+                var made = new JsonArray();
+                var breaks = new List<JsonNode>();
+                var held = split.Lines.Lines.Where(l => l.Held).Select(l => l.Line.Label).ToList();
+                // A breakline the terrain has already holds its ground: one that crosses it is drawn only.
+                var there = ctx.Model.Get((string)result["id"]!) is { } onto0 ? Terrains.Breaklines(onto0).Select(b => LineCodes.Of(b)).ToList() : [];
+                foreach (var (line, surface, _) in split.Lines.Lines)
+                {
+                    var at = line.Shots.Select(s => { var (x, y) = all[next++]; var q = place(x, y); return new Vec3(q.X, q.Y, s.At.Z); }).ToList();
+                    var of = new JsonObject { ["Code"] = line.Label, ["Points"] = string.Join(", ", line.Shots.Select(s => s.Point)) };
+                    var typed = line.Shots.Where(s => split.Lines.FieldCodes.ContainsKey(s.Point)).Select(s => $"{s.Point}: {split.Lines.FieldCodes[s.Point]}").ToList();
+                    if (typed.Count > 0) of["FieldCode"] = string.Join(", ", typed);
+                    made.Add((JsonNode)SiteFeatures.Add(ctx, storey, "line", line.Label, at, true, "RW5", new JsonObject { ["Survey"] = of }).Id);
+                    if (!surface) continue;
+                    var mine = LineCodes.Of(at);
+                    if (there.Any(b => LineCodes.Meet(mine, b))) held.Add(line.Label);
+                    else breaks.Add(Terrains.PointsJson(at));
+                }
+                if (breaks.Count > 0)
+                {
+                    var t = ctx.Model.Get((string)result["id"]!)!;
+                    var attrs = t.CloneAttrs();
+                    attrs["breaklines"] = new JsonArray([.. ((t.Attrs["breaklines"] as JsonArray)?.Select(x => x!.DeepClone()) ?? []).Concat(breaks)]);
+                    ctx.Replace(t.With(attrs: attrs));
+                }
+                result["lines"] = made;
+                result["breaklines"] = breaks.Count;
+                if (held.Count > 0) result["heldLines"] = new JsonArray([.. held.Select(l => (JsonNode)l)]);
+            }
             // remember: the uses given go into the project's table, in the same undo step.
-            if (a["remember"] is JsonValue rm && rm.TryGetValue<bool>(out var keep) && keep && Rw5Uses(a) is { } uses)
-                SurveyCodes.Write(ctx, SurveyCodes.Learn(SurveyCodes.Of(ctx.Model), uses));
+            if (a["remember"] is JsonValue rm && rm.TryGetValue<bool>(out var keep) && keep)
+            {
+                if (Rw5Uses(a) is { } uses) SurveyCodes.Write(ctx, SurveyCodes.Learn(SurveyCodes.Of(ctx.Model), uses));
+                if (split.Lines.Learn(SurveyLines.Of(ctx.Model), a) is { } names) SurveyLines.Write(ctx, names);
+            }
             if (split.Unlisted.Count > 0 && SurveyCodes.Of(ctx.Model).Count > 0) result["unlistedCodes"] = new JsonArray([.. split.Unlisted.Select(x => (JsonNode)x)]);
             if (Location.Crs(ctx.Model) is { } system) result["crs"] = system;
             if (job.Crs != null) result["fileCrs"] = job.Crs;
@@ -366,6 +411,32 @@ public static class GeoImportCommands
             if (job.Geoid == false) o["ellipsoidal"] = true;
             if (job.Localized) o["localized"] = true;
             return o;
+        });
+
+        // The job's lines, before they are made: the letters read with, each name with its lines, points and use (none: nobody has said),
+        // the codes that are lines', and what looks like a coding mistake. The import's own arguments: lineUses, letters, recode, maxSigmaZ.
+        r.Query("rw5Lines", (q, a) =>
+        {
+            var lines = LineImport.Of(q.Model, Rw5.Read(Rw5Text(a)), a, MaxSigmaZ(a));
+            var codes = lines.Points.ToDictionary(p => p.Name, p => p.Code, StringComparer.Ordinal);
+            var own = a["lineUses"] == null ? [] : SurveyLines.ReadUses(a["lineUses"]);
+            var table = SurveyLines.Of(q.Model);
+            return new JsonObject
+            {
+                ["top"] = lines.Top, ["foot"] = lines.Foot, ["known"] = table != null,
+                ["names"] = new JsonArray([.. lines.All.GroupBy(l => l.Code.Name, SurveyCodes.Same).Select(g => (JsonNode)new JsonObject
+                {
+                    ["name"] = g.Key, ["lines"] = g.Count(), ["points"] = g.Sum(l => l.Shots.Count),
+                    ["use"] = own.Where(x => SurveyCodes.Same.Equals(x.Name, g.Key)).Select(x => x.Use).FirstOrDefault() ?? table?.UseOf(g.Key),
+                })]),
+                ["codes"] = new JsonArray([.. lines.All.SelectMany(l => l.Shots).Select(s => s.Code).Distinct(StringComparer.Ordinal).Select(c => (JsonNode)c)]),
+                ["held"] = new JsonArray([.. lines.Lines.Where(l => l.Held).Select(l => (JsonNode)l.Line.Label)]),
+                ["doubts"] = new JsonArray([.. lines.Doubts.Select(d => (JsonNode)new JsonObject
+                {
+                    ["kind"] = d.Kind, ["line"] = d.Line, ["point"] = d.Point, ["code"] = codes[d.Point], ["other"] = d.Other,
+                    ["top"] = d.Line.Length > 0 && lines.All.First(l => l.Label == d.Line).Code.Top,
+                })]),
+            };
         });
 
         // GeoJSON: areas (one alone: the parcel), lines, points; a parcel also outlines the terrain's parcel when it has none.
