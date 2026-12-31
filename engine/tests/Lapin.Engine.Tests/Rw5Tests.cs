@@ -719,6 +719,11 @@ public class Rw5Tests
         var back = LineJob(("1", 0, 0, 0, "g"), ("2", 40, 0, 0, "g"), ("3", 0, 40, 0, "g"), ("5", 10, 10, 0, "FENCE1 F"), ("6", 20, 10, 0, "FENCE1 F"), ("7", 20, 15, 0, "FENCE1 F"), ("8", 15, 10, 5, "FENCE1 F"));
         Assert.Equal([("clash", "FENCE1 F", "FENCE1 F")], Said(back));
         Assert.Equal(["FENCE1 F"], Held(ImportLines(F(), back, new JsonObject { ["trust"] = new JsonArray("fence1 f") })));
+        // A line in doubt for something else bars the one it crosses at another height all the same.
+        var kerb = LineJob(("1", 0, 0, 0, "g"), ("2", 200, 0, 0, "g"), ("3", 0, 40, 0, "g"), ("5", 10, 10, 0, "fence1 F"), ("6", 20, 10, 0, "fence1 F"),
+            ("7", 15, 9, 5, "fence2 F"), ("8", 15, 11, 5, "fence2 F"), ("9", 16, 11, 5, "fence2 F"), ("10", 116, 11, 5, "fence2 F"));
+        Assert.Contains(("long", "fence2 F", null), Said(kerb));
+        Assert.Equal(["fence1 F", "fence2 F"], Held(ImportLines(F(), kerb)));
         // The same place at two heights.
         r = ImportLines(F(), Lined.Replace("N 5010.4000", "N 5010.0000"));
         Assert.Equal(["wall1 T"], Held(r));
@@ -752,6 +757,11 @@ public class Rw5Tests
         Assert.Equal([("tree", "ignore")], SurveyCodes.Of(f.Model));
         // The next job finds them.
         Assert.Equal(3, (int)((JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = it })!)["breaklines"]!);
+        // A slip corrected away is not learned as a name of its own.
+        var h = F();
+        h.Run("civil.setSurveyCodes", new JsonObject { ["lines"] = new SurveyLines("T", "F", [("wall", "both"), ("fence", "foot")]).Json() });
+        ImportLines(h, Lined.Replace("--fence1 F\n--GS,PN21", "--fense1 F\n--GS,PN21"), new JsonObject { ["lineUses"] = new JsonObject { ["fense"] = "foot" }, ["recode"] = new JsonObject { ["20"] = "fence1 F" }, ["remember"] = true });
+        Assert.Equal(["wall", "fence"], SurveyLines.Of(h.Model)!.Names.Select(x => x.Name));
         // Changing the codes leaves the lines, and the reverse; a preset carries both, an older one no lines.
         f.Run("civil.setSurveyCodes", new JsonObject { ["codes"] = null });
         var preset = (string)((JsonObject)f.Session.Query("civil.surveyCodes", new JsonObject())!)["preset"]!;
