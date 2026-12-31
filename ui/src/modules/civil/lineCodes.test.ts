@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadLanguage, translate } from '../../i18n';
 import { useAsk } from '../../shell/AskBox';
-import { doubtAnswers, doubtFields, doubtText, lettersOf, lettersOk, lineFields, lineUses, readLines, settleLines, type JobLines, type LineDoubt } from './lineCodes';
+import { doubtAnswers, doubtFields, doubtText, lettersOf, lettersOk, lineFields, lineUses, readLines, settleLines, vouchable, type JobLines, type LineDoubt } from './lineCodes';
 
 const query = vi.hoisted(() => vi.fn());
 vi.mock('../../engine/session', async (original) => ({ ...(await original<object>()), query }));
@@ -35,7 +35,7 @@ describe('lines from survey codes (issue #293)', () => {
   });
 
   it('asks each point once and gives back only what was changed', () => {
-    const fields = doubtFields([near, single], ['wlal1 T', 'wall9 F']);
+    const fields = doubtFields([near, single], vouchable([near, single], [near, single], ['wlal1 T', 'wall9 F']));
     expect(fields.map((f) => f.key)).toEqual(['p:7', 't:wlal1 T']);
     expect(doubtAnswers([near, single], { 'p:7': 'wall1 T', 't:wlal1 T': '0' })).toEqual({ recode: { 7: 'wall1 T' }, trust: [] });
     expect(doubtAnswers([near], { 'p:7': 'wlal1 T', 't:wlal1 T': '1' })).toEqual({ recode: {}, trust: ['wlal1 T'] });
@@ -44,7 +44,8 @@ describe('lines from survey codes (issue #293)', () => {
 
   it('says each doubt in the language chosen', async () => {
     await loadLanguage('it');
-    const all = (['near', 'single', 'unpaired', 'upside', 'long', 'crosses', 'form'] as const).flatMap((kind) => [true, false].map((top) => doubtText({ ...near, kind, top })));
+    const all = (['near', 'single', 'unpaired', 'upside', 'long', 'crosses', 'clash', 'form'] as const).flatMap((kind) => [true, false].map((top) => doubtText({ ...near, kind, top })));
+    all.push(doubtText({ ...near, kind: 'clash', other: near.line }));
     for (const text of all) expect(translate(text, 'it'), text).toBeTruthy();
     expect(translate(doubtText({ ...near, kind: 'upside', line: 'wall1 F' }), 'it')).toBe('Il punto 7 della linea wall1 F è più alto della testa in quel tratto.');
   });
@@ -76,6 +77,32 @@ describe('lines from survey codes (issue #293)', () => {
     await answer({ 't:wall1 F': '1', 't:wall1 T': '1' });
     expect(await done).toMatchObject({ trust: ['wall1 F', 'wall1 T'], maxSigmaZ: 0.05 });
     expect(query.mock.calls.every((c) => c[1].maxSigmaZ === 0.05)).toBe(true);
+  });
+
+  it('takes back a line vouched for when a doubt not seen yet names it, and asks it with all of them', async () => {
+    const long = (point: string): LineDoubt => ({ kind: 'long', line: 'wall1 F', point, code: 'wall1 F', top: false });
+    // Vouched for with the first doubt; a code corrected in the same answer brings a second one.
+    query.mockResolvedValueOnce(job({ doubts: [long('3')], held: ['wall1 F'] }))
+      .mockResolvedValueOnce(job({ doubts: [long('3'), long('5')], held: [] }))
+      .mockResolvedValueOnce(job({ doubts: [long('3'), long('5')], held: ['wall1 F'] }))
+      .mockResolvedValueOnce(job({ doubts: [long('3'), long('5')], held: ['wall1 F'] }));
+    const done = settleLines('x', 'title', { lineUses: { wall: 'foot' }, letters: { top: 'T', foot: 'F' } });
+    await answer({ 't:wall1 F': '1' });
+    const again = await answer({});
+    expect(again.message).toContain('point 3');
+    expect(again.message).toContain('point 5');
+    expect((await done)!.trust).toEqual([]);
+    expect(query.mock.calls[2][1].trust).toEqual([]);
+  });
+
+  it('offers no vouching for a line the surface cannot hold, until its clash is gone', async () => {
+    const long: LineDoubt = { kind: 'long', line: 'wall1 F', point: '3', code: 'wall1 F', top: false };
+    const clash: LineDoubt = { kind: 'clash', line: 'wall1 F', point: '4', code: 'wall1 F', other: 'wall2 F', top: false };
+    query.mockResolvedValueOnce(job({ doubts: [long, clash], held: ['wall1 F', 'wall2 F'] })).mockResolvedValue(job({ doubts: [long], held: ['wall1 F'] }));
+    const done = settleLines('x', 'title', { lineUses: { wall: 'foot' }, letters: { top: 'T', foot: 'F' } });
+    expect((await answer({ 'p:4': 'wall3 F' })).fields.map((f) => f.key)).toEqual(['p:3', 'p:4']);
+    expect((await answer({ 't:wall1 F': '1' })).fields.map((f) => f.key)).toEqual(['p:3', 't:wall1 F']);
+    expect((await done)!).toMatchObject({ recode: { 4: 'wall3 F' }, trust: ['wall1 F'] });
   });
 
   it('does not ask again what was left as it is, asks the use of a name a correction brings in, and drops the import on cancel', async () => {

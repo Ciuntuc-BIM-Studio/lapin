@@ -14,7 +14,7 @@ export type LineUse = 'both' | 'foot' | 'points' | 'ignore';
 export interface Letters { top: string; foot: string }
 export interface SurveyLineTable extends Letters { names: { name: string; use: LineUse }[] }
 export interface JobLine { name: string; lines: number; points: number; use?: LineUse | null }
-export interface LineDoubt { kind: 'near' | 'single' | 'unpaired' | 'upside' | 'long' | 'crosses' | 'form'; line: string; point: string; code: string; other?: string | null; top: boolean }
+export interface LineDoubt { kind: 'near' | 'single' | 'unpaired' | 'upside' | 'long' | 'crosses' | 'clash' | 'form'; line: string; point: string; code: string; other?: string | null; top: boolean }
 export interface JobLines extends Letters { known: boolean; names: JobLine[]; codes: string[]; held: string[]; doubts: LineDoubt[] }
 
 /** What of a line goes into the surface, each with its words. */
@@ -50,6 +50,8 @@ export function doubtText(d: LineDoubt): string {
     case 'upside': return phrase(`Point ${d.point} of line ${d.line} is higher than its top there.`);
     case 'long': return phrase(`Line ${d.line}: the segment to point ${d.point} is much longer than its others.`);
     case 'crosses': return phrase(`Line ${d.line} crosses line ${d.other} before point ${d.point}.`);
+    case 'clash': return phrase(d.line === d.other ? `Line ${d.line} meets itself near point ${d.point}: it can only be drawn.`
+      : `Line ${d.line} meets line ${d.other} at another height near point ${d.point}: the surface cannot hold both.`);
     case 'form': return phrase(`Point ${d.point}: “${d.code}” is not written as a line's code, like ${d.other}.`);
   }
 }
@@ -57,10 +59,20 @@ export function doubtText(d: LineDoubt): string {
 /** How many doubts are shown at once, but for those of one line, which come together (the box scrolls); the rest come once these are settled. */
 export const DOUBTS_SHOWN = 6;
 
-/** The fields for the doubts shown: each point's code, to correct, and each line kept out of the surface, to vouch for. */
-export function doubtFields(doubts: LineDoubt[], held: string[]): Field[] {
+/** The doubts that name a line and keep it out of the surface until it is vouched for (a single point, a code badly written, a clash do not wait for that). */
+const holding = (d: LineDoubt, line: string) => !['single', 'form', 'clash'].includes(d.kind) && (d.line === line || (d.kind !== 'near' && d.other === line));
+const clashes = (doubts: LineDoubt[], line: string) => doubts.some((d) => d.kind === 'clash' && (d.line === line || d.other === line));
+
+/**
+ * The lines that can be vouched for with these doubts shown: those kept out, every doubt of theirs in sight. One that meets another
+ * line or itself at another height is not: the surface could not hold it whatever is said, so its codes are what there is to change.
+ */
+export const vouchable = (shown: LineDoubt[], all: LineDoubt[], held: string[]): string[] =>
+  held.filter((l) => !clashes(all, l) && all.some((d) => holding(d, l)) && all.every((d) => !holding(d, l) || shown.includes(d)));
+
+/** The fields for the doubts shown: each point's code, to correct, and each line that can be vouched for. */
+export function doubtFields(doubts: LineDoubt[], lines: string[]): Field[] {
   const points = [...new Map(doubts.map((d) => [d.point, d.code])).entries()];
-  const lines = held.filter((l) => doubts.some((d) => d.line === l || d.other === l));
   return [
     ...points.map(([p, code]) => textField(`p:${p}`, `${phrase('Point')} ${p}`, code)),
     ...lines.map((l) => choiceField(`t:${l}`, l, '0', [{ value: '0', label: phrase('Draw it only') }, { value: '1', label: phrase('It is right: into the surface') }])),
@@ -107,21 +119,27 @@ export async function settleLines(text: string, title: string, start: LineArgs):
       args = { ...args, lineUses: { ...args.lineUses, ...lineUses(unsaid, picked) } };
       continue;
     }
-    const key = (d: LineDoubt) => JSON.stringify([d.kind, d.line, d.point, d.other]);
+    // A line's doubts are asked again once a clash that kept it out whatever was said is gone: only then can it be vouched for.
+    const key = (d: LineDoubt) => JSON.stringify([d.kind, d.line, d.point, d.other, clashes(r.doubts, d.line)]);
+    // A line vouched for before one of its doubts was seen is not vouched for: read again without it, and asked with all of them.
+    const trust = (args.trust ?? []).filter((l) => r.doubts.every((d) => !holding(d, l) || seen.has(key(d))));
+    if (trust.length < (args.trust ?? []).length) { args = { ...args, trust }; continue; }
     const fresh = r.doubts.filter((d) => !seen.has(key(d)));
     if (fresh.length === 0) return args;
-    // All the doubts of a line together, so that it is vouched for knowing them all.
-    const shown = fresh.slice(0, DOUBTS_SHOWN);
-    for (const d of fresh.slice(DOUBTS_SHOWN)) if (shown.some((s) => s.line !== '' && s.line === d.line)) shown.push(d);
-    const more = fresh.length - shown.length;
+    // With them every doubt of the lines they name, so that a line is vouched for knowing them all.
+    const first = fresh.slice(0, DOUBTS_SHOWN);
+    const named = new Set(first.flatMap((d) => [d.line, d.kind === 'near' || d.kind === 'form' ? '' : d.other ?? '']).filter(Boolean));
+    const shown = r.doubts.filter((d) => first.includes(d) || named.has(d.line) || (d.kind !== 'near' && d.kind !== 'form' && d.other != null && named.has(d.other)));
+    const lines = vouchable(shown, r.doubts, r.held);
+    const more = fresh.filter((d) => !shown.includes(d)).length;
     const message = [
       phrase("Some codes look mistaken. Correct a point's code, or say that its line is right; a line left in doubt is drawn, out of the surface."),
       ...shown.map(doubtText), ...(more > 0 ? [phrase(`And ${more} more after these.`)] : []),
     ].join('\n');
-    const picked = await ask(title, doubtFields(shown, r.held), { message });
+    const picked = await ask(title, doubtFields(shown, lines), { message });
     if (!picked) return null;
     shown.forEach((d) => seen.add(key(d)));
     const said = doubtAnswers(shown, picked);
-    args = { ...args, recode: { ...args.recode, ...said.recode }, trust: [...new Set([...(args.trust ?? []), ...said.trust])] };
+    args = { ...args, recode: { ...args.recode, ...said.recode }, trust: [...new Set([...trust.filter((l) => !lines.includes(l)), ...said.trust])] };
   }
 }

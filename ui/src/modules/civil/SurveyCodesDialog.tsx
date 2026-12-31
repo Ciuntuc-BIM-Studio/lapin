@@ -87,7 +87,7 @@ export function SurveyCodesDialog() {
                 <tbody>
                   {codes.map((c, i) => (
                     <tr key={c.code} data-code={c.code}>
-                      <td>{codeLabel(c.code)}</td>
+                      <td data-no-i18n>{codeLabel(c.code)}</td>
                       <td>
                         <select value={c.use} disabled={!ready} data-field="survey-code-use" onChange={(e) => void set(codes.map((x, k) => (k === i ? { ...x, use: e.target.value as CodeUse } : x)))}>
                           {CODE_USES.map((u) => <option key={u.value} value={u.value}>{u.label}</option>)}
@@ -120,7 +120,7 @@ export function SurveyCodesDialog() {
               <tbody>
                 {lines.names.map((n, i) => (
                   <tr key={n.name} data-line={n.name}>
-                    <td>{n.name}</td>
+                    <td data-no-i18n>{n.name}</td>
                     <td>
                       <select value={n.use} disabled={!ready} data-field="survey-line-use" onChange={(e) => void setLines({ ...lines, names: lines.names.map((x, k) => (k === i ? { ...x, use: e.target.value as LineUse } : x)) })}>
                         {LINE_USES.map((u) => <option key={u.value} value={u.value}>{u.label}</option>)}
