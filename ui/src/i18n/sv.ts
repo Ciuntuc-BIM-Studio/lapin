@@ -21701,6 +21701,8 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Line (.+): the segment to point (.+) is much longer than its others\.$/, (m) => `Linje ${m[1]}: sträckan till punkt ${m[2]} är mycket längre än de andra.`],
   [/^Line (.+) crosses line (.+) before point (.+)\.$/, (m) => `Linje ${m[1]} korsar linje ${m[2]} före punkt ${m[3]}.`],
   [/^Point (.+): “(.*)” is not written as a line's code, like (.+)\.$/, (m) => `Punkt ${m[1]}: ”${m[2]}” är inte skriven som en linjes kod, till exempel ${m[3]}.`],
+  [/^Line (.+) meets itself near point (.+): it can only be drawn\.$/, (m) => `Linje ${m[1]} möter sig själv nära punkt ${m[2]}: den kan bara ritas.`],
+  [/^Line (.+) meets line (.+) at another height near point (.+): the surface cannot hold both\.$/, (m) => `Linje ${m[1]} möter linje ${m[2]} på en annan höjd nära punkt ${m[3]}: ytan kan inte rymma båda.`],
   [/^And (\d+) more after these\.$/, (m) => `Och ${m[1]} till efter dessa.`],
   [/^Lines drawn: (\d+), breaklines of the surface: (\d+)\.$/, (m) => `Ritade linjer: ${m[1]}, brytlinjer i ytan: ${m[2]}.`],
   [/^Kept out of the surface, in doubt or crossing another: (.+)\.$/, (m) => `Hålls utanför ytan, i tvivel eller korsar en annan: ${m[1]}.`],

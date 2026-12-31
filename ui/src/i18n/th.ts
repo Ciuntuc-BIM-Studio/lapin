@@ -21701,6 +21701,8 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Line (.+): the segment to point (.+) is much longer than its others\.$/, (m) => `เส้น ${m[1]}: ช่วงถึงจุด ${m[2]} ยาวกว่าช่วงอื่นมาก.`],
   [/^Line (.+) crosses line (.+) before point (.+)\.$/, (m) => `เส้น ${m[1]} ตัดกับเส้น ${m[2]} ก่อนถึงจุด ${m[3]}.`],
   [/^Point (.+): “(.*)” is not written as a line's code, like (.+)\.$/, (m) => `จุด ${m[1]}: “${m[2]}” ไม่ได้เขียนแบบรหัสของเส้น เช่น ${m[3]}.`],
+  [/^Line (.+) meets itself near point (.+): it can only be drawn\.$/, (m) => `เส้น ${m[1]} พบกับตัวเองใกล้จุด ${m[2]}: เขียนแบบได้เท่านั้น.`],
+  [/^Line (.+) meets line (.+) at another height near point (.+): the surface cannot hold both\.$/, (m) => `เส้น ${m[1]} พบกับเส้น ${m[2]} ที่ระดับความสูงอื่นใกล้จุด ${m[3]}: พื้นผิวไม่สามารถมีทั้งสองเส้นได้.`],
   [/^And (\d+) more after these\.$/, (m) => `และอีก ${m[1]} รายการหลังจากนี้.`],
   [/^Lines drawn: (\d+), breaklines of the surface: (\d+)\.$/, (m) => `เส้นที่เขียน: ${m[1]}, เส้นหักของพื้นผิว: ${m[2]}.`],
   [/^Kept out of the surface, in doubt or crossing another: (.+)\.$/, (m) => `อยู่นอกพื้นผิวเพราะน่าสงสัยหรือตัดกับเส้นอื่น: ${m[1]}.`],
