@@ -23,7 +23,7 @@ public static partial class LineCodes
     /// <summary>
     /// Something to look at before the lines are made. Kind: <c>near</c> (Point's code is not known but is close to Other),
     /// <c>single</c> (a line of one point), <c>unpaired</c> (a top without a foot, or the reverse), <c>upside</c> (Point, of the
-    /// foot, is higher than the top there), <c>long</c> (the segment that ends at Point is far longer than its line's others),
+    /// foot, is higher than the top there; Other is the top), <c>long</c> (the segment that ends at Point is far longer than its line's others),
     /// <c>crosses</c> (Line crosses Other, or itself, at the segment that ends at Point), <c>form</c> (Point's code has a line's name
     /// but not its number and letter, or not the space between them; Line is empty, Other a code that is well written).
     /// </summary>
@@ -87,7 +87,7 @@ public static partial class LineCodes
             if (pair == null) o.Add(new Doubt("unpaired", l.Label, l.Shots[0].Point));
             else if (!l.Code.Top)
                 foreach (var s in l.Shots)
-                    if (HeightNear(pair, s.At.Xy, PairWithin) is { } z && s.At.Z > z + HeightNoise) o.Add(new Doubt("upside", l.Label, s.Point));
+                    if (HeightNear(pair, s.At.Xy, PairWithin) is { } z && s.At.Z > z + HeightNoise) o.Add(new Doubt("upside", l.Label, s.Point, pair.Label));
             var lengths = Segments(l).Select(s => (s.B - s.A).Length).ToList();
             if (lengths.Count >= 3)
             {
@@ -122,8 +122,8 @@ public static partial class LineCodes
         {
             var c = code.Trim();
             if (Read(c, top, foot) != null) continue;
-            if (names.Any(n => c.Length > n.Length && c.StartsWith(n, StringComparison.OrdinalIgnoreCase) && Rest(c[n.Length..])))
-                o.Add(new Doubt("form", "", point, $"{names.First(n => c.StartsWith(n, StringComparison.OrdinalIgnoreCase))}1 {top}"));
+            if (names.FirstOrDefault(n => c.Length > n.Length && c.StartsWith(n, StringComparison.OrdinalIgnoreCase) && Rest(c[n.Length..])) is { } name)
+                o.Add(new Doubt("form", "", point, $"{name}1 {top}"));
         }
         return o;
 
@@ -138,15 +138,41 @@ public static partial class LineCodes
     /// <summary>A line of points that has no code (a breakline there already), to compare others with.</summary>
     public static Line Of(IEnumerable<Vec3> pts) => new(default, "", [.. pts.Select(p => new Shot("", "", p))]);
 
-    /// <summary>Whether two lines cross in plan, or a point of one is on the other (within 1 cm) at another height.</summary>
-    public static bool Meet(Line a, Line b) => Segments(a).Any(s => Segments(b).Any(t => Cross(s, t)))
-        || Rests(a, b) || Rests(b, a);
+    /// <summary>
+    /// Whether two lines cross in plan, or touch (a point of one within 1 cm of the other), at heights further apart than the survey's
+    /// own precision: no surface holds both. At one height they may: a kerb across another, two walls shot at the corner they share.
+    /// </summary>
+    public static bool Clash(Line a, Line b)
+    {
+        for (var i = 0; i + 1 < a.Shots.Count; i++)
+            for (var j = 0; j + 1 < b.Shots.Count; j++)
+                if (Cross((a.Shots[i].At.Xy, a.Shots[i + 1].At.Xy), (b.Shots[j].At.Xy, b.Shots[j + 1].At.Xy))
+                    && Math.Abs(Gap(a.Shots[i].At, a.Shots[i + 1].At, b.Shots[j].At, b.Shots[j + 1].At)) > HeightNoise) return true;
+        return Rests(a, b) || Rests(b, a);
+    }
 
-    static bool Rests(Line a, Line b) => a.Shots.Any(p => HeightNear(b, p.At.Xy, 0.01) is { } z && Math.Abs(p.At.Z - z) > 0.001);
+    /// <summary>Whether two lines cross in plan at any height, or touch at different ones.</summary>
+    public static bool Meet(Line a, Line b) => Segments(a).Any(s => Segments(b).Any(t => Cross(s, t))) || Rests(a, b) || Rests(b, a);
 
+    static bool Rests(Line a, Line b) => a.Shots.Any(p => HeightNear(b, p.At.Xy, 0.01) is { } z && Math.Abs(p.At.Z - z) > HeightNoise);
+
+    /// <summary>The height between two segments where they cross in plan.</summary>
+    static double Gap(Vec3 a0, Vec3 a1, Vec3 b0, Vec3 b1)
+    {
+        var (da, db) = (a1.Xy - a0.Xy, b1.Xy - b0.Xy);
+        var den = Vec2.Cross(da, db);
+        var t = Vec2.Cross(b0.Xy - a0.Xy, db) / den;
+        var u = Vec2.Cross(b0.Xy - a0.Xy, da) / den;
+        return a0.Z + t * (a1.Z - a0.Z) - (b0.Z + u * (b1.Z - b0.Z));
+    }
+
+    /// <summary>Whether a line crosses itself in plan, or comes back to touch itself at another height; one closed on its first point does not.</summary>
     public static bool CrossesItself(Line l)
     {
         var s = Segments(l).ToList();
+        for (var p = 0; p < l.Shots.Count; p++)
+            for (var i = 0; i < s.Count; i++)
+                if (i != p && i != p - 1 && HeightNear(l with { Shots = [l.Shots[i], l.Shots[i + 1]] }, l.Shots[p].At.Xy, 0.01) is { } z && Math.Abs(l.Shots[p].At.Z - z) > HeightNoise) return true;
         return Enumerable.Range(0, s.Count).Any(i => Enumerable.Range(0, Math.Max(0, i - 1)).Any(j => Cross(s[i], s[j])));
     }
 

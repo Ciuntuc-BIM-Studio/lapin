@@ -315,7 +315,14 @@ public static class GeoImportCommands
             }
             else if (check.Status == "inconsistent" && !GeoImport.Confirmed(a)) throw GeoChecks.Refusal(check);
             var place = crs != null ? GeoImport.Placer(ctx, crs, where, confirm: true) : GeoImport.PlacerAsIs(ctx, where);
-            var pts = taken.Select((p, i) => { var q = place(where[i].X, where[i].Y); return new Vec3(q.X, q.Y, p.Z); }).ToList();
+            // The lines, placed. A breakline the terrain has already holds its ground: one that meets it is drawn only, its points out too.
+            var next = taken.Count + split.Features.Count;
+            var placed = split.Lines.Lines.Select(l => (l.Line, l.Surface, l.Held, At: l.Line.Shots.Select(s => { var (x, y) = all[next++]; var q = place(x, y); return new Vec3(q.X, q.Y, s.At.Z); }).ToList())).ToList();
+            var there = (string?)a["terrainId"] is { } old && ctx.Model.Get(old) is { } t2 && Terrains.IsTerrain(t2) ? Terrains.Breaklines(t2).Select(b => LineCodes.Of(b)).ToList() : [];
+            var barred = placed.Where(l => l.Surface && there.Any(b => LineCodes.Meet(LineCodes.Of(l.At), b))).Select(l => l.Line.Label).ToHashSet();
+            var outside = placed.Where(l => barred.Contains(l.Line.Label)).SelectMany(l => l.Line.Shots).Select(s => s.Point).ToHashSet();
+            if (taken.Count(p => !outside.Contains(p.Name)) is < 3 and var left) throw new CommandException($"{left} point(s) of the job are left for the surface: a terrain needs three.");
+            var pts = taken.Select((p, i) => { var q = place(where[i].X, where[i].Y); return (p.Name, At: new Vec3(q.X, q.Y, p.Z)); }).Where(p => !outside.Contains(p.Name)).Select(p => p.At).ToList();
             var result = Terrain(ctx, a, pts, (string?)a["name"] is { Length: > 0 } nm ? nm : job.Name is { Length: > 0 } jn ? jn : "Terrain from GNSS");
             result["leftByCode"] = split.ByCode;
             result["leftBySigma"] = split.BySigma;
@@ -341,24 +348,17 @@ public static class GeoImportCommands
             if (split.Lines.Lines.Count > 0)
             {
                 var storey = Storey(ctx, a);
-                var next = taken.Count + split.Features.Count;
                 var made = new JsonArray();
-                var breaks = new List<JsonNode>();
-                var held = split.Lines.Lines.Where(l => l.Held).Select(l => l.Line.Label).ToList();
-                // A breakline the terrain has already holds its ground: one that crosses it is drawn only.
-                var there = ctx.Model.Get((string)result["id"]!) is { } onto0 ? Terrains.Breaklines(onto0).Select(b => LineCodes.Of(b)).ToList() : [];
-                foreach (var (line, surface, _) in split.Lines.Lines)
+                foreach (var (line, _, _, at) in placed)
                 {
-                    var at = line.Shots.Select(s => { var (x, y) = all[next++]; var q = place(x, y); return new Vec3(q.X, q.Y, s.At.Z); }).ToList();
                     var of = new JsonObject { ["Code"] = line.Label, ["Points"] = string.Join(", ", line.Shots.Select(s => s.Point)) };
                     var typed = line.Shots.Where(s => split.Lines.FieldCodes.ContainsKey(s.Point)).Select(s => $"{s.Point}: {split.Lines.FieldCodes[s.Point]}").ToList();
                     if (typed.Count > 0) of["FieldCode"] = string.Join(", ", typed);
                     made.Add((JsonNode)SiteFeatures.Add(ctx, storey, "line", line.Label, at, true, "RW5", new JsonObject { ["Survey"] = of }).Id);
-                    if (!surface) continue;
-                    var mine = LineCodes.Of(at);
-                    if (there.Any(b => LineCodes.Meet(mine, b))) held.Add(line.Label);
-                    else breaks.Add(Terrains.PointsJson(at));
                 }
+                // Lines that cross at one height share a point there, so that the triangles hold both.
+                var breaks = FeatureLines.Split([.. placed.Where(l => l.Surface && !barred.Contains(l.Line.Label)).Select(l => l.At)], out int _).Select(l => (JsonNode)Terrains.PointsJson(l)).ToList();
+                var held = placed.Where(l => l.Held || barred.Contains(l.Line.Label)).Select(l => l.Line.Label).ToList();
                 if (breaks.Count > 0)
                 {
                     var t = ctx.Model.Get((string)result["id"]!)!;

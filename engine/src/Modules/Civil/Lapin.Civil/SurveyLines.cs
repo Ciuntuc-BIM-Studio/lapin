@@ -76,6 +76,8 @@ public sealed record SurveyLines(string Top, string Foot, List<(string Name, str
     /// <summary>Keeps the lines with the project; null takes them away.</summary>
     public static void Write(ICommandContext ctx, SurveyLines? lines)
     {
+        // Never more than are read back: a larger table would be lost whole.
+        if (lines?.Names.Count > SurveyCodes.MaxRows) throw new CommandException("Too many survey codes: a table holds at most 10000.");
         var project = Spatial.Project(ctx.Model) ?? throw new CommandException("The model has no project.");
         var attrs = project.CloneAttrs();
         if (lines != null) attrs[Key] = lines.Json(); else attrs.Remove(Key);

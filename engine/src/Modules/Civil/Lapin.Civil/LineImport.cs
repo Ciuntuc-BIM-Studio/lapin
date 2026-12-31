@@ -10,7 +10,8 @@ namespace Lapin.Civil;
 /// file stays as surveyed), its lines read with the project's letters (or letters: {top, foot}), each name's use (lineUses: {name:
 /// both | foot | points | ignore}, else the project's), and which of them hold the surface. A name nobody has said anything of makes
 /// no line: its points go by their codes, as in a job without lines. A line with something in doubt is drawn, out of the surface,
-/// until the user says it is right (trust: its label); lines that cross stay out whatever is said: a surface has one height there.
+/// until the user says it is right (trust: its label); lines that cross at different heights stay out whatever is said: a surface has
+/// one there.
 /// </summary>
 public sealed record LineImport(string Top, string Foot, IReadOnlyList<Rw5.Point> Points, Dictionary<string, string> FieldCodes, List<LineCodes.Line> All,
     List<LineImport.Made> Lines, List<Rw5.Point> Singles, HashSet<string> Taken, int LeftOut, List<string> BySigma, List<LineCodes.Doubt> Doubts, HashSet<string> Slips)
@@ -76,19 +77,18 @@ public sealed record LineImport(string Top, string Foot, IReadOnlyList<Rw5.Point
         var trust = (a["trust"] as JsonArray)?.Select(x => x is JsonValue v && v.TryGetValue<string>(out var s) ? s : null).OfType<string>().ToHashSet(SurveyCodes.Same) ?? [];
         var held = doubts.Where(d => Holding.Contains(d.Kind)).SelectMany(d => d.Kind switch
         {
-            "crosses" => new[] { d.Line, d.Other! },
-            "upside" => [d.Line, lines.First(l => l.Label == d.Line) is var f && lines.FirstOrDefault(x => LineCodes.Pair(x, f) && x.Code.Top) is { } t ? t.Label : d.Line],
+            "crosses" or "upside" => new[] { d.Line, d.Other! },
             _ => [d.Line],
         }).ToHashSet();
         held.ExceptWith(trust);
-        // One height at each place: lines that cross are out, but of a wall's own top and foot the foot stays.
+        // One height at each place: lines that cross at two are out, but of a wall's own top and foot the foot stays.
         var surface = lines.Where(l => Wanted(l) && !held.Contains(l.Label)).ToList();
         var clash = new HashSet<string>();
         foreach (var l in surface)
         {
             if (LineCodes.CrossesItself(l)) clash.Add(l.Label);
             foreach (var o in surface)
-                if (!ReferenceEquals(l, o) && LineCodes.Meet(l, o) && (!LineCodes.Pair(l, o) || l.Code.Top)) clash.Add(l.Label);
+                if (!ReferenceEquals(l, o) && LineCodes.Clash(l, o) && (!LineCodes.Pair(l, o) || l.Code.Top)) clash.Add(l.Label);
         }
         var made = lines.Where(l => l.Shots.Count > 1 && Use(l.Code.Name) != null)
             .Select(l => surface.Contains(l) && !clash.Contains(l.Label) ? new Made(l, true, false) : new Made(l, false, Wanted(l))).ToList();
