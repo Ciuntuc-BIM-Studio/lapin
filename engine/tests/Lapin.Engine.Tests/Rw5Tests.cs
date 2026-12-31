@@ -276,6 +276,10 @@ public class Rw5Tests
     [Fact]
     public void Sessions_in_two_systems_give_none()
     {
+        // A comment that is another datum's name, after the points too; a note that only mentions one is a note.
+        var rdn = Job("User Defined: RDN2008 / UTM zone 32N");
+        Assert.Null(Rw5.Read(rdn + "\n--ETRS89\n").Crs);
+        Assert.Equal("EPSG:7791", Rw5.Read(rdn + "\n--checked on the ETRS89 pillar\n").Crs);
         var job = Rw5.Read(Job("User Defined: UTM WGS 84 UTM zone 32N") + "\nUser Defined: UTM WGS 84 UTM zone 33N\n");
         Assert.Null(job.Crs);
         Assert.Contains("33N", job.SystemName);
