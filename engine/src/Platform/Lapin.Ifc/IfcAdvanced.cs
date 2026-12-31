@@ -19,6 +19,95 @@ public sealed partial class IfcModel
     /// <summary>An IfcAxis2Placement of the file as a transform (its origin in metres), the identity when there is none.</summary>
     public Xf Axis2Placement(int id) => Axis2(new StepRef(id));
 
+    /// <summary>
+    /// An advanced B-rep's faces, its curves laid by the chord rule for its size (<see cref="Chords.ForBody"/>): a body under
+    /// 100 mm across its smallest side strays at most 1/100 of it, so a leaf or a pin keeps its volume; a larger one is as before.
+    /// </summary>
+    MeshBuilder AdvancedBody(IEnumerable<StepEntity> faces)
+    {
+        var all = faces as IReadOnlyList<StepEntity> ?? [.. faces];
+        using (Chords.ForBody(SmallestExtent(all))) return AdvancedFaces(all);
+    }
+
+    /// <summary>
+    /// The smallest side of the box holding a body's faces (m), read without laying a curve: its vertices, its curves' control points
+    /// (a circle's or an ellipse's whole box), its NURBS surfaces' control points (their hull holds the surface) and a sphere's or a
+    /// torus' box. Each overreaches its face if anything, so a body is never taken for smaller than it is; infinity when nothing is read.
+    /// </summary>
+    double SmallestExtent(IReadOnlyList<StepEntity> faces)
+    {
+        double x0 = double.MaxValue, y0 = double.MaxValue, z0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue, z1 = double.MinValue;
+        void Add(Vec3 p)
+        {
+            x0 = Math.Min(x0, p.X); y0 = Math.Min(y0, p.Y); z0 = Math.Min(z0, p.Z);
+            x1 = Math.Max(x1, p.X); y1 = Math.Max(y1, p.Y); z1 = Math.Max(z1, p.Z);
+        }
+        void Box(Xf xf, double rx, double ry, double rz)
+        {
+            for (var i = -1; i <= 1; i += 2)
+                for (var j = -1; j <= 1; j += 2)
+                    for (var k = -1; k <= 1; k += 2)
+                        Add(xf.O + xf.X * (rx * i) + xf.Y * (ry * j) + xf.Z * (rz * k));
+        }
+        var seen = new HashSet<int>();
+        foreach (var f in faces)
+        {
+            if (f.Type != "IFCADVANCEDFACE" && f.Type != "IFCFACE" && f.Type != "IFCFACESURFACE") continue;
+            foreach (var b in Items(f[0]))
+            {
+                if (File.Get(b[0]) is not { } loop) continue;
+                if (loop.Type == "IFCPOLYLOOP") { foreach (var r in Refs(loop[0])) Add(Point(new StepRef(r))); continue; }
+                if (loop.Type != "IFCEDGELOOP") continue;
+                foreach (var oe in Items(loop[0]))
+                {
+                    var edge = oe.Type == "IFCORIENTEDEDGE" ? File.Get(oe[2]) : oe;
+                    if (edge == null || !seen.Add(edge.Id)) continue;
+                    Add(Point(File.Get(edge[0])?[0]));
+                    Add(Point(File.Get(edge[1])?[0]));
+                    var curve = File.Get(edge[2]);
+                    switch (curve?.Type)
+                    {
+                        case "IFCCIRCLE" or "IFCELLIPSE":
+                        {
+                            double rx = Num(curve[1]) * _len, ry = curve.Type == "IFCELLIPSE" ? Num(curve[2]) * _len : rx;
+                            Box(Axis2(curve[0]), rx, ry, 0);
+                            break;
+                        }
+                        case "IFCBSPLINECURVEWITHKNOTS" or "IFCRATIONALBSPLINECURVEWITHKNOTS":
+                            foreach (var r in Refs(curve[1])) Add(Point(new StepRef(r)));
+                            break;
+                        case "IFCPOLYLINE":
+                            foreach (var r in Refs(curve[0])) Add(Point(new StepRef(r)));
+                            break;
+                    }
+                }
+            }
+            if (f.Type == "IFCFACE" || File.Get(f[1]) is not { } surface) continue;
+            switch (surface.Type)
+            {
+                case "IFCBSPLINESURFACEWITHKNOTS" or "IFCRATIONALBSPLINESURFACEWITHKNOTS":
+                    if (surface[2] is List<object?> rows)
+                        foreach (var row in rows.OfType<List<object?>>())
+                            foreach (var r in row.OfType<StepRef>()) Add(Point(r));
+                    break;
+                case "IFCSPHERICALSURFACE":
+                {
+                    var r = Num(surface[1]) * _len;
+                    Box(Axis2(surface[0]), r, r, r);
+                    break;
+                }
+                case "IFCTOROIDALSURFACE":
+                {
+                    double major = Num(surface[1]) * _len, minor = Num(surface[2]) * _len;
+                    Box(Axis2(surface[0]), major + minor, major + minor, minor);
+                    break;
+                }
+            }
+        }
+        if (x0 > x1) return double.PositiveInfinity;
+        return Math.Min(x1 - x0, Math.Min(y1 - y0, z1 - z0));
+    }
+
     MeshBuilder AdvancedFaces(IEnumerable<StepEntity> faces)
     {
         var m = new MeshBuilder();
@@ -266,12 +355,14 @@ public sealed partial class IfcModel
         return o;
     }
 
-    readonly System.Collections.Concurrent.ConcurrentDictionary<int, List<Vec3>> _edges = [];
+    /// <summary>Each edge's points, by its id and the chord tolerance they were laid by (a body's own, <see cref="Chords.ForBody"/>).</summary>
+    readonly System.Collections.Concurrent.ConcurrentDictionary<(int, double), List<Vec3>> _edges = [];
 
     /// <summary>An edge from its start vertex to its end, along its curve: the same points whichever face asks.</summary>
     List<Vec3> EdgePoints(StepEntity edge)
     {
-        if (_edges.TryGetValue(edge.Id, out var known)) return [.. known];
+        var key = (edge.Id, Chords.Current);
+        if (_edges.TryGetValue(key, out var known)) return [.. known];
         var a = Point(File.Get(edge[0])?[0]);
         var b = Point(File.Get(edge[1])?[0]);
         var sense = (edge[3] as StepEnum)?.Value != "F";
@@ -304,7 +395,7 @@ public sealed partial class IfcModel
             }
             default: pts = [a, b]; break;
         }
-        _edges[edge.Id] = pts;
+        _edges[key] = pts;
         return [.. pts];
     }
 

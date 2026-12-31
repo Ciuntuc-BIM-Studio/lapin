@@ -106,6 +106,8 @@ public static class LineStyles
         "LAPINREBAR" or "LAPINREBARRUN" or "LAPINREBARSET" or "IFCREINFORCINGBAR" or "IFCREINFORCINGMESH" or "IFCTENDON" => "rebar",
         "LAPINFORMWORK" => "formwork",
         "LAPINSCAFFOLD" => "scaffolds",
+        // Excavations for foundations (decision 5253): trenches, pits, topsoil strips, hidden or styled apart.
+        "LAPINEXCAVATION" => "excavations",
         "IFCPIPESEGMENT" or "IFCPIPEFITTING" or "IFCDUCTSEGMENT" or "IFCDUCTFITTING" or "IFCCABLESEGMENT" or "IFCCABLECARRIERSEGMENT"
             or "IFCAIRTERMINAL" or "IFCSANITARYTERMINAL" or "IFCFIRESUPPRESSIONTERMINAL" or "IFCLIGHTFIXTURE" or "IFCOUTLET" or "IFCVALVE"
             or "IFCPUMP" or "IFCFAN" or "IFCBOILER" or "IFCTANK" or "IFCSPACEHEATER" or "IFCFLOWMETER" or "IFCELECTRICDISTRIBUTIONBOARD"
@@ -132,7 +134,7 @@ public static class LineStyles
 
     public static readonly string[] Categories = ["walls", "slabs", "roofs", "columns", "beams", "doors", "windows", "stairs", "railings", "spaces", "furniture", "topography", "other", "linework", "voids", "entourage",
         "coverings", "rebar", "formwork", "scaffolds", "mep", "steelConnections", "transport", "shading", "propertyLines", "setbackLines",
-        "platforms", "hardscapes", "lights"];
+        "platforms", "hardscapes", "lights", "excavations"];
 
     /// <summary>
     /// The category a category is part of (forum topic 546): Platforms under Topography, which held them before. A view hides a

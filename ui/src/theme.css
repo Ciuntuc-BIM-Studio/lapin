@@ -4724,7 +4724,12 @@ html[data-icon-colours="discipline"] svg[data-discipline="telecom"] { color: var
 .quad-foot { margin-top: auto; }
 
 /* Faces, edges and boundaries picked in 3D (decision 3222): the filter's bar, the picked part's chip, what is lit. */
-.subpick-bar { max-width: calc(100% - 32px); flex-wrap: wrap; }
+.subpick-bar { max-width: 100%; }
+/* A compact strip at the view's left edge (bl, over the command line), not a bar across the middle of the canvas: the label and the close on a row, the modes under it. */
+.subpick-bar { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px; padding: 6px 8px; border-radius: 14px; }
+.subpick-bar > span:first-child { padding: 0 4px; }
+.subpick-bar > button.mode-toggle { grid-column: 1 / -1; text-align: start; padding: 3px 10px; }
+.subpick-bar > button.mode-close { grid-row: 1; grid-column: 2; }
 .subpick-chip { max-width: calc(100% - 32px); }
 .subpick-chip .mode-hint { overflow: hidden; text-overflow: ellipsis; }
 .subpick-overlay { pointer-events: none; }

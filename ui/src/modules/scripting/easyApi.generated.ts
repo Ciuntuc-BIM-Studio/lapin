@@ -15,6 +15,9 @@ export const EASY_CREATORS: Record<string, EasyCreator> = {
       "type",
       "join",
       "join_style",
+      "no_type",
+      "thickness",
+      "material",
       "reference",
       "remember_reference",
       "top",
@@ -44,7 +47,9 @@ export const EASY_CREATORS: Record<string, EasyCreator> = {
       "type",
       "arcs",
       "offset",
-      "thickness"
+      "no_type",
+      "thickness",
+      "material"
     ]
   },
   "column": {
@@ -58,6 +63,7 @@ export const EASY_CREATORS: Record<string, EasyCreator> = {
       "type",
       "section",
       "rotation",
+      "top_offset",
       "height",
       "lean",
       "lean_toward",
@@ -140,6 +146,7 @@ export const EASY_CREATORS: Record<string, EasyCreator> = {
     "required": 1,
     "keywords": [
       "storey",
+      "region",
       "number",
       "height",
       "name",
