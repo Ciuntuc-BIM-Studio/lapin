@@ -35,6 +35,18 @@ public sealed class SiteWorksModule : ILapinModule
         r.Service<IScheduleSource>(new ScaffoldSchedule());
         ScaffoldSchedule.RegisterTemplate(r);
         r.Service<ITaskLife>(new TemporaryLives());
+        // Excavations for foundations (decision 5253): trenches, pits and topsoil strips laid out from the footings, followed live.
+        r.Class(new(Excavations.Class, "Excavation",
+        [
+            new("kind", "Dig as", "choice", Choices: Excavations.Kinds), new("workingSpace", "Working space (sample 0.30)", "length", Min: 0),
+            new("batter", "Slope, horizontal per vertical (sample 0.5)", "number", Min: 0, Max: 5), new("shoring", "Shored (vertical sides)", "bool"),
+            new("swell", "Swell factor (sample 1.25)", "number", Min: 1, Max: 3), new("blinding", "Blinding under the footings", "length", Min: 0),
+            new("minBerm", "Pit when the ground left is under (sample 0.60)", "length", Min: 0), new("top", "Top (blank: the ground)", "length"),
+            new("topsoil", "Topsoil stripped first", "length", Min: 0), new("depth", "Topsoil depth", "length", Min: 0.01), new("margin", "Topsoil margin (sample 1.50)", "length", Min: 0),
+        ], Excavations.Color));
+        r.Geometry(Excavations.Class, Excavations.Geometry);
+        r.Quantities(Excavations.Class, Excavations.Quantities);
+        r.Service<IScheduleSource>(new ExcavationSchedule());
         r.Catalog("scaffoldDefault", Scaffolds.DefaultSpec());
         r.Catalog("slabFormworkDefault", Formwork.DefaultSpec("slab"));
         r.Catalog("beamFormworkDefault", Formwork.DefaultSpec("beam"));
@@ -189,6 +201,29 @@ public sealed class SiteWorksModule : ILapinModule
             ctx.Add(v);
             return new JsonObject { ["id"] = v.Id };
         });
+
+        // ------------------------------------------------------------ excavations
+        // Dug for the footings, house by house (decision 5253): trenches or a pit (auto: a pit when the ground left between two
+        // trenches would be under minBerm), from the ground (or top) to the footings' underside, widened by the working space,
+        // the sides at the slope (vertical when shored); with a topsoil depth, a topsoil strip too. Run again: laid out anew, ids kept.
+        r.Command("excavationFromFoundations", "Excavation from foundations", (ctx, a) =>
+        {
+            // catalogue footingIds: the footings to dig for (ids); none: those of storeyId, else every footing.
+            // catalogue storeyId: the storey whose footings are dug for, when none are named.
+            // catalogue kind: auto (the default), trench or pit.
+            // catalogue workingSpace: the room beside each footing (metres; sample 0.30).
+            // catalogue slope: the sides' batter, horizontal per vertical (sample 0.5; 0 vertical).
+            // catalogue slopeAngle: the sides' angle from the horizontal (degrees; 90 vertical), in place of slope.
+            // catalogue shoring: true: shored, vertical sides (the shoring's area counted).
+            // catalogue topsoil: the topsoil stripped first (metres deep): a topsoil strip, the dig starting under it.
+            // catalogue margin: how far the topsoil strip reaches past the footings (metres; sample 1.50).
+            // catalogue swell: the swell factor, loose over bank (sample 1.25).
+            // catalogue blinding: the blinding under the footings (metres), dug for too.
+            // catalogue minBerm: the narrowest ground left between trenches before one pit is dug (metres; sample 0.60).
+            // catalogue top: the dig's top, a height in the model (default: the ground, else the storey nearest ±0.00).
+            return ExcavationCommands.FromFoundations(ctx, a);
+        });
+        r.Command("updateExcavation", "Change excavation", (ctx, a) => ExcavationCommands.Update(ctx, a));
 
         // ------------------------------------------------------------ configurators
         // A preview's sample is a configurator's: its sizes up to PreviewMax, so a mistyped length never asks for gigabytes.
