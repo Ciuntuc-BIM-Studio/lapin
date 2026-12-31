@@ -107,7 +107,9 @@ public static class Rw5
                 var local = label.Success && says.StartsWith("Local", StringComparison.OrdinalIgnoreCase);
                 saysLocal |= local;
                 if (!local && ((label.Success && says.Length > 0 && !None(line))
-                    || zoned.Success || (points.Count == 0 && line.StartsWith("--", StringComparison.Ordinal) && !line.Contains("File:", StringComparison.OrdinalIgnoreCase) && OtherDatum.IsMatch(line))))
+                    || zoned.Success || (points.Count == 0 && line.StartsWith("--", StringComparison.Ordinal) && !line.Contains("File:", StringComparison.OrdinalIgnoreCase) && OtherDatum.IsMatch(line))
+                    // After the first point a comment is a note, unless it is a datum's name and nothing else: a session in another one.
+                    || (line.StartsWith("--", StringComparison.Ordinal) && (Only(EtrsName, says) || Only(RdnName, says)))))
                     if (!systems.Contains(says, StringComparer.OrdinalIgnoreCase)) systems.Add(says);
                 if (points.Count == 0)
                 {
@@ -169,7 +171,6 @@ public static class Rw5
             system = $"EPSG:{(zn[^1] == 'N' ? 32600 : 32700) + zone}";
         // The same zone on ETRS89, every line that names a system saying so: EPSG:25828–25838, over Europe; or on RDN2008, Italy's:
         // EPSG:7791–7793. One line on each is two systems, so none.
-        static bool Only(Regex datum, string t) => datum.IsMatch(t) && !Regex.Replace(datum.Replace(Zone.Replace(t, " "), " "), @"UTM|User Defined|Coordinate System|Projection|Datum", " ", RegexOptions.IgnoreCase).Any(char.IsLetterOrDigit);
         if (system == null && crs is { } ez && ez[^1] == 'N' && !localized && !saysLocal && systems.Count > 0 && (systems.All(t => Only(EtrsName, t)) || systems.All(t => Only(RdnName, t)))
             && systems.Select(ZoneOf).OfType<string>().Distinct().Count() == 1 && int.TryParse(ez[..^1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var euro))
             system = systems.All(t => RdnName.IsMatch(t)) ? euro is >= 32 and <= 34 ? $"EPSG:{7759 + euro}" : null : GeoRef.EtrsUtm(25800 + euro) ? $"EPSG:{25800 + euro}" : null;
@@ -191,6 +192,9 @@ public static class Rw5
             Unreduced = shots.Count(n => !points.ContainsKey(n)),
         };
     }
+
+    /// <summary>Whether a text names a datum and nothing but its zone: a system said, not a word in a note.</summary>
+    static bool Only(Regex datum, string t) => datum.IsMatch(t) && !Regex.Replace(datum.Replace(Zone.Replace(t, " "), " "), @"UTM|User Defined|Coordinate System|Projection|Datum", " ", RegexOptions.IgnoreCase).Any(char.IsLetterOrDigit);
 
     /// <summary>An angle written <c>DD.MMSSsss</c> (45.0900000 is 45° 09′ 00″), in degrees.</summary>
     static double? Dms(string line, string prefix)
