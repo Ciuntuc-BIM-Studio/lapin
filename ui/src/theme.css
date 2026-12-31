@@ -1961,7 +1961,8 @@ button.mode-chip:hover { color: var(--accent); }
 .axis-drag .axis-name { font: 600 11px/1 ui-sans-serif, system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--hud); stroke-width: 3px; }
 .axis-drag .axis-dim { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
 .axis-drag .axis-origin { fill: var(--hud); stroke: var(--accent, #b5532d); stroke-width: 1.5; }
-.axis-drag-value { position: absolute; z-index: 7; display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px; background: var(--hud); border: 1px solid var(--accent); border-radius: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); backdrop-filter: blur(4px); }
+/* Under the docked chips (z-hud 5): the value box follows the pointer, and where it lay over a chip it covered that chip's buttons (Existing, Apply). */
+.axis-drag-value { position: absolute; z-index: 4; display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px; background: var(--hud); border: 1px solid var(--accent); border-radius: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); backdrop-filter: blur(4px); }
 .axis-drag-value input { width: 86px; border: 0; background: transparent; color: var(--ink); font: 600 13px/1.4 ui-monospace, Menlo, monospace; outline: none; padding: 1px 2px; }
 .axis-drag-value input::placeholder { color: var(--ink); opacity: 1; }
 .axis-drag-value input.bad { color: #d33f2f; }

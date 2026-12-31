@@ -1694,7 +1694,8 @@ export const scenes = [
       await t.wait(900);
       const dims = t.page.locator('[data-testid=wall-dims]');
       const value = async (key) => Number(await dims.locator(`[data-dim="${key}"]`).getAttribute('data-value'));
-      t.expect(Math.abs(await value('l:left') - 3.85) < 1e-6 && Math.abs(await value('l:right') - 3.85) < 1e-6, 'its length on each face, 3850 from the west wall\'s inner face to its free end');
+      // Both faces read 3850 here, so one overall length stands (the right's twin is dropped, forum topic 509); the right one comes back once the left's end is switched below.
+      t.expect(Math.abs(await value('l:left') - 3.85) < 1e-6 && (await dims.locator('[data-dim="l:right"]').count()) === 0, 'its length 3850 from the west wall\'s inner face to its free end, once for both faces');
       t.expect(await dims.locator('[data-dim="x:left"][data-target="' + top + '"]').count() === 1, 'across to the wall turning the corner above');
       t.expect(Math.abs(await value('x:left') - 2.75) < 1e-6, 'the offset from the interior corner: 2750 from its face to the top wall\'s inner face');
       const [x0, y0] = await t.planPoint(-2.5, 6);
