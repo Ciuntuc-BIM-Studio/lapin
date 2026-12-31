@@ -75,7 +75,9 @@ public sealed record LineImport(string Top, string Foot, IReadOnlyList<Rw5.Point
             doubts.AddRange(LineCodes.Misshapen(points.Where(p => !taken.Contains(p.Name)).Select(p => (p.Name, p.Code)),
                 [.. (table?.Names.Select(x => x.Name) ?? []).Concat(all.Select(l => l.Code.Name)).Distinct(SurveyCodes.Same)], top, foot));
         // What the surface cannot hold whatever is said: told before the import, by the point to look at, in place of a plain crossing.
+        // One height at each place: both lines are barred, but of a wall's own top and foot the foot stays.
         var wanted = lines.Where(Wanted).ToList();
+        var barred = new HashSet<string>();
         for (var i = 0; i < wanted.Count; i++)
         {
             if (LineCodes.SelfAt(wanted[i]) is { } self) Clashes(wanted[i], wanted[i], self);
@@ -89,6 +91,8 @@ public sealed record LineImport(string Top, string Foot, IReadOnlyList<Rw5.Point
         {
             doubts.RemoveAll(d => d.Kind == "crosses" && (d.Line == x.Label && d.Other == y.Label || d.Line == y.Label && d.Other == x.Label));
             doubts.Add(new LineCodes.Doubt("clash", x.Label, at, y.Label));
+            barred.Add(x.Label);
+            if (!LineCodes.Pair(x, y)) barred.Add(y.Label);
         }
         var trust = (a["trust"] as JsonArray)?.Select(x => x is JsonValue v && v.TryGetValue<string>(out var s) ? s : null).OfType<string>().ToHashSet(SurveyCodes.Same) ?? [];
         var held = doubts.Where(d => Holding.Contains(d.Kind)).SelectMany(d => d.Kind switch
@@ -97,17 +101,8 @@ public sealed record LineImport(string Top, string Foot, IReadOnlyList<Rw5.Point
             _ => [d.Line],
         }).ToHashSet(SurveyCodes.Same);
         held.ExceptWith(trust);
-        // One height at each place: lines that cross at two are out, but of a wall's own top and foot the foot stays.
-        var surface = lines.Where(l => Wanted(l) && !held.Contains(l.Label)).ToList();
-        var clash = new HashSet<string>();
-        foreach (var l in surface)
-        {
-            if (LineCodes.CrossesItself(l)) clash.Add(l.Label);
-            foreach (var o in surface)
-                if (!ReferenceEquals(l, o) && LineCodes.Clash(l, o) && (!LineCodes.Pair(l, o) || l.Code.Top)) clash.Add(l.Label);
-        }
         var made = lines.Where(l => l.Shots.Count > 1 && Use(l.Code.Name) != null)
-            .Select(l => surface.Contains(l) && !clash.Contains(l.Label) ? new Made(l, true, false) : new Made(l, false, Wanted(l))).ToList();
+            .Select(l => Wanted(l) && !held.Contains(l.Label) && !barred.Contains(l.Label) ? new Made(l, true, false) : new Made(l, false, Wanted(l))).ToList();
         var by = points.ToDictionary(p => p.Name, StringComparer.Ordinal);
         // The names worth keeping: not one that looks like a slip nobody has vouched for.
         var slips = doubts.Where(d => d.Kind == "near" && !trust.Contains(d.Line)).Select(d => lines.First(l => l.Label == d.Line).Code.Name).ToHashSet(SurveyCodes.Same);
@@ -124,10 +119,13 @@ public sealed record LineImport(string Top, string Foot, IReadOnlyList<Rw5.Point
         }
     }
 
-    /// <summary>The uses this import was given that are kept with the project, with its letters.</summary>
+    /// <summary>
+    /// The uses this import was given that are kept with the project, with its letters: those of the lines the job has once its codes
+    /// are corrected, so a slip corrected away is not learned as a name.
+    /// </summary>
     public SurveyLines? Learn(SurveyLines? table, JsonObject a)
     {
-        var given = a["lineUses"] == null ? [] : SurveyLines.ReadUses(a["lineUses"]).Where(x => !Slips.Contains(x.Name)).ToList();
+        var given = a["lineUses"] == null ? [] : SurveyLines.ReadUses(a["lineUses"]).Where(x => !Slips.Contains(x.Name) && All.Any(l => SurveyCodes.Same.Equals(l.Code.Name, x.Name))).ToList();
         return given.Count == 0 && a["letters"] == null ? table : new SurveyLines(Top, Foot, given).Into(table);
     }
 }
