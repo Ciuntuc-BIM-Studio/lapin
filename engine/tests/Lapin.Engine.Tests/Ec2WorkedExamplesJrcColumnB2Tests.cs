@@ -31,6 +31,14 @@ public class Ec2WorkedExamplesJrcColumnB2Tests
         new("uls/test", "test", Enumerable.Range(0, 21).Select(i => Height * i / 20)
             .Select(x => new Section(x, -nEd, 0, 0, 0, 0, mEd)).ToList(), Height);
 
+    /// <summary>
+    /// The quasi-permanent combination of the book's creep: it takes φef = φ(∞,t0) × 0.3/1.5 = 2 × 0.2 = 0.4 (page 81), the permanent
+    /// load a fifth of the design load. The forces are linear in the loads, so each is a fifth of the design combination's.
+    /// </summary>
+    static ForceSet QuasiPermanent(double share = 0.2) =>
+        new("slsq", "test", Enumerable.Range(0, 21).Select(i => Height * i / 20)
+            .Select(x => new Section(x, -NEd * share, 0, 0, 0, 0, MEd * share)).ToList(), Height);
+
     static Check Get(List<Check> cs, string key) => cs.Single(c => c.Key == key);
     static double V(Check c, string name) => c.Values.Single(v => v.Name == name).Value;
 
@@ -59,27 +67,43 @@ public class Ec2WorkedExamplesJrcColumnB2Tests
         // 4384 × (25 + 10 + 14) mm = 214.8 kN·m, with e0 = b/20 = 25 mm, ei = θ0 l/2 = 0.005 × 4000/2 = 10 mm over the column's
         // 4 m, and e2 = Kφ Kr l0²/π² εyd/(0.25 d) = 1.14 × 0.62 × 3200²/π² × 2.17e-3/(0.25 × 454) = 14 mm (its arithmetic takes
         // l0 = 3.2 m and 0.25 d, where eq. 3.38 and EN 1992-1-1's 5.34 have 0.45 d).
-        var (checks, _) = ConcreteMembers.Check(Column(), [Forces()]);
+        var (checks, _) = ConcreteMembers.Check(Column(), [Forces()], [QuasiPermanent()]);
         var column = Get(checks, "concrete.column");
         // Lapin takes 5.8.8's moment: the first-order 42 kN·m with the imperfection l0/400 = 7.75 mm (θi/2 at l0 = 3.1 m, αh = αm = 1)
         // is 42 + 4384 × 0.00775 = 75.98 kN·m, the larger end of M0e = 0.6 M02 + 0.4 M01 for equal ends, and the second-order
-        // M2 = NEd Kr εyd/(0.45 d) l0²/10 adds to it. Kr = (nu − n)/(nu − nbal) with the bars' own ω = As fyd/(Ac fcd) = 0.0877
+        // M2 = NEd Kφ Kr εyd/(0.45 d) l0²/10 adds to it. Kr = (nu − n)/(nu − nbal) with the bars' own ω = As fyd/(Ac fcd) = 0.0877
         // (the bars it ends on, the 1008 mm² of As,min), so nu = 1.0877 and Kr = 0.3067 where the book's ρ = 0.03 estimate gives
-        // nu = 1.65 and Kr = 0.62; εyd = 2.174e-3 and d = 454 mm: M2 = 13.75 kN·m, an e2 of 3.1 mm against the book's 14.
-        Assert.Equal(13.747, V(column, "M2 (strong)"), 3);
-        Assert.Equal(75.976 + 13.747, V(column, "My,Ed (strong)"), 3);
-        // Lapin takes no creep in Kφ (its note says so): the book's Kφ = 1 + (0.35 + 30/200 − 22.1/150) × 0.4 = 1.14 (eq. 5.37,
-        // φef = 0.4, page 81) would raise M2 by that factor. That is a non-conservative gap, GitHub #272; this pins the note
-        // until Kφ is worked.
-        Assert.Contains("Kφ = 1 (creep not taken)", column.Note);
+        // nu = 1.65 and Kr = 0.62; εyd = 2.174e-3 and d = 454 mm: M2 = 13.75 kN·m with Kφ = 1, an e2 of 3.1 mm against the book's 14.
+        // The creep factor is the book's: Kφ = 1 + β φef (eq. 5.37) with φef = 0.4, here with Lapin's λ = 21.477 where the book's is
+        // 22.1: β = 0.35 + 30/200 − 21.477/150 = 0.3568 and Kφ = 1.1427 (the book's 1.14), so M2 = 13.747 × 1.1427 = 15.709 kN·m, 14 %
+        // more than without it: the gap that GitHub #272 named.
+        Assert.Equal(15.709, V(column, "M2 (strong)"), 3);
+        Assert.Equal(75.976 + 15.709, V(column, "My,Ed (strong)"), 3);
+        Assert.Equal(1.1427, V(column, "Kφ (strong)"), 4);
+        Assert.Equal(1.1427, V(column, "Kφ (weak)"), 4);
+        Assert.Contains("Kφ = 1.143 = 1 + β φef with β = 0.357 and φef = φ(∞,t0) M0Eqp/M0Ed = 2 × 0.2 = 0.4", column.Note);
         // The weak axis has no moment of its own: the minimum eccentricity governs there, e0 = max(h/30, 20 mm) = 20 mm,
-        // 4384 × 0.020 = 87.68 kN·m, where the book's b/20 would be 25 mm. The same M2 = 13.75 kN·m is worked there (the section
-        // is square), but with no first-order moment the imperfection and M2 make 33.98 + 13.75 = 47.7 kN·m, under that minimum.
-        // So the weak axis is "only slightly smaller" than the strong one, as page 82 says of the other direction.
+        // 4384 × 0.020 = 87.68 kN·m, where the book's b/20 would be 25 mm. The same M2 = 15.71 kN·m is worked there (the section
+        // is square, and the quasi-permanent share of its imperfection moment is the same fifth), but with no first-order moment the
+        // imperfection and M2 make 33.98 + 15.71 = 49.7 kN·m, under that minimum. So the weak axis is "only slightly smaller" than
+        // the strong one, as page 82 says of the other direction.
         Assert.Equal(87.68, V(column, "Mz,Ed (weak)"), 3);
-        Assert.Equal(13.747, V(column, "M2 (weak)"), 3);
+        Assert.Equal(15.709, V(column, "M2 (weak)"), 3);
         Assert.True(V(column, "Mz,Ed (weak)") < V(column, "My,Ed (strong)"));
         Assert.True(V(column, "Mz,Ed (weak)") > 0.95 * V(column, "My,Ed (strong)"));
+    }
+
+    [Fact]
+    public void Clause_5_8_4_2_the_JRC_column_B2_without_a_quasi_permanent_combination_takes_Kphi_1_and_says_so()
+    {
+        // With no combination to read M0Eqp from, φef = φ(∞,t0) M0Eqp/M0Ed cannot be worked: the second-order moment is the one
+        // with Kφ = 1 (13.747 kN·m, see the test above for the book's creep) and the note names why creep is not taken.
+        var (checks, _) = ConcreteMembers.Check(Column(), [Forces()]);
+        var column = Get(checks, "concrete.column");
+        Assert.Equal(13.747, V(column, "M2 (strong)"), 3);
+        Assert.Equal(75.976 + 13.747, V(column, "My,Ed (strong)"), 3);
+        Assert.Equal(1.0, V(column, "Kφ (strong)"), 9);
+        Assert.Contains("Kφ = 1: no quasi-permanent combination gives M0Eqp, so creep is not taken (5.8.4(2))", column.Note);
     }
 
     [Fact]

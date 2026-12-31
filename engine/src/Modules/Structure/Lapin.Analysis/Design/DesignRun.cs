@@ -475,7 +475,7 @@ public sealed class DesignRun
                         checks = shallow;
                         break;
                     }
-                    List<ForceSet> quasi = column ? [] : Run.MemberQuasiPermanentForces(k);
+                    List<ForceSet> quasi = Run.MemberQuasiPermanentForces(k);
                     (checks, need) = ConcreteMembers.Check(cm, sets, quasi, DesignSettings.Exposure(project), asked);
                     if (ConcreteMembers.LeverArmRatio(cm, sets) is { } arm)
                         _bestPracticeMeasures.Add(new BestPracticeRuleSection.Measure("concrete.leverArm", src.SourceId, src.Name, arm.Ratio, arm.Set.Key, arm.Set.Name,

@@ -73,8 +73,9 @@ namespace Lapin.Analysis.Design;
 /// <param name="DeflectionLimit">7.4.1(4)'s total sag limit as the span over this number: 250 recommended (the sag under quasi-permanent loads).</param>
 /// <param name="BetaLong">7.4.3(3)'s β for sustained or repeated loads: 0.5 recommended.</param>
 /// <param name="Creep">
-/// The creep coefficient φ(∞,t0) that 7.4.3(5) eq. 7.20 puts in Ec,eff = Ecm/(1 + φ): 2.0 recommended as an indicative
-/// long-term value (not an EN 1992-1-1 NDP; the user's to give from Annex B or the guide's Table 3.1.14.a).
+/// The creep coefficient φ(∞,t0) that 7.4.3(5) eq. 7.20 puts in Ec,eff = Ecm/(1 + φ) and a column's creep factor Kφ takes
+/// (5.8.4, 5.8.8.3): 2.0 recommended as an indicative long-term value (not an EN 1992-1-1 NDP; the user's to give from Annex B,
+/// which <see cref="ConcreteCreep.Coefficient"/> works, or the guide's Table 3.1.14.a).
 /// </param>
 /// <param name="SigmaCpK1">k1 of 6.2.2(1) eq. 6.2a/b, the axial stress's coefficient in VRd,c (0.15 recommended).</param>
 /// <param name="AlphaCt">αct of 3.1.6(2)P, the concrete's design tensile strength's coefficient (1.0 recommended).</param>

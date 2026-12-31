@@ -127,7 +127,7 @@ public static class ConcreteMembers
         var N = NormOf(m);
         var need = new double[6]; // bottom, top, total, stirrups, side, torsion's longitudinal steel
         var twisted = sets.Any(f => f.Sections.Any(s => Math.Abs(s.T) > TorsionNoise));
-        var checks = Worst(sets, f => m.Column ? Column(m, f, need, twisted) : Beam(m, f, need, twisted));
+        var checks = Worst(sets, f => m.Column ? Column(m, f, need, twisted, quasiPermanent) : Beam(m, f, need, twisted));
         var c = m.C;
         if (!m.Column)
         {
@@ -984,8 +984,13 @@ public static class ConcreteMembers
             + (c.Fck < m.C.Fck ? $" fctd and fcd are the weaker concrete's, fck {F(c.FckMpa, "0.#")} MPa." : "")) { X = at.X };
     }
 
-    /// <summary>The design moment about one axis (5.8.8): end moments M01, M02, the largest along, e0, the imperfection l0/400 and the second order M2.</summary>
-    static (double M, double M2, bool Slender, double Lambda, double LambdaLim) DesignMoment(ConcreteMember m, double nEd, double hAxis, double l0, double ma, double mb, double mSpan, double asTotal)
+    /// <summary>
+    /// The design moment about one axis (5.8.8): end moments M01, M02, the largest along, e0, the imperfection l0/400 and the second
+    /// order M2, whose curvature takes Kφ (5.8.8.3) from the creep of the project's profile, <paramref name="m0Ed"/> and
+    /// <paramref name="m0Eqp"/>: the largest first-order moment along the column, in the design combination and in a quasi-permanent
+    /// one (null: none given), each section's imperfection l0/400 on that section's own axial force.
+    /// </summary>
+    static (double M, double M2, bool Slender, double Lambda, double LambdaLim, CreepReading Creep) DesignMoment(ConcreteMember m, double nEd, double hAxis, double l0, double ma, double mb, double mSpan, double asTotal, double m0Ed, double? m0Eqp)
     {
         var c = m.C;
         var d = hAxis - c.Edge;
@@ -999,37 +1004,86 @@ public static class ConcreteMembers
         var a01 = Math.Sign(m01 * (m02 == 0 ? 1 : Math.Sign(m02))) * Math.Abs(m01) + nEd * ei;
         var e0 = Math.Max(hAxis / 30, 0.020);
         var first = Math.Max(Math.Max(a02, Math.Abs(mSpan) + nEd * ei), nEd * e0);
-        if (lambda <= lim || nEd <= 0) return (first, 0, false, lambda, lim);
+        if (lambda <= lim || nEd <= 0) return (first, 0, false, lambda, lim, default);
+        // 5.8.4(3) reads M0Eqp/M0Ed at the section of the largest moment. This takes the largest quasi-permanent moment over the
+        // largest design moment, each wherever along the column it falls: the same ratio when both peak at one section, and a higher
+        // one (more creep, on the safe side) when they peak at different sections. Each section carries its own imperfection, so a
+        // moment never meets the imperfection of a larger axial force found elsewhere on the column, which would shrink the ratio.
+        // The minimum eccentricity is a floor on the design moment, not a first-order moment, and stays out of the ratio.
+        var creep = ConcreteCreep.ForColumn(c.FckMpa, c.Ndp.Creep, lambda, nEd, hAxis, m0Ed, m0Eqp);
         var omega = asTotal * c.Fyd / (m.Ac * c.Fcd);
         var nu = 1 + omega;
         var kr = Math.Min(1, (nu - n) / (nu - 0.4));
-        var curvature = Math.Max(0, kr) * c.EpsYd / (0.45 * d);
+        var curvature = Math.Max(0, kr) * creep.Kphi * c.EpsYd / (0.45 * d);
         var m2 = nEd * curvature * l0 * l0 / 10;
         var m0e = Math.Max(0.6 * a02 + 0.4 * a01, 0.4 * a02);
         var md = Math.Max(Math.Max(a02, m0e + m2), Math.Max(a01 + 0.5 * m2, nEd * e0));
-        return (Math.Max(md, Math.Abs(mSpan) + nEd * ei + m2), m2, true, lambda, lim);
+        return (Math.Max(md, Math.Abs(mSpan) + nEd * ei + m2), m2, true, lambda, lim, creep);
+    }
+
+    /// <summary>
+    /// The first-order moment of 5.8.4 about the strong (Mz) and the weak (My) axis, in kN·m: the largest along the column of each
+    /// section's moment plus the imperfection l0/400 on that section's own axial force (see DesignMoment).
+    /// </summary>
+    static (double Y, double Z) FirstOrderMoments(ConcreteMember m, ForceSet f) =>
+        (f.Sections.Max(s => Math.Abs(s.Mz) + Math.Max(0, -s.N) * m.L0Y / 400),
+         f.Sections.Max(s => Math.Abs(s.My) + Math.Max(0, -s.N) * m.L0Z / 400));
+
+    /// <summary>
+    /// M0Eqp of 5.8.4(2): <see cref="FirstOrderMoments"/> of each quasi-permanent combination, the largest of them over the
+    /// combinations. Null when the model gives none.
+    /// </summary>
+    static (double Y, double Z)? QuasiMoments(ConcreteMember m, IReadOnlyList<ForceSet>? quasi)
+    {
+        if (quasi is not { Count: > 0 }) return null;
+        double y = 0, z = 0;
+        foreach (var q in quasi)
+        {
+            var (qy, qz) = FirstOrderMoments(m, q);
+            (y, z) = (Math.Max(y, qy), Math.Max(z, qz));
+        }
+        return (y, z);
+    }
+
+    /// <summary>What the check's note says of one slender axis' creep correction (5.8.4, 5.8.8.3).</summary>
+    static string CreepNote(string axis, CreepReading r)
+    {
+        switch (r.Basis)
+        {
+            case CreepBasis.Exempt:
+                return $"About the {axis} Kφ = 1: creep is ignored by 5.8.4(4) (φ(∞,t0) = {F(r.PhiInf, "0.###")} ≤ 2, λ ≤ 75 and M0Ed/NEd ≥ h). ";
+            case CreepBasis.Unknown:
+                return $"About the {axis} Kφ = 1: no quasi-permanent combination gives M0Eqp, so creep is not taken (5.8.4(2)). ";
+        }
+        var raw = 1 + r.Beta * r.PhiEf;
+        var factor = raw < 1 ? $"1, the floor of 5.37 (1 + β φef = {F(raw, "0.###")} is below 1)" : $"{F(r.Kphi, "0.###")} = 1 + β φef";
+        return $"About the {axis} Kφ = {factor} with β = {F(r.Beta, "0.###")} and φef = φ(∞,t0) M0Eqp/M0Ed = {F(r.PhiInf, "0.###")} × {F(r.Ratio, "0.###")} = {F(r.PhiEf, "0.###")} "
+            + "(φ(∞,t0) is the NDP profile's creep coefficient). ";
     }
 
     /// <summary>A column's section with a given steel area under a force and its first-order moments: the design moments, the resistances and the biaxial utilisation U (5.39).</summary>
     readonly record struct Interaction(double U, double MStrong, double MWeak, double MRdStrong, double MRdWeak, double M2Strong, double M2Weak,
-        bool SlenderStrong, bool SlenderWeak, double LambdaStrong, double LambdaWeak, double LambdaLimStrong);
+        bool SlenderStrong, bool SlenderWeak, double LambdaStrong, double LambdaWeak, double LambdaLimStrong, CreepReading CreepStrong, CreepReading CreepWeak);
 
     /// <summary>
     /// The column check at one steel area: <paramref name="strong"/> and <paramref name="weak"/> are the first-order moments about each
     /// axis, the two ends and the largest along (<see cref="DesignMoment"/> adds the imperfection, e0 and the second order).
+    /// <paramref name="creepStrong"/> and <paramref name="creepWeak"/> are each axis' M0Ed and M0Eqp of 5.8.4(2) for Kφ (5.8.8.3);
+    /// left out, no quasi-permanent moment is known and Kφ = 1.
     /// </summary>
-    static Interaction Interact(ConcreteMember m, double nEd, double asT, (double I, double J, double Span) strong, (double I, double J, double Span) weak)
+    static Interaction Interact(ConcreteMember m, double nEd, double asT, (double I, double J, double Span) strong, (double I, double J, double Span) weak,
+        (double M0Ed, double? M0Eqp) creepStrong = default, (double M0Ed, double? M0Eqp) creepWeak = default)
     {
         var c = m.C;
         // About the strong axis (Lapin's Mz, the depth H the lever) and the weak one (My, the width B).
-        var (my, m2y, sy, ly, limy) = DesignMoment(m, Math.Max(0, nEd), m.H, m.L0Y, strong.I, strong.J, strong.Span, asT);
-        var (mz, m2z, sz, lz, _) = DesignMoment(m, Math.Max(0, nEd), m.B, m.L0Z, weak.I, weak.J, weak.Span, asT);
+        var (my, m2y, sy, ly, limy, cy) = DesignMoment(m, Math.Max(0, nEd), m.H, m.L0Y, strong.I, strong.J, strong.Span, asT, creepStrong.M0Ed, creepStrong.M0Eqp);
+        var (mz, m2z, sz, lz, _, cz) = DesignMoment(m, Math.Max(0, nEd), m.B, m.L0Z, weak.I, weak.J, weak.Span, asT, creepWeak.M0Ed, creepWeak.M0Eqp);
         var mry = ConcreteDesign.MomentResistance(nEd, m.B, m.H, c.Edge, asT, c);
         var mrz = ConcreteDesign.MomentResistance(nEd, m.H, m.B, c.Edge, asT, c);
         var nrd = m.Ac * c.Fcd + asT * c.Fyd;
         var a = ConcreteDesign.BiaxialA(Math.Max(0, nEd) / nrd);
         var u = mry is not { } ry || mrz is not { } rz ? 99 : Math.Pow(Math.Pow(my / Math.Max(ry, 1e-9), a) + Math.Pow(mz / Math.Max(rz, 1e-9), a), 1 / a);
-        return new Interaction(u, my, mz, mry ?? 0, mrz ?? 0, m2y, m2z, sy, sz, ly, lz, limy);
+        return new Interaction(u, my, mz, mry ?? 0, mrz ?? 0, m2y, m2z, sy, sz, ly, lz, limy, cy, cz);
     }
 
     /// <summary>
@@ -1037,6 +1091,7 @@ public static class ConcreteMembers
     /// <paramref name="eStrong"/> and <paramref name="eWeak"/> (m), the imperfection and the second order added as the column
     /// check adds them: the NRd that a fire's load level μfi = N0Ed,fi/NRd is taken against (EN 1992-1-2 5.3.2). It is the first load
     /// at which the check fails, found by steps and then halving, because second order starts at λlim and so the check jumps there.
+    /// No quasi-permanent moment is given here, so its curvature keeps Kφ = 1.
     /// </summary>
     internal static double AxialResistance(ConcreteMember m, double asTotal, double eStrong, double eWeak)
     {
@@ -1059,7 +1114,7 @@ public static class ConcreteMembers
         return low;
     }
 
-    static IEnumerable<Check> Column(ConcreteMember m, ForceSet f, double[] need, bool twisted)
+    static IEnumerable<Check> Column(ConcreteMember m, ForceSet f, double[] need, bool twisted, IReadOnlyList<ForceSet>? quasi)
     {
         var N = NormOf(m);
         var c = m.C;
@@ -1070,6 +1125,8 @@ public static class ConcreteMembers
         var fycd = ConcreteDesign.ColumnFycd(c);
         var asMin = Math.Max(0.10 * Math.Max(0, nEd) / fycd, 0.002 * m.Ac);
         var asMax = 0.04 * m.Ac;
+        var qp = QuasiMoments(m, quasi);
+        var (m0y, m0z) = FirstOrderMoments(m, f);
         double? found = null;
         Interaction last = default;
         // An unbraced column free to rotate at both ends has no effective length: its axial check is not verified.
@@ -1078,7 +1135,7 @@ public static class ConcreteMembers
         {
             var asT = Math.Max(asMin, m.Ac * 0.001 * k);
             if (asT > asMax + 1e-12) break;
-            last = Interact(m, nEd, asT, (a0.Mz, a1.Mz, spanY), (a0.My, a1.My, spanZ));
+            last = Interact(m, nEd, asT, (a0.Mz, a1.Mz, spanY), (a0.My, a1.My, spanZ), (m0y, qp?.Y), (m0z, qp?.Z));
             if (last.U <= 1) { found = asT; break; }
         }
         var need2 = found ?? (finite ? asMax : asMin);
@@ -1087,13 +1144,23 @@ public static class ConcreteMembers
         if (!finite)
             yield return new Check("concrete.column", "Axial force and biaxial bending", $"{N} {clause}", 0, [],
                 "Not verified: both ends are free to rotate and it is unbraced, a mechanism for which EN 1992-1-1 5.8.3.2 gives no effective length. Give ky / kz or lcrY / lcrZ, or set it braced (analysis.setDesign). " + m.LengthsSource, false);
-        else yield return new Check("concrete.column", "Axial force and biaxial bending", $"{N} {clause}", found is { } fa ? fa / asMax : Math.Max(1.0001, last.U),
-            [new("NEd", nEd, "kN"), new("My,Ed (strong)", last.MStrong, "kN·m"), new("Mz,Ed (weak)", last.MWeak, "kN·m"), new("MRd,y", last.MRdStrong, "kN·m"), new("MRd,z", last.MRdWeak, "kN·m"),
-             new("M2 (strong)", last.M2Strong, "kN·m"), new("M2 (weak)", last.M2Weak, "kN·m"), new("λ (strong)", last.LambdaStrong, ""), new("λ (weak)", last.LambdaWeak, ""), new("λlim", double.IsFinite(last.LambdaLimStrong) ? last.LambdaLimStrong : 0, ""),
-             new("As required", Cm2(need2), "cm²"), new("As,min", Cm2(asMin), "cm²"), new("As,max", Cm2(asMax), "cm²")],
-            (found == null ? "Over 4 %: the section is too small. " : "") + (last.SlenderStrong || last.SlenderWeak ? "Slender: second order by nominal curvature, Kφ = 1 (creep not taken). " : "First order only: λ ≤ λlim. ") +
-            "e0 = max(h/30, 20 mm), imperfection l0/400; bars symmetric, half on each face; utilisation: the bars needed over As,max. " +
-            (fycd < c.Fyd ? $"As,min takes fyc,d = {Checks.F(fycd / 1000, "0.#")} MPa at most. " : "") + m.LengthsSource);
+        else
+        {
+            var values = new List<Shown>
+            {
+                new("NEd", nEd, "kN"), new("My,Ed (strong)", last.MStrong, "kN·m"), new("Mz,Ed (weak)", last.MWeak, "kN·m"), new("MRd,y", last.MRdStrong, "kN·m"), new("MRd,z", last.MRdWeak, "kN·m"),
+                new("M2 (strong)", last.M2Strong, "kN·m"), new("M2 (weak)", last.M2Weak, "kN·m"), new("λ (strong)", last.LambdaStrong, ""), new("λ (weak)", last.LambdaWeak, ""), new("λlim", double.IsFinite(last.LambdaLimStrong) ? last.LambdaLimStrong : 0, ""),
+            };
+            // Kφ only where the axis is slender, so a column that needs no second order shows what it always has.
+            if (last.SlenderStrong) values.Add(new("Kφ (strong)", last.CreepStrong.Kphi, ""));
+            if (last.SlenderWeak) values.Add(new("Kφ (weak)", last.CreepWeak.Kphi, ""));
+            values.AddRange([new("As required", Cm2(need2), "cm²"), new("As,min", Cm2(asMin), "cm²"), new("As,max", Cm2(asMax), "cm²")]);
+            var second = (last.SlenderStrong ? CreepNote("strong axis", last.CreepStrong) : "") + (last.SlenderWeak ? CreepNote("weak axis", last.CreepWeak) : "");
+            yield return new Check("concrete.column", "Axial force and biaxial bending", $"{N} {clause}", found is { } fa ? fa / asMax : Math.Max(1.0001, last.U), values,
+                (found == null ? "Over 4 %: the section is too small. " : "") + (last.SlenderStrong || last.SlenderWeak ? "Slender: second order by nominal curvature. " + second : "First order only: λ ≤ λlim. ") +
+                "e0 = max(h/30, 20 mm), imperfection l0/400; bars symmetric, half on each face; utilisation: the bars needed over As,max. " +
+                (fycd < c.Fyd ? $"As,min takes fyc,d = {Checks.F(fycd / 1000, "0.#")} MPa at most. " : "") + m.LengthsSource);
+        }
         // Shear in a column: the larger of the two directions, at the section where it is largest, VRd,c with that section's axial
         // stress deciding whether the shear asks for more than 9.5.3's minimum links; ρl is the bars on the tension side, half the
         // symmetric pair the check designs.
