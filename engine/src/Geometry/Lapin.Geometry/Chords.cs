@@ -9,11 +9,59 @@ namespace Lapin.Geometry;
 /// <see cref="MinStep"/> (a road's 500 m radius stops there). The model's
 /// geometry, its drawings, exports and quantities all use this one rule; the
 /// screen's coarser levels are made from it afterwards (<see cref="MeshSimplify"/>).
+/// <para>
+/// A small body is held to a tighter rule: inside <see cref="ForBody"/> a chord strays at most
+/// min(<see cref="Tolerance"/>, 1/100 of the body's smallest extent) (<see cref="ToleranceFor"/>, never under
+/// <see cref="Floor"/>), so a leaf 8 mm thick is not flattened by a 1 mm sag. The tolerance in force is
+/// <see cref="Current"/>, held per flow of work (async-local), so parallel builds never see each other's; a body whose
+/// smallest extent is 100 mm or more keeps exactly <see cref="Tolerance"/>, its points bit for bit as before.
+/// <see cref="MaxStep"/> and <see cref="MinStep"/> hold whatever the tolerance, so a round part (a circle of a radius
+/// up to half its body is already at <see cref="MaxStep"/>) gains nothing and a flat curve at most <see cref="MinStep"/> pieces.
+/// </para>
 /// </summary>
 public static class Chords
 {
-    /// <summary>The most a chord strays from its arc (m).</summary>
+    /// <summary>The most a chord strays from its arc (m); a small body's is tighter (<see cref="ForBody"/>).</summary>
     public const double Tolerance = 0.001;
+
+    /// <summary>The least a chord may stray inside <see cref="ForBody"/> (m): a degenerate body cannot make its curves endless.</summary>
+    public const double Floor = 1e-5;
+
+    /// <summary>The smallest extent from which a body keeps <see cref="Tolerance"/> (100 mm).</summary>
+    public const double LargeBody = 0.1;
+
+    /// <summary>A body's own share of its smallest extent (1/100).</summary>
+    public const double BodyShare = 0.01;
+
+    static readonly AsyncLocal<double> s_body = new();
+
+    /// <summary>The most a chord strays from its arc now (m): <see cref="Tolerance"/>, or a small body's inside <see cref="ForBody"/>.</summary>
+    public static double Current => s_body.Value is > 0 and var t ? t : Tolerance;
+
+    /// <summary>
+    /// The tolerance of a body whose smallest extent is <paramref name="smallestExtent"/> (m): min(<see cref="Tolerance"/>,
+    /// extent/100), at least <see cref="Floor"/>; exactly <see cref="Tolerance"/> from 100 mm up (or for an extent not known).
+    /// </summary>
+    public static double ToleranceFor(double smallestExtent) =>
+        !(smallestExtent < LargeBody) ? Tolerance : Math.Max(Floor, smallestExtent * BodyShare);
+
+    /// <summary>
+    /// Lays the curves of a body whose smallest extent is <paramref name="smallestExtent"/> (m) by <see cref="ToleranceFor"/>
+    /// until disposed (<c>using (Chords.ForBody(e)) …</c>); it never loosens a tighter tolerance already in force.
+    /// </summary>
+    public static Scope ForBody(double smallestExtent)
+    {
+        var prev = s_body.Value;
+        var t = ToleranceFor(smallestExtent);
+        if (t < Current) s_body.Value = t;
+        return new Scope(prev);
+    }
+
+    /// <summary>The tolerance <see cref="ForBody"/> set, put back as it was when disposed.</summary>
+    public readonly struct Scope(double prev) : IDisposable
+    {
+        public void Dispose() { if (s_body.Value != prev) s_body.Value = prev; }
+    }
 
     /// <summary>The largest step (15°: a whole circle has at least 24 sides).</summary>
     public const double MaxStep = Math.PI / 12;
@@ -22,10 +70,12 @@ public static class Chords
     public const double MinStep = Math.PI / 360;
 
     /// <summary>The angle one piece of an arc of <paramref name="radius"/> may turn through (radians).</summary>
-    public static double Step(double radius, double maxStep = MaxStep)
+    public static double Step(double radius, double maxStep = MaxStep) => Step(radius, maxStep, Current);
+
+    static double Step(double radius, double maxStep, double tolerance)
     {
-        if (!(radius > Tolerance * 2)) return maxStep;
-        return Math.Clamp(2 * Math.Acos(1 - Tolerance / radius), MinStep, maxStep);
+        if (!(radius > tolerance * 2)) return maxStep;
+        return Math.Clamp(2 * Math.Acos(1 - tolerance / radius), MinStep, maxStep);
     }
 
     /// <summary>
@@ -69,6 +119,7 @@ public static class Chords
         for (var k = 0; k <= dense; k++) p[k] = at(t0 + (t1 - t0) * k / dense);
         // Each inner point's bend over the step an arc of its radius may take, shared by the pieces either side (the ends take their neighbour's).
         var m = new double[dense + 1];
+        var tol = Current;
         for (var k = 1; k < dense; k++)
         {
             Vec3 a = p[k] - p[k - 1], b = p[k + 1] - p[k];
@@ -76,7 +127,7 @@ public static class Chords
             if (la < 1e-15 || lb < 1e-15) continue;
             var turn = Math.Acos(Math.Clamp(Vec3.Dot(a, b) / (la * lb), -1, 1));
             if (turn < 1e-12) continue;
-            m[k] = turn / Step((la + lb) / 2 / turn);
+            m[k] = turn / Step((la + lb) / 2 / turn, MaxStep, tol);
         }
         if (dense > 1) { m[0] = m[1]; m[dense] = m[dense - 1]; }
         var cum = new double[dense + 1];
@@ -102,7 +153,7 @@ public static class Chords
     /// <summary>
     /// The pieces an ellipse of semi-axes <paramref name="a"/> ≥ <paramref name="b"/> is made of over <paramref name="sweep"/>
     /// radians of its parameter: the step its major circle would take. An ellipse is that circle squeezed across its major axis, which
-    /// brings every point nearer its chord, so no chord strays more than <see cref="Tolerance"/> from it either.
+    /// brings every point nearer its chord, so no chord strays more than <see cref="Current"/> from it either.
     /// </summary>
     public static int Ellipse(double a, double b, double sweep, int min = 1) => Count(Math.Max(Math.Abs(a), Math.Abs(b)), sweep, min);
 

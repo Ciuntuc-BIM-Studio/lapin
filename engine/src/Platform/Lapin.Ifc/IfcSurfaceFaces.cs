@@ -6,7 +6,7 @@ namespace Lapin.Ifc;
 /// A curved advanced face meshed on its surface by the chord rule (<see cref="Chords"/>), closing with its neighbours: its loops are
 /// the points its edges were sampled at (each edge once, the same for both faces it bounds), mapped to the surface's two parameters
 /// and triangulated there; no point is ever added on a loop, so the face beside meets it point for point. Then an inner edge is cut
-/// in two, its new point on the surface itself, while its middle strays more than <see cref="Chords.Tolerance"/> from the surface
+/// in two, its new point on the surface itself, while its middle strays more than <see cref="Chords.Current"/> from the surface
 /// or the surface turns more than <see cref="Chords.MaxStep"/> along it (at least <see cref="Chords.MinStep"/>): the rule every
 /// curve follows, on a surface. A loop going all round a cylinder or a cone (a band, or a cap at an apex or a pole) is cut open
 /// along the surface first, its cut sampled by the rule and shared by both its sides.
@@ -806,14 +806,14 @@ public sealed partial class IfcModel
 
         /// <summary>
         /// Whether a piece <paramref name="length"/> long whose surface strays <paramref name="sag"/> from it breaks the chord rule: it
-        /// strays more than <see cref="Chords.Tolerance"/>, or turns more than <see cref="Chords.MaxStep"/>, the turn an arc that strays
+        /// strays more than <see cref="Chords.Current"/>, or turns more than <see cref="Chords.MaxStep"/>, the turn an arc that strays
         /// as much over as long would make (4·atan(2·sag/length)), no surface normal needed (a pole has none).
         /// </summary>
         static bool Breaks(double sag, double length, double normalTurn = 0)
         {
             if (!(length > 0)) return false;
             var turn = Math.Max(normalTurn, 4 * Math.Atan(2 * sag / length));
-            return turn > Chords.MaxStep * (1 + 1e-6) || (sag > Chords.Tolerance && turn > Chords.MinStep);
+            return turn > Chords.MaxStep * (1 + 1e-6) || (sag > Chords.Current && turn > Chords.MinStep);
         }
 
         readonly Dictionary<int, Vec3?> _normals = [];

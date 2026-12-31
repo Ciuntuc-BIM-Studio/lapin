@@ -588,7 +588,7 @@ public sealed partial class IfcModel
         "IFCPOLYGONALFACESET" => PolygonalSet(s),
         "IFCREVOLVEDAREASOLID" => Revolution(s),
         "IFCSWEPTDISKSOLID" => Tube(s),
-        "IFCADVANCEDBREP" or "IFCADVANCEDBREPWITHVOIDS" => AdvancedFaces(Items(File.Get(s[0])?[0])),
+        "IFCADVANCEDBREP" or "IFCADVANCEDBREPWITHVOIDS" => AdvancedBody(Items(File.Get(s[0])?[0])),
         _ => null,
     };
 

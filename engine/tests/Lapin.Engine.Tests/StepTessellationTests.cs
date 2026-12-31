@@ -11,10 +11,11 @@ namespace Lapin.Engine.Tests;
 /// (Fixtures/step/README.md) each close a solid and come within the rule's own share of SolidCraft's evaluated volume: the chord
 /// rule's polygons are inscribed (corners on the curve), so a convex round part comes in smaller, by what a
 /// <see cref="Chords.MaxStep"/> polygon misses of its circle (1.14 %) for a small part round one way, about twice that for one round
-/// both ways (a torus, a sphere), and a concave round face (a rounded hollow) makes its part larger by as much. A large flat-ish dome
-/// is cut by the rule's sag (<see cref="Chords.Tolerance"/>, 1 mm) rather than its turn: SolidCraft's leaves, ellipsoids 8 mm thick,
-/// come in 5.8 % smaller. Under a rule 8 times finer and 100 times tighter every sample here comes within 0.35 % (measured), so what
-/// is missing is the rule's, not the meshing's. No part is refused for its volume (decision 5143).
+/// both ways (a torus, a sphere), and a concave round face (a rounded hollow) makes its part larger by as much. A flat-ish dome is
+/// cut by the rule's sag rather than its turn, and a small body's sag is a hundredth of its smallest side (<see cref="Chords.ForBody"/>):
+/// SolidCraft's leaves, ellipsoids 8 mm thick, came in 5.8 % smaller under a flat 1 mm and now within 2 %. Under a rule 8 times finer
+/// and 100 times tighter every sample here comes within 0.35 % (measured), so what is missing is the rule's, not the meshing's. No part
+/// is refused for its volume (decision 5143).
 /// </summary>
 public class StepTessellationTests(ITestOutputHelper output)
 {
@@ -30,9 +31,10 @@ public class StepTessellationTests(ITestOutputHelper output)
     /// rule's share of SolidCraft's own (its .eval.json, mm³, in the file's order): at most <paramref name="under"/> inscribed shares
     /// and 0.2 % under, at most <paramref name="over"/> shares and 0.2 % over. Before, loft_rings, ring_rib_circular_pattern,
     /// mirror_lid, chamfer_holder_lip and 9 of tumblers' bodies did not close (258, 2159, 117, 423+31 open edges); the chamfered holder
-    /// came in at +6.2 % (its B-spline face drawn over its whole surface, not as trimmed). Measured now: loft −1.14 %, torus −1.02 %,
-    /// pins −1.14 %, ring −2.85 % (2.5 mm ribs and fillets round both ways), lid −0.64 %, holder +2.13 % (a concave R60 face) and
-    /// −0.79 %.
+    /// came in at +6.2 % (its B-spline face drawn over its whole surface, not as trimmed). Measured now, the small bodies laid for their
+    /// size (<see cref="Chords.ForBody"/>): loft −0.28 % (−1.14 % under a flat 1 mm), torus −0.75 %, pins −1.14 % (round parts are at
+    /// the 15° step either way), ring −2.85 % (2.5 mm ribs and fillets round both ways), lid −0.64 %, holder +1.48 % (a concave R60
+    /// face; +2.13 % before) and +0.05 % (−0.79 %).
     /// </summary>
     [Theory]
     [InlineData("loft_rings.step", 1.0, 0.0, new[] { 17969.90997853362 })]
@@ -51,7 +53,7 @@ public class StepTessellationTests(ITestOutputHelper output)
     /// <summary>
     /// SolidCraft's room with a sofa of rounded cushions (their corners B-spline patches closing to a point), plants and blinds: all
     /// 69 bodies close, each within the rule's share (cushions −0.28 to −0.49 %, stems, pots and cords −1.14 %); the leaves, thin
-    /// ellipsoids, by the rule's 1 mm sag over their flat sides (−5.8 %, never more than a millimetre over their area). Before, the
+    /// ellipsoids, within 2 %: their flat sides laid for their 8 mm (a sag of 0.08 mm), where a flat 1 mm lost 5.8 %. Before, the
     /// cushions' corners were grids over their whole patch, sampled apart from the edges beside them, and 9 bodies did not close.
     /// </summary>
     [Fact]
@@ -62,14 +64,29 @@ public class StepTessellationTests(ITestOutputHelper output)
         for (var i = 0; i < solids.Count; i++)
         {
             var s = solids[i];
-            if (s.Name.StartsWith("Plant leaf", StringComparison.Ordinal))
-            {
-                // Within its area times the sag: the most an inscribed surface may miss.
-                var m = s.Mesh;
-                var area = m.T.Sum(t => Vec3.Cross(m.V[t.B] - m.V[t.A], m.V[t.C] - m.V[t.A]).Length / 2) * 1e6;
-                Check("tumblers.step", s, Tumblers[i], 1 - area * Chords.Tolerance * 1e3 / Tumblers[i], 1.002);
-            }
+            if (s.Name.StartsWith("Plant leaf", StringComparison.Ordinal)) Check("tumblers.step", s, Tumblers[i], 0.98, 1.002);
             else Check("tumblers.step", s, Tumblers[i], 1 - 2 * Inscribed - 0.002, 1.002);
+        }
+    }
+
+    /// <summary>
+    /// A body whose smallest side is 100 mm or more is laid by the 1 mm rule exactly as before the rule was scaled to a body's size
+    /// (decision 5283): the room's cushions (rounded B-spline corners), sofa and pot come out with the same triangles and volume as
+    /// they did (measured bit for bit on the same machine, all 14 such bodies of the file; pinned here by count and volume).
+    /// </summary>
+    [Fact]
+    public void A_body_of_100_mm_or_more_is_laid_as_before()
+    {
+        var solids = StepBreps.ReadSolids(Data("tumblers.step")).Solids;
+        foreach (var (index, triangles, mm3) in new[]
+        {
+            (11, 108, 135161284.04921576), (14, 2764, 34010593.57134206), (15, 2764, 29311963.854448687),
+            (20, 2764, 11669894.976609537), (21, 2764, 9965114.066421708), (23, 188, 831175.6225454933),
+        })
+        {
+            var m = solids[index].Mesh;
+            Assert.Equal(triangles, m.T.Count);
+            Assert.Equal(1, SignedVolume(m) * 1e9 / mm3, 9);
         }
     }
 
