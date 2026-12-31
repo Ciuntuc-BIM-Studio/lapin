@@ -21637,6 +21637,8 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^Line (.+): the segment to point (.+) is much longer than its others\.$/, (m) => `Γραμμή ${m[1]}: το τμήμα έως το σημείο ${m[2]} είναι πολύ μεγαλύτερο από τα άλλα.`],
   [/^Line (.+) crosses line (.+) before point (.+)\.$/, (m) => `Η γραμμή ${m[1]} τέμνει τη γραμμή ${m[2]} πριν από το σημείο ${m[3]}.`],
   [/^Point (.+): “(.*)” is not written as a line's code, like (.+)\.$/, (m) => `Σημείο ${m[1]}: το «${m[2]}» δεν είναι γραμμένο ως κωδικός γραμμής, για παράδειγμα ${m[3]}.`],
+  [/^Line (.+) meets itself near point (.+): it can only be drawn\.$/, (m) => `Η γραμμή ${m[1]} συναντά τον εαυτό της κοντά στο σημείο ${m[2]}: μπορεί μόνο να σχεδιαστεί.`],
+  [/^Line (.+) meets line (.+) at another height near point (.+): the surface cannot hold both\.$/, (m) => `Η γραμμή ${m[1]} συναντά τη γραμμή ${m[2]} σε άλλο υψόμετρο κοντά στο σημείο ${m[3]}: η επιφάνεια δεν μπορεί να έχει και τις δύο.`],
   [/^And (\d+) more after these\.$/, (m) => `Και ${m[1]} ακόμη μετά από αυτά.`],
   [/^Lines drawn: (\d+), breaklines of the surface: (\d+)\.$/, (m) => `Σχεδιασμένες γραμμές: ${m[1]}, γραμμές ασυνέχειας της επιφάνειας: ${m[2]}.`],
   [/^Kept out of the surface, in doubt or crossing another: (.+)\.$/, (m) => `Έμειναν έξω από την επιφάνεια, σε αμφιβολία ή τέμνουν άλλη: ${m[1]}.`],
