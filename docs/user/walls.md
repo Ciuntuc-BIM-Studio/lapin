@@ -165,7 +165,7 @@ A straight wall joined to a curved one measures its length to the curved wall's 
 
 ![A wall's temporary dimensions: across to the walls either side, along to the wall its end runs toward](shots/wall-temp-dimensions.webp)
 
-![A partition's length on each face from the wall it joins, and its offset from the interior corner](shots/wall-temp-length.webp)
+![A partition's length from the wall it joins (once, both faces read the same), and its offset from the interior corner](shots/wall-temp-length.webp)
 
 #### Angular temporary dimensions
 
