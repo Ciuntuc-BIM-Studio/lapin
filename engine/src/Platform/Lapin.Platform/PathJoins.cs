@@ -343,6 +343,9 @@ public static class Joins
             var sin = Vec2.Cross(self.Along, other.Along);
             var hit = a + self.Along * (Vec2.Cross(b - a, other.Along) / sin);
             var reach = Vec2.Dot(hit - a, -self.Into);
+            // Nearly in line (leaving the opposite ways): faces of unequal offsets meet far off; past twice the thickness either way
+            // the face stops square, as in line (in-app report #396).
+            if (Vec2.Dot(self.Into, other.Into) < 0 && Math.Abs(reach) > 2 * me.Thickness) return 0;
             return Math.Min(reach, 2 * me.Thickness);
         }
         var toCcw = Reach(CcwSide(me, myEnd), ccw, CwSide(ccw.Wall, ccw.End));

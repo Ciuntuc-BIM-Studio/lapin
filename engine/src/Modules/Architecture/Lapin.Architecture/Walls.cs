@@ -1107,6 +1107,10 @@ public static partial class Walls
             var them = new CornerEdges(theirBands, theirSide);
             var (os, od) = (Start(n.E!), n.Dir);
             var cross = Vec2.Cross(dir, od);
+            // The two leaving the node the opposite ways (nearly in line): faces of unequal offsets meet far off, so past twice the
+            // thickness either way they stop square at the node, as in line (in-app report #396: an interior wall drawn a hair off an
+            // exterior wall's line into its corner gave the third wall there a spike some twenty metres long).
+            var opposite = Vec2.Dot(mine, new Vec2(Math.Cos(n.Angle), Math.Sin(n.Angle))) < 0;
             return y =>
             {
                 // In line: square at the node.
@@ -1125,7 +1129,9 @@ public static partial class Walls
                     var p = start + left * y;
                     s = Vec2.Cross(os + od.Perp * yo - p, od) / cross;
                 }
-                return Math.Min(end == 0 ? -s : s - length, 2 * thickness);
+                var reach = end == 0 ? -s : s - length;
+                if (opposite && Math.Abs(reach) > 2 * thickness) return 0;
+                return Math.Min(reach, 2 * thickness);
             };
         }
         // The neighbour counter-clockwise faces this wall with its clockwise side, and the other way round.
