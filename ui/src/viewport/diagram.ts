@@ -97,6 +97,14 @@ function coloured(l: Look | undefined, hex: string): Look {
   return p;
 }
 
+/** The Hidden line style: every element white (a hidden one stays hidden, a see-through one keeps its opacity), lit evenly, its edges black. */
+export const HIDDEN_LINE_FACE = '#ffffff';
+export function hiddenLineLooks(looks: Record<string, Look | undefined>, ids: Iterable<string>): Record<string, Look | undefined> {
+  const out: Record<string, Look | undefined> = { ...looks };
+  for (const id of ids) if (!looks[id]?.hidden) out[id] = coloured(looks[id], HIDDEN_LINE_FACE);
+  return out;
+}
+
 /** The looks with the diagram's colours under them: an element's own colour (a look's) wins; a hidden one stays hidden. */
 export function diagramLooks(looks: Record<string, Look | undefined>, items: Iterable<DiagramItem>, s: DiagramSettings): Record<string, Look | undefined> {
   const out: Record<string, Look | undefined> = { ...looks };

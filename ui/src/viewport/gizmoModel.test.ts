@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../engine/protocol';
-import { angleAbout, frameFor, inFrame, planAngleOf, planeFrame, rayOnPlane, toStep, turnRequest, typedValue, upright, worthIt, WORLD } from './gizmoModel';
+import {
+  angleAbout, commandHandles, frameFor, gizmoShown, gizmoUsable, holdAxisOf, holdHandle, holdKeyTaken, inFrame, moveRequest, nextHold, planAngleOf, planeFrame, rayOnPlane, toStep,
+  turnRequest, typedValue, upright, worthIt, WORLD,
+} from './gizmoModel';
 
 const node = (props: Record<string, unknown>): NodeDto => ({ id: 'a', type: 'IfcWall', name: 'W', props } as unknown as NodeDto);
 const len = (t: string) => (/^-?\d+(\.\d+)?$/.test(t.trim()) ? Number(t) / 1000 : null);
@@ -53,5 +56,75 @@ describe('gizmo3d (in-app idea #322, forum topic 541)', () => {
     expect(worthIt({ kind: 'move', axis: 'x' }, { by: { x: 0.00005, y: 0, z: 0 } })).toBe(false);
     expect(worthIt({ kind: 'turn', axis: 'z' }, { degrees: 15 })).toBe(true);
     expect(worthIt({ kind: 'scale', axis: 'all' }, { factor: 1 })).toBe(false);
+  });
+});
+
+describe('the gizmo\'s mode and where it shows (docs/plan-gizmo-universal.md, stage 1)', () => {
+  const none = { studioTab: false, studioSelection: false, subPick: false };
+  it('is never in off, always in always, and in studio only with the Studio tab, Studio solids selected or a Studio sub-pick', () => {
+    expect(gizmoShown('off', { studioTab: true, studioSelection: true, subPick: true })).toBe(false);
+    expect(gizmoShown('always', none)).toBe(true);
+    expect(gizmoShown('studio', none)).toBe(false);
+    expect(gizmoShown('studio', { ...none, studioTab: true })).toBe(true);
+    expect(gizmoShown('studio', { ...none, studioSelection: true })).toBe(true);
+    expect(gizmoShown('studio', { ...none, subPick: true })).toBe(true);
+  });
+  it('stands on editable, unpinned elements only, never on the structure above them', () => {
+    const n = (type: string, extra: Partial<NodeDto> = {}, props: Record<string, unknown> = {}) => ({ id: 'a', type, name: 'N', editable: true, props, ...extra } as unknown as NodeDto);
+    expect(gizmoUsable([n('IfcWall')], 1)).toBe(true);
+    expect(gizmoUsable([], 0)).toBe(false);
+    expect(gizmoUsable([n('IfcWall')], 2)).toBe(false);
+    expect(gizmoUsable([n('IfcWall', { editable: false })], 1)).toBe(false);
+    expect(gizmoUsable([n('IfcWall', {}, { pinned: true })], 1)).toBe(false);
+    expect(gizmoUsable([n('IfcBuildingStorey')], 1)).toBe(false);
+  });
+});
+
+describe('Move, Copy and Rotate through the gizmo (docs/plan-gizmo-universal.md, stage 2)', () => {
+  it('shows only the command\'s handles: arrows and squares to move or copy, rings to rotate, everything when no command asks', () => {
+    expect(commandHandles('move')).toEqual({ arrows: true, planes: true, rings: false, scale: false });
+    expect(commandHandles('copy')).toEqual(commandHandles('move'));
+    expect(commandHandles('rotate')).toEqual({ arrows: false, planes: false, rings: true, scale: false });
+    expect(commandHandles(null)).toEqual({ arrows: true, planes: true, rings: true, scale: true });
+  });
+  it('reads X, Y and Z in either case and nothing else', () => {
+    expect(['x', 'Y', 'z', 'X'].map(holdAxisOf)).toEqual(['x', 'y', 'z', 'x']);
+    expect(['a', 'c', 'Enter', '5', '*'].map(holdAxisOf)).toEqual([null, null, null, null, null]);
+  });
+  it('holds the world axis, then the Local one, then lets go; another key or Shift starts again', () => {
+    const x1 = nextHold(null, 'x', false, 'move');
+    expect(x1).toEqual({ axis: 'x', plane: false, local: false });
+    const x2 = nextHold(x1, 'x', false, 'move');
+    expect(x2).toEqual({ axis: 'x', plane: false, local: true });
+    expect(nextHold(x2, 'x', false, 'move')).toBeNull();
+    // Another axis holds that one in the world's frame.
+    expect(nextHold(x2, 'y', false, 'move')).toEqual({ axis: 'y', plane: false, local: false });
+    // Shift: the plane without that axis; the same key with Shift again is its Local one, a third time lets go.
+    const p1 = nextHold(x1, 'x', true, 'copy');
+    expect(p1).toEqual({ axis: 'x', plane: true, local: false });
+    expect(nextHold(p1, 'x', true, 'copy')).toEqual({ axis: 'x', plane: true, local: true });
+    expect(nextHold(nextHold(p1, 'x', true, 'copy'), 'x', true, 'copy')).toBeNull();
+    // A turn has no plane: Shift changes nothing.
+    expect(nextHold(null, 'z', true, 'rotate')).toEqual({ axis: 'z', plane: false, local: false });
+    expect(nextHold(nextHold(null, 'z', true, 'rotate'), 'z', false, 'rotate')).toEqual({ axis: 'z', plane: false, local: true });
+  });
+  it('turns a hold into the handle it stands for: an arrow, the square across the axis left out, a ring', () => {
+    expect(holdHandle({ axis: 'y', plane: false, local: false }, 'move')).toEqual({ kind: 'move', axis: 'y' });
+    expect(holdHandle({ axis: 'z', plane: true, local: false }, 'copy')).toEqual({ kind: 'plane', normal: 'z' });
+    expect(holdHandle({ axis: 'x', plane: false, local: true }, 'rotate')).toEqual({ kind: 'turn', axis: 'x' });
+  });
+  it('takes a key only while the input box and the command line are empty and no Ctrl, Cmd or Alt is held', () => {
+    const plain = { ctrlKey: false, metaKey: false, altKey: false };
+    expect(holdKeyTaken(plain, '', '')).toBe(true);
+    expect(holdKeyTaken(plain, '5', '')).toBe(false);
+    expect(holdKeyTaken(plain, '', 'CO')).toBe(false);
+    expect(holdKeyTaken({ ...plain, ctrlKey: true }, '', '')).toBe(false);
+    expect(holdKeyTaken({ ...plain, metaKey: true }, '', '')).toBe(false);
+    expect(holdKeyTaken({ ...plain, altKey: true }, '', '')).toBe(false);
+  });
+  it('sends the engine what the click path sends: one element.transform (one undo step), the same arguments Adjust last reads', () => {
+    expect(moveRequest(['w'], { x: 2, y: 0, z: 0 }, false)).toEqual({ command: 'element.transform', args: { ids: ['w'], op: 'move', by: [2, 0] } });
+    expect(moveRequest(['w'], { x: 0, y: 1, z: 0.5 }, true)).toEqual({ command: 'element.transform', args: { ids: ['w'], op: 'copy', by: [0, 1], up: 0.5 } });
+    expect(turnRequest(['w'], { x: 1, y: 2, z: 0 }, { x: 0, y: 0, z: 1 }, 30, false)).toEqual({ command: 'element.transform', args: { ids: ['w'], op: 'rotate', center: [1, 2], angle: 30 } });
   });
 });

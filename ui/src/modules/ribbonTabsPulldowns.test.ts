@@ -13,7 +13,7 @@ const GROUPS: { mod: string; tab: string; group: string; max: number; ids: strin
   { mod: 'steel', tab: 'steel', group: 'Members', max: 2, ids: ['steel.member', 'steel.column', 'steel.joist', 'steel.convert'] },
   { mod: 'steel', tab: 'steel', group: 'Ends', max: 1, ids: ['steel.mitre', 'steel.fit'] },
   { mod: 'steel', tab: 'steel', group: 'Schedules', max: 1, ids: ['steel.members', 'steel.parts'] },
-  { mod: 'rebar', tab: 'rebar', group: 'Bars', max: 5, ids: ['rebar.straight', 'rebar.L', 'rebar.U', 'rebar.stirrup', 'rebar.tie', 'rebar.dot', 'rebar.polyline', 'rebar.userShape', 'rebar.alongEdges', 'rebar.asSection', 'rebar.split'] },
+  { mod: 'rebar', tab: 'rebar', group: 'Bars', max: 5, ids: ['rebar.straight', 'rebar.L', 'rebar.U', 'rebar.stirrup', 'rebar.tie', 'rebar.dot', 'rebar.polyline', 'rebar.userShape', 'rebar.alongEdges', 'rebar.spreadLine', 'rebar.asSection', 'rebar.split'] },
   { mod: 'rebar', tab: 'rebar', group: 'Sets', max: 1, ids: ['rebar.set', 'rebar.setRegion'] },
   { mod: 'rebar', tab: 'rebar', group: 'Schedule', max: 5, ids: ['rebar.schedule', 'rebar.bendingSchedule', 'rebar.shapes'] },
   { mod: 'civil', tab: 'site', group: 'Terrain', max: 10, ids: ['civil.terrainOutline', 'civil.terrainPicked', 'civil.splitTerrain', 'civil.mergeTerrains', 'civil.landxml', 'civil.landxmlExport'] },

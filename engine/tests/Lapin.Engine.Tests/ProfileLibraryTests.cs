@@ -61,6 +61,20 @@ public class ProfileLibraryTests
     }
 
     [Fact]
+    public void A_script_has_profiles_given_back_with_their_area_and_mass_and_what_is_not_a_profile_left_out()
+    {
+        // profiles.summaries: kept for scripts (a library imported before, its list shown again).
+        var f = F();
+        var ipe = BuiltInProfiles.Find("IPE 300")!;
+        var list = f.Session.Query("profiles.summaries", new JsonObject { ["profiles"] = new JsonArray(ipe.ToJson(), new JsonObject { ["nothing"] = 1 }) })!.AsArray();
+        var one = Assert.Single(list)!;
+        Assert.Equal(ipe.Name, (string?)one["name"]);
+        Near(53.81, (double)one["summary"]!["A"]! * 1e4, 0.01, "IPE 300 A");
+        Assert.True((double)one["summary"]!["mass"]! > 40);
+        Assert.Empty(f.Session.Query("profiles.summaries", new JsonObject())!.AsArray());
+    }
+
+    [Fact]
     public void Channels_angles_and_hollow_sections_match_the_published_tables()
     {
         // UPN 200, its flanges sloping 8 %: A 32.2 cm², Iy 1910, Iz 148 cm⁴, Wel.y 191 cm³, It 11.9 cm⁴, G 25.3 kg/m; Iw 9.07×10³ cm⁶

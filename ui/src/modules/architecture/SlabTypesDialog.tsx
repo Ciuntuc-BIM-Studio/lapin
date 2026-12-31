@@ -95,7 +95,7 @@ export function SlabTypesDialog() {
   // Its priority and category kept when saved (a floor's layers were saved without the priority before).
   const shown = beamBlock ? withCoreDepth(rows, beamBlockDepth(beamBlock)) : rows;
   const layers = shown.map((r) => ({ material: r.material.trim(), thickness: r.thickness, core: r.core, ...(r.note?.trim() ? { note: r.note.trim() } : {}),
-    ...(r.priority != null ? { priority: r.priority } : {}), ...flagsJson({ category: r.category ?? null, down: false, up: false }, false), ...(r.graphics ? { graphics: r.graphics } : {}),
+    ...(r.priority != null ? { priority: r.priority } : {}), ...flagsJson({ category: r.category ?? null, down: false, up: false, wraps: false }, false), ...(r.graphics ? { graphics: r.graphics } : {}),
     ...(r.thermalResistance != null ? { thermalResistance: r.thermalResistance } : {}),
     ...(r.declaredSd != null ? { declaredSd: r.declaredSd } : {}) }));
   const save = async () => {
@@ -189,7 +189,7 @@ export function SlabTypesDialog() {
       <div className="dialog wide">
         <header className="dialog-head">
           <span className="panel-title">Floor types</span>
-          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={() => useUi.setState({ dialog: null })} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <ul className="type-list">
@@ -238,7 +238,7 @@ export function SlabTypesDialog() {
                     <td className="row-tools">
                       <button type="button" className="icon mini" data-testid="layer-up" title="Move layer up" aria-label="Move layer up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp size={12} /></button>
                       <button type="button" className="icon mini" data-testid="layer-down" title="Move layer down" aria-label="Move layer down" disabled={i === rows.length - 1} onClick={() => move(i, 1)}><ArrowDown size={12} /></button>
-                      <button type="button" className="icon mini" title="Remove" onClick={() => setRows(rows.filter((_, k) => k !== i))}><Trash2 size={12} /></button></td>
+                      <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => setRows(rows.filter((_, k) => k !== i))}><Trash2 size={12} /></button></td>
                   </tr>
                 ))}
               </tbody>

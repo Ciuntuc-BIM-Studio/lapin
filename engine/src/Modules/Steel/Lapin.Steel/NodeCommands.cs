@@ -35,12 +35,15 @@ public static class NodeCommands
             return new JsonObject { ["ids"] = made };
         });
 
-        // One connection: {kind, members: [{id, end?}], params?} → {id}.
+        // One connection: {kind, members: [{id, end?: start | end | auto}], params?} → {id}. An end "auto" is the one the kind
+        // joins there (the interface's Connection tool sends it for every member picked, the first the one the others come to):
+        // a base's lower end; an apex's and a splice's end nearest the other member; an eaves', a gable post's or a secondary
+        // connection's the others' ends nearest the first, the first joined along its side.
         r.Command("addNode", "Steel connection", (ctx, a) =>
         {
             var kind = (string?)a["kind"] ?? throw new CommandException("A connection needs its kind.");
-            var members = (a["members"] as JsonArray)?.OfType<JsonObject>()
-                .Select(o => new SteelNodes.Joined((string?)o["id"] ?? "", (string?)o["end"] is "start" or "end" ? (string)o["end"]! : null)).ToList() ?? [];
+            var given = (a["members"] as JsonArray)?.OfType<JsonObject>().Select(o => ((string?)o["id"] ?? "", (string?)o["end"])).ToList() ?? [];
+            var members = given.Select((x, i) => new SteelNodes.Joined(x.Item1, x.Item2 is "start" or "end" ? x.Item2 : x.Item2 == "auto" ? AutoEnd(ctx.Model, kind, given.Select(g => g.Item1).ToList(), i) : null)).ToList();
             var p = a["params"] is JsonObject po ? NodeParams.Patch(NodeParams.None, po) : NodeParams.None;
             return new JsonObject { ["id"] = SteelNodes.Add(ctx, kind, members, p, own: true).Id };
         });
@@ -69,6 +72,33 @@ public static class NodeCommands
         r.Service<IDeletion>(new SteelDeletion());
         r.Service<IScheduleSource>(new SteelPartsSchedule());
         SteelPartsSchedule.RegisterTemplate(r);
+    }
+
+    /// <summary>
+    /// The end of the <paramref name="i"/>th member a connection of <paramref name="kind"/> joins, worked out from where the
+    /// members lie (an end "auto"): a base's lower end; an apex's and a splice's end nearest another member's axis; for the
+    /// other kinds the first member is joined along its side (null) and each other one by its end nearest the first's axis.
+    /// Null as well for a member that has no axis (the kind's own check then names it).
+    /// </summary>
+    internal static string? AutoEnd(IModelView m, string kind, IReadOnlyList<string> ids, int i)
+    {
+        if (m.Get(ids[i]) is not { } e || MemberAxes.Of(m, e) is not { } ax) return null;
+        if (kind == "base") return ax.Start.Z <= ax.End.Z ? "start" : "end";
+        var toAll = kind is "apex" or "splice";
+        if (!toAll && i == 0) return null;
+        var others = (toAll ? ids.Where((_, k) => k != i) : [ids[0]]).Select(m.Get).OfType<Entity>().Select(o => MemberAxes.Of(m, o)).OfType<MemberAxis>().ToList();
+        if (others.Count == 0) return null;
+        double Gap(Vec3 p) => others.Min(o => Distance(p, o.Start, o.End));
+        return Gap(ax.Start) <= Gap(ax.End) ? "start" : "end";
+    }
+
+    /// <summary>How far a point is from a segment.</summary>
+    static double Distance(Vec3 p, Vec3 a, Vec3 b)
+    {
+        var d = b - a;
+        var l2 = Vec3.Dot(d, d);
+        var t = l2 < 1e-18 ? 0 : Math.Clamp(Vec3.Dot(p - a, d) / l2, 0, 1);
+        return (p - (a + d * t)).Length;
     }
 }
 

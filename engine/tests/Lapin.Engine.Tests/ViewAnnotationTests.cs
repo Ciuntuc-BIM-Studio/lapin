@@ -227,5 +227,9 @@ public class ViewAnnotationTests
         // Once only.
         var (again, _) = up.Upgrade(list, []);
         Assert.Same(list, again);
+        // The same ids at every load of the same file, so a recovered journal's edits find them (audit 24.12.2026, E4).
+        var (second, _) = new SitePlans.KeysUpgrade().Upgrade([site, location, plan], []);
+        Assert.Equal(list.Select(e => e.Id), second.Select(e => e.Id));
+        Assert.All(list.Where(e => e.Str("viewId") != null), e => Assert.True(GlobalId.IsValid(e.Id)));
     }
 }

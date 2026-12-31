@@ -66,6 +66,47 @@ public static class Schedules
     /// <summary>The mark's ending for a type's mirror image: D and D-M (report #83).</summary>
     public const string MirroredMark = "-M";
 
+    /// <summary>A door or window type's mark as the schedules write it: its own; a type whose mark was cleared, its category's rule's (decision 737).</summary>
+    public static string TypeMarkOf(IModelView m, Entity type, JoinerySpec? spec) => spec?.Mark is { Length: > 0 } sm ? sm : MarkRules.TypeMark(m, type) ?? spec?.Mark ?? "";
+
+    /// <summary>
+    /// The size a placed door or window stands at when it is not its type's (a curtain wall cell's, report #133, or its own,
+    /// forum topic 140): the type's construction at that size; null at the type's size.
+    /// </summary>
+    public static JoinerySpec? OwnSizeOf(IModelView m, Entity e, JoinerySpec spec) =>
+        (CurtainCells.SeatOf(m, e)?.Spec ?? (Architecture.Openings.HasOwnSize(e) ? Architecture.Openings.Sized(spec, e) : null)) is { } s
+        && (Math.Abs(s.Width - spec.Width) > 5e-4 || Math.Abs(s.Height - spec.Height) > 5e-4) ? s : null;
+
+    /// <summary>
+    /// The line of the joinery schedules a placed door or window is counted on (<see cref="Joinery"/>), worked out from it alone:
+    /// its key, kind (window or door), the construction it is listed with, mark and name — its type's, its type's mirror image's,
+    /// or its type's at a size of its own. Null when it has no door or window type. What the shipped door and window lists
+    /// group by (decision 4884).
+    /// </summary>
+    public static (string Key, string Kind, JoinerySpec? Spec, string Mark, string Name, Entity Type)? LineOf(IModelView m, Entity e)
+    {
+        if (e.Class is not (IfcClass.Door or IfcClass.Window) || m.RelatingOf(e.Id, IfcClass.RelDefinesByType) is not { } type) return null;
+        var kind = type.Class == IfcClass.WindowType ? "window" : type.Class == IfcClass.DoorType ? "door" : null;
+        if (kind == null) return null;
+        var spec = JoinerySpec.From(type.Attrs["spec"]);
+        var mark = TypeMarkOf(m, type, spec);
+        var mirrored = Architecture.Joinery.IsMirrored(e);
+        var flippedMark = mark.Length > 0 ? mark + MirroredMark : mark;
+        if (spec != null && OwnSizeOf(m, e, spec) is { } size)
+        {
+            var label = $"{Math.Round(size.Width * 1000):0}×{Math.Round(size.Height * 1000):0}";
+            return mirrored
+                ? (type.Id + ScheduleEntry.SizedKey + label + ScheduleEntry.MirroredKey, kind, Architecture.Joinery.Mirrored(size), flippedMark, $"{type.Name} {label} (mirrored)", type)
+                : (type.Id + ScheduleEntry.SizedKey + label, kind, size, mark, $"{type.Name} {label}", type);
+        }
+        return mirrored
+            ? (type.Id + ScheduleEntry.MirroredKey, kind, spec == null ? null : Architecture.Joinery.Mirrored(spec), flippedMark, $"{type.Name} (mirrored)", type)
+            : (type.Id, kind, spec, mark, type.Name, type);
+    }
+
+    /// <summary>A placed door's or window's parameters as its schedule line reads them (its type's, its own over them): its U and fire rating come from these.</summary>
+    public static Dictionary<string, string> ParamsOf(IModelView m, Entity type, Entity placed) => ParamValues(m, type, [placed]);
+
     /// <summary>
     /// Doors, windows or both: one entry per type, its occurrences numbered by level, then as placed. The ones flipped to
     /// the type's other hand (on one axis, not both: <see cref="Architecture.Joinery.IsMirrored"/>) are an entry of their own
@@ -84,7 +125,7 @@ public static class Schedules
                 var spec = JoinerySpec.From(type.Attrs["spec"]);
                 var all = m.RelatedOf(type.Id, IfcClass.RelDefinesByType).Where(e => e.Class is IfcClass.Door or IfcClass.Window).ToList();
                 // The type's mark; a type whose mark was cleared, its category's rule's (decision 737).
-                var mark = spec?.Mark is { Length: > 0 } sm ? sm : MarkRules.TypeMark(m, type) ?? spec?.Mark ?? "";
+                var mark = TypeMarkOf(m, type, spec);
                 var mirrored = all.Where(Architecture.Joinery.IsMirrored).ToList();
                 var own = all.Except(mirrored).ToList();
                 ScheduleEntry Entry(string key, JoinerySpec? s, string mk, string name, List<Entity> placed)
@@ -98,7 +139,7 @@ public static class Schedules
                 }
                 // Curtain wall doors filling their cells (report #133): an entry for each size they stand at, besides the type's own.
                 // Doors and windows of their own size (forum topic 140) the same: the type's construction at that size.
-                List<(Entity e, JoinerySpec? Size)> sized = spec == null ? [] : all.Select(e => (e, Size: CurtainCells.SeatOf(m, e)?.Spec ?? (Architecture.Openings.HasOwnSize(e) ? Architecture.Openings.Sized(spec, e) : null))).Where(x => x.Size is { } s && (Math.Abs(s.Width - spec.Width) > 5e-4 || Math.Abs(s.Height - spec.Height) > 5e-4)).ToList();
+                List<(Entity e, JoinerySpec? Size)> sized = spec == null ? [] : all.Select(e => (e, Size: OwnSizeOf(m, e, spec))).Where(x => x.Size != null).ToList();
                 var bySize = sized.GroupBy(x => (W: Math.Round(x.Size!.Width * 1000), H: Math.Round(x.Size!.Height * 1000))).ToList();
                 own = own.Except(sized.Select(x => x.e)).ToList();
                 mirrored = mirrored.Except(sized.Select(x => x.e)).ToList();

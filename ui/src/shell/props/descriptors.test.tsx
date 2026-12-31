@@ -12,8 +12,8 @@ const registry = mergeRegistries(registryOf(shellProperties), registryOf(archite
 /** The rows the shell and the architecture module draw for a wall (wallRows.tsx, genericRows.tsx). */
 const WALL_ROWS = new Set([
   'layer', 'storey', 'baseOffset', 'baseElevation', 'pinned', 'linkedTo',
-  'type', 'buildUp', 'thickness', 'height', 'length', 'axisLength', 'referenceLine', 'referenceOffset', 'arcRise', 'lean', 'leanFrom', 'leanOpenings', 'profile', 'layersRun',
-  'top', 'topOffset', 'finishedFloor', 'startShape', 'startAngle', 'endShape', 'endAngle', 'wrapTop', 'thicknessTop', 'thicknessEnd', 'taperFace', 'taperLayer', 'assemblyData',
+  'type', 'buildUp', 'ownMaterial', 'thickness', 'height', 'length', 'axisLength', 'referenceLine', 'referenceOffset', 'arcRise', 'arcRadius', 'arcAngle', 'lean', 'leanFrom', 'leanOpenings', 'profile', 'layersRun',
+  'top', 'topOffset', 'finishedFloor', 'startShape', 'startAngle', 'endShape', 'endAngle', 'wrapTop', 'wrapBottom', 'thicknessTop', 'thicknessEnd', 'taperFace', 'taperLayer', 'assemblyData',
 ]);
 /** A wall's sections today (its Wall section, the core's layer and joins, the architecture's, other modules'). */
 const WALL_SECTIONS = ['wall', 'autoJoin', 'layerExtents', 'wallSweeps', 'paintedFinishes', 'areaRole', 'woodWall', 'earthChecks', 'elementPhase'];
@@ -28,8 +28,8 @@ describe('resolveLayout: the wall', () => {
   it('puts Basic first with General, Geometry and Location, each its rows in the layout\'s order', () => {
     const basic = r.tabs.model?.main.basic ?? [];
     expect(basic.map((g) => g.label)).toEqual(['General', 'Geometry', 'Location']);
-    expect(names(basic[0].items)).toEqual(['type', 'buildUp', 'layer']);
-    expect(names(basic[1].items)).toEqual(['thickness', 'height', 'length', 'axisLength', 'referenceLine', 'referenceOffset', 'arcRise', 'lean', 'leanFrom', 'leanOpenings', 'profile', 'layersRun']);
+    expect(names(basic[0].items)).toEqual(['type', 'buildUp', 'ownMaterial', 'layer']);
+    expect(names(basic[1].items)).toEqual(['thickness', 'height', 'length', 'axisLength', 'referenceLine', 'referenceOffset', 'arcRise', 'arcRadius', 'arcAngle', 'lean', 'leanFrom', 'leanOpenings', 'profile', 'layersRun']);
     expect(names(basic[2].items)).toEqual(['storey', 'baseOffset', 'baseElevation', 'top', 'topOffset', 'finishedFloor', 'pinned', 'linkedTo']);
     expect(basic[1].id).toBe('model.basic.Geometry');
   });

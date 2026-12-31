@@ -22,7 +22,7 @@ export function AbsentExtensionsBar({ names, onOpen, onClose }: { names: readonl
     <div className="notice notice-status notice-problem notice-absent" role="alert" data-testid="absent-extensions">
       <span data-no-i18n>{absentNotice(names)}</span>
       <button type="button" className="btn small" data-action="absent-extensions-open" onClick={onOpen}>Open Extensions</button>
-      <button type="button" className="icon" title="Close" data-action="absent-extensions-close" onClick={onClose}><X size={13} /></button>
+      <button type="button" className="icon" title="Close" aria-label="Close" data-action="absent-extensions-close" onClick={onClose}><X size={13} /></button>
     </div>
   );
 }

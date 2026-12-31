@@ -8,7 +8,7 @@
  */
 
 import { confirmAction } from '../../shell/prompts';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { ColourField } from '../../shell/ColourField';
 import { useEffect, useMemo, useState } from 'react';
 import { Copy, Paintbrush, Plus, Trash2, X } from 'lucide-react';
@@ -71,7 +71,7 @@ export function RoomColorsDialog() {
       <div className="dialog wide room-colors" role="dialog" aria-label="Room colours" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">Room colours</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <div className="row vv-set">
@@ -118,7 +118,7 @@ export function RoomColorsDialog() {
                     <td>
                       <span className="pick">
                         <ColourField value={entry?.color ?? '#ffffff'} onChange={(v) => set(value, { color: v })} />
-                        {entry?.color && <button type="button" className="icon mini" title="No fill colour" onClick={() => set(value, { color: null })}><X size={10} /></button>}
+                        {entry?.color && <button type="button" className="icon mini" title="No fill colour" aria-label="No fill colour" onClick={() => set(value, { color: null })}><X size={10} /></button>}
                       </span>
                     </td>
                     {/* The fill colour's opacity (forum #79): empty or 100 is opaque. */}
@@ -134,7 +134,7 @@ export function RoomColorsDialog() {
                       onCommit={(v) => { if (v != null) set(value, { hatchScale: v }); }} /></td>
                     <td><ColourField disabled={!entry?.hatch} value={entry?.hatchColor ?? '#555555'} onChange={(v) => set(value, { hatchColor: v })} /></td>
                     <td><HatchSwatch hatch={entry?.hatch ?? null} scale={entry?.hatchScale ?? 1} fill={entry?.color ? withOpacity(entry.color, entry.opacity) : entry?.hatch ? '#ffffff' : null} size={28} /></td>
-                    <td>{entry && <button type="button" className="icon mini" title="Take the value out of the scheme" onClick={() => void execute('architecture.setColorSchemeEntry', { id: scheme.id, value, remove: true })}><Trash2 size={11} /></button>}</td>
+                    <td>{entry && <button type="button" className="icon mini" title="Take the value out of the scheme" aria-label="Take the value out of the scheme" onClick={() => void execute('architecture.setColorSchemeEntry', { id: scheme.id, value, remove: true })}><Trash2 size={11} /></button>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -144,13 +144,12 @@ export function RoomColorsDialog() {
             <label className="row small muted"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} />Also the values no room has yet</label>
           )}
         </div>
-        <footer className="dialog-foot">{error && <p className="error-text" role="alert">{error}</p>}
+        <DialogFooter mode="live" onClose={close} extra={<>
+{error && <p className="error-text" role="alert">{error}</p>}
           {scheme && <button type="button" className="btn" title="Every value the rooms have gets an entry, and every entry without a look a colour of the palette"
             onClick={() => void (execute('architecture.fillColorScheme', { id: scheme.id }) as Promise<{ added?: number } | null>).then((r) => r && notify(r.added ? `${r.added} value(s) added.` : 'Every value has its colour.'))}><Paintbrush size={13} />Fill missing colours</button>}
           {scheme && view && <button type="button" className="btn" title="Click where the legend goes on the plan" onClick={() => { if (s.viewScheme !== scheme.id) showInView(scheme.id); close(); activate(colorLegend); }}>Place a legend</button>}
-          <span className="grow" />
-          <button type="button" className="btn primary" onClick={close}>Done</button>
-        </footer>
+</>} />
       </div>
     </div>
   );

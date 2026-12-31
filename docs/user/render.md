@@ -12,6 +12,37 @@ The live view comes close with its glow and bounced light (see [Lights and the n
 
 Rendering needs the **Medium** or **Realistic** view (View → **Display quality**, see [Realistic, with the sun](views.md#realistic-with-the-sun)).
 
+## The Render tab
+
+The **Render** tab gathers what a picture needs, as shortcuts: nothing moved from where it was. **Camera** and **Save 3D view**; **Sun and shadows** (the day, the hour and the sky) and the light button (point, spot and area lights, see [Lights placed for rendering](views.md#lights-placed-for-rendering)) under *Lighting*; **Materials**; **Render**, **Render settings**, **Panorama and video**, **Render queue** and **Display quality**; and, in the desktop app, **Send to renderer** and **Send to Blender** (see [Send to a renderer](send-to-renderer.md)).
+
+![The Render tab](shots/render-tab.webp)
+
+## Cameras
+
+A camera is placed in a plan, as in Revit or Archicad: Render → **Camera** (or View → **Camera**, shortcut CM), click where it stands, then where it looks. Lapin makes a saved 3D view named *Camera 1*, *Camera 2*…, looking level from 1.60 m above the level at the point you clicked, and opens it.
+
+![The camera's own 3D view](shots/camera-view.webp)
+
+In the plans of its level the camera is drawn as a small body at the eye, its view cone as wide as its field of view, and a circle at its target. It is drawn on the screen only: sheets and PDFs never print it, and Visibility/Graphics hides it with its **Cameras** annotation category. Select it to drag its eye (it keeps looking at its target), its target (it stays where it stands) or the whole camera; Move, Rotate and Copy work on it too. Each change is one undo step.
+
+![A camera in plan, selected: its eye, its target and the grip that moves both](shots/camera-plan.webp)
+
+The camera and its 3D view are one: the plan's symbol is drawn from the view's camera. Move the camera in plan and its 3D view follows; change the view's camera in Properties, or keep the camera as it is now from the project browser, and the plan's symbol moves. Deleting the 3D view deletes the camera. Cameras are views, not building elements: they are not written to IFC (the 3D exports carry the saved views' cameras).
+
+## A 3D view's camera
+
+Properties → **Camera** shows the camera of the 3D view in front, or of a saved 3D view selected in the project browser:
+
+- **Projection type**: perspective, two-point perspective (verticals stay vertical) or orthographic.
+- **Field of view (°)**: the vertical angle the camera takes in; smaller is a longer lens. Lapin's 3D view has 45°.
+- For a saved 3D view, **Eye X / Y**, **Eye height**, **Target X / Y** and **Target height**: for a camera placed on a level, the heights are above that level.
+- **Shown in plan**: draws a saved 3D view in the plans of the active level as a camera, or takes it out of them.
+
+The project's own 3D view keeps its projection and field of view in the project; where it looks from stays the session's.
+
+![The Camera section of Properties](shots/camera-properties.webp)
+
 ## Rendering the view
 
 Press **Render** in the lower right corner of the 3D view (or View → **Render**). The picture starts grainy and clears sample by sample while the camera rests; turn, zoom or move and it starts again, the live view showing while the camera moves. The chip at the bottom says how far it has got (*128 samples · 0:42*); it stops when the picture is done (by default after 256 samples). **×** brings back the live view.

@@ -54,7 +54,7 @@ export function ProfilesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide templates roof-panel-profiles" role="dialog" aria-label="Roof panel profiles" data-dialog="roofPanelProfiles" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Roof panel profiles</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Roof panel profiles</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body tpl-body">
           <aside className="tpl-list">
             <div className="row wrap">
@@ -196,7 +196,7 @@ function ProfileEditor({ p, onDuplicate, onGone }: { p: ProjectProfileDto; onDup
               <td><input className="cell" value={c.code} data-no-i18n onChange={(e) => setColour(i, { code: e.target.value })} /></td>
               <td><input className="cell" value={c.name} data-no-i18n onChange={(e) => setColour(i, { name: e.target.value })} /></td>
               <td><input type="color" value={c.rgb ?? '#6b6f73'} onChange={(e) => setColour(i, { rgb: e.target.value })} /></td>
-              <td><button type="button" className="icon mini" title="Remove the colour" onClick={() => set('colors', colours.filter((_, k) => k !== i))}><Trash2 size={12} /></button></td>
+              <td><button type="button" className="icon mini" title="Remove the colour" aria-label="Remove the colour" onClick={() => set('colors', colours.filter((_, k) => k !== i))}><Trash2 size={12} /></button></td>
             </tr>
           ))}
         </tbody>

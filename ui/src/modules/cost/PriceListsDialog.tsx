@@ -7,9 +7,10 @@
  * each added to the project only when asked.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useState } from 'react';
-import { BookMarked, Download, FileDown, FileUp, Trash2, X } from 'lucide-react';
+import { BookMarked, Download, FileDown, FileUp, Pencil, Trash2, X } from 'lucide-react';
+import { ask, choiceField, textField } from '../../shell/AskBox';
 import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { pickFile, saveFile, toBase64 } from '../../engine/files';
@@ -25,6 +26,20 @@ async function exportList(l: LibraryList) {
 }
 
 interface ListDto { id: string; name: string; currency: string; count: number; resources: number; indicative: boolean; source?: string | null }
+/**
+ * A project's price list renamed, or its currency changed (cost.updatePriceList, one undo step): asked in one box; nothing sent
+ * when cancelled or when nothing changed. Its rows are the file's: a new price list is imported again.
+ */
+export async function editPriceList(l: { id: string; name: string; currency: string }): Promise<void> {
+  const v = await ask('Price list', [textField('name', 'Name', l.name), choiceField('currency', 'Currency', l.currency, [{ value: 'RON', label: 'RON' }, { value: 'EUR', label: 'EUR' }])],
+    { check: (a) => (String(a.name ?? '').trim() ? null : { key: 'name', message: 'A price list needs a name.' }) });
+  if (!v) return;
+  const name = String(v.name).trim();
+  const currency = String(v.currency);
+  if (name === l.name && currency === l.currency) return;
+  await execute('cost.updatePriceList', { id: l.id, ...(name !== l.name ? { name } : {}), ...(currency !== l.currency ? { currency } : {}) });
+}
+
 interface TemplateDto { id: string; name: string; note: string; rows: number; currency?: string; indicative: boolean; checked?: string | null }
 interface ReadDto { header: number; rows: number; headings: string[]; sample: string[][]; map: Record<string, number | null>; fields: string[] }
 
@@ -119,7 +134,7 @@ export function PriceListsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Price lists" data-testid="price-lists-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Price lists</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Price lists</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Prices are yours: Lapin ships no catalogue. Import your list (CSV or XLSX, from your estimating program or a supplier); it stays in the project and, if you keep it, in this computer's library for your next projects.</p>
           {file ? (
@@ -138,7 +153,8 @@ export function PriceListsDialog() {
                       <span className="muted small" data-no-i18n>{`${l.count} · ${l.currency}`}</span>
                       {l.indicative && <span className="tag">indicative</span>}
                       <span className="grow" />
-                      <button type="button" className="icon mini" title="Remove it from the project" onClick={() => void execute('cost.removePriceList', { id: l.id })}><Trash2 size={12} /></button>
+                      <button type="button" className="icon mini" data-testid="price-list-edit" title="Rename it, or change its currency" aria-label="Rename it, or change its currency" onClick={() => void editPriceList(l)}><Pencil size={12} /></button>
+                      <button type="button" className="icon mini" title="Remove it from the project" aria-label="Remove it from the project" onClick={() => void execute('cost.removePriceList', { id: l.id })}><Trash2 size={12} /></button>
                     </li>
                   ))}
                 </ul>
@@ -171,8 +187,8 @@ export function PriceListsDialog() {
                       <span className="muted small" data-no-i18n>{`${l.rows.filter((r) => !r.a).length} · ${l.currency} · ${l.added}`}</span>
                       <span className="grow" />
                       <button type="button" className="btn" disabled={inProject.has(l.name)} onClick={() => void execute('cost.addPriceList', { name: l.name, currency: l.currency, rows: l.rows, source: 'library' })}>Add to the project</button>
-                      <button type="button" className="icon mini" data-action="price-export-lapinprices" title="Export .lapinprices… (the file a price list extension is; its prices marked indicative)" onClick={() => void exportList(l)}><FileDown size={12} /></button>
-                      <button type="button" className="icon mini" title="Forget it on this computer" onClick={() => { forgetFromLibrary(l.name); setLib(library()); }}><Trash2 size={12} /></button>
+                      <button type="button" className="icon mini" data-action="price-export-lapinprices" title="Export .lapinprices… (the file a price list extension is; its prices marked indicative)" aria-label="Export .lapinprices… (the file a price list extension is; its prices marked indicative)" onClick={() => void exportList(l)}><FileDown size={12} /></button>
+                      <button type="button" className="icon mini" title="Forget it on this computer" aria-label="Forget it on this computer" onClick={() => { forgetFromLibrary(l.name); setLib(library()); }}><Trash2 size={12} /></button>
                     </li>
                   ))}
                 </ul>
@@ -182,10 +198,7 @@ export function PriceListsDialog() {
             </>
           )}
         </div>
-        <footer className="dialog-foot">
-          {file && <button type="button" className="btn" onClick={() => setFile(null)}>Back</button>}
-          <span className="grow" /><button type="button" className="btn" onClick={close}>Close</button>
-        </footer>
+        <DialogFooter mode="live" onClose={close} livePrimary={false} extra={<>{file && <button type="button" className="btn" onClick={() => setFile(null)}>Back</button>}</>} />
       </div>
     </div>
   );

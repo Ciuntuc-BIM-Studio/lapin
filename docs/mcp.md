@@ -26,6 +26,8 @@ With one Lapin open the bridge uses it. With several, a call says which are open
 
 The engine listens only on 127.0.0.1.
 
+An agent cannot give consent (decision 4800): trusting a project's script, answering a script's question, installing or turning on an extension, letting a site in and starting a share are the window's alone. The bridge has no tool for them, and the engine refuses them to every connection but the app's own window (the one that came with the window token), so an agent reaching the engine some other way (`lapinbim`, its own socket) is refused too.
+
 ## Tools
 
 | Tool | What it does |
@@ -45,6 +47,9 @@ The engine listens only on 127.0.0.1.
 | `lapin_documents` | The project's written documents and the templates a new one starts from, in one call. |
 | `lapin_document_export` | A document written as DOCX, ODT or PDF to an absolute path on this computer (see Documents). |
 | `lapin_export_jg` | The analytical model written as JG Structures' exchange JSON to an absolute path on this computer, with the report of its checks (docs/jg-structures.md). |
+| `lapin_convert_to_native` | Imported references made native elements (`project.convertToNative`, Modify → Convert to native), one undo step: walls with the doors and windows of their openings, slabs, columns recognised from their triangles, the rest Studio solids unless `editable: false`. |
+| `lapin_export_ifc` | The project written as IFC (IFC4 by default, or IFC4X3) to an absolute path on this computer, by the engine (`project.exportIfc` with its `path`), with the export's options (`schema`, `detail`, `geometry`, `phase`, `storeys`); the reply is the export's counts and notes. |
+| `lapin_export_dxf` | A sheet or a view written as DXF (`export.dxf`: the engine's drawing of it, with a DXF profile's layers when `profile` names one) to an absolute path on this computer. |
 | `lapin_undo`, `lapin_redo` | One step back or forward. |
 | `lapin_save` | Save the project; the reply lists what the save could not carry over from the file the project was read from (a damaged version part or issued file left out, with a warning), when anything. |
 
@@ -57,6 +62,8 @@ A model of 7–32B parameters has a small context and picks arguments less surel
 Every call is answered `{id, result}` or `{id, error}`; a reply may carry `warnings` beside its result, what went wrong though the call went through: a save (`project.save`, `project.saveBytes`, the version calls) that could not carry something over from the file the project was read from, the recovery journal not written. `lapin_save` lists them. Some results worth knowing in full:
 
 - `coordination.runCheck {kinds?, offset?, clearance?, empty?}` → the clash report `{id, date, hash, stale, clearance, counts, items, unchecked}`: `counts` by kind (`missing`, `held`, `tooSmall`, `empty`, `ok`) and by state (`open`, `fixed`, `ignored`); `items` the numbered clashes; `unchecked` the pairs the run could not check (one of the two has a mesh that is not a closed solid: an element passing through a wall or floor, each `{key, status: "unchecked", mepId, mep, hostId, host, message, …}`), never counted as clear. `coordination.report` gives the stored report, without `unchecked` (a run's own).
+
+A big model's snapshot (forum topic 666): over 20,000 nodes the engine sends `doc.snapshot` in parts, the first as `diff` events with `reset: true` (the first nodes, every relation, the project and the storeys), the tail as the reply with `reset: false`. A client that drops the events sees only the tail. The bridge keeps the diff events that arrive while a `doc.snapshot` call is pending and joins them with its reply (`scripts/lapin-rpc.mjs`: the last `reset` starts over, later parts append their nodes, relations, render and meshes), so every tool sees the whole model; `lapinbim`'s `snapshot()` does the same, and the evaluation's engine client and the Windows smoke test use the same router. Any other client of `doc.snapshot` over the socket must do the same (the window's session applies the diffs as they come).
 
 ## The command catalogue
 

@@ -26,6 +26,7 @@ import { withDisciplines } from './discipline';
 import { extraTools } from './extraTools';
 import { extensionModules } from './extensions/plugins';
 import { setBuiltInModules } from './builtInModules';
+import { follow, onToolDefault, TYPE_PREFIX } from '../app/toolDefaults';
 
 /**
  * The product's modules, then the extensions' (their interface plug-ins, loaded before this file is evaluated: main.tsx,
@@ -155,6 +156,21 @@ export const allTools = (): ToolDef[] => {
   for (const t of extraTools()) if (!seen.has(t.id)) seen.set(t.id, t);
   return [...seen.values()];
 };
+
+/**
+ * A typed tool's type follows the project's type for new elements (★ Use for new, audit P13): the tools of that class start
+ * with it when a project opens, and take a new one while they still show the one before.
+ */
+onToolDefault(TYPE_PREFIX, (value, was, opened, key) => {
+  const cls = key.slice(TYPE_PREFIX.length);
+  const done = new Set<() => string | null>();
+  for (const t of allTools()) {
+    const typed = t.typed;
+    if (!typed || typed.cls !== cls || done.has(typed.get)) continue;
+    done.add(typed.get);
+    follow<string | null>(typed.get, typed.set, null)(value, was, opened, key);
+  }
+});
 
 export const findTool = (id: string | null): ToolDef | null => (id ? allTools().find((t) => t.id === id) ?? null : null);
 

@@ -359,8 +359,15 @@ public sealed partial class Session
     /// redos done again. The undo history comes back with them; the project
     /// is unsaved.
     /// </summary>
+    /// <remarks>
+    /// An edit that cannot be done again (an imported file changed since) refuses the whole recovery: the project open before
+    /// it comes back as it was, its model, undo steps, unsaved state and file, and its journal goes on (audit 24.12.2026, E1).
+    /// </remarks>
     public Diff Recover(IEnumerable<Entity> entities, IEnumerable<Relation> relations, string? path, IReadOnlyDictionary<string, string>? classModules, IEnumerable<HistoryEvent> edits)
     {
+        RefuseDuringStep(ownerToo: true);
+        var kept = _history.Keep();
+        var (keptPath, keptClasses, keptExtensions) = (Path, _foreignClasses.ToList(), _fileExtensions.ToList());
         _quiet = true;
         try
         {
@@ -377,7 +384,21 @@ public sealed partial class Session
                     case "redo": _history.Redo(e.Author ?? History.Me); break;
                 }
         }
+        catch
+        {
+            _history.PutBack(kept);
+            _foreignClasses.Clear();
+            foreach (var (k, v) in keptClasses) _foreignClasses[k] = v;
+            _fileExtensions.Clear();
+            foreach (var (k, v) in keptExtensions) _fileExtensions[k] = v;
+            Path = keptPath;
+            StartOver();
+            ForgetAll();
+            ForgetMeshes();
+            throw;
+        }
         finally { _quiet = false; }
+        _history.EndReplay();
         ForgetAll();
         return Snapshot();
     }
@@ -460,21 +481,7 @@ public sealed partial class Session
         Transaction? t;
         try
         {
-            t = Commit(LabelOf(entry, args), edit =>
-            {
-                var ctx = new CommandContext(edit, _catalog, new QueryContext(this), allowLinked, author);
-                if (run != null) ctx.AnsweredByRun = (name, a) => name == "material.create" ? TakeKeptMaterial(ctx, run, a) : null;
-                r = ctx.AnsweredByRun?.Invoke(command, args) ?? entry.Handler(ctx, args);
-                // What the command changed of elements a module drives, written back in the module's terms (docs/overrides.md, Driven elements).
-                Driven.After(ctx, edit, command);
-                // What follows from any command in a module's own terms (a sketch's constraints carried onto the shapes that replaced
-                // theirs), added to the command's result.
-                foreach (var f in ctx.Services.All<ICommandFollowUp>()) r = f.After(ctx, edit, command, args, r);
-                // An element that took a type in the command: the type's instance defaults it lacks (TypeDefaults).
-                TypeDefaults.Settle(edit);
-                // An instance of a component changed: the others follow, in the same undo step (docs/components.md).
-                Components.Settle(ctx, edit);
-            }, author);
+            t = Commit(LabelOf(entry, args), CommandBody(entry, command, args, author, allowLinked, run, x => r = x), author);
         }
         catch
         {
@@ -483,11 +490,35 @@ public sealed partial class Session
         }
         // A notebook cell run again (docs/plan-python-notebook-2.md §1.3): the ids its new elements took are the ones the script reads back.
         result = t != null && t.Seq == 0 ? AfterReuse(r, t) : r;
+        // A step of its own that Adjust last operation can do again with other values (Session.AdjustLast.cs).
+        if (t is { Seq: not 0 }) NoteAdjustable(t, command, args, author);
         if (t == null) return Empty();
         // In an open step the journal gets the step once, when it is committed (Session.Step.cs).
         if (t.Seq != 0) Emit("tx", t);
         return DiffAfter(t);
     }
+
+    /// <summary>
+    /// What running a command does inside its transaction: its handler, then what follows from any command (the elements a module
+    /// drives, the modules' follow-ups, type defaults, components), its result handed to <paramref name="answer"/>. Shared by
+    /// <see cref="Execute(string, JsonObject, string, out JsonNode?)"/> and <see cref="AmendLast"/>.
+    /// </summary>
+    Action<IEdit> CommandBody(CommandEntry entry, string command, JsonObject args, string author, bool allowLinked, CellRun? run, Action<JsonNode?> answer) => edit =>
+    {
+        var ctx = new CommandContext(edit, _catalog, new QueryContext(this), allowLinked, author);
+        if (run != null) ctx.AnsweredByRun = (name, a) => name == "material.create" ? TakeKeptMaterial(ctx, run, a) : null;
+        var r = ctx.AnsweredByRun?.Invoke(command, args) ?? entry.Handler(ctx, args);
+        // What the command changed of elements a module drives, written back in the module's terms (docs/overrides.md, Driven elements).
+        Driven.After(ctx, edit, command);
+        // What follows from any command in a module's own terms (a sketch's constraints carried onto the shapes that replaced
+        // theirs), added to the command's result.
+        foreach (var f in ctx.Services.All<ICommandFollowUp>()) r = f.After(ctx, edit, command, args, r);
+        // An element that took a type in the command: the type's instance defaults it lacks (TypeDefaults).
+        TypeDefaults.Settle(edit);
+        // An instance of a component changed: the others follow, in the same undo step (docs/components.md).
+        Components.Settle(ctx, edit);
+        answer(r);
+    };
 
     /// <summary>The longest name a batch may give its undo step.</summary>
     public const int MaxBatchLabel = 120;
@@ -621,6 +652,8 @@ public sealed partial class Session
     public Diff Undo(string? author = null)
     {
         author ??= Author;
+        // Adjust last operation ends with an undo or a redo (docs/plan-adjust-last.md).
+        _adjustable = null;
         RefuseDuringStep(ownerToo: true);
         if (_history.Undo(author) is not { } t) return Empty();
         Interlocked.Increment(ref _changes);
@@ -632,6 +665,8 @@ public sealed partial class Session
     public Diff Redo(string? author = null)
     {
         author ??= Author;
+        // Adjust last operation ends with an undo or a redo (docs/plan-adjust-last.md).
+        _adjustable = null;
         RefuseDuringStep(ownerToo: true);
         if (_history.Redo(author) is not { } t) return Empty();
         Interlocked.Increment(ref _changes);
@@ -653,6 +688,8 @@ public sealed partial class Session
 
     Diff Steps(string author, int count, bool undo)
     {
+        // Adjust last operation ends with an undo or a redo (docs/plan-adjust-last.md).
+        _adjustable = null;
         RefuseDuringStep(ownerToo: true);
         var done = new List<Transaction>();
         try
@@ -680,7 +717,7 @@ public sealed partial class Session
     public DocState StateFor(string author) => State() with
     {
         CanUndo = _history.CanUndoOf(author), CanRedo = _history.CanRedoOf(author),
-        UndoLabel = _history.UndoLabelOf(author), RedoLabel = _history.RedoLabelOf(author),
+        UndoLabel = _history.UndoLabelOf(author), RedoLabel = _history.RedoLabelOf(author), Adjust = AdjustFor(author),
     };
 
     public JsonNode? Query(string name, JsonObject args)
@@ -724,6 +761,13 @@ public sealed partial class Session
         if (_built.Count > 0) return;
         var missing = _store.Entities.Where(e => ProducerOf(e) != null).ToList();
         if (missing.Count > 0) BuildMany(missing);
+    }
+
+    /// <summary>What its render says went wrong building an element (<see cref="IQueryContext.BuildProblems"/>), built first when it is not yet.</summary>
+    public IReadOnlyList<string> BuildProblems(string id)
+    {
+        Geometry(id);
+        return _built.TryGetValue(id, out var b) && b.Item?.Diagnostics is { Count: > 0 } d ? d : [];
     }
 
     /// <summary>An element's geometry as it is now (built when first asked for).</summary>
@@ -1208,8 +1252,10 @@ public sealed partial class Session
         var removedRelations = t.Relations.Where(c => _store.GetRelation(c.Id) == null).Select(c => c.Id).ToList();
 
         // Rebuild what read anything the edit touched, and the elements the edit left in the model (new ones; an undone deletion brings one back).
+        // An adjustment's diff: what it forgot the builds of as well (they read the step it did again, and are no longer its readers).
         var rebuild = touched.SelectMany(ReadersOf)
             .Concat(t.Entities.Where(c => _store.Get(c.Id) is { } now && ProducerOf(now) != null).Select(c => c.Id))
+            .Concat(_forgotten?.Keys ?? Enumerable.Empty<string>())
             .Distinct().ToList();
         var renderRemoved = new List<string>();
         var emit = new List<string>();
@@ -1234,7 +1280,8 @@ public sealed partial class Session
             var was = new Dictionary<string, (Vec3 Min, Vec3 Max)?>();
             foreach (var id in ids)
             {
-                if (_built.TryGetValue(id, out var old) && old.HadItem) hadItems.Add(id);
+                if (!_built.TryGetValue(id, out var old)) _forgotten?.TryGetValue(id, out old);
+                if (old is { HadItem: true }) hadItems.Add(id);
                 if (old?.Bounds is { } box) boxes.Add(box);
                 was[id] = old?.Bounds;
                 // Kept a while: an undo puts back what it read, and the element is as it was.
@@ -1328,7 +1375,7 @@ public sealed partial class Session
     /// <summary>An element ranked by its own priority or the class it is written as (what a reader of a class ranked under it looks at).</summary>
     static bool RaisedEntity(Entity? e) => e != null && (e.Attrs.ContainsKey("cutPriority") || e.Attrs.ContainsKey("exportAs"));
 
-    DocState State() => new(_history.CanUndo, _history.CanRedo, _history.UndoLabel, _history.RedoLabel, _history.Dirty, Path, _store.EntityCount, _store.RelationCount);
+    DocState State() => new(_history.CanUndo, _history.CanRedo, _history.UndoLabel, _history.RedoLabel, _history.Dirty, Path, _store.EntityCount, _store.RelationCount, AdjustFor(History.Me));
 
     NodeDto Dto(Entity e)
     {
@@ -1955,8 +2002,41 @@ public sealed partial class Session
         return new RenderItem(e.Id, e.Class, Spatial.ShownOn(_store, e)?.Id, (_catalog.OwnerOf(e.Class) != null || StoredBodies.Has(e)),
             g?.LineColor ?? element.Mesh?.Parts.FirstOrDefault()?.Color ?? parts.FirstOrDefault()?.Color ?? "#c9ced6", [], [], [], [], plan, snaps,
             [.. problems, .. g?.Diagnostics ?? []], parts,
-            element.Mesh != null ? new RenderInstance(element.Instance!.Body, [.. element.Instance.Xf.Select(v => (float)v)], true) : null,
+            element.Mesh != null ? new RenderInstance(element.Instance!.Body, [.. element.Instance.Xf.Select(v => (float)v)], true, Uvs: WorldUvs(g!, element.Mesh, element.Instance.Xf, read)) : null,
             lines, lines != null && g?.GhostLines == true ? true : null, lines != null && g?.GhostLines == true && g.GhostReference ? true : null);
+    }
+
+    /// <summary>
+    /// A copy's own texture coordinates (GitHub #340, decision 4743): for each part of its mesh whose texture lies in the world
+    /// (<see cref="GeometryPart.WorldTexture"/>), the box laid on the part placed by <paramref name="xf"/> and turned by its material,
+    /// as an element built in place has it; null when it has none.
+    /// </summary>
+    static float[]?[]? WorldUvs(ElementGeometry g, SharedMesh mesh, double[] xf, IModelView read)
+    {
+        if (g.Parts.Count != mesh.Parts.Count || xf.Length < 12) return null;
+        float[]?[]? o = null;
+        for (var i = 0; i < g.Parts.Count; i++)
+        {
+            if (!g.Parts[i].WorldTexture || mesh.Parts[i] is not { Uv: null, Positions.Length: > 0 } mp) continue;
+            var (pos, nrm) = (new float[mp.Positions.Length], new float[mp.Normals.Length]);
+            for (var k = 0; k + 2 < mp.Positions.Length; k += 3)
+            {
+                double x = mp.Positions[k], y = mp.Positions[k + 1], z = mp.Positions[k + 2];
+                pos[k] = (float)(xf[0] * x + xf[3] * y + xf[6] * z + xf[9]);
+                pos[k + 1] = (float)(xf[1] * x + xf[4] * y + xf[7] * z + xf[10]);
+                pos[k + 2] = (float)(xf[2] * x + xf[5] * y + xf[8] * z + xf[11]);
+            }
+            for (var k = 0; k + 2 < mp.Normals.Length; k += 3)
+            {
+                double x = mp.Normals[k], y = mp.Normals[k + 1], z = mp.Normals[k + 2];
+                nrm[k] = (float)(xf[0] * x + xf[3] * y + xf[6] * z);
+                nrm[k + 1] = (float)(xf[1] * x + xf[4] * y + xf[7] * z);
+                nrm[k + 2] = (float)(xf[2] * x + xf[5] * y + xf[8] * z);
+            }
+            var rotation = MaterialLook.Of(g.Parts[i].Material is { } mid ? read.Get(mid) : null).TextureRotation;
+            (o ??= new float[]?[g.Parts.Count])[i] = TextureProjection.Box(pos, nrm, rotation);
+        }
+        return o;
     }
 
     /// <summary>
@@ -2109,6 +2189,7 @@ public sealed partial class Session
         public ElementGeometry? Geometry(string entityId) => s.Geometry(entityId);
         public ElementGeometry? FineGeometry(string entityId) => s.FineGeometry(entityId);
         public ElementGeometry? MaquetteGeometry(string entityId) => s.MaquetteGeometry(entityId);
+        public IReadOnlyList<string> BuildProblems(string entityId) => s.BuildProblems(entityId);
         public string? Title => s.Path is { Length: > 0 } p ? System.IO.Path.GetFileNameWithoutExtension(p.Replace('\\', '/').Split('/')[^1]) : null;
         public string? ProjectPath => s.Path;
         public IReadOnlyList<string> DependentsOf(string id) => s.DependentsOf(id);

@@ -346,8 +346,9 @@ class KernelToolTests(unittest.TestCase):
 class Window:
     """A window of the test's own: it answers the questions scripts ask (script.output, type ask) with `answer(question)`."""
 
-    def __init__(self, port: int, answer):
-        self.lapin = Lapin(port)
+    def __init__(self, engine, answer):
+        # With the window token (decision 4800): only the window answers a script's question.
+        self.lapin = engine.window()
         self.asked: queue.Queue = queue.Queue()
         self.answer = answer
         self.off = self.lapin.on("script.output", self._event)
@@ -386,7 +387,7 @@ class AskTests(unittest.TestCase):
             self.assertEqual(q["fields"][0]["unit"], "m")
             return {"width": 10.5, "closed": False, "storey": self.storey}
 
-        w = Window(self.engine.port, answer)
+        w = Window(self.engine, answer)
         try:
             v = self.lapin.ui.ask("Room", {"width": lapinbim.ui.number(8.0, unit="m"), "closed": True, "storey": lapinbim.ui.storey()})
             self.assertEqual(v["width"], 10.5)
@@ -397,7 +398,7 @@ class AskTests(unittest.TestCase):
             w.close()
 
     def test_a_cancelled_question_is_none(self):
-        w = Window(self.engine.port, lambda q: None)
+        w = Window(self.engine, lambda q: None)
         try:
             self.assertIsNone(self.lapin.ui.ask("Room", {"width": 8.0}))
         finally:
@@ -405,7 +406,7 @@ class AskTests(unittest.TestCase):
 
     def test_a_scripts_picture_reaches_the_window_as_it_was_made(self):
         svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>แรงเฉือน V</text></svg>'
-        w = Window(self.engine.port, lambda q: {})
+        w = Window(self.engine, lambda q: {})
         try:
             self.assertIsNone(self.lapin.ui.show("Beam", svg=svg))
             q = w.asked.get(timeout=5)
@@ -470,7 +471,7 @@ class PanelToolTests(unittest.TestCase):
     )
 
     def test_a_tool_asks_makes_walls_and_one_undo_takes_them_away(self):
-        w = Window(self.engine.port, lambda q: {"width": 5.0, "depth": 4.0, "storey": self.storey})
+        w = Window(self.engine, lambda q: {"width": 5.0, "depth": 4.0, "storey": self.storey})
         try:
             out, done = self.run_tool(self.CODE, {"name": "Perimeter walls", "call": "perimeter"}, name="Perimeter walls")
         finally:
@@ -483,7 +484,7 @@ class PanelToolTests(unittest.TestCase):
         self.assertEqual(len(self.walls()), 0)
 
     def test_a_tool_cancelled_changes_nothing(self):
-        w = Window(self.engine.port, lambda q: None)
+        w = Window(self.engine, lambda q: None)
         try:
             out, done = self.run_tool(self.CODE, {"name": "Perimeter walls", "call": "perimeter"}, name="Perimeter walls")
         finally:

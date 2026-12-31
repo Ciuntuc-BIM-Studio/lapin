@@ -82,14 +82,38 @@ public sealed class NdpRuleSection : IRuleSection
         new("cotThetaFCompression", 1.0, 2.5, "the largest cot θf of a compression flange (6.2.4(4))"),
         new("cotThetaFTension", 1.0, 2.0, "the largest cot θf of a tension flange (6.2.4(4))"),
         new("footingBarMin", 4, 40, "the least bar diameter in a footing, mm (9.8.2.1(1))"),
+        new("columnFycdMax", 200, 600, "the most fyd a column's least steel counts, MPa (9.5.2(2))"),
+        new("wallHorizontalRatioB400", 0.0, 0.02, "a wall's least horizontal steel over Ac, both faces, with fyk under 500 MPa"),
+        new("wallHorizontalRatioB500", 0.0, 0.02, "a wall's least horizontal steel over Ac, both faces, with fyk of 500 MPa or more"),
+        new("wallHorizontalThicknessMax", 0.1, 2.0, "the most thickness a wall's horizontal steel share counts, m"),
+        new("wallHorizontalRatioReduced", 0.0, 0.02, "a wall's least horizontal steel over Ac in its upper part, both faces (9.21)"),
         new("ribSpacingMax", 0.3, 3.0, "the ribs' greatest axis-to-axis spacing for a ribbed slab to be taken as a slab (5.3.1(6)), m"),
         new("ribDepthRatio", 1.0, 8.0, "the ribs' greatest depth below the flange over their width (5.3.1(6))"),
         new("ribFlangeFraction", 0.02, 0.3, "the flange's least thickness over the clear distance between ribs (5.3.1(6))"),
         new("ribFlangeMin", 0.02, 0.15, "the flange's least thickness (5.3.1(6)), m"),
         new("ribFlangeMinBlocks", 0.02, 0.15, "the flange's least thickness with permanent blocks between the ribs (5.3.1(6)), m"),
         new("ribTransverseRatio", 2.0, 30.0, "the cross ribs' greatest clear spacing over the overall depth (5.3.1(6))"),
-        new("ribWideFlangeRatio", 1.0, 10.0, "the flange breadth over the rib's width above which 7.4.2(2)'s factor applies"),
-        new("ribWideFlangeFactor", 0.5, 1.0, "7.4.2(2)'s factor on the span/depth limit of a ribbed slab"),
+        new("ribWideFlangeRatio", 1.0, 10.0, "the flange breadth over the rib's or web's width above which 7.4.2(2)'s factor applies"),
+        new("ribWideFlangeFactor", 0.5, 1.0, "7.4.2(2)'s factor on the span/depth limit of a ribbed slab or a flanged beam"),
+        new("coverMin", 0, 50, "the floor of cmin (4.4.1.2(2)), mm"),
+        new("coverDeviation", 0, 30, "the allowance for deviation Δcdev (4.4.1.3(1)P), mm"),
+        new("coverDeviationInSitu", 0, 30, "Δcdev of in situ concrete under a quality system that measures the cover (4.4.1.3(3)), mm"),
+        new("coverDeviationPrecast", 0, 30, "Δcdev of members measured accurately and rejected out of tolerance (4.4.1.3(4)), mm"),
+        new("coverAggregateLimit", 8, 100, "the aggregate size over which cmin,b is increased (4.4.1.2(3)), mm"),
+        new("coverAggregateExtra", 0, 20, "the increase of cmin,b over that aggregate size (4.4.1.2(3)), mm"),
+        new("coverStructuralClasses", 0, 1, "1: cmin,dur by Table 4.3N and 4.4N; 0: the annex's own table, so the project gives cmin,dur"),
+        new("steelStressFactorMax", 1.0, 5.0, "the ceiling on 7.4.2(2)'s factor 310/σs (1.5 in the UK annex); none where it is not given"),
+        new("steelStressExponent", 0.1, 1.0, "the exponent 7.4.2(2)'s factor 310/σs is raised to (1 in EN 1992-1-1, 0.5 in the guide of Spain)"),
+        new("swayK1", 0.1, 0.62, "k1 of 5.8.3.3(1), eq. (5.18): global second-order effects, the bracing cracked"),
+        new("swayK2", 0.1, 1.2, "k2 of 5.8.3.3(2): the bracing verified uncracked"),
+        new("gammaCE", 1.0, 2.0, "γcE of 5.8.6(3), Ecm's factor for the design stiffness"),
+        new("nuPrimeFck", 100, 500, "the fck ν' falls from (6.5.2(2))"),
+        new("nodeK1", 0.5, 1.2, "k1 of 6.5.4(4), a node with no tie"),
+        new("nodeK2", 0.4, 1.2, "k2 of 6.5.4(4), ties in one direction"),
+        new("nodeK3", 0.4, 1.2, "k3 of 6.5.4(4), ties in more than one direction"),
+        new("nodeK4", 1.0, 4.0, "k4 of 6.5.4(6), a node in triaxial compression"),
+        new("fireLoadFactor", 0.3, 1.0, "ηfi of EN 1992-1-2 2.4.2(3), the fire situation's share of the design load"),
+        new("fireEccentricityMax", 0.15, 0.4, "e_max of EN 1992-1-2 5.3.2(2), Method A's largest eccentricity over h"),
     ];
 
     public JsonObject Default => new() { ["profiles"] = new JsonArray() };
@@ -228,6 +252,11 @@ public sealed class NdpRuleSection : IRuleSection
         if (D(values, "cotThetaFCompression") is { } tfc) p = p with { CotThetaFCompression = tfc };
         if (D(values, "cotThetaFTension") is { } tft) p = p with { CotThetaFTension = tft };
         if (D(values, "footingBarMin") is { } fbm) p = p with { FootingBarMin = fbm };
+        if (D(values, "columnFycdMax") is { } cfm) p = p with { ColumnFycdMax = cfm };
+        if (D(values, "wallHorizontalRatioB400") is { } wh4) p = p with { WallHorizontalRatioB400 = wh4 };
+        if (D(values, "wallHorizontalRatioB500") is { } wh5) p = p with { WallHorizontalRatioB500 = wh5 };
+        if (D(values, "wallHorizontalThicknessMax") is { } wht) p = p with { WallHorizontalThicknessMax = wht };
+        if (D(values, "wallHorizontalRatioReduced") is { } whr) p = p with { WallHorizontalRatioReduced = whr };
         if (D(values, "ribSpacingMax") is { } rsm) p = p with { RibSpacingMax = rsm };
         if (D(values, "ribDepthRatio") is { } rdr) p = p with { RibDepthRatio = rdr };
         if (D(values, "ribFlangeFraction") is { } rff) p = p with { RibFlangeFraction = rff };
@@ -236,6 +265,25 @@ public sealed class NdpRuleSection : IRuleSection
         if (D(values, "ribTransverseRatio") is { } rtr) p = p with { RibTransverseRatio = rtr };
         if (D(values, "ribWideFlangeRatio") is { } rwr) p = p with { RibWideFlangeRatio = rwr };
         if (D(values, "ribWideFlangeFactor") is { } rwf) p = p with { RibWideFlangeFactor = rwf };
+        if (D(values, "coverMin") is { } cmn) p = p with { CoverMin = cmn };
+        if (D(values, "coverDeviation") is { } cdv) p = p with { CoverDeviation = cdv };
+        if (D(values, "coverDeviationInSitu") is { } cdi) p = p with { CoverDeviationInSitu = cdi };
+        if (D(values, "coverDeviationPrecast") is { } cdp) p = p with { CoverDeviationPrecast = cdp };
+        if (D(values, "coverAggregateLimit") is { } cal) p = p with { CoverAggregateLimit = cal };
+        if (D(values, "coverAggregateExtra") is { } cae) p = p with { CoverAggregateExtra = cae };
+        if (D(values, "coverStructuralClasses") is { } csc) p = p with { CoverStructuralClasses = csc };
+        if (values.ContainsKey("steelStressFactorMax")) p = p with { SteelStressFactorMax = D(values, "steelStressFactorMax") };
+        if (D(values, "steelStressExponent") is { } sse) p = p with { SteelStressExponent = sse };
+        if (D(values, "swayK1") is { } sw1) p = p with { SwayK1 = sw1 };
+        if (D(values, "swayK2") is { } sw2) p = p with { SwayK2 = sw2 };
+        if (D(values, "gammaCE") is { } gce) p = p with { GammaCE = gce };
+        if (D(values, "nuPrimeFck") is { } npf) p = p with { NuPrimeFck = npf };
+        if (D(values, "nodeK1") is { } nk1) p = p with { NodeK1 = nk1 };
+        if (D(values, "nodeK2") is { } nk2) p = p with { NodeK2 = nk2 };
+        if (D(values, "nodeK3") is { } nk3) p = p with { NodeK3 = nk3 };
+        if (D(values, "nodeK4") is { } nk4) p = p with { NodeK4 = nk4 };
+        if (D(values, "fireLoadFactor") is { } flf) p = p with { FireLoadFactor = flf };
+        if (D(values, "fireEccentricityMax") is { } fem) p = p with { FireEccentricityMax = fem };
         return p;
     }
 

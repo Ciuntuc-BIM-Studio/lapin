@@ -500,6 +500,7 @@ public static class Hardscapes
         });
 
         // Its top edges in space (model heights), closed: what grading between hardscapes (T5) reads.
+        // catalogue description: A hardscape's top edges in space (model heights), closed, as grading between hardscapes reads them: {id}. Nothing changes.
         r.Query("hardscapeEdges", (q, a) =>
         {
             var e = Spatial.Require(q.Model, (string?)a["id"], Class);

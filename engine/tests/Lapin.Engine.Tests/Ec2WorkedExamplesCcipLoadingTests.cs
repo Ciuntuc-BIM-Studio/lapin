@@ -21,14 +21,14 @@ namespace Lapin.Engine.Tests;
 /// and 6.10b, which the book prefers, are not Spain's; its 6.4.3.1(4) (p. 98252) says to split a permanent action that
 /// matters by its place into a favourable and an unfavourable part "as individual actions". The CTE DB SE's ψ are those of
 /// the Código Estructural's application guide (Guía de aplicación del Código Estructural a Edificación, Tabla 1.6.3.a, p. 12):
-/// wind 0.6/0.5/0, roofs accessible only for maintenance 0/0/0. Its Tabla 1.6.4.a (p. 13) gives the resistance factors alone:
-/// the DB SE's own equilibrium row is not in the PDFs at hand, so no Spanish EQU value is pinned.
+/// wind 0.6/0.5/0, roofs accessible only for maintenance 0/0/0. Its equilibrium factors are the DB SE's Table 4.1, row
+/// "Estabilidad": the self weight 1.10 where it destabilises and 0.90 where it stabilises, a variable action 1.50.
 /// </para>
 /// <para>
-/// Four things the book draws are not what Lapin makes yet; each has a test, skipped, that names the gap and holds the book's
-/// factors: the EQU combination of favourable and unfavourable parts (Figures 2.16, 2.22-2.24), an accompanying variable load
-/// only on the spans where it adds to the effect (Figures 2.10-2.13), permanent actions at γG,inf under a variable lead
-/// (Figure 2.14) and the quasi-permanent load on the span that deflects most (Figures 2.19, 2.20).
+/// Two things the book draws are not what Lapin makes yet; each has a test, skipped, that names the gap and holds the book's
+/// factors: permanent actions at γG,inf under a variable lead (Figure 2.14) and the quasi-permanent load on the span that
+/// deflects most (Figures 2.19, 2.20). The equilibrium (EQU) combinations are made when the project asks for them
+/// (<c>equilibrium</c>), in the kind <c>equ</c>.
 /// </para>
 /// </summary>
 public class Ec2WorkedExamplesCcipLoadingTests
@@ -43,13 +43,14 @@ public class Ec2WorkedExamplesCcipLoadingTests
     /// <summary>The book's permanent line load of the continuous beam, 2.12.1 (p. 27): kN/m.</summary>
     const double Gk = 51.0;
 
-    static Fixture Project(string set = "en", string? expression = null, double? xi = null, JsonObject? psi = null)
+    static Fixture Project(string set = "en", string? expression = null, double? xi = null, JsonObject? psi = null, bool equilibrium = false)
     {
         var f = LoadCaseTests.F();
         var o = new JsonObject { ["set"] = set };
         if (expression != null) o["expression"] = expression;
         if (xi != null) o["xi"] = xi;
         if (psi != null) o["psi"] = psi;
+        if (equilibrium) o["equilibrium"] = true;
         f.Run("analysis.setCombinationOptions", o);
         return f;
     }
@@ -237,8 +238,8 @@ public class Ec2WorkedExamplesCcipLoadingTests
         var f = MixedUse();
 
         // Figure 2.10, maximum moment in span AB (p. 29): gG gk = 63.8 (1.25 × 51), the leading office load on AB alone
-        // γQ qk1 = 1.5 × 15 = 22.5 and the accompanying shopping load on CD, ψ0 γQ qk2 = 0.7 × 1.5 × 24 = 25.2. Lapin's
-        // arrangement of the office as leader on its alternate span AB also loads the shopping on DE (gap, skipped below).
+        // γQ qk1 = 1.5 × 15 = 22.5 and the accompanying shopping load on CD, ψ0 γQ qk2 = 0.7 × 1.5 × 24 = 25.2. The same
+        // arrangement of the office also comes with the shopping on both its spans (the next test takes CD alone).
         var ab = Find(f, [("G1", Xi610b), ("Q1:AB", 1.5), ("Q2:CD", 1.05), ("Q2:DE", 1.05)]);
         Assert.Equal(22.5, ab.Factors["Q1:AB"] * 15, 6);
         Assert.Equal(25.2, ab.Factors["Q2:CD"] * 24, 6);
@@ -259,11 +260,16 @@ public class Ec2WorkedExamplesCcipLoadingTests
         Assert.Equal(36.0, d.Factors["Q2:DE"] * 24, 6);
     }
 
-    [Fact(Skip = "Gap: Lapin loads an accompanying case on every one of its zones at ψ0; the book loads it only on the span that adds to the effect (Figure 2.10 the shopping on CD alone, not DE; Figures 2.12 and 2.13 none), as EN 1990 6.4.3.2 counts only the unfavourable part of an accompanying action.")]
+    /// <summary>An accompanying action counts where it is unfavourable alone (EN 1990 6.4.3.2): the spans, or none.</summary>
+    [Fact]
     public void Section_2_12_2_Figure_2_10_loads_the_accompanying_shopping_on_span_CD_alone()
     {
         var f = MixedUse();
+        // Figure 2.10: the shopping on CD, not on DE.
         Find(f, [("G1", Xi610b), ("Q1:AB", 1.5), ("Q2:CD", 1.05)]);
+        // Figures 2.12 and 2.13, maximum moments at supports B and D: the leader alone.
+        Find(f, [("G1", Xi610b), ("Q1:AB", 1.5), ("Q1:BC", 1.5)]);
+        Find(f, [("G1", Xi610b), ("Q2:CD", 1.5), ("Q2:DE", 1.5)]);
     }
 
     [Fact(Skip = "Gap: Lapin's ultimate combinations with a variable lead carry the permanent actions at γG,sup on every span; the book's Figure 2.14 (pp. 29-30) checks curtailment and hogging in span CD with all spans at γG,inf = 1.0 (51 kN/m), as EC2 2.4.3(2) allows either on all spans.")]
@@ -321,17 +327,22 @@ public class Ec2WorkedExamplesCcipLoadingTests
         FindOfKind(f, "sls-quasi", [("G1", 1.0), ("G2", 1.0), ("Q-B:AB", 0.3)]);
     }
 
-    [Fact(Skip = "Gap: Lapin makes no equilibrium (EQU) combination: its permanent actions take γG,sup 1.35 under a variable lead and γG,inf only with the wind. The book's Figure 2.16 (p. 31, EC0 Table A1.2(A)) splits the permanent action by place, γG,inf 0.9 where it stabilises (gk on AB), γG,sup 1.1 where it does not (gk on BC, P), 1.5 qk on BC and none on AB; the Código Estructural (Anejo 18, 6.4.3.1(4), p. 98252) asks for the same split into two actions.")]
+    /// <summary>
+    /// Figure 2.16 (p. 31, EN 1990 Table A1.2(A)): the permanent action split by place, γG,inf 0.9 where it stabilises (gk on
+    /// AB), γG,sup 1.1 where it does not (gk on BC, P), 1.5 qk on BC and none on AB; the Código Estructural (Anejo 18,
+    /// 6.4.3.1(4), p. 98252) asks for the same split into two actions.
+    /// </summary>
+    [Fact]
     public void Section_2_12_3_Figure_2_16_the_EQU_combination_for_the_maximum_uplift_at_A_splits_the_permanent_action()
     {
-        var f = Project();
+        var f = Project(equilibrium: true);
         Line(f, Case(f, "Gs", Perm), 0, 6, 12);
         Line(f, Case(f, "Gd", Perm), 6, 8, 12);
         Point(f, Case(f, "P", Perm), 8, 30);
         var q = Case(f, "Q-B", Var, "B", "AB", "BC");
         Line(f, q, 0, 6, 5, "AB");
         Line(f, q, 6, 8, 5, "BC");
-        Find(f, [("Gs", 0.9), ("Gd", 1.1), ("P", 1.1), ("Q-B:BC", 1.5)]);
+        FindOfKind(f, "equ", [("Gs", 0.9), ("Gd", 1.1), ("P", 1.1), ("Q-B:BC", 1.5)]);
     }
 
     // ── 2.12.4 Overall stability, EQU (pp. 33-34) ──
@@ -386,13 +397,14 @@ public class Ec2WorkedExamplesCcipLoadingTests
         Find(f, [("G1", 1.35), ("W", 1.5), ("Q-B", 1.05)]);
     }
 
-    [Fact(Skip = "Gap: Lapin makes no equilibrium (EQU) combination. The book's Figures 2.22-2.24 (pp. 33-34, EC0 Table A1.2(A)) take each floor's permanent action twice, 0.9 gk where it stabilises and 1.1 gk where it overturns, with the leading variable action at 1.5; Lapin's permanent actions are one action at γG,sup 1.35 under a variable lead.")]
+    /// <summary>Figures 2.22-2.24 (pp. 33-34): 0.9 gk where it stabilises and 1.1 gk where it overturns, the leading variable action at 1.5.</summary>
+    [Fact]
     public void Section_2_12_4_Figure_2_22_the_EQU_combination_takes_the_permanent_action_at_0_9_and_1_1()
     {
-        var f = Project();
+        var f = Project(equilibrium: true);
         Point(f, Case(f, "Gk-fav", Perm), 0, 100);
         Point(f, Case(f, "Gk-unfav", Perm), 0, 100);
         Point(f, Case(f, "Q-B", Var, "B"), 0, 30);
-        Find(f, [("Gk-fav", 0.9), ("Gk-unfav", 1.1), ("Q-B", 1.5)]);
+        FindOfKind(f, "equ", [("Gk-fav", 0.9), ("Gk-unfav", 1.1), ("Q-B", 1.5)]);
     }
 }

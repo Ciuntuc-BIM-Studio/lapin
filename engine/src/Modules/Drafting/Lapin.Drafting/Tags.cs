@@ -212,6 +212,7 @@ public static class Tags
     {
         var own = tag.NumOrNull("rotation") ?? 0;
         var align = tag.Attrs["align"] is JsonValue v && v.TryGetValue<bool>(out var on) && on;
+        if (!align && own == 0 && c.LabelAxis != 0) return c.LabelAxis;
         return Turn.Readable(own + (align ? DirectionOf(c, e) ?? 0 : 0));
     }
 
@@ -281,7 +282,8 @@ public static class Tags
 
     /// <summary>A tag as its type draws it: a build-up, a symbol, an elbow or a box.</summary>
     /// <param name="reads">The model the element's fields are read from: a linked element's source (null: the view's).</param>
-    static ViewMark Mark(ViewContext c, Entity t, Entity? e, TagType? type, IModelView? reads = null)
+    /// <param name="nudge">How far its box is moved from its point, a levelled label parted from another (decision 4830; zero: none).</param>
+    static ViewMark Mark(ViewContext c, Entity t, Entity? e, TagType? type, IModelView? reads = null, Vec2 nudge = default)
     {
         var p = Dimensions.ParamsOf(t);
         if (type != null && p["textStyle"] == null) p["textStyle"] = type.TextStyle;
@@ -295,7 +297,7 @@ public static class Tags
         // A text tag (issue #92) writes its own words in the type's box or shoulder, never a build-up's layers or a symbol's fields.
         var free = FreeText(t) != null;
         if (type is { Shape: "buildup" } && !free) return BuildupTags.Mark(c, t, e, type, style, follow);
-        var at = Followed(Pt(t.Attrs["at"])) ?? default;
+        var at = (Followed(Pt(t.Attrs["at"])) ?? default) + nudge;
         var angle = AngleOf(c, t, e);
         var rad = angle * Math.PI / 180;
         // A tag of a part (decision 736): its fields read first, its leader to the part; a part gone leaves it red as an element gone does.
@@ -328,12 +330,21 @@ public static class Tags
             AngleData(em.Data, t, e, c, head, (lines.Count * TagLeaders.Pitch * style.Height * c.Mm + 2 * style.Height * c.Mm) / 2 + 1.5 * style.Height * c.Mm);
             if (leaderOn && to is { } p0) em.Snaps.Add(p0);
             em.Snaps.Add(at);
+            // Levelled (forum topic 641): its text and shoulder (its pick box) a label the plan may nudge (decision 4830), its knee
+            // moved and its leader drawn again from there to the same end.
+            if (c.LabelAxis != 0 && Math.Abs(angle - c.LabelAxis) < 1e-9 && !TagRules.Off(t) && em.Lines.Where(l => l.Layer == "PICK").Take(4).Select(l => l.A).ToList() is { Count: 4 } pick)
+                em.Label = new LabelSpot(pick, t.Bool(LabelNudges.ByHandKey), by => Mark(c, t, e, type, reads, nudge + by));
             return em;
         }
         // The leader: to the spot it was pointed at, else the middle of what the element draws here; through its elbow.
         var end = Followed(Pt(t.Attrs["end"])) ?? (e != null ? Aim(e) : null);
         var elbow = Followed(Pt(t.Attrs["elbow"]));
-        var mk = Box(t.Id, lines, style, c.Mm, at, leaderOn ? end : null, elbow, t.Attrs["end"] is JsonArray || elbow != null, color, rad, t.Str("frame") == "circle");
+        var circle = t.Str("frame") == "circle";
+        var mk = Box(t.Id, lines, style, c.Mm, at, leaderOn ? end : null, elbow, t.Attrs["end"] is JsonArray || elbow != null, color, rad, circle);
+        // Levelled in a plan that adjusts its annotations (forum topic 641): a label the plan may nudge clear of others (decision
+        // 4830), its box moved and its leader drawn again from there to the same end.
+        if (c.LabelAxis != 0 && Math.Abs(angle - c.LabelAxis) < 1e-9 && !TagRules.Off(t))
+            mk.Label = new LabelSpot(mk.Lines.Take(circle ? 40 : 4).Select(l => l.A).ToList(), t.Bool(LabelNudges.ByHandKey), by => Mark(c, t, e, type, reads, nudge + by));
         mk.Data!["of"] = e?.Id;
         if (seen != null) { mk.Data["material"] = seen; mk.Data["materialKey"] = MaterialKeys.KeyOf(c.Model, seen); }
         AngleData(mk.Data, t, e, c, at, (lines.Count * 1.5 * style.Height * c.Mm + 0.5 * style.Height * c.Mm) / 2 + 1.5 * style.Height * c.Mm);
@@ -497,6 +508,8 @@ public static class Tags
                     if (a[key] is null) { if (key == "at") throw new CommandException("A tag stays somewhere."); attrs.Remove(key); continue; }
                     attrs[key] = J(Pt(a[key]) ?? throw new CommandException("A point is two numbers."));
                 }
+                // Its head moved: the user's place from now on, never nudged by a levelled plan (decision 4830).
+                if (a.ContainsKey("at")) attrs[LabelNudges.ByHandKey] = true;
                 if (a.ContainsKey("leader"))
                 {
                     if (a["leader"] is JsonValue lv && lv.TryGetValue<bool>(out var on)) { if (on) attrs.Remove("leader"); else attrs["leader"] = false; }

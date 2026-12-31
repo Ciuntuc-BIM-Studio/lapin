@@ -40,15 +40,26 @@ public static class RoomBounds
     /// option, docs/plan-design-options.md): the main model and that option's elements, with the other sets' primaries; from none,
     /// the main model and every set's primary option.
     /// </summary>
-    public static FreeSpace? Of(IModelView m, IServices services, string storeyId, string? option = null) =>
-        m.Get(storeyId) is { Class: IfcClass.BuildingStorey } storey
-            ? (option == null ? Cache : OptionCaches.GetOrAdd(option, _ => new())).Get(storey, m, t => Solve(t, services, storey, option)) : null;
+    /// <remarks>
+    /// <paramref name="height"/>: the plane over the storey, for a room placed in a plan region cut at a height of its own (forum
+    /// topic 635, decision 4781: a mezzanine's room found among the walls the region cuts); null: <see cref="Height"/>.
+    /// </remarks>
+    public static FreeSpace? Of(IModelView m, IServices services, string storeyId, string? option = null, double? height = null)
+    {
+        if (m.Get(storeyId) is not { Class: IfcClass.BuildingStorey } storey) return null;
+        var at = Plane(height);
+        var cache = option == null && at == null ? Cache : OptionCaches.GetOrAdd(at == null ? option! : $"{option}\u0001{at.Value.ToString("R", System.Globalization.CultureInfo.InvariantCulture)}", _ => new());
+        return cache.Get(storey, m, t => Solve(t, services, storey, option, at ?? Height));
+    }
 
-    static FreeSpace Solve(IModelView m, IServices services, Entity storey, string? option)
+    /// <summary>A room's own plane over its storey, when it is not the usual one (to the millimetre); null for <see cref="Height"/>.</summary>
+    public static double? Plane(double? height) => height is { } h && double.IsFinite(h) && Math.Abs(h - Height) > 5e-4 ? Math.Round(h, 4) : null;
+
+    static FreeSpace Solve(IModelView m, IServices services, Entity storey, string? option, double height)
     {
         // What a design option keeps out (another option of a set, or a set's option that is not its primary).
         var options = DesignOptions.Any(m);
-        var z = storey.Num("elevation") + Height;
+        var z = storey.Num("elevation") + height;
         var frame = new ViewFrame(new Vec3(0, 0, z), new Vec3(1, 0, 0), new Vec3(0, 1, 0), -Vec3.UnitZ);
         var cutters = services.Get<ICutters>();
         var paths = services.Get<IPathElements>();
@@ -170,9 +181,9 @@ public static class RoomBounds
         ArcFit.Fit(outline, Curves(m, services));
 
     /// <summary>The region round <paramref name="p"/> on the storey, or why there is none.</summary>
-    public static (FreeRegion? Region, string? Problem) At(IModelView m, IServices services, string storeyId, Vec2 p, string? option = null)
+    public static (FreeRegion? Region, string? Problem) At(IModelView m, IServices services, string storeyId, Vec2 p, string? option = null, double? height = null)
     {
-        var space = Of(m, services, storeyId, option);
+        var space = Of(m, services, storeyId, option, height);
         if (space == null) return (null, "The room's storey is gone.");
         if (space.InMaterial(p)) return (null, "That point is inside a wall or a column: click inside the room.");
         // Made exact on the room separation lines: the rooms on either side meet on the line (forum topic 80).

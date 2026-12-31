@@ -168,9 +168,8 @@ public static class Sunshades
     public static double BoxInWall(IModelView m, Entity fill)
     {
         var h = 0.0;
-        foreach (var e in m.OfClass(Class))
+        foreach (var e in On(m, fill))
         {
-            if (e.Str("host") != fill.Id) continue;
             var s = SpecOf(m, e);
             if (s.Kind.Key == Shutter && s.Str("position") == "monoblock") h = Math.Max(h, s.Num("boxHeight"));
         }
@@ -194,9 +193,8 @@ public static class Sunshades
     public static Openings.Monoblock? MonoblockOf(IModelView m, Entity fill)
     {
         Openings.Monoblock? best = null;
-        foreach (var e in m.OfClass(Class))
+        foreach (var e in On(m, fill))
         {
-            if (e.Str("host") != fill.Id) continue;
             var s = SpecOf(m, e);
             if (s.Kind.Key != Shutter || s.Str("position") != "monoblock") continue;
             var bh = s.Num("boxHeight");
@@ -208,7 +206,15 @@ public static class Sunshades
 
     /// <summary>The roller shutter on a door or window, if any (the first).</summary>
     public static Entity? ShutterOn(IModelView m, Entity fill) =>
-        m.OfClass(Class).FirstOrDefault(e => e.Str("host") == fill.Id && SpecOf(m, e).Kind.Key == Shutter);
+        On(m, fill).FirstOrDefault(e => SpecOf(m, e).Kind.Key == Shutter);
+
+    static readonly string[] Classes = [Class];
+
+    /// <summary>
+    /// The shading devices on a door or window, in the document's order: read from the store's index of what is hosted on it, so a
+    /// build reads only them, never every device of the model, and is built again only when one of its own changes (audit E13).
+    /// </summary>
+    public static IReadOnlyList<Entity> On(IModelView m, Entity fill) => HostedReads.On(m, fill.Id, Classes);
 
     /// <summary>A roller shutter's curtain: its top (under its box when the box is in the reveal), its width between the rails.</summary>
     public static (double Top, double Width) CurtainOf(ShadeSpec s, ShadeFrame f) =>
@@ -959,6 +965,7 @@ public static class Sunshades
         ], "#8f9aa5"));
         r.Class(new(TypeClass, "Sunshade type", [], "#8f9aa5", Kind: "type"));
         r.Geometry(Class, (e, m, _) => Geometry(e, m));
+        r.Service<IDeletionFollowers>(new HostsGoing());
         r.Quantities(Class, (e, g, m) => Quantities(e, g, m));
         r.Catalog("sunshadeKinds", Catalog());
         r.Catalog("sunshadeStyles", StylesCatalog());
@@ -1016,13 +1023,8 @@ public static class Sunshades
             return null;
         });
 
-        r.Command("duplicateSunshadeType", "Duplicate sunshade type", (ctx, a) =>
-        {
-            var type = RequireType(ctx.Model, (string?)a["id"]);
-            var copy = new Entity(ctx.NewId(), TypeClass, ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : Unique(ctx.Model, type.Name + " copy"), type.CloneAttrs(), type.PredefinedType);
-            ctx.Add(copy);
-            return new JsonObject { ["id"] = copy.Id };
-        });
+        // Its old name, kept for one release (the command triage of 24.12.2026): every type is copied by types.duplicate.
+        r.Alias("duplicateSunshadeType", "types.duplicate");
 
         r.Command("setSunshadeType", "Change type", (ctx, a) =>
         {
@@ -1123,6 +1125,7 @@ public static class Sunshades
         });
 
         // The noon helper: {id} → the projection for full shade at noon on 21 June (and the sun then).
+        // catalogue description: The projection a sunshade needs for full shade at noon on 21 June, and the sun then: {id}. Nothing changes; architecture.shadeAtNoon sets it.
         r.Query("noonShade", (q, a) => NoonShade(q.Model, q.Model.Get((string?)a["id"] ?? "") is { Class: Class } e ? e : throw new CommandException("Pick a sunshade.")));
         // ... and set as the sunshades' own projection, rounded up to the centimetre: {ids} → {results: [{id, depth}]}.
         r.Command("shadeAtNoon", "Full shade at noon", (ctx, a) =>
@@ -1163,6 +1166,28 @@ public static class Sunshades
             if (g != null) foreach (var (k, v) in g) if (kind.Params.Any(p => p.Key == k)) spec[k] = v?.DeepClone();
             return Preview(new ShadeSpec(spec), Json.Number(a["length"]), Json.Number(a["height"]));
         });
+    }
+
+    /// <summary>
+    /// A sunshade on a door or window, or along a wall, goes with it in the delete's undo step (audit 28.12.2026): it stands
+    /// nowhere of its own, so left behind it built nothing and stayed in the model, the schedules and the IFC file naming an
+    /// element that is gone. Its host goes when it is deleted itself, or with its opening or its wall.
+    /// </summary>
+    sealed class HostsGoing : IDeletionFollowers
+    {
+        public void Deleting(ICommandContext ctx, IReadOnlySet<string> deleting)
+        {
+            var m = ctx.Model;
+            bool Going(Entity shade)
+            {
+                // As FrameOf reads where it stands: its door or window first, then its wall.
+                if (shade.Str("host") is not { } hostId) return shade.Str("wall") is { } wallId && deleting.Contains(wallId);
+                if (deleting.Contains(hostId)) return true;
+                if (Openings.OpeningOf(m, hostId) is not { } opening) return false;
+                return deleting.Contains(opening.Id) || Openings.WallOf(m, opening.Id) is { } wall && deleting.Contains(wall.Id);
+            }
+            foreach (var shade in m.OfClass(Class).Where(x => !deleting.Contains(x.Id) && Going(x)).ToList()) ctx.Remove(shade.Id);
+        }
     }
 
     /// <summary>

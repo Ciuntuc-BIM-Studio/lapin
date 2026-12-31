@@ -32,9 +32,12 @@ namespace Lapin.Model;
 /// Its <see cref="DeclaredSd"/> (m): a declared water vapour diffusion-equivalent air layer thickness sd of the product at its thickness
 /// (a vapour control layer, a membrane), which wins over μ·d in the Glaser check (issue #262's remaining point); a membrane of no
 /// thickness can carry it. Written in IFC as Lapin_LayerThermal.EquivalentAirLayerThickness. Null: μ·d (as before).
+/// <see cref="Wraps"/> (a wall's layer; GitHub #333, decision 4740, Revit's "Wraps"): whether the layer turns a free end shaped
+/// <c>wrap</c> or <c>return</c>; when any layer of a set is marked, those ends turn the marked layers of their face(s), from the face
+/// inwards, and no others. Null: no (every set before turns as its end shape alone says).
 /// </summary>
 public sealed record MaterialLayer(string Material, double Thickness, bool Core = false, string? Name = null, double? From = null, double? To = null, List<LayerPart>? Parts = null, int? Priority = null, string? Note = null,
-    string? Category = null, bool? ExtendDown = null, bool? ExtendUp = null, JsonObject? Graphics = null, LayerBridge? Bridge = null, double? ThermalResistance = null, double? DeclaredSd = null);
+    string? Category = null, bool? ExtendDown = null, bool? ExtendUp = null, JsonObject? Graphics = null, LayerBridge? Bridge = null, double? ThermalResistance = null, double? DeclaredSd = null, bool? Wraps = null);
 
 /// <summary>
 /// The studs bridging a layer (forum topic 412): their material (an IfcMaterial id), their width and centre-to-centre spacing (m), from

@@ -87,6 +87,8 @@ public sealed class CoreModule : ILapinModule
         ProjectFonts.Register(r);
         // Light fixtures, lamps and glowing materials as lights (docs/plan-render.md, S2).
         Lighting.Lights.Register(r);
+        // A material on one part of an element (forum topic 660): a lamp's bulb that lights, laid over its built parts.
+        PartMaterials.Register(r);
         Views.Register(r);
         // Tag by Category (decision 1189): the modules' taggers, one call.
         TagByCategory.Register(r);
@@ -113,6 +115,8 @@ public sealed class CoreModule : ILapinModule
         r.Service<IProjectUpgrade>(new SitePlans.KeysUpgrade());
         // A value in a standard set's property IFC 4 does not define (Pset_RoofCommon's areas, Pset_ChimneyCommon's AcousticRating) moves to Lapin_Parameters.
         r.Service<IProjectUpgrade>(new PsetNotIfc4Upgrade());
+        // A project saved before textures followed hatch origins keeps its textures where they lay (forum topic 660, decision 5080).
+        r.Service<IProjectUpgrade>(new TextureMaps.HatchUpgrade());
         // References move, turn, mirror, copy and rise like any element (decision 448).
         var references = new ReferencePlacement();
         r.Service<IElementPlacement>(references);
@@ -123,6 +127,7 @@ public sealed class CoreModule : ILapinModule
         r.Service<IDeletion>(fills);
         // Sections and elevations moved in plan: a section with its cut, an elevation's marker alone (decision 460).
         r.Service<IElementPlacement>(new ViewMarkerPlacement());
+        r.Service<IElementPlacement>(new CameraPlacement());
         GraphicsSets.Register(r);
         ViewFilters.Register(r);
         BrowserSets.Register(r);
@@ -131,6 +136,8 @@ public sealed class CoreModule : ILapinModule
         ViewLinework.Register(r);
         Location.Register(r);
         DisplayQuality.Register(r);
+        // Photographed texture sets for the materials without their own, on in a new project (forum topic 660, decision 5083).
+        PhotoTextures.Register(r);
         // Whether the IFC exports write an IfcOwnerHistory (forum topic 387, issue 138).
         IfcOwnerHistorySetting.Register(r);
         ColourPalette.Register(r);
@@ -139,6 +146,8 @@ public sealed class CoreModule : ILapinModule
         SkyScene.Register(r);
         // A 3D view's sun and render preset, the project's default day and hour (decisions 2630-2633).
         View3dLook.Register(r);
+        // What new elements take when nothing else is said ("★ Use for new", audit P13): a type, a style, a sheet's paper.
+        ToolDefaults.Register(r);
         // Where the sun is for the project's place (docs/plan-visualisation.md): the 3D view's sun, a sun study's.
         Sun.Register(r);
         // A view's sun shadows, drawn as filled areas under elevations, sections and site plans.
@@ -277,7 +286,24 @@ public sealed class CoreModule : ILapinModule
             if (Given(Json.Number(a["top"]), a["top"], "top") is { } top) attrs["height"] = TopToHeight(@base, top);
             else if (Given(Json.Number(a["height"]), a["height"], "height") is { } h) attrs["height"] = CheckHeight(h);
             else if (keepTop) attrs["height"] = TopToHeight(@base, oldTop);
+            // A level moved that would leave a wall or a column no height is refused, naming it (forum topic 404, decision 4983).
+            var collapsed = LevelMoves.Collapsed(ctx);
             ctx.Replace(s.With(name: (string?)a["name"], attrs: attrs));
+            LevelMoves.Refuse(ctx, collapsed);
+            return null;
+        });
+
+        // A level moved (forum topic 404, plan-direct-editing T2, decision 4983): {id, elevation | by (m), shift?: true}. Its marker's
+        // number typed in a section or an elevation, or a temporary distance to the level below or above. What stands on it goes with
+        // it, the storey under it keeps its top on it, walls and columns going up to it stretch or shrink (LevelMoves); the others stay
+        // where they are (its own top kept on the level above), or with shift the levels above move with it. Refused past a neighbour,
+        // or when a wall or a column would have no height. One undo step.
+        r.Command("storey.moveLevel", "Move level", (ctx, a) =>
+        {
+            var s = Spatial.Require(ctx.Model, (string?)a["id"], IfcClass.BuildingStorey);
+            var to = Given(Json.Number(a["elevation"]), a["elevation"], "elevation")
+                ?? (Given(Json.Number(a["by"]), a["by"], "elevation") is { } by ? s.Num("elevation") + by : throw new CommandException("Give the level's new elevation, or how far it moves."));
+            LevelMoves.Move(ctx, s, CheckLevel(to), a["shift"] is JsonValue sv && sv.TryGetValue<bool>(out var shift) && shift);
             return null;
         });
 
@@ -530,8 +556,14 @@ public sealed class CoreModule : ILapinModule
         // Move, copy, rotate or mirror elements and annotations in plan (one undo step); a copy returns the new ids.
         // Several commands as one edit (one undo step): a grip shared by two walls moves both ends; each step keeps its own rules.
         // `label` names the step ("Facades" for a script's batch; Session.LabelOf), else it is "Edit".
+        // catalogue description: Several commands run in order as one edit, one undo step: if any step fails, none of them is kept.
         r.Command("edit.batch", "Edit", (ctx, a) =>
         {
+            // catalogue steps: The commands in order, each {"command": "<module>.<name>", "args": {…}} (args as that command takes them; none: {}),
+            // catalogue steps: e.g. [{"command": "architecture.addWall", "args": {"x1": 0, "y1": 0, "x2": 5, "y2": 0}}, {"command": "element.rename", "args": {…}}].
+            // catalogue steps: A step sees what the steps before it made; a batch cannot hold another batch.
+            // catalogue label: The undo step's name ("Edit" when absent).
+            // catalogue returns: the steps' results, in the order of the steps (null for a step that returns nothing)
             var catalog = ctx.Services as ModuleCatalog ?? throw new CommandException("No commands to batch here.");
             if (a["steps"] is not JsonArray steps || steps.Count == 0) throw new CommandException("A batch needs its steps.");
             if (a["label"] is { } label && (label is not JsonValue lv || !lv.TryGetValue<string>(out _))) throw new CommandException("A batch's label is a text.");
@@ -708,12 +740,31 @@ public sealed class CoreModule : ILapinModule
             // What is pinned stays (decision 449).
             Pins.Refuse(ids.Concat(groups).Select(id => ctx.Model.Get(id)).OfType<Entity>());
             var groupsTouched = groups.Concat(ids.Select(id => Groups.Of(ctx.Model, id)?.Id).OfType<string>()).Distinct().ToList();
+            // A storey goes with its plan's own: the views saved of it and what is drawn on them (lines, texts, dimensions), which
+            // nothing could show, pick or delete once it is gone (audit 24.12.2026, E7). A site plan it hosted moves to the storey
+            // a site plan stands on among those left.
+            ids = WithStoreyPlans(ctx, ids);
             // What a module's elements still use stays (an entourage kind with figures, its picture), whatever the order asked.
             var deleting = ids.ToHashSet();
             // A view on a sheet stays until it is taken off the sheet (forum topic 207): the whole deletion is refused, one step.
             Sheets.RefuseDeletingPlaced(ctx.Model, deleting);
             foreach (var id in deleting)
                 if (ctx.Model.Get(id) is { } x) foreach (var d in ctx.Services.All<IDeletion>()) d.Check(ctx.Model, x, deleting);
+            // The doors and windows in a referenced wall's openings (an imported wall's, ReferenceFills) go with it, as a native
+            // wall's do, and the result says so (report #384: they went silently); with keepHosted they stay, references filling nothing.
+            // catalogue keepHosted: true: the doors and windows in an imported (reference) wall's openings stay when it is deleted, free references filling nothing; by default they go with it and the result lists them (alsoDeleted).
+            var keepHosted = a["keepHosted"] is JsonValue kh && kh.TryGetValue<bool>(out var keep) && keep;
+            var hostedGoing = new List<string>();
+            foreach (var id in deleting)
+            {
+                if (ctx.Model.Get(id) is not { } host || !StoredBodies.Has(host)) continue;
+                var fillers = ReferenceFills.Fillers(host).Distinct().Where(x => !deleting.Contains(x) && ctx.Model.Get(x) is { } door && StoredBodies.Has(door)).ToList();
+                if (fillers.Count == 0) continue;
+                if (!keepHosted) { hostedGoing.AddRange(fillers); continue; }
+                var now = host;
+                foreach (var filler in fillers) if (ReferenceFills.Without(now, filler) is { } attrs) { now = now.With(attrs: attrs); }
+                if (!ReferenceEquals(now, host)) ctx.Replace(now);
+            }
             // What names the elements going (a room's finish, a bar's host) is put right while they are all still there.
             foreach (var f in ctx.Services.All<IDeletionFollowers>()) f.Deleting(ctx, deleting);
             var bodies = new HashSet<string>();
@@ -749,8 +800,54 @@ public sealed class CoreModule : ILapinModule
             }
             foreach (var g in groups) if (ctx.Model.Get(g) is { } x && !Groups.KeptForAbsent(ctx, x)) ctx.Remove(g);
             Groups.DropEmpty(ctx, groupsTouched);
-            return null;
+            // catalogue returns: null, or {alsoDeleted: [ids], warning} when doors or windows in a deleted imported wall's openings went with it (keepHosted: true keeps them)
+            var also = hostedGoing.Distinct().Where(x => ctx.Model.Get(x) == null).ToList();
+            if (also.Count == 0) return null;
+            return new JsonObject
+            {
+                ["alsoDeleted"] = new JsonArray([.. also.Select(x => (JsonNode)x)]),
+                ["warning"] = $"{also.Count} door(s) or window(s) in the deleted wall's openings were deleted with it; delete with keepHosted: true to keep them.",
+            };
         });
+    }
+
+    /// <summary>
+    /// The ids to delete, with each storey's plan views (those saved of it, <c>storeyId</c>) and what is drawn on its plan
+    /// (<c>viewId</c> <c>plan:&lt;storey&gt;</c> or one of those views); a site plan it hosts moves to <see cref="SitePlans.Host"/>
+    /// of the storeys left instead. A storey that still has elements on it is refused later, as before.
+    /// </summary>
+    static List<string> WithStoreyPlans(ICommandContext ctx, List<string> ids)
+    {
+        var storeys = ids.Where(id => ctx.Model.Get(id) is { Class: IfcClass.BuildingStorey }).ToHashSet();
+        if (storeys.Count == 0) return ids;
+        var views = new HashSet<string>(storeys.Select(s => StoreyPlans.Prefix + s));
+        var sites = new List<Entity>();
+        foreach (var v in ctx.Model.OfClass(Views.Class))
+            if (v.Str("storeyId") is { } sid && storeys.Contains(sid))
+            {
+                if (SitePlans.Of(v) != null) sites.Add(v);
+                else views.Add(v.Id);
+            }
+        if (sites.Count > 0)
+        {
+            var left = Spatial.Storeys(ctx.Model).Where(s => !storeys.Contains(s.Id)).ToList();
+            var host = left.OrderBy(s => Math.Abs(s.Num("elevation"))).ThenBy(s => s.Num("elevation")).FirstOrDefault();
+            foreach (var v in sites)
+            {
+                if (host == null) { views.Add(v.Id); continue; }
+                var attrs = v.CloneAttrs();
+                attrs["storeyId"] = host.Id;
+                ctx.Replace(v.With(attrs: attrs));
+            }
+        }
+        var more = new List<string>();
+        foreach (var e in ctx.Model.Entities)
+            if (views.Contains(e.Id) || e.Str("viewId") is { } on && views.Contains(on)) more.Add(e.Id);
+        if (more.Count == 0) return ids;
+        var all = ids.ToHashSet();
+        var extra = more.Where(all.Add).ToList();
+        Pins.Refuse(extra.Select(ctx.Model.Get).OfType<Entity>());
+        return [.. ids, .. extra];
     }
 }
 
@@ -912,9 +1009,12 @@ public static class ElementTransform
             if (Math.Abs(levelRise) <= 1e-9) throw new CommandException("A level moves up or down only: drag it or move it in a section or an elevation, or type its elevation in Properties.");
         }
         var raisedLevels = new HashSet<string>();
-        if (!copy && Math.Abs(levelRise) > 1e-9)
+        IReadOnlySet<string>? collapsedBefore = null;
+        if (!copy && Math.Abs(levelRise) > 1e-9 && levels.Count > 0)
         {
             Pins.Refuse(levels);
+            collapsedBefore = LevelMoves.Collapsed(ctx);
+            var was = levels.ToDictionary(s => s.Id, s => s.Num("elevation"));
             foreach (var s in levels)
             {
                 var attrs = s.CloneAttrs();
@@ -922,6 +1022,8 @@ public static class ElementTransform
                 ctx.Replace(s.With(attrs: attrs));
                 raisedLevels.Add(s.Id);
             }
+            // The storey under a level moved keeps its top on it (forum topic 404, decision 4983), so what goes up to that top follows.
+            LevelMoves.FollowBelow(ctx, was, levelRise);
         }
         // What a module places in a host (a door in its opening, the opening in its wall) is not moved on its own like the rest.
         var hosting = ctx.Services.All<IHostedPlacement>().ToList();
@@ -1019,6 +1121,8 @@ public static class ElementTransform
             Arrays.Carried(ctx, inModel ?? t, copiedAll.Keys.ToHashSet(), copiedAll);
         }
         else Arrays.Carried(ctx, inModel ?? t, entities.Select(e => e.Id).Concat(groups).ToHashSet(), null);
+        // A level moved that would leave a wall or a column no height is refused, naming it (decision 4983).
+        if (collapsedBefore != null) LevelMoves.Refuse(ctx, collapsedBefore);
         return new Result(made, copies, twins) { Kept = kept, Moved = copy ? [] : entities.Select(e => e.Id).ToList() };
     }
 
@@ -1104,8 +1208,13 @@ public static class Spatial
     public static Entity? ParentOf(IModelView m, string id) =>
         StoreyOf(m, id) ?? m.RelatingOf(id, IfcClass.RelAggregates);
 
+    /// <summary>
+    /// The element <paramref name="id"/> names, of <paramref name="ifcClass"/>: refused as <see cref="Refusal.NotFound"/> when the
+    /// model does not hold it, <see cref="Refusal.WrongKind"/> when it is of another class (the detail as it always said).
+    /// </summary>
     public static Entity Require(IModelView m, string? id, string ifcClass) =>
-        id != null && m.Get(id) is { } e && e.Class == ifcClass ? e : throw new CommandException($"There is no {ifcClass} {id}.");
+        id != null && m.Get(id) is { } e ? e.Class == ifcClass ? e : throw Refusal.NotOfKind(e, ifcClass, $"There is no {ifcClass} {id}.")
+            : throw Refusal.Gone(id, ifcClass);
 
     /// <summary>The project, site and building, made when the model has none yet.</summary>
     public static Entity EnsureBuilding(IEdit edit) => EnsureBuilding(edit, null);
@@ -1120,7 +1229,7 @@ public static class Spatial
         var project = Project(edit.Model);
         if (project == null)
         {
-            project = new Entity(IdOf(edit, seed?.Project.Id), IfcClass.Project, seed?.Project.Name ?? "Project", new JsonObject { ["lengthUnit"] = "METRE", [ViewDetail.RevKey] = 1, [MaterialHatchUpgrade.RevKey] = MaterialHatchUpgrade.Rev, [ViewFilterUpgrade.RevKey] = ViewFilterUpgrade.Rev, [ViewStyles.StructureRevKey] = ViewStyles.StructureRev, [ViewStyles.FloorHatchRevKey] = ViewStyles.FloorHatchRev, [ViewStyles.FurnitureMaskRevKey] = ViewStyles.FurnitureMaskRev, [MaterialStandards.LookRevKey] = MaterialStandards.LookRev, [ProjectRevs.CurtainKeysKey] = ProjectRevs.CurtainKeys, [ProjectRevs.LoftMatchKey] = ProjectRevs.LoftMatch, [ProjectRevs.DimRulesKey] = ProjectRevs.DimRules, [ProjectRevs.PartCutsKey] = ProjectRevs.PartCuts });
+            project = new Entity(IdOf(edit, seed?.Project.Id), IfcClass.Project, seed?.Project.Name ?? "Project", new JsonObject { ["lengthUnit"] = "METRE", [ViewDetail.RevKey] = 1, [MaterialHatchUpgrade.RevKey] = MaterialHatchUpgrade.Rev, [ViewFilterUpgrade.RevKey] = ViewFilterUpgrade.Rev, [ViewStyles.StructureRevKey] = ViewStyles.StructureRev, [ViewStyles.FloorHatchRevKey] = ViewStyles.FloorHatchRev, [ViewStyles.FurnitureMaskRevKey] = ViewStyles.FurnitureMaskRev, [MaterialStandards.LookRevKey] = MaterialStandards.LookRev, [ProjectRevs.CurtainKeysKey] = ProjectRevs.CurtainKeys, [ProjectRevs.LoftMatchKey] = ProjectRevs.LoftMatch, [ProjectRevs.DimRulesKey] = ProjectRevs.DimRules, [ProjectRevs.PartCutsKey] = ProjectRevs.PartCuts, [ProjectRevs.TextureHatchKey] = ProjectRevs.TextureHatch, [PhotoTextures.Key] = true });
             edit.Add(project);
         }
         var site = edit.Model.OfClass(IfcClass.Site).FirstOrDefault();
@@ -1356,6 +1465,14 @@ public static class Fields
             {
                 var c = (string?)value;
                 return c != null && (f.Choices ?? []).Contains(c) ? c : throw new CommandException($"{f.Label} must be one of {string.Join(", ", f.Choices ?? [])}.");
+            }
+            // Where an element's top goes (a column's top level, decision 4980): "above" (the storey above) or a storey of the project; null (removed) is unconnected.
+            case "storeyTop":
+            {
+                var t = value is JsonValue tv && tv.TryGetValue<string>(out var top) ? top : null;
+                if (t == "above") return t;
+                return t != null && (model == null || model.Get(t) is { Class: IfcClass.BuildingStorey }) ? t
+                    : throw new CommandException($"{f.Label} is the storey above, a storey of the project, or unconnected.");
             }
             case "color":
             {

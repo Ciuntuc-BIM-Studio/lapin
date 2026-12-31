@@ -187,5 +187,6 @@ public class RoofCutoutThroughTests
     }
 
     const int GoldenParts = 119;
-    const double GoldenVolume = 28.77144423134991, GoldenNet = 341.7913593602584, GoldenRafters = 419.0252213165012;
+    // The volume less the hip rafters' feet drawn back inside the eaves' corners (decision 4656; it was 28.77144423134991).
+    const double GoldenVolume = 28.763857751227256, GoldenNet = 341.7913593602584, GoldenRafters = 419.0252213165012;
 }

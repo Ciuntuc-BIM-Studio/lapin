@@ -60,6 +60,14 @@ On a **plan** the outline is the member seen from above: its width is the flange
 
 **Steel → Steel types** lists the project's member types with their weight per metre, and makes new ones: a profile from the catalogue (IPE, HEA, HEB, UPN, L, **RHS**, **CHS** and the generic cold-formed **C**, **Z** and **Σ**) or a hollow or cold-formed section **of its own dimensions** (depth, width, thickness, lips). The new type can be a member type, or a **beam type** or **column type** of the structure, so the Beam and Column tools place steel too. A click on a type in the list makes it the one Member places.
 
+The pencil beside a member type changes it: its profile, from the catalogue or of its own dimensions, and its name; its members follow, and a type named after its section takes the new one's name. **Change type** applies it, one step to undo.
+
+![A member type changed in Steel types: its profile and name, Change type](shots/steel-type-change.webp)
+
+A member whose section is an angle, a channel or a cold-formed C, Z or Σ has **Flipped** in its Properties: **Flip section** mirrors the section across its up so it faces the other way, and again back; for every member of the selection, one step.
+
+![An angle's Flipped row and Flip section in its Properties](shots/steel-flip-properties.webp)
+
 ![The Steel types dialog](shots/steel-types.webp)
 
 Any other profile comes from the libraries: **From a profile library…** searches them all (see [Profile libraries](profiles.md)).
@@ -121,6 +129,10 @@ Select a connection to see it in Properties: the members it joins, every paramet
 ![A connection in Properties](shots/steel-nodes-props.webp)
 
 Members drawn by hand get their connections from **Steel → Find connections**: a base under each vertical member, an eaves where a member is fitted to a column, a gable post's where a post is fitted under a member, an apex where two members are mitred with each other, a splice where two run in line end to end; for the selected members, or the whole model when nothing is selected. **Steel → Steel parts** makes the schedule of the connections' plates, bolts, anchors and welds. Deleting a connection gives its members their ends back; deleting a member takes its connections with it; **Delete hall** in the configurator takes the hall away with its members, connections and grid, in one step.
+
+**Steel → Connection…** makes one connection of the kind you choose on the members selected, where Find connections makes none or another one is wanted (a cleat, a gusset plate, a fly brace): select first the member the others come to (the column of an eaves, the rafter of a fly brace), then the others; a column base takes its column alone. Lapin works out which end of each member it joins from where they lie, sets them back as the connection needs, and selects it. One step to undo.
+
+![Connection…: the kind of connection asked for the members selected](shots/steel-connection-ask.webp)
 
 ## Secondary steel
 

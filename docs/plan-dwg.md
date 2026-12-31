@@ -207,7 +207,7 @@ Stage 1 of (b), run on branch `spike/dwg-reader`. **The gate is passed**: on 101
     - Every other type, proxies and custom objects, is counted by name in `DwgResult.Skipped` and left out.
   - It returns the same `DxfDocument` as `DxfReader`. `DwgReader.Load` also gives the counts (model space by type and by layer, skipped by type, objects unread, CRC and checksum mismatches).
 - `DxfReader.MText` now calls `DxfReader.MTextRecords`, which the DWG reader shares, so an MTEXT gives the same lines from either file. DXF behaviour is unchanged: the 70 DXF tests pass, and so does the whole engine suite (6 426 tests).
-- Nothing is wired yet: `DxfReader.Kind` still refuses a DWG, and no command or dialog reads one.
+- Wired on 24.12.2026 (audit A2.1): see the end of this file.
 - Tests: `engine/tests/Lapin.Engine.Tests/DwgReaderTests.cs`, 16 cases.
   - The worked examples of chapter 2 (BS, BL, MC, MS, handles).
   - The mask sequence, the CRCs and the decompressor.
@@ -427,3 +427,11 @@ That is about 5–6 weeks, against the 7–10 weeks estimated in §6 for (b). Th
   2. Then R2000.
   3. Then R2007 last.
 - Keep the oracle as a dev-only check. Add a few real DWGs from users through an environment variable, never committed.
+
+
+## Stage 2, part 1: wired (24.12.2026, audit of 24.12.2026 A2.1)
+
+- The reader moved into its own assembly, `engine/src/Platform/Lapin.Dwg` (namespace unchanged), referenced by `Lapin.Platform`; `Lapin.Drawing` lets it see `DxfReader.MTextRecords`. In the browser it is interpreted and loaded at start (`INTERPRETED` in `scripts/build-web.mjs`), not a lazy part (compiled code names its results). Not measured in a web build here: the wasm-tools workload is not installed on this Mac.
+- `DrawingFiles.Read` (Lapin.Platform) sends a DWG to it and anything else to `DxfReader`; `DxfImport.Load` (import and dxfInfo), `DxfXrefs` (links) and `ProfileLibraries.DxfLoops` use it. `DxfDocument` gained `Format` ("DXF" or "DWG") and `LeftOut` (what the reader counted and did not bring in), which `dxfInfo` lists as unsupported and the import says in a note.
+- The interface: File → Import DXF or DWG…, Link DXF or DWG…, the dialog named Import DWG / Link DWG with the format in its File row; the FAQ answer updated. Docs: `docs/dxf-import.md` (DWG), the user guide's import page (EN, RO) with the scene `dwg-step-import`.
+- Still to do from the table above: HATCH, DIMENSION, ELLIPSE, SPLINE, ATTRIB, POLYLINE 2D/3D, SOLID, LEADER; 3DFACE; R2000/R14 and R2007; hardening on users' drawings.

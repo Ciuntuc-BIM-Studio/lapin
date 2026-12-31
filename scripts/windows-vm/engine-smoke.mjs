@@ -2,12 +2,15 @@
 // wall, a window in it (its opening is a boolean: manifold's Windows library), a slab, the plan drawn, then
 // the project saved and the IFC and GLB exports. Fails on the first thing that does not work.
 //   node engine-smoke.mjs <port> [<where to save, on the engine's machine>]
+import { createRouter } from '../lapin-rpc.mjs';
 const port = Number(process.argv[2] ?? 47899);
 const savePath = process.argv[3] ?? 'C:\\Users\\lapin\\lapin-smoke.lapin';
 const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`); ws.binaryType = 'arraybuffer';
-let id = 0; const pending = new Map(); const dec = new TextDecoder();
-ws.onmessage = (ev) => { const buf = new Uint8Array(ev.data); const n = new DataView(buf.buffer).getUint32(4, true); const h = JSON.parse(dec.decode(buf.subarray(8, 8 + n)).trim()); if (h.id != null && pending.has(h.id)) { const { res, rej } = pending.get(h.id); pending.delete(h.id); h.error ? rej(new Error(h.error)) : res(h.result); } };
-const call = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, { res, rej }); ws.send(JSON.stringify({ id: i, method, params })); });
+const dec = new TextDecoder();
+// A snapshot of a big model comes in parts, joined by the router (forum topic 666).
+const router = createRouter((id, method, params) => ws.send(JSON.stringify({ id, method, params })));
+ws.onmessage = (ev) => { const buf = new Uint8Array(ev.data); const n = new DataView(buf.buffer).getUint32(4, true); router.onMessage(JSON.parse(dec.decode(buf.subarray(8, 8 + n)).trim())); };
+const call = (method, params = {}) => router.call(method, params);
 const ex = (command, args) => call('doc.execute', { command, args });
 await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error(`no engine on port ${port}`)); });
 const step = async (label, f) => { const t = Date.now(); const r = await f(); console.log(`▸ ${label} (${Date.now() - t} ms)${r ? `: ${r}` : ''}`); };

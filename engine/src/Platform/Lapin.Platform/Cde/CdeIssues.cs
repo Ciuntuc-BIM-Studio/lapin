@@ -46,7 +46,8 @@ public static class CdeIssues
     /// again, P01 → P02) keeps its number and names the first record of the series (<see cref="Of"/>, kept as <c>issueId</c>), whose id
     /// is the issue's GlobalId on a CDE server (the issue tag's <c>issue</c>, a submission's <c>issueId</c>).
     /// </summary>
-    public sealed record Issue(string Id, int Number, string Name, string At, string Revision, string Status, string Container, string? Folder, string? Note, IReadOnlyList<IssuedFile> Files, int? Version, string? Of = null)
+    /// <remarks><see cref="Code"/>: the revision as typed when it is written from its date (<c>{revision.date:yyMMdd}</c>, forum topic 662), <see cref="Revision"/> then what it wrote that day.</remarks>
+    public sealed record Issue(string Id, int Number, string Name, string At, string Revision, string Status, string Container, string? Folder, string? Note, IReadOnlyList<IssuedFile> Files, int? Version, string? Of = null, string? Code = null)
     {
         /// <summary>The issue this record is a revision of: its first record's id (this one's for a first issue).</summary>
         public string IssueId => Of ?? Id;
@@ -54,7 +55,7 @@ public static class CdeIssues
         public JsonObject ToJson() => new()
         {
             ["id"] = Id, ["number"] = Number, ["name"] = Name, ["at"] = At, ["revision"] = Revision, ["status"] = Status, ["container"] = Container,
-            ["folder"] = Folder, ["note"] = Note, ["version"] = Version, ["issueId"] = IssueId,
+            ["folder"] = Folder, ["note"] = Note, ["version"] = Version, ["issueId"] = IssueId, ["revisionCode"] = Code,
             ["files"] = new JsonArray(Files.Select(f => (JsonNode)f.ToJson()).ToArray()),
         };
 
@@ -71,7 +72,7 @@ public static class CdeIssues
 
     public static Issue Read(Entity e) => new(e.Id, (int)e.Num("number"), e.Name, e.Str("at") ?? "", e.Str("revision") ?? "", e.Str("status") ?? "", e.Str("container") ?? "",
         e.Str("folder"), e.Str("note"), e.Attrs["files"] is JsonArray a ? a.Select(IssuedFile.From).OfType<IssuedFile>().ToList() : [], e.NumOrNull("version") is { } v ? (int)v : null,
-        e.Str("issueId") is { Length: > 0 } of && of != e.Id ? of : null);
+        e.Str("issueId") is { Length: > 0 } of && of != e.Id ? of : null, e.Str("revisionCode") is { Length: > 0 } code ? code : null);
 
     /// <summary>The project's issues in the order they were made (a new revision of an earlier issue comes after the issues made between).</summary>
     public static List<Issue> All(IModelView m) => m.OfClass(Class).Select(Read).OrderBy(i => i.At, StringComparer.Ordinal).ThenBy(i => i.Number).ToList();
@@ -86,7 +87,7 @@ public static class CdeIssues
 
         public JsonObject ToJson() => new()
         {
-            ["number"] = Number, ["issueId"] = IssueId, ["name"] = Name, ["lastRevision"] = LastRevision, ["lastId"] = Last.Id, ["container"] = Last.Container, ["status"] = Last.Status,
+            ["number"] = Number, ["issueId"] = IssueId, ["name"] = Name, ["lastRevision"] = LastRevision, ["revisionCode"] = Last.Code, ["lastId"] = Last.Id, ["container"] = Last.Container, ["status"] = Last.Status,
             ["revisions"] = new JsonArray([.. Revisions.Select(r => (JsonNode)r.Revision)]),
             ["documents"] = new JsonArray([.. Last.DocumentKeys.Select(k => (JsonNode)k)]),
         };
@@ -124,13 +125,22 @@ public static class CdeIssues
         All(m).Select(i => i.Revision).Where(r => r.Length > 0).Aggregate((string?)null, (best, r) => best == null || CdeRevisions.Compare(r, best) > 0 ? r : best);
 
     /// <summary>
+    /// The revision a new issue is offered (of <paramref name="of"/>, else of the project): the one after the last, or, when the last
+    /// was written from its date, the same field again (<c>{revision.date:yyMMdd}</c>, forum topic 662).
+    /// </summary>
+    public static string NextRevision(IModelView m, Series? of = null) =>
+        (of?.Last ?? All(m).LastOrDefault())?.Code is { } code ? code : CdeRevisions.Next(of?.LastRevision ?? LastRevision(m));
+
+    /// <summary>
     /// Records an issue: the entity, and each printed sheet's title block given
     /// the issue's revision and status (its revision table lists the issue).
     /// </summary>
     /// <param name="of">A new revision of this earlier issue (any of its records' ids, or its GlobalId): its number is kept, and the revision must come after its last.</param>
-    public static Entity Record(ICommandContext ctx, string name, string revision, string status, string container, string? folder, string? note, IReadOnlyList<IssuedFile> files, int? version, string? of = null)
+    /// <param name="code">The revision as typed when it is written from its date (<c>{revision.date:yyMMdd}</c>); <paramref name="revision"/> is then what it wrote, kept on the record, the sheets keeping the field.</param>
+    public static Entity Record(ICommandContext ctx, string name, string revision, string status, string container, string? folder, string? note, IReadOnlyList<IssuedFile> files, int? version, string? of = null, string? code = null)
     {
-        if (!CdeRevisions.IsRevision(revision)) throw new CommandException("A revision is P01, P02… (preliminary) or C01, C02… (contractual).");
+        if (code is { Length: > 0 } && !CdeRevisions.IsDated(code)) code = null;
+        if (!CdeRevisions.IsRevision(revision) && !(code != null && CdeRevisions.IsCode(revision))) throw new CommandException(RevisionRule);
         if (!CdeRevisions.IsStatus(status)) throw new CommandException("A status code is S0–S7, A1–A9, B1–B9 or CR.");
         if (!CdeRevisions.Containers.Contains(container)) throw new CommandException($"The container is one of {string.Join(", ", CdeRevisions.Containers)}.");
         var series = of is { Length: > 0 } ? CheckRevision(ctx.Model, of, revision) : null;
@@ -144,6 +154,7 @@ public static class CdeIssues
         if (note is { Length: > 0 }) attrs["note"] = note;
         if (version is { } v) attrs["version"] = v;
         if (series != null) attrs["issueId"] = series.IssueId;
+        if (code != null) attrs["revisionCode"] = code;
         var issue = new Entity(ctx.NewId(), Class, name is { Length: > 0 } ? name : series?.Name ?? $"Issue {number}", attrs);
         ctx.Add(issue);
         foreach (var sheetId in files.Where(f => f.SheetId != null).Select(f => f.SheetId!).Distinct())
@@ -151,7 +162,7 @@ public static class CdeIssues
             if (ctx.Model.Get(sheetId) is not { Class: Sheets.Class } sheet) continue;
             var sa = sheet.CloneAttrs();
             var tb = sa["titleBlock"] as JsonObject ?? new JsonObject();
-            tb["revision"] = revision;
+            tb["revision"] = code ?? revision;
             tb["status"] = status;
             sa["titleBlock"] = tb;
             ctx.Replace(sheet.With(attrs: sa));
@@ -168,10 +179,15 @@ public static class CdeIssues
         return issue;
     }
 
+    /// <summary>What a revision is: ISO 19650's, or a code written from its date.</summary>
+    public const string RevisionRule = "A revision is P01, P02… (preliminary), C01, C02… (contractual), or written from its date ({revision.date:yyMMdd}) as letters, digits, dots and dashes.";
+
     /// <summary>The issue a new revision is of, checked: it exists, and <paramref name="revision"/> comes after its last revision.</summary>
     public static Series CheckRevision(IModelView m, string of, string revision)
     {
         var series = SeriesOf(m, of) ?? throw new CommandException("There is no such issue to issue a new revision of.");
+        if (CdeRevisions.Compare(revision, series.LastRevision) <= 0 && !CdeRevisions.IsRevision(revision))
+            throw new CommandException($"Issue {series.Number} is at {series.LastRevision} already: its new revision comes after it (a later date, or another code).");
         if (CdeRevisions.Compare(revision, series.LastRevision) <= 0)
             throw new CommandException($"Issue {series.Number} is at {series.LastRevision} already: its new revision comes after it ({CdeRevisions.Next(series.LastRevision)}, or C01 once contractual).");
         return series;

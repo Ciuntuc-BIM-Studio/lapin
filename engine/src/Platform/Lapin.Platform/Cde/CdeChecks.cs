@@ -150,7 +150,7 @@ public static class CdeChecks
             foreach (var s in c.Sheets)
             {
                 if (CdeIssues.LastOf(c.Model, s.Id) is not { } last || last.File.DrawingHash == null) continue;
-                var revision = c.Revision ?? CdeCheckContext.Field(s, "revision");
+                var revision = c.Revision ?? TitleBlocks.CurrentRevision(c.Query.Model, s);
                 if (revision != last.Issue.Revision) continue;
                 if (c.DrawingHash(s) != last.File.DrawingHash)
                     o.Add(new CdeFinding("revisionUnchanged", CdeFinding.Block, $"Sheet {SheetLabel(s)} changed since it went out as {last.Issue.Revision} ({last.Issue.Name}) but is still {revision}.", SheetId: s.Id));

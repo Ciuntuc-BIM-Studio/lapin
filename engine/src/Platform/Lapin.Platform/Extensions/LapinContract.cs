@@ -11,8 +11,8 @@ namespace Lapin.Platform;
 public static partial class LapinContract
 {
     public const int Major = 1;
-    /// <summary>1.1: <see cref="IModuleRegistry.HostOnly"/> (decision 952). 1.2: <see cref="ExtensionTools"/>, an extension's own programs (decision 1011); <see cref="IKeyedService"/> and Lapin.Mesh's 3D formats (<c>MeshExportHooks</c>, decision 1009). 1.3: <see cref="ClassDescriptor.PlanBySymbol"/>, a class plans draw by its symbols whatever its height. 1.4: <see cref="GeometryPart.Ifc"/>, a part's own IFC class when its element is written over its parts (decision 1137).</summary>
-    public const int Minor = 4;
+    /// <summary>1.1: <see cref="IModuleRegistry.HostOnly"/> (decision 952). 1.2: <see cref="ExtensionTools"/>, an extension's own programs (decision 1011); <see cref="IKeyedService"/> and Lapin.Mesh's 3D formats (<c>MeshExportHooks</c>, decision 1009). 1.3: <see cref="ClassDescriptor.PlanBySymbol"/>, a class plans draw by its symbols whatever its height. 1.4: <see cref="GeometryPart.Ifc"/>, a part's own IFC class when its element is written over its parts (decision 1137). 1.5: <see cref="IPartImports"/>, part types and their placed parts brought in by an extension (a placed part's tilt with them), and Lapin.Ifc's <c>StepProducts.Read</c>, a STEP file read by Lapin's STEP import as data (decisions 5015–5016).</summary>
+    public const int Minor = 5;
 
     /// <summary>"1.0": what <c>extensions.modules</c> tells the interface.</summary>
     public static string Version => $"{Major}.{Minor}";

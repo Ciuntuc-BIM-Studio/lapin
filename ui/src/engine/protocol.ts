@@ -121,6 +121,11 @@ export interface RenderInstance {
    * render), per part of the mesh, in the mesh's own coordinates; null (or a null entry): the mesh part's own edges.
    */
   edges?: (Float32Array | null)[] | null;
+  /**
+   * A copy's own texture coordinates (metres, the box in the world) per part of the mesh, for a part whose texture lies in the world
+   * as its wall's does (a reveal: GitHub #340, decision 4743); null (or a null entry): the mesh part's, in its own frame.
+   */
+  uvs?: (Float32Array | null)[] | null;
 }
 
 /** A mesh many elements are drawn with, in its own coordinates; `box`: min x y z, max x y z. */
@@ -130,7 +135,16 @@ export interface DocState {
   canUndo: boolean; canRedo: boolean;
   undoLabel: string | null; redoLabel: string | null;
   dirty: boolean; path: string | null; nodeCount: number; edgeCount: number;
+  /** The caller's last step when Adjust last operation can do it again with other values (docs/plan-adjust-last.md); absent or null otherwise. */
+  adjust?: AdjustState | null;
 }
+
+/** One value Adjust last operation offers: the argument's name, its kind (lengths in metres, angles in degrees), its value (a vector's numbers), its bounds. */
+/** `choice`: one of `options` (what several regions become, R1), its index the value. */
+export interface AdjustValue { name: string; kind: 'length' | 'angle' | 'count' | 'factor' | 'vector' | 'choice'; value: number[]; min?: number | null; max?: number | null; options?: string[] | null }
+
+/** The last step Adjust last operation offers: its command, undo label, sequence number (new at each adjustment), values, and the ids it touched or was given (empty: too many). */
+export interface AdjustState { command: string; label: string; seq: number; params: AdjustValue[]; ids: string[] }
 
 export interface Diff {
   version: number;
@@ -149,8 +163,10 @@ export interface Diff {
 
 export interface FieldDescriptor {
   key: string; label: string;
-  kind: 'number' | 'length' | 'angle' | 'text' | 'bool' | 'choice' | 'ref' | 'color' | 'table' | 'material' | 'materialRef';
+  kind: 'number' | 'length' | 'angle' | 'text' | 'bool' | 'choice' | 'ref' | 'color' | 'table' | 'material' | 'materialRef' | 'storeyTop';
   min?: number | null; max?: number | null; choices?: string[] | null; readOnly?: boolean;
+  /** An angle that is a slope (a roof's pitch, forum topic 646): kept in degrees, typed in the project's slope input unit. */
+  slope?: boolean;
   /**
    * When the field applies (decision 333): alternatives, any one holding shows it, each attributes and the values they may
    * have, all holding ("!x" excludes x; a missing attribute is ""). None: always.

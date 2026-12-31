@@ -184,9 +184,9 @@ function RepeatView({ node, editor, getPos }: NodeViewProps) {
         {n != null && n >= 0 && <span className="doc-band-count">{n === 1 ? t('1 item') : `${n} ${t('items')}`}</span>}
         {n != null && n > 1 && (
           <span className="doc-band-step" title={t('The item shown while editing')}>
-            <button type="button" className="icon" data-field="doc-repeat-prev" disabled={pick <= 0} onMouseDown={(e) => e.preventDefault()} onClick={step(-1)}><ChevronLeft size={12} /></button>
+            <button type="button" className="icon" data-field="doc-repeat-prev" aria-label="Previous" title="Previous" disabled={pick <= 0} onMouseDown={(e) => e.preventDefault()} onClick={step(-1)}><ChevronLeft size={12} /></button>
             <span>{Math.min(pick, n - 1) + 1}/{n}</span>
-            <button type="button" className="icon" data-field="doc-repeat-next" disabled={pick >= n - 1} onMouseDown={(e) => e.preventDefault()} onClick={step(1)}><ChevronRight size={12} /></button>
+            <button type="button" className="icon" data-field="doc-repeat-next" aria-label="Next" title="Next" disabled={pick >= n - 1} onMouseDown={(e) => e.preventDefault()} onClick={step(1)}><ChevronRight size={12} /></button>
           </span>
         )}
         {n === -1 && <span className="doc-band-count warn">{t('Not in this project')}</span>}

@@ -13,6 +13,7 @@ import { setPrefs, usePrefs } from '../app/prefs';
 import { engine, engineInBrowser, useSession } from '../engine/session';
 import { enter, newProject, pickFile, pickPath, projectTitle, saveFile, toBase64 } from '../engine/files';
 import { deleteTemplate, importTemplate, templateAdditions, refreshTemplates, renameTemplate, saveAsTemplate, startFromTemplate, startFromTemplateFile, templateData, useTemplates, type TemplateInfo } from '../engine/templates';
+import { DialogFooter } from './Dialog';
 
 const FILTERS = [{ name: 'Lapin project or template', extensions: ['lapin'] }];
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -60,10 +61,10 @@ export function SaveTemplateDialog() {
   };
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Save as template" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div className="dialog" data-testid="save-template" style={{ width: 460 }}>
+      <div data-enter="own" className="dialog" data-testid="save-template" style={{ width: 460 }}>
         <header className="dialog-head">
           <span className="panel-title">Save as template</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <p className="small">{KEEPS}</p>
@@ -77,10 +78,9 @@ export function SaveTemplateDialog() {
           ))}
           <p className="muted small">{engineInBrowser ? 'Kept in this browser. Export it from File → New from template… to keep a file.' : 'Kept on this computer, in your Lapin folder. Export it to share it with an office.'}</p>
         </div>
-        <footer className="dialog-foot"><span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" data-field="template-save" disabled={!name.trim() || busy} onClick={() => void save()}>Save</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: 'Save', 'data-field': 'template-save', disabled: !name.trim() || busy, onClick: () => void save() }} />
       </div>
     </div>
   );
@@ -122,9 +122,9 @@ function Row({ t, isDefault }: { t: TemplateInfo; isDefault: boolean }) {
         <span className="muted small" data-no-i18n>{when(t.at)} · {size(t.size)}</span>
       </span>
       <button type="button" className="btn primary" onClick={() => void startWith(() => startFromTemplate(t.id))}>New project</button>
-      <button type="button" className="icon" title="Rename" onClick={() => void rename()}><Pencil size={14} /></button>
-      <button type="button" className="icon" title="Export as a .lapin file" onClick={() => void exportIt()}><Download size={14} /></button>
-      <button type="button" className="icon" title="Delete" onClick={() => void remove()}><Trash2 size={14} /></button>
+      <button type="button" className="icon" title="Rename" aria-label="Rename" onClick={() => void rename()}><Pencil size={14} /></button>
+      <button type="button" className="icon" title="Export as a .lapin file" aria-label="Export as a .lapin file" onClick={() => void exportIt()}><Download size={14} /></button>
+      <button type="button" className="icon" title="Delete" aria-label="Delete" onClick={() => void remove()}><Trash2 size={14} /></button>
     </div>
   );
 }
@@ -171,10 +171,10 @@ export function ProjectTemplatesDialog() {
   };
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Project templates" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div className="dialog" data-testid="project-templates" style={{ width: 700 }}>
+      <div data-enter="own" className="dialog" data-testid="project-templates" style={{ width: 700 }}>
         <header className="dialog-head">
           <span className="panel-title">Project templates</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <p className="small">{KEEPS}</p>
@@ -190,13 +190,13 @@ export function ProjectTemplatesDialog() {
           {list.map((t) => <Row key={t.id} t={t} isDefault={isDefault(t.id)} />)}
           {read && list.length === 0 && <p className="muted small">None yet: set up a project, then File → Save as template…</p>}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <button type="button" className="btn" onClick={() => void importIt()}><FileUp size={14} />Import…</button>
           <button type="button" className="btn" title="A new project from a template or project file, without keeping it here" onClick={() => void fromFile()}><FilePlus2 size={14} />New from a file…</button>
           <span className="grow" />
           <button type="button" className="btn" disabled={!useSession.getState().doc} onClick={() => useUi.setState({ dialog: 'saveTemplate' })}>Save as template…</button>
           <button type="button" className="btn primary" onClick={close}>Done</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

@@ -29,6 +29,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     readonly Dictionary<string, (string Id, string Version)> _extensions = new(StringComparer.Ordinal);
     readonly HashSet<string> _extensionModules = new(StringComparer.Ordinal);
     readonly Dictionary<string, string> _hostOnly = new(StringComparer.Ordinal);
+    readonly Dictionary<string, string> _aliases = new(StringComparer.Ordinal);
 
     public IReadOnlyList<ILapinModule> Modules => _modules;
     readonly Dictionary<string, double> _registerMs = new(StringComparer.Ordinal);
@@ -41,6 +42,15 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
     /// <summary>Every query's full name ("schedule.csv").</summary>
     public IEnumerable<string> QueryNames => _queries.Keys;
     public IReadOnlyDictionary<string, JsonNode> Catalogs => _catalogs;
+
+    /// <summary>
+    /// The old names kept for one release (<see cref="IModuleRegistry.Alias"/>): each with the command or query it forwards to.
+    /// They run as the target does; the catalogue lists them as deprecated and the graphs' node list leaves them out.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> Aliases => _aliases;
+
+    /// <summary>What a deprecated name forwards to; null for every other name.</summary>
+    public string? AliasOf(string? name) => name != null && _aliases.TryGetValue(name, out var t) ? t : null;
 
     /// <summary>The names and namespaces (ending in ".") of queries and commands the modules keep to the host (<see cref="IModuleRegistry.HostOnly"/>), with the module that said so.</summary>
     public IReadOnlyDictionary<string, string> HostOnlyNames => _hostOnly;
@@ -639,6 +649,7 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
         public void Override(string command, CommandOverride handler) => Calls.Add(r => r.Override(command, handler));
         public void OverrideQuery(string query, QueryOverride handler) => Calls.Add(r => r.OverrideQuery(query, handler));
         public void HostOnly(string name) => Calls.Add(r => r.HostOnly(name));
+        public void Alias(string name, string target, Func<JsonObject, JsonObject>? map = null) => Calls.Add(r => r.Alias(name, target, map));
     }
 
     /// <summary>
@@ -749,6 +760,20 @@ public sealed class ModuleCatalog : IServices, ICutters, IPathElements, IGeometr
             // A namespace ("convergeifc.") is qualified as a name is: an extension's under its own id.
             var q = Qualified(name);
             Set(c._hostOnly, q, module);
+        }
+
+        public void Alias(string name, string target, Func<JsonObject, JsonObject>? map = null)
+        {
+            var q = Qualified(name);
+            if (c._commands.ContainsKey(q) || c._queries.ContainsKey(q)) throw new InvalidOperationException($"„{q}” is registered already: it cannot also be an alias.");
+            // The target looked up when the alias runs, so an override of it applies to the old name too.
+            JsonObject Args(JsonObject a) => map?.Invoke(a) ?? a;
+            if (c._commands.TryGetValue(target, out var t))
+                Set(c._commands, q, new CommandEntry(q, t.Label, module, (ctx, a) => c._commands[target].Handler(ctx, Args(a))));
+            else if (c._queries.ContainsKey(target))
+                Set(c._queries, q, (ctx, a) => c._queries[target](ctx, Args(a)));
+            else throw new InvalidOperationException($"„{module}” makes „{q}” an alias of „{target}”, which is not registered (yet): register the alias after it.");
+            Set(c._aliases, q, target);
         }
 
         InvalidOperationException NoOverride(string name) => new($"The extension „{module}” overrides „{name}”: extensions override nothing of other modules yet.");

@@ -31,7 +31,7 @@ export function CompareOptionsDialog() {
       <div className="dialog wide" data-testid="options-compare">
         <header className="dialog-head">
           <span className="panel-title">Compare options{data ? <span data-no-i18n> · {data.name}</span> : null}</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           {!data && <p className="muted">Working out the options…</p>}

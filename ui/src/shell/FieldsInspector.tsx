@@ -97,7 +97,7 @@ export function FieldsInspectorDialog() {
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog fields-inspector-dialog" role="dialog" aria-label="Parameters inspector" onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => { if (e.key === 'Escape') close(); }}>
-        <header className="dialog-head"><span className="panel-title">Parameters inspector{name ? <span className="muted small" data-no-i18n> · {name}</span> : null}</span><button type="button" className="icon" title="Close" onClick={close}><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Parameters inspector{name ? <span className="muted small" data-no-i18n> · {name}</span> : null}</span><button type="button" className="icon" title="Close" aria-label="Close" onClick={close}><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">What its tags, texts and formulas can read: click a field to copy it, then paste it into a tag, a title block or a formula.</p>
           {id ? <FieldsInspector id={id} /> : <p className="muted">Select an element first.</p>}

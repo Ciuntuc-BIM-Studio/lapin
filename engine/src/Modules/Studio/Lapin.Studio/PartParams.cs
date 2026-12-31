@@ -496,6 +496,10 @@ public static class PartParams
             foreach (var site in Sites(def))
                 if (Rename(site.Text, key, final) is var renamed && renamed != site.Text) site.Set(renamed);
             p["key"] = final;
+            // A dimension published from a master sketch keeps naming its parameter (stage R3).
+            foreach (var sk in PartSketches.SketchesOf(def).OfType<JsonObject>())
+                foreach (var pub in (sk["master"]?["publish"] as JsonArray ?? []).OfType<JsonObject>())
+                    if (((string?)pub["key"])?.Equals(key, StringComparison.OrdinalIgnoreCase) == true) pub["key"] = final;
             foreach (var z in (def["sizes"] as JsonArray ?? []).OfType<JsonObject>())
                 if (z["values"] is JsonObject had && had.Select(x => x.Key).FirstOrDefault(x => x.Equals(key, StringComparison.OrdinalIgnoreCase)) is { } hk)
                 {

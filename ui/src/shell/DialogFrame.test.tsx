@@ -2,7 +2,9 @@
 
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ActionBar, FrameGroup, FrameRow, FrameTabs } from './DialogFrame';
+import { ActionBar, DialogFrame, FrameGroup, FrameRow, FrameTabs } from './DialogFrame';
+import { Dialog } from './Dialog';
+import { InPanel } from './PinButton';
 
 describe('FrameTabs', () => {
   const tabs = [{ id: 'a', label: 'Geometry', content: <p>one</p> }, { id: 'b', label: 'Look', content: <p>two</p> }];
@@ -99,5 +101,23 @@ describe('the frame browser type list', () => {
     const { readFileSync } = await import('node:fs');
     const css = readFileSync(new URL('./dialogFrame.css', import.meta.url), 'utf8');
     expect(css).toMatch(/\.dframe-browser \.type-list \.tree-item > \.icon \{[^}]*margin-(?:left|inline-start): auto/);
+  });
+});
+
+describe('a dialog pinned as a panel (audit P23; audit 28.12.2026)', () => {
+  it('is a region of the dock, not a modal dialog: the keys stay the model\'s after a click on one of its buttons', () => {
+    // The keyboard layer (app/keys.ts, viewport/overlayKeys.ts) leaves every key pressed inside role="dialog" to the dialog: in the
+    // dock that took Undo, Delete and the tools' shortcuts away after a click on a tab or a button of the pinned panel.
+    const frame = <DialogFrame id="visibility" pin="visibility" title="Visibility / Graphics" onClose={() => undefined} centre={<p>rows</p>} />;
+    const modal = renderToStaticMarkup(frame);
+    expect(modal).toContain('role="dialog"');
+    expect(modal).toContain('aria-modal="true"');
+    const pinned = renderToStaticMarkup(<InPanel.Provider value>{frame}</InPanel.Provider>);
+    expect(pinned).not.toContain('role="dialog"');
+    expect(pinned).not.toContain('aria-modal');
+    expect(pinned).toContain('role="region"');
+    const old = renderToStaticMarkup(<InPanel.Provider value><Dialog title="Materials" onClose={() => undefined} resizable pin="materials">rows</Dialog></InPanel.Provider>);
+    expect(old).not.toContain('role="dialog"');
+    expect(old).not.toContain('aria-modal');
   });
 });

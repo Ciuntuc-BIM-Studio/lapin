@@ -23,6 +23,7 @@ import { createInterface } from 'node:readline';
 import { modelOf, previewSummary, overview, elements, aggregate, neighbors, path as modelPath, pick } from './lapin-mcp-model.mjs';
 import { embedSettings, ollamaEmbedder, buildIndex, hybridFind } from './lapin-mcp-embed.mjs';
 import { typedTools, profileOf, SMALL_KEEPS, SMALL_INSTRUCTIONS, SHORT, compact } from './lapin-mcp-tools.mjs';
+import { createRouter } from './lapin-rpc.mjs';
 import { buildGraph, find, line, signature, describeNode, related, closest } from './lapin-mcp-graph.mjs';
 
 const VERSION = '0.1.0';
@@ -136,8 +137,7 @@ const returnNotes = (args) => Object.fromEntries([...args].filter(([, d]) => d.r
 const withArgs = (args, name) => (args.get(name)?.keys.length ? `(${args.get(name).keys.join(', ')})` : '');
 
 let ws = null;
-let next = 1;
-const pending = new Map();
+const router = createRouter((id, method, params) => ws.send(JSON.stringify({ id, method, params })));
 
 async function connect() {
   if (ws && ws.readyState === WebSocket.OPEN) return ws;
@@ -146,29 +146,15 @@ async function connect() {
   ws = new WebSocket(`ws://127.0.0.1:${port}/ws`);
   ws.binaryType = 'arraybuffer';
   await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = () => reject(new Error(`Lapin's engine did not answer on port ${port}.`)); });
-  ws.onmessage = (ev) => {
-    const msg = decode(ev.data);
-    if (msg.event) return; // diffs are for the window
-    const p = pending.get(msg.id);
-    if (!p) return;
-    pending.delete(msg.id);
-    if (msg.error) p.reject(new Error(msg.error));
-    // A reply's warnings (a save that could not carry something over from the file it was read from, the recovery journal
-    // not written) to whoever asked for them; the result alone otherwise.
-    else p.resolve(p.full ? { result: msg.result, warnings: msg.warnings ?? [] } : msg.result);
-  };
-  ws.onclose = () => { ws = null; catalogue = null; graph = null; embedIndex = null; for (const p of pending.values()) p.reject(new Error('The engine closed.')); pending.clear(); };
+  ws.onmessage = (ev) => router.onMessage(decode(ev.data));
+  ws.onclose = () => { ws = null; catalogue = null; graph = null; embedIndex = null; router.closed(); };
   return ws;
 }
 
-/** One call; with `full`, its result and the reply's warnings: {result, warnings}. */
+/** One call; with `full`, its result and the reply's warnings: {result, warnings}. A snapshot comes whole (scripts/lapin-rpc.mjs). */
 async function call(method, params = {}, full = false) {
-  const sock = await connect();
-  const id = next++;
-  return new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject, full });
-    sock.send(JSON.stringify({ id, method, params }));
-  });
+  await connect();
+  return router.call(method, params, full);
 }
 
 // ─── A document's pictures as SVG (as ui/src/modules/core/documents/docModel.ts pensToSvg makes them) ──
@@ -259,6 +245,27 @@ async function exportJg({ path, units, storeys, kinds, allWalls, footings }) {
   return { path: file, bytes: bytes.length, report: r.report };
 }
 
+/** The project as IFC (report #384): the engine writes it to the path itself (project.exportIfc), with the export's options and its notes. */
+async function exportIfc({ path, schema, detail, geometry, phase, storeys }) {
+  if (typeof path !== 'string' || !path || !isAbsolute(path)) throw new Error('path must be an absolute file path, e.g. /Users/me/Desktop/house.ifc.');
+  const file = resolve(path);
+  mkdirSync(dirname(file), { recursive: true });
+  const args = { path: file, ...(schema ? { schema: String(schema).toUpperCase() } : {}), ...(detail ? { detail } : {}), ...(geometry ? { geometry } : {}), ...(phase ? { phase } : {}), ...(Array.isArray(storeys) ? { storeys } : {}) };
+  return { path: file, ...(await call('project.exportIfc', args)) };
+}
+
+/** A sheet or view as DXF (report #384): the engine's drawing (export.dxf), written to the path. */
+async function exportDxf({ id, path, profile, coords }) {
+  if (typeof id !== 'string' || !id) throw new Error('id is the sheet or view to write (lapin_query views.list or sheets.list).');
+  if (typeof path !== 'string' || !path || !isAbsolute(path)) throw new Error('path must be an absolute file path, e.g. /Users/me/Desktop/plan.dxf.');
+  const r = await call('export.dxf', { id, ...(profile ? { profile } : {}), ...(coords ? { coords } : {}) });
+  const bytes = Buffer.from(r.data, 'base64');
+  const file = resolve(path);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, bytes);
+  return { path: file, bytes: bytes.length };
+}
+
 /** The open project as lookups (docs/plan-mcp-small-models.md, S2): the snapshot read now, so an answer sees the last edit. */
 const modelNow = async () => modelOf(await call('doc.snapshot'));
 /** The quantity sets of the elements asked for, by id, 2,000 at a time. */
@@ -335,7 +342,10 @@ async function runCommand(command, args) {
     const { dryRun: _off, ...real } = args ?? {};
     const r = await call('doc.execute', { command, args: withoutEmpty(real) });
     return r;
-  } catch (e) { throw new Error(await hintFor(command, e instanceof Error ? e.message : String(e))); }
+  } catch (e) {
+    const code = e?.code ? ` [${e.code}]` : '';
+    throw new Error(await hintFor(command, (e instanceof Error ? e.message : String(e))) + code);
+  }
 }
 
 const TOOLS = [
@@ -525,6 +535,51 @@ const TOOLS = [
       required: ['path'],
     },
     run: exportJg,
+  },
+  {
+    name: 'lapin_convert_to_native',
+    description: "Make imported references native elements, as Modify → Convert to native does (one undo step): a wall with the doors and windows in its openings, a slab, a column recognised from its triangles where a module takes it, the rest made Studio solids unless editable is false. Returns what was recognised and what was made editable.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ids: { type: 'array', items: { type: 'string' }, description: 'The references to convert (with their doors and windows)' },
+        editable: { type: 'boolean', description: 'What no module recognises made a Studio solid (true by default)' },
+      },
+      required: ['ids'],
+    },
+    run: async ({ ids, editable }) => call('project.convertToNative', { ids, ...(editable === false ? { editable: false } : {}) }),
+  },
+  {
+    name: 'lapin_export_ifc',
+    description: "Write the project as IFC (IFC4 by default, or IFC4X3) to an absolute path on this computer, as File → Export → IFC does. Returns the export's counts and notes (what was left out or written differently).",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        path: { type: 'string', description: 'Absolute path of the .ifc file to write, e.g. /Users/me/Desktop/house.ifc' },
+        schema: { type: 'string', enum: ['IFC4', 'IFC4X3'] },
+        detail: { type: 'string', enum: ['group', 'simple'], description: "group (the default): a wall's layers and parts under it; simple: one body each" },
+        geometry: { type: 'string', enum: ['brep', 'faceset'] },
+        phase: { type: 'string', description: 'A phase id: only what stands in it (everything when absent)' },
+        storeys: { type: 'array', items: { type: 'string' }, description: 'Storey ids to write (all when absent)' },
+      },
+      required: ['path'],
+    },
+    run: exportIfc,
+  },
+  {
+    name: 'lapin_export_dxf',
+    description: 'Write a sheet or a view (a plan, section, elevation or drafting view) as DXF, the drawing the engine makes of it, to an absolute path on this computer.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'The sheet or view id' },
+        path: { type: 'string', description: 'Absolute path of the .dxf file to write, e.g. /Users/me/Desktop/plan.dxf' },
+        profile: { type: 'string', description: "A DXF export profile's name (its layer map, colours, hatches); the classic DXF when absent" },
+        coords: { type: 'string', enum: ['internal', 'map'], description: "A view's coordinates: the project's in millimetres (internal, the default) or the map's in metres, by the survey point (map)" },
+      },
+      required: ['id', 'path'],
+    },
+    run: exportDxf,
   },
   {
     name: 'lapin_save',

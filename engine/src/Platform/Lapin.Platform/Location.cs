@@ -174,6 +174,7 @@ public static class Location
             return o;
         });
         // A plan point in map coordinates and in longitude and latitude, or map coordinates in the plan ({x, y} or {e, n}).
+        // catalogue description: A plan point in map coordinates and in longitude and latitude ({x, y}), or map coordinates in the plan ({e, n}). Nothing changes.
         r.Query("project.geo", (q, a) =>
         {
             var m = q.Model;

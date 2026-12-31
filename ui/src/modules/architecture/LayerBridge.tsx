@@ -47,7 +47,7 @@ export function LayerBridgeRow({ value, framing, onChange }: {
       <span className="small" data-testid="layer-bridge-share">
         {share != null ? <><span>{t('Studs take')}</span> <strong>{fmtPercent(share)}</strong></> : <span className="muted">{t('Give the width and spacing, or the fraction')}</span>}
       </span>
-      {value && !framing && <button type="button" className="icon mini" title="No studs" onClick={() => onChange(null)}><X size={11} /></button>}
+      {value && !framing && <button type="button" className="icon mini" title="No studs" aria-label="No studs" onClick={() => onChange(null)}><X size={11} /></button>}
     </span>
   );
 }

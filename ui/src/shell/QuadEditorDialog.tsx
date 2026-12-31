@@ -18,6 +18,7 @@ import {
   addedFor, ALL_CLASSES, builtInRows, CLASS_LABELS, COMMON_CLASSES, levelOf, parentClass, withAdded, withLevel, withoutAdded, withoutClass, type QuadLevel, type QuadShown, type QuadTab,
 } from './quadSets';
 import { exportQuadSettings, importQuadSettings, keepQuadSettings, resetQuadSettings, saveQuadSettings, useQuadSettings, useQuadUser, type QuadWhere, type Seen } from './quadStore';
+import { DialogFooter } from './Dialog';
 
 const LEVELS: { value: QuadLevel; label: string }[] = [{ value: 0, label: 'Hidden' }, { value: 1, label: 'Level 1' }, { value: 2, label: 'Level 2' }, { value: 3, label: 'Level 3' }];
 
@@ -63,7 +64,7 @@ export function QuadEditorDialog() {
       <div className="dialog quad-editor-dialog" data-testid="quad-editor">
         <header className="dialog-head">
           <span className="panel-title">Quad editor</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <p className="muted small">Which commands each part of the Quad shows, for each class of element. Level 1 is what opens near the pointer; levels 2 and 3 come as the pointer stays or hovers (when the Quad opens in levels). Hidden takes a command out. Only your changes are saved; Reset returns to what the Quad showed before.</p>
@@ -108,15 +109,13 @@ export function QuadEditorDialog() {
           </div>
           {note && <p className="muted small" role="status">{note}</p>}
         </div>
-        <footer className="dialog-foot">
-          <button type="button" className="btn" data-field="quad-reset-class" onClick={() => saveQuadSettings(withoutClass(settings, type))}>Reset this class</button>
+        <DialogFooter mode="live" onClose={close} extra={<>
+<button type="button" className="btn" data-field="quad-reset-class" onClick={() => saveQuadSettings(withoutClass(settings, type))}>Reset this class</button>
           <button type="button" className="btn" data-field="quad-reset-all" onClick={resetQuadSettings}>Reset all</button>
           <button type="button" className="btn" onClick={exportFile}>Export…</button>
           <button type="button" className="btn" onClick={() => file.current?.click()}>Import…</button>
           <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => { void importFile(e.target.files?.[0]); e.target.value = ''; }} />
-          <span className="grow" />
-          <button type="button" className="btn primary" onClick={close}>Done</button>
-        </footer>
+</>} />
       </div>
     </div>
   );

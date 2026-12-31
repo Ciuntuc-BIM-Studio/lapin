@@ -163,11 +163,25 @@ public static class JoinerySymbols
         var z = cutZ ?? s.Height / 2;
         var boxes = Joinery.Boxes(s, open: openMode == "open");
         var o = new List<JStroke>();
+        // A window's frame across the cut (its jambs and mullions), for the glass line at LOD 200 to run from member to member.
+        List<(double A, double B)> frameSpans = !s.IsDoor && level <= PlanDetail.Medium
+            ? boxes.Where(b => b.Role == "frame" && b.Min.Z <= z && b.Max.Z >= z).SelectMany(b => JoineryShapes.Spans(b, z)).ToList() : [];
+        // A window's glass at LOD 300 and up (Akani, forum chat 18.12.2026): the glazing unit's two faces as two thin lines (one
+        // for a single pane), not a box closed at its ends, which at 1:100 filled in black.
+        var singlePane = GlazingBuildUp.Parse(s.Sash.Glazing) is { } gz ? gz.Panes.Count == 1 : s.Sash.GlassThickness <= 0.012;
         if (level <= PlanDetail.Coarse)
         {
             var frame = boxes.Where(b => b.Role == "frame" && b.Min.Z <= z && b.Max.Z >= z).ToList();
             var (fx0, fx1) = frame.Count > 0 ? (frame.Min(b => b.Min.X), frame.Max(b => b.Max.X)) : (-s.Width / 2, s.Width / 2);
-            if (openMode == "closed" || !Joinery.Normalised(s).Any(p => Joinery.IsDoorLeaf(p.Operation))) o.Add(Line(new(fx0, s.Frame.Offset), new(fx1, s.Frame.Offset), "thin"));
+            // A window (Akani, forum chat 18.12.2026): the classic simple symbol, the frame's outline across the opening as deep as
+            // the frame stands in the wall and the glass a line along its middle; a closed door keeps its one line.
+            if (!s.IsDoor)
+            {
+                var (fy0, fy1) = (s.Frame.Offset - s.Frame.Depth / 2, s.Frame.Offset + s.Frame.Depth / 2);
+                o.Add(Rect(fx0, fy0, fx1, fy1, "thin"));
+                o.Add(Line(new(fx0, s.Frame.Offset), new(fx1, s.Frame.Offset), "thin"));
+            }
+            else if (openMode == "closed" || !Joinery.Normalised(s).Any(p => Joinery.IsDoorLeaf(p.Operation))) o.Add(Line(new(fx0, s.Frame.Offset), new(fx1, s.Frame.Offset), "thin"));
         }
         else
             foreach (var b in boxes.Where(b => b.Min.Z <= z && b.Max.Z >= z))
@@ -194,8 +208,24 @@ public static class JoinerySymbols
             }
             // An outline (an arch, a round frame) is cut where the plane crosses it; the glass a line at medium.
             foreach (var (x0, x1) in JoineryShapes.Spans(b, z))
-                yield return level <= PlanDetail.Medium && b.Role == "glass" ? Line(new(x0, (b.Min.Y + b.Max.Y) / 2), new(x1, (b.Min.Y + b.Max.Y) / 2), "thin")
-                    : Rect(x0, b.Min.Y, x1, b.Max.Y, b.Role == "glass" ? "thin" : "cut");
+            {
+                var yMid = (b.Min.Y + b.Max.Y) / 2;
+                if (level <= PlanDetail.Medium && b.Role == "glass")
+                {
+                    // A window's glass at LOD 200 (the sashes not drawn): one line from the frame member on its left to the one on its
+                    // right, so it does not stop short where a sash would stand.
+                    var (gx0, gx1) = (x0, x1);
+                    if (frameSpans.Where(f => f.Item2 <= x0 + 1e-9).Select(f => f.Item2).DefaultIfEmpty(double.NaN).Max() is var l && !double.IsNaN(l)) gx0 = l;
+                    if (frameSpans.Where(f => f.Item1 >= x1 - 1e-9).Select(f => f.Item1).DefaultIfEmpty(double.NaN).Min() is var r && !double.IsNaN(r)) gx1 = r;
+                    yield return Line(new(gx0, yMid), new(gx1, yMid), "thin");
+                }
+                else if (b.Role == "glass" && !s.IsDoor && level >= PlanDetail.Fine)
+                {
+                    if (singlePane || b.Max.Y - b.Min.Y < 1e-6) yield return Line(new(x0, yMid), new(x1, yMid), "thin");
+                    else { yield return Line(new(x0, b.Min.Y), new(x1, b.Min.Y), "thin"); yield return Line(new(x0, b.Max.Y), new(x1, b.Max.Y), "thin"); }
+                }
+                else yield return Rect(x0, b.Min.Y, x1, b.Max.Y, b.Role == "glass" ? "thin" : "cut");
+            }
         }
         // A louvre bank (forum topic 408, decision 1569): the blade the cut crosses (LOD 300), or the blades' sweep (LOD 200).
         if (level > PlanDetail.Coarse)

@@ -226,4 +226,37 @@ public class SubMoveTests
         Assert.Null(outside.Solid);
         Assert.Contains("inside", outside.Refused);
     }
+
+    /// <summary>A slab x −5…5, y −5…15, z 0…1 whose top has a hole [−0.5, 0.5]² (a plateau raised there: the top keeps the loop as a hole).</summary>
+    static Solid Holed()
+    {
+        var slab = Prism.Box(new Vec3(0, 5, 0.5), 10, 20, 1)!;
+        var r = SubMove.Apply(slab, [], new Vec3(0, 0, 0.3), loops: [[new(-0.5, -0.5, 1), new(0.5, -0.5, 1), new(0.5, 0.5, 1), new(-0.5, 0.5, 1)]]);
+        Assert.Null(r.Refused);
+        return r.Solid!;
+    }
+
+    [Fact]
+    public void A_loop_whose_side_runs_through_a_hole_is_refused()
+    {
+        // Audit E12, scenario A: every corner and side middle of the loop lies outside the hole, the hole's first corner outside
+        // the loop, yet its side x = 0 runs through the hole.
+        var r = SubMove.Apply(Holed(), [], new Vec3(0, 0, 0.2), loops: [[new(0, -3, 1), new(3, -3, 1), new(3, 10, 1), new(0, 10, 1)]]);
+        Assert.NotNull(r.Refused);
+        // Clear of the hole, it is raised.
+        Assert.Null(SubMove.Apply(Holed(), [], new Vec3(0, 0, 0.2), loops: [[new(1, -3, 1), new(3, -3, 1), new(3, 10, 1), new(1, 10, 1)]]).Refused);
+    }
+
+    [Fact]
+    public void A_line_across_a_face_through_a_hole_off_its_middle_is_refused()
+    {
+        // Audit E12, scenario B: edge to edge, its middle (0.7, 5) clear of the hole, but it crosses the hole near y = 0.
+        var (s, why) = SubMove.Imprint(Holed(), [[new(-0.8, -5, 1), new(2.2, 15, 1)]]);
+        Assert.Null(s);
+        Assert.Contains("hole", why);
+        // Clear of it, the face is split and the hole goes whole to one half.
+        var (ok, none) = SubMove.Imprint(Holed(), [[new(2, -5, 1), new(4, 15, 1)]]);
+        Assert.Null(none);
+        Sound(ok!);
+    }
 }

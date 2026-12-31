@@ -274,7 +274,9 @@ public static class Parts
         // What its cutter bodies take by default (decision 1233): a word of the bodies' names, their elements', materials' or classes.
         if (((string?)o[Cutters.FilterKey])?.Trim() is { Length: > 0 } word) def[Cutters.FilterKey] = word;
         // Built with its defaults: every corner, depth and condition reads, and something is made.
-        if (AllBodies(def, Values(def, null)).Count == 0 && members == null) throw new CommandException("With its defaults the part makes no body.");
+        // A part whose bodies' regions were lost on its sketch is kept, its Problems saying so (stage R2), not refused.
+        if (AllBodies(def, Values(def, null)).Count == 0 && members == null && !(def["bodies"] as JsonArray ?? []).OfType<JsonObject>().Any(PartSketches.FromRegions))
+            throw new CommandException("With its defaults the part makes no body.");
         return def;
     }
 
@@ -356,21 +358,36 @@ public static class Parts
     static (Vec2 At, double Rotation, bool Mirror) Pose(Entity e) =>
         (Args.TryPoint(e.Attrs["at"]) ?? default, e.Num("rotation"), e.Bool("mirror"));
 
+    /// <summary>
+    /// A placed part's tilt (contract 1.5, decision 5015: a part placed by another program turned about any axis): 9 numbers, the
+    /// images of its x, y and z axes, done after its mirror and before its rotation about z. Null when it stands upright, as every
+    /// part placed in Lapin does.
+    /// </summary>
+    public const string TiltKey = "tilt";
+
+    /// <summary>The tilt's axes (x, y, z images), or null when the part stands upright.</summary>
+    public static (Vec3 X, Vec3 Y, Vec3 Z)? TiltOf(Entity e) =>
+        e.Attrs[TiltKey] is JsonArray { Count: 9 } t && t.Select(Json.Number).ToList() is var n && n.All(x => x != null)
+            ? (new Vec3(n[0]!.Value, n[1]!.Value, n[2]!.Value), new Vec3(n[3]!.Value, n[4]!.Value, n[5]!.Value), new Vec3(n[6]!.Value, n[7]!.Value, n[8]!.Value))
+            : null;
+
     /// <summary>How an instance takes its part's frame into the world: points and directions, and whether it is turned over.</summary>
     internal static (Func<Vec3, Vec3> Place, Func<Vec3, Vec3> Dir, bool Mirror) Placing(Entity e, IModelView m)
     {
         var (at, rotation, mirror) = Pose(e);
         var z = Spatial.Elevation(m, e) + e.Num("z");
         var (c, s) = (Math.Cos(rotation * Math.PI / 180), Math.Sin(rotation * Math.PI / 180));
+        var tilt = TiltOf(e);
         Vec3 Dir(Vec3 d)
         {
-            var x = mirror ? -d.X : d.X;
-            return new Vec3(x * c - d.Y * s, x * s + d.Y * c, d.Z);
+            d = new Vec3(mirror ? -d.X : d.X, d.Y, d.Z);
+            if (tilt is { } t) d = t.X * d.X + t.Y * d.Y + t.Z * d.Z;
+            return new Vec3(d.X * c - d.Y * s, d.X * s + d.Y * c, d.Z);
         }
         Vec3 Place(Vec3 p)
         {
-            var x = mirror ? -p.X : p.X;
-            return new Vec3(at.X + x * c - p.Y * s, at.Y + x * s + p.Y * c, z + p.Z);
+            var d = Dir(p);
+            return new Vec3(at.X + d.X, at.Y + d.Y, z + d.Z);
         }
         return (Place, Dir, mirror);
     }
@@ -417,18 +434,22 @@ public static class Parts
         // The placed part's own material over every body's, its part's for the bodies without one (forum topic 60).
         var (over, fallback) = (StudioModule.OwnMaterial(m, e), StudioModule.OwnMaterial(m, type));
         var local = set.Local(m, mirror, over, fallback);
-        if (local.Count == 0) return ([], [], null);
+        // Nothing built still tells why (a body's regions lost on its sketch, stage R2).
+        if (local.Count == 0) return ([], [.. set.Problems], null);
         var z = Spatial.Elevation(m, e) + e.Num("z");
-        var xf = Xf(at, z, rotation);
+        var xf = Xf(at, z, rotation, TiltOf(e));
         var parts = local.Select(p => p with { Solid = StoredBodies.Place(p.Solid, xf) }).ToList();
         return (parts, [.. set.Problems], new SharedInstance(set.KeyOf(mirror, over, fallback), xf) { Local = local });
     }
 
-    /// <summary>A placed part's placement: 12 numbers, the images of x, y, z and the origin (<see cref="StoredBodies.Place"/>), a turn about z and a move.</summary>
-    static double[] Xf(Vec2 at, double z, double rotation)
+    /// <summary>A placed part's placement: 12 numbers, the images of x, y, z and the origin (<see cref="StoredBodies.Place"/>), its tilt if any, a turn about z and a move.</summary>
+    static double[] Xf(Vec2 at, double z, double rotation, (Vec3 X, Vec3 Y, Vec3 Z)? tilt = null)
     {
         var (c, s) = (Math.Cos(rotation * Math.PI / 180), Math.Sin(rotation * Math.PI / 180));
-        return [c, s, 0, -s, c, 0, 0, 0, 1, at.X, at.Y, z];
+        if (tilt is not { } t) return [c, s, 0, -s, c, 0, 0, 0, 1, at.X, at.Y, z];
+        Vec3 R(Vec3 d) => new(d.X * c - d.Y * s, d.X * s + d.Y * c, d.Z);
+        var (x, y, w) = (R(t.X), R(t.Y), R(t.Z));
+        return [x.X, x.Y, x.Z, y.X, y.Y, y.Z, w.X, w.Y, w.Z, at.X, at.Y, z];
     }
 
     // ------------------------------------------------------------ shared bodies (P3)
@@ -570,12 +591,92 @@ public static class Parts
         return null;
     }
 
-    public static JsonNode? Delete(ICommandContext ctx, Entity e)
+    /// <summary>
+    /// A part taken out (forum topic 451, item 4): refused while objects are of it or something else names it (a device type drawn
+    /// with it, another part's definition), unless <paramref name="replaceWith"/>, another part, takes its place: its objects are of
+    /// that one then (their ids kept, their own values kept where it has the parameter), and what named it names that one. One step.
+    /// </summary>
+    public static JsonNode? Delete(ICommandContext ctx, Entity e, string? replaceWith = null)
     {
+        if (replaceWith != null)
+        {
+            var other = Require(ctx.Model, replaceWith);
+            if (other.Id == e.Id) throw new CommandException("A part cannot take its own place.");
+            Replace(ctx, e, other);
+        }
         var used = Uses(ctx.Model, e);
-        if (used > 0) throw new CommandException($"{used} object{(used == 1 ? " is" : "s are")} of „{e.Name}”: delete them first.");
+        if (used > 0) throw new CommandException($"{used} object{(used == 1 ? " is" : "s are")} of „{e.Name}”: delete them first, or choose a part to take its place.");
+        if (NamedBy(ctx.Model, e) is { } by) throw new CommandException($"„{e.Name}” is used by „{by.Name}” ({ctx.Describe(by.Class)?.Label ?? by.Class}): delete it first, or choose a part to take its place.");
         ctx.Remove(e.Id);
         return null;
+    }
+
+    /// <summary>The objects of <paramref name="e"/> made of <paramref name="other"/>, and what names it made to name that one.</summary>
+    static void Replace(ICommandContext ctx, Entity e, Entity other)
+    {
+        var def = DefOf(other);
+        var keys = def == null ? new HashSet<string>(StringComparer.OrdinalIgnoreCase) : Params(def).Select(p => p.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var cls = (string?)def?["ifcClass"] ?? InstanceClass;
+        foreach (var x in ctx.Model.RelatedOf(e.Id, IfcClass.RelDefinesByType).ToList())
+        {
+            ctx.Relate(IfcClass.RelDefinesByType, other.Id, x.Id);
+            if (!IsInstance(x)) continue;
+            var xa = x.CloneAttrs();
+            if (cls == x.Class) xa.Remove("exportAs"); else xa["exportAs"] = cls;
+            if (xa["values"] is JsonObject values)
+            {
+                foreach (var k in values.Select(v => v.Key).Where(k => !keys.Contains(k)).ToList()) values.Remove(k);
+                if (values.Count == 0) xa.Remove("values");
+            }
+            if (xa["size"] != null && SizeOf(def, x.Str("size")) == null) xa.Remove("size");
+            ctx.Replace(x.With(attrs: xa));
+        }
+        foreach (var by in ctx.Model.AnyOrder.Where(x => x.Id != e.Id && Names(x.Attrs, e.Id)).ToList())
+            ctx.Replace(by.With(attrs: (JsonObject)Renamed(by.Attrs, e.Id, other.Id)));
+    }
+
+    /// <summary>
+    /// What else names a part by its id in its attributes (a device type drawn with it, another part's definition), those in
+    /// <paramref name="leaving"/> left out: the first, null when nothing does.
+    /// </summary>
+    public static Entity? NamedBy(IModelView m, Entity part, IReadOnlySet<string>? leaving = null) =>
+        m.AnyOrder.FirstOrDefault(x => x.Id != part.Id && leaving?.Contains(x.Id) != true && Names(x.Attrs, part.Id));
+
+    /// <summary>Whether a value holds <paramref name="id"/> as one of its strings (whole, not inside another).</summary>
+    static bool Names(JsonNode? n, string id) => n switch
+    {
+        JsonObject o => o.Any(kv => Names(kv.Value, id)),
+        JsonArray a => a.Any(x => Names(x, id)),
+        JsonValue v => v.TryGetValue<string>(out var s) && s == id,
+        _ => false,
+    };
+
+    /// <summary>A copy of a value with each string <paramref name="from"/> made <paramref name="to"/>.</summary>
+    static JsonNode Renamed(JsonNode n, string from, string to) => n switch
+    {
+        JsonObject o => new JsonObject(o.Select(kv => KeyValuePair.Create(kv.Key, kv.Value == null ? null : (JsonNode?)Renamed(kv.Value, from, to)))),
+        JsonArray a => new JsonArray([.. a.Select(x => x == null ? null : Renamed(x, from, to))]),
+        JsonValue v when v.TryGetValue<string>(out var s) && s == from => JsonValue.Create(to),
+        _ => n.DeepClone(),
+    };
+
+    /// <summary>
+    /// Purge unused parts (forum topic 451, item 4): every part no object is of and nothing names, taken out in one step (a part
+    /// named only by one going too goes with it). Their names, sorted.
+    /// </summary>
+    public static JsonNode Purge(ICommandContext ctx)
+    {
+        var parts = ctx.Model.OfClass(TypeClass).Where(e => DefOf(e) != null).ToList();
+        var going = new HashSet<string>();
+        for (var changed = true; changed;)
+        {
+            changed = false;
+            foreach (var p in parts)
+                if (!going.Contains(p.Id) && Uses(ctx.Model, p) == 0 && NamedBy(ctx.Model, p, going) == null) { going.Add(p.Id); changed = true; }
+        }
+        var names = parts.Where(p => going.Contains(p.Id)).Select(p => p.Name).Order(StringComparer.OrdinalIgnoreCase).ToList();
+        foreach (var id in going) ctx.Remove(id);
+        return new JsonObject { ["removed"] = new JsonArray([.. names.Select(n => (JsonNode)n)]) };
     }
 
     /// <summary>A part placed: {storeyId, at: [x, y], z?, rotation?, mirror?, values?}.</summary>
@@ -689,14 +790,11 @@ public static class Parts
     }
 
     /// <summary>
-    /// A .lapinpart's text (or a .lapinfamily's, which is read as a part) brought in as a part ({text}): one of its name there, beside
-    /// it as „Name (2)”. With `choices` ({name: both | update | skip}) or `all`, as every library import (<see cref="LibraryMerge"/>):
-    /// the same kept, of the same name kept both, updated in place (its placed parts follow) or skipped.
+    /// A .lapinpart's text (or a .lapinfamily's, which is read as a part) brought in as a part (<c>library.import</c>): one of its
+    /// name there, beside it as „Name (2)”. With `choices` ({name: both | update | skip}) or `all`, as every library import
+    /// (<see cref="LibraryMerge"/>): the same kept, of the same name kept both, updated in place (its placed parts follow) or skipped.
     /// </summary>
-    public static JsonNode? Import(ICommandContext ctx, JsonObject a) =>
-        Import(ctx, (string?)a["text"] ?? "", a["choices"] as JsonObject, (string?)a["all"], a["choices"] is JsonObject || a["all"] is not null);
-
-    public static JsonObject Import(ICommandContext ctx, string text, JsonObject? choices, string? all, bool merge)
+    public static JsonObject Import(ICommandContext ctx, string text, JsonObject? choices, string? all)
     {
         JsonObject file;
         try { file = ReadFile(text); }
@@ -704,18 +802,18 @@ public static class Parts
         var row = Row(ctx.Model, file);
         var mine = ctx.Model.OfClass(TypeClass).FirstOrDefault(e => DefOf(e) != null && string.Equals(e.Name, row.Name, StringComparison.OrdinalIgnoreCase));
         var taken = ctx.Model.OfClass(TypeClass).Select(e => e.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var choice = !merge ? (taken.Contains(row.Name) ? LibraryMerge.Both : LibraryMerge.Add) : LibraryMerge.Decide(row, choices, all);
+        var choice = LibraryMerge.Decide(row, choices, all);
         var tally = new LibraryMerge.Tally();
         string id;
         switch (choice)
         {
             case LibraryMerge.Same: tally.Kept++; id = mine!.Id; break;
             case LibraryMerge.Skip: tally.Skipped++; id = mine!.Id; break;
-            case LibraryMerge.Update: Update(ctx, new JsonObject { ["def"] = merge ? Sketched(Check(file["def"])) : file["def"]!.DeepClone() }, mine!); tally.Updated++; id = mine!.Id; break;
+            case LibraryMerge.Update: Update(ctx, new JsonObject { ["def"] = Sketched(Check(file["def"])) }, mine!); tally.Updated++; id = mine!.Id; break;
             default:
             {
                 var name = taken.Contains(row.Name) ? LibraryMerge.FreeName(taken.Contains, row.Name) : row.Name;
-                var e = new Entity(ctx.NewId(), TypeClass, name, new JsonObject { ["def"] = merge ? Sketched(Check(file["def"])) : Check(file["def"]) });
+                var e = new Entity(ctx.NewId(), TypeClass, name, new JsonObject { ["def"] = Sketched(Check(file["def"])) });
                 ctx.Add(e);
                 tally.Added++;
                 if (name != row.Name) tally.Renamed.Add(name);
@@ -733,7 +831,7 @@ public static class Parts
     public static void RegisterFormats(IModuleRegistry r)
     {
         foreach (var format in new[] { FileFormat, Families.FileFormat })
-            r.Service<ILibraryFormat>(new LibraryFormat(LibraryFile.Of(format), (q, text) => [Row(q.Model, ReadFile(text))], (ctx, text, choices, all) => Import(ctx, text, choices, all, merge: true)));
+            r.Service<ILibraryFormat>(new LibraryFormat(LibraryFile.Of(format), (q, text) => [Row(q.Model, ReadFile(text))], (ctx, text, choices, all) => Import(ctx, text, choices, all)));
     }
 
     /// <summary>
@@ -746,10 +844,8 @@ public static class Parts
     /// 1e-6), an edge shared by two faces listed once per face. Their frame is the part's own (its origin, x along its width) for a
     /// part or a <c>def</c>; for a placed part they are in the <b>world</b>: its point, height above its storey, rotation and mirror
     /// applied, as its body is built. <c>volume</c> is m³ (in either frame).</para>
-    /// <para>The families' <c>studio.familyPreview</c> calls this with <paramref name="strict"/>: values that do not build throw,
-    /// as they always did.</para>
     /// </summary>
-    public static JsonNode Preview(JsonObject a, IModelView m, bool strict = true)
+    public static JsonNode Preview(JsonObject a, IModelView m)
     {
         JsonObject def;
         JsonObject? own = null, follow = null;
@@ -766,7 +862,7 @@ public static class Parts
         else def = DefOf(Require(m, (string?)a["id"]))!;
         List<(string Name, string? Material, Solid Solid, bool Cutter, bool Driving)> bodies;
         try { bodies = AllBodies(def, Values(def, own, a["values"] as JsonObject, follow)); }
-        catch (CommandException ex) when (!strict)
+        catch (CommandException ex)
         {
             return new JsonObject { ["ok"] = false, ["reason"] = ex.Message, ["bodies"] = new JsonArray() };
         }
@@ -1054,7 +1150,7 @@ public static class Parts
                 ["id"] = e.Id, ["name"] = e.Name, ["description"] = e.Str("description"), ["def"] = DefOf(e)?.DeepClone(), ["uses"] = Uses(q.Model, e),
             }).ToArray()),
         });
-        r.Query("partPreview", (q, a) => { PartBodies.Use(q.Services); return Preview(a, q.Model, strict: false); });
+        r.Query("partPreview", (q, a) => { PartBodies.Use(q.Services); return Preview(a, q.Model); });
         r.Query("partTree", (q, a) =>
         {
             var e = q.Model.Get((string?)a["id"] ?? "") is { } x && x.Str("operation") != null ? x : throw new CommandException("Not a Studio solid or a placed part.");
@@ -1068,7 +1164,10 @@ public static class Parts
             if (a["def"] != null) PartKeys.Refuse(a["def"], DefOf(e));
             return Update(ctx, a, e);
         });
-        r.Command("deletePart", "Delete part", (ctx, a) => Delete(ctx, Require(ctx.Model, (string?)a["id"], withDef: false)));
+        // catalogue replaceWith: another part's id: the part's objects are of that one then (their ids kept), and what named it (a device type drawn with it) names that one; without it, a part in use is refused.
+        r.Command("deletePart", "Delete part", (ctx, a) => Delete(ctx, Require(ctx.Model, (string?)a["id"], withDef: false), (string?)a["replaceWith"] is { Length: > 0 } w ? w : null));
+        // Every part nothing uses (no object of it, nothing naming it), taken out at once: {removed: [names]}.
+        r.Command("purgeParts", "Purge unused parts", (ctx, _) => Purge(ctx));
         // A part placed: {typeId, storeyId, at: [x, y], z?, rotation?, mirror?, values?}.
         // into: a placed part's id, or "auto": the part placed is inserted into that one's assembly, or the one its point falls in
         // (decision 1233: a shelf's pin holes clicked into a carcass, as a door is clicked into its wall); none there, it stands alone.
@@ -1085,7 +1184,8 @@ public static class Parts
         r.Command("partFromSketch", "Part from sketch", (ctx, a) => FromSketch(ctx, a, "Part"));
         r.Query("exportPart", (q, a) => FileText(Require(q.Model, (string?)a["id"], withDef: false), FileFormat, FileVersion, FileExtension, LibraryFile.SourceOf(q.Model)));
         RegisterFormats(r);
-        r.Command("importPart", "Import part", Import);
+        // Its old name, kept for one release (the command triage of 24.12.2026): library.import reads every library file.
+        r.Alias("importPart", "library.import");
         // A part's own sketches: the conversion of formula corners and their editing (§9 point 2).
         PartSketches.Register(r);
         PartEditor.Register(r);
@@ -1264,6 +1364,12 @@ sealed class PartFrames : IElementFrames
     public (Vec3 Origin, Vec3 X, Vec3 Z)? AxesOf(IModelView m, Entity e)
     {
         if (!Parts.IsInstance(e) || !StudioModule.Classes.Contains(e.Class) && e.Str("exportAs") == null) return null;
+        if (Parts.TiltOf(e) != null)
+        {
+            // A tilted part (contract 1.5): its own axes as placed.
+            var (place, dir, _) = Parts.Placing(e, m);
+            return (place(Vec3.Zero), dir(new Vec3(1, 0, 0)), dir(Vec3.UnitZ));
+        }
         var at = Args.TryPoint(e.Attrs["at"]) ?? default;
         var z = Spatial.Elevation(m, e) + e.Num("z");
         var r = e.Num("rotation") * Math.PI / 180;

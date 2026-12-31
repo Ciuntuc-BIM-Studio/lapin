@@ -22,7 +22,7 @@ function moveFocus(e: React.KeyboardEvent<HTMLElement>): void {
 function Entry({ item, step, onRun }: { item: MenuItem; step: string | null; onRun: (f: () => unknown) => void }) {
   const keys = item.keys ? bindingText(item.keys).split(', ')[0] : '';
   const doc = useSession.getState().doc;
-  const off = ((item.id === 'app.undo' || item.id === 'app.undoHistory') && !doc?.canUndo) || ((item.id === 'app.redo' || item.id === 'app.redoHistory') && !doc?.canRedo);
+  const off = ((item.id === 'app.undo' || item.id === 'app.undoHistory') && !doc?.canUndo) || ((item.id === 'app.redo' || item.id === 'app.redoHistory') && !doc?.canRedo) || (item.id === 'app.adjustLast' && !doc?.adjust?.params.length);
   return (
     <button type="button" role="menuitem" data-menu-command={item.id} disabled={off} onClick={() => onRun(item.run)}>
       <span>{item.label}{step && <span className="muted small" data-no-i18n> {step}</span>}</span>

@@ -21,7 +21,7 @@ import { NUDGE_STEPS } from '../app/nudge';
 import { MaterialStandardChoice } from './MaterialStandardChoice';
 import type { ReviewMode } from '../viewport/impactReview';
 import { ORBIT_SPEEDS, AUTOSAVE_MINUTES, UNDO_STEPS, UNDO_MEMORY_MAX, undoMemoryOf, FLOW_EXTRAS, POLAR_STEPS, SNAP_MODES, resolveTheme, setPrefs, turnOffFlowExtras, turnOnFlowExtras, usePrefs, type CoordSystem, type FlowExtra, type ThemeChoice, type ViewportTheme } from '../app/prefs';
-import { setDisplay, useDisplay, type Display } from '../app/display';
+import { GIZMO_MODES, setDisplay, setGizmoMode, useDisplay, type Display } from '../app/display';
 import { EDIT_COLOUR, EDIT_WIDTH, EDIT_WIDTHS, themeAccent3D, setHighlight, useHighlight } from '../app/highlight';
 import { ELEVATION_SHOWS, setElevationShow, useElevationReadout, type ElevationShow } from '../viewport/elevationReadout';
 import { ColourField, PaletteManager } from './ColourField';
@@ -48,8 +48,9 @@ import { TempDimSettings } from '../viewport/TempDimSettings';
 import { SnapMarkerSettings } from './SnapMarkerSettings';
 import { firmFoldersAvailable, prefsStart, setFirmFolders, useFirmFiles } from '../modules/core/firmFolders';
 import { chosenRow, loadPythons, shortPath, sourceLabel, usePythons } from '../app/pythons';
+import { DialogFooter } from './Dialog';
 
-const MOUSE_TOGGLES: Partial<Record<keyof Display, string>> = { zoomToCursor: 'zoom-cursor', orbitSelection: 'orbit-selection', dragMove3d: 'drag-move', gizmo3d: 'gizmo-3d', drillSelect: 'drill', sketchupKeys: 'sketchup-keys' };
+const MOUSE_TOGGLES: Partial<Record<keyof Display, string>> = { zoomToCursor: 'zoom-cursor', orbitSelection: 'orbit-selection', dragMove3d: 'drag-move', drillSelect: 'drill', sketchupKeys: 'sketchup-keys' };
 const DRAWING_TOGGLES: Partial<Record<keyof Display, string>> = { grid: 'grid-show', thinLines: 'thin-lines', drafts3d: 'drafts-3d', dxf3d: 'dxf-3d' };
 
 /** File → Share session…'s settings (decision 1115): a relay of one's own, and the port a session on the local network tries first. */
@@ -139,7 +140,7 @@ function LibrariesPage() {
           <span className="grow" data-no-i18n title={f.path}>{f.path}</span>
           <span className="muted small" data-no-i18n>{loading ? '…' : files.filter((x) => x.folder === f.path).length}</span>
           <label className="check" title="Lapin may save library files there"><input type="checkbox" checked={f.writable} onChange={(e) => setFirmFolders(folders.map((x) => (x.path === f.path ? { ...x, writable: e.target.checked } : x)))} data-field="prefs-firm-writable" />writable</label>
-          <button type="button" className="icon mini" title="Stop reading this folder (its files stay)" onClick={() => setFirmFolders(folders.filter((x) => x.path !== f.path))}><Trash2 size={11} /></button>
+          <button type="button" className="icon mini" title="Stop reading this folder (its files stay)" aria-label="Stop reading this folder (its files stay)" onClick={() => setFirmFolders(folders.filter((x) => x.path !== f.path))}><Trash2 size={11} /></button>
         </li>
       ))}
     </ul>
@@ -211,7 +212,6 @@ const DISPLAY: { key: keyof Display; label: string }[] = [
   { key: 'zoomToCursor', label: 'The wheel zooms to the cursor in 3D' },
   { key: 'orbitSelection', label: 'Orbit round the selection in 3D' },
   { key: 'dragMove3d', label: 'Hold a selected element for a moment, then drag it to move it in 3D' },
-  { key: 'gizmo3d', label: 'A gizmo on the selection in 3D (move, turn, scale)' },
   { key: 'drillSelect', label: 'Clicks drill into assemblies' },
   { key: 'sketchupKeys', label: 'SketchUp’s one-letter keys in 3D' },
 ];
@@ -264,10 +264,10 @@ export function PreferencesDialog() {
   const theme = (choice: ThemeChoice) => { setPrefs({ theme: choice }); useUi.setState({ theme: resolveTheme(choice) }); };
   return (
     <div className="dialog-backdrop" role="dialog" aria-label="Preferences" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div className="dialog prefs-dialog" data-testid="preferences">
+      <div data-enter="own" className="dialog prefs-dialog" data-testid="preferences">
         <header className="dialog-head">
           <span className="panel-title">Preferences</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body prefs-body">
           <nav className="prefs-nav" aria-label="Pages">
@@ -364,6 +364,13 @@ export function PreferencesDialog() {
               <h4 data-pref="interface">Interface</h4>
               <p className="row small"><button type="button" className="btn" data-field="prefs-interface-style" onClick={() => useUi.setState({ dialog: 'interfaceStyle' })}>Interface style…</button>
                 <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'interface' })}>Interface…</button></p>
+              <fieldset className="seg-pref" data-pref="ribbon-density" role="radiogroup" aria-label="Ribbon density">
+                <legend className="small">Ribbon density</legend>
+                {([['essentials', 'Essentials: each group shows its large tools and one More ▾'], ['all', 'All: every tool of each group']] as const).map(([id, label]) => (
+                  <label key={id} className="row small"><input type="radio" name="Ribbon density" data-field={`prefs-ribbon-${id}`} checked={p.ribbonDensity === id} onChange={() => setPrefs({ ribbonDensity: id, ribbonDensityChosen: true })} /> {label}</label>
+                ))}
+              </fieldset>
+              <p className="muted small">The role cards on the start screen begin Architects and engineers in Essentials; the large tools stay in sight and each group's small ones are one click away under More ▾. All shows everything, as before.</p>
               {macDesktop() && <label data-pref="native-menu" className="row small"><input type="checkbox" data-field="prefs-native-menu" checked={p.nativeMenu} onChange={(e) => setPrefs({ nativeMenu: e.target.checked })} /> Use the macOS menu bar for the menus</label>}
               {macDesktop() && <p className="muted small">The menus (File, Edit, View…) are in the menu bar at the top of the screen, not in the window, which gives the work area more room. Turn it off to have them in the window, as on Windows and Linux.</p>}
               <label data-pref="open-props" className="row small"><input type="checkbox" data-field="prefs-open-props" checked={p.openPropsOnSelect} onChange={(e) => setPrefs({ openPropsOnSelect: e.target.checked })} /> Open Properties when something is selected or a tool starts</label>
@@ -396,11 +403,19 @@ export function PreferencesDialog() {
               <SpaceNavPrefs />
               <div className="pref-checks">
                 {DISPLAY.filter((d) => MOUSE_TOGGLES[d.key]).map((d) => (
-                  <label key={d.key} className="row small" data-pref={MOUSE_TOGGLES[d.key]}><input type="checkbox" checked={display[d.key]} onChange={(e) => setDisplay({ [d.key]: e.target.checked })} /> {d.label}</label>
+                  <label key={d.key} className="row small" data-pref={MOUSE_TOGGLES[d.key]}><input type="checkbox" checked={display[d.key] === true} onChange={(e) => setDisplay({ [d.key]: e.target.checked })} /> {d.label}</label>
                 ))}
               </div>
+              <h4 data-pref="gizmo-3d">Gizmo in 3D</h4>
+              <label className="row small">The gizmo on a selection (move, turn, scale) shows <select value={display.gizmoMode} data-field="prefs-gizmo-mode" aria-label="Gizmo in 3D" onChange={(e) => setGizmoMode(GIZMO_MODES.find((m) => m === e.target.value) ?? 'studio')}>
+                <option value="off">Never</option>
+                <option value="studio">In Studio (its tab, or Studio solids selected)</option>
+                <option value="always">On every selection</option>
+              </select></label>
+              <p className="muted small">Move, Copy and Rotate in the 3D view show their own handles whatever you choose here: click an arrow, a square or a ring, or press X, Y or Z, to pick the direction.</p>
               <label data-pref="double-click" className="row small"><input type="checkbox" data-field="prefs-double-click-edits" checked={p.doubleClickEdits} onChange={(e) => setPrefs({ doubleClickEdits: e.target.checked })} /> A double click on an element opens its edit mode</label>
               <p className="muted small">On by default. A floor, a ceiling, an opening, a drawn room, a platform or a hardscape opens its outline as a sketch; a roof or a balcony its configurator; a stair its sketch or its type; a curtain wall its panels; a door or a window its type; a terrain its points; a text its words; a Studio solid or part its edit mode. A double click on empty space, or outside the edit mode, leaves it, as Esc does. Off: only a group, a view’s mark, a dimension and, in 3D, a Studio solid open, as before.</p>
+              <label data-pref="dimension-value-click" className="row small"><input type="checkbox" data-field="prefs-dimension-value-click" checked={p.dimensionValueClick} onChange={(e) => setPrefs({ dimensionValueClick: e.target.checked })} /> A click on a dimension's value edits it; with an element selected at one of its ends, that element moves</label>
               <h4 data-pref="cursor">Cursor</h4>
               <label className="row small"><input type="checkbox" data-field="prefs-crosshair" checked={p.crosshair} onChange={(e) => setPrefs({ crosshair: e.target.checked })} /> Crosshair across the whole view (as in AutoCAD)</label>
               <label className="row small">The cursor while a tool is on <select value={p.toolCursor} data-field="prefs-tool-cursor" onChange={(e) => setPrefs({ toolCursor: e.target.value === 'thin' ? 'thin' : 'crosshair' })}>
@@ -450,7 +465,7 @@ export function PreferencesDialog() {
               <p className="muted small">The grid is for the screen only: sheets, PDF and DXF never show it. In a UCS it turns with its axes.</p>
               <div className="pref-checks">
                 {DISPLAY.filter((d) => DRAWING_TOGGLES[d.key]).map((d) => (
-                  <label key={d.key} className="row small" data-pref={DRAWING_TOGGLES[d.key]}><input type="checkbox" checked={display[d.key]} onChange={(e) => setDisplay({ [d.key]: e.target.checked })} /> {d.label}</label>
+                  <label key={d.key} className="row small" data-pref={DRAWING_TOGGLES[d.key]}><input type="checkbox" checked={display[d.key] === true} onChange={(e) => setDisplay({ [d.key]: e.target.checked })} /> {d.label}</label>
                 ))}
               </div>
               <h4 data-pref="snaps">Object snaps</h4>
@@ -525,7 +540,7 @@ export function PreferencesDialog() {
             </>}
           </section>
         </div>
-        <footer className="dialog-foot"><span className="muted small">Kept on this computer, for every project, except what is marked Saved in the project.</span><span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} extra={<><span className="muted small">Kept on this computer, for every project, except what is marked Saved in the project.</span></>} />
       </div>
     </div>
   );

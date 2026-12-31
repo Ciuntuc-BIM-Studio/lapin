@@ -4,7 +4,6 @@
  * class, Delete (refused while used), Place on a plan, and Open in Parts editor (sketches, bodies, steps, parameters, elements).
  */
 
-import { confirmAction } from '../../../shell/prompts';
 import { backdropClose } from '../../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { Component, FileDown, FileUp, HardDriveDownload, MapPin, PencilRuler, Plus, Trash2, X } from 'lucide-react';
@@ -16,7 +15,8 @@ import { keepComputerFile } from '../../../platform/libraries';
 import { FirmFolderFiles } from '../../core/FirmFolderFiles';
 import { importLibraryText } from '../../../platform/ImportPreview';
 import { freeName } from '../../core/titleBlocks/titleBlockModel';
-import { createPart, deletePart, exportPart, partsDialog, updatePart, useFamilies, usePlaceFamily } from '../families/familyApi';
+import { removePart } from './removePart';
+import { createPart, exportPart, partsDialog, updatePart, useFamilies, usePlaceFamily } from '../families/familyApi';
 import { IFC_CLASSES, blankFamily, className } from '../families/familyModel';
 import { editPartOfType } from './partEditing';
 
@@ -61,9 +61,9 @@ export function PartsDialog() {
 
   const remove = async () => {
     if (!current) return;
-    if (!(await confirmAction(tr('Delete this part from the project? Undo brings it back.')))) return;
-    await deletePart(current.id);
-    if (!problem()) setSelected(null);
+    // In use (objects of it, a device type drawn with it): another part takes its place (forum topic 451).
+    const went = await removePart(current, parts);
+    if (!problem() && went) setSelected(null);
   };
 
   const exportOne = async () => {
@@ -102,7 +102,7 @@ export function PartsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide templates parts-dialog" role="dialog" aria-label="Parts" data-dialog="parts" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Parts</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Parts</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body tpl-body">
           <aside className="tpl-list">
             <div className="row">
@@ -145,7 +145,7 @@ export function PartsDialog() {
                   <button type="button" className="btn" onClick={place} data-field="part-place" title="Place objects of this part on a plan"><MapPin size={13} />Place on a plan</button>
                   <button type="button" className="btn" onClick={() => void exportOne()} data-field="part-export" title="The part as a .lapinpart file, to import on another computer"><FileDown size={13} />Export…</button>
                   <button type="button" className="btn" onClick={() => void keepHere()} data-field="part-keep" title="Keep a copy on this computer (the Catalog offers it in every project)"><HardDriveDownload size={13} />Keep on this computer</button>
-                  <button type="button" className="btn" onClick={() => void remove()} data-field="part-delete" title="Refused while objects of it stand in the project"><Trash2 size={13} />Delete</button>
+                  <button type="button" className="btn" onClick={() => void remove()} data-field="part-delete" title="In use (objects of it, a device type drawn with it): another part takes its place"><Trash2 size={13} />Delete</button>
                   <span className="muted small">{current.uses > 0 ? `${current.uses} ${tr(current.uses === 1 ? 'object stands in the project' : 'objects stand in the project')}` : 'No object of it yet.'}</span>
                 </div>
                 <p className="muted small">{`${current.def.params.length} ${tr(current.def.params.length === 1 ? 'parameter' : 'parameters')}`}</p>

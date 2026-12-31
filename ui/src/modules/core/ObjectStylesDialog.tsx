@@ -6,7 +6,7 @@
  * Visibility / Graphics and an element's own override them.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { ColourField } from '../../shell/ColourField';
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
@@ -66,7 +66,7 @@ export function ObjectStylesDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Object styles" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Object styles</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Object styles</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <div className="tabs-inline">
             <button type="button" className={tab === 'styles' ? 'on' : ''} onClick={() => setTab('styles')}>Categories</button>
@@ -158,7 +158,7 @@ export function ObjectStylesDialog() {
             </div>
           </>)}
         </div>
-        <footer className="dialog-foot">{error && <p className="error-text" role="alert">{error}</p>}<span className="grow" /><button type="button" className="btn primary" onClick={close}>Done</button></footer>
+        <DialogFooter mode="live" onClose={close} error={error} />
       </div>
     </div>
   );

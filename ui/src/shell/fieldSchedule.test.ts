@@ -32,6 +32,26 @@ describe('field schedule options', () => {
     expect(cleanOptions({ mergeGroups: true, columns: [{ field: 'Room' }] }).mergeGroups).toBeUndefined();
   });
 
+  it('keeps footers under each group and group headings only with subtotal fields (decision 4881)', () => {
+    const o = cleanOptions({ subtotals: ['storey.name', 'type'], subtotalsUnder: true, groupHeadings: true });
+    expect(o.subtotals).toEqual(['storey.name', 'type']);
+    expect(o.subtotalsUnder).toBe(true);
+    expect(o.groupHeadings).toBe(true);
+    const none = cleanOptions({ subtotals: [' '], subtotalsUnder: true, groupHeadings: true });
+    expect(none.subtotalsUnder).toBeUndefined();
+    expect(none.groupHeadings).toBeUndefined();
+  });
+
+  it('keeps a column hidden on sheets only when on, and a formula naming group sums as typed (decisions 4882, 4883)', () => {
+    const o = cleanOptions({ columns: [{ field: 'Cost', sheetHidden: true }, { field: 'Code', sheetHidden: false }, { formula: ' Area / @total(Area) ' }] });
+    expect(o.columns).toEqual([{ field: 'Cost', sheetHidden: true }, { field: 'Code' }, { formula: 'Area / @total(Area)' }]);
+  });
+
+  it('keeps the sheets a schedule is filtered by, each once (decision 4885)', () => {
+    expect(cleanOptions({ sheets: ['s1', ' this ', 's1', ''] }).sheets).toEqual(['s1', 'this']);
+    expect(cleanOptions({ sheets: [] }).sheets).toBeUndefined();
+  });
+
   it('moves an item one place, and stays at the ends', () => {
     expect(moved([1, 2, 3], 1, -1)).toEqual([2, 1, 3]);
     expect(moved([1, 2, 3], 0, -1)).toEqual([1, 2, 3]);

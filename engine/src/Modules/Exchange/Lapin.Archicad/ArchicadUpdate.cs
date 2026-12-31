@@ -143,20 +143,23 @@ public static class ArchicadUpdate
     }
 
     /// <summary>The names Archicad now gives the building materials the project's materials are tagged with (none when it cannot say).</summary>
-    static Dictionary<string, string> MaterialNames(ArchicadClient c, IModelView m, CancellationToken ct)
+    static Dictionary<string, JsonObject> TaggedBuildingMaterials(ArchicadClient c, IModelView m, CancellationToken ct)
     {
-        var o = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var o = new Dictionary<string, JsonObject>(StringComparer.OrdinalIgnoreCase);
         var tagged = ArchicadTypes.TaggedMaterials(m);
         if (tagged.Count == 0) return o;
         try
         {
             var r = c.Tapir("GetBuildingMaterials", new JsonObject { ["attributeIds"] = new JsonArray([.. tagged.Select(g => (JsonNode)new JsonObject { ["attributeId"] = new JsonObject { ["guid"] = g } })]) }, ct);
             foreach (var bm in (r?["buildingMaterials"] as JsonArray ?? []).OfType<JsonObject>())
-                if ((string?)bm["attributeId"]?["guid"] is { } g && (string?)bm["name"] is { Length: > 0 } n) o[g] = n;
+                if ((string?)bm["attributeId"]?["guid"] is { } g) o[g] = bm;
         }
         catch (CommandException) { }
         return o;
     }
+
+    static Dictionary<string, string> MaterialNames(IReadOnlyDictionary<string, JsonObject> bms) =>
+        bms.Where(kv => (string?)kv.Value["name"] is { Length: > 0 }).ToDictionary(kv => kv.Key, kv => (string)kv.Value["name"]!, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The model's link for the Archicad answering on <paramref name="c"/>: by its key, else (a project saved under a name since) the link whose stories are its.</summary>
     static (string Key, ArchicadLink? Link) Find(ArchicadClient c, ArchicadSource source, bool asCopy, Dictionary<string, ArchicadLink> links, CancellationToken ct)
@@ -210,7 +213,10 @@ public static class ArchicadUpdate
                 if (want.Count == 0 && deleted.Count == 0)
                 {
                     // No element changed: a building material renamed renames its material; the state kept still holds, the one just captured is not needed.
-                    var renamed = ArchicadTypes.RenameMaterials(ctx, MaterialNames(c, m, ct));
+                    var bms = TaggedBuildingMaterials(c, m, ct);
+                    var renamed = ArchicadTypes.RenameMaterials(ctx, MaterialNames(bms));
+                    // ... and a building material's cut fill or pens changed restyle its material, unless restyled here (report #385).
+                    var (styled, keptLook) = ArchicadGraphics.ApplyMaterials(ctx, ArchicadGraphics.Read(c, bms, [], notes, ct), ctx.Services?.Get<IDraftingImport>());
                     Release(c, next);
                     next = null;
                     var none = Nothing(m, key, source);
@@ -218,6 +224,7 @@ public static class ArchicadUpdate
                     {
                         ["updated"] = new JsonArray(), ["tagged"] = 0,
                         ["materialsRenamed"] = new JsonArray([.. renamed.Select(r => (JsonNode)new JsonObject { ["from"] = r.From, ["to"] = r.To })]),
+                        ["look"] = new JsonObject { ["materials"] = new JsonObject { ["styled"] = styled, ["kept"] = keptLook } },
                     };
                     return none;
                 }

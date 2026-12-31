@@ -152,7 +152,7 @@ export function useDrawing(viewId: string | null, enabled = true, underlay = fal
     if (!viewId || !enabled) { setDrawing(null); return; }
     let live = true;
     const t = setTimeout(() => {
-      void query<DrawingDto>('view.drawing', { id: viewId, ...(temp ? tempArgs(temp) : {}), ...(underlay ? { underlay: true } : {}) }).then((d) => { if (live && d) { drawnFrom.set(d, nodes); setDrawing({ id: viewId, d }); } });
+      void query<DrawingDto>('view.drawing', { id: viewId, ...(temp ? tempArgs(temp) : {}), ...(underlay ? { underlay: true } : {}) }).then((d) => { if (!live) return; if (d) { drawnFrom.set(d, nodes); setDrawing({ id: viewId, d }); } else setDrawing(null); });
     }, 120);
     return () => { live = false; clearTimeout(t); };
   }, [viewId, nodes, enabled, temp, underlay]);

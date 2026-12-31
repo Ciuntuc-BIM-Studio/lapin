@@ -125,12 +125,14 @@ public static class LineStyles
         // A parcel's property line and its setback lines (forum topic 384, decision 1168): no element, drawn by the civil module's marks.
         "LAPINPROPERTYLINE" => "propertyLines",
         "LAPINSETBACKLINE" => "setbackLines",
+        // Lights placed for rendering (forum topic 660, decision 5064): their plan symbols and 3D lines, shown or hidden apart.
+        "LAPINLIGHT" => "lights",
         _ => null,
     };
 
     public static readonly string[] Categories = ["walls", "slabs", "roofs", "columns", "beams", "doors", "windows", "stairs", "railings", "spaces", "furniture", "topography", "other", "linework", "voids", "entourage",
         "coverings", "rebar", "formwork", "scaffolds", "mep", "steelConnections", "transport", "shading", "propertyLines", "setbackLines",
-        "platforms", "hardscapes"];
+        "platforms", "hardscapes", "lights"];
 
     /// <summary>
     /// The category a category is part of (forum topic 546): Platforms under Topography, which held them before. A view hides a

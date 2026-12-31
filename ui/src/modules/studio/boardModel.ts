@@ -12,8 +12,14 @@ export const GRAIN_CHOICES: { value: GrainMode; label: string; hint: string }[] 
   { value: 'direction', label: 'Drawn direction', hint: 'A direction in the part\'s own axes (x, y, z), laid on each board\'s face' },
 ];
 
-/** The part types offered (indicative: any word is kept). */
-export const PART_TYPES = ['Carcass side', 'Top', 'Bottom', 'Shelf', 'Back', 'Front', 'Door', 'Drawer front', 'Drawer side', 'Drawer bottom', 'Plinth', 'Rail', 'Stile', 'Panel', 'Solid wood', 'Worktop'];
+/**
+ * The part types offered (indicative: any word is kept): the engine's list (`StudioBoards.Suggested`, published as the catalogue
+ * `studio.partTypes` in the session's info), the one source of them; none while the engine has not answered.
+ */
+export function partTypes(catalogs: Record<string, unknown> | undefined): string[] {
+  const list = catalogs?.['studio.partTypes'];
+  return Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : [];
+}
 
 /** A stored grain as the section shows it: its mode and, drawn, its direction; none set: null. */
 export function grainOf(v: unknown): { mode: GrainMode; direction: [number, number, number] } | null {

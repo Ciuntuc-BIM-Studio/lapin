@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Lapin.Analysis.Design;
 using Lapin.Analysis.Solver;
 
@@ -10,14 +11,14 @@ namespace Lapin.Engine.Tests;
 /// modelos de bielas y tirantes" (page 61) (GitHub #120). The guide works no element end to end here: it gives a table, a figure,
 /// one inequality (5.6) and a paragraph, so the examples are chosen from those, each worked out by hand at the page it names.
 /// <para>
-/// What exists and what does not. The one thing of the block the engine has is the section's ductility limit: the profile's
-/// xu/d (<see cref="ConcreteNdp.XuMax"/>) sets K' and the arm at K', and a bending design that reaches it adds compression
-/// steel, so a profile that holds eq. 5.6's 0.25 designs every section at x/d ≤ 0.25. Those tests run. The engine has no
-/// virtual-frame (equivalent-frame) method for a flat slab, none of Figure 5.5.2.a's total moments or Table 5.5.2.a's strip
-/// shares, no plastic analysis, no ductility limit that depends on the concrete's strength, and no strut-and-tie model; it
-/// analyses a slab with its own model and Wood-Armer's moments and checks punching at the columns. So the other tests are
-/// skipped with that gap named, to be re-pointed at the check when it exists; they call the stubs at the end of this class,
-/// which say what each takes. No feature was built for them.
+/// What exists and what does not. The virtual frames of §5.5.2 are <see cref="FlatSlab"/>: the isostatic moment, Figure
+/// 5.5.2.a's total moments and Table 5.5.2.a's strip shares. The section's ductility limit is the profile's xu/d
+/// (<see cref="ConcreteNdp.XuMax"/>), which sets K' and the arm at K', and a bending design that reaches it adds compression
+/// steel, so a profile that holds eq. 5.6's 0.25 designs every section at x/d ≤ 0.25. Those tests run. The engine has no plastic
+/// analysis, no ductility limit that depends on the concrete's strength, and finds no region of discontinuity. A strut-and-tie
+/// model the caller gives is solved and checked (<c>analysis.strutAndTie</c>), and its test runs. The other tests are skipped
+/// with their gap named, to be re-pointed at the check when it exists; they call the stubs at the end of this class, which say
+/// what each takes.
 /// </para>
 /// <para>
 /// The Código Estructural's own Anejo 19 (BOE-A-2021-13681) is the guide's source, and the tests say where it differs. Its
@@ -35,18 +36,12 @@ namespace Lapin.Engine.Tests;
 /// </summary>
 public class Ec2SpainGuideRedistributionTests
 {
-    const string FrameGap = "Gap: the engine has no virtual-frame (equivalent-frame) method for a flat slab: it takes no frame width a, no isostatic "
-        + "moment p a l²/8, none of Figure 5.5.2.a's total moments by support and none of Table 5.5.2.a's column-strip and middle-strip "
-        + "shares (Código Estructural Anejo 19, Apéndice I). A slab is analysed with its own model and Wood-Armer's moments, and punching "
-        + "is checked at the columns.";
-
     const string PlasticGap = "Gap: the ductility limit xu/d is one number of the NDP profile (ConcreteNdp.XuMax), the same for every concrete strength, "
         + "and a rule pack bounds it to 0.2-0.8: the Código Estructural's x/d ≤ 0.15 from 55 N/mm² (Anejo 19 5.6.2(2)) cannot be held, "
         + "and no check reads the type of steel or the moment ratio at the supports that 5.6.2(2) also asks. There is no plastic analysis.";
 
-    const string StrutAndTieGap = "Gap: the engine builds no strut-and-tie model: it finds no region of discontinuity, takes no struts, ties or nodes from a "
-        + "load path, and solves no truss for them. The one strut-and-tie model it has is the footing's of Figure 9.13 (FootingDesign), which "
-        + "is tested with §9.6.";
+    const string RegionGap = "Gap: the engine finds no region of discontinuity: a strut-and-tie model's nodes, struts and ties are the caller's "
+        + "(analysis.strutAndTie), and nothing says where on a member one is needed.";
 
     /// <summary>Spain's profile, taken by name as a project names it: a missing profile reads the recommended one and fails on its values.</summary>
     static readonly ConcreteNdp Es = ConcreteNdp.Of("es");
@@ -208,7 +203,7 @@ public class Ec2SpainGuideRedistributionTests
         Assert.Equal(1154.437, quarterNeed.Bottom * 1e6, 3);
     }
 
-    [Fact(Skip = FrameGap)]
+    [Fact]
     public void Clause_5_5_2_a_virtual_frame_carries_the_isostatic_moment_p_a_l_squared_over_8()
     {
         // §5.5.2, printed page 59: the slab is cut into virtual frames "de un ancho igual a la distancia entre pilares (distancia
@@ -221,7 +216,7 @@ public class Ec2SpainGuideRedistributionTests
         Assert.Equal(3.0, 6.0 / 2, 9);
     }
 
-    [Fact(Skip = FrameGap)]
+    [Fact]
     public void Figure_5_5_2_a_the_total_moments_of_a_frame_span_by_the_support_at_each_end()
     {
         // §5.5.2, Figure 5.5.2.a, printed page 60: for virtual frames of reasonably regular spans under uniform load the
@@ -252,7 +247,7 @@ public class Ec2SpainGuideRedistributionTests
         Assert.Equal(mIso, simple.Span, 9);
     }
 
-    [Fact(Skip = FrameGap)]
+    [Fact]
     public void Table_5_5_2_a_the_end_span_moments_of_the_frame_split_between_the_column_strip_and_the_middle_strip()
     {
         // §5.5.2, Table 5.5.2.a, printed page 59: the negative moment at an interior support goes 75 % to the column strip ("banda
@@ -278,7 +273,7 @@ public class Ec2SpainGuideRedistributionTests
         Assert.Equal(29.53125, interior.MiddlePerMetre, 9);
     }
 
-    [Fact(Skip = FrameGap)]
+    [Fact]
     public void Table_5_5_2_a_the_guides_shares_add_to_100_percent_or_more_and_differ_from_the_codes_ranges_at_the_exterior_support()
     {
         // §5.5.2, Table 5.5.2.a and the note under it, printed page 59: the shares are chosen "de tal forma que los momentos que
@@ -316,7 +311,7 @@ public class Ec2SpainGuideRedistributionTests
         Assert.Equal(0.069346, 0.95 / 1.5 * 0.775 * 0.15 * (1 - 0.775 * 0.15 / 2), 6);
     }
 
-    [Fact(Skip = StrutAndTieGap)]
+    [Fact(Skip = RegionGap)]
     public void Clause_5_6_2_a_region_of_discontinuity_reaches_one_section_depth_from_the_discontinuity()
     {
         // §5.6.2, printed page 61: the D regions, "aquellas en las que no existe una distribución lineal de las deformaciones en
@@ -330,7 +325,7 @@ public class Ec2SpainGuideRedistributionTests
         Assert.Equal(1.7, region.LinearEach, 9);
     }
 
-    [Fact(Skip = StrutAndTieGap)]
+    [Fact]
     public void Clause_5_6_2_the_forces_of_a_strut_and_tie_model_come_from_equilibrium_with_the_ultimate_loads_and_the_tie_is_the_steel()
     {
         // §5.6.2, printed page 61: "Las fuerzas de los elementos de un modelo de bielas y tirantes deben determinarse
@@ -352,16 +347,38 @@ public class Ec2SpainGuideRedistributionTests
     record Shares(double Column, double Middle);
 
     /// <summary>A virtual frame's isostatic moment p a l²/8 (kN·m), p the load per unit area (kN/m²), a the frame's width and l its span (m): page 59.</summary>
-    static double VirtualFrameIsostaticMoment(double p, double a, double l) => throw Missing("the virtual frame's isostatic moment");
+    static double VirtualFrameIsostaticMoment(double p, double a, double l) => FlatSlab.IsostaticMoment(p, a, l);
 
     /// <summary>Figure 5.5.2.a's total moments of one span (kN·m): at its exterior support, in the span and at its interior support, for the support at each end.</summary>
-    static (double Exterior, double Span, double Interior) FrameTotalMoments(string support, double mIso) => throw Missing("Figure 5.5.2.a's total moments");
+    static (double Exterior, double Span, double Interior) FrameTotalMoments(string support, double mIso) => FlatSlab.TotalMoments(support switch
+    {
+        "end span over edge columns" => SpanEnds.OverColumns,
+        "end span simply supported at the exterior" => SpanEnds.PinnedExterior,
+        "interior span" => SpanEnds.Interior,
+        "simply supported" => SpanEnds.SimplySupported,
+        _ => throw new ArgumentException(support),
+    }, mIso);
 
     /// <summary>The share of one of the frame's total moments that each strip resists (Table 5.5.2.a): the moments of the column strip and the middle strip, and per metre of strip width.</summary>
-    static Strips StripSplit(double total, string moment, double stripWidth) => throw Missing("Table 5.5.2.a's strip shares");
+    static Strips StripSplit(double total, string moment, double stripWidth)
+    {
+        var shares = StripShares(moment);
+        var (column, middle) = FlatSlab.PerMetre(total, (shares.Column, shares.Middle), stripWidth, stripWidth);
+        return new(total * shares.Column, total * shares.Middle, column, middle);
+    }
 
     /// <summary>Table 5.5.2.a's shares of the column strip and the middle strip, as fractions of the moment ("interior negative", "exterior negative" or "positive").</summary>
-    static Shares StripShares(string moment) => throw Missing("Table 5.5.2.a's strip shares");
+    static Shares StripShares(string moment)
+    {
+        var (column, middle) = FlatSlab.Shares(ConcreteNdp.Of(ConcreteNdpAnnexes.SpainName), moment switch
+        {
+            "interior negative" => FrameMoment.InteriorSupport,
+            "exterior negative" => FrameMoment.ExteriorSupport,
+            "positive" => FrameMoment.Span,
+            _ => throw new ArgumentException(moment),
+        });
+        return new(column, middle);
+    }
 
     /// <summary>The x/d under which a section needs no check of its rotation capacity for plastic analysis, by the concrete's fck in N/mm²: 5.6.1 and Anejo 19 5.6.2(2).</summary>
     static double PlasticAnalysisXuLimit(double fckMpa) => throw Missing("the plastic analysis's ductility limit");
@@ -369,8 +386,26 @@ public class Ec2SpainGuideRedistributionTests
     /// <summary>The length of a region of discontinuity of a beam under a concentrated load, and of each region of linear strains beside it (m): page 61.</summary>
     static (double Length, double LinearEach) DiscontinuityRegion(double h, double contact, double beamLength) => throw Missing("the regions of discontinuity");
 
-    /// <summary>The strut's compression and the tie's tension (kN) of a one-load truss on two supports, the angle of its struts (degrees) and the tie's steel (m²) at fyd (MPa).</summary>
-    static (double AngleDegrees, double Strut, double Tie, double TieSteel) StrutAndTieTruss(double load, double span, double tieDepth, double fyd) => throw Missing("a strut-and-tie model");
+    /// <summary>The strut's compression and the tie's tension (kN) of a one-load truss on two supports, the angle of its struts (degrees) and the tie's steel (m²) at fyd (MPa), as <c>analysis.strutAndTie</c> solves it.</summary>
+    static (double AngleDegrees, double Strut, double Tie, double TieSteel) StrutAndTieTruss(double load, double span, double tieDepth, double fyd)
+    {
+        static JsonObject Node(string id, double x, double y) => new() { ["id"] = id, ["x"] = x, ["y"] = y };
+        var (left, right, top) = (Node("A", 0, 0), Node("B", span, 0), Node("C", span / 2, tieDepth));
+        (left["support"], right["support"], top["fy"]) = ("xy", "y", -load);
+        static JsonObject Strut(string id, string from) => new() { ["id"] = id, ["from"] = from, ["to"] = "C", ["width"] = 0.25 };
+        var r = LoadCaseTests.F().Session.Query("analysis.strutAndTie", new JsonObject
+        {
+            // The project's B 500 S and γs = 1.15 give the fyd the page works with.
+            ["fck"] = 25, ["thickness"] = 0.4, ["nodes"] = new JsonArray(left, right, top), ["struts"] = new JsonArray(Strut("AC", "A"), Strut("BC", "B")),
+            ["ties"] = new JsonArray(new JsonObject { ["id"] = "AB", ["from"] = "A", ["to"] = "B" }),
+        })!;
+        Assert.Equal(fyd, (double)r["fyd"]!, 3);
+        var tie = r["ties"]![0]!;
+        var steel = (double)tie["checks"]![0]!["values"]!.AsArray().Single(v => (string?)v!["name"] == "As,req")!["value"]!;
+        // The strut's slope as the forces at its support give it: the reaction over the tie.
+        var angle = Math.Atan2((double)r["nodes"]![0]!["ry"]!, (double)tie["force"]!) * 180 / Math.PI;
+        return (angle, -(double)r["struts"]![0]!["force"]!, (double)tie["force"]!, steel / 1e6);
+    }
 
     static NotImplementedException Missing(string what) => new($"{what} is not in the engine.");
 }

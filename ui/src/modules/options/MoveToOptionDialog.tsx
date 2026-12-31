@@ -20,7 +20,7 @@ export function MoveToOptionDialog() {
       <div className="dialog">
         <header className="dialog-head">
           <span className="panel-title">Move to option</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <label className="field-line"><span className="eyebrow">Into</span>

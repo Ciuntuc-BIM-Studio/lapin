@@ -104,10 +104,10 @@ public sealed class InstalledFontTests : IDisposable
     [Fact]
     public void Letters_the_font_lacks_print_in_Lapin_Sans_beside_it()
     {
-        // Lapin Sans' subset has no Cyrillic: a Ж prints as Lapin's own sans would (its '?'), measured as Helvetica's.
+        // Lapin Sans' subset has no Armenian: an Ա prints as Lapin's own sans would (its '?'), measured as Helvetica's.
         var f = InstalledFonts.Resolve(_family, false, false)!;
-        Assert.Equal(0, f.Glyph('Ж'));
-        var raw = Encoding.Latin1.GetString(Sheet(_family, "AЖB"));
+        Assert.Equal(0, f.Glyph('Ա'));
+        var raw = Encoding.Latin1.GetString(Sheet(_family, "AԱB"));
         Assert.Contains("/C0", raw);
         Assert.Contains("/WinAnsiEncoding", raw);
     }

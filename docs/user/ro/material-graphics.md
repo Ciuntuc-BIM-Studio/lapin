@@ -80,6 +80,10 @@ Un model în mărime reală își începe rândurile la baza elementului, deci c
 
 Originea mută și hașura secțiunii într-un plan: de-a lungul axei peretelui când hașura merge cu elementul, iar când hașura e *Fixă față de vedere*, din punctul arătat de mâner (de-a lungul axei și la stânga ei pentru un perete sau o grindă, spre dreapta și în sus de la colțul din stânga jos pentru un stâlp sau un planșeu), ca un model propriu să se alinieze cu elementul, nu cu originea desenului. Într-o secțiune, și pentru un planșeu sau un stâlp într-un plan, la fel se întâmplă cu o hașură *Cu elementul*, care acolo se așază din vedere: toate straturile elementului se mută cu originea, și modelele tale proprii. O hașură pe *Fiecare strat* se mută de-a lungul stratului din origine și rămâne pe latura sau fața ei peste grosime. Fără origine, hașura se desenează ca înainte.
 
+**Și texturile încep de acolo.** Texturile elementului în 3D, în exporturile 3D și în randare încep de la originea hașurii lui, așa că cărămizile și plăcile unei fațade încep în același punct în fațadă, în vederea 3D și în randare. **Textura urmează hașura**, sub origine, e bifată implicit; cât timp e bifată, scrierea unei origini a texturii (a unui strat de perete, din pensula de lângă strat) mută și originea hașurii, o singură origine pentru amândouă. Debifeaz-o, sau **Urmează originea hașurii** a unui strat, ca o textură să rămână unde e. Un proiect făcut înainte își păstrează texturile unde erau; **Aliniază textura la hașură** (afișat când o textură are originea ei) le pornește de la originea hașurii, un pas de anulare. Fără origine a hașurii textura se pune ca înainte.
+
+![Textura urmează hașura, sub originea hașurii](shots/texture-follows-hatch.webp)
+
 O încăpere are și ea una, pentru hașura finisajului pardoselii în plan: spre dreapta și în sus de la colțul din stânga jos al conturului ei, cu **La colț** ca plăcile să înceapă din colțul ei (vezi [Încăperi](rooms.md#finisajele-incaperilor)).
 
 ![Mânerul originii hașurii pe un perete selectat](shots/hatch-origin-grip.webp)

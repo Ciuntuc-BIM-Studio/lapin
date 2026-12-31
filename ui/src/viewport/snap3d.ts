@@ -23,7 +23,7 @@ export interface Seg3 { a: Vec3; b: Vec3 }
 /** A ray: its origin and unit direction. */
 export interface Ray3 { origin: Vec3; dir: Vec3 }
 export type Axis3 = 'red' | 'green' | 'blue';
-export type Snap3Kind = 'Endpoint' | 'Midpoint' | 'Intersection' | 'Extension' | 'On edge' | 'On guide' | 'On face' | 'On level' | 'On red axis' | 'On green axis' | 'On blue axis' | 'In the plane of';
+export type Snap3Kind = 'Endpoint' | 'Midpoint' | 'Intersection' | 'Extension' | 'On edge' | 'On guide' | 'On face' | 'On level' | 'On red axis' | 'On green axis' | 'On blue axis' | 'In the plane of' | 'Named point';
 /** A held axis from the base (→ red, ← green, ↑ blue, or Shift on the one inferred). */
 export type Lock3 = { axis: Axis3 } | null;
 
@@ -76,6 +76,8 @@ export interface Snapped3 {
   from?: Vec3;
   /** The edge it lies on. */
   seg?: Seg3;
+  /** A tool's priority point (an MEP port, forum topic 451): the name its marker shows in place of the kind. */
+  label?: string;
 }
 
 const sub = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });

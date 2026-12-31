@@ -181,6 +181,10 @@ public class ShellGroupTests : IDisposable
         // Upgraded again: nothing more.
         var (twice, _) = new ShellGroups.GroupUpgrade().Upgrade(ues, urs);
         Assert.Equal(ues.Count, twice.Count);
+        // The same file loaded again makes the same group, relation included (audit 24.12.2026, E4).
+        var (ues2, urs2) = new ShellGroups.GroupUpgrade().Upgrade(es, rs);
+        Assert.Equal(made.Id, Assert.Single(ues2, ShellGroups.IsShellGroup).Id);
+        Assert.Equal(urs.Select(r => r.Id), urs2.Select(r => r.Id));
     }
 
     [Fact]

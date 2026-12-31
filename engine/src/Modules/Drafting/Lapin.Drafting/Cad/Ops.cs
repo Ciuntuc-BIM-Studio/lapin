@@ -394,7 +394,7 @@ public static class Ops
     /// The open polyline from parameter <paramref name="from"/> to <paramref name="to"/> (a closed one's may wrap past its count):
     /// its whole sides, and the parts of the sides it starts and ends in, an arc's part bent by its share of the turn.
     /// </summary>
-    static Polyline SubPath(Polyline p, double from, double to)
+    internal static Polyline SubPath(Polyline p, double from, double to)
     {
         var n = p.SideCount;
         var pts = new List<Vec2>();

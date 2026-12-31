@@ -106,7 +106,7 @@ public static class Attachments
             var o = new JsonArray();
             foreach (var id in ids)
             {
-                var e = q.Model.Get(id) ?? throw new CommandException($"There is no element {id}.");
+                var e = q.Model.Get(id) ?? throw Refusal.Gone(id, detail: $"There is no element {id}.");
                 var x = For(q.Services, e);
                 var row = new JsonObject { ["id"] = e.Id, ["name"] = e.Name, ["class"] = e.Class, ["attachable"] = x != null };
                 if (x != null)
@@ -172,7 +172,7 @@ public static class Attachments
         var o = new List<(Entity, IAttachable)>();
         foreach (var id in ids)
         {
-            var e = m.Get(id) ?? throw new CommandException($"There is no element {id}.");
+            var e = m.Get(id) ?? throw Refusal.Gone(id, detail: $"There is no element {id}.");
             var x = For(services, e);
             if (x == null || (end != null && !x.Ends(e).Contains(end)) || x.Ends(e).Count == 0)
                 throw new CommandException($"„{e.Name}” has no {end ?? "top or bottom"} to attach.");
@@ -190,7 +190,7 @@ public static class Attachments
         var targets = new List<Entity>();
         foreach (var id in spec.Targets)
         {
-            var t = m.Get(id) ?? throw new CommandException($"There is no element {id}.");
+            var t = m.Get(id) ?? throw Refusal.Gone(id, detail: $"There is no element {id}.");
             if (t.Id == e.Id) throw new CommandException($"„{e.Name}” cannot be attached to itself.");
             targets.Add(t);
         }

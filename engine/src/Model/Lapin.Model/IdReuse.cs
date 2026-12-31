@@ -92,6 +92,25 @@ public sealed class IdReuse
     public void ForgetAgain() => _again.Clear();
 
     /// <summary>
+    /// The ids <paramref name="t"/> gave the entities it created, in the order it made them, each with its place in the model and
+    /// its <see cref="Key"/> worked out as <see cref="TransactionBuilder.Reuse"/> works out a new one's: what an edit done again in
+    /// its place takes (Adjust last operation, <see cref="History.Amend"/>).
+    /// </summary>
+    public static IdReuse Of(Transaction t)
+    {
+        var pool = new IdReuse();
+        var made = t.Entities.Where(c => c is { Before: null, After: not null }).ToList();
+        var ids = made.ToDictionary(c => c.Id, _ => "~", StringComparer.Ordinal);
+        var relatedBy = new Dictionary<string, List<Relation>>(StringComparer.Ordinal);
+        foreach (var c in t.Relations)
+            if (c.After is { } r)
+                foreach (var x in r.Related)
+                    if (ids.ContainsKey(x)) (relatedBy.TryGetValue(x, out var l) ? l : relatedBy[x] = []).Add(r);
+        foreach (var c in made) pool.Add(c.After!.Class, c.Id, c.Order, Key(c.After!, relatedBy.GetValueOrDefault(c.Id) ?? [], ids));
+        return pool;
+    }
+
+    /// <summary>
     /// What tells one made entity from another across runs: a short hash of its class, name, type and attributes, and of the
     /// relationships it is a related part of (their class and what relates it), every id this edit made read through
     /// <paramref name="ids"/> (as a blank), so it comes out the same at every run.

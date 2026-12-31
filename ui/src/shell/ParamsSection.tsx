@@ -19,6 +19,7 @@ import { useParamDefs } from '../modules/core/classifications/classifications';
 import { defNamed } from '../modules/core/classifications/classModel';
 import { useIfcClassInfo } from './IfcClassSection';
 import type { NodeDto } from '../engine/protocol';
+import { isImeEnter } from './ime';
 
 // ─── The user's own parameters ──────────────────────────────────────────────
 
@@ -110,17 +111,17 @@ export function ParamsSection({ node, ids: who, shadowed, isType = node.type.end
         <div key={pset} className="param-set" data-param-set={pset}>
           <div className="param-set-head">
             <span className="param-set-name" data-no-i18n>{pset}</span>
-            <button type="button" className="icon mini" data-rename-pset={pset} title="Rename the property set, or move its parameters into another set"
+            <button type="button" className="icon mini" data-rename-pset={pset} title="Rename the property set, or move its parameters into another set" aria-label="Rename the property set, or move its parameters into another set"
               onClick={() => void renameSet(pset)}><Pencil size={11} /></button>
             {pset !== OWN_SET && (
-              <button type="button" className="icon mini" data-remove-pset={pset} title={`Remove all parameters in ${pset}`}
+              <button type="button" className="icon mini" data-remove-pset={pset} title={`Remove all parameters in ${pset}`} aria-label={`Remove all parameters in ${pset}`}
                 onClick={() => void execute('element.removePset', { ids: ids(), pset })}><Trash2 size={12} /></button>
             )}
           </div>
           <dl className="fields">
             {params.filter((p) => (p.pset || OWN_SET) === pset).map((p) => (
               <span key={paramKey(p)} className="qrow">
-                <dt title={`${p.pset ? `${p.pset} · ` : ''}${shadowed?.has(paramKey(p)) ? `${p.kind} · this element has its own value` : p.kind}`} className={shadowed?.has(paramKey(p)) ? 'shadowed' : undefined}><span data-no-i18n>{p.name}</span><button type="button" className="icon mini row-x" title="Rename the parameter" data-rename-param={p.name} onClick={() => void renameParam(p)}><Pencil size={10} /></button><button type="button" className="icon mini row-x" title="Remove the parameter" onClick={() => void execute('element.removeParam', { ids: ids(), name: p.name, ...(p.pset ? { pset: p.pset } : {}) })}><X size={10} /></button></dt>
+                <dt title={`${p.pset ? `${p.pset} · ` : ''}${shadowed?.has(paramKey(p)) ? `${p.kind} · this element has its own value` : p.kind}`} className={shadowed?.has(paramKey(p)) ? 'shadowed' : undefined}><span data-no-i18n>{p.name}</span><button type="button" className="icon mini row-x" title="Rename the parameter" aria-label="Rename the parameter" data-rename-param={p.name} onClick={() => void renameParam(p)}><Pencil size={10} /></button><button type="button" className="icon mini row-x" title="Remove the parameter" aria-label="Remove the parameter" onClick={() => void execute('element.removeParam', { ids: ids(), name: p.name, ...(p.pset ? { pset: p.pset } : {}) })}><X size={10} /></button></dt>
                 <dd>
                   <ParamValue p={p} id={node.id} ids={ids} evaluated={evaluated} params={params} attrs={node.props}>
                   {p.kind === 'length' ? <LengthCell metres={p.value as number} onCommit={(m) => set(p, m)} />
@@ -149,13 +150,13 @@ export function ParamsSection({ node, ids: who, shadowed, isType = node.type.end
         </div>
       )}
       <div className="param-add param-new">
-        <input placeholder="New parameter" value={name} list="param-suggestions" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void add(); }} />
+        <input placeholder="New parameter" value={name} list="param-suggestions" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !isImeEnter(e)) void add(); }} />
         <datalist id="param-suggestions">{[...new Set([...defs.map((d) => d.name), ...SUGGESTED])].map((x) => <option key={x} value={x} />)}</datalist>
         <input placeholder="Set (Lapin_Parameters)" value={newSet} list={`param-sets-${node.id}`} data-param-new-set title="The property set it goes in: one of its sets, or a new one of your own (never „Pset_…”, IFC's prefix)" onChange={(e) => setNewSet(e.target.value)} />
         <datalist id={`param-sets-${node.id}`}>{psets.filter((x) => !x.startsWith('Pset_')).map((x) => <option key={x} value={x} />)}</datalist>
         <div className="param-new-kind">
         <select value={kind} onChange={(e) => setKind(e.target.value)} title="Kind">{KINDS.map((k) => <option key={k} value={k}>{k}</option>)}</select>
-        <button type="button" className="icon" title="Add the parameter" onClick={() => void add()} disabled={!name.trim()}><Plus size={14} /></button>
+        <button type="button" className="icon" title="Add the parameter" aria-label="Add the parameter" onClick={() => void add()} disabled={!name.trim()}><Plus size={14} /></button>
         </div>
       </div>
       <div className="param-add">

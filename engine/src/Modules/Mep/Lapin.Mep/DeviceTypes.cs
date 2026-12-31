@@ -252,6 +252,20 @@ public static class DeviceTypes
         return o.Count > 0 ? o : null;
     }
 
+    /// <summary>Devices given type <paramref name="t"/>: its role must be theirs; each settled on its host and its ports again.</summary>
+    static void Retype(ICommandContext ctx, Entity t, IEnumerable<string> ids)
+    {
+        var role = RoleOfSpec(t.Attrs["spec"] as JsonObject)!;
+        foreach (var id in ids)
+        {
+            var e = ctx.Model.Get(id) is { } n && Nodes.IsNode(n) ? n : throw new CommandException("Only an MEP device takes a device type.");
+            if (e.Str("role") != role.Id) throw new CommandException($"„{t.Name}” is a type of {role.Id}, not of „{e.Name}”.");
+            ctx.Relate(IfcClass.RelDefinesByType, t.Id, e.Id);
+            if (ctx.Model.Get(e.Id) is { } now && HostedDevices.IsHosted(now)) HostedDevices.Settle(ctx, now);
+            NodePorts.Settle(ctx, e.Id);
+        }
+    }
+
     // ─── Commands ───────────────────────────────────────────────────────────
 
     public static void Register(IModuleRegistry r)
@@ -322,15 +336,26 @@ public static class DeviceTypes
         r.Command("setDeviceType", "Change type", (ctx, a) =>
         {
             var t = ctx.Model.Get((string?)a["typeId"] ?? "") is { Class: Class } x ? x : throw new CommandException("There is no such device type.");
-            var role = RoleOfSpec(t.Attrs["spec"] as JsonObject)!;
-            foreach (var id in Args.Ids(a))
+            Retype(ctx, t, Args.Ids(a));
+            return null;
+        });
+        // A type made by mistake taken out (forum topic 451, item 3): {id, replaceWith?}. Refused while devices are of it, unless
+        // replaceWith, another type of its role, takes them (their ids kept); one step.
+        r.Command("deleteDeviceType", "Delete device type", (ctx, a) =>
+        {
+            var t = ctx.Model.Get((string?)a["id"] ?? "") is { Class: Class } x ? x : throw new CommandException("There is no such device type.");
+            var devices = ctx.Model.RelatedOf(t.Id, IfcClass.RelDefinesByType).Select(d => d.Id).ToList();
+            if ((string?)a["replaceWith"] is { Length: > 0 } wid)
             {
-                var e = ctx.Model.Get(id) is { } n && Nodes.IsNode(n) ? n : throw new CommandException("Only an MEP device takes a device type.");
-                if (e.Str("role") != role.Id) throw new CommandException($"„{t.Name}” is a type of {role.Id}, not of „{e.Name}”.");
-                ctx.Relate(IfcClass.RelDefinesByType, t.Id, e.Id);
-                if (ctx.Model.Get(e.Id) is { } now && HostedDevices.IsHosted(now)) HostedDevices.Settle(ctx, now);
-                NodePorts.Settle(ctx, e.Id);
+                var w = ctx.Model.Get(wid) is { Class: Class } y ? y : throw new CommandException("There is no such device type to take its place.");
+                if (w.Id == t.Id) throw new CommandException("A type cannot take its own place.");
+                if (RoleOfSpec(w.Attrs["spec"] as JsonObject)?.Id != RoleOfSpec(t.Attrs["spec"] as JsonObject)?.Id)
+                    throw new CommandException($"„{w.Name}” is a type of another role: its devices take a type of their own role.");
+                Retype(ctx, w, devices);
             }
+            else if (devices.Count > 0)
+                throw new CommandException($"„{t.Name}” is used by {devices.Count} device{(devices.Count == 1 ? "" : "s")}: choose a type of its role to take its place, or delete them first.");
+            ctx.Remove(t.Id);
             return null;
         });
     }

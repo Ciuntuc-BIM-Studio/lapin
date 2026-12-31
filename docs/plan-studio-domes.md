@@ -55,7 +55,7 @@ The geodesic cut keeps every triangle reaching above the base and slides the nod
 
 ## 5. Fill
 
-Each cell gets **glass**, **opaque**, **open** (no panel) or **vent** (a glass panel marked operable), from, in order:
+Each cell gets **glass**, **opaque**, **open** (no panel) or **vent** (a glass panel marked operable; the type's `ventOpen`, 0–75°, stands every vent open, turned out about its highest side as a top-hung sash, its foot along the shell's outward normal; decision 4806), from, in order:
 
 1. the cells picked (`setDomeCells`: cell ids → fill; kept on the element by id, so a pick survives a new span, rise or material; a pick whose cell is gone is kept and does nothing);
 2. the entrance (its cells open);

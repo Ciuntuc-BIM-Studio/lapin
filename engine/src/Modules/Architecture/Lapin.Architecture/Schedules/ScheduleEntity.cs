@@ -184,7 +184,8 @@ public sealed class ScheduleEntity : ISheetContent, Lapin.Platform.Documents.IDo
         {
             // A type assemblies schedule's build-ups (reports #65–#67) after its table, at its scale, when it draws them.
             var buildUps = source is TypeAssemblies && DrawsBuildUps(e) ? TypeBuildUps.Bands(q.Model, Scale(e), maxWidth) : [];
-            var grid = SourceGrid(q, e, source);
+            // Without the columns hidden on sheets (decision 4883).
+            var grid = SourceGrid(q, e, source).ForSheet();
             return ScheduleLayout.Pages([(TitleOf(source, e), ScheduleLayout.Table(grid.ToGrid(), maxWidth, ScheduleTable.Wraps(e), grid.Headings(), grid.Spans())),
                 .. buildUps.Count > 0 ? [("Build-ups", buildUps)] : new List<(string, List<ScheduleBand>)>(), .. Charts(q, e, maxWidth)], maxHeight);
         }

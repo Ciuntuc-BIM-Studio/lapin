@@ -44,7 +44,7 @@ export function UserModelsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide templates furniture-models-dialog" role="dialog" aria-label="Furniture models" data-dialog="furnitureModels" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Your furniture models</span><button type="button" className="icon" onClick={close} title="Back to the furniture types"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Your furniture models</span><button type="button" className="icon" onClick={close} title="Back to the furniture types" aria-label="Back to the furniture types"><X size={15} /></button></header>
         <div className="dialog-body tpl-body">
           <aside className="tpl-list">
             <div className="row"><button type="button" className="btn" data-field="model-import" onClick={() => void choose()}><FileUp size={13} />Import model (GLB)…</button></div>

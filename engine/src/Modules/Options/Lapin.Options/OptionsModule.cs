@@ -15,6 +15,9 @@ namespace Lapin.Options;
 /// </summary>
 public sealed class OptionsModule : ILapinModule, IViewElementFilter, IIfcExportFilter, IElementCoexistence, ICommandFollowUp
 {
+    /// <summary>What Properties says hides an element when this filter does (audit P18).</summary>
+    string IViewElementFilter.Why => "design-option";
+
     public string Id => "options";
     public string Name => "Design options";
 

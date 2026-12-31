@@ -132,7 +132,7 @@ public sealed class SteelModule : ILapinModule, IGeometryFilter, IIfcSweptBodies
             if (ids.Count == 0) throw new CommandException("Select the members whose ends to set.");
             foreach (var id in ids)
             {
-                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
                 if (e.Class is not (Member or IfcClass.Beam or IfcClass.Column) || !MemberAxes.IsSteel(ctx.Model, e))
                     throw new CommandException($"„{e.Name}” is not a steel member: only members and straight beams and columns of a steel profile take ends.");
                 var (start, end) = SteelEnd.Of(e);
@@ -155,7 +155,7 @@ public sealed class SteelModule : ILapinModule, IGeometryFilter, IIfcSweptBodies
             if (ids.Count == 0) throw new CommandException("Select the members to taper.");
             foreach (var id in ids)
             {
-                var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
                 if (e.Class is not (Member or IfcClass.Beam or IfcClass.Column) || !MemberAxes.IsSteel(ctx.Model, e) || MemberAxes.Of(ctx.Model, e) is not { } ax)
                     throw new CommandException($"„{e.Name}” is not a steel member: only members and straight beams and columns of a steel profile taper.");
                 var attrs = e.CloneAttrs();
@@ -217,14 +217,6 @@ public sealed class SteelModule : ILapinModule, IGeometryFilter, IIfcSweptBodies
             if (made.Count == 0)
                 throw new CommandException(skipped.Count == 1 ? (string)skipped[0]!["problem"]! : $"None of the selection is a closed outline of a band (two long parallel edges, an edge across each end): {(string)skipped[0]!["problem"]!}");
             return new JsonObject { ["ids"] = made, ["skipped"] = skipped };
-        });
-
-        // What an outline would make, for the interface to say before converting: {id} → {width, length, profile} or {problem}.
-        r.Query("readSketch", (q, a) =>
-        {
-            var (band, _, problem) = SketchMembers.Read(q.Model, q.Services, (string?)a["id"] ?? "");
-            if (band == null) return new JsonObject { ["problem"] = problem };
-            return new JsonObject { ["width"] = Math.Round(band.Width, 6), ["length"] = Math.Round(band.Length, 6) };
         });
 
         r.Catalog("profiles", new JsonArray(Section.Catalogue.Values.Select(p => (JsonNode)p.ToJson()).ToArray()));

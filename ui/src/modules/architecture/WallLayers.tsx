@@ -7,7 +7,9 @@
 import { Fragment, useState } from 'react';
 import { ArrowRightLeft, Brush, FlipHorizontal2, Mountain, Settings2 } from 'lucide-react';
 import { execute, useSession } from '../../engine/session';
-import { materialColor, materialName, ofClass, typeLayers, typeOf, usageOf, wallLength } from '../../engine/model';
+import { materialColor, materialName, ofClass, typeLayers, typeOf, usageOf, usedLayers, wallLength } from '../../engine/model';
+import { MakeTypeButton, NO_TYPE_TIP, OWN_MATERIAL_TIP, OWN_THICKNESS_TIP, OwnMaterialSelect, pickType, pickedType } from './noTypeProps';
+import { NO_TYPE } from '../../app/noType';
 import type { NodeDto } from '../../engine/protocol';
 import { lengthText } from '../../engine/unitsStore';
 import { sameKind } from '../../shell/params';
@@ -17,14 +19,14 @@ import { WallTopFields } from './WallTop';
 import { openWallProfile } from './wallProfileBoard';
 import { WallReferenceField } from './WallReferenceField';
 import { openTypeDialog } from '../../shell/typeToEdit';
-import { END_TIP, EndShapeField, TOP_TIP, TopWrapField, topWrapOf, wallEndOf } from './EndShapeField';
+import { BOTTOM_TIP, END_TIP, EdgeShapeField, EndShapeField, TOP_TIP, bottomShapeOf, topShapeOf, wallEndOf } from './EndShapeField';
 import { WallLeanFields } from './WallLeanFields';
 import { WallTaperFields } from './WallTaperFields';
 import { WallDataButton } from './JoineryData';
 import { useEngineQuery } from '../../engine/useEngineQuery';
 import { LayerTextureFields, LAYER_TEXTURE_TIP } from './LayerTextureFields';
 import { hasPartTextureMap, layerKey } from './layerTexture';
-import { ARC_RISE_TIP, AXIS_LENGTH_TIP, keepsReference, lengthRows, REFERENCE_LENGTH_TIP, referenceLengthField, shownArcRise, type ReferenceLength } from './wallReferenceLength';
+import { ARC_ANGLE_TIP, ARC_RADIUS_TIP, ARC_RISE_TIP, AXIS_LENGTH_TIP, keepsReference, lengthRows, REFERENCE_LENGTH_TIP, referenceLengthField, shownArcAngle, shownArcRadius, shownArcRise, type ReferenceLength } from './wallReferenceLength';
 
 /** The finished floor field's tip, one phrase for the translations. */
 export const FLOOR_TIP = 'The top of the finished floor over this wall\'s base (0 to 1 m), where a window or door sill measured from the finished floor starts. Empty: its wall type\'s, else 0.';
@@ -46,9 +48,11 @@ export function WallLayers({ node }: { node: NodeDto }) {
   const model = { nodes, relations };
   const type = typeOf(model, node.id);
   const types = ofClass(model, 'IfcWallType');
-  const layers = type ? typeLayers(model, type.id) : [];
+  // Of no type (forum chat, Akani 18.12.2026): its own layers, as its usage lays them.
+  const layers = type ? typeLayers(model, type.id) : usedLayers(model, node.id);
   const usage = usageOf(model, node.id);
   const total = layers.reduce((s, l) => s + l.thickness, 0);
+  const own = !type && layers.length > 0;
   const straight = !node.props.arc && Array.isArray(node.props.start) && Array.isArray(node.props.end);
   // Layers are listed from the face right of the drawn direction; a flipped wall lays them from the left one.
   const shown = usage?.negative ? [...layers].reverse() : layers;
@@ -64,11 +68,12 @@ export function WallLayers({ node }: { node: NodeDto }) {
       <label className="type-pick">
         <span className="eyebrow">Type</span>
         <span className="row">
-          <select value={type?.id ?? ''} disabled={!node.editable} onChange={(e) => void execute('architecture.setWallType', { ids: sameKind(node), typeId: e.target.value })}>
-            {!type && <option value="">(none)</option>}
+          <select value={pickedType(type)} disabled={!node.editable} data-testid="wall-type" title={type ? undefined : NO_TYPE_TIP} onChange={(e) => pickType(node, e.target.value, 'architecture.setWallType')}>
             {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+            <option value={NO_TYPE}>No type</option>
           </select>
-          <button type="button" className="icon" title="Wall types…" onClick={() => openTypeDialog('wallTypes', type?.id)}><Settings2 size={14} /></button>
+          {!type && <MakeTypeButton node={node} />}
+          <button type="button" className="icon" title="Wall types…" aria-label="Wall types…" onClick={() => openTypeDialog('wallTypes', type?.id)}><Settings2 size={14} /></button>
         </span>
       </label>
       {layers.length > 0 && (
@@ -121,12 +126,25 @@ export function WallLayers({ node }: { node: NodeDto }) {
         <dt title={ARC_RISE_TIP}>Arc rise</dt>
         <dd><LengthField metres={shownArcRise(node)} readOnly={!node.editable} testId="wall-arc-rise" title={ARC_RISE_TIP}
           onCommit={(v) => void execute('architecture.setWallArcRise', { ids: sameKind(node), rise: v ?? 0 })} /></dd>
+        {/* GitHub #387: a curved wall's radius (at its reference line, else its axis) and angle; typed, each keeps the centre. */}
+        {shownArcRadius(node) != null && <>
+          <dt title={ARC_RADIUS_TIP}>Arc radius</dt>
+          <dd><LengthField metres={shownArcRadius(node)} min={1e-3} readOnly={!node.editable} testId="wall-arc-radius" title={ARC_RADIUS_TIP}
+            onCommit={(v) => { if (v != null) void execute('architecture.setWallArcRadius', { ids: sameKind(node), radius: v }); }} /></dd>
+        </>}
+        {shownArcAngle(node) != null && <>
+          <dt title={ARC_ANGLE_TIP}>Arc angle</dt>
+          <dd><NumberField value={Math.round(shownArcAngle(node)! * 1e6) / 1e6} suffix="°" min={0.01} max={359.99} readOnly={!node.editable} testId="wall-arc-angle" title={ARC_ANGLE_TIP}
+            onCommit={(v) => { if (v != null) void execute('architecture.setWallArcAngle', { ids: sameKind(node), angle: v }); }} /></dd>
+        </>}
         {/* Its thickness (report #107): its type's build-up; a new one gives it the type with that thickness, made when the project has none. */}
-        <dt title={THICKNESS_TIP}>Thickness</dt>
+        <dt title={own ? OWN_THICKNESS_TIP : THICKNESS_TIP}>Thickness</dt>
         {node.editable
-          ? <dd><LengthField metres={layers.length ? total : typeof node.props.thickness === 'number' ? node.props.thickness : null} min={1e-3} testId="wall-thickness" title={THICKNESS_TIP}
+          ? <dd><LengthField metres={layers.length ? total : typeof node.props.thickness === 'number' ? node.props.thickness : null} min={1e-3} testId="wall-thickness" title={own ? OWN_THICKNESS_TIP : THICKNESS_TIP}
               onCommit={(t) => { if (t != null) void execute('architecture.setWallThickness', { ids: sameKind(node), thickness: t }); }} /></dd>
           : <dd className="num">{lengthText(total)}</dd>}
+        {/* Of no type: its core's material, its own. */}
+        {own && <><dt title={OWN_MATERIAL_TIP}>Material</dt><dd><OwnMaterialSelect node={node} layers={layers} /></dd></>}
         {/* Forum topic 192: the finished floor over the wall's base, which a sill measured from it starts at; empty: its type's. */}
         <dt title={FLOOR_TIP}>Finished floor above base</dt>
         <dd><LengthField metres={typeof node.props.finishedFloor === 'number' ? node.props.finishedFloor : null} min={0} max={1} blank testId="wall-finished-floor" readOnly={!node.editable}
@@ -145,11 +163,14 @@ export function WallLayers({ node }: { node: NodeDto }) {
               onCommit={(n) => void execute('architecture.setWallEndAngle', { ids: sameKind(node), end, angle: n ?? 0 })} /></dd>
           </Fragment>
         ))}
-        {/* Forum topic 426 (decision 1831): the finish capping its free top; empty: its type's. A straight wall's only. */}
+        {/* Forum topic 426 (decision 1831), GitHub #381 (decision 4993): its free top and bottom shaped; empty: its type's. A straight wall's only. */}
         {straight && <>
-          <dt title={TOP_TIP}>Wrap at top</dt>
-          <dd><TopWrapField inherit testId="wall-wrap-top" value={topWrapOf(node.props.wrapTop)} disabled={!node.editable}
-            onChange={(v) => void execute('architecture.updateWall', { id: node.id, wrapTop: v })} /></dd>
+          <dt title={TOP_TIP}>Shape at top</dt>
+          <dd><EdgeShapeField inherit testId="wall-wrap-top" value={topShapeOf(node.props)} disabled={!node.editable}
+            onChange={(v) => void execute('architecture.updateWall', { id: node.id, topShape: v })} /></dd>
+          <dt title={BOTTOM_TIP}>Shape at bottom</dt>
+          <dd><EdgeShapeField inherit bottom testId="wall-wrap-bottom" value={bottomShapeOf(node.props)} disabled={!node.editable}
+            onChange={(v) => void execute('architecture.updateWall', { id: node.id, bottomShape: v })} /></dd>
         </>}
         {/* In-app report #191: its lean from vertical (several walls at once); empty: its type's. A straight wall's only. */}
         {straight && <WallLeanFields node={node} type={type} />}

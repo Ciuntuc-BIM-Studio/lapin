@@ -6,6 +6,7 @@
  * ray, as the shells' contours do. With reduced motion asked for, the displaced shape is shown still.
  */
 
+import { Docked } from '../../shell/OverlayDock';
 import { Square } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
@@ -134,32 +135,34 @@ export function ModeCard() {
   const undeformed = useMode((s) => s.undeformed);
   if (!shape || view === 'sheet' || view === 'schedule') return null;
   return (
-    <div className="sel-card analysis-card" role="region" aria-label="Mode shape" data-testid="mode-card">
-      <b>{shape.buckling ? 'Buckling mode' : 'Mode shape'}</b>
-      {shape.buckling ? (
-        <>
-          <p className="small" data-no-i18n>{shape.mode} · αcr = {formatAlpha(shape.buckling.alpha)} · {shape.buckling.name}</p>
-          <p className="muted small">Indicative: the shape the structure buckles in under this combination&apos;s loads; αcr is the factor that brings them to the critical ones.</p>
-        </>
-      ) : (
-        <>
-          <p className="small" data-no-i18n>{shape.mode} · T = {formatPeriod(shape.T)} s · f = {formatHz(shape.f)} Hz</p>
-          <p className="muted small"><span>Effective mass</span> <span data-no-i18n>X {formatPercent(shape.ratio[0]!)} · Y {formatPercent(shape.ratio[1]!)}</span></p>
-        </>
-      )}
-      <p className="muted small">The shape is scaled to be seen: it shows how the structure moves, not by how much.</p>
-      <label className="row small" title="The swing's size on the view; the model is not changed">
-        <span>Scale</span>
-        <input type="range" min={-2} max={2} step={0.1} value={Math.log2(mult)} aria-label="Mode shape scale" data-testid="mode-scale" onChange={(e) => setModeMult(2 ** Number(e.target.value))} />
-        <span data-no-i18n>×{formatValue(mult)}</span>
-      </label>
-      <label className="row small" title="The model at rest drawn see-through behind the shape; off: hidden">
-        <input type="checkbox" checked={undeformed} data-testid="mode-undeformed" onChange={(e) => setShowUndeformed(e.target.checked)} />Show undeformed
-      </label>
-      <div className="row">
-        <button type="button" className="btn mini" data-testid="mode-stop" onClick={stopMode}><Square size={12} />Stop</button>
-        <button type="button" className="btn mini" onClick={() => useUi.setState({ dialog: 'analysisResults' })}>Results…</button>
+    <Docked at="bl" order={4}>
+      <div data-overlay="mode-card" className="sel-card analysis-card" role="region" aria-label="Mode shape" data-testid="mode-card">
+        <b>{shape.buckling ? 'Buckling mode' : 'Mode shape'}</b>
+        {shape.buckling ? (
+          <>
+            <p className="small" data-no-i18n>{shape.mode} · αcr = {formatAlpha(shape.buckling.alpha)} · {shape.buckling.name}</p>
+            <p className="muted small">Indicative: the shape the structure buckles in under this combination&apos;s loads; αcr is the factor that brings them to the critical ones.</p>
+          </>
+        ) : (
+          <>
+            <p className="small" data-no-i18n>{shape.mode} · T = {formatPeriod(shape.T)} s · f = {formatHz(shape.f)} Hz</p>
+            <p className="muted small"><span>Effective mass</span> <span data-no-i18n>X {formatPercent(shape.ratio[0]!)} · Y {formatPercent(shape.ratio[1]!)}</span></p>
+          </>
+        )}
+        <p className="muted small">The shape is scaled to be seen: it shows how the structure moves, not by how much.</p>
+        <label className="row small" title="The swing's size on the view; the model is not changed">
+          <span>Scale</span>
+          <input type="range" min={-2} max={2} step={0.1} value={Math.log2(mult)} aria-label="Mode shape scale" data-testid="mode-scale" onChange={(e) => setModeMult(2 ** Number(e.target.value))} />
+          <span data-no-i18n>×{formatValue(mult)}</span>
+        </label>
+        <label className="row small" title="The model at rest drawn see-through behind the shape; off: hidden">
+          <input type="checkbox" checked={undeformed} data-testid="mode-undeformed" onChange={(e) => setShowUndeformed(e.target.checked)} />Show undeformed
+        </label>
+        <div className="row">
+          <button type="button" className="btn mini" data-testid="mode-stop" onClick={stopMode}><Square size={12} />Stop</button>
+          <button type="button" className="btn mini" onClick={() => useUi.setState({ dialog: 'analysisResults' })}>Results…</button>
+        </div>
       </div>
-    </div>
+    </Docked>
   );
 }

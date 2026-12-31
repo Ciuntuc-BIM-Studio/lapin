@@ -211,7 +211,8 @@ public static partial class PartSketches
                 if (!names.Contains($"Body {k}")) name = $"Body {k}";
         var body = new JsonObject { ["name"] = name, ["sketch"] = (string?)sketch["id"] };
         if (((string?)a["shape"])?.Trim() is { Length: > 0 } shape) body["shape"] = shape;
-        Holes(body, a["holes"]);
+        if (a["regions"] is JsonArray { Count: > 0 } regions) body["regions"] = regions.DeepClone();
+        else Holes(body, a["holes"]);
         Fields(body, a, defaults, name);
         if (a["depth"] != null || ((string?)body["op"] ?? "extrude") == "extrude") body["depth"] = Formula(a["depth"], defaults, $"„{name}”'s depth");
         if (a["when"] != null) body["when"] = Formula(a["when"], defaults, $"„{name}”'s condition");
@@ -320,7 +321,9 @@ public static partial class PartSketches
     static void RegisterEdit(IModuleRegistry r)
     {
         // A point of a part's sketch dragged: previewed with a placed part's values (nothing kept), then kept with the defaults.
+        // catalogue description: A point of a part's stored sketch dragged, nothing kept: {partId, sketchId, shape, part, to: [u, v], values?: instance | defaults} → {ok, reason?, shapes}.
         r.Query("partSketchDragPreview", DragPreview);
+        // catalogue description: A point of a part's stored sketch dragged and kept, solved with the defaults, without opening a board: {partId, sketchId, shape, part, to: [u, v]}.
         r.Command("partSketchDrag", "Drag in part sketch", Drag);
         // A part's sketches: added (empty, on an origin plane), renamed, removed while no body is drawn from them.
         r.Command("addPartSketch", "New part sketch", AddSketch);

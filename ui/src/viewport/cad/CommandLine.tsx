@@ -6,6 +6,7 @@
  * prompt goes in the command line, the length and angle inputs.
  */
 
+import { layoutPartOn, useLayoutStyle } from '../../app/layoutStyle';
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboard, type PointerEvent as ReactPointer } from 'react';
 import { DrawFillBar } from './DrawFillBar';
 import { FILL_COMMANDS } from './drawFill';
@@ -23,11 +24,14 @@ import { GridStepChip, openSnapMenu, UcsChip, useSnapSummary } from '../../shell
 import { setPrefs, usePrefs } from '../../app/prefs';
 import { toggleThinLines, useDisplay } from '../../app/display';
 import { t } from '../../i18n';
+import { localPrompt } from './prompts';
 import { CommandSuggest } from './CommandSuggest';
 import './suggestSources';
 import { ROW_PX, maxLogPx, minLogPx, resetLogPx, rowsOf, setLogPx, useCmdHeight } from './cmdline';
 import './PlineOptions';
 import './RectangleOptions';
+import './HatchOptions';
+import { NewLineType } from './NewLineType';
 import { recordsConstraints, switchRecordConstraints } from './recordSwitch';
 // WBLOCK (in-app report #238): registered with the command line's commands.
 import '../wblock';
@@ -48,6 +52,8 @@ export function CadPrompt({ inline }: { inline?: boolean }) {
   const thinLines = useDisplay((s) => s.thinLines);
   const view = useUi((s) => s.view);
   const promptHere = useInterface((s) => s.parts.prompt === 'commandLine');
+  // With the Info bar open, the tool's options stand there once (forum topic 661), not again here.
+  const optionsInBar = useLayoutStyle((s) => layoutPartOn(s, 'infoBar') && !s.infoBarFolded);
   useBindings();
   const layers = useLayers();
   useToolTick((s) => s.n); // Space while a tool is on changes what its hint says (a wall's line)
@@ -62,17 +68,17 @@ export function CadPrompt({ inline }: { inline?: boolean }) {
   return (
     <div ref={root} className={`cad-prompt${inline ? ' inline' : ''}${takeAll ? ' takeall' : ''}`} data-takeall={takeAll ? 'on' : undefined}>
       <CommandSuggest anchor={root} />
-      <span className="cad-label" onClick={take}>{dragging ? <span data-testid="angle-lock-prompt">{t(dragging)}</span> : step ? `${command}: ${step.prompt}` : hint ?? 'Command'}</span>
+      <span className="cad-label" onClick={take}>{dragging ? <span data-testid="angle-lock-prompt">{t(dragging)}</span> : step ? `${command}: ${localPrompt(step.prompt)}` : hint ?? 'Command'}</span>
       <span className="cad-buffer" onClick={take}>{buffer}<span className="caret" /></span>
       {takeAll && <span className="cad-takeall" data-no-i18n>{t('All typing goes to the command line')} · {(bindingText('app.commandLine').split(', ')[0] || '`')} {t('or Esc to leave')}</span>}
       {promptHere && !takeAll && <LiveBar inline />}
       <span className="grow" />
-      {(() => { const Options = findTool(tool)?.options ?? (command ? findCommand(command)?.options : undefined); return Options ? <Options /> : null; })()}
+      {!optionsInBar && (() => { const Options = findTool(tool)?.options ?? (command ? findCommand(command)?.options : undefined); return Options ? <Options /> : null; })()}
       {/* The fill new shapes take, chosen before drawing (in-app report #226, decision 1124). */}
       {command && FILL_COMMANDS.has(command) && <DrawFillBar />}
       <button type="button" className={`cad-toggle${osnap ? ' on' : ''}`} data-testid="snap-toggle" title={`${t('Object snap')}${key('app.osnap')}: ${snaps}. ${t('Right click: which snaps')}`} onClick={() => useCad.setState({ osnap: !osnap })}
         onContextMenu={(e) => { e.preventDefault(); openSnapMenu(e.clientX, e.clientY); }}>SNAP</button>
-      <button type="button" className="cad-toggle cad-more" data-testid="snap-menu" title="Snap settings" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openSnapMenu(r.left, r.top); }}>▾</button>
+      <button type="button" className="cad-toggle cad-more" data-testid="snap-menu" title="Snap settings" aria-label="Snap settings" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); openSnapMenu(r.left, r.top); }}>▾</button>
       <button type="button" className={`cad-toggle${gridOnly ? ' on' : ''}`} data-testid="grid-only-toggle" aria-pressed={gridOnly}
         title={t('Grid only: every other snap is off; only the grid axes, their crossings and ends snap (type GRID for one point). Esc turns it off')} onClick={() => useCad.setState({ gridOnly: !gridOnly })}>GRID</button>
       <GridStepChip />
@@ -91,6 +97,7 @@ export function CadPrompt({ inline }: { inline?: boolean }) {
         <select className="cad-layer" value={layer} title="The layer new shapes go on" onChange={(e) => useCad.setState({ layer: e.target.value })}>
           {(layers.length ? layers : [{ name: '0' }]).map((l) => <option key={l.name} value={l.name}>{l.name}</option>)}
         </select>
+        <NewLineType />
         <select className={`cad-layer${role ? ' on' : ''}`} value={role} title="The role new shapes take: a profile, a path… (Studio finds them by it); construction lines are never printed" onChange={(e) => useCad.setState({ role: e.target.value })}>
           <option value="">no role</option>
           {ROLES.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
@@ -141,7 +148,8 @@ function LogLines({ history, px }: { history: string[]; px: number }) {
 function useLineHeight(ref: { current: HTMLDivElement | null }, on: boolean, floating = false): void {
   useEffect(() => {
     const el = ref.current;
-    const pane = floating ? el?.closest<HTMLElement>('.view-area') : el?.parentElement;
+    // Always the view's area: the overlay docks are its children, beside whatever wrapper the view has.
+    const pane = el?.closest<HTMLElement>('.view-area') ?? (floating ? null : el?.parentElement);
     if (!on || !el || !pane) return;
     const set = () => pane.style.setProperty('--cad-line-h', `${Math.round(el.getBoundingClientRect().height)}px`);
     set();

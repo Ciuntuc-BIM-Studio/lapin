@@ -8,12 +8,13 @@
  * LOFT are also command-line commands.
  */
 
+import { path3dGrips, path3dGrips3d } from './path3dGrips';
 import { setPartEditor } from '../../platform/partEditorBridge';
 import { editPartOfType } from './parts/partEditing';
 import { pulldownTool, splitTool as splitButton } from '../../shell/pulldown';
 import { confirmAction } from '../../shell/prompts';
 import {
-  Boxes, PackagePlus, PackageCheck, PackageMinus, PencilRuler, ArrowUpDown, ArrowUpToLine, ArrowRightToLine, Eraser, Keyboard, Rainbow, Ruler, Spline, CopyPlus, CornerUpRight, Slash, Redo2, ScanEye, SquarePen, CircleCheckBig, Circle, Hexagon, RectangleHorizontal, Blocks, Box, BrickWall, CircleDot, Cone, Container, Cylinder, Eye, FlipHorizontal2, Frame, Grid3x3, Layers2, Move3d, Octagon, PackageOpen, PenTool, Pyramid,
+  Boxes, PackagePlus, PackageCheck, SquareDashedMousePointer, PackageMinus, PencilRuler, ArrowUpDown, ArrowUpToLine, ArrowRightToLine, Eraser, Keyboard, Rainbow, Ruler, Spline, CopyPlus, CornerUpRight, Slash, Redo2, ScanEye, SquarePen, CircleCheckBig, Circle, Hexagon, RectangleHorizontal, Blocks, Box, BrickWall, CircleDot, Cone, Container, Cylinder, Eye, FlipHorizontal2, Frame, Grid3x3, Layers2, Move3d, Octagon, PackageOpen, PenTool, Pyramid,
   ClipboardList, MousePointer2, MousePointerClick, RefreshCcw, Rotate3d, ScanSearch, RotateCw, Scissors, Slice, SquareMinus, SquarePlus, SquareRoundCorner, SquareSplitHorizontal, SquareSquare, SquareStack, Torus, TriangleRight, Unlink, Waypoints,
   Lightbulb,
 } from 'lucide-react';
@@ -24,6 +25,7 @@ import { useFamilies, usePlaceFamily } from './families/familyApi';
 import { openPlaceCatalog } from '../../shell/placeCatalogStore';
 import { ellipseWhole, fromJson, polylines } from '../../viewport/cad/shapes';
 import { notify, useUi } from '../../app/store';
+import { typeIdOf } from '../../app/noType';
 import { activeStorey, execute, query, useSession } from '../../engine/session';
 import { executeSteps } from '../executeSteps';
 import { ask, choiceField, lengthField, numberField } from '../../shell/AskBox';
@@ -43,7 +45,11 @@ import { addStep, editedPlacedPart, stepRequest } from './partStepCalls';
 import { panelTools } from './panelTools';
 import { lightStringSelection } from './lightStringTool';
 import { faceDrag, faceOrRegion, regionDrag } from './directTools';
+import { clearRegionPicks } from './regionPicks';
+import { regionsStep } from './extrudeRegions';
+import { partsFromRegionsCommand, repickCommand, unlinkFromMaster } from './partsFromRegions';
 import { SubPick3D } from './SubPick3D';
+import { RegionPicks3D } from './RegionPicks3D';
 import { SubMove3D } from './SubMove3D';
 import { SubGizmo3D } from './SubGizmo3D';
 import { setFilter } from '../../viewport/subPick';
@@ -140,7 +146,8 @@ function thick(op: ThickOp): Step {
       if (!shapeFits(op, shape)) { cadLog(`That is not ${what}.`); return pick(); }
       const view = viewOf(typeof draft?.props.viewId === 'string' ? draft.props.viewId : undefined, nodes);
       if (makesNative(view.kind, solid)) {
-        const typeId = useUi.getState().wallTypeId;
+        // No type is the Wall tool's own: walls laid along a shape take the project's type then.
+        const typeId = typeIdOf(useUi.getState().wallTypeId);
         // Through Draft → Convert to…'s walls (audit S12), the drafting kept as these commands always kept it; one undo step.
         const viewId = typeof draft?.props.viewId === 'string' ? draft.props.viewId : null;
         if (viewId) return heightStep((h) => run('drafting.convert', convertArgs(viewId, hit.id, typeId, choice(last.thickness, h)), 'Walls laid along the shape, joined at its corners.'), `Wall height (${unitName()})`);
@@ -251,7 +258,9 @@ function extrude(): Step | Promise<Step | null> {
     profileId, depth, class: cls, ...(symmetric ? { symmetric: true } : {}), ...(taper ? { taper } : {}), ...(twist ? { twist } : {}), ...(scaleEnd !== 1 ? { scaleEnd } : {}), ...(cutting ? { cut } : {}),
   }).then((r) => (cutting ? r : selectMade(r)));
   const pick = (): Step => ({
-    prompt: `Pick a closed outline [${opts()}; Symmetric/Taper/TWist/SCale${cut.length ? '/Cut' : ''}]`, want: 'pick', keywords: kw(pick),
+    // REgions (docs/plan-sketch-regions-parts.md R1): the regions the lines make, several at once, instead of one outline.
+    prompt: `Pick a closed outline [${opts()}; REgions; Symmetric/Taper/TWist/SCale${cut.length ? '/Cut' : ''}]`, want: 'pick',
+    keywords: { ...kw(pick), RE: () => regionsStep({ cls: () => cls, target: cut[0] ?? null, back: pick }) },
     pick: (hit) => {
       const depth = (): Step => ({
         prompt: `Depth (${unitName()}; negative: away from you) [${opts()}] <${formatLength(1)}>`, want: 'none', keywords: kw(depth),
@@ -347,6 +356,9 @@ function loft(): Step | null | Promise<Step | null> {
   return step();
 }
 registerCommand({ names: ['LOFT', 'LO'], label: 'Loft', start: loft });
+// Parts that follow a master sketch (plan-sketch-regions-parts R3): made from a plan's regions, regions picked again.
+registerCommand({ names: ['MPR', 'PARTSFROMREGIONS'], label: 'Parts from regions', start: partsFromRegionsCommand });
+registerCommand({ names: ['REPICK', 'REPICKREGIONS'], label: 'Re-pick regions', start: repickCommand });
 
 /** REVOLVE: pick the closed profile, then the axis line, then the angle (Enter: all the way round). */
 function revolve(): Step | Promise<Step | null> {
@@ -455,6 +467,8 @@ const pushPull: ToolDef = {
   complete: async (input) => {
     const target = await faceOrRegion(input);
     if (!target) return;
+    // A plain click: the region or face alone, as before (any regions Shift-picked let go; RegionPicks3D takes Shift and Ctrl clicks).
+    clearRegionPicks();
     if (target.kind === 'region') await regionDrag('pushPull', target.region);
     else await faceDrag('pushPull', target.pick, target.face);
   },
@@ -472,6 +486,7 @@ const dme: ToolDef = {
   complete: async (input) => {
     const target = await faceOrRegion(input);
     if (!target) return;
+    clearRegionPicks();
     if (target.kind === 'region') await regionDrag('dme', target.region);
     else await faceDrag('dme', target.pick, target.face);
   },
@@ -906,6 +921,9 @@ const partListTool: ToolDef = {
   run: () => void createScheduleOf('partList').then((r) => { if (r) notify('Part list made: it is in the project browser, under Schedules.'); }),
 };
 const partFromSketch: ToolDef = { id: 'studio.partFromSketch', label: 'Part from sketch…', icon: PackagePlus, run: startPartFromSketch };
+const partsFromRegionsTool: ToolDef = { id: 'studio.partsFromRegions', label: 'Parts from regions', icon: SquareDashedMousePointer, run: () => void startCommand('MPR') };
+const unlinkMasterTool: ToolDef = { id: 'studio.unlinkPartMaster', label: 'Unlink from master', icon: Unlink, run: () => void unlinkFromMaster() };
+const repickTool: ToolDef = { id: 'studio.repickPartRegions', label: 'Re-pick regions', icon: SquareDashedMousePointer, run: () => void startCommand('REPICK') };
 // The old ids stay tools (not on the ribbon) so shortcuts, quick slots and saved interfaces that name them keep working.
 const legacyFamilyTools: ToolDef[] = [
   { ...placeFamilyTool, id: 'studio.family', label: 'Part' },
@@ -978,7 +996,7 @@ const studio: LapinModule = {
   tabs: [
     // Beside Save as symbol: closed drafting made a family.
     // The Constraints group on the Draft tab too (decision 3804): the same tools as Studio's, on a plan's, section's, elevation's drafts.
-    { id: 'draft', label: 'Draft', order: 10, groups: [{ label: 'Part', tools: [partFromSketch] }, constraintsGroup()] },
+    { id: 'draft', label: 'Draft', order: 10, groups: [{ label: 'Part', tools: [partFromSketch, partsFromRegionsTool, unlinkMasterTool, repickTool] }, constraintsGroup()] },
     // Rotate grain beside the furniture (decision 2880), where the cabinetmaker works: the Interior tab, when the edition has it.
     ...(hasModule('furniture') ? [{ id: 'interior', label: 'Interior', order: 25, i18nCtx: 'furniture', groups: [{ label: 'Boards', tools: [rotateGrainTool] }] }] : []),
     {
@@ -1045,6 +1063,8 @@ const studio: LapinModule = {
       },
     ],
   }],
+  // File → Import → Import STEP… (docs/plan-studio-parametric.md X2): a STEP file's solids as Studio body solids.
+  fileActions: [{ id: 'studio.importStep', section: 'import', label: 'Import STEP…', run: () => { void import('./stepImport').then((m) => m.importStep()); } }],
   dialogs: { savePart: SavePartDialog, parts: PartsDialog, families: PartsDialog, partFromSketch: PartFromSketchDialog, familyFromSketch: PartFromSketchDialog, dome: DomeDialog, bimify: BimifyDialog },
   legacyTools: legacyFamilyTools,
   propertySections: [
@@ -1068,7 +1088,7 @@ const studio: LapinModule = {
   overlays: [SketchChip, SketchBar2D],
   planOverlays: [ConstraintOverlay],
   drawingOverlays: [ConstraintOverlay],
-  overlays3d: [SubPick3D, SubMove3D, SubGizmo3D, PartPlane3D, PartFlex3D, PartSketch3D, Board3D, SubDEdit3D, Path3D, SweepPath3D, EdgePick3D],
+  overlays3d: [SubPick3D, RegionPicks3D, SubMove3D, SubGizmo3D, PartPlane3D, PartFlex3D, PartSketch3D, Board3D, SubDEdit3D, Path3D, SweepPath3D, EdgePick3D],
   // The 3D view's gizmo (in-app idea #322, forum topic 541): a Studio solid turns about any axis and scales, each a step of
   // its own (`rotate`, `scale`; given in the model, `world`), all the selected solids in the one step.
   gizmo3d: {
@@ -1091,7 +1111,9 @@ const studio: LapinModule = {
     const tool = n.props.operation === 'primitive' && typeof n.props.shape === 'string' ? findTool(`studio.primitive.${n.props.shape}`) : null;
     return tool ? () => activate(tool) : null;
   },
-  grips: Object.fromEntries(SOLID_CLASSES.map((c) => [c, solidGrips])),
+  // A 3D path's points (studio.updatePath3d): in plan across, in 3D up and across; a solid swept along it follows.
+  grips: { ...Object.fromEntries(SOLID_CLASSES.map((c) => [c, solidGrips])), LapinPath3D: path3dGrips },
+  grips3d: { LapinPath3D: path3dGrips3d },
   references: Object.fromEntries(SOLID_CLASSES.map((c) => [c, solidRefs])),
 };
 

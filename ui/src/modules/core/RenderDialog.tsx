@@ -9,7 +9,7 @@
 
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { DecimalInput } from '../../shell/DecimalInput';
 import { notify, useUi } from '../../app/store';
 import { resolutionOf, type ResolutionChoice } from '../../viewport/pathTrace';
@@ -59,7 +59,7 @@ export function RenderDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog render-dialog" role="dialog" aria-label="Render" data-testid="render-dialog" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Render</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Render</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {profile === 'drawing' && <p className="muted small">Rendering needs the medium or realistic view: View → Display quality.</p>}
           <h4 className="eyebrow">Image <span className="muted small" data-testid="render-kept-preset">{RENDER_KEPT.preset}</span></h4>
@@ -158,7 +158,7 @@ export function RenderDialog() {
           </dl>
           <p className="muted small">The sky and the sun are the view’s: the project’s place, day and hour (View → Sun and shadows). After sunset the light fixtures light the rooms.</p>
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           {mode.phase === 'still' && mode.still && <span className="muted small" data-testid="render-progress">{`Image ${mode.still.width} × ${mode.still.height}: ${Math.round(mode.still.progress * 100)} %`}</span>}
           <button type="button" className="btn" onClick={() => useUi.setState({ dialog: 'renderQueue' })} title="Several views rendered one after another, each saved as a file">Render queue…</button>
           <span className="grow" />
@@ -166,7 +166,7 @@ export function RenderDialog() {
             ? <button type="button" className="btn" onClick={() => api?.cancel()}>Stop</button>
             : <button type="button" className="btn primary" disabled={profile === 'drawing'} onClick={() => void save()} data-testid="render-save">Save image…</button>}
           <button type="button" className="btn" onClick={close}>Close</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

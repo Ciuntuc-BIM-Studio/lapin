@@ -39,6 +39,8 @@ export interface CameraApi {
   /** Frame a box (the selection's), its middle the target. */
   fitBox?(box: { min: Vec3; max: Vec3 }, animate?: boolean): void;
   setOrtho(on: boolean): void;
+  /** The perspective's vertical field of view, degrees (5–120; decision 5040): the view's own, which a walk's wider look gives back. */
+  setFov?(deg: number): void;
   /** Two-point perspective on or off (decision 3132); it shows in perspective, an orthographic view keeps the choice for when it is one again. */
   setTwoPoint?(on: boolean): void;
   /** The view as drawn now, a PNG data URL at most `maxWidth` wide (a remark's snapshot); null when it cannot be read. */
@@ -69,6 +71,13 @@ export const useCamera = create<CameraState & { api: CameraApi | null }>(() => (
  */
 export function useCameraWhile(on: boolean): void {
   useCamera((s) => (on ? s : null));
+}
+
+/** The camera as it is now, as a saved 3D view keeps it (view.setCamera). */
+export function cameraNow(): Record<string, unknown> {
+  const c = useCamera.getState();
+  // Its field of view (degrees) and the window's proportion too: what a perspective placed on a sheet takes in (forum topic 91).
+  return { azimuth: c.azimuth, pitch: c.pitch, distance: c.distance, target: [c.target.x, c.target.y, c.target.z], ortho: c.ortho, fov: (c.fov * 180) / Math.PI, aspect: c.aspect, ...(c.twoPoint && !c.ortho ? { twoPoint: true } : {}) };
 }
 
 /** The look direction of a pose (unit). */

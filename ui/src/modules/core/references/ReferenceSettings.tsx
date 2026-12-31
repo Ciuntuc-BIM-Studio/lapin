@@ -51,10 +51,10 @@ export function ReferenceSettings({ tree, types, guest, onDone }: { tree: Folder
           ? <span className="muted small grow" title="Shows what this project issued">{n.name[lang] ?? n.name.en} <span>(derived: holds no documents)</span></span>
           : <input className="grow" aria-label="Folder name" key={`${n.id}:${n.name[lang] ?? ''}`} defaultValue={n.name[lang] ?? n.name.en ?? ''} disabled={guest}
               onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== (n.name[lang] ?? n.name.en)) setDraft((d) => renameFolder(d, n.id, lang, v)); }} />}
-        {!guest && !n.derived && <button type="button" className="icon mini" title="New subfolder" onClick={async () => { const name = (await promptText('Name of the new folder:'))?.trim(); if (name) setDraft((d) => addFolder(d, n.id, name)); }}><FolderPlus size={11} /></button>}
-        {!guest && <button type="button" className="icon mini" title="Move up" disabled={i === 0} onClick={() => setDraft((d) => moveFolder(d, n.id, -1))}><ArrowUp size={11} /></button>}
-        {!guest && <button type="button" className="icon mini" title="Move down" disabled={i === nodes.length - 1} onClick={() => setDraft((d) => moveFolder(d, n.id, 1))}><ArrowDown size={11} /></button>}
-        {!guest && <button type="button" className="icon mini" title="Remove the folder: only an empty one can go" onClick={async () => { if (await confirmAction('Remove the folder {name} and its subfolders? A folder that holds documents stays: move them first.', { name: n.name[lang] ?? n.name.en ?? n.id })) setDraft((d) => removeFolder(d, n.id)); }}><Trash2 size={11} /></button>}
+        {!guest && !n.derived && <button type="button" className="icon mini" title="New subfolder" aria-label="New subfolder" onClick={async () => { const name = (await promptText('Name of the new folder:'))?.trim(); if (name) setDraft((d) => addFolder(d, n.id, name)); }}><FolderPlus size={11} /></button>}
+        {!guest && <button type="button" className="icon mini" title="Move up" aria-label="Move up" disabled={i === 0} onClick={() => setDraft((d) => moveFolder(d, n.id, -1))}><ArrowUp size={11} /></button>}
+        {!guest && <button type="button" className="icon mini" title="Move down" aria-label="Move down" disabled={i === nodes.length - 1} onClick={() => setDraft((d) => moveFolder(d, n.id, 1))}><ArrowDown size={11} /></button>}
+        {!guest && <button type="button" className="icon mini" title="Remove the folder: only an empty one can go" aria-label="Remove the folder: only an empty one can go" onClick={async () => { if (await confirmAction('Remove the folder {name} and its subfolders? A folder that holds documents stays: move them first.', { name: n.name[lang] ?? n.name.en ?? n.id })) setDraft((d) => removeFolder(d, n.id)); }}><Trash2 size={11} /></button>}
       </div>
       {rows(n.children, depth + 1)}
     </div>
@@ -100,7 +100,7 @@ export function ReferenceSettings({ tree, types, guest, onDone }: { tree: Folder
                     <input aria-label="Type name" key={`${t.id}:${nameIn(t.name, ui)}`} defaultValue={nameIn(t.name, ui)} disabled={guest}
                       onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== nameIn(t.name, ui)) setList((l) => renameType(l, t.id, ui === 'ro' ? 'ro' : 'en', v)); }} />
                     <div className="small muted">{(t.fields ?? []).map((f) => (
-                      <span key={f.key} className="refs-chip">{nameIn(f.label, ui)}{!guest && <button type="button" className="icon mini" title="Remove the field" onClick={() => changeType(t.id, { fields: t.fields.filter((x) => x.key !== f.key) })}><Trash2 size={9} /></button>}</span>
+                      <span key={f.key} className="refs-chip">{nameIn(f.label, ui)}{!guest && <button type="button" className="icon mini" title="Remove the field" aria-label="Remove the field" onClick={() => changeType(t.id, { fields: t.fields.filter((x) => x.key !== f.key) })}><Trash2 size={9} /></button>}</span>
                     ))}{!guest && <button type="button" className="link" onClick={() => addTypeFieldTo(t.id)}><Plus size={10} /> <span>Extra field</span></button>}</div>
                   </td>
                   <td><select aria-label="Folder" value={t.folder ?? ''} disabled={guest} onChange={(e) => changeType(t.id, { folder: e.target.value || undefined })}>
@@ -108,7 +108,7 @@ export function ReferenceSettings({ tree, types, guest, onDone }: { tree: Folder
                   <td><input type="number" min={1} max={600} aria-label="Validity (months)" className="refs-days" key={`${t.id}:${t.validityMonths ?? ''}`} defaultValue={t.validityMonths ?? ''} disabled={guest}
                     onBlur={(e) => { const v = Number(e.target.value); changeType(t.id, { validityMonths: v > 0 ? Math.min(600, Math.round(v)) : undefined }); }} /></td>
                   <td><input type="checkbox" aria-label="Checklist" checked={!!t.checklist} disabled={guest} onChange={(e) => changeType(t.id, { checklist: e.target.checked || undefined })} /></td>
-                  <td>{!guest && <button type="button" className="icon mini" title="Remove the type: documents of it keep it in the list" onClick={() => setList((l) => l.filter((x) => x.id !== t.id))}><Trash2 size={11} /></button>}</td>
+                  <td>{!guest && <button type="button" className="icon mini" title="Remove the type: documents of it keep it in the list" aria-label="Remove the type: documents of it keep it in the list" onClick={() => setList((l) => l.filter((x) => x.id !== t.id))}><Trash2 size={11} /></button>}</td>
                 </tr>
               ))}
             </tbody>
@@ -160,9 +160,9 @@ function ChecklistOffered({ types, folders, guest, onDone }: { types: TypeList; 
                 onChange={(e) => setItems((l) => l.map((x) => (x.key === o.key ? (e.target.value ? { ...x, folder: e.target.value } : (({ folder: _f, ...rest }) => rest)(x)) : x)))}>
                 <option value="" />{folders.map((f) => <option key={f.id} value={f.id}>{' '.repeat(f.depth)}{f.text}</option>)}</select></td>
               <td style={{ width: 1 }}>{!guest && <span style={{ display: 'inline-flex', gap: 2 }}>
-                <button type="button" className="icon mini" title="Move up" disabled={i === 0} onClick={() => setItems((l) => moveOption(l, o.key, -1))}><ArrowUp size={11} /></button>
-                <button type="button" className="icon mini" title="Move down" disabled={i === items.length - 1} onClick={() => setItems((l) => moveOption(l, o.key, 1))}><ArrowDown size={11} /></button>
-                <button type="button" className="icon mini" title="Take the item off the list: the certificates that ticked it keep it" onClick={() => setItems((l) => l.filter((x) => x.key !== o.key))}><Trash2 size={11} /></button>
+                <button type="button" className="icon mini" title="Move up" aria-label="Move up" disabled={i === 0} onClick={() => setItems((l) => moveOption(l, o.key, -1))}><ArrowUp size={11} /></button>
+                <button type="button" className="icon mini" title="Move down" aria-label="Move down" disabled={i === items.length - 1} onClick={() => setItems((l) => moveOption(l, o.key, 1))}><ArrowDown size={11} /></button>
+                <button type="button" className="icon mini" title="Take the item off the list: the certificates that ticked it keep it" aria-label="Take the item off the list: the certificates that ticked it keep it" onClick={() => setItems((l) => l.filter((x) => x.key !== o.key))}><Trash2 size={11} /></button>
               </span>}</td>
             </tr>
           ))}

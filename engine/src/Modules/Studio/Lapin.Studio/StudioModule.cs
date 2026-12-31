@@ -146,12 +146,19 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         var partIfc = new PartIfc();
         r.Service<IIfcTypeShapes>(partIfc);
         r.Service<IIfcElementSets>(partIfc);
+        // Part types an extension brings in from another program's file (contract 1.5, decision 5015): Studio parts of fixed bodies.
+        r.Service<IPartImports>(new ExtensionParts());
         // Sketch constraints (stage C0): kept per sketch, carried through the drafting commands that replace shapes.
         SketchConstraints.Register(r);
         OutlineSketches.Register(r);
         StairSketches.Register(r);
         // The wall profile and the section profile on the shared sketch canvas (audit S11 stage 2).
         ProfileBoards.Register(r);
+        // Parts that follow a master sketch (plan-sketch-regions-parts R3), after the constraints have solved the master's lines.
+        r.Command("partsFromRegions", "Parts from regions", PartSketches.PartsFromRegions);
+        r.Command("unlinkPartMaster", "Unlink from master", PartSketches.UnlinkMaster);
+        r.Command("repickPartRegions", "Re-pick regions", PartSketches.RepickRegions);
+        r.Service<ICommandFollowUp>(new PartSketches.MasterFollow());
         r.Service<IProjectUpgrade>(new FamilyPartUpgrade());
         // After it: every part's bodies of formula corners drawn from sketches of its own (audit S6), as the part editor edits them.
         r.Service<IProjectUpgrade>(new PartSketchUpgrade());
@@ -189,6 +196,8 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         r.Service<ICutFill>(new StudioCutFill());
         // An import's references made editable on request (the import's third way, docs/spec-ifc.md).
         r.Service<IReferenceEditor>(new ReferenceSolids());
+        // File → Import STEP… (docs/plan-studio-parametric.md X2): a STEP file's solids as Studio body solids.
+        StepImport.Register(r);
         r.Service<IElementUpdate>(new Boxes());
         r.Service<IDeletion>(new Boxes());
         // A solid drawn from a sketch on a plan goes with its sketch, when no other solid is made from it (forum topic 362, decision 1080).
@@ -288,7 +297,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
             var added = 0;
             foreach (var t in tools)
             {
-                if (ctx.Model.Get(t) is not { } tool) throw new CommandException($"There is no {t}.");
+                if (ctx.Model.Get(t) is not { } tool) throw Refusal.Gone(t);
                 if (ctx.Model.Get(t) is null || Spatial.StoreyOf(ctx.Model, t) == null) throw new CommandException($"„{tool.Name}” is not an element.");
                 if (op != "Subtract" && rels.Any(x => x.Related.Contains(t) && TypeOf(x) != "Subtract")) throw new CommandException($"„{tool.Name}” already takes part in a union or an intersection.");
                 if (rels.Any(x => x.Relating == target.Id && x.Related.Contains(t)))
@@ -662,7 +671,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         var applied = new JsonArray();
         foreach (var id in ids)
         {
-            var e = ctx.Model.Get(id) ?? throw new CommandException($"There is no {id}.");
+            var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
             var mine = Rels(ctx.Model).Where(x => x.Relating == e.Id).ToList();
             if (mine.Count == 0) throw new CommandException($"„{e.Name}” has no operation to apply: select the solid that is cut, united or intersected.");
             if (e.Str("operation") == null || !Classes.Contains(e.Class))

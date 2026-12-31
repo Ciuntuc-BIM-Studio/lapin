@@ -798,6 +798,7 @@ public static class PartPanels
         r.Query("drivingFaceAt", DrivingFaceAt);
         // Joints between panels (decision 3187) and the edge that leads a panel's grain (decision 3188).
         r.Command("partPanelJoint", "Panel joint", Joint);
+        // catalogue description: A part's panel joints (decision 3187): {partId | id}. Nothing changes; studio.partPanelJoint sets one.
         r.Query("partPanelJoints", Joints);
         r.Query("panelGrainAt", GrainAt);
     }

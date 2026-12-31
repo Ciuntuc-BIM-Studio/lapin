@@ -93,7 +93,7 @@ export function ModelEditor({ spec, update }: { spec: FurnitureSpec; update: (pa
           <div key={role} className="model-swatch-row" data-swatch-role={role}>
             <span className="muted small">{ROLE_LABELS[role] ?? role}</span>
             {(cat.swatches?.[role] ?? []).map((s) => (
-              <button key={s.name} type="button" className={`model-swatch${spec.materials?.[role] === s.name ? ' on' : ''}`} title={s.name} data-swatch={s.name}
+              <button key={s.name} type="button" className={`model-swatch${spec.materials?.[role] === s.name ? ' on' : ''}`} title={s.name} aria-label={s.name} data-swatch={s.name}
                 style={{ background: colorOf(s.name, s.color) }} onClick={() => update({ materials: { [role]: s.name } })} />
             ))}
           </div>

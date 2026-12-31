@@ -5,7 +5,7 @@
  * updated from its library, every member made of it follows, in this wall and in any other.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useUi } from '../../app/store';
@@ -133,7 +133,7 @@ export function CurtainMembersDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Curtain wall members" data-testid="curtain-members" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Curtain wall members · <span data-no-i18n>{wall.name}</span></span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Curtain wall members · <span data-no-i18n>{wall.name}</span></span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Click a mullion or a transom (Shift or Ctrl/⌘ adds more). The profile and place below go to the ones chosen; the rest keep their type&apos;s.</p>
           <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="wall-profile-svg" aria-label="Elevation">
@@ -185,12 +185,10 @@ export function CurtainMembersDialog() {
           </div>
         </div>
         {error && <p className="error-text" role="alert" style={{ margin: '0 12px' }}>{error}</p>}
-        <footer className="dialog-foot">
-          <button type="button" className="btn" data-action="members-reset" disabled={!chosen.some((p) => p.own)} onClick={() => void reset()} title="The chosen members go back to their type's profile and place">Back to the type&apos;s</button>
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Close</button>
-          <button type="button" className="btn primary" data-action="members-apply" disabled={!chosen.length || busy || (mode === 'profile' && !picked)} onClick={() => void apply()}>Apply to the chosen</button>
-        </footer>
+        <DialogFooter mode="commit"
+          cancel={{ onClick: close, label: 'Close' }}
+          primary={{ label: 'Apply to the chosen', 'data-action': 'members-apply', disabled: !chosen.length || busy || (mode === 'profile' && !picked), onClick: () => void apply() }}
+          extra={<><button type="button" className="btn" data-action="members-reset" disabled={!chosen.some((p) => p.own)} onClick={() => void reset()} title="The chosen members go back to their type's profile and place">Back to the type&apos;s</button></>} />
       </div>
     </div>
   );

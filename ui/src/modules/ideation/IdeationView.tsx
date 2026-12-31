@@ -531,7 +531,7 @@ export function IdeationView() {
         <select className="mini-select" value={id} aria-label="Ideation board" data-ideation-board onChange={(e) => openBoard(e.target.value)}>
           {boards.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
         </select>
-        <button type="button" className="icon" title="New ideation board" onClick={() => void newBoard().then((b) => { if (b) { fitted.current = null; openBoard(b); } })}><Plus size={15} /></button>
+        <button type="button" className="icon" title="New ideation board" aria-label="New ideation board" onClick={() => void newBoard().then((b) => { if (b) { fitted.current = null; openBoard(b); } })}><Plus size={15} /></button>
         <LevelBar board={board} active={active} allMode={allMode} ghostPick={ghostPick} setGhostPick={setGhostPick} onLevel={() => { cancel(); fitted.current = null; }} />
         <span className="ideation-sep" />
         {tools.map(([t, label, icon]) => (
@@ -549,8 +549,8 @@ export function IdeationView() {
             {LINK_KINDS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         )}
-        <button type="button" className="icon" title="Delete the selected item" disabled={!selected} onClick={() => { if (selected) void removeItems([selected]); setSelected(null); }}><Trash2 size={15} /></button>
-        <button type="button" className="icon" title="Fit the board" onClick={fitAll}><Maximize size={15} /></button>
+        <button type="button" className="icon" title="Delete the selected item" aria-label="Delete the selected item" disabled={!selected} onClick={() => { if (selected) void removeItems([selected]); setSelected(null); }}><Trash2 size={15} /></button>
+        <button type="button" className="icon" title="Fit the board" aria-label="Fit the board" onClick={fitAll}><Maximize size={15} /></button>
         <span className="ideation-sep" />
         <span className="muted small" data-ideation-summary>
           {board ? `${board.complex.cellCount} · ${board.complex.totalArea.toFixed(1)} m²` : ''}
@@ -766,7 +766,7 @@ function LevelBar({ board, active, allMode, ghostPick, setGhostPick, onLevel }: 
         {levels.map((l) => <option key={l.storeyId} value={l.storeyId} data-no-i18n="">{l.sameAs ? `${l.name} (= ${levels.find((x) => x.storeyId === l.sameAs)?.name ?? ''})` : l.name}</option>)}
         {levels.length > 1 && <option value={ALL_LEVELS}>All levels side by side</option>}
       </select>
-      <button type="button" className="icon" title="Add a level" data-ideation-add-level onClick={menu}><Plus size={15} /></button>
+      <button type="button" className="icon" title="Add a level" aria-label="Add a level" data-ideation-add-level onClick={menu}><Plus size={15} /></button>
       {levels.length > 1 && !allMode && (
         <select className="mini-select" value={ghostPick} aria-label="Shown under it" title="What shows faded under the level you draw on; corners snap to it too" data-ideation-ghost-pick onChange={(e) => setGhostPick(e.target.value)}>
           <option value="below">Level below under it</option>
@@ -774,7 +774,7 @@ function LevelBar({ board, active, allMode, ghostPick, setGhostPick, onLevel }: 
           {levels.filter((l) => l.storeyId !== active).map((l) => <option key={l.storeyId} value={l.storeyId} data-no-i18n="">{`${tr('Under it:')} ${l.name}`}</option>)}
         </select>
       )}
-      {levels.length > 1 && <button type="button" className={`icon${allMode ? ' on' : ''}`} title="All levels side by side" data-ideation-all-levels onClick={() => { onLevel(); setLevelShown(allMode ? active : ALL_LEVELS); }}><Columns3 size={15} /></button>}
+      {levels.length > 1 && <button type="button" className={`icon${allMode ? ' on' : ''}`} title="All levels side by side" aria-label="All levels side by side" data-ideation-all-levels onClick={() => { onLevel(); setLevelShown(allMode ? active : ALL_LEVELS); }}><Columns3 size={15} /></button>}
     </>
   );
 }

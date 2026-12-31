@@ -6,7 +6,7 @@
 
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useUi } from '../../app/store';
 import { useSession } from '../../engine/session';
 import { useRenderProfile } from '../../viewport/render3d';
@@ -33,7 +33,7 @@ export function RenderQueueDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog render-dialog" role="dialog" aria-label="Render queue" data-testid="render-queue-dialog" style={{ width: 760, maxWidth: '96vw' }} onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Render queue</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Render queue</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {(profile === 'drawing' || profile === 'diagram') && <p className="muted small">Rendering needs the medium or realistic view: View → Display quality.</p>}
           <p className="muted small">Tick the saved 3D views to render, each with its own size and quality. They are rendered one after another and saved with the project, the view, the date and the sun written in each file.</p>
@@ -84,14 +84,14 @@ export function RenderQueueDialog() {
           {items.length === 0 && <p className="muted small">This project has no 3D views yet.</p>}
           <p className="muted small" style={{ marginTop: 10 }}>Large pictures are rendered in pieces and joined. The time is estimated from the last picture this computer made. The pictures go into a folder you choose, named after the project, the view and the size.</p>
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <span className="muted small" data-testid="render-queue-total">{ticked > 0 ? <span data-no-i18n>{`${ticked} × · ~ ${duration(totalSeconds(items, speed))}`}</span> : <span>Nothing is ticked.</span>}</span>
           <span className="grow" />
           {running
             ? <button type="button" className="btn" onClick={stopQueue}>Stop</button>
             : <button type="button" className="btn primary" disabled={ticked === 0 || profile === 'drawing' || profile === 'diagram'} onClick={() => void runRenderQueue()} data-testid="render-queue-run">Render</button>}
           <button type="button" className="btn" onClick={close}>Close</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

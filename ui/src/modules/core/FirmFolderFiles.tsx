@@ -53,7 +53,7 @@ export function FirmFolderFiles({ ext, onPick, save }: { ext: string; onPick: (f
                 <FileUp size={13} />
                 <span className="sy-item-text"><strong data-no-i18n>{f.name}</strong><span className="muted small" data-no-i18n>{`${base(f.folder)} · ${f.modified}`}</span></span>
               </button>
-              {KEPT_HERE.has(ext) && <button type="button" className="icon mini" data-action="firm-keep" title="Keep a copy on this computer (the Catalog offers it in every project)"
+              {KEPT_HERE.has(ext) && <button type="button" className="icon mini" data-action="firm-keep" title="Keep a copy on this computer (the Catalog offers it in every project)" aria-label="Keep a copy on this computer (the Catalog offers it in every project)"
                 onClick={() => void keepComputerFile(ext, f.name, f.text).then(() => notify(`Kept on this computer: ${f.name}.`))}><HardDriveDownload size={12} /></button>}
             </li>
           ))}

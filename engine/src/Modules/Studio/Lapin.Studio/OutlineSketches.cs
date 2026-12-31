@@ -370,9 +370,6 @@ public static class OutlineSketches
             Drop(ctx, view, Drafts.On(ctx.Model, view.Id).ToList());
             return null;
         });
-
-        // {id} → {viewId?}: the view an element's outline is being edited in.
-        r.Query("outlineSketchView", (q, a) => new JsonObject { ["viewId"] = ViewOf(q.Model, (string?)a["id"] ?? "")?.Id });
     }
 
     static void Drop(ICommandContext ctx, Entity view, IEnumerable<Entity> drafts)

@@ -59,7 +59,7 @@ export function AreaRolesGroupsPanel({ s, scheme }: { s: AreaSchemes; scheme: Ar
             <input key={g.name} defaultValue={g.name} title="A group of your own: type it on an area to count it here"
               onBlur={(x) => { const v = x.target.value.trim(); if (v && v !== g.name) saveGroups(groups.map((y) => (y === g ? { ...y, name: v, label: v } : y))); }} />
             {t && <span className="muted small"><span>Counted</span> {area(t.counted)} · {t.areas} <span>areas</span></span>}
-            <button type="button" className="icon mini" title="Remove the group (its areas keep its name)" onClick={() => saveGroups(groups.filter((y) => y !== g))}><Trash2 size={11} /></button>
+            <button type="button" className="icon mini" title="Remove the group (its areas keep its name)" aria-label="Remove the group (its areas keep its name)" onClick={() => saveGroups(groups.filter((y) => y !== g))}><Trash2 size={11} /></button>
           </div>
         );
       })}

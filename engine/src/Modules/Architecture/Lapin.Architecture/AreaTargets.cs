@@ -36,6 +36,7 @@ public sealed record AreaTarget(string Name, string Label, string Allowed, strin
 /// <item><c>site</c>: the site's area; <c>footprint</c>: the areas of the types marked footprint (any scheme), else the outline
 /// of the walls on the ground storey;</item>
 /// <item>each coefficient, each total and each target (its allowed; <c>name.used</c>, <c>name.remaining</c>) by its name;</item>
+/// <item><c>building.key</c>: a figure of the building summary (<see cref="BuildingSummary.Figures"/>: <c>building.coverage</c>, <c>building.height</c>);</item>
 /// <item>with a cap: <c>pool</c>, <c>overflow</c> (what the capped status has over the pool) and <c>within</c> (the rest).</item>
 /// </list>
 /// </summary>
@@ -200,7 +201,8 @@ public static partial class AreaPlans
         var r = new Resolver(s, new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
         {
             ["counted"] = 1, ["exempt"] = 1, ["excluded"] = 1, ["void"] = 1, ["total"] = 3, ["areas"] = 1, ["site"] = 1, ["footprint"] = 1,
-        }, s.Types.ToDictionary(t => TypeKey(t.Name), _ => 1.0, StringComparer.OrdinalIgnoreCase), 1, KnownGroups(m, s));
+        }, s.Types.ToDictionary(t => TypeKey(t.Name), _ => 1.0, StringComparer.OrdinalIgnoreCase), 1, KnownGroups(m, s),
+            key => BuildingSummary.Figures.Any(f => string.Equals(f.Key, key, StringComparison.OrdinalIgnoreCase)) ? 1 : null);
         void Check(string key, string formula, string what)
         {
             if (r.Of(key, formula) is { Error: { } err }) throw new CommandException($"The {what} „{formula}” does not read: {err}");
@@ -214,7 +216,8 @@ public static partial class AreaPlans
     // ─── Working them out ────────────────────────────────────────────────
 
     /// <summary>The names of a scheme's formulas, each formula worked out once, its value or why it does not read kept.</summary>
-    sealed class Resolver(AreaScheme s, Dictionary<string, double> bases, Dictionary<string, double> types, double capped, IReadOnlyDictionary<string, GroupResult>? groups = null)
+    sealed class Resolver(AreaScheme s, Dictionary<string, double> bases, Dictionary<string, double> types, double capped, IReadOnlyDictionary<string, GroupResult>? groups = null,
+        Func<string, double?>? building = null)
     {
         readonly Dictionary<string, (double? Value, string? Error)> _memo = new(StringComparer.OrdinalIgnoreCase);
         readonly HashSet<string> _busy = new(StringComparer.OrdinalIgnoreCase);
@@ -250,6 +253,8 @@ public static partial class AreaPlans
             if (s.TotalList.FirstOrDefault(t => t.Name.Equals(n, StringComparison.OrdinalIgnoreCase)) is { } total) return Need(total.Name, total.Formula);
             // A group's totals (stage 3): Building_1.counted, Garage.footprint, Building_2.type.Counted.
             if (GroupName(n, groups) is { } gv) return gv;
+            // The building summary's figures (decision 5011): building.coverage, building.height, worked out only when a formula names one.
+            if (building != null && n.StartsWith("building.", StringComparison.OrdinalIgnoreCase)) return building(n[9..]);
             var dot = n.IndexOf('.');
             var head = dot < 0 ? n : n[..dot];
             if (s.TargetList.FirstOrDefault(t => t.Name.Equals(head, StringComparison.OrdinalIgnoreCase)) is { } target)
@@ -319,7 +324,8 @@ public static partial class AreaPlans
     }
 
     /// <summary>The scheme worked out over its areas (every storey's when <paramref name="measured"/> is not given).</summary>
-    public static Evaluation Evaluate(IModelView m, IServices? services, AreaScheme scheme, IReadOnlyList<Measured>? measured = null)
+    /// <param name="geometry">The elements' bodies as the views have them, for the building summary's figures a formula names (<c>building.height</c>); none: those read without bodies.</param>
+    public static Evaluation Evaluate(IModelView m, IServices? services, AreaScheme scheme, IReadOnlyList<Measured>? measured = null, Func<string, ElementGeometry?>? geometry = null)
     {
         measured ??= Measure(m, services, scheme);
         var book = DraftingResources.Book(m);
@@ -337,7 +343,9 @@ public static partial class AreaPlans
             types[g.Key] = AreaRounding.Sum(g.Select(x => x.Area2), book.AreaRounding, unit);
         var capped = scheme.Cap?.Category switch { "counted" => counted, "excluded" => excluded, _ => exempt };
         var groups = Groups(m, services, scheme, measured, book.AreaRounding, unit);
-        var r = new Resolver(scheme, bases, types, capped, groups.GroupBy(g => g.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase));
+        var summary = new Lazy<BuildingSummary.Summary?>(() => services == null ? null : BuildingSummary.Evaluate(m, services, geometry ?? (_ => null)));
+        double? Building(string key) => summary.Value?.Figures.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.OrdinalIgnoreCase))?.Value;
+        var r = new Resolver(scheme, bases, types, capped, groups.GroupBy(g => g.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase), Building);
         double? pool = null, overflow = null;
         if (scheme.Cap is { } cap && r.Of("pool", cap.Formula).Value is { } p) { pool = p; overflow = Math.Max(0, capped - p); }
         var totals = scheme.TotalList.Select(t => r.Of(t.Name, t.Formula) is var (v, e) ? new TotalResult(t, v, e) : null!).ToList();

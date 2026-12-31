@@ -10,6 +10,8 @@ Choose **Architecture → Room** (<kbd>RM</kbd>) and click inside a space closed
 
 The room keeps up with its walls. Move a wall and the room grows or shrinks with it. If a wall is deleted and nothing closes round the room any more, it keeps the outline it had, and its stamp turns red. **Architecture → Update rooms** stores the outlines the rooms find now.
 
+On a plan with [plan regions](views.md#plan-regions), the Room tool's bar shows **Within region**: choose a region (the selected one comes first) and a click places a room only inside its outline, on what the region draws: on the other storey the region shows, or among the walls its own cut meets (a mezzanine's room over the room below). **Fill the region** places a room in every space the walls close inside the region that has none yet, in one undo step. A room that would reach past the outline is refused rather than cut.
+
 For a space without walls all round, such as a terrace or one end of an open-plan area, use **Room by outline** and click its corners. That room keeps the outline you draw.
 
 ![A plan with two rooms coloured by function and a colour legend](shots/rooms-plan.webp)
@@ -26,7 +28,9 @@ An open-plan kitchen and living room, the two ends of a hall, a gallery's landin
 
 ![An open-plan kitchen and living room parted by a room separation line, each room with its own area](shots/room-dividers.webp)
 
-The rooms around it find their outlines again at once, with no **Update rooms**: a 6 × 4 m room split by a line down its middle is two rooms of 3 × 4 m, each with its own area, stamp and finish; place a room on the other side with **Room**. Move the line (draw it again) or delete it and the rooms follow: deleted, the room is whole again. The rooms on either side meet exactly on the line, so their areas add up to the whole room. A line that stops in the middle of a room bounds nothing and changes nothing.
+The rooms around it find their outlines again at once, with no **Update rooms**: a 6 × 4 m room split by a line down its middle is two rooms of 3 × 4 m, each with its own area, stamp and finish; place a room on the other side with **Room**. Select the line and drag its grips (a line's ends, a polyline's corners and sides, a circle's centre and radius, an arc's ends and middle), or delete it, and the rooms follow: deleted, the room is whole again. The rooms on either side meet exactly on the line, so their areas add up to the whole room. A line that stops in the middle of a room bounds nothing and changes nothing.
+
+![The separation line selected, its east end dragged a metre south: the kitchen and the living room follow](shots/room-divider-grips.webp)
 
 A separation line bounds the floor but is not a wall: a room's **wall finish** and its **skirting** stop where they meet it and run along the walls only, and the finish's quantities (plaster, tiles, paint) leave the line's length out. The floor finish still covers the whole room up to the line.
 
@@ -39,6 +43,7 @@ Select a room by clicking its stamp or anywhere inside it. In the properties pan
 - **Name** and **Number.** New rooms are numbered by level: 101, 102… on the ground floor. A room's name is its function's until you give it one of your own; emptied, it goes back to the function.
 - **Function**, **Department** and **Floor finish.** Type anything, or pick a value other rooms already have.
   Left empty, a finished room's **Floor finish** is its finish's floor (the material of its top layer, shown greyed in the field): its tag, its formulas and documents read `{finishFloor}` as that until you type one of your own.
+- **Usable**: whether the room counts in the [building summary](#building-summary)'s usable floor area. Empty, it goes by its function: technical rooms, shafts and circulation are not usable unless you say **yes**; any other room is, unless you say **no**.
 - **Height.** Empty means the level's height.
 - **Ceiling**: what the room's ceiling is. **the slab above** (the default) measures it to the slab, under its finish's ceiling layers. **the false ceiling** takes the false ceiling over the room, when it has one ([False ceilings](ceilings.md)): the room's **Finished ceiling height** is the false ceiling's underside over its finished floor, its volume goes up to it, and its walls' finish set to go up to the ceiling stops under it (the finish's own ceiling layers stay under the slab, in the plenum).
 - **Own colour** and **Own hatch** override the colour scheme for this one room, and **Own opacity** its colour's opacity (empty: as its scheme).
@@ -178,6 +183,24 @@ The **area schedule** gives the site area, the footprint, the coefficients, the 
 
 ![An area adjusted by hand: a shaft taken out, its tag says so](shots/area-adjusted.webp)
 
+## Building summary
+
+**Project → Building summary** (also in **Architecture → Area**, under **Area schemes**) gathers the figures a building permit asks for, worked out from the model on every change and never stored. Each figure says how it was measured; type a value over one and it is marked **Typed** (empty it and the measured value is back). Rules differ by country: what counts where is yours to set, and the settings below the figures are only a starting point.
+
+- **Footprint**: the vertical projection of the storeys above ground onto the ground, to the outside face of their walls (PN-ISO 9836). Parts below ground, outside steps and ramps, and open balconies are left out unless you tick them in. Beside it, the area schemes' footprint ([Site, coefficients and targets](#site-coefficients-and-targets)); **Coverage reads** chooses which one the coverage ratio uses.
+- **Gross floor area**: each storey to the outside face of its walls, summed, with each storey's own figure below it. Basements, attics and underground garages are in unless you untick them; terraces, balconies and loggias are out unless you tick them in. A storey more than half under the reference ground level is a basement; one named attic, loft, pod or mansardă is an attic; a basement whose rooms are mostly garages is an underground garage.
+- **Usable floor area**: the rooms that are usable, to their finished faces. A room's **Usable** property says yes or no; left empty, its function decides, and **Not usable by function** lists the functions that are not usable (Technical, Circulation, Shaft to start with).
+- **Outdoor areas**: terraces, balconies, loggias and porches ([outdoor spaces](#outdoor-spaces)) and the balconies you draw, apart from the usable area.
+- **Gross volume**: each storey's outline up to the next storey (the top one to its own height, the one under a pitched roof up to the roof's wall plate), and the space under the pitched roofs' planes.
+- **Heights** from the **Reference ground level**: a level you type (from ±0.00), or the foot of a door you pick (the main entrance). **Ridge height** goes to the highest point of the roofs, **Cornice height** to where a pitched roof meets the outside face of the walls (a flat roof's top), **Parapet height** to the top of the walls of type parapet; **The height goes to** chooses which one is the **Building height**.
+- **Storeys above ground** and **below ground**, counted against the reference ground level.
+- **Least** and **Greatest roof pitch**: each roof's eave pitches; a flat roof counts as 0°, and an imported roof is read from its faces.
+- **Site area** (typed here, or a parcel; empty, the first area scheme's site, else the project's first parcel) and the **Coverage ratio**, footprint ÷ site.
+
+**Building summary schedule** makes a schedule of the same figures (also in the project browser's list of new schedules): place it on a sheet or export it to CSV or a workbook as any schedule. A number typed in its **Value** column types the figure over. The area schemes' formulas read the figures as `building.` and the figure's name: `building.coverage <= maxCoverage`, `building.height <= maxHeight`, `building.footprint`, `building.grossArea`, `building.usableArea`, `building.volume`, `building.storeysAbove`. In an IFC export the IfcBuilding carries the set **Lapin_BuildingSummary** with every figure that has a value (angles in radians), which point the height goes to, and the names of the typed ones. An imported IFC's elements are read as they are; nothing is added to them.
+
+![The building summary: the figures, how each is measured, the switches](shots/building-summary.webp)
+
 ## Space layout: rooms on the axes
 
 **Architecture → Space layout** (SY) sketches a house's rooms before any wall exists, then builds them; [Space layout](space-layout.md) walks through it with pictures. The plan fades, the layout is drawn over it and its controls take the place of Properties; **Done** (or Esc) leaves it. **New layout** starts from three bays by two (axes A–D, 1–3) with a small house's programme and the ground floor as one room to cut. The layout is kept in the project as a short text (the same text as a notebook's layout cell, see Python): every gesture is one step that **Undo** takes back.
@@ -197,7 +220,7 @@ In a notebook, a layout cell shows the same drawing and the same tools: each ges
 
 **Annotate → Room dimensions** (<kbd>ID</kbd>) dimensions the inside of the rooms on a plan at once. Each side of a room gets an aligned dimension string just inside it. The string has a point at each corner of the side and at the jambs of each door and window in it.
 
-- With rooms selected, only those are dimensioned. With nothing selected, every room of the plan's level is.
+- With rooms selected, only those are dimensioned. With a [plan region](views.md#plan-regions) selected, the rooms inside it are, and the others' strings stay as they are. With nothing selected, every room of the plan's level is.
 - Asked on a site plan, which sees the whole model from above and cuts no wall, the strings go to the level's floor plan instead. A dimension's text height can be set on its own in Properties (**Text height**, mm on the paper; empty: its dimension style's). Text heights are on the paper, so on a 1:500 site plan the same text is five times larger in the model than on a 1:100 plan.
 - The points hold on the walls, like any dimension's. Move a wall and the strings follow it.
 - Run it again on a room to make its strings anew, for example after adding a door. The old strings are replaced, not doubled.
@@ -206,7 +229,7 @@ In a notebook, a layout cell shows the same drawing and the same tools: each ges
 - A finished room can be measured to its finishes instead of its walls: **Measure to → The finished faces** in the dimension rules' Room dimensions tab. Each side then reads as the room's area does, the walls' finish at the floor taken in (a 4 × 5 m room tiled 1.5 cm: 3.97 × 4.97); a room without a finish keeps the walls' faces.
 - Which strings are made, their order, offset, spacing and style are set in **Annotate → Dimension rules…**; see [Exterior dimensions and dimension rules](drafting.md#exterior-dimensions-and-dimension-rules). The outside of the building has its own tool, **Exterior dimensions**.
 
-![Two rooms dimensioned inside: each side's string with the door and windows on it](shots/room-dimensions.webp)
+![Two rooms dimensioned inside: a string for each length, the door and windows on it](shots/room-dimensions.webp)
 
 ## Room finishes
 
@@ -246,7 +269,9 @@ A finish lines what the room's walls already have: if the wall types carry their
 
 Room finishes line rooms whole. The **finish painter** paints faces: a wall's sides, inside and **outside** (a facade's ETICS, a plinth of stone), a floor's top and its underside (a ceiling), a floor's edges, a column's sides, each whole or in parts you divide it into. **Interior → Finish painter** (<kbd>FP</kbd>), or **Finish painter…** in **Room finishes**, enters it as an edit mode: walls, floors, columns, beams and what is painted stay, the rest is faded, and **Done** (<kbd>Esc</kbd>) leaves it. Its panel holds the tools and the **palette**:
 
-- **Surface finishes**: the project's own, each its layers from the face outward. The **Library** brings in ready-made ones (indicative build-ups): ETICS EPS 100 (adhesive, 10 cm EPS, render), ETICS mineral wool 100, Lime plaster 25, Wall tiles, Stone cladding 30, Paint, Floor tiles, Gypsum board ceiling.
+- **Surface finishes**: the project's own, each its layers from the face outward. The **Library** brings in ready-made ones (indicative build-ups): ETICS EPS 100 (adhesive, 10 cm EPS, render), ETICS mineral wool 100, Lime plaster 25, Wall tiles, Stone cladding 30, Paint, Floor tiles, Gypsum board ceiling. **+** beside the palette's filter (**New surface finish…**) makes one of your own: its name, what it is for (walls, floors, ceilings or any face, which only orders the palette) and its layers, one a line from the face outward, a material and its thickness in millimetres (*EPS insulation 100*). The pencil beside a finish of the project changes it the same way, and every face painted with it follows. Each is one step to undo.
+
+  ![New surface finish…: its name, what it is for and its layers, one a line](shots/surface-finish-new.webp)
 - **Room finishes**: each room finish of the project split into its walls, floor and ceiling (the floor's layers turned over, from the slab up). Change the room finish and the faces painted with it follow. Its pieces up the height (tiles to 2100) are not used on a face: split the face instead.
 - **Wall finishes**: each wall type's finish outside its core (**exterior**) and inside it (**interior**), from the core outward, read from the type every time: a floor's edge or a parapet takes the facade's render and plasters, and follows the wall type when it changes. A floor's edges and soffit are finished all at once with **Finish edges…** (see [A finish on a floor's edge](floors-roofs.md#a-finish-on-a-floors-edge)).
 - **A material**: one material and a thickness in millimetres, **Paint with it**.

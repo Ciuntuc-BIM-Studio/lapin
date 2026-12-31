@@ -24,7 +24,15 @@ Cu un proiect deschis, apasă **Înapoi la** *(numele lui)*, primul buton, sau <
 
 ![Ecranul de start](shots/start-screen.webp)
 
+**Rolul tău și ce ești obișnuit să folosești.** Cărțile de rol (**Arhitect**, **Inginer structurist**, **Drumuri și teren**, **Inginer instalații**, **Desen 2D**, **Toate disciplinele**) aleg tab-urile panglicii. Un al doilea rând sub ele, **Obișnuit cu**, ia programul din care vii: **Revit**, **Archicad**, **AutoCAD**, **SketchUp**, **Vectorworks** sau **niciunul**. Un clic setează stilul mouse-ului, setul de scurtături (și dacă literele tastate pornesc o unealtă) cum le are acel program, iar **Comenzi…** (<kbd>Ctrl</kbd> <kbd>K</kbd>) găsește apoi întâi după cuvântul acelui program (scrii *grid* și îți oferă **Axă**, numind cuvântul Lapin). **niciunul** pune înapoi setările Lapin. Fiecare rămâne schimbabil apoi în **Fișier → Preferințe**; fereastra rămâne în Comfortable. Pentru Arhitect, Inginer structurist, Inginer instalații și Drumuri și teren, cartea pornește și panglica în **Esențiale** ([Vizualizare → Interfață](interface.md#densitatea-panglicii)).
+
 Un proiect nou are deja trei niveluri: **Foundations** (−1,50), **Ground floor** (±0,00) și **First floor** (+3,00). Le poți redenumi. Proiectul se deschide pe planul parterului, gata pentru primul perete.
+
+![Rândul Obișnuit cu sub cărțile de rol](shots/used-to.webp)
+
+**Primii pași.** Într-un proiect nou, gol, planul arată sus o bandă: **Desenează un perete**, **Plasează o ușă**, **Adaugă cote**, **Fă o secțiune**, **Pune vederile pe o planșă**. Fiecare buton armează acea unealtă (literele ei sunt în sfatul de pe buton). Banda apare o singură dată: dispare definitiv la primul perete desenat sau cu **×** (**Ascunde aceste sugestii**) și nu mai revine în alte proiecte.
+
+![Primii pași peste un plan gol](shots/first-steps.webp)
 
 ## Fereastra
 

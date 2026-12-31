@@ -7,7 +7,7 @@
  * counts what goes in and checks it against the contract's rules before it is written, and lists what analysis still needs.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { notify, useUi } from '../../app/store';
@@ -76,7 +76,7 @@ export function JgExportDialog() {
       <div className="dialog import-ifc jg-export" role="dialog" aria-label="Export JG Structures" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
           <span className="panel-title">Export JG Structures</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body exchange-options">
           <p className="muted small">The analytical model for structural analysis: frames on the members' axes, shells on the cores of load-bearing walls and floors, on shared nodes.</p>
@@ -138,11 +138,9 @@ export function JgExportDialog() {
             </>
           )}
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" disabled={busy || !report || report.errors.length > 0 || empty} onClick={() => void run()}>{busy ? 'Exporting…' : 'Export'}</button>
-        </footer>
+        <DialogFooter mode="commit"
+          onClose={close}
+          primary={{ label: busy ? 'Exporting…' : 'Export', disabled: busy || !report || report.errors.length > 0 || empty, onClick: () => void run() }} />
       </div>
     </div>
   );

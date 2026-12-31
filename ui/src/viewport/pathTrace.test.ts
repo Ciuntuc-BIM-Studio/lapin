@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { addSun, buildTraceScene, clipGeometry, curveTexture, directionOf, exposureFactor, POINT_RADIUS, profileCurve, resolutionOf, sideOf, traceLights, traceMaterial, TraceMaterials, MAX_RADIANCE } from './pathTrace';
-import { LUX_UNIT, panelNits, pointCandela, profileCandela, spotCandela, type LightProfileDto, type LightSourceDto } from './lights3d';
+import { addSun, buildTraceScene, clipGeometry, curveTexture, directionOf, exposureFactor, POINT_RADIUS, profileCurve, resolutionOf, sideOf, surfaceGlow, traceLights, traceMaterial, TraceMaterials, MAX_RADIANCE } from './pathTrace';
+import { LUX_UNIT, liveSources, panelNits, pointCandela, profileCandela, spotCandela, surfaceNits, type LightProfileDto, type LightSourceDto } from './lights3d';
 import { exposureGain, NIGHT_GAIN } from './render3d';
 import { ALBEDO_FLOOR, denoiseCpu, mse, paramsFor, type Picture } from './denoise';
 import { finished, progressOf, readout, readSettings, DEFAULT_SETTINGS } from './renderMode';
@@ -195,6 +195,42 @@ describe('every light, in the live view’s units', () => {
 
   it('the scene counts them', () => {
     expect(buildTraceScene({ roots: [], lights: [src('a'), src('b', { kind: 'spot' })] }).stats.lights).toBe(2);
+  });
+});
+
+describe('a material shining from its whole surface (forum topic 660)', () => {
+  const bulb = (id: string, area: number, lumens = 600) => src(id, { material: 'glass', emit: 'surface', area, lumens, parts: ['part:1'] });
+
+  it('emits from its faces, its lumens over its area as a Lambertian face, every copy of it together', () => {
+    const glow = surfaceGlow([bulb('a', 0.06), bulb('b', 0.06), src('c')]);
+    expect([...glow.keys()]).toEqual(['glass']);
+    expect(glow.get('glass')!.intensity).toBeCloseTo(surfaceNits(1200, 0.12) * LUX_UNIT, 9);
+    expect(surfaceNits(600, 0.06)).toBeCloseTo(600 / (Math.PI * 0.06), 9);
+    expect(surfaceGlow([{ ...bulb('d', 0.06), on: false }]).size).toBe(0);
+  });
+
+  it('is no light of its own in the tracer, and a point at its middle in the live view', () => {
+    expect(traceLights([bulb('a', 0.06), src('c')], new Map()).map((l) => l.userData.source)).toEqual(['c']);
+    const live = liveSources([bulb('a', 0.06), src('s', { kind: 'spot' })]);
+    expect(live.map((x) => x.kind)).toEqual(['point', 'spot']);
+    expect(live[0].profile).toBeNull();
+  });
+
+  it('lights the faces of its material in the tracer’s scene, and no others', () => {
+    const lit = new THREE.MeshStandardMaterial({ color: 0xffffff });
+    lit.userData.materialId = 'glass';
+    const other = new THREE.MeshStandardMaterial({ color: 0x808080 });
+    other.userData.materialId = 'steel';
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(box(), lit), new THREE.Mesh(box(), other));
+    // A mesh told its material by its own userData (the view's way: its THREE material untouched, so batches still merge).
+    const told = new THREE.Mesh(box(), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    told.userData.materialId = 'glass';
+    g.add(told);
+    const glow = surfaceGlow([bulb('a', 0.06)]);
+    const { scene } = buildTraceScene({ roots: [g], glow });
+    const mats = scene.children.filter((o) => (o as THREE.Mesh).isMesh).map((o) => (o as THREE.Mesh).material as THREE.MeshStandardMaterial);
+    expect(mats.map((m) => m.emissiveIntensity)).toEqual([glow.get('glass')!.intensity, 0, glow.get('glass')!.intensity]);
   });
 });
 

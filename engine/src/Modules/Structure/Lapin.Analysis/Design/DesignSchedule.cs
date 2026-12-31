@@ -38,17 +38,19 @@ public sealed class DesignSchedule : IScheduleSource
         string[] Cells(string name, string? storey, string kind, string material, Check? g) =>
             [name, Storey(storey), kind, material, g?.Name ?? "", g?.Clause ?? "", g?.CombinationName ?? g?.Combination ?? "", U(g), Result(g)];
 
-        // A bar of several pieces is one row: its worst piece, as its checks report it.
+        // A bar of several pieces is one row: its worst piece, as its checks report it. A piece with no axial check is told before
+        // the pieces that pass, and after one that fails.
         foreach (var g in run.Members.GroupBy(x => x.SourceId))
         {
             var worst = g.MaxBy(x => x.Governing is { Done: true } ? x.Utilisation : -1)!;
+            if (!(worst.Utilisation > 1 + 1e-9) && g.FirstOrDefault(x => x.Unverified) is { } open) worst = open;
             var material = worst.Grade is { Length: > 0 } grade ? $"{worst.Material} {grade}" : worst.Material;
             o.Add(new(g.Key, Cells(worst.Name, worst.StoreyId, worst.Kind, material, worst.Governing), worst.Governing?.Utilisation ?? -1));
         }
         // A concrete wall is a shell and a row of the walls' table: listed once, as its shell.
         var listed = new HashSet<string>(StringComparer.Ordinal);
         foreach (var s in run.Surfaces.Where(s => listed.Add(s.SourceId)))
-            o.Add(new(s.SourceId, Cells(s.Name, s.StoreyId, s.Kind, s.Material, s.Governing ?? s.Checks.MaxBy(c => c.Utilisation)), s.Governing?.Utilisation ?? -1));
+            o.Add(new(s.SourceId, Cells(s.Name, s.StoreyId, s.Kind, s.Material, s.Done ? s.Governing ?? s.Checks.MaxBy(c => c.Utilisation) : s.Checks.FirstOrDefault(c => !c.Done)), s.Done ? s.Governing?.Utilisation ?? -1 : -1));
         foreach (var w in run.Walls.Where(w => listed.Add(w.SourceId)))
             o.Add(new(w.SourceId, Cells(w.Name, w.StoreyId, "wall", w.Material, w.Governing ?? w.Checks.MaxBy(c => c.Utilisation)), w.Governing?.Utilisation ?? -1));
         return [.. o.OrderByDescending(r => r.Utilisation).ThenBy(r => r.Cells[0], StringComparer.OrdinalIgnoreCase).ThenBy(r => r.Key, StringComparer.Ordinal)];

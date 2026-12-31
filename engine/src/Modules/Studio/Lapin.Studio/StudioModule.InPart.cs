@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Lapin.Drafting.Cad;
+using Lapin.Geometry;
 using Lapin.Model;
 using Lapin.Platform;
 
@@ -28,7 +29,14 @@ public sealed partial class StudioModule
         string? board = null;
         if ((string?)a["profileId"] is { } pid && m.Get(pid) is { } d && IsDraft(d) && Views.Find(m, d.Str("viewId") ?? "") is { } v && v.Attrs[PartSketches.Key] is JsonObject o)
             (board, of) = (v.Id, o);
+        // Regions picked on the board (stage R2): each a point inside one, on the view.
+        var regionPicks = (a["regions"] as JsonArray)?.OfType<JsonObject>().ToList() ?? [];
+        if (board == null && regionPicks.Count > 0 && regionPicks.Select(p => (string?)p["viewId"]).Distinct().ToList() is [{ } rv]
+            && Views.Find(m, rv) is { } rview && rview.Attrs[PartSketches.Key] is JsonObject ro)
+            (board, of) = (rview.Id, ro);
         if (board == null && a["partId"] == null) return null;
+        if (regionPicks.Count > 0 && board == null) throw new CommandException("Pick the regions on the part's open sketch.");
+        var regionAt = regionPicks.Count == 0 ? [] : RegionPoints(m, board!, regionPicks);
 
         // Each draft of the board → the shape it becomes in the part's sketch.
         var shapes = new Dictionary<string, string>();
@@ -55,10 +63,11 @@ public sealed partial class StudioModule
             return id;
         }
         var mode = ((string?)a["mode"])?.ToLowerInvariant() ?? "new";
-        if (!BodyModes.Contains(mode)) throw new CommandException($"„{mode}” is not New, Join, Cut or Intersect.");
+        if (regionAt.Count > 0 && mode == "auto") mode = (Json.Number(a["depth"]) ?? 1) < 0 ? "cut" : "join";
+        if (!BodyModes.Contains(mode) && !(mode == "each" && regionAt.Count > 0)) throw new CommandException($"„{mode}” is not New, Join, Cut or Intersect.");
         var args = new JsonObject { ["partId"] = partId, ["sketchId"] = sketchId, ["op"] = op, ["holes"] = PartBodies.AutoHoles };
         if ((board != null ? Shape("profileId", "profile") : (string?)a["shape"]) is { } shape) args["shape"] = shape;
-        if (mode != "new") args["mode"] = mode;
+        if (mode is not ("new" or "each")) args["mode"] = mode;
         if ((string?)a["of"] is { Length: > 0 } target) args["of"] = target;
         if (((string?)a["name"])?.Trim() is { Length: > 0 } name) args["name"] = name;
         if (a["material"] != null) args["material"] = a["material"]!.DeepClone();
@@ -100,8 +109,59 @@ public sealed partial class StudioModule
                 break;
             }
         }
+        if (regionAt.Count > 0) return RegionBodies(ctx, args, partId, sketchId, regionAt, mode == "each");
         var r = (JsonObject)PartSketches.AddBody(ctx, args)!;
         return new JsonObject { ["partId"] = partId, ["sketchId"] = sketchId, ["body"] = (string?)r["name"], ["shape"] = (string?)args["shape"], ["inPart"] = true };
+    }
+
+    /// <summary>The points of region picks on a part's board, in the sketch's u, v (the board's own coordinates).</summary>
+    internal static List<Vec2> RegionPoints(IModelView m, string board, List<JsonObject> picks)
+    {
+        var view = Views.Find(m, board)!;
+        var sp = Sketches.PlaneOf(m, view) ?? throw new CommandException("The part's sketch has no plane.");
+        var plane = new WorkPlane(sp.Origin, sp.Right, sp.Up, sp.Normal.Normalized());
+        return [.. picks.Select((p, i) => PointOn(plane, p) is { } q ? plane.Local(q).At : throw new CommandException($"Region {i + 1} is not on the part's sketch: pick it again."))];
+    }
+
+    /// <summary>
+    /// Bodies drawn from regions of the part's sketch (docs/plan-sketch-regions-parts.md §5, stage R2): each pick found on the sketch
+    /// just written back, kept by its point and the shapes round it (<see cref="PartSketches.RegionOf"/>); one body of them all, or
+    /// with <paramref name="each"/> one for each outline they merge into. The body's other arguments are <paramref name="args"/>'s.
+    /// </summary>
+    static JsonObject RegionBodies(ICommandContext ctx, JsonObject args, string partId, string sketchId, List<Vec2> at, bool each)
+    {
+        var (_, def) = PartSketches.PartOf(ctx.Model, partId);
+        var sketch = PartSketches.Find(def, sketchId) ?? throw new CommandException($"The part has no sketch „{sketchId}”.");
+        var shapes = PartSketches.Solved(sketch, Parts.Values(def, null));
+        var found = at.Select((p, i) => PartSketches.RegionOf(shapes, p) is { } r ? (At: p, r.Outer, r.Holes, r.Ids)
+            : throw new CommandException(at.Count == 1 ? "There is no closed region there." : $"Region {i + 1} is no longer a closed region: pick it again.")).ToList();
+        args.Remove("shape");
+        args.Remove("holes");
+        var groups = new List<List<int>>();
+        if (!each) groups.Add([.. Enumerable.Range(0, found.Count)]);
+        else
+        {
+            // A body for each outline the regions merge into: the regions inside it.
+            var profiles = SketchRegions.Merge([.. found.Select(x => new SketchRegions.Picked(x.Outer, [.. x.Holes.Select(h => (IReadOnlyList<Vec2>)h)]))]);
+            foreach (var pr in profiles)
+            {
+                var inside = Enumerable.Range(0, found.Count).Where(i => Polygon2.Contains(pr.Outer, Polygon2.InteriorPoint(found[i].Outer))).ToList();
+                if (inside.Count > 0) groups.Add(inside);
+            }
+        }
+        var baseName = (string?)args["name"];
+        var names = new List<string>();
+        for (var g = 0; g < groups.Count; g++)
+        {
+            var b = (JsonObject)args.DeepClone();
+            if (baseName != null && groups.Count > 1) b["name"] = $"{baseName} {g + 1}";
+            b["regions"] = PartSketches.RegionsJson(groups[g].Select(i => (found[i].At, found[i].Ids)));
+            names.Add((string)((JsonObject)PartSketches.AddBody(ctx, b)!)["name"]!);
+        }
+        return new JsonObject
+        {
+            ["partId"] = partId, ["sketchId"] = sketchId, ["body"] = names[0], ["bodies"] = new JsonArray([.. names.Select(x => (JsonNode)x)]), ["inPart"] = true,
+        };
     }
 
     /// <summary>A body of a part named in a selection (<c>partId#part:Name</c>): the part and the body's name; null for anything else.</summary>

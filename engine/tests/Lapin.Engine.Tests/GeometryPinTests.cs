@@ -140,6 +140,12 @@ public class GeometryPinTests(ITestOutputHelper output)
     // view0 (the plan) retaken 20.12.2026 (forum topic 549, decisions 4146-4148): lintels are no longer drawn in plan by
     // default, so the lintels' overhead dashes over the door and the windows (IfcWall.overhead, 11.5 m) are gone; and the slab's edge at floor level
     // across the door's gap is masked a millimetre in from the jambs (IfcSlab.projection 0.9 → 0.002 m). 12.398 m in all.
+    // The roof retaken 27.12.2026 (forum topic 627, decisions 4655-4656): with no fascia the hip feet are drawn back inside the
+    // eave corners, so the hips are 0.413 m shorter (HipRafterLength 22.906 → 22.493 m), the roof's volume and its lines follow.
+    // The windows' plans retaken 28.12.2026 (Akani, forum chat 18.12.2026): no jamb lines across the wall, the frame's outline at LOD 100,
+    // the glass from member to member at 200 and its faces as lines at 300 (their symbol items); view0, a plan at 1:100, draws
+    // them simple (the frame and mullion cut, one glass line: IfcWindow.cut 4.04 → 1.64 m, projection 14.79 → 2.0 m, then 12.6 m with their
+    // sills, which keep the view's level of development at every scale). No part changed.
     static readonly Dictionary<string, double> Before = new()
     {
         ["00.IfcWall.parts"] = 4,
@@ -300,9 +306,9 @@ public class GeometryPinTests(ITestOutputHelper output)
         ["07.IfcWindow.plan.hit.area"] = 0.3360000000000003,
         ["07.IfcWindow.plan.hit.items"] = 1,
         ["07.IfcWindow.plan.hit.length"] = 2.9600000000000004,
-        ["07.IfcWindow.plan.symbol.area"] = 0.31728000000000023,
-        ["07.IfcWindow.plan.symbol.items"] = 9,
-        ["07.IfcWindow.plan.symbol.length"] = 9.315999999999999,
+        ["07.IfcWindow.plan.symbol.area"] = 0.38399999999999856,
+        ["07.IfcWindow.plan.symbol.items"] = 10,
+        ["07.IfcWindow.plan.symbol.length"] = 11.48,
         ["07.IfcWindow.q.Lapin_Details..RevealAreaInside"] = 0.44100000000000006,
         ["07.IfcWindow.q.Lapin_Details..RevealAreaOutside"] = 0.44100000000000006,
         ["07.IfcWindow.q.Qto_WindowBaseQuantities..Area"] = 1.7999999999999998,
@@ -316,9 +322,9 @@ public class GeometryPinTests(ITestOutputHelper output)
         ["08.IfcWindow.plan.hit.area"] = 0.33599999999999997,
         ["08.IfcWindow.plan.hit.items"] = 1,
         ["08.IfcWindow.plan.hit.length"] = 2.96,
-        ["08.IfcWindow.plan.symbol.area"] = 0.31727999999999995,
-        ["08.IfcWindow.plan.symbol.items"] = 9,
-        ["08.IfcWindow.plan.symbol.length"] = 9.316000000000003,
+        ["08.IfcWindow.plan.symbol.area"] = 0.3839999999999999,
+        ["08.IfcWindow.plan.symbol.items"] = 10,
+        ["08.IfcWindow.plan.symbol.length"] = 11.48,
         ["08.IfcWindow.q.Lapin_Details..RevealAreaInside"] = 0.44100000000000006,
         ["08.IfcWindow.q.Lapin_Details..RevealAreaOutside"] = 0.44100000000000006,
         ["08.IfcWindow.q.Qto_WindowBaseQuantities..Area"] = 1.7999999999999998,
@@ -410,12 +416,12 @@ public class GeometryPinTests(ITestOutputHelper output)
         ["13.IfcRoof.q.Lapin_RoofDrainageQuantities.drainage.DownpipeLength"] = 19.2162,
         ["13.IfcRoof.q.Lapin_RoofDrainageQuantities.drainage.GutterLength"] = 31.859411708155676,
         ["13.IfcRoof.q.Lapin_RoofSnowGuardQuantities.snow.Length"] = 25.259411708155675,
-        ["13.IfcRoof.q.Lapin_RoofStructureQuantities.timber.HipRafterLength"] = 22.906337980112234,
+        ["13.IfcRoof.q.Lapin_RoofStructureQuantities.timber.HipRafterLength"] = 22.492947679167468,
         ["13.IfcRoof.q.Lapin_RoofStructureQuantities.timber.PurlinLength"] = 19.688675862673463,
         ["13.IfcRoof.q.Lapin_RoofStructureQuantities.timber.RafterCount"] = 44,
         ["13.IfcRoof.q.Lapin_RoofStructureQuantities.timber.RafterLength"] = 78.61594265630804,
         ["13.IfcRoof.q.Lapin_RoofStructureQuantities.timber.RidgeBeamLength"] = 1.9495097567963922,
-        ["13.IfcRoof.q.Lapin_RoofStructureQuantities.timber.TimberVolume"] = 2.614013042044099,
+        ["13.IfcRoof.q.Lapin_RoofStructureQuantities.timber.TimberVolume"] = 2.6057452360252036,
         ["13.IfcRoof.q.Lapin_RoofStructureQuantities.timber.ValleyRafterLength"] = 3.82925672235379,
         ["13.IfcRoof.q.Lapin_RoofStructureQuantities.timber.WallPlateLength"] = 29.45941170815567,
         ["13.IfcRoof.q.Qto_RoofBaseQuantities..EaveLength"] = 31.859411708155676,
@@ -425,7 +431,7 @@ public class GeometryPinTests(ITestOutputHelper output)
         ["13.IfcRoof.q.Qto_RoofBaseQuantities..ProjectedArea"] = 57.0978235124467,
         ["13.IfcRoof.q.Qto_RoofBaseQuantities..RidgeLength"] = 1.9495097567963922,
         ["13.IfcRoof.q.Qto_RoofBaseQuantities..ValleyLength"] = 3.82925672235379,
-        ["13.IfcRoof.volume"] = 5.938673402993331,
+        ["13.IfcRoof.volume"] = 5.930405596974435,
         ["14.IfcStair.parts"] = 3,
         ["14.IfcStair.plan.outline.area"] = 0.0031999999999996476,
         ["14.IfcStair.plan.outline.items"] = 23,
@@ -480,15 +486,15 @@ public class GeometryPinTests(ITestOutputHelper output)
         ["view0.lines.IfcWall.cut.length"] = 57.94033926149114,
         ["view0.lines.IfcWall.hidden.length"] = 0.490659716552836, // the sills and boards cover the parapet, the skirting and the slab under them (decision 1640)
         ["view0.lines.IfcWall.projection.length"] = 2.939999999128489, // the sills and boards cover the parapet, the skirting and the slab under them (decision 1640)
-        ["view0.lines.IfcWindow.cut.length"] = 4.039999999999991,
-        ["view0.lines.IfcWindow.projection.length"] = 14.791999999999996,
+        ["view0.lines.IfcWindow.cut.length"] = 1.64,
+        ["view0.lines.IfcWindow.projection.length"] = 12.599999999999998,
         ["view0.lines.LapinCeiling.overhead.length"] = 333.3740995794866,
         ["view0.lines.LapinSkirting.hidden.length"] = 2.9399999999999986,
         ["view0.lines.LapinSkirting.projection.length"] = 72.13693077066092, // the sills and boards cover the parapet, the skirting and the slab under them (decision 1640)
         ["view0.lines.LapinUnderStair.cut.length"] = 7.944991228327205,
         ["view0.lines.LapinUnderStair.hidden.length"] = 17.864946716167026,
         ["view0.lines.LapinUnderStair.projection.length"] = 22.217946968814587,
-        ["view0.lines.length"] = 628.2381620235466, // lintels off in plan by default, no edges in a door's gap (decisions 4146-4147)
+        ["view0.lines.length"] = 623.6461620235451, // lintels off in plan by default, no edges in a door's gap (decisions 4146-4147)
         ["view0.outlines.length"] = 32.92529116435463,
         ["view1.cuts"] = 35,
         ["view1.cuts.area"] = 4.681364162278573,
@@ -496,8 +502,8 @@ public class GeometryPinTests(ITestOutputHelper output)
         ["view1.lines.IfcDoor.hidden.length"] = 27.991166942762355,
         ["view1.lines.IfcDoor.projection.length"] = 4.085000000000001,
         ["view1.lines.IfcRoof.cut.length"] = 28.52831014974269,
-        ["view1.lines.IfcRoof.hidden.length"] = 63.381197783354835,
-        ["view1.lines.IfcRoof.projection.length"] = 107.07951975833224,
+        ["view1.lines.IfcRoof.hidden.length"] = 63.21600431182249,
+        ["view1.lines.IfcRoof.projection.length"] = 106.87304480048299,
         ["view1.lines.IfcSlab.cut.length"] = 42.44,
         ["view1.lines.IfcStair.cut.length"] = 4.796509788165997,
         ["view1.lines.IfcStair.hidden.length"] = 15.253721993047751,
@@ -516,14 +522,14 @@ public class GeometryPinTests(ITestOutputHelper output)
         ["view1.lines.LapinUnderStair.cut.length"] = 3.326590016861429,
         ["view1.lines.LapinUnderStair.hidden.length"] = 0.7705455454220744,
         ["view1.lines.LapinUnderStair.projection.length"] = 0.7945455454220753,
-        ["view1.lines.length"] = 683.0298487015752,
+        ["view1.lines.length"] = 682.6581802721943,
         ["view1.outlines.length"] = 0,
         ["view2.cuts"] = 29,
         ["view2.cuts.area"] = 4.935377681906614,
         ["view2.fills.area"] = 0,
         ["view2.lines.IfcRoof.cut.length"] = 17.926104665707655,
-        ["view2.lines.IfcRoof.hidden.length"] = 49.61122781527493,
-        ["view2.lines.IfcRoof.projection.length"] = 61.296036011315394,
+        ["view2.lines.IfcRoof.hidden.length"] = 49.45928818809722,
+        ["view2.lines.IfcRoof.projection.length"] = 61.07630720911159,
         ["view2.lines.IfcSlab.cut.length"] = 30.439999999999998,
         ["view2.lines.IfcStair.cut.length"] = 22.84909651729393,
         ["view2.lines.IfcWall.cut.length"] = 37.12,
@@ -536,17 +542,17 @@ public class GeometryPinTests(ITestOutputHelper output)
         ["view2.lines.LapinSkirting.hidden.length"] = 1.444860457457816,
         ["view2.lines.LapinSkirting.projection.length"] = 12.823462842490807,
         ["view2.lines.LapinUnderStair.cut.length"] = 38.45236505470302,
-        ["view2.lines.length"] = 398.7142766641903,
+        ["view2.lines.length"] = 398.342608234809,
         ["view2.outlines.length"] = 0,
         ["view3.cuts"] = 0,
         ["view3.cuts.area"] = 0,
         ["view3.fills.area"] = 0,
         ["view3.lines.IfcDoor.projection.length"] = 17.095154695341037,
-        ["view3.lines.IfcRoof.projection.length"] = 124.47088758545324,
+        ["view3.lines.IfcRoof.projection.length"] = 125.4186534654787,
         ["view3.lines.IfcSlab.projection.length"] = 40.44,
         ["view3.lines.IfcStair.projection.length"] = 0.1658204456096523,
         ["view3.lines.IfcWall.projection.length"] = 38.25924214881713,
-        ["view3.lines.length"] = 220.43110487522003,
+        ["view3.lines.length"] = 221.3788707552454,
         ["view3.outlines.length"] = 0,
     };
 }

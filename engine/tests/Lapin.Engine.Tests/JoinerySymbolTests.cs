@@ -75,7 +75,8 @@ public class JoinerySymbolTests
     {
         var strokes = JoinerySymbols.Plan(JoinerySpec.DefaultWindow());
         Assert.True(strokes.Count(s => s.Weight == "cut") >= 7);
-        Assert.Equal(2, strokes.Count(s => s.Weight == "thin"));
+        // Each pane's glazing unit its two faces (Akani, forum chat 18.12.2026; a box of the glass's thickness before).
+        Assert.Equal(4, strokes.Count(s => s.Weight == "thin"));
         Assert.Equal(2, strokes.Count(s => s.Weight == "outline"));
     }
 

@@ -295,8 +295,6 @@ public sealed class PartParameterTests
         var bad = f.Session.Query("studio.partPreview", new JsonObject { ["id"] = a, ["values"] = new JsonObject { ["W"] = 0.1 } })!.AsObject();
         Assert.False((bool)bad["ok"]!);
         Assert.Contains("W", (string)bad["reason"]!);
-        // The families' preview keeps throwing.
-        Assert.Throws<CommandException>(() => f.Session.Query("studio.familyPreview", new JsonObject { ["id"] = part, ["values"] = new JsonObject { ["W"] = 0.1 } }));
     }
 
     [Fact]

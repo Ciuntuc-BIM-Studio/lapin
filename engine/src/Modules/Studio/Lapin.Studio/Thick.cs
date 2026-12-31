@@ -95,7 +95,8 @@ public static class Thick
                 var (ro, ri) = (a.R + o, a.R - i);
                 if (ri < 1e-6) return Band.Fail($"The thickness ({t:0.###} m) reaches past the arc's centre (radius {a.R:0.###} m).");
                 var sweep = a.Sweep;
-                var n = Math.Max(8, (int)Math.Ceiling(sweep / (Math.PI / 32)));
+                // One rule for every curve (Chords, audit 24.12.2026 B1.6): the outer side, the larger, sets the pieces; the inner has as many.
+                var n = Chords.Count(ro, sweep, 8);
                 var outer = new List<Vec2>();
                 for (var k = 0; k <= n; k++) { var ang = a.Start + sweep * k / n; outer.Add(a.C + new Vec2(Math.Cos(ang), Math.Sin(ang)) * ro); }
                 for (var k = n; k >= 0; k--) { var ang = a.Start + sweep * k / n; outer.Add(a.C + new Vec2(Math.Cos(ang), Math.Sin(ang)) * ri); }

@@ -40,6 +40,31 @@ public sealed class ClassificationTests
     }
 
     [Fact]
+    public void A_script_adds_items_by_code_in_one_step_changing_those_the_system_has()
+    {
+        // classification.addItems: kept for scripts (the dialog edits one item at a time, classification.update).
+        var f = F();
+        var id = Uniclass(f);
+        var r = f.Run("classification.addItems", new JsonObject
+        {
+            ["system"] = "Uniclass",
+            ["items"] = new JsonArray(
+                new JsonObject { ["code"] = "Ss_25_12", ["title"] = "Panel wall systems", ["parent"] = "Ss_25" },
+                new JsonObject { ["code"] = "Ss_25_10", ["title"] = "Framed walls" }),
+        })!;
+        Assert.Equal(5, (int)r["count"]!);
+        var items = Classifications.Items(f.Model.Get(id)!);
+        Assert.Equal("Ss_25", items.Single(i => i.Code == "Ss_25_12").Parent);
+        Assert.Equal("Framed walls", items.Single(i => i.Code == "Ss_25_10").Title);
+        // One undo step takes both back.
+        f.Session.Undo();
+        Assert.Equal(4, Classifications.Items(f.Model.Get(id)!).Count);
+        Assert.Equal("Framed wall systems", Classifications.Items(f.Model.Get(id)!).Single(i => i.Code == "Ss_25_10").Title);
+        Assert.Throws<CommandException>(() => f.Run("classification.addItems", new JsonObject { ["id"] = id, ["items"] = new JsonArray(new JsonObject { ["title"] = "No code" }) }));
+        Assert.Throws<CommandException>(() => f.Run("classification.addItems", new JsonObject { ["system"] = "Nowhere", ["items"] = new JsonArray() }));
+    }
+
+    [Fact]
     public void Codes_go_on_elements_and_types_tags_read_them_and_IFC_carries_them()
     {
         var f = F();

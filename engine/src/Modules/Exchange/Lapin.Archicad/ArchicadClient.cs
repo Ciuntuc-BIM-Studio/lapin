@@ -91,6 +91,8 @@ public sealed class ReplayTransport(IReadOnlyDictionary<string, IReadOnlyList<Js
     {
         if (p != port) return null;
         var name = ArchicadClient.NameOf(body);
+        // GetAttributesByType of one type may be recorded on its own, as GetAttributesByType.Fill (else its one answer serves every type).
+        if ((string?)body["parameters"]?["addOnCommandParameters"]?["attributeType"] is { } type && answers.ContainsKey($"{name}.{type}")) name = $"{name}.{type}";
         Asked.Add(name);
         if (!answers.TryGetValue(name, out var list) || list.Count == 0)
             return new JsonObject { ["succeeded"] = false, ["error"] = new JsonObject { ["code"] = 404, ["message"] = $"No answer recorded for {name}." } };

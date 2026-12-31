@@ -164,13 +164,13 @@ export function Marks({ items, live }: { items: Shown[]; live: boolean }) {
           <g key={d.key} className={`temp-dim row${d.row}${still?.has(d.key) ? ' still' : ''}`} data-dim={d.key} data-still={still ? String(still.has(d.key)) : undefined} {...Object.fromEntries(Object.entries(d.data).map(([k, v]) => [`data-${k}`, v]))} data-value={d.value.toFixed(4)}>
             <path className="temp-dim-line" d={`${witness(d.a)}${witness(d.b)}M${pts.map((p) => `${p.x} ${p.y}`).join('L')}${tick(d.a, A)}${tick(d.b, B)}`} />
             {live && (d.cycleRef || d.dragRef) && (
-              <g {...hit} data-end="ref" onClick={click(d.cycleRef)} onPointerDown={d.dragRef ? (e) => startDrag(d, e) : undefined} onContextMenu={d.onMenu ? (e) => { e.preventDefault(); d.onMenu!({ x: e.clientX, y: e.clientY }); } : undefined}>
+              <g {...hit} data-end="ref" data-overlay-menu={d.onMenu ? true : undefined} onClick={click(d.cycleRef)} onPointerDown={d.dragRef ? (e) => startDrag(d, e) : undefined} onContextMenu={d.onMenu ? (e) => { e.preventDefault(); d.onMenu!({ x: e.clientX, y: e.clientY }); } : undefined}>
                 <circle cx={A.x} cy={A.y} r={8} className="temp-dim-hit" /><circle cx={A.x} cy={A.y} r={3} className="temp-dim-end" />
                 <title>{d.refTitle}</title>
               </g>
             )}
             {live && d.cycleOwn && (
-              <g {...hit} data-end="own" onClick={d.cycleOwn} onContextMenu={d.onMenu ? (e) => { e.preventDefault(); d.onMenu!({ x: e.clientX, y: e.clientY }); } : undefined}>
+              <g {...hit} data-end="own" data-overlay-menu={d.onMenu ? true : undefined} onClick={d.cycleOwn} onContextMenu={d.onMenu ? (e) => { e.preventDefault(); d.onMenu!({ x: e.clientX, y: e.clientY }); } : undefined}>
                 <circle cx={B.x} cy={B.y} r={8} className="temp-dim-hit" /><circle cx={B.x} cy={B.y} r={3} className="temp-dim-end own" />
                 <title>{d.ownTitle ?? t('Click: measure from the opening\'s edge or its centre')}</title>
               </g>

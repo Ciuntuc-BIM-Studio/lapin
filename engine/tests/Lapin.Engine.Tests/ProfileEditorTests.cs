@@ -278,6 +278,36 @@ public sealed class ProfileEditorTests
     }
 
     [Fact]
+    public void A_profile_drawing_changed_after_it_is_made_draws_its_new_settings_in_one_step()
+    {
+        var f = F();
+        Field(f, Hill);
+        var line = Id(f.Run("civil.addSectionLine", new JsonObject { ["points"] = Pts([4, 21], [36, 21]) }));
+        var crossView = Id(f.Run("civil.addProfileView", new JsonObject { ["lineId"] = line, ["kind"] = "cross", ["interval"] = 8, ["width"] = 6 }));
+        var sheet = new ProfileSheet();
+        int Graphs() => sheet.Pages(f.Session.Reader, f.Model.Get(crossView)!, 380, 250).SelectMany(p => p.Pens).SelectMany(p => p.Texts).Count(t => t.Text.StartsWith("0+0") && t.Bold);
+        Assert.Equal(5, Graphs());
+        // Every 16 m instead: stations 0, 16, 32; its width, scale and exaggeration kept within their bounds; renamed.
+        f.Run("civil.updateProfileView", new JsonObject { ["id"] = crossView, ["interval"] = 16, ["width"] = 900, ["scale"] = 200, ["exaggeration"] = 40, ["name"] = "  Sections A  " });
+        var v = f.Model.Get(crossView)!;
+        Assert.Equal(3, Graphs());
+        Assert.Equal(500, v.Num("width"));
+        Assert.Equal(200, v.Num("scale"));
+        Assert.Equal(20, v.Num("exaggeration"));
+        Assert.Equal("Sections A", v.Name);
+        // Chosen stations and no interval: those alone.
+        f.Run("civil.updateProfileView", new JsonObject { ["id"] = crossView, ["interval"] = null, ["stations"] = new JsonArray(5, 12) });
+        Assert.Equal(2, Graphs());
+        Assert.Null(f.Model.Get(crossView)!.Attrs["interval"]);
+        // One undo step each.
+        f.Session.Undo();
+        Assert.Equal(3, Graphs());
+        f.Session.Undo();
+        Assert.Equal(5, Graphs());
+        Assert.Throws<CommandException>(() => f.Run("civil.updateProfileView", new JsonObject { ["id"] = line, ["scale"] = 100 }));
+    }
+
+    [Fact]
     public void A_hardscape_edge_and_a_path_axis_read_as_profiles_of_their_own_data()
     {
         var f = F();

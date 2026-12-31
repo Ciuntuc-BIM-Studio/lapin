@@ -44,4 +44,11 @@ public static class ProjectRevs
     /// </summary>
     public const string LoftMatchKey = "loftMatchRev";
     public const int LoftMatch = 1;
+
+    /// <summary>
+    /// A project made by a build whose textures start at their elements' hatch origins (forum topic 660, decision 5080): an older
+    /// one's upgrade (<see cref="TextureMaps.HatchUpgrade"/>) keeps its elements' textures apart from their hatch origins.
+    /// </summary>
+    public const string TextureHatchKey = "textureHatchRev";
+    public const int TextureHatch = 1;
 }

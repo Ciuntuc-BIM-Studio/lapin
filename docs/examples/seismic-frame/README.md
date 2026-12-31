@@ -31,7 +31,7 @@ A three-storey reinforced concrete frame analysed by modal response spectrum aft
 
 Every drift is within its limit (0.015 m SLS, 0.075 m ULS) and θ < 0.1, so second-order effects are neglected.
 
-- **EN 1992 checks:** 36 columns, utilisation at most 0.175 (axial force and biaxial bending, G1 + AEd); 51 beam pieces, at most 0.144 (span/depth deflection); the slabs at most 0.263 (slab shear without shear reinforcement, G1 + AEd). Punching (6.4) is not checked at its columns: beams frame into every one of them both ways, so the slabs are beam-and-slab floors (decision 1692), and each slab's notes name the columns and the reason. Before that fix the slabs showed a false punching failure of 1.31–1.38.
+- **EN 1992 checks:** 36 columns, utilisation at most 0.175 (axial force and biaxial bending, G1 + AEd); 51 beam pieces, at most 0.196 (torsion with shear, EN 1992-1-1 6.3, G1 − AEd; the slabs twist the beams); the slabs at most 0.263 (slab shear without shear reinforcement, G1 + AEd). Punching (6.4) is not checked at its columns: beams frame into every one of them both ways, so the slabs are beam-and-slab floors (decision 1692), and each slab's notes name the columns and the reason. Before that fix the slabs showed a false punching failure of 1.31–1.38.
 
 The values are pinned by `engine/tests/Lapin.Engine.Tests/SeismicFrameExampleTests.cs`, which builds the same model by commands.
 

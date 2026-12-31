@@ -108,7 +108,7 @@ public class PdfRomanianLettersTests
             var expected = "ăĂșȘțȚ".Select(ch => font == "times" ? TimesMetrics.Width(ch, bold) : HelveticaMetrics.Width(ch, bold)).Order().ToList();
             // The face's Greek letters follow them in /W (decision 1571), at the Symbol widths the layout measures them by.
             foreach (var e in expected) Assert.True(widths.Remove(e), $"{face}: {e}");
-            Assert.Equal(21, widths.Count);
+            Assert.Equal(21 + PdfEmbeddedFont.Extended.Count, widths.Count);
             Assert.Matches($@"\+{Regex.Escape(face)}[ /]", raw);
         }
         Assert.Equal(TextMeasure.Width("t", 5), TextMeasure.Width("ț", 5));
@@ -198,5 +198,20 @@ public class PdfRomanianLettersTests
             }
             finally { File.Delete(path); }
         }
+    }
+
+    /// <summary>Forum topic 209: Polish (Latin Extended-A), Greek and Cyrillic letters printed as '?'; now by the embedded face, copied back exactly.</summary>
+    [Theory]
+    [InlineData("sans", false)]
+    [InlineData("sans", true)]
+    [InlineData("times", false)]
+    [InlineData("times", true)]
+    public void A_sheet_prints_Polish_Czech_Greek_and_Cyrillic_letters(string font, bool bold)
+    {
+        const string text = "Zażółć gęślą jaźń ĄĘŁŃŚŹŻ Příliš žluťoučký ŐőŰű Ğğİı Ωμέγα Ηλεκτρισμός Сечение ЖЁЇЄҐ";
+        Assert.All(text.Where(ch => ch != ' '), ch => Assert.True(PdfWriter.CanEncode(ch), $"{ch}"));
+        Assert.Equal(text, Text(Sheet(font, bold, text)).Trim());
+        // Measured by the face's own advances (Liberation's, Arial's and Times' twins): never the zero of a letter it lacked.
+        Assert.All("łŁśŚżŻęĘЖжω", ch => Assert.True(TextMeasure.Width(ch.ToString(), 5, font, bold) > 0.5, $"{ch}"));
     }
 }

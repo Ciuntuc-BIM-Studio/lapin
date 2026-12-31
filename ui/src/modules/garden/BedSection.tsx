@@ -77,7 +77,7 @@ export function BedSection({ node }: { node: Node }) {
               <div className="garden-zone-head">
                 <span className="swatch" style={{ background: c?.habit === 'flower' && c.bloom ? c.bloom : c?.color ?? '#5a9440' }} />
                 <CropPicker crops={crops} value={z.crop} onChange={(k) => setZones(setZone(zones, i, { crop: k }))} />
-                {kind !== 'row' && <button type="button" className="icon" title="Remove the zone" disabled={disabled || zones.length <= 1} onClick={() => setZones(removeZone(zones, i))}><X size={13} /></button>}
+                {kind !== 'row' && <button type="button" className="icon" title="Remove the zone" aria-label="Remove the zone" disabled={disabled || zones.length <= 1} onClick={() => setZones(removeZone(zones, i))}><X size={13} /></button>}
               </div>
               <div className="garden-zone-nums">
                 {kind !== 'row' && <label title="Its share of the bed's width"><span className="muted small">Share</span>

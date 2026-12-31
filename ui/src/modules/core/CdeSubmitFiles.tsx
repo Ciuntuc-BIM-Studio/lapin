@@ -50,7 +50,7 @@ export function SubmitFilesForm({ server, project, onDone, onClose }: { server: 
   };
   return (
     <section className="cde-submit-files" data-cde="submit-files">
-      <p className="eyebrow">Submit files <button type="button" className="icon" title="Close" onClick={onClose}><X size={12} /></button></p>
+      <p className="eyebrow">Submit files <button type="button" className="icon" title="Close" aria-label="Close" onClick={onClose}><X size={12} /></button></p>
       <p className="muted small">Another program's drawings and models (PDF, DXF, IFC) issued through this queue as Lapin's are: they keep their names, the checks and the gate run on them, and an approver issues them. The issue names the project's latest commit on the server.</p>
       <div className="cde-actions">
         <button type="button" className="btn" disabled={!!busy} onClick={() => input.current?.click()}><FilePlus2 size={13} />Choose files…</button>
@@ -58,7 +58,7 @@ export function SubmitFilesForm({ server, project, onDone, onClose }: { server: 
       </div>
       {files.length > 0 && <ul className="cde-issued-files">{files.map((f) => (
         <li key={f.name} className="small row"><span data-no-i18n>{f.name}</span> <span className="muted" data-no-i18n>{kb(f.size)}</span>
-          <button type="button" className="icon mini" title="Leave it out" disabled={!!busy} onClick={() => setFiles(files.filter((x) => x !== f))}><X size={11} /></button></li>))}</ul>}
+          <button type="button" className="icon mini" title="Leave it out" aria-label="Leave it out" disabled={!!busy} onClick={() => setFiles(files.filter((x) => x !== f))}><X size={11} /></button></li>))}</ul>}
       <div className="cde-form">
         <label className="row small"><span>Revision</span> <input value={revision} size={5} onChange={(e) => setRevision(e.target.value)} data-cde="submit-revision" /></label>
         <label className="row small"><span>Container</span>

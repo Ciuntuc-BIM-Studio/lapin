@@ -13,13 +13,14 @@
  * - Lights: every light the engine lists (light.sources, Lights.cs), not the live view's budget, in the same units as the
  *   live view (lights3d.ts): candela for a point or a spot, nits for a panel, scaled by LUX_UNIT. A point is a small
  *   sphere-like source (a spot of even distribution with a radius, for soft shadows), a profile (IES or built in) a spot
- *   whose light follows the profile's table round its axis, a panel a rectangle that emits from its face.
+ *   whose light follows the profile's table round its axis, a panel a rectangle that emits from its face; a material that
+ *   shines from its whole surface (forum topic 660) has its faces emit instead (surfaceGlow), no light of its own.
  *
  * Pure three.js (no WebGL), so its counts are tested in vitest; pathTraceView.ts renders it.
  */
 
 import * as THREE from 'three';
-import { LUX_UNIT, kelvinRgb, panelNits, pointCandela, profileCandela, spotCandela, type LightProfileDto, type LightSourceDto } from './lights3d';
+import { LUX_UNIT, kelvinRgb, panelNits, pointCandela, profileCandela, spotCandela, surfaceNits, type LightProfileDto, type LightSourceDto } from './lights3d';
 
 /** One instance of a shared mesh, as the instance layer draws it (instancing.ts, traceInstances). */
 export interface TraceInstance { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4; colour: THREE.Color | null }
@@ -32,11 +33,41 @@ export interface TraceInput {
   planes?: readonly THREE.Plane[];
   lights?: readonly LightSourceDto[];
   profiles?: ReadonlyMap<string, LightProfileDto>;
+  /**
+   * The materials that shine from their whole surface (forum topic 660), by the material's id (`userData.materialId` on the view's meshes,
+   * or a glowing material's own for instanced copies): their faces emit, their glow its colour and luminance in the view's units (surfaceGlow).
+   */
+  glow?: ReadonlyMap<string, Glow>;
   /** A ground under the model (the realistic view's meadow, or a plain one), at this height; none where the model has terrain. */
   ground?: { z: number; material: THREE.Material } | null;
 }
 
 export interface TraceStats { meshes: number; triangles: number; materials: number; lights: number; clipped: number }
+
+/** A face's own light in the tracer: its colour (linear sRGB as hex) and intensity in the view's units. */
+export interface Glow { hex: number; intensity: number }
+
+/**
+ * The materials that shine from their surface, from the engine's lights (light.sources, `emit: surface`): each material's
+ * lumens over its parts' area, every element of it together (Σ Φ / π Σ A, a copy of a lamp the same luminance as another),
+ * a Lambertian face's luminance scaled into the view's light by LUX_UNIT as the lights are; its colour its temperature's.
+ */
+export function surfaceGlow(sources: readonly LightSourceDto[]): Map<string, Glow> {
+  const sum = new Map<string, { lumens: number; area: number; kelvin: number }>();
+  for (const s of sources) {
+    if (s.emit !== 'surface' || !s.material || !s.on || !(s.lumens > 0) || !(s.area && s.area > 0)) continue;
+    const t = sum.get(s.material) ?? { lumens: 0, area: 0, kelvin: s.kelvin };
+    t.lumens += s.lumens;
+    t.area += s.area;
+    sum.set(s.material, t);
+  }
+  const out = new Map<string, Glow>();
+  for (const [id, t] of sum) {
+    const [r, g, b] = kelvinRgb(t.kelvin);
+    out.set(id, { hex: new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace).getHex(THREE.LinearSRGBColorSpace), intensity: surfaceNits(t.lumens, t.area) * LUX_UNIT });
+  }
+  return out;
+}
 
 /** A point light's radius in the tracer: a bulb's few centimetres, so its shadows are soft as a real lamp's. */
 export const POINT_RADIUS = 0.04;
@@ -50,14 +81,16 @@ export class TraceMaterials {
   private cache = new Map<string, THREE.Material>();
 
   /** The tracer's copy of a material (and a colour an instance or a look gives it), made once per version. */
-  of(m: THREE.Material, colour: THREE.Color | null = null, castShadow = true): THREE.Material {
+  of(m: THREE.Material, colour: THREE.Color | null = null, castShadow = true, glow: Glow | null = null): THREE.Material {
     const base = m as THREE.MeshStandardMaterial;
     const hex = colour ? colour.getHex() : base.color ? base.color.getHex() : 0xffffff;
     const opacity = base.opacity ?? 1;
-    const key = `${m.uuid}:${m.version}:${hex}:${opacity.toFixed(3)}:${base.transparent ? 1 : 0}:${castShadow ? 1 : 0}`;
+    const key = `${m.uuid}:${m.version}:${hex}:${opacity.toFixed(3)}:${base.transparent ? 1 : 0}:${castShadow ? 1 : 0}:${glow ? `${glow.hex}/${glow.intensity}` : ''}`;
     const hit = this.cache.get(key);
     if (hit) return hit;
     const out = traceMaterial(m, colour);
+    // Shining from its whole surface (forum topic 660): its faces' own light, the material's lumens over its area.
+    if (glow) { out.emissive = new THREE.Color().setHex(glow.hex, THREE.LinearSRGBColorSpace); out.emissiveIntensity = glow.intensity; }
     // What casts no shadow in the view (glass, a light fixture's own body round its lamp) lets the tracer's shadow rays through too.
     (out as THREE.Material & { castShadow?: boolean }).castShadow = castShadow;
     this.cache.set(key, out);
@@ -215,8 +248,13 @@ export function buildTraceScene(input: TraceInput, materials = new TraceMaterial
   const stats: TraceStats = { meshes: 0, triangles: 0, materials: 0, lights: 0, clipped: 0 };
   const used = new Set<THREE.Material>();
   const box = new THREE.Box3();
-  const put = (geometry: THREE.BufferGeometry, material: THREE.Material | THREE.Material[], matrix: THREE.Matrix4, colour: THREE.Color | null, castShadow: boolean) => {
-    const mats = (Array.isArray(material) ? material : [material]).map((m) => materials.of(m, colour, castShadow));
+  const put = (geometry: THREE.BufferGeometry, material: THREE.Material | THREE.Material[], matrix: THREE.Matrix4, colour: THREE.Color | null, castShadow: boolean, materialId?: unknown) => {
+    // The mesh's material id, else its material's (an instanced batch's, told only when it glows).
+    const glowOf = (m: THREE.Material) => {
+      const id = typeof materialId === 'string' ? materialId : m.userData.materialId;
+      return input.glow && typeof id === 'string' ? input.glow.get(id) ?? null : null;
+    };
+    const mats = (Array.isArray(material) ? material : [material]).map((m) => materials.of(m, colour, castShadow, glowOf(m)));
     let g = geometry;
     let world = matrix;
     if (planes.length) {
@@ -243,7 +281,7 @@ export function buildTraceScene(input: TraceInput, materials = new TraceMaterial
   };
   for (const root of input.roots) {
     root.updateWorldMatrix(true, true);
-    for (const mesh of meshesOf(root)) put(mesh.geometry, mesh.material, mesh.matrixWorld, null, mesh.castShadow);
+    for (const mesh of meshesOf(root)) put(mesh.geometry, mesh.material, mesh.matrixWorld, null, mesh.castShadow, mesh.userData.materialId);
   }
   for (const inst of input.instances ?? []) put(inst.geometry, inst.material, inst.matrix, inst.colour, true);
   if (input.ground) {
@@ -317,7 +355,8 @@ export function traceLights(sources: readonly LightSourceDto[], profiles: Readon
   const out: THREE.Light[] = [];
   const curves = new Map<string, THREE.DataTexture>();
   for (const s of sources) {
-    if (!s.on || !(s.lumens > 0)) continue;
+    // One shining from its surface lights by its faces (surfaceGlow), not by a light of its own.
+    if (!s.on || !(s.lumens > 0) || s.emit === 'surface') continue;
     const [r, g, b] = kelvinRgb(s.kelvin);
     const colour = new THREE.Color().setRGB(r, g, b, THREE.LinearSRGBColorSpace);
     const at = new THREE.Vector3(...s.position);

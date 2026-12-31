@@ -150,7 +150,14 @@ export const ENGINE_NOTES = [
   'Give the seismic parameters first (analysis.setSeismic).',
   'The seismic results are asked through the analysis queries.',
   'The seismic analysis did not run: analysis.modal says why.',
-  'An envelope is „uls”, „sls” or „seismic”.',
+  'An envelope is „uls”, „sls”, „equ” or „seismic”.',
+  // The equilibrium (EQU) combinations and the zone arrangements of an accompanying case (issue #120).
+  'Equilibrium (EQU), CR 0-2012 Table 7.3 (ECH): γG,sup 1.1 or γG,inf 0.9 on each permanent case and zone as an action of its own, γQ 1.5 on the variable actions where they destabilise (ψ0 on the accompanying ones) and none where they stabilise: 16 combinations, in the EQU envelope only; the design checks take the ULS ones.',
+  'ASCE/SEI 7-22 §2.3.1 (LRFD) has no equilibrium (EQU) factors: no equilibrium combinations are made.',
+  'The equilibrium (EQU) combinations are not made: the permanent parts and variable arrangements give more than 2048. Give fewer zones or permanent cases.',
+  'The accompanying arrangements would make more than 1024 ultimate combinations: each accompanying case loads all its zones.',
+  '„Q-A” is pattern-loaded over its zones West, East where it leads an ultimate combination (EN 1992-1-1 5.1.3: all zones, alternate zones, each two adjacent zones): 3 combinations. Where it accompanies one, or in 6.10a, those arrangements or none (EN 1990 6.4.3.2). Elsewhere all its zones are loaded (serviceability).',
+  '„Q-A” is pattern-loaded over its zones A, B, C, D, E, F, G, H where it leads an ultimate combination (every arrangement): 255 combinations. Elsewhere all its zones are loaded (accompanying, 6.10a, serviceability).',
   'Indicative checks (docs/plan-fem.md §12): the Eurocodes\' recommended values (kept by the Romanian annexes where Lapin could read them) and CR 6-2013; the signed design remains the engineer\'s.',
   'Indicative checks (docs/plan-fem.md §12): the concrete by the Código Estructural, Anejo 19 (Spain), the rest by the Eurocodes\' recommended values and CR 6-2013; the signed design remains the engineer\'s.',
   'Indicative: Código Estructural, Anejo 19 (Spain), its values as the Ministry\'s application guide (2025) prints them, and XA3\'s wmax 0.1 mm Lapin\'s own (the guide\'s Table 7.1.1.a stops at XA2); yours to check against the edition in force.',
@@ -301,7 +308,12 @@ describe('the analysis\' notes and cases in every language', () => {
     expect(translate('1 mode by subspace iteration on the sparse Cholesky (5 steps); effective masses 61.2 % along X, 0.4 % along Y of the mass on the free nodes (12.5 t).', 'ro'))
       .toBe('1 mod prin iterație în subspațiu pe Cholesky rar (5 pași); mase efective 61.2 % pe X, 0.4 % pe Y din masa nodurilor libere (12.5 t).');
     expect(translate('3 levels have a shell floor: no diaphragm imposed there (the slab gives it).', 'ro')).toBe('3 niveluri au planșeu-placă: nu se impune diafragmă acolo (o dă placa).');
-    expect(translate('An envelope is „uls”, „sls” or „seismic”.', 'ro')).toBe('O înfășurătoare este „uls”, „sls” sau „seismic”.');
+    expect(translate('An envelope is „uls”, „sls”, „equ” or „seismic”.', 'ro')).toBe('O înfășurătoare este „uls”, „sls”, „equ” sau „seismic”.');
+  });
+
+  it('in Romanian, the equilibrium note keeps the factors and counts its combinations', () => {
+    expect(translate('Equilibrium (EQU), CR 0-2012 Table 7.3 (ECH): γG,sup 1.1 or γG,inf 0.9 on each permanent case and zone as an action of its own, γQ 1.5 on the variable actions where they destabilise (ψ0 on the accompanying ones) and none where they stabilise: 32 combinations, in the EQU envelope only; the design checks take the ULS ones.', 'ro'))
+      .toBe('Echilibru (EQU), CR 0-2012 Tabelul 7.3 (ECH): γG,sup 1.1 sau γG,inf 0.9 pe fiecare caz permanent și zonă ca acțiune separată, γQ 1.5 pe acțiunile variabile unde destabilizează (ψ0 pe cele însoțitoare) și niciuna unde stabilizează: 32 de combinații, numai în înfășurătoarea EQU; verificările iau combinațiile ultime.');
   });
 
   it('in Romanian, the combination notes keep the names and the counts', () => {

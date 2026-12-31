@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useUi } from '../app/store';
 import { useTemporary } from '../viewport/temporary';
-import { selectSimilarHere, similarItems, temporaryItems, wallDirectionItems } from './selectionMenu';
+import { beamUnderItems, selectSimilarHere, similarItems, temporaryItems, wallDirectionItems } from './selectionMenu';
 import { useSession } from '../engine/session';
 import type { NodeDto } from '../engine/protocol';
 
@@ -67,5 +67,22 @@ describe('Flip and Reverse direction on selected walls (forum topic 366, decisio
     expect(wallDirectionItems()).toEqual([]);
     useUi.setState({ selected: ['r1'] });
     expect(wallDirectionItems()).toEqual([]);
+  });
+});
+
+describe('beams already drawn put under the roof or a slab (decision 3783)', () => {
+  const node = (id: string, type: string, editable = true): NodeDto => ({ id, type, name: id, parentId: 's', px: 0, py: 0, props: {}, editable, module: null, storeyId: 's' } as NodeDto);
+  beforeEach(() => useSession.setState({ nodes: new Map([node('b1', 'IfcBeam'), node('b2', 'IfcBeam'), node('r', 'IfcRoof'), node('w', 'IfcWall')].map((n) => [n.id, n])) }));
+  it('offers it on beams, under the roof over them, or under the one roof or slab selected with them', () => {
+    useUi.setState({ selected: ['b1', 'b2'] });
+    expect(beamUnderItems().map((i) => i.label)).toEqual(['Put under the roof', 'Put under the roof, with an offset…']);
+    useUi.setState({ selected: ['b1', 'r'] });
+    expect(beamUnderItems().map((i) => i.label)).toEqual(['Put under the selected roof or slab', 'Put under the selected roof or slab, with an offset…']);
+  });
+  it('offers nothing when something else is selected too, or no beam', () => {
+    useUi.setState({ selected: ['b1', 'w'] });
+    expect(beamUnderItems()).toEqual([]);
+    useUi.setState({ selected: ['r'] });
+    expect(beamUnderItems()).toEqual([]);
   });
 });

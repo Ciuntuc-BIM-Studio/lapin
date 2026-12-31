@@ -21,6 +21,7 @@ public static class VentilationModule
     public static void Register(IModuleRegistry r)
     {
         // {systemId?} → every air system's ducts, terminals and fan.
+        // catalogue description: Every air system's ducts, terminals and fan: {systemId?}. Nothing changes.
         r.Query("ventilation", (q, a) =>
         {
             var m = q.Model;
@@ -28,6 +29,7 @@ public static class VentilationModule
             return new JsonArray([.. systems.Select(s => (JsonNode)VentilationCalc.Json(VentilationCalc.Of(m, s)))]);
         });
         // {} → every room's air (needed and given) and each department's balance.
+        // catalogue description: Every room's air, needed and given, and each department's balance, in one answer. Nothing changes.
         r.Query("airRooms", (q, _) =>
         {
             var (rooms, groups) = VentilationCalc.RoomAir(q);

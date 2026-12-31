@@ -33,10 +33,18 @@ export interface FloatingBar {
   x: number;
   y: number;
   collapsed: boolean;
+  /** Closed with its x (forum topic 661): hidden, its tools and tabs kept, and the suggestions too; opened again from Interface settings or by adding a tool. */
+  closed?: boolean;
 }
+
+/** Which edge of the window the general tools' (Modify) rail stands at: the right, as it always did, or the left, beside the quick tools' rail (forum chat, Akani). */
+export type RailPlace = 'right' | 'left';
+export const RAIL_PLACES: readonly RailPlace[] = ['right', 'left'];
 
 export interface RibbonDockState {
   place: Record<string, RibbonPlace>;
+  /** A workspace's general tools rail at the left; none: at the right. */
+  railPlace?: Record<string, 'left'>;
   bars: Record<string, FloatingBar>;
 }
 
@@ -48,10 +56,11 @@ const cleanItems = (raw: unknown): string[] => (Array.isArray(raw) ? raw.filter(
 
 /** The state from what was kept; anything unreadable is left out. */
 export function readDock(raw: unknown): RibbonDockState {
-  const out: RibbonDockState = { place: {}, bars: {} };
-  const o = raw as { place?: Record<string, unknown>; bars?: Record<string, Partial<FloatingBar>> } | null;
+  const out: RibbonDockState = { place: {}, railPlace: {}, bars: {} };
+  const o = raw as { place?: Record<string, unknown>; railPlace?: Record<string, unknown>; bars?: Record<string, Partial<FloatingBar>> } | null;
   if (!o || typeof o !== 'object') return out;
   for (const [w, p] of Object.entries(o.place ?? {})) if (RIBBON_PLACES.includes(p as RibbonPlace) && p !== 'top') out.place[w] = p as RibbonPlace;
+  for (const [w, p] of Object.entries(o.railPlace ?? {})) if (p === 'left') out.railPlace![w] = 'left';
   for (const [w, b] of Object.entries(o.bars ?? {})) {
     if (!b || typeof b !== 'object') continue;
     const tools = cleanItems(b.tools);
@@ -59,6 +68,7 @@ export function readDock(raw: unknown): RibbonDockState {
     for (const t of Array.isArray(b.tabs) ? b.tabs : []) if (t && typeof t === 'object') tabs.push({ name: typeof t.name === 'string' && t.name.trim() ? t.name.trim() : `Tab ${tabs.length + 2}`, tools: cleanItems(t.tools) });
     out.bars[w] = {
       tools, x: Number.isFinite(b.x) ? b.x! : EMPTY_BAR.x, y: Number.isFinite(b.y) ? b.y! : EMPTY_BAR.y, collapsed: b.collapsed === true,
+      ...(b.closed === true ? { closed: true } : {}),
       ...(typeof b.mainName === 'string' && b.mainName.trim() ? { mainName: b.mainName.trim() } : {}),
       ...(tabs.length ? { tabs } : {}),
       ...(tabs.length && Number.isInteger(b.tab) && b.tab! >= 1 && b.tab! <= tabs.length ? { tab: b.tab } : {}),
@@ -79,6 +89,13 @@ function commit(next: RibbonDockState): void {
 }
 
 export const placeOf = (s: RibbonDockState, workspace: string): RibbonPlace => s.place[workspace] ?? 'top';
+/** Where a workspace's general tools rail stands (default: the right edge). */
+export const railPlaceOf = (s: RibbonDockState, workspace: string): RailPlace => s.railPlace?.[workspace] ?? 'right';
+export function withRailPlace(s: RibbonDockState, workspace: string, place: RailPlace): RibbonDockState {
+  const p = { ...s.railPlace };
+  if (place === 'right') delete p[workspace]; else p[workspace] = 'left';
+  return { ...s, railPlace: p };
+}
 export const barOf = (s: RibbonDockState, workspace: string): FloatingBar | null => s.bars[workspace] ?? null;
 
 export function withPlace(s: RibbonDockState, workspace: string, place: RibbonPlace): RibbonDockState {
@@ -111,7 +128,16 @@ const insertAt = (items: string[], item: string, at?: number): string[] => {
 };
 
 /** A tool added at the end (or at `at`) of the tab in front, once on a tab; an added tool opens a collapsed bar. */
-export const withBarTool = (b: FloatingBar, tool: string, at?: number): FloatingBar => ({ ...withItems(b, (items) => insertAt(items.filter((t) => t !== tool), tool, at)), collapsed: false });
+export const withBarTool = (b: FloatingBar, tool: string, at?: number): FloatingBar => {
+  const { closed: _was, ...rest } = withItems(b, (items) => insertAt(items.filter((t) => t !== tool), tool, at));
+  return { ...rest, collapsed: false };
+};
+
+/** The bar closed, or shown again (forum topic 661): its tools are kept either way. */
+export const withClosed = (b: FloatingBar, closed: boolean): FloatingBar => {
+  const { closed: _was, ...rest } = b;
+  return closed ? { ...rest, closed: true } : rest;
+};
 
 /** A divider (named: a heading for the group after it) at `at`, the end by default, of the tab in front. */
 export const withDivider = (b: FloatingBar, at?: number, name = ''): FloatingBar => withItems(b, (items) => insertAt(items, namedDivider(name), at));
@@ -158,6 +184,7 @@ export function clampBar(x: number, y: number, win: { w: number; h: number }): {
   return { x: Math.max(0, Math.min(x, win.w - 60)), y: Math.max(0, Math.min(y, win.h - 40)) };
 }
 
+export const setRailPlace = (workspace: string, place: RailPlace) => commit(withRailPlace(useRibbonDock.getState(), workspace, place));
 export const setRibbonPlace = (workspace: string, place: RibbonPlace) => commit(withPlace(useRibbonDock.getState(), workspace, place));
 export const changeBar = (workspace: string, f: (b: FloatingBar) => FloatingBar) => commit(withBar(useRibbonDock.getState(), workspace, f));
 export const addToFloatingBar = (workspace: string, tool: string, at?: number) => changeBar(workspace, (b) => withBarTool(b, tool, at));
@@ -165,3 +192,33 @@ export const removeFromFloatingBar = (workspace: string, tool: string) => change
 export const removeFromFloatingBarEverywhere = (workspace: string, tool: string) =>
   changeBar(workspace, (b) => ({ ...b, tools: b.tools.filter((t) => t !== tool), ...(b.tabs ? { tabs: b.tabs.map((t) => ({ ...t, tools: t.tools.filter((x) => x !== tool) })) } : {}) }));
 export const clearFloatingBar = (workspace: string) => { const bars = { ...useRibbonDock.getState().bars }; delete bars[workspace]; commit({ ...useRibbonDock.getState(), bars }); };
+
+export const setFloatingBarClosed = (workspace: string, closed: boolean) => changeBar(workspace, (b) => withClosed(b, closed));
+
+// ---- what a workspace keeps here, as one piece (a workspace copied, deleted, exported or imported)
+
+/** What is kept for a workspace: where the ribbon stands, where the general tools rail stands, its floating toolbar. */
+export interface WorkspaceDock { place?: RibbonPlace; railPlace?: 'left'; bar?: FloatingBar }
+
+export function dockOf(s: RibbonDockState, workspace: string): WorkspaceDock {
+  return { ...(s.place[workspace] ? { place: s.place[workspace] } : {}), ...(s.railPlace?.[workspace] ? { railPlace: s.railPlace[workspace] } : {}), ...(s.bars[workspace] ? { bar: s.bars[workspace] } : {}) };
+}
+
+/** A workspace's dock replaced by `d` (nothing: cleared). */
+export function withDock(s: RibbonDockState, workspace: string, d: WorkspaceDock | null): RibbonDockState {
+  const place = { ...s.place }, railPlace = { ...s.railPlace }, bars = { ...s.bars };
+  delete place[workspace]; delete railPlace[workspace]; delete bars[workspace];
+  if (d?.place) place[workspace] = d.place;
+  if (d?.railPlace) railPlace[workspace] = d.railPlace;
+  if (d?.bar) bars[workspace] = structuredClone(d.bar);
+  return { place, railPlace, bars };
+}
+
+/** A dock read from a file: unreadable parts left out. */
+export function readWorkspaceDock(raw: unknown): WorkspaceDock {
+  const o = raw && typeof raw === 'object' ? raw as { place?: unknown; railPlace?: unknown; bar?: unknown } : {};
+  const r = readDock({ place: { w: o.place }, railPlace: { w: o.railPlace }, bars: { w: o.bar } });
+  return dockOf(r, 'w');
+}
+
+export const setDockOf = (workspace: string, d: WorkspaceDock | null) => commit(withDock(useRibbonDock.getState(), workspace, d));

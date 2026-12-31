@@ -26,6 +26,7 @@ import { useLineTypes } from '../core/lineTypes/lineTypes';
 import { lineTypeNames, withCurrent } from '../core/lineTypes/lineTypeModel';
 import { ptStrict } from '../../platform/vec';
 import { TagFields } from './tag';
+import { PlacedByHandRow } from './labelsByHand';
 import { tp } from '../../viewport/cad/prompts';
 import { selectionWith } from '../../shell/params';
 import { CloudFields, KeyFields } from './sheetAnnotations';
@@ -272,7 +273,7 @@ function HatchFields({ node, hatch, field = 'hatch' }: { node: NodeDto; hatch: R
         {bg ? (
           <>
             <ColourField value={bg} onChange={(v) => set({ background: v })} />
-            <button type="button" className="icon mini" title={pattern.toUpperCase() === 'SOLID' ? "The line's colour" : 'Transparent background'} onClick={() => set({ background: null })}><X size={10} /></button>
+            <button type="button" className="icon mini" title={pattern.toUpperCase() === 'SOLID' ? "The line's colour" : 'Transparent background'} aria-label={pattern.toUpperCase() === 'SOLID' ? "The line's colour" : 'Transparent background'} onClick={() => set({ background: null })}><X size={10} /></button>
           </>
         ) : pattern.toUpperCase() === 'SOLID' ? (
           <button type="button" className="btn small" onClick={() => set({ background: '#ffffff' })}>Own colour</button>
@@ -485,7 +486,7 @@ function TextFields({ node }: { node: NodeDto }) {
         {typeof node.props.background === 'string' && node.props.background ? (
           <>
             <ColourField value={node.props.background} onChange={(v) => set({ background: v })} />
-            <button type="button" className="icon mini" title="Transparent background" onClick={() => set({ background: null })}><X size={10} /></button>
+            <button type="button" className="icon mini" title="Transparent background" aria-label="Transparent background" onClick={() => set({ background: null })}><X size={10} /></button>
           </>
         ) : <button type="button" className="btn small" data-testid="text-mask" onClick={() => set({ background: '#ffffff' })}>Mask</button>}
       </dd>
@@ -495,6 +496,7 @@ function TextFields({ node }: { node: NodeDto }) {
           onCommit={(m) => set({ margin: m })} /></dd></>
       )}
       {at && <Point label="Position" p={at} />}
+      <PlacedByHandRow node={node} />
       {/* A leader note's arrow (decision 620): taken off, the text stays. */}
       {hasLeader(node.props) && (
         <><dt>Leader</dt><dd><button type="button" className="link" data-testid="text-leader-remove" onClick={() => void execute('element.update', { ids: [node.id], attrs: { leader: null } })}>remove</button></dd>

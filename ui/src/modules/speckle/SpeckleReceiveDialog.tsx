@@ -14,7 +14,7 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { useUi, notify } from '../../app/store';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { engine } from '../../engine/session';
 import { begin, end } from '../../engine/ifcImport';
 import {
@@ -109,7 +109,7 @@ export function SpeckleReceiveDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Receive from Speckle" data-testid="speckle-receive" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Receive from Speckle</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Receive from Speckle</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {checking ? <p className="muted">Looking for your Speckle account…</p> : !account ? <SignInFields form={form} /> : (
             <>
@@ -175,13 +175,13 @@ export function SpeckleReceiveDialog() {
           )}
           {error && <p className="error small" data-testid="speckle-error" data-no-i18n>{error}</p>}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <span className="grow" />
           <button type="button" onClick={close}>{received ? 'Close' : 'Cancel'}</button>
           {!checking && !account && <SignInButton form={form} />}
           {account && own && <button type="button" className="btn primary" data-action="speckle-receive-copy" disabled={busy} onClick={() => void doReceive(true)}>Receive as a copy</button>}
           {account && !own && <button type="button" className="btn primary" data-action="speckle-receive" disabled={busy || !project || !model} onClick={() => void doReceive(false)}>{busy ? 'Receiving…' : 'Receive'}</button>}
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

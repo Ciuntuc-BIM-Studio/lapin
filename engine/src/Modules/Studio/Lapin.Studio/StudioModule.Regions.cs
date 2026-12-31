@@ -76,12 +76,17 @@ public sealed partial class StudioModule
             var region = loops.Where(r => Polygon2.Contains(r, p)).OrderBy(r => Math.Abs(Polygon2.SignedArea(r))).FirstOrDefault();
             if (region != null && (whole || region.All(q => Math.Abs(q.X - p.X) < w && Math.Abs(q.Y - p.Y) < w)))
             {
-                bool Within(IReadOnlyList<Vec2> loop) => loop != region && loop.All(q => Polygon2.Contains(region, q) && region.Select((c, i) => Geo.NearestOnSegment(q, c, region[(i + 1) % region.Count]).Dist).Min() > 1e-6);
-                var islands = loops.Where(Within).ToList();
-                islands = islands.Where(c => !islands.Any(o => o != c && Math.Abs(Polygon2.SignedArea(o)) > Math.Abs(Polygon2.SignedArea(c)) && c.All(q => Polygon2.Contains(o, q)))).ToList();
-                return (region, islands);
+                return (region, IslandsOf(loops, region));
             }
             if (whole) return null;
         }
+    }
+
+    /// <summary>The holes of a region among the graph's loops: the outermost loops strictly inside it (touching nothing of its outline).</summary>
+    internal static List<List<Vec2>> IslandsOf(IReadOnlyList<List<Vec2>> loops, List<Vec2> region)
+    {
+        bool Within(IReadOnlyList<Vec2> loop) => loop != region && loop.All(q => Polygon2.Contains(region, q) && region.Select((c, i) => Geo.NearestOnSegment(q, c, region[(i + 1) % region.Count]).Dist).Min() > 1e-6);
+        var islands = loops.Where(Within).ToList();
+        return islands.Where(c => !islands.Any(o => o != c && Math.Abs(Polygon2.SignedArea(o)) > Math.Abs(Polygon2.SignedArea(c)) && c.All(q => Polygon2.Contains(o, q)))).ToList();
     }
 }

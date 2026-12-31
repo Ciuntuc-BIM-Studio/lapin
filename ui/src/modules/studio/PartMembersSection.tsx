@@ -30,7 +30,7 @@ function Drives({ partId, m }: { partId: string; m: PartMember }) {
           <input type="text" defaultValue={d.formula} key={d.formula} style={{ width: 90 }} aria-label={d.attr} data-no-i18n data-field="member-drive-formula"
             onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
             onBlur={(e) => { const v = e.target.value.trim(); if (v !== d.formula) void set(d.attr, v); }} />
-          <button type="button" className="icon mini" data-field="member-drive-clear" title="Stop driving it" onClick={() => void set(d.attr, null)}><Trash2 size={11} /></button>
+          <button type="button" className="icon mini" data-field="member-drive-clear" title="Stop driving it" aria-label="Stop driving it" onClick={() => void set(d.attr, null)}><Trash2 size={11} /></button>
         </div>
       ))}
       {free.length > 0 && (
@@ -59,8 +59,8 @@ export function PartMembersSection({ partId, members }: { partId: string; member
           <li key={m.key} data-part-member={m.key}>
             <strong data-no-i18n>{m.name}</strong><span className="muted small" data-no-i18n>{m.class.replace(/^Ifc/, '')}</span>
             <span className="grow" />
-            <button type="button" className="icon mini" data-field="member-select" title="Select it" onClick={() => useUi.setState({ selection: m.id, selected: [m.id] })}><MousePointerClick size={11} /></button>
-            <button type="button" className="icon mini" data-field="member-release" title="Let go: it stays in this object as a plain element, and goes from the others"
+            <button type="button" className="icon mini" data-field="member-select" title="Select it" aria-label="Select it" onClick={() => useUi.setState({ selection: m.id, selected: [m.id] })}><MousePointerClick size={11} /></button>
+            <button type="button" className="icon mini" data-field="member-release" title="Let go: it stays in this object as a plain element, and goes from the others" aria-label="Let go: it stays in this object as a plain element, and goes from the others"
               onClick={() => void send('studio.removePartMembers', { partId, keys: [m.key] })}><Link2Off size={11} /></button>
             <Drives partId={partId} m={m} />
           </li>

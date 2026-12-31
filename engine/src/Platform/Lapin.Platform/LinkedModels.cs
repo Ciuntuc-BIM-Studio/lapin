@@ -43,7 +43,10 @@ public static class LinkedModels
         internal IReadOnlyList<Packed>? Merged { get; set; }
         /// <summary>The bytes its merged 3D holds (0 until first asked for).</summary>
         public long MergedBytes => Merged?.Sum(b => b.Bytes) ?? 0;
-        internal readonly ConcurrentDictionary<string, Drawn> Drawings = new();
+        /// <summary>Its drawings by view key: the last <see cref="DrawingsKept"/> asked for (a dragged section line makes a new key at each step).</summary>
+        internal readonly RecentDrawings Drawings = new(DrawingsKept);
+        /// <summary>How many drawings it keeps now (at most <see cref="DrawingsKept"/>).</summary>
+        public int DrawingsHeld => Drawings.Count;
         internal readonly ConcurrentDictionary<string, SeedIds> Seeds = new();
         internal (Vec3 Min, Vec3 Max)? Extent { get; set; }
         public DateTime UsedAt { get; internal set; } = DateTime.UtcNow;
@@ -52,6 +55,47 @@ public static class LinkedModels
     static readonly ConcurrentDictionary<string, Source> held = new();
     static readonly ConcurrentDictionary<string, byte[]> kept = new();
     static readonly object loading = new();
+
+    /// <summary>How many drawings each source keeps (the last asked for).</summary>
+    public const int DrawingsKept = 16;
+
+    /// <summary>
+    /// What a file on disk gave when last read: its length and time written, and the hash of its bytes (audit E3). A source saved
+    /// again under a link not reloaded is read once, not at every redraw; the version read before it, named by no link, is let go.
+    /// </summary>
+    sealed record Stamp(long Length, DateTime Written, string Hash);
+    static readonly ConcurrentDictionary<string, Stamp> stamps = new(StringComparer.Ordinal);
+    static readonly ConcurrentDictionary<string, int> reads = new(StringComparer.Ordinal);
+
+    /// <summary>How many times the file at <paramref name="path"/> was read to find a link's source (tests, diagnostics).</summary>
+    public static int ReadsOf(string path) => reads.TryGetValue(System.IO.Path.GetFullPath(path), out var n) ? n : 0;
+
+    /// <summary>A small cache of the last <c>capacity</c> drawings asked for, each made once (two asking at once wait for one making).</summary>
+    internal sealed class RecentDrawings(int capacity)
+    {
+        readonly Dictionary<string, Lazy<Drawn>> values = new(StringComparer.Ordinal);
+        readonly LinkedList<string> order = new();
+        readonly Lock gate = new();
+
+        public int Count { get { lock (gate) return values.Count; } }
+
+        public Drawn GetOrAdd(string key, Func<string, Drawn> make)
+        {
+            Lazy<Drawn> v;
+            lock (gate)
+            {
+                if (values.TryGetValue(key, out v!)) { order.Remove(key); order.AddFirst(key); }
+                else
+                {
+                    v = new Lazy<Drawn>(() => make(key), LazyThreadSafetyMode.ExecutionAndPublication);
+                    values[key] = v;
+                    order.AddFirst(key);
+                    while (order.Count > capacity) { values.Remove(order.Last!.Value); order.RemoveLast(); }
+                }
+            }
+            return v.Value;
+        }
+    }
 
     public static string HashOf(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
 
@@ -109,10 +153,36 @@ public static class LinkedModels
         if (Loader == null) return null;
         foreach (var path in Candidates(link, projectPath))
         {
-            try { if (System.IO.File.Exists(path)) return Hold(System.IO.File.ReadAllBytes(path), link.Str("file") ?? System.IO.Path.GetFileName(path)); }
+            try { if (FromFile(path, link.Str("file") ?? System.IO.Path.GetFileName(path), hash) is { } found) return found; }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or CommandException) { }
         }
         return null;
+    }
+
+    /// <summary>
+    /// The source a file holds now: held under the hash it gave when last read, if it was not written since (same length and time);
+    /// else read, hashed and held, and the version it gave before let go when no link names it (<paramref name="named"/>, the link's
+    /// own hash, is kept). Null when there is no file there.
+    /// </summary>
+    static Source? FromFile(string path, string file, string? named)
+    {
+        var info = new FileInfo(path);
+        if (!info.Exists) return null;
+        var full = info.FullName;
+        if (stamps.TryGetValue(full, out var was) && was.Length == info.Length && was.Written == info.LastWriteTimeUtc
+            && held.TryGetValue(was.Hash, out var s))
+        {
+            s.UsedAt = DateTime.UtcNow;
+            return s;
+        }
+        var bytes = System.IO.File.ReadAllBytes(full);
+        reads.AddOrUpdate(full, 1, (_, n) => n + 1);
+        var now = Hold(bytes, file);
+        stamps[full] = new Stamp(bytes.LongLength, info.LastWriteTimeUtc, now.Hash);
+        // The version this path gave before, held for no link (the file saved again, its link not reloaded): let go.
+        if (was != null && was.Hash != now.Hash && was.Hash != named && !kept.ContainsKey(was.Hash)
+            && !stamps.Values.Any(st => st.Hash == was.Hash)) held.TryRemove(was.Hash, out _);
+        return now;
     }
 
     /// <summary>The bytes of a link's source as found now (kept, or its file): what Convert to native imports; null when none is found.</summary>
@@ -148,7 +218,7 @@ public static class LinkedModels
     }
 
     /// <summary>Every source let go (tests; a new project in a process of its own).</summary>
-    public static void Clear() { held.Clear(); kept.Clear(); }
+    public static void Clear() { held.Clear(); kept.Clear(); stamps.Clear(); }
 
     /// <summary>The GlobalId a link with this seed gives the source's element <paramref name="sourceId"/>: the import's own (<c>HotLinks.Seeded</c>).</summary>
     public static string IdOf(string seed, string sourceId) =>

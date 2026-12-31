@@ -16,6 +16,10 @@ Desenul e mereu **viu**. Vederile sunt vederi ale modelului ca oricare altele, d
 
 Selectează **un singur** element, apoi dă clic dreapta pe el și alege **Fă desenul…**, sau apasă **Desen de execuție** în fila **Adnotări**. Dacă nu e selectat nimic, sau sunt mai multe elemente, Lapin îți cere să alegi unul singur.
 
+Dă clic dreapta pe un element și alege **Vederile elementului…** pentru o vedere doar a lui: vederile pe care le are sunt listate întâi după nume (una aleasă se deschide), apoi cele pe care le poate avea (fața, spatele, sus, jos, stânga sau dreapta, o secțiune transversală, longitudinală sau orizontală, o secțiune transversală la o poziție, izometria lui, și cele ale unui modul: fațada unui cadru sau planul ancorelor unei hale, învelitoarea desfășurată a unui acoperiș); una aleasă se face, un singur pas de anulare, și se deschide, izometria în 3D.
+
+![Vederile elementului…: vederile pe care le are un element, apoi cele pe care le poate avea](shots/element-views-ask.webp)
+
 ![Fereastra Fă desenul: piesa cu o bifă pe fiecare față, secțiunile, alegerile și planșa vie](shots/shop-drawing-dialog.webp)
 
 În stânga e elementul însuși, desenat de motor în izometrie, cu axele lui: **X** roșu, **Y** verde, **Z** albastru. Fiecare dintre cele șase fețe are o bifă: **Față**, **Spate**, **Sus**, **Jos**, **Stânga** și **Dreapta**. Bifează o față ca să pui pe planșă vederea ei. Bifa **Izometric** adaugă vederea izometrică.
@@ -62,9 +66,15 @@ O bară metalică (o bară, sau o grindă ori un stâlp din profil metalic) se d
 
 Alege **Dimensiuni → Elementele (găuri, degajări)** pentru orice element; simplul **Total** dă doar lungimea și înălțimea. Găurile unei plăci și ale unei piese Studio se găsesc din corpul lor.
 
-Găurile se dau pe șiruri cu comanda `steel.addHoles` (stația, numărul, pasul, diametrul, prin inimă sau printr-o talpă), din Python sau din asistent; găurile unui fișier SDNF vin odată cu barele.
+Ca să dai găuri, selectează o bară metalică și, la **Găuri** în fila **Date / Info** a Proprietăților, apasă **Găuri…**: spune unde este prima (**De la început**), câte sunt (**Găuri**), **Distanța dintre găuri**, **Diametrul**, prin ce față trec (**Prin**: inima sau o talpă) și cât sunt **Față de mijloc**. **Executate** numără găurile barei, iar **Elimină găurile** le scoate pe toate. Fiecare șir de găuri este un singur pas de anulare. Găurile unui fișier SDNF vin odată cu barele, iar Python sau asistentul le pot da și ele.
 
-Cotele se calculează la fiecare desenare a vederii, deci urmează bara: dă o gaură în alt loc, lungește bara, și planșa arată asta. Un șir de cote pe care l-ai mutat rămâne unde l-ai pus când bara se schimbă (`drawing.moveDimension`).
+![Găuri…: unde e prima gaură, câte sunt, distanța dintre ele, diametrul și fața](shots/steel-holes-ask.webp)
+
+![Găurile barei în Proprietăți: câte sunt date, Găuri… și Elimină găurile](shots/steel-holes-properties.webp)
+
+Cotele se calculează la fiecare desenare a vederii, deci urmează bara: dă o gaură în alt loc, lungește bara, și planșa arată asta. Trage un șir de cote din locul lui pe vedere (se luminează sub cursor) și rămâne unde l-ai pus când bara se schimbă; clic dreapta pe un șir mutat și alege **Cota înapoi la locul ei** ca să-l readuci. Fiecare mutare este un singur pas de anulare.
+
+![Lanțul de cote al găurilor tras în jos pe vederea din față; își păstrează locul când bara se schimbă](shots/shop-drawing-dim-moved.webp)
 
 ## Mărci: piese identice
 
@@ -77,11 +87,11 @@ Mărcile nu se mai mută odată date, ca id-urile pieselor:
 - un fel nou de piesă ia următorul număr al prefixului său (piesele cele mai mari întâi);
 - o piesă pe care o modifici își păstrează marca dacă era singura cu ea; dacă marca mai are piese, cea modificată primește o marcă nouă, iar celelalte o păstrează pe a lor;
 - odată ce planșa unei piese a fost emisă, marca ei este **înghețată**: o piesă modificată primește o marcă nouă;
-- o marcă ale cărei piese au fost toate șterse rămâne liberă până renumerotezi (comanda `marks.renumber`, pe care doar gazda unei sesiuni partajate o poate rula).
+- o marcă ale cărei piese au fost toate șterse rămâne liberă până renumerotezi: **Adnotări → Renumerotează piesele** numerotează din nou mărcile de la 1, le păstrează pe cele înghețate și le scoate pe cele fără nicio piesă (întreabă întâi; doar gazda unei sesiuni partajate o poate face).
 
 Un proiect metalic numerotat prima dată păstrează mărcile pe care le arăta extrasul barelor metalice (C1, R1, P1…), în afară de cazul în care o marcă de acolo cuprindea piese în oglindă: a doua primește un număr nou.
 
-Care latură a piesei este fața se deduce din piesă; ca s-o întorci pentru toate piesele mărcii ei folosește `marks.setFrame` (un sfert de tură în jurul înălțimii sau cu susul în jos). Se ține la marcă, niciodată pe piesă, deci o piesă dintr-un fișier IFC nu este scrisă niciodată.
+Care latură a piesei este fața se deduce din piesă; ca s-o întorci pentru toate piesele mărcii ei, selectează piesa și, la **Marcă** în Proprietăți, alege **Rotește piesa** (câte un sfert de tură în jurul înălțimii) sau bifează **Întoarsă invers**. Se ține la marcă, niciodată pe piesă, deci o piesă dintr-un fișier IFC nu este scrisă niciodată.
 
 ## Fă-l din nou
 

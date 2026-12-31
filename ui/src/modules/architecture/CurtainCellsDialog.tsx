@@ -6,7 +6,7 @@
  * grid changes; the doors are doors and the windows windows (tags, schedules, IFC).
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
 import { AppWindow, Blinds, DoorOpen, Layers, PanelTop, Plus, Save, Trash2, X } from 'lucide-react';
 import { useUi } from '../../app/store';
@@ -126,7 +126,7 @@ export function CurtainCellsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide" role="dialog" aria-label="Curtain wall panels, doors and windows" data-testid="curtain-cells" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title"><span>Curtain wall panels, doors and windows</span> · <span data-no-i18n>{wall.name}</span></span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title"><span>Curtain wall panels, doors and windows</span> · <span data-no-i18n>{wall.name}</span></span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Click a cell (Shift or Ctrl/⌘ adds more). The panel type, door or window below goes to the ones chosen; they keep it when the grid changes.</p>
           <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="wall-profile-svg" aria-label="Elevation">
@@ -329,10 +329,7 @@ export function CurtainCellsDialog() {
           </div>
         </div>
         {error && <p className="error-text" role="alert" style={{ margin: '0 12px' }}>{error}</p>}
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn" onClick={close}>Close</button>
-        </footer>
+        <DialogFooter mode="live" onClose={close} livePrimary={false} />
       </div>
     </div>
   );

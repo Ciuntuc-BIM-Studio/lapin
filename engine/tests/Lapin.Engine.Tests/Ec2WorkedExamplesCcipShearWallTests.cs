@@ -13,7 +13,8 @@ namespace Lapin.Engine.Tests;
 /// The book is written to the UK National Annex, so where Lapin's recommended values differ the test says which it takes.
 /// <para>
 /// What the engine has, and these tests run: the section properties of the lift shaft that shares the wind with the wall
-/// (<see cref="StructuralProblem.Footprint"/>), EN 1992-1-1 5.2(5)'s global tilt (<see cref="Imperfections"/>), the combinations
+/// (<see cref="StructuralProblem.Footprint"/>), 5.8.3.3's sway check, by its formula and from a model of the shaft and the wall,
+/// EN 1992-1-1 5.2(5)'s global tilt (<see cref="Imperfections"/>), the combinations
 /// of actions (<c>analysis.combinations</c>), and the concrete column check (<see cref="ConcreteMembers.Check"/>) of a one-metre
 /// strip of the wall, which carries its slenderness (5.8.3.2), design moment (5.8.8, 6.1(4)), minimum steel (9.6.2) and the
 /// resistance by strain compatibility (<see cref="ConcreteDesign.MomentResistance"/>). The strip is B = 1.0 m by H = 0.2 m, and
@@ -21,10 +22,10 @@ namespace Lapin.Engine.Tests;
 /// section's own.
 /// </para>
 /// <para>
-/// What it has not, each a test skipped with the gap named: the sway check of 5.8.3.3 (the JRC's shear-wall class holds the same
-/// gap), the horizontal steel of 9.6.3, a fire rating, a cover derived from the exposure, the favourable and unfavourable parts
-/// of a permanent action, the equilibrium (EQU) check of a footing and the reduction of imposed loads by storeys. Not tested
-/// either, because they are the book's hand arithmetic with nothing in the engine to compare: the load take-down (6.1.2-6.1.3),
+/// What it has not, each a test skipped with the gap named: the horizontal steel of 9.6.3, a cover derived from
+/// the exposure, the favourable and unfavourable parts of a permanent action, the equilibrium (EQU) check of a footing and the
+/// reduction of imposed loads by storeys. Not tested either, because they are the book's hand arithmetic with nothing in the
+/// engine to compare: the load take-down (6.1.2-6.1.3),
 /// the couple that resolves the wall's in-plane moment (6.1.4, footnote), the sub-frame moments (6.1.7) and the chart reading
 /// (6.1.13).
 /// </para>
@@ -85,7 +86,7 @@ public class Ec2WorkedExamplesCcipShearWallTests
         Assert.Equal(0.9572, shaftIyy, 4);
     }
 
-    [Fact(Skip = SwayGap)]
+    [Fact]
     public void Clause_5_8_3_3_the_CCIP_building_needs_no_second_order_analysis_under_27200_kN()
     {
         // §6.1.6, pages 173-174: four storeys including the roof, L = 14.7 m of building above the foundation, Ecd = Ecm/γCE =
@@ -94,10 +95,59 @@ public class Ec2WorkedExamplesCcipShearWallTests
         // (27 193 worked out; 26 970 with Ic = 0.957). The building's load is FV,Ed = 13 705 × 1.35 + 1.5 × 2644 = 22 468 kN, so it
         // is under the limit by 17 to 21 % and second-order effects are not designed for. The Código Estructural keeps k1 = 0.31
         // in 5.8.3.3(1) (BOE p. 98342).
-        Assert.Fail(SwayGap);
+        var p = ConcreteNdp.RecommendedProfile;
+        var limit = GlobalSecondOrder.Limit(p.SwayK1, storeys: 4, height: 14.7, ecd: 33e6 / p.GammaCE, inertia: 0.965);
+        Assert.Equal(27193, limit, 1.0);
+        Assert.True(22468 < limit);
     }
 
-    const string SwayGap = "Gap: the engine has no EN 1992-1-1 5.8.3.3 check (second-order effects of a bracing system, eq. 5.18); the JRC's shear-wall class holds the same gap, and the CCIP's numbers wait for it.";
+    [Fact]
+    public void Clause_5_8_3_3_the_engine_takes_the_CCIP_shaft_and_wall_A_from_a_model_of_their_walls()
+    {
+        // The shaft and wall A of Figure 6.4 as walls on their centrelines, four storeys of 3.675 m (14.7 m in all): the shaft a
+        // 2.2 m square of 0.2 m walls with the 1.6 m door slot in its east wall on every storey, wall A 4.4 m long running
+        // north–south. The slot leaves two 0.3 m returns that act with the other three walls: the shaft's centreline rectangles
+        // give 0.948 m⁴ along X (the outline's 0.957) and 1.354 m⁴ along Y (the book's 1.36); wall A adds 4.4 × 0.2³/12 = 0.003
+        // and 0.2 × 4.4³/12 = 1.420 m⁴. A slab on the ground, at the walls' feet, is no storey of ns.
+        var f = LoadCaseTests.F();
+        var wallType = (string)f.Run("architecture.createWallType", new JsonObject
+        {
+            ["name"] = "Wall 200", ["layers"] = new JsonArray(new JsonObject { ["material"] = "Concrete C30/37", ["thickness"] = 0.2, ["core"] = true }),
+        })!["id"]!;
+        var slabType = (string)f.Run("architecture.createSlabType", new JsonObject
+        {
+            ["name"] = "Floor 200", ["layers"] = new JsonArray(new JsonObject { ["material"] = "Concrete C30/37", ["thickness"] = 0.2, ["core"] = true }),
+        })!["id"]!;
+        AnalysisRunTests.Density(f, "Concrete C30/37", 2500);
+        var storeys = new List<string> { f.Storey };
+        for (var i = 1; i <= 4; i++)
+            storeys.Add((string)f.Run("storey.create", new JsonObject { ["name"] = $"Level {i}", ["elevation"] = 3.675 * i, ["height"] = 3.675 })!["id"]!);
+        string Wall(string storey, double x1, double y1, double x2, double y2) =>
+            (string)f.Run("architecture.addWall", new JsonObject { ["storeyId"] = storey, ["typeId"] = wallType, ["x1"] = x1, ["y1"] = y1, ["x2"] = x2, ["y2"] = y2, ["height"] = 3.675 })!["id"]!;
+        foreach (var s in storeys.Take(4))
+        {
+            Wall(s, 0, 0, 2.2, 0);
+            var east = Wall(s, 2.2, 0, 2.2, 2.2);
+            Wall(s, 2.2, 2.2, 0, 2.2);
+            Wall(s, 0, 2.2, 0, 0);
+            f.Run("architecture.addWallOpening", new JsonObject { ["wallId"] = east, ["along"] = 1.1, ["width"] = 1.6, ["height"] = 2.5 });
+            Wall(s, 8, -1.1, 8, 3.3);
+        }
+        foreach (var s in storeys)
+            f.Run("architecture.addSlab", new JsonObject { ["storeyId"] = s, ["typeId"] = slabType, ["points"] = AnalysisRunTests.Rect(-1, -2, 9, 4) });
+        f.Run("analysis.defaultCases", []);
+
+        var rows = f.Session.Query("analysis.checks", [])!["globalSecondOrder"]!.AsArray().Select(r => r!.AsObject()).ToDictionary(r => (string)r["direction"]!);
+        double V(string direction, string name) => (double)rows[direction]["values"]!.AsArray().Single(v => (string?)v!["name"] == name)!["value"]!;
+        foreach (var (direction, inertia) in new[] { ("X", 0.948361 + 0.002933), ("Y", 1.354400 + 1.419733) })
+        {
+            Assert.Equal(4, V(direction, "ns"));
+            Assert.Equal(14.7, V(direction, "L"), 2);
+            Assert.Equal(27500 * inertia, V(direction, "ΣEcdIc"), 27500 * inertia * 0.002);
+            Assert.Equal(0.31 * 4 / 5.6 * 27.5e6 * inertia / (14.7 * 14.7), V(direction, "FV,lim"), 100.0);
+            Assert.True((bool)rows[direction]["ok"]!);
+        }
+    }
 
     // ── 6.1.5: global imperfections (pages 172-173) ──
 
@@ -335,23 +385,40 @@ public class Ec2WorkedExamplesCcipShearWallTests
         Assert.Fail("Gap: no 9.6.3 or 9.6.4 check of a wall strip.");
     }
 
-    [Fact(Skip = "Gap: the engine has no fire-resistance check: nothing rates a concrete member R or REI or reads EN 1992-1-2's Table 5.4 or the Código Estructural's Tabla A20.5.4, the same gap the Spanish guide's class holds. Only ConcreteValues.Edge, the axis distance, exists.")]
+    [Fact]
     public void Section_6_1_12_the_CCIP_wall_needs_140_mm_and_10_mm_axis_distance_for_one_hour()
     {
         // Page 179: one hour with fire on both sides, μfi = 0.7 "as a worst case": EC2-1-2 Table 5.4's minimum thickness 140 mm
         // and axis distance 10 mm. The wall's 200 mm and its 43 mm axis distance (Edge) pass, "not critical". The Código
         // Estructural's Tabla A20.5.4, REI 60, μfi = 0.7, both faces: 140/10 (BOE p. 98527), the same.
-        Assert.Fail("Gap: no fire-resistance check.");
+        var need = FireResistance.WallAtLevel(60, muFi: 0.7, bothFaces: true)!.Value;
+        Assert.Equal(140, need.Thickness, 6);
+        Assert.Equal(10, need.Axis, 6);
+        Assert.True(FireResistance.WallHoldsAtLevel(60, 200, C30.Edge * 1000, muFi: 0.7, bothFaces: true));
     }
 
-    [Fact(Skip = "Gap: the engine derives no cover: cmin = the greatest of the bond, durability and fire covers, and cnom = cmin + Δcdev, are not in it; the cover is an input (the Spanish guide's exposure-and-cover class says the same).")]
+    [Fact]
     public void Section_6_1_11_the_CCIP_wall_cover_above_and_below_ground()
     {
         // Pages 179 and 181: cnom = cmin + Δcdev, Δcdev = 10 mm. Above ground, XC1: cmin,b = the 20 mm vertical or 10 mm lacer bar,
-        // cmin,dur = 15 mm (BS 8500-1 for the UK annex; EN 1992-1-1's Table 4.4N recommends 10 mm at structural class S4), so
-        // cnom = 25 mm to the lacers and 35 mm to the verticals. Below ground, AC1 ground: cmin,dur = 25 mm, cnom = 35 mm to the
-        // lacers and 45 mm to the verticals, 50 mm in the foundation's locally thicker 250 mm wall.
-        Assert.Fail("Gap: no cover derivation.");
+        // cmin,dur = 15 mm (BS 8500-1 for the UK annex, given as the project's cmin,dur), so cnom = 25 mm to the lacers, the outer
+        // bars, and 35 mm to the verticals inside them. Below ground, AC1 ground: cmin,dur = 25 mm, cnom = 35 mm to the lacers
+        // and 45 mm to the verticals (the 50 mm of the foundation's locally thicker 250 mm wall is a choice, not a derivation).
+        var ndp = ConcreteNdp.RecommendedProfile;
+        var above = CoverDesign.Nominal(bar: 0.010, link: 0, durability: 0.015, deviation: 0.010, aggregate: 0, ndp);
+        Assert.Equal(0.015, above.Min, 9);
+        Assert.Equal(0.025, above.Specified, 9);
+        // The 20 mm verticals lie one lacer inside: 25 + 10 = 35 mm clears their own bond cover of 20 mm.
+        Assert.Equal(0.020, CoverDesign.Bond(0.020, 0, 0, ndp), 9);
+        Assert.True(above.Specified + 0.010 >= CoverDesign.Bond(0.020, 0, 0, ndp));
+        var below = CoverDesign.Nominal(bar: 0.010, link: 0, durability: 0.025, deviation: 0.010, aggregate: 0, ndp);
+        Assert.Equal(0.025, below.Min, 9);
+        Assert.Equal(0.035, below.Specified, 9);
+        Assert.Equal(0.045, below.Specified + 0.010, 9);
+        // EN 1992-1-1's own Table 4.4N for the wall's C30/37 in XC1 is 10 mm (S4 less one class for fck ≥ 30, S3), under the UK annex's 15 mm.
+        var s = CoverDesign.StructuralClass("XC1", 30, 50, slabGeometry: false, specialQuality: false)!.Value;
+        Assert.Equal(3, s);
+        Assert.Equal(0.010, CoverDesign.Durability(s, "XC1")!.Value, 9);
     }
 
     [Fact(Skip = "Gap: the engine has no equilibrium (EQU) combination (the CCIP loading class holds it too) and no overturning check of a footing. The Código Técnico's DB SE equilibrium factors are not in the PDFs at hand, so no Spanish value is pinned.")]

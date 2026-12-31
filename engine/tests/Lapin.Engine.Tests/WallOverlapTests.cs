@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text.Json.Nodes;
 using Lapin.Architecture;
 using Lapin.Model;
@@ -12,7 +11,7 @@ namespace Lapin.Engine.Tests;
 /// a third wall running through it and no warning. Walls lying on top of each other are now named in each one's Problems and listed
 /// once per pair (<see cref="WallOverlaps"/>, <c>architecture.wallOverlaps</c>).
 /// </summary>
-public sealed class WallOverlapTests(ITestOutputHelper output)
+public sealed class WallOverlapTests
 {
     static Fixture F() => new(new ArchitectureModule());
 
@@ -150,11 +149,30 @@ public sealed class WallOverlapTests(ITestOutputHelper output)
         Assert.Empty(Pairs(f));
     }
 
-    [Fact]
-    public void Thousands_of_walls_are_checked_in_linear_time()
+    /// <summary>
+    /// The check's growth, timed apart from the parallel tests (<see cref="Scaling.Serial"/>), as the other timing tests are (#81):
+    /// among them, on CI's runners, it failed on main and on a pull request.
+    /// </summary>
+    [Collection(Scaling.Serial)]
+    public sealed class Timing(ITestOutputHelper output)
     {
-        // A grid of rooms on one storey, every wall of it, then a duplicate of every tenth: the list and every wall's Problems.
-        double Time(int n, out int pairs)
+        [Fact]
+        public void Thousands_of_walls_are_checked_in_linear_time()
+        {
+            const int tries = 5;
+            Check(Rooms(6));
+            var (small, large) = (Rooms(20), Rooms(40));
+            // Each Touch is an action of its own, so it runs before its check without being timed with it.
+            var best = Scaling.Best(tries, () => Touch(small.F), () => Check(small), () => Touch(large.F), () => Check(large));
+            var (few, many) = (best[1], best[3]);
+            output.WriteLine($"{small.Walls} walls: {few:0} ms; {large.Walls} walls: {many:0} ms");
+            // Four times the walls: about four times the time, far from sixteen (a quadratic search).
+            Assert.True(many < 10 * few + 200, $"{few:0} ms then {many:0} ms");
+            Assert.True(many < 15000, $"{many:0} ms");
+        }
+
+        /// <summary>A grid of n × n rooms on one storey, every wall of it, then a duplicate of every tenth, each making one pair.</summary>
+        static (Fixture F, int Walls, int Pairs) Rooms(int n)
         {
             var f = F();
             var steps = new JsonArray();
@@ -172,21 +190,20 @@ public sealed class WallOverlapTests(ITestOutputHelper output)
                 }
             foreach (var (x1, y1, x2, y2) in axes) Add(x1, y1, x2, y2);
             for (var k = 0; k < axes.Count; k += 10) Add(axes[k].Item1, axes[k].Item2, axes[k].Item3, axes[k].Item4);
+            var walls = steps.Count;
             f.Run("edit.batch", new JsonObject { ["steps"] = steps });
-            var sw = Stopwatch.StartNew();
-            var found = WallOverlaps.Pairs(f.Model);
-            foreach (var w in f.Model.OfClass(IfcClass.Wall)) WallOverlaps.Problem(f.Model, w);
-            sw.Stop();
-            pairs = found.Count;
-            Assert.Equal((axes.Count + 9) / 10, pairs);
-            return sw.Elapsed.TotalMilliseconds;
+            return (f, walls, walls - axes.Count);
         }
-        Time(6, out _);
-        var small = Time(20, out var p1);
-        var large = Time(40, out var p2);
-        output.WriteLine($"{2 * 20 * 20 + p1} walls: {small:0} ms; {2 * 40 * 40 + p2} walls: {large:0} ms");
-        // Four times the walls: about four times the time, far from sixteen (a quadratic search).
-        Assert.True(large < 10 * small + 200, $"{small:0} ms then {large:0} ms");
-        Assert.True(large < 15000, $"{large:0} ms");
+
+        /// <summary>A new revision of the same walls: <see cref="WallOverlaps.Pairs"/> keeps its list until there is one.</summary>
+        static void Touch(Fixture f) => f.Session.Edit("again", e => e.Replace(e.Model.OfClass(IfcClass.Wall).First()));
+
+        /// <summary>What is timed: the list, and every wall's Problems.</summary>
+        static void Check((Fixture F, int Walls, int Pairs) rooms)
+        {
+            var found = WallOverlaps.Pairs(rooms.F.Model);
+            foreach (var w in rooms.F.Model.OfClass(IfcClass.Wall)) WallOverlaps.Problem(rooms.F.Model, w);
+            Assert.Equal(rooms.Pairs, found.Count);
+        }
     }
 }

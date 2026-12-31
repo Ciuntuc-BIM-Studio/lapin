@@ -94,4 +94,122 @@ public static class SketchRegions
             }
         return o;
     }
+    /// <summary>A region picked (docs/plan-sketch-regions-parts.md §1): its outline (counter-clockwise) and its holes (the islands in it).</summary>
+    public sealed record Picked(IReadOnlyList<Vec2> Outer, IReadOnlyList<IReadOnlyList<Vec2>> Holes);
+
+    /// <summary>A profile several picked regions make: an outline counter-clockwise, its holes counter-clockwise too (as regions give them).</summary>
+    public sealed record Profile(List<Vec2> Outer, List<List<Vec2>> Holes);
+
+    /// <summary>
+    /// Regions of one sketch picked together, as the profiles they make (docs/plan-sketch-regions-parts.md §1, stage R1):
+    /// neighbours are merged (the edges they share dropped), regions apart stay separate profiles, and an island inside a
+    /// picked region stays its hole unless the island is picked too, then it fills. Each region's edges are taken the way
+    /// its outline runs and its holes' the other way; an edge met both ways is inside what is picked and goes; what is left
+    /// closes into loops (at a corner where two loops touch, the sharpest left turn keeps them apart): counter-clockwise
+    /// loops are outlines, clockwise ones holes, each in the smallest outline holding it. Corners in a straight line (where a
+    /// shared edge ended) are dropped. The same region picked twice counts once.
+    /// </summary>
+    public static List<Profile> Merge(IReadOnlyList<Picked> regions, double tol = 1e-6)
+    {
+        var verts = new List<Vec2>();
+        var grid = new Dictionary<(long, long), List<int>>();
+        var cell = Math.Max(tol * 4, 1e-9);
+        int V(Vec2 q)
+        {
+            var (cx, cy) = ((long)Math.Floor(q.X / cell), (long)Math.Floor(q.Y / cell));
+            for (var dx = -1; dx <= 1; dx++)
+                for (var dy = -1; dy <= 1; dy++)
+                    if (grid.TryGetValue((cx + dx, cy + dy), out var near))
+                        foreach (var i in near) if ((verts[i] - q).Length <= tol) return i;
+            verts.Add(q);
+            if (!grid.TryGetValue((cx, cy), out var list)) grid[(cx, cy)] = list = [];
+            list.Add(verts.Count - 1);
+            return verts.Count - 1;
+        }
+        // Each region once (by its corners), its edges counted the way they run.
+        var seen = new HashSet<string>();
+        var count = new Dictionary<(int, int), int>();
+        void Edge(int u, int v)
+        {
+            if (u == v) return;
+            if (count.TryGetValue((v, u), out var back) && back > 0) { if (back == 1) count.Remove((v, u)); else count[(v, u)] = back - 1; return; }
+            count[(u, v)] = count.GetValueOrDefault((u, v)) + 1;
+        }
+        void Loop(IReadOnlyList<Vec2> loop, bool ccw)
+        {
+            var idx = loop.Select(V).ToList();
+            // Each loop taken the way it is asked for, whatever way it was given.
+            if ((Polygon2.SignedArea(loop) > 0) != ccw) idx.Reverse();
+            for (var k = 0; k < idx.Count; k++) Edge(idx[k], idx[(k + 1) % idx.Count]);
+        }
+        foreach (var r in regions)
+        {
+            if (r.Outer.Count < 3) continue;
+            var key = string.Join(";", r.Outer.Select(V).OrderBy(i => i));
+            if (!seen.Add(key)) continue;
+            Loop(r.Outer, true);
+            foreach (var h in r.Holes) if (h.Count >= 3) Loop(h, false);
+        }
+        // What is left, closed into loops.
+        var outs = new Dictionary<int, List<int>>();
+        foreach (var ((u, v), n) in count) for (var k = 0; k < n; k++) { if (!outs.TryGetValue(u, out var l)) outs[u] = l = []; l.Add(v); }
+        var loops = new List<List<Vec2>>();
+        foreach (var start in outs.Keys.OrderBy(i => i).ToList())
+            while (outs.TryGetValue(start, out var first) && first.Count > 0)
+            {
+                var ring = new List<int> { start };
+                var (u, v) = (start, first[0]);
+                first.RemoveAt(0);
+                var guard = 0;
+                while (v != start && guard++ < 1_000_000)
+                {
+                    ring.Add(v);
+                    if (!outs.TryGetValue(v, out var next) || next.Count == 0) break;
+                    var din = verts[v] - verts[u];
+                    var best = 0;
+                    var bestTurn = double.NegativeInfinity;
+                    for (var k = 0; k < next.Count; k++)
+                    {
+                        var dout = verts[next[k]] - verts[v];
+                        var turn = Math.Atan2(din.X * dout.Y - din.Y * dout.X, din.X * dout.X + din.Y * dout.Y);
+                        if (turn > bestTurn) { bestTurn = turn; best = k; }
+                    }
+                    (u, v) = (v, next[best]);
+                    next.RemoveAt(best);
+                }
+                if (v != start) continue;
+                var pts = Straight(ring.Select(i => verts[i]).ToList(), tol);
+                if (pts.Count >= 3 && Math.Abs(Polygon2.SignedArea(pts)) > tol * tol) loops.Add(pts);
+            }
+        var outers = loops.Where(l => Polygon2.SignedArea(l) > 0).OrderBy(l => Polygon2.SignedArea(l)).Select(l => new Profile(l, [])).ToList();
+        foreach (var hole in loops.Where(l => Polygon2.SignedArea(l) < 0))
+        {
+            var inside = Polygon2.InteriorPoint(hole);
+            if (outers.FirstOrDefault(o => Polygon2.Contains(o.Outer, inside)) is not { } owner) continue;
+            var h = hole.ToList();
+            h.Reverse();
+            owner.Holes.Add(h);
+        }
+        return outers.OrderBy(o => o.Outer.Min(q => q.X)).ThenBy(o => o.Outer.Min(q => q.Y)).ToList();
+    }
+
+    /// <summary>A loop without its corners that lie on the line through their neighbours.</summary>
+    static List<Vec2> Straight(List<Vec2> pts, double tol)
+    {
+        var changed = true;
+        while (changed && pts.Count > 3)
+        {
+            changed = false;
+            for (var i = 0; i < pts.Count && pts.Count > 3; i++)
+            {
+                Vec2 a = pts[(i - 1 + pts.Count) % pts.Count], b = pts[i], c = pts[(i + 1) % pts.Count];
+                var (ab, bc) = (b - a, c - b);
+                var len = (c - a).Length;
+                if (len < 1e-15) continue;
+                var off = Math.Abs(ab.X * bc.Y - ab.Y * bc.X) / len;
+                if (off <= tol && ab.X * bc.X + ab.Y * bc.Y > 0) { pts.RemoveAt(i); changed = true; i--; }
+            }
+        }
+        return pts;
+    }
 }

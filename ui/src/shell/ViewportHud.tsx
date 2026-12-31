@@ -18,7 +18,6 @@ import { activateSlot, findTool, hotbarIds, putInSlot, quickSlot, resetSlots, sw
 import { reach, SLOT_DRAG, SLOTS, TOOL_DRAG, useHotbars } from '../app/hotbar';
 import { openContextMenu } from './ContextMenu';
 import { useEffect, useRef, useState, type DragEvent, type MouseEvent } from 'react';
-import { useBelowToolbar } from '../viewport/belowToolbar';
 import { activeStorey, useSession } from '../engine/session';
 import { num } from '../engine/model';
 import { ScopeBar } from './ScopeBar';
@@ -28,6 +27,9 @@ import { formatLevel, lengthText, useStandards } from '../engine/unitsStore';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
 import { scopeOf, setQuickToolsHidden, useBars } from '../app/bars';
 import { useXrayPeek } from '../app/xrayPeek';
+import { idleHint, useGripHover } from './idleHint';
+import { layoutPartOn, useLayoutStyle } from '../app/layoutStyle';
+import { Docked } from './OverlayDock';
 
 const level = (e: number) => formatLevel(e);
 
@@ -70,15 +72,13 @@ export function splitHintTokens(text: string): { text: string; key?: string }[] 
 /** The tool's prompt as a banner over the view. */
 function PlainHint({ text }: { text: string }) {
   const box = useRef<HTMLDivElement>(null);
-  useBelowToolbar(box);
-  return <div ref={box} className="hud-hint">{text}</div>;
+  return <Docked at="tc" order={3} medium={{ at: 'bc', order: 3 }}><div ref={box} className="hud-hint" data-overlay="hud-hint">{text}</div></Docked>;
 }
 
 /** Reactive keycap hint bar: highlights Shift/Ctrl/Alt/Space live while held. */
 function KeycapHint({ text }: { text: string }) {
   const [held, setHeld] = useState<Set<string>>(() => new Set());
   const box = useRef<HTMLDivElement>(null);
-  useBelowToolbar(box);
   useEffect(() => {
     const name = (e: KeyboardEvent): string | null =>
       e.key === 'Shift' ? 'shift' : e.key === 'Control' || e.key === 'Meta' ? 'ctrl' : e.key === 'Alt' ? 'alt' : e.key === ' ' ? 'space' : null;
@@ -91,11 +91,29 @@ function KeycapHint({ text }: { text: string }) {
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', clear); };
   }, []);
   return (
-    <div ref={box} className="hud-hint">
-      {splitHintTokens(text).map((tok, i) => tok.key
-        ? <kbd key={i} className={`hint-key${held.has(tok.key) ? ' on' : ''}`} data-no-i18n>{tok.text}</kbd>
-        : <span key={i}>{tok.text}</span>)}
-    </div>
+    <Docked at="tc" order={3} medium={{ at: 'bc', order: 3 }}>
+      <div ref={box} className="hud-hint" data-overlay="hud-hint">
+        {splitHintTokens(text).map((tok, i) => tok.key
+          ? <kbd key={i} className={`hint-key${held.has(tok.key) ? ' on' : ''}`} data-no-i18n>{tok.text}</kbd>
+          : <span key={i}>{tok.text}</span>)}
+      </div>
+    </Docked>
+  );
+}
+
+/** With no tool on: the keys for the selection or for the grip under the pointer (audit P11). */
+function IdleHintBar({ tool }: { tool: string | null }) {
+  const selected = useUi((s) => s.selected.length);
+  const grip = useGripHover((s) => s.hover);
+  const keys = idleHint({ tool, grip, selected });
+  const box = useRef<HTMLDivElement>(null);
+  if (!keys) return null;
+  return (
+    <Docked at="tc" order={3} medium={{ at: 'bc', order: 3 }}>
+      <div ref={box} className="hud-hint idle" data-overlay="hud-hint" data-testid="idle-hint" data-widget="idle-hint">
+        {keys.map((k, i) => <span key={k.key}>{i > 0 && ' · '}<kbd className="hint-key" data-no-i18n>{k.key}</kbd> {t(k.does)}</span>)}
+      </div>
+    </Docked>
   );
 }
 
@@ -116,7 +134,7 @@ export function useHudFacts() {
   return {
     mode: active ? active.label.toUpperCase() : 'SELECT',
     level: (storey?.name ?? '—').toUpperCase(), elevation: level(num(storey ?? undefined, 'elevation')),
-    view: view === 'plan' ? 'PLAN' : view === 'drawing' ? 'DRAWING' : view === 'sheet' ? 'SHEET' : view === 'schedule' ? 'SCHEDULE' : view === 'gantt' ? 'GANTT' : view === 'estimate' ? 'ESTIMATE' : view === 'costTime' ? 'S-CURVE' : `3D · ${style === 'edges' ? 'EDGES' : style === 'xray' ? 'X-RAY' : style === 'wireframe' ? 'WIREFRAME' : 'SHADED'}`,
+    view: view === 'plan' ? 'PLAN' : view === 'drawing' ? 'DRAWING' : view === 'sheet' ? 'SHEET' : view === 'schedule' ? 'SCHEDULE' : view === 'gantt' ? 'GANTT' : view === 'estimate' ? 'ESTIMATE' : view === 'costTime' ? 'S-CURVE' : `3D · ${style === 'edges' ? 'EDGES' : style === 'xray' ? 'X-RAY' : style === 'wireframe' ? 'WIREFRAME' : style === 'hidden' ? 'HIDDEN LINE' : 'SHADED'}`,
     snap: snapStep > 0 ? `POINTS · GRID ${lengthText(snapStep)}` : 'POINTS',
   };
 }
@@ -167,33 +185,42 @@ export function ViewportHud() {
   // A repeating CAD command (Symbol) says how to go on and how to finish.
   const stepHint = useCad((s) => s.step?.hint ?? null);
   useToolTick((s) => s.n); // Space while a tool is on changes what its hint says (a wall's line)
-  const hintText = stepHint ?? toolHint(tool);
+  // With the Info bar open, its prompt is the tool's (forum topic 661): the banner over the view would say it twice.
+  const promptInBar = useLayoutStyle((s) => layoutPartOn(s, 'infoBar') && !s.infoBarFolded);
+  const hintText = promptInBar ? null : stepHint ?? toolHint(tool);
   const xrayPeeking = useXrayPeek((s) => s.active);
   const keycaps = usePrefs((p) => p.keycapHints);
   return (
     <>
-      {xrayPeeking && <div className="xray-peek-badge" role="status">X-Ray peek · release <kbd data-no-i18n>X</kbd></div>}
+      {xrayPeeking && <Docked at="tc" order={0}><div className="xray-peek-badge" data-overlay="xray-peek" role="status">X-Ray peek · release <kbd data-no-i18n>X</kbd></div></Docked>}
       {/* Not over a schedule or a sheet: their toolbars run across the pane's top (reports #65, #170), and a schedule has no mode, level or snap to tell. */}
       {parts.hud === 'over' && !hudHidesOver(facts.view) && (
-        <div className="hud-card">
-          <span className="eyebrow">Mode</span><span>{facts.mode}</span>
-          <span className="eyebrow">Level</span><span>{facts.level} <span className="accent">{facts.elevation}</span></span>
-          <span className="eyebrow">View</span><span>{facts.view}</span>
-          <span className="eyebrow">Snap</span><span>{facts.snap}</span>
-        </div>
+        <Docked at="tl" order={1}>
+          <div className="hud-card" data-overlay="hud-card">
+            <span className="eyebrow">Mode</span><span>{facts.mode}</span>
+            <span className="eyebrow">Level</span><span>{facts.level} <span className="accent">{facts.elevation}</span></span>
+            <span className="eyebrow">View</span><span>{facts.view}</span>
+            <span className="eyebrow">Snap</span><span>{facts.snap}</span>
+          </div>
+        </Docked>
       )}
       <ScopeBar />
       <ImpactReviewBar />
       {/* Keys drawn as keycaps is a Flow extra (Preferences → General); off, the hint reads as it did. */}
       {hintText && parts.prompt === 'banner' && (keycaps ? <KeycapHint text={hintText} /> : <PlainHint text={hintText} />)}
+      {!hintText && !promptInBar && parts.prompt === 'banner' && keycaps && <IdleHintBar tool={tool} />}
       <DrillCrumbs />
       {floating && hidden && (
-        <button type="button" className={`hotbar-handle${docked ? ' docked' : ''}`} data-testid="quick-tools-show" title="Show the quick tools" onClick={() => setQuickToolsHidden(scope, false)}>
-          {docked ? <ChevronRight size={14} /> : <><ChevronUp size={14} /><span className="small">Quick tools</span></>}
-        </button>
+        <Docked at="bc" order={1}>
+          <button type="button" className={`hotbar-handle${docked ? ' docked' : ''}`} data-overlay="hotbar-handle" data-testid="quick-tools-show" title="Show the quick tools" onClick={() => setQuickToolsHidden(scope, false)}>
+            {docked ? <ChevronRight size={14} /> : <><ChevronUp size={14} /><span className="small">Quick tools</span></>}
+          </button>
+        </Docked>
       )}
+      {/* The quick tools give way when the foot's stack would take over the view (a short view with a tall tool bar, a notice and the replay: audit P25, `low`); they return when there is room. */}
       {floating && !hidden && (
-        <div className={`hotbar${docked ? ' docked' : ' named'}`} role="toolbar" aria-label="Quick tools">
+        <Docked at="bc" order={1} low>
+        <div data-overlay="hotbar" className={`hotbar${docked ? ' docked' : ' named'}`} role="toolbar" aria-label="Quick tools">
           {shown.map((id, i) => {
             const q = quickSlot(id);
             const t = q?.tool ?? null;
@@ -215,10 +242,11 @@ export function ViewportHud() {
               </button>
             );
           })}
-          <button type="button" className="hotbar-hide" data-testid="quick-tools-hide" title={scope === 'docs' ? 'Hide the quick tools in sheets and schedules' : 'Hide the quick tools'} onClick={() => setQuickToolsHidden(scope, true)}>
+          <button type="button" className="hotbar-hide" data-testid="quick-tools-hide" title={scope === 'docs' ? 'Hide the quick tools in sheets and schedules' : 'Hide the quick tools'} aria-label={scope === 'docs' ? 'Hide the quick tools in sheets and schedules' : 'Hide the quick tools'} onClick={() => setQuickToolsHidden(scope, true)}>
             {docked ? <ChevronLeft size={13} /> : <ChevronDown size={13} />}
           </button>
         </div>
+        </Docked>
       )}
     </>
   );

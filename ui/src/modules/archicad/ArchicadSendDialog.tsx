@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { useUi, notify } from '../../app/store';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { DISCIPLINES } from '../../shell/browserSets';
 import { need } from '../../engine/atrium';
 import { historyStatus, serverOf, signedIn } from '../../engine/remote';
@@ -111,7 +111,7 @@ export function ArchicadSendDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog" role="dialog" aria-label="Send to Atrium" data-testid="archicad-send" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Send to Atrium</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Send to Atrium</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           {server === undefined || list === null ? <p className="muted">Looking for Archicad and the server…</p> : (
             <>
@@ -157,11 +157,11 @@ export function ArchicadSendDialog() {
           )}
           {error && <p className="error small" data-testid="archicad-error" data-no-i18n>{error}</p>}
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <span className="grow" />
           <button type="button" onClick={close}>{sent ? 'Close' : 'Cancel'}</button>
           <button type="button" className="btn primary" data-action="archicad-send" disabled={busy || problems.length > 0 || notConnected} title={problems[0] ? t(problems[0]) : undefined} onClick={() => void doSend()}>{busy ? 'Sending…' : 'Send'}</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );

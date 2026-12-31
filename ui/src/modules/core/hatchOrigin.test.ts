@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto } from '../../engine/protocol';
-import { cornerArgs, hasHatchOrigin, hatchOriginOf, setOriginArgs, withCoordinate } from './hatchOrigin';
+import { cornerArgs, hasHatchOrigin, hatchOriginOf, setOriginArgs, textureApart, textureFollowsHatch, withCoordinate } from './hatchOrigin';
 
 const node = (type: string, props: Record<string, unknown> = {}) => ({ id: 'a', type, props } as unknown as NodeDto);
 
 describe('hatch origin', () => {
+  it('reads whether the textures follow it (forum 660): yes unless a layer or the element says no', () => {
+    expect(textureFollowsHatch(node('IfcWall'))).toBe(true);
+    const apart = node('IfcWall', { textureMap: { followHatch: false, parts: { 'layer:1': { followHatch: true } } } });
+    expect(textureFollowsHatch(apart)).toBe(false);
+    expect(textureFollowsHatch(apart, 'layer:0')).toBe(false);
+    expect(textureFollowsHatch(apart, 'layer:1')).toBe(true);
+    expect(textureApart(apart)).toBe(true);
+    expect(textureApart(node('IfcWall', { textureMap: { parts: { 'layer:0': { origin: [1, 0] } } } }))).toBe(true);
+    expect(textureApart(node('IfcWall', { textureMap: { rotation: 30 } }))).toBe(false);
+    expect(textureApart(node('IfcWall'))).toBe(false);
+  });
   it('reads the attribute', () => {
     expect(hatchOriginOf(node('IfcWall', { hatchOrigin: [0.5, 0.25] }))).toEqual([0.5, 0.25]);
     expect(hatchOriginOf(node('IfcWall'))).toBeNull();

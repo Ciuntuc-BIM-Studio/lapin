@@ -102,6 +102,7 @@ public static class BrowserSets
         });
 
         // The sets as the browser shows them, and whether they are the project's own or the defaults.
+        // catalogue description: The project browser's sets as the browser shows them, and whether they are the project's own or the defaults. Nothing changes.
         r.Query("browser.sets", (q, _) => new JsonObject
         {
             ["sets"] = Current(q.Model), ["own"] = Of(q.Model).Count > 0,

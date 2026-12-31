@@ -19,6 +19,14 @@ public readonly record struct FieldValue(double? Number, string? Text)
     /// <summary>A text, a number too when it is one and nothing else („12”, „-3.5”).</summary>
     public static FieldValue OfText(string? s) => string.IsNullOrEmpty(s) ? Missing : new(StrictNumber(s), s);
 
+    /// <summary>
+    /// Whether it is shown as a number: it has one and no text, or its text is the number written as a number writes itself
+    /// („12”, „-3.5”); a text that only reads as one („001”, „1.10”, „+3”, „1,5”) is shown as written (decision 4910).
+    /// </summary>
+    public bool IsNumber => Number is { } n && (Text == null || Writes(n, Text));
+
+    static bool Writes(double n, string text) => n.ToString("0.###############", CultureInfo.InvariantCulture) == text.Trim();
+
     /// <summary>A text read as a number only when it is one and nothing else (a dot or a comma for decimals).</summary>
     public static double? StrictNumber(string? s) => Numbers.Parse(s, NumberMode.Strict);
 }

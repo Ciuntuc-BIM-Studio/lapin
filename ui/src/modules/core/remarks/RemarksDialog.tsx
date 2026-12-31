@@ -199,7 +199,7 @@ export function RemarksDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog wide remarks" role="dialog" aria-label="Remarks" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Remarks</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Remarks</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="remarks-bar">
           <button type="button" className="btn" onClick={startNew} disabled={busy || !canNew.create} title={canNew.create ? 'A new remark, with the 3D view as it is now when it is in front' : 'Your role in this project (Viewer) does not create issues'}><Plus size={13} /> New remark</button>
           {linked && <button type="button" className="btn" data-remarks="sync" onClick={() => void sync()} disabled={busy} title="The remarks synced with the server's issues: theirs brought here (one undo step), yours sent"><RefreshCw size={13} /> Sync issues</button>}

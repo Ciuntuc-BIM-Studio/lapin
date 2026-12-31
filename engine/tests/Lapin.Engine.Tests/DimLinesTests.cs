@@ -59,16 +59,6 @@ public class DimLinesTests
         var k = Of(r, kept);
         Assert.Equal(-0.145, (double)k["reference"]!, 6);
         Assert.Equal(6.0, Nums(k["start"])[1] + (double)k["reference"]!, 6);
-
-        // The same walls, the same numbers, as architecture.wallLines gives them.
-        var old = f.Session.Query("architecture.wallLines", new JsonObject { ["storeyId"] = f.Storey })!["walls"]!.AsArray().Select(x => x!.AsObject()).ToList();
-        foreach (var w in old)
-        {
-            var n = Of(r, (string)w["id"]!);
-            Assert.Equal(Nums(w["start"]), Nums(n["start"]));
-            Assert.Equal(Nums(w["faces"]), Nums(n["faces"]));
-            Assert.Equal(Ids(w["joins"]!["start"]), Ids(n["joins"]!["start"]));
-        }
     }
 
     [Fact]
@@ -183,9 +173,6 @@ public class DimLinesTests
         Assert.Equal(new[] { -0.15, 0.15 }, Nums(c["faces"]));
         Assert.Null(Of(r, straight)["arc"]);
         Assert.Contains(curved, Ids(Of(r, straight)["joins"]!["end"]));
-        // The older query keeps to straight walls.
-        var old = f.Session.Query("architecture.wallLines", new JsonObject { ["storeyId"] = f.Storey })!["walls"]!.AsArray().Select(x => (string?)x!["id"]).ToList();
-        Assert.DoesNotContain(curved, old);
         Assert.Equal(before, f.Model.Revision);
     }
 }

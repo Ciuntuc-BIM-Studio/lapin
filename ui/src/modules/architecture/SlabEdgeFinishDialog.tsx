@@ -12,6 +12,7 @@ import { execute, query, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
 import { menuPickOn } from '../../viewport/menuPick';
 import { openPainter, paletteQuery, usePainter, type PaletteEntry } from './finishPainter';
+import { DialogFooter } from '../../shell/Dialog';
 import {
   EDGE_DIALOG, edgeChoices, facingWord, finishEdgesArgs, firstEdgeChoice, firstSoffitChoice, initialEdges, selectedSlab, soffitChoices, type SlabEdges,
 } from './slabEdgeFinish';
@@ -85,7 +86,7 @@ export function SlabEdgeFinishDialog() {
   return (
     <div className="dialog-backdrop" onClick={close}>
       <div className="dialog" role="dialog" aria-label="Finish edges" data-testid="slab-edge-finish" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Finish edges</span><span className="muted small" data-no-i18n>{name}</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Finish edges</span><span className="muted small" data-no-i18n>{name}</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <p className="muted small">Each edge ticked is finished whole, from the bottom of the floor to its top, replacing what was on it. The edge comes down over the soffit's finish, and two finished edges meet in a mitre.</p>
           {!edges && <p className="muted small">Reading the floor's edges…</p>}
@@ -127,13 +128,12 @@ export function SlabEdgeFinishDialog() {
             </>
           )}
         </div>
-        <footer className="dialog-foot">
-          <button type="button" className="btn" onClick={painter}><PaintBucket size={12} />Finish painter</button>
-          <span className="grow" />
-          <button type="button" className="btn" onClick={() => void run(true)} data-testid="slab-edge-clear">Clear finish</button>
-          <button type="button" className="btn" onClick={close}>Cancel</button>
-          <button type="button" className="btn primary" onClick={() => void run(false)} data-testid="slab-edge-apply">Finish edges</button>
-        </footer>
+        <DialogFooter mode="commit" onClose={close}
+          primary={{ label: 'Finish edges', onClick: () => void run(false), 'data-testid': 'slab-edge-apply' }}
+          extra={<>
+            <button type="button" className="btn" onClick={painter}><PaintBucket size={12} />Finish painter</button>
+            <button type="button" className="btn" onClick={() => void run(true)} data-testid="slab-edge-clear">Clear finish</button>
+          </>} />
       </div>
     </div>
   );

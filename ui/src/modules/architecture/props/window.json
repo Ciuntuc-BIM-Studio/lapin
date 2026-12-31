@@ -1,0 +1,24 @@
+{
+  "about": "Where each property of a window goes (forum topic 571, step 4).",
+  "object": "Window",
+  "version": 1,
+  "tabs": {
+    "Design": {
+      "Basic": {
+        "General": [
+          "layer"
+        ],
+        "Geometry": [
+          "@joinery"
+        ],
+        "Location": [
+          "storey",
+          "baseOffset",
+          "baseElevation",
+          "pinned",
+          "linkedTo"
+        ]
+      }
+    }
+  }
+}

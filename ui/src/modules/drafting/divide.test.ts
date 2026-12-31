@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { divideMarks, markArgs, marksText, partsCount } from './divide';
+import { divideMarks, markArgs, marksText, nextMade, partsCount } from './divide';
 import { findCommand } from '../../viewport/cad/session';
 
 describe('DIVIDE and MEASUREALONG (in-app report #258)', () => {
@@ -23,8 +23,32 @@ describe('DIVIDE and MEASUREALONG (in-app report #258)', () => {
     const circles = { ...divideMarks, sizeMm: 1.5, symbol: '' };
     expect(markArgs(circles, 'A-MARKS')).toEqual({ size: 1.5, layer: 'A-MARKS' });
     expect(marksText(circles)).toBe('circles of 1.5 mm');
-    const symbol = { sizeMm: 1, symbol: 'Tree', align: true };
+    const symbol = { sizeMm: 1, symbol: 'Tree', align: true, made: 'marks' as const };
     expect(markArgs(symbol, '0')).toEqual({ symbol: 'Tree', align: true, layer: '0' });
     expect(marksText(symbol)).toBe('symbol Tree, aligned');
+  });
+
+  it('make marks by default, and Segments goes to segments, to segments and marks, and back (forum topic 654)', () => {
+    expect(divideMarks.made).toBe('marks');
+    expect(nextMade('marks')).toBe('segments');
+    expect(nextMade('segments')).toBe('both');
+    expect(nextMade('both')).toBe('marks');
+  });
+
+  it('send split for segments, with the marks’ arguments only when marks are made too', () => {
+    const segments = { sizeMm: 1, symbol: '', align: false, made: 'segments' as const };
+    expect(markArgs(segments, '0')).toEqual({ split: true, marks: false });
+    expect(marksText(segments)).toBe('segments');
+    const both = { sizeMm: 2, symbol: '', align: false, made: 'both' as const };
+    expect(markArgs(both, 'A')).toEqual({ size: 2, layer: 'A', split: true, marks: true });
+    expect(marksText(both)).toBe('segments and circles of 2 mm');
+    expect(markArgs({ ...both, made: 'marks' }, 'A')).toEqual({ size: 2, layer: 'A' });
+  });
+
+  it('take Segments, SEG and S as keywords while the shape is asked', async () => {
+    const start = findCommand('DIVIDE')!.start;
+    const step = await start() as { keywords?: Record<string, unknown>; prompt: string } | null;
+    expect(step?.prompt).toContain('[Symbol/Size/Align/Segments]');
+    expect(Object.keys(step?.keywords ?? {})).toEqual(expect.arrayContaining(['SEGMENTS', 'SEG', 'S']));
   });
 });

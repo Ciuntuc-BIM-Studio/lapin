@@ -155,4 +155,102 @@ public class WallShapesTests
         Assert.Contains("fold", ex.Message);
         Assert.Empty(Walls(f));
     }
+
+    /// <summary>Whether p lies inside the polygon (even-odd).</summary>
+    static bool Inside(IReadOnlyList<Vec2> poly, Vec2 p)
+    {
+        var inside = false;
+        for (int i = 0, j = poly.Count - 1; i < poly.Count; j = i++)
+            if ((poly[i].Y > p.Y) != (poly[j].Y > p.Y) && p.X < (poly[j].X - poly[i].X) * (p.Y - poly[i].Y) / (poly[j].Y - poly[i].Y) + poly[i].X) inside = !inside;
+        return inside;
+    }
+
+    /// <summary>
+    /// Points 1 cm beyond a straight wall's two faces, half way along it: beyond its exterior layer's outer face (the layer set's
+    /// first, on the side the wall's section puts it) and beyond its last layer's inner face.
+    /// </summary>
+    static (Vec2 Exterior, Vec2 Interior) Beyond(Fixture f, Entity w)
+    {
+        var (a, b) = (P(w.Attrs["start"]), P(w.Attrs["end"]));
+        var dir = (b - a) * (1 / (b - a).Length);
+        var bands = Lapin.Architecture.Walls.Section(f.Model, w);
+        var exteriorRight = bands[0].From <= bands[^1].From;
+        var (lo, hi) = (bands.Min(x => x.From), bands.Max(x => x.To));
+        var mid = (a + b) * 0.5;
+        return exteriorRight ? (mid + dir.Perp * (lo - 0.01), mid + dir.Perp * (hi + 0.01)) : (mid + dir.Perp * (hi + 0.01), mid + dir.Perp * (lo - 0.01));
+    }
+
+    public static TheoryData<string, bool, bool, string> ClosedShapes() => new()
+    {
+        { "rectangle", false, false, "exteriorFace" }, { "rectangle", true, false, "exteriorFace" },
+        { "rectangle", false, true, "exteriorFace" }, { "rectangle", true, true, "exteriorFace" },
+        { "polygon", false, false, "exteriorFace" }, { "polygon", true, false, "exteriorFace" },
+        { "polygon", false, true, "exteriorFace" }, { "polygon", true, true, "exteriorFace" },
+        { "polygon", true, true, "interiorFace" }, { "rectangle", false, true, "coreCentre" },
+    };
+
+    [Theory]
+    [MemberData(nameof(ClosedShapes))]
+    public void A_closed_shape_has_its_exterior_layer_outside_whichever_way_it_was_drawn_and_whichever_side_the_bar_names(string kind, bool clockwise, bool exteriorLeft, string reference)
+    {
+        // Forum topic 598: Exterior: left (the walls mirrored, flip) names the exterior's side as drawn, which a closed shape takes
+        // out (its walls go anticlockwise round it): the exterior layer is outside the outline, the line chosen on the outline.
+        var f = new Fixture(new ArchitectureModule());
+        var type = f.Type("Brick 37", ("Plaster", 0.02, false), ("Brick", 0.25, true), ("Insulation", 0.1, false));
+        List<Vec2> outline = kind == "rectangle"
+            ? [new(0, 0), new(6, 0), new(6, 4), new(0, 4)]
+            : [new(0, 0), new(8, 0), new(8, 3), new(5, 3), new(5, 7), new(0, 7)];
+        if (clockwise) outline.Reverse();
+        var shape = new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray([.. outline.Select(p => (JsonNode)J(p.X, p.Y))]), ["closed"] = true };
+        var more = new JsonObject { ["typeId"] = type };
+        if (reference != "coreCentre") more["reference"] = reference;
+        if (exteriorLeft) more["flip"] = true;
+        var ids = Add(f, shape, more);
+        Assert.Equal(outline.Count, ids.Count);
+        var walls = Walls(f);
+        foreach (var w in walls)
+        {
+            Assert.False(f.Usage(w.Id).Negative);
+            var (outer, inner) = Beyond(f, w);
+            Assert.False(Inside(outline, outer), $"{w.Id}'s exterior faces into the outline");
+            Assert.True(Inside(outline, inner), $"{w.Id}'s interior faces out of the outline");
+        }
+        // As if nothing were set: the same walls as Exterior: right.
+        var g = new Fixture(new ArchitectureModule());
+        var gType = g.Type("Brick 37", ("Plaster", 0.02, false), ("Brick", 0.25, true), ("Insulation", 0.1, false));
+        var gMore = (JsonObject)more.DeepClone(); gMore["typeId"] = gType; gMore.Remove("flip");
+        Add(g, shape, gMore);
+        var axes = walls.Select(w => (P(w.Attrs["start"]), P(w.Attrs["end"]))).OrderBy(e => e.Item1.X).ThenBy(e => e.Item1.Y).ToList();
+        var gAxes = Walls(g).Select(w => (P(w.Attrs["start"]), P(w.Attrs["end"]))).OrderBy(e => e.Item1.X).ThenBy(e => e.Item1.Y).ToList();
+        for (var i = 0; i < axes.Count; i++) { Assert.Equal(gAxes[i].Item1.X, axes[i].Item1.X, 9); Assert.Equal(gAxes[i].Item1.Y, axes[i].Item1.Y, 9); Assert.Equal(gAxes[i].Item2.X, axes[i].Item2.X, 9); Assert.Equal(gAxes[i].Item2.Y, axes[i].Item2.Y, 9); }
+        // On the exterior face, the outer faces on the outline drawn.
+        if (reference == "exteriorFace")
+        {
+            var bounds = walls.Select(w => f.Bounds(w.Id)).ToList();
+            Assert.Equal(outline.Min(p => p.X), bounds.Min(b => b.Min.X), 4);
+            Assert.Equal(outline.Max(p => p.X), bounds.Max(b => b.Max.X), 4);
+            Assert.Equal(outline.Min(p => p.Y), bounds.Min(b => b.Min.Y), 4);
+            Assert.Equal(outline.Max(p => p.Y), bounds.Max(b => b.Max.Y), 4);
+        }
+        Assert.All(walls, w => Assert.Equal(2, Joins.Of(f.Model, w.Id).Count()));
+        f.Session.Undo();
+        Assert.Empty(Walls(f));
+    }
+
+    [Fact]
+    public void A_closed_circle_with_exterior_left_still_has_its_exterior_outside_and_an_open_polyline_keeps_its_flip()
+    {
+        var f = new Fixture(new ArchitectureModule());
+        var type = f.Type("Brick 37", ("Plaster", 0.02, false), ("Brick", 0.25, true), ("Insulation", 0.1, false));
+        Add(f, new JsonObject { ["type"] = "circle", ["c"] = J(0, 0), ["r"] = 5 }, new() { ["typeId"] = type, ["reference"] = "exteriorFace", ["flip"] = true });
+        Assert.All(Walls(f), w => Assert.False(f.Usage(w.Id).Negative));
+        var circle = Walls(f).Select(w => w.Id).ToHashSet();
+        // Open: as drawn, mirrored, the exterior face still on the line clicked (y = 20), the body below it.
+        Add(f, new JsonObject { ["type"] = "polyline", ["pts"] = new JsonArray(J(0, 20), J(6, 20), J(6, 26)), ["closed"] = false }, new() { ["typeId"] = type, ["reference"] = "exteriorFace", ["flip"] = true });
+        var open = Walls(f).Where(w => !circle.Contains(w.Id)).ToList();
+        Assert.Equal(2, open.Count);
+        Assert.All(open, w => Assert.True(f.Usage(w.Id).Negative));
+        var first = open.Single(w => Math.Abs(P(w.Attrs["start"]).Y - P(w.Attrs["end"]).Y) < 1e-9);
+        Assert.Equal(20, f.Bounds(first.Id).Max.Y, 4);
+    }
 }

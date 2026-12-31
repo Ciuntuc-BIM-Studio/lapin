@@ -314,8 +314,8 @@ public sealed class ForeignMembers : IIfcRecognizer
         if (r.Width < r.Depth) along = along.Perp;
         var height = Round(prism.Height);
         var bottom = Math.Round(prism.BaseZ - storey.Num("elevation"), 6);
-        var material = e.Material ?? "Reinforced concrete";
-        var type = Sized(edit, ctx, e, $"strip:{Round(width)}:{height}:{bottom}", $"SF {SizeNames.Length(width, SizeNames.Unit(edit.Model))}×{SizeNames.Length(height, SizeNames.Unit(edit.Model))}",
+        var material = BodyMaterial(e) ?? "Reinforced concrete";
+        var type = Sized(edit, ctx, e, $"strip:{Round(width)}:{height}:{bottom}:{material}", $"SF {SizeNames.Length(width, SizeNames.Unit(edit.Model))}×{SizeNames.Length(height, SizeNames.Unit(edit.Model))}",
             name => StripFootings.CreateType(edit, name, [new LayerSpec(material, Round(width), Core: true)], height / 2, Round(width), height / 2, bottom, material));
         var (start, end) = (r.Centre - along * (length / 2), r.Centre + along * (length / 2));
         var footing = new Entity(e.GlobalId, IfcClass.Footing, e.Name ?? type.Name, new JsonObject { ["start"] = Place.Json2(start), ["end"] = Place.Json2(end) }, "STRIP_FOOTING");
@@ -348,8 +348,9 @@ public sealed class ForeignMembers : IIfcRecognizer
         var height = Round(prism.Height);
         var bottom = Math.Round(prism.BaseZ - storey.Num("elevation"), 6);
         var step = new PadStep(Round(r.Width), Round(r.Depth), height);
-        var type = Sized(edit, ctx, e, $"pad:{step.Length}:{step.Width}:{step.Height}:{bottom}", PadFootings.AutoName(step, SizeNames.Unit(edit.Model)),
-            name => PadFootings.CreateType(edit, name, [step], bottom, e.Material ?? "Reinforced concrete"));
+        var material = BodyMaterial(e) ?? "Reinforced concrete";
+        var type = Sized(edit, ctx, e, $"pad:{step.Length}:{step.Width}:{step.Height}:{bottom}:{material}", PadFootings.AutoName(step, SizeNames.Unit(edit.Model)),
+            name => PadFootings.CreateType(edit, name, [step], bottom, material));
         // A pile cap stays one (decision 1018): a pad footing of one step, PILE_CAP as the file has it.
         var footing = new Entity(e.GlobalId, IfcClass.Footing, e.Name ?? type.Name, new JsonObject { ["at"] = Place.Json2(r.Centre), ["rotation"] = Math.Round(r.RotationDeg, 3), [PadFootings.FollowKey] = false }, e.PredefinedType == "PILE_CAP" ? "PILE_CAP" : "PAD_FOOTING");
         edit.Add(footing);
@@ -377,8 +378,9 @@ public sealed class ForeignMembers : IIfcRecognizer
         var length = Round(prism.Height);
         var kind = e.PredefinedType is { } k && Piles.Kinds.Contains(k) ? k : "BORED";
         var turned = section.Kind == "rectangle" ? Section.Rectangle(section.Depth, section.Width) : null;
-        var type = Type(edit, ctx, IfcClass.PileType, e, $"pile:{KeyOf(section)}:{length}:{kind}:{e.Material}", Piles.AutoName(section, length, SizeNames.Unit(edit.Model)), SizeNames.Of(edit.Model, section),
-            name => Piles.CreateType(edit, name, section, length, kind, null, null, e.Material ?? "Reinforced concrete"),
+        var material = BodyMaterial(e);
+        var type = Type(edit, ctx, IfcClass.PileType, e, $"pile:{KeyOf(section)}:{length}:{kind}:{material}", Piles.AutoName(section, length, SizeNames.Unit(edit.Model)), SizeNames.Of(edit.Model, section),
+            name => Piles.CreateType(edit, name, section, length, kind, null, null, material ?? "Reinforced concrete"),
             t => Section.From(t.Attrs["section"]) is var ts && (Same(ts, section) || turned != null && Same(ts, turned)));
         if (turned != null && !Same(Section.From(type.Attrs["section"]), section)) rotation = Math.Round(((rotation + 90) % 360 + 360) % 360, 3);
         var attrs = new JsonObject { ["at"] = Place.Json2(at), ["rotation"] = rotation };
@@ -498,8 +500,16 @@ public sealed class ForeignMembers : IIfcRecognizer
         Type(edit, ctx, cls, e, key, fallbackName, "", create, _ => true);
 
     /// <summary>
-    /// A footing's type, by its file type while that type was made for these sizes (<paramref name="sizes"/>): footings of one file
-    /// type and other sizes take one of their own each (a type's sizes are its footings' own), named after the file's with theirs.
+    /// The one material a native footing or pile is of: the file's own, or of its layer set the core layer's, else the thickest's,
+    /// so that a blinding layer does not name it.
+    /// </summary>
+    static string? BodyMaterial(ForeignElement e) =>
+        e.Material ?? e.Layers?.OrderByDescending(l => l.Core).ThenByDescending(l => l.Thickness).FirstOrDefault().Material;
+
+    /// <summary>
+    /// A footing's type, by its file type while that type was made for these sizes and this material (<paramref name="sizes"/>):
+    /// footings of one file type that differ take one of their own each (a type's sizes and material are its footings' own),
+    /// named after the file's with their sizes.
     /// </summary>
     static Entity Sized(IEdit edit, RecognitionContext ctx, ForeignElement e, string sizes, string fallbackName, Func<string, Entity> create)
     {

@@ -10,7 +10,7 @@ import { formatLength } from './unitsStore';
 
 export interface ModelState { nodes: Map<string, NodeDto>; relations: Map<string, RelationDto> }
 
-export interface Layer { material: string; thickness: number; core?: boolean; name?: string | null; from?: number | null; to?: number | null; parts?: { material: string; height: number; name?: string | null }[] | null; priority?: number | null; note?: string | null; category?: string | null; extendDown?: boolean | null; extendUp?: boolean | null; graphics?: Record<string, unknown> | null; bridge?: { material: string; width?: number | null; spacing?: number | null; fraction?: number | null } | null; thermalResistance?: number | null; declaredSd?: number | null }
+export interface Layer { material: string; thickness: number; core?: boolean; name?: string | null; from?: number | null; to?: number | null; parts?: { material: string; height: number; name?: string | null }[] | null; priority?: number | null; note?: string | null; category?: string | null; extendDown?: boolean | null; extendUp?: boolean | null; wraps?: boolean | null; graphics?: Record<string, unknown> | null; bridge?: { material: string; width?: number | null; spacing?: number | null; fraction?: number | null } | null; thermalResistance?: number | null; declaredSd?: number | null }
 
 export const num = (n: NodeDto | undefined, key: string, fallback = 0): number => {
   const v = n?.props[key];
@@ -101,6 +101,16 @@ export const layersOf = (set: NodeDto | null | undefined): Layer[] => {
 /** A type's layers, through its layer set. */
 export function typeLayers(s: ModelState, typeId: string): Layer[] {
   const set = materialOf(s, typeId);
+  return set?.type === 'IfcMaterialLayerSet' ? layersOf(set) : [];
+}
+
+/**
+ * The layers an element lays (its usage's layer set): its type's, or its own for a wall or floor of no type (forum chat, Akani
+ * 18.12.2026) or one imported without a type.
+ */
+export function usedLayers(s: ModelState, id: string): Layer[] {
+  const u = materialOf(s, id);
+  const set = u?.type === 'IfcMaterialLayerSetUsage' && typeof u.props.forLayerSet === 'string' ? s.nodes.get(u.props.forLayerSet) : null;
   return set?.type === 'IfcMaterialLayerSet' ? layersOf(set) : [];
 }
 

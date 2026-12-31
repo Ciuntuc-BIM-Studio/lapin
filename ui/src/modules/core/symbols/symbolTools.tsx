@@ -139,8 +139,8 @@ function SymbolOptions() {
         {groups.map(([cat, items]) => <optgroup key={cat} label={cat}>{items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</optgroup>)}
       </select>
       <button type="button" className="cad-toggle" title="Turn a quarter (R or Space)" data-symbol-rotate onClick={() => usePlace.setState((p) => ({ angle: turned(p.angle) }))}><RotateCw size={12} /> {s.angle}°</button>
-      <button type="button" className={`cad-toggle${s.flipX ? ' on' : ''}`} title="Flip left ↔ right (X)" data-symbol-flipx onClick={() => usePlace.setState((p) => toggled(p, 'x'))}><FlipHorizontal2 size={12} /></button>
-      <button type="button" className={`cad-toggle${s.flipY ? ' on' : ''}`} title="Flip up ↔ down (Y)" data-symbol-flipy onClick={() => usePlace.setState((p) => toggled(p, 'y'))}><FlipVertical2 size={12} /></button>
+      <button type="button" className={`cad-toggle${s.flipX ? ' on' : ''}`} title="Flip left ↔ right (X)" aria-label="Flip left ↔ right (X)" data-symbol-flipx onClick={() => usePlace.setState((p) => toggled(p, 'x'))}><FlipHorizontal2 size={12} /></button>
+      <button type="button" className={`cad-toggle${s.flipY ? ' on' : ''}`} title="Flip up ↔ down (Y)" aria-label="Flip up ↔ down (Y)" data-symbol-flipy onClick={() => usePlace.setState((p) => toggled(p, 'y'))}><FlipVertical2 size={12} /></button>
       {s.attributes.map((a) => (
         <label key={a.key} className="cad-toggle" title={a.label}>
           <span data-no-i18n>{a.label}</span>{' '}

@@ -22,7 +22,9 @@ import { useWorkPlane } from '../../viewport/sketch/sketch3d';
 import { allPicked, closeFilter, edgeReach, movable, pickOf, samePick, setFilter, subLabel, useSubPick, vertexReach, wanted, withPick, type SubAtAnswer, type SubPick } from '../../viewport/subPick';
 import { beginSubMove, refusedOf, useSubMove } from './subMoveStore';
 import { t } from '../../i18n';
-import { edgeStep, faceDrag, regionDrag, type RegionDto } from './directTools';
+import { edgeStep, faceDrag, regionDrag, regionsDrag, type RegionDto } from './directTools';
+import { rayOnPlane, type RegionPick } from './regionPicks';
+import { Docked } from '../../shell/OverlayDock';
 
 type Pt = { x: number; y: number };
 
@@ -100,7 +102,7 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
       const ui = useUi.getState();
       const work = workPlaneView({ selection: null, planViewId: ui.planViewId, storeyId: ui.storeyId ?? activeStorey()?.id ?? null, sketch: useWorkPlane.getState().plane?.planeId }, useSession.getState().nodes);
       const region = work ? await query<RegionDto | null>('studio.regionAt', { viewId: work.id, ray: probe.ray }).catch(() => null) : null;
-      return region ? { kind: 'boundary', ...region } : null;
+      return region ? { kind: 'boundary', ...region, point: rayOnPlane(probe.ray, region.normal, region.outline[0]!) ?? undefined } : null;
     };
     let frame = 0;
     const onMove = (e: PointerEvent) => {
@@ -175,32 +177,37 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
     <>
       {shapes.length > 0 && <svg className="grip-overlay subpick-overlay" data-subpick="shapes">{shapes}</svg>}
       {filter.open && (
-        <div className="subpick-bar mode-chip" data-subpick="filter">
-          <span>Select</span>
-          <button type="button" className="mode-toggle" data-mode="faces" aria-pressed={filter.faces} onClick={() => setFilter({ faces: !filter.faces })} title="Pick the face under the cursor instead of the object">Faces</button>
-          <button type="button" className="mode-toggle" data-mode="edges" aria-pressed={filter.edges} onClick={() => setFilter({ edges: !filter.edges })} title="Pick the edge under the cursor instead of the object">Edges</button>
-          <button type="button" className="mode-toggle" data-mode="vertices" aria-pressed={filter.vertices} onClick={() => setFilter({ vertices: !filter.vertices })} title="Pick a corner of a Studio solid under the cursor, to move it">Vertices</button>
-          <button type="button" className="mode-toggle" data-mode="boundaries" aria-pressed={filter.boundaries} onClick={() => setFilter({ boundaries: !filter.boundaries })} title="Pick a closed region of the outlines drawn on the level">Boundaries</button>
-          <button type="button" className="mode-toggle" data-mode="ctrl" aria-pressed={filter.ctrl} onClick={() => setFilter({ ctrl: !filter.ctrl })} title="Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off">Ctrl picks faces and edges</button>
-          <button type="button" className="mode-close" title="Close: every mode off" aria-label="Close" data-subpick="close" onClick={closeFilter}><X size={12} /></button>
-        </div>
+        <Docked at="tc" order={6}>
+          <div className="subpick-bar mode-chip" data-subpick="filter">
+            <span>Select</span>
+            <button type="button" className="mode-toggle" data-mode="faces" aria-pressed={filter.faces} onClick={() => setFilter({ faces: !filter.faces })} title="Pick the face under the cursor instead of the object">Faces</button>
+            <button type="button" className="mode-toggle" data-mode="edges" aria-pressed={filter.edges} onClick={() => setFilter({ edges: !filter.edges })} title="Pick the edge under the cursor instead of the object">Edges</button>
+            <button type="button" className="mode-toggle" data-mode="vertices" aria-pressed={filter.vertices} onClick={() => setFilter({ vertices: !filter.vertices })} title="Pick a corner of a Studio solid under the cursor, to move it">Vertices</button>
+            <button type="button" className="mode-toggle" data-mode="boundaries" aria-pressed={filter.boundaries} onClick={() => setFilter({ boundaries: !filter.boundaries })} title="Pick a closed region of the outlines drawn on the level">Boundaries</button>
+            <button type="button" className="mode-toggle" data-mode="ctrl" aria-pressed={filter.ctrl} onClick={() => setFilter({ ctrl: !filter.ctrl })} title="Hold Ctrl (⌘ on a Mac) over the model to pick its face or edge, the modes off">Ctrl picks faces and edges</button>
+            <button type="button" className="mode-close" title="Close: every mode off" aria-label="Close" data-subpick="close" onClick={closeFilter}><X size={12} /></button>
+          </div>
+        </Docked>
       )}
       {picked && (
-        <div className="subpick-chip mode-chip" data-subpick="picked" data-subpick-count={picks.length}>
-          {several ? <span>Picked</span> : <span>{picked.kind === 'edge' && picked.chain ? 'Curved edge' : picked.kind === 'line' && picked.closed ? 'Loop on the face' : picked.kind === 'vertex' && picked.draftId ? 'Point of the lines drawn' : CHIP[picked.kind]}</span>}
-          <span className="mode-hint" data-no-i18n={several || undefined}>{several ? `${'name' in picked ? picked.name : ''} · ${t('{n} picks').replace('{n}', String(picks.length))}` : subLabel(picked, area, formatLength)}</span>
-          {movable(picked) && (
-            <button type="button" data-subpick="move" className={why ? 'refused' : undefined}
-              title={why ?? 'Move it, the faces round it following (M)'}
-              onClick={() => void beginSubMove(picks)}>Move</button>
-          )}
-          {movable(picked) && <span className="mode-hint" data-subpick="shift">Shift-click adds more</span>}
-          {(picked.kind === 'face' || picked.kind === 'boundary') && <button type="button" onClick={() => start(picked, 'pushPull')}>Push/Pull</button>}
-          {(picked.kind === 'face' || picked.kind === 'boundary') && <button type="button" onClick={() => start(picked, 'dme')}>Extrude new solid (DME)</button>}
-          {picked.kind === 'edge' && !several && <button type="button" onClick={() => void edgeStep(picked, 'fillet')}>Fillet edge</button>}
-          {picked.kind === 'edge' && !several && <button type="button" onClick={() => void edgeStep(picked, 'chamfer')}>Chamfer edge</button>}
-          <button type="button" className="mode-close" title="Let go (Esc)" aria-label="Let go" onClick={() => useSubPick.setState({ picked: null, also: [] })}><X size={12} /></button>
-        </div>
+        <Docked at="bc" order={4}>
+          <div className="subpick-chip mode-chip" data-subpick="picked" data-subpick-count={picks.length}>
+            {several ? <span>Picked</span> : <span>{picked.kind === 'edge' && picked.chain ? 'Curved edge' : picked.kind === 'line' && picked.closed ? 'Loop on the face' : picked.kind === 'vertex' && picked.draftId ? 'Point of the lines drawn' : CHIP[picked.kind]}</span>}
+            <span className="mode-hint" data-no-i18n={several || undefined}>{several ? `${'name' in picked ? picked.name : ''} · ${t('{n} picks').replace('{n}', String(picks.length))}` : subLabel(picked, area, formatLength)}</span>
+            {movable(picked) && (
+              <button type="button" data-subpick="move" className={why ? 'refused' : undefined}
+                title={why ?? 'Move it, the faces round it following (M)'}
+                onClick={() => void beginSubMove(picks)}>Move</button>
+            )}
+            {movable(picked) && <span className="mode-hint" data-subpick="shift">Shift-click adds more</span>}
+            {(picked.kind === 'face' || picked.kind === 'boundary') && <button type="button" onClick={() => start(picks, 'pushPull')}>Push/Pull</button>}
+            {(picked.kind === 'face' || picked.kind === 'boundary') && <button type="button" onClick={() => start(picks, 'dme')}>Extrude new solid (DME)</button>}
+            {(picked.kind === 'face' || picked.kind === 'boundary') && !several && <span className="mode-hint" data-subpick="shift-regions">Shift-click adds more</span>}
+            {picked.kind === 'edge' && !several && <button type="button" onClick={() => void edgeStep(picked, 'fillet')}>Fillet edge</button>}
+            {picked.kind === 'edge' && !several && <button type="button" onClick={() => void edgeStep(picked, 'chamfer')}>Chamfer edge</button>}
+            <button type="button" className="mode-close" title="Let go (Esc)" aria-label="Let go" onClick={() => useSubPick.setState({ picked: null, also: [] })}><X size={12} /></button>
+          </div>
+        </Docked>
       )}
     </>
   );
@@ -209,9 +216,18 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
 /** What the chip calls what is picked. */
 const CHIP: Record<SubPick['kind'], string> = { face: 'Face', edge: 'Edge', vertex: 'Vertex', line: 'Line across the face', boundary: 'Region' };
 
-/** Push/Pull or DME on what was picked: the drag at once, on the face (or its region) or on the closed region. */
-function start(p: SubPick, mode: 'pushPull' | 'dme'): void {
+/** A face or a region picked, as several regions are extruded (R1): by its view or its element, and a point inside it. */
+function asRegion(p: SubPick): RegionPick | null {
+  if (p.kind === 'boundary') return { viewId: p.viewId, point: p.point ?? p.outline[0]!, normal: p.normal, outline: p.outline, holes: p.holes, area: p.area, storeyId: p.storeyId };
+  if (p.kind === 'face') return { id: p.id, name: p.name, point: p.point, normal: p.normal, outline: p.outline, holes: [], area: 0 };
+  return null;
+}
+
+/** Push/Pull or DME on what was picked: the drag at once, on the face (or its region) or on the closed region; several, on them all. */
+function start(all: SubPick[], mode: 'pushPull' | 'dme'): void {
+  const p = all[0]!;
   useSubPick.setState({ picked: null, also: [], hover: null });
+  if (all.length > 1) { void regionsDrag(mode, all.map(asRegion).filter((r): r is RegionPick => !!r)); return; }
   if (p.kind === 'boundary') { void regionDrag(mode, p); return; }
   if (p.kind === 'face') void faceDrag(mode, { id: p.id, point: p.point, normal: p.normal }, { normal: { x: p.normal[0], y: p.normal[1], z: p.normal[2] }, outline: p.outline.map((q) => ({ x: q[0], y: q[1], z: q[2] })) });
 }

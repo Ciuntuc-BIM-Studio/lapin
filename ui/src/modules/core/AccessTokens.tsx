@@ -27,12 +27,12 @@ function OnceToken({ token, command, onDone }: { token: string; command: string;
     <div className="cde-once" role="status" data-cde-token-once>
       <p className="small"><b>Your new token, shown once (it cannot be shown again):</b></p>
       <p className="row"><code data-no-i18n data-cde-token>{token}</code>
-        <button type="button" className="icon" title="Copy" onClick={() => copy(token)}><Copy size={13} /></button>
+        <button type="button" className="icon" title="Copy" aria-label="Copy" onClick={() => copy(token)}><Copy size={13} /></button>
         <button type="button" className="btn" onClick={onDone}>Done</button></p>
       <p className="small warn">Paste it only into the AI client's configuration, never into a chat, a document or a project: whoever has it works as you until it expires or you revoke it.</p>
       <p className="small muted">Connect Claude Code:</p>
       <p className="row"><code data-no-i18n>{command}</code>
-        <button type="button" className="icon" title="Copy" onClick={() => copy(command)}><Copy size={13} /></button></p>
+        <button type="button" className="icon" title="Copy" aria-label="Copy" onClick={() => copy(command)}><Copy size={13} /></button></p>
     </div>
   );
 }
@@ -58,10 +58,10 @@ function ConnectedApps({ server }: { server: string }) {
   const address = mcpAddress(server);
   return (
     <div className="cde-apps" data-cde-apps>
-      <p className="eyebrow">Connected apps <button type="button" className="icon" title="Refresh" onClick={load}><RefreshCw size={12} /></button></p>
+      <p className="eyebrow">Connected apps <button type="button" className="icon" title="Refresh" aria-label="Refresh" onClick={load}><RefreshCw size={12} /></button></p>
       <p className="muted small">Apps you connected by signing in with the browser (claude.ai's connectors, other MCP clients that sign in by themselves). Each works as you, with the access you allowed it. To connect one, give it this server's MCP address:</p>
       <p className="row"><code data-no-i18n data-cde-mcp-address>{address}</code>
-        <button type="button" className="icon" title="Copy" onClick={() => copy(address)}><Copy size={13} /></button></p>
+        <button type="button" className="icon" title="Copy" aria-label="Copy" onClick={() => copy(address)}><Copy size={13} /></button></p>
       {apps === null && <p className="muted small">Loading…</p>}
       {apps && apps.length === 0 && <p className="muted small">No connected apps.</p>}
       {apps && apps.length > 0 && (
@@ -75,7 +75,7 @@ function ConnectedApps({ server }: { server: string }) {
                 <td>{a.scope === 'read+write' ? 'Read and write' : 'Read only'}</td>
                 <td><span data-no-i18n>{when(a.created)}</span></td>
                 <td>{a.lastUsed ? <span data-no-i18n>{when(a.lastUsed)}</span> : <span>Never</span>}</td>
-                <td><button type="button" className="icon" title="Revoke" disabled={busy} onClick={() => void revoke(a)}><Trash2 size={13} /></button></td>
+                <td><button type="button" className="icon" title="Revoke" aria-label="Revoke" disabled={busy} onClick={() => void revoke(a)}><Trash2 size={13} /></button></td>
               </tr>
             ))}
           </tbody>
@@ -123,7 +123,7 @@ export default function AccessTokensPanel({ server }: { server: string }) {
   };
   return (
     <div className="cde-tokens" data-cde-tokens>
-      <p className="eyebrow">Access tokens <button type="button" className="icon" title="Refresh" onClick={load}><RefreshCw size={12} /></button></p>
+      <p className="eyebrow">Access tokens <button type="button" className="icon" title="Refresh" aria-label="Refresh" onClick={load}><RefreshCw size={12} /></button></p>
       <p className="muted small">A personal access token lets an AI client (Claude Code, Claude Desktop or another MCP client) work on this server's projects as you: it reads them, and with Read and write it also adds and fills reference documents and comments on issues. Approvals, deletions, rules and members stay with people.</p>
       {shown && <OnceToken token={shown} command={claudeCommand(server, shown)} onDone={() => setShown(null)} />}
       {tokens === null && <p className="muted small">Loading…</p>}
@@ -138,7 +138,7 @@ export default function AccessTokensPanel({ server }: { server: string }) {
                 <td>{t.scope === 'read+write' ? 'Read and write' : 'Read only'}</td>
                 <td>{t.expired ? <span>Expired</span> : <span data-no-i18n>{when(t.expires)}</span>}</td>
                 <td>{t.lastUsed ? <span data-no-i18n>{when(t.lastUsed)}</span> : <span>Never</span>}</td>
-                <td><button type="button" className="icon" title="Revoke" disabled={busy} onClick={() => void revoke(t)}><Trash2 size={13} /></button></td>
+                <td><button type="button" className="icon" title="Revoke" aria-label="Revoke" disabled={busy} onClick={() => void revoke(t)}><Trash2 size={13} /></button></td>
               </tr>
             ))}
           </tbody>

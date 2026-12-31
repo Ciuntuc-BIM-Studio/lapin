@@ -92,6 +92,15 @@ describe('several picks', () => {
     expect(withPick(s, face)).toEqual({ picked: face, also: [] });
   });
 
+  it('adds faces and regions on one plane, takes one off when picked again, and starts again on another plane (R1)', () => {
+    const region = (x: number, z = 0): SubPick => ({ kind: 'boundary', viewId: 'v', outline: [[x, 0, z], [x + 1, 0, z], [x + 1, 1, z]], holes: [], normal: [0, 0, 1], area: 0.5, point: [x + 0.7, 0.2, z] });
+    let s = withPick({ picked: region(0), also: [] }, region(2));
+    expect(allPicked(s)).toHaveLength(2);
+    s = withPick(s, region(0));
+    expect(allPicked(s)).toEqual([region(2)]);
+    expect(allPicked(withPick(s, region(0, 3)))).toEqual([region(0, 3)]);
+  });
+
   it('reads a curved edge whole, a ridge\'s end on drawn lines and a closed loop from studio.subAt', () => {
     const node = { id: 'cyl', name: 'Cylinder' }, hit = { point: [1, 0, 1], normal: [0, 0, 1] };
     const rim = pickOf({ kind: 'edge', a: [1, 0, 1], b: [0.9, 0.4, 1], normal: [0, 0, 1], chain: [[1, 0, 1], [0.9, 0.4, 1], [0.5, 0.9, 1]], closed: true, length: 6.2 }, node, hit);

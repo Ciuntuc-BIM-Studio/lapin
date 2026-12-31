@@ -3,7 +3,7 @@
  * Above them, the layer combinations (forum topic 488, decision 3130): named states of the layers' On and Lock, applied in one click.
  */
 
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { ColourField } from '../../shell/ColourField';
 import { useState } from 'react';
 import { Check, RefreshCw, X } from 'lucide-react';
@@ -26,8 +26,8 @@ export function LayersDialog() {
   const set = (name: string, patch: Partial<Layer> & { newName?: string }) => void execute('drafting.setLayer', { name, ...patch });
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
-      <div className="dialog wide" role="dialog" aria-label="Drafting layers" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Drafting layers</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+      <div data-enter="own" className="dialog wide" role="dialog" aria-label="Drafting layers" onClick={(e) => e.stopPropagation()}>
+        <header className="dialog-head"><span className="panel-title">Drafting layers</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
         <LayerCombosPart />
         <table className="layer-table">
@@ -43,19 +43,19 @@ export function LayersDialog() {
                 <td><input type="checkbox" checked={l.visible} onChange={(e) => set(l.name, { visible: e.target.checked })} /></td>
                 <td><input type="checkbox" checked={l.locked} onChange={(e) => set(l.name, { locked: e.target.checked })} /></td>
                 <td><input type="checkbox" data-field="layer-greyed" checked={l.greyed === true} title="Drawn in halftone (LAYERVIS Greyed)" onChange={(e) => set(l.name, { greyed: e.target.checked })} /></td>
-                <td>{l.name !== '0' && <button type="button" className="icon" title="Remove (its shapes go to layer 0)" onClick={() => void execute('drafting.removeLayer', { name: l.name })}><X size={13} /></button>}</td>
+                <td>{l.name !== '0' && <button type="button" className="icon" title="Remove (its shapes go to layer 0)" aria-label="Remove (its shapes go to layer 0)" onClick={() => void execute('drafting.removeLayer', { name: l.name })}><X size={13} /></button>}</td>
               </tr>
             ))}
           </tbody>
         </table>
         </div>
-        <footer className="dialog-foot">
+        <DialogFooter>
           <input placeholder="New layer's name" value={fresh} onChange={(e) => setFresh(e.target.value)} />
           <button type="button" disabled={!fresh.trim()} onClick={() => { set(fresh.trim(), {}); useCad.setState({ layer: fresh.trim() }); setFresh(''); }}>Add</button>
           <span className="grow" />
           <button type="button" className="btn" data-field="layers-open-standards" onClick={() => openStandards('layer')}>Drafting standards → Layers…</button>
           <button type="button" className="btn primary" onClick={close}>Done</button>
-        </footer>
+        </DialogFooter>
       </div>
     </div>
   );
@@ -79,8 +79,8 @@ function LayerCombosPart() {
                   onClick={() => void execute('drafting.applyLayerCombo', { name: c.name })}>{current === c.name ? <Check size={12} /> : null} Apply</button></td>
                 <td><input defaultValue={c.name} aria-label="Combination's name" onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== c.name) void execute('drafting.renameLayerCombo', { name: c.name, newName: v }); }} /></td>
                 <td className="muted">{`${Object.values(c.layers).filter((l) => l.visible).length} / ${Object.keys(c.layers).length} shown`}</td>
-                <td><button type="button" className="icon" title="Update it from the layers as they are now" onClick={() => void execute('drafting.saveLayerCombo', { name: c.name })}><RefreshCw size={13} /></button></td>
-                <td><button type="button" className="icon" title="Remove the combination (the layers stay as they are)" onClick={() => void execute('drafting.removeLayerCombo', { name: c.name })}><X size={13} /></button></td>
+                <td><button type="button" className="icon" title="Update it from the layers as they are now" aria-label="Update it from the layers as they are now" onClick={() => void execute('drafting.saveLayerCombo', { name: c.name })}><RefreshCw size={13} /></button></td>
+                <td><button type="button" className="icon" title="Remove the combination (the layers stay as they are)" aria-label="Remove the combination (the layers stay as they are)" onClick={() => void execute('drafting.removeLayerCombo', { name: c.name })}><X size={13} /></button></td>
               </tr>
             ))}
           </tbody>

@@ -179,6 +179,8 @@ describe('Join session on a local network (decision 1115)', () => {
     expect(blockedHere(parseJoin(code)!, 'https:', false)).toBe(false);
     const viaEngine = await relayUrlFor(lan, true, async () => 'ws://127.0.0.1:14912/ws');
     expect(viaEngine).toBe(`ws://127.0.0.1:14912/relay-proxy?to=${encodeURIComponent('ws://192.168.0.31:47830/relay/join?room=abcdefgh23')}`);
+    // The window's address carries its window token (decision 4800): never passed on to the proxy.
+    expect(await relayUrlFor(lan, true, async () => 'ws://127.0.0.1:14912/ws?window=ab12')).toBe(viaEngine);
     expect(await relayUrlFor(lan, false)).toBe('ws://192.168.0.31:47830/relay/join?room=abcdefgh23');
     expect(await relayUrlFor(parseJoin(code)!, true)).toBe('wss://lapin.ciuntucbimstudio.ro/relay/join?room=abcdefgh23');
   });

@@ -1259,10 +1259,13 @@ public static class Openings
                 var whole = OpeningClosures.Of(m, p.Fill, wall, reveal);
                 var edges = OpeningClosures.EdgesOf(m, p.Fill);
                 if (spec.IsDoor) edges[3] = null;
-                if (whole != null || edges.Any(e => e != null))
+                // The wall's finish layers (GitHub #340, decision 4742): a reveal of the wall's turns every finish layer of each face,
+                // nested, as a closure returning each does; a face of one finish layer alone keeps the finish it always had.
+                var finishes = reveal.Mode == "wall" ? WallFinishes(m, wall) : null;
+                if (whole != null || edges.Any(e => e != null) || finishes is { Exterior.Count: > 1 } or { Interior.Count: > 1 })
                 {
-                    // An edge of none of its own: the element's (or its wall type's) closure, else the reveal's default (the wall's finish).
-                    var rest = whole ?? (reveal.Mode == "wall" ? OpeningClosures.BuiltIn[0].Closure : new OpeningClosures.Closure("", [], []));
+                    // An edge of none of its own: the element's (or its wall type's) closure, else the reveal's default (the wall's finish layers).
+                    var rest = whole ?? finishes ?? new OpeningClosures.Closure("", [], []);
                     var byEdge = Enumerable.Range(0, 4).Select(e => edges[e] ?? (e < 3 ? rest : null)).ToArray();
                     _closure =
                     [
@@ -1281,6 +1284,33 @@ public static class Openings
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// The wall's finish layers as a closure (GitHub #340, decision 4742): on each face, the outermost layer with a thickness
+        /// returning, as the reveal's finish always took it (at most 25 mm), and, when it is a finish (<see cref="LayerSets.IsFinish"/>),
+        /// each finish layer inside it up to the first that is not, each returning likewise, nested from the face inwards. The core never.
+        /// </summary>
+        OpeningClosures.Closure WallFinishes(IModelView m, Entity wall)
+        {
+            var bands = LayerSets.BandsOf(m, wall.Id);
+            bool Finish(Walls.Band b) => bands != null && b.Index < bands.Count && LayerSets.IsFinish(m, bands[b.Index]);
+            double TypeY(double wy) => _sy * (_f.Centre - wy);
+            var thick = Walls.Section(m, wall).Where(b => b.To - b.From > 1e-9).ToList();
+            List<OpeningClosures.Rule> Side(bool exterior)
+            {
+                if (thick.Count < 2) return [];
+                var ordered = thick.OrderByDescending(b => exterior ? Math.Max(TypeY(b.From), TypeY(b.To)) : -Math.Min(TypeY(b.From), TypeY(b.To))).ToList();
+                var rules = new List<OpeningClosures.Rule>();
+                for (var i = 0; i < ordered.Count; i++)
+                {
+                    var b = ordered[i];
+                    if (b.Core || b.Material == null || i > 0 && !(Finish(b) && Finish(ordered[0]))) break;
+                    rules.Add(new OpeningClosures.Rule(i + 1, OpeningClosures.Return, "= min(0.025, layer.thickness)"));
+                }
+                return rules;
+            }
+            return new OpeningClosures.Closure("Wall finish layers", Side(true), Side(false));
         }
 
         /// <summary>The wall's layers on one side of the frame, from that face inwards, their depth from the frame's face (negative: behind it).</summary>
@@ -1520,8 +1550,10 @@ public static class Openings
         /// reveal of the wall's material joins its layer there as in 3D, a closure's returns show at the jambs; the layer laid under a
         /// sill stays under it, never cut.
         /// </summary>
+        // A reveal's pieces go on from the wall's layers: their texture lies in the world as the wall's does, also when the door or
+        // window is drawn as a copy (GitHub #340, decision 4743), so a render's or a tile's pattern runs on round the corner.
         public IEnumerable<GeometryPart> Parts() => Made().Select(p => p.Key is { } k && k.StartsWith("reveal", StringComparison.Ordinal)
-            && !k.StartsWith("reveal:under", StringComparison.Ordinal) ? p with { CutInPlan = true, CutInPlanWithLayers = true, CoversInPlan = true } : p);
+            ? !k.StartsWith("reveal:under", StringComparison.Ordinal) ? p with { CutInPlan = true, CutInPlanWithLayers = true, CoversInPlan = true, WorldTexture = true } : p with { WorldTexture = true } : p);
 
         IEnumerable<GeometryPart> Made()
         {
@@ -1924,15 +1956,27 @@ public static class Openings
         double half = spec.Width / 2, depth = f.YMax - f.YMin;
         // Where a click in plan picks it: the opening across the wall (not drawn).
         o.Add(new PlanItem("hit", true, [P(-half, -depth / 2), P(half, -depth / 2), P(half, depth / 2), P(-half, depth / 2)]));
-        // The jambs across the wall.
-        o.Add(new PlanItem("symbol", false, [P(-half, -depth / 2), P(-half, depth / 2)]));
-        o.Add(new PlanItem("symbol", false, [P(half, -depth / 2), P(half, depth / 2)]));
+        // The jambs across the wall: a door's. A window's are left to the wall's cut, which draws its reveals (Akani, forum chat
+        // 18.12.2026: a thin line across the whole wall at the hole's edge ran through the reveal's recess beside the frame).
+        if (spec.IsDoor)
+        {
+            o.Add(new PlanItem("symbol", false, [P(-half, -depth / 2), P(-half, depth / 2)]));
+            o.Add(new PlanItem("symbol", false, [P(half, -depth / 2), P(half, depth / 2)]));
+        }
         // The symbol engine's plan (docs/simboluri-tamplarie.md): the frame cut, the glass, a door's leaves and their arcs; once
         // for each level a view may draw it at (decision 405: LOD 100 the opening and its swing, 200 simplified, 300 and up whole).
         // A level the type gives a symbol of the user's draws that one instead (decision 943), mirrored with the element.
+        // A window's plain sill boards (the built-in symbol's outlines at LOD 300) keep the view's level where the scale draws the
+        // window simpler (Akani, forum chat 18.12.2026), as the detailed sills below do.
+        var boardsKeep = !spec.IsDoor && !BayWindows.Projecting(spec);
         foreach (var level in new[] { PlanDetail.Coarse, PlanDetail.Medium, PlanDetail.Fine })
-            foreach (var st in JoineryTaxonomy.PlanAt(m, spec, level, () => JoinerySymbols.Plan(spec, level: level, windowSwing: windowSwing, sill: p.FillSill, openMode: openMode, sillsApart: dressed)).Strokes)
-                o.Add(new PlanItem(st.Weight == "cut" ? "heavy" : st.Dashed ? "dashed" : "symbol", st.Closed, st.Pts.Select(q => P(q.X, q.Y)).ToList(), level, level));
+        {
+            var (strokes, chosen) = JoineryTaxonomy.PlanAt(m, spec, level, () => JoinerySymbols.Plan(spec, level: level, windowSwing: windowSwing, sill: p.FillSill, openMode: openMode, sillsApart: dressed));
+            var builtin = chosen?.Symbol == null;
+            foreach (var st in strokes)
+                o.Add(new PlanItem(st.Weight == "cut" ? "heavy" : st.Dashed ? "dashed" : "symbol", st.Closed, st.Pts.Select(q => P(q.X, q.Y)).ToList(), level, level)
+                    { KeepsLevel = boardsKeep && builtin && level == PlanDetail.Fine && st.Weight == "outline" });
+        }
         // A door's threshold seen under the cut, when its type asks for it (forum topic 204): at LOD 200 and up.
         foreach (var st in JoinerySymbols.ThresholdPlan(spec, depth))
             o.Add(new PlanItem("symbol", true, st.Pts.Select(q => P(q.X, q.Y)).ToList(), PlanDetail.Medium));
@@ -1941,7 +1985,7 @@ public static class Openings
         if (dressed)
         {
             foreach (var st in JoinerySymbols.SillsPlan(spec, depth))
-                o.Add(new PlanItem("symbol", true, st.Pts.Select(q => P(q.X, q.Y)).ToList(), PlanDetail.Fine));
+                o.Add(new PlanItem("symbol", true, st.Pts.Select(q => P(q.X, q.Y)).ToList(), PlanDetail.Fine) { KeepsLevel = true });
             if (spec.SillsInPlan == true)
                 foreach (var st in JoinerySymbols.SillsPlan(spec, depth, boards: true))
                     o.Add(new PlanItem("symbol", true, st.Pts.Select(q => P(q.X, q.Y)).ToList(), PlanDetail.Medium, PlanDetail.Medium));
@@ -1949,7 +1993,7 @@ public static class Openings
         // The dressings seen in plan: what crosses the cut (shutters, a grille) cut, a window box below it seen, a canopy above it overhead.
         if (dressed)
             foreach (var (kind, x0, x1, y0, y1) in DressingPlan(spec, depth, cutOverSill))
-            o.Add(new PlanItem(kind, true, [P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1)], PlanDetail.Fine));
+            o.Add(new PlanItem(kind, true, [P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1)], PlanDetail.Fine) { KeepsLevel = true });
         return o;
     }
 }

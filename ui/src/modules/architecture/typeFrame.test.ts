@@ -14,7 +14,7 @@ describe('the wall, floor and stair frame layouts', () => {
     }
   });
   it('say what a wall type\'s collapsed groups hold', () => {
-    const s = wallSummaries({ rows: layers, zones: [{ name: 'First course' }, { name: 'Masonry' }], sweeps: [{}], finishedFloor: 0.05, endShape: null, wrapTop: null, lean: { lean: 5 }, taper: { thicknessTop: 0.2 } });
+    const s = wallSummaries({ rows: layers, zones: [{ name: 'First course' }, { name: 'Masonry' }], sweeps: [{}], finishedFloor: 0.05, endShape: null, topShape: null, bottomShape: null, lean: { lean: 5 }, taper: { thicknessTop: 0.2 } });
     expect(s.layers).toEqual(['2', '270 mm', 'Brick']);
     expect(s.zones).toEqual(['First course', 'Masonry']);
     expect(s.sweeps).toEqual(['1']);
@@ -22,7 +22,7 @@ describe('the wall, floor and stair frame layouts', () => {
     expect(s.lean).toEqual(['5°', '200 mm']);
   });
   it('say a dash\'s worth (an empty list) when nothing is set', () => {
-    const s = wallSummaries({ rows: [], zones: [], sweeps: [], finishedFloor: null, endShape: null, wrapTop: null, lean: { lean: null }, taper: { thicknessTop: null } });
+    const s = wallSummaries({ rows: [], zones: [], sweeps: [], finishedFloor: null, endShape: null, topShape: null, bottomShape: null, lean: { lean: null }, taper: { thicknessTop: null } });
     expect(s.layers).toEqual([]);
     expect(s.zones).toEqual([]);
     expect(s.sweeps).toEqual([]);

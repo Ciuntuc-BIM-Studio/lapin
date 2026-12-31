@@ -11,11 +11,8 @@ namespace Lapin.Engine.Tests;
 /// Código Estructural (BOE-A-2021-13681, §6.5, BOE pages 98380-98384, eqs. 6.55-6.62 there, k1 = 1.0, k2 = 0.85, k3 = 0.75, k4 =
 /// 3.00), read against it for the coefficients.
 /// <para>
-/// What exists and what does not. The engine has no strut-and-tie check: it does not take a model of struts, ties and nodes,
-/// does not find the force of a tie, does not check a node and has no transverse tie of a bottle-shaped strut. The values these
-/// clauses read from the material are there, and those tests run: fcd (eq. 3.1), the strut's 0.6 (1 − fck/250), which the engine
-/// keeps as <see cref="ConcreteDesign.Nu1"/> for the shear strut (ν1 of 6.2.3 and the guide's eq. 6.58 are the same expression), and fyd. The others are skipped with that gap named, to be re-pointed at the check when it exists; they
-/// call the stubs at the end of this class, which say what each takes.
+/// The strengths are the engine's (<see cref="StrutAndTie"/>, which <c>analysis.strutAndTie</c> checks a model with; the
+/// model itself is tested in <c>StrutAndTieModelTests</c>), and the materials' values the clauses read: fcd (eq. 3.1) and fyd.
 /// </para>
 /// <para>
 /// Where the guide and Anejo 19 differ. The guide leaves out Anejo 19 §6.5.4(5), which lets the node values of 6.5.4(4) go up by 10
@@ -32,10 +29,6 @@ namespace Lapin.Engine.Tests;
 /// </summary>
 public class Ec2SpainGuideStrutAndTieTests
 {
-    const string Gap = "Gap: the engine has no strut-and-tie check: it takes no model of struts, ties and nodes, finds no tie force, has no "
-        + "transverse tie of a spreading strut (eqs. 6.59-6.60), no node strength (eqs. 6.61-6.64) and no confined concrete (eq. 3.9). "
-        + "Only fcd, ν1 and fyd, the values those clauses read, exist.";
-
     static readonly ConcreteValues C25 = new(25e6);
     static readonly ConcreteValues C30 = new(30e6);
     static readonly ConcreteValues C50 = new(50e6);
@@ -52,6 +45,8 @@ public class Ec2SpainGuideStrutAndTieTests
         Assert.Equal(16.6667, Mpa(C25.Fcd), 4);
         Assert.Equal(20.0, Mpa(C30.Fcd), 9);
         Assert.Equal(33.3333, Mpa(C50.Fcd), 4);
+        Assert.Equal(16.6667, StrutAndTie.StrutLimit(C25, cracked: false), 4);
+        Assert.Equal(33.3333, StrutAndTie.StrutLimit(C50, cracked: false), 4);
         // §3.1.6, page 29, eq. (3.2): where the permanent load is over 80 % of the total the guide recommends 0.85 fck/γc, and the
         // strut's fcd goes down with it: 0.85 × 25/1.5 = 14.167 N/mm².
         Assert.Equal(14.1667, Mpa(new ConcreteValues(25e6, AlphaCc: 0.85).Fcd), 4);
@@ -61,8 +56,8 @@ public class Ec2SpainGuideStrutAndTieTests
     public void Clause_6_4_1_a_strut_in_a_cracked_zone_takes_0_6_of_1_minus_fck_over_250_times_fcd_eq_6_58()
     {
         // §6.4.1, printed page 99, eq. (6.58): σRd,max = 0.6 (1 − fck/250) fcd for a strut in a cracked zone, with fck in N/mm². The
-        // guide prints the span: "varía entre 0,54 fcd para hormigón HA-25 y 0,48 fcd para hormigón HA-50". That is the engine's ν1
-        // of the shear strut (ConcreteDesign.Nu1, §6.2.3, which the strut test of Ec2SpainGuideTests also reads):
+        // guide prints the span: "varía entre 0,54 fcd para hormigón HA-25 y 0,48 fcd para hormigón HA-50". That is the number of
+        // the shear strut's ν1 too (ConcreteDesign.Nu1, §6.2.3, which the strut test of Ec2SpainGuideTests also reads):
         // 0.6 × (1 − 25/250) = 0.54, 0.6 × (1 − 30/250) = 0.528, 0.6 × (1 − 50/250) = 0.48.
         Assert.Equal(0.54, ConcreteDesign.Nu1(C25), 9);
         Assert.Equal(0.528, ConcreteDesign.Nu1(C30), 9);
@@ -72,8 +67,12 @@ public class Ec2SpainGuideStrutAndTieTests
         Assert.Equal(9.0, Mpa(ConcreteDesign.Nu1(C25) * C25.Fcd), 6);
         Assert.Equal(10.56, Mpa(ConcreteDesign.Nu1(C30) * C30.Fcd), 6);
         Assert.Equal(16.0, Mpa(ConcreteDesign.Nu1(C50) * C50.Fcd), 6);
+        Assert.Equal(9.0, StrutAndTie.StrutLimit(C25, cracked: true), 6);
+        Assert.Equal(10.56, StrutAndTie.StrutLimit(C30, cracked: true), 6);
+        Assert.Equal(16.0, StrutAndTie.StrutLimit(C50, cracked: true), 6);
         // With αcc = 0.85 (eq. 3.2) the HA-25 strut is 0.54 × 14.167 = 7.65 N/mm².
         Assert.Equal(7.65, Mpa(ConcreteDesign.Nu1(C25) * new ConcreteValues(25e6, AlphaCc: 0.85).Fcd), 6);
+        Assert.Equal(7.65, StrutAndTie.StrutLimit(new ConcreteValues(25e6, AlphaCc: 0.85), cracked: true), 6);
     }
 
     [Fact]
@@ -93,7 +92,7 @@ public class Ec2SpainGuideStrutAndTieTests
         Assert.Equal(500.0, Mpa(new ConcreteValues(25e6, GammaS: 1.0).Fyd), 9);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_6_4_2_eq_6_59_the_transverse_tie_of_a_strut_in_a_partial_discontinuity_zone()
     {
         // §6.4.2, printed pages 99-100, eq. (6.59) and Figure 6.4.2.a (left): where the member's width b is at most half its
@@ -107,7 +106,7 @@ public class Ec2SpainGuideStrutAndTieTests
         Assert.Equal(400.0, StressFieldWidth(b: 400, length: 1200, a: 100), 6);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_6_4_2_eq_6_60_the_transverse_tie_of_a_strut_in_a_total_discontinuity_zone()
     {
         // §6.4.2, printed pages 99-100, eq. (6.60) and Figure 6.4.2.a (right): where b > 0.5 H the D regions meet, the bending zone
@@ -120,7 +119,7 @@ public class Ec2SpainGuideStrutAndTieTests
         Assert.Equal(730.0, StressFieldWidth(b: 1000, length: 1200, a: 200), 6);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_6_4_2_a_width_of_exactly_half_the_length_is_still_a_partial_discontinuity()
     {
         // §6.4.2, printed page 99: eq. 6.59 is for "b ⩽ 0,5H", eq. 6.60 for "b > 0,5H", so b = 0.5 H takes 6.59. A 600 mm wide wall
@@ -131,7 +130,7 @@ public class Ec2SpainGuideStrutAndTieTests
         Assert.Equal(103.125, TransverseTie(b: 601, a: 150, length: 1200, f: 500), 6);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_6_4_3_eqs_6_61_to_6_63_the_stress_a_node_takes_by_the_ties_anchored_in_it()
     {
         // §6.4.3, printed pages 100-101: the compression at a node's edges is limited to (1 − fck/250) fcd where no tie is anchored
@@ -153,7 +152,7 @@ public class Ec2SpainGuideStrutAndTieTests
         Assert.False(stress <= NodeLimit(Node.TiesSeveralDirections, C25));
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_6_4_3_eq_6_64_a_node_in_triaxial_compression_is_capped_at_three_times_nu_prime_fcd()
     {
         // §6.4.3, printed page 101, eq. (6.64), and §6.4.1, page 99 (the same criterion serves a strut in multiaxial compression,
@@ -168,7 +167,7 @@ public class Ec2SpainGuideStrutAndTieTests
         Assert.Equal(80.0, TriaxialNodeLimit(C50, sigma2: 40), 6);
     }
 
-    [Fact(Skip = Gap)]
+    [Fact]
     public void Clause_6_4_3_the_anchorage_of_a_tie_starts_where_the_node_starts_and_runs_its_whole_length()
     {
         // §6.4.3, printed page 101: "El anclaje de la armadura en nudos a tracción y compresión comienza en el inicio del nudo y
@@ -180,24 +179,17 @@ public class Ec2SpainGuideStrutAndTieTests
         Assert.False(TieAnchoredThroughNode(nodeLength: 300, barLengthFromNodeStart: 280));
     }
 
-    // What the skipped tests call once the engine has the clauses. Forces in kN, lengths in mm, stresses in N/mm².
+    // The engine's clauses as these tests name them. Forces in kN, lengths in mm, stresses in N/mm².
 
     enum Node { Compression, TieOneDirection, TiesSeveralDirections }
 
-    /// <summary>Eqs. 6.59-6.60: the transverse tie force T (kN) of a strut of force F entering a member b wide and H (length) long through a width a (b ≤ 0.5 H partial, else total with h = H/2).</summary>
-    static double TransverseTie(double b, double a, double length, double f) => throw Missing("the transverse tie of eqs. 6.59-6.60");
+    static double TransverseTie(double b, double a, double length, double f) => StrutAndTie.TransverseTie(b, a, length, f);
 
-    /// <summary>Figure 6.4.2.a: the width (mm) of the spreading stress field, b where b ≤ 0.5 H and 0.5 H + 0.65 a where not.</summary>
-    static double StressFieldWidth(double b, double length, double a) => throw Missing("the stress field width of Figure 6.4.2.a");
+    static double StressFieldWidth(double b, double length, double a) => StrutAndTie.FieldWidth(b, a, length);
 
-    /// <summary>Eqs. 6.61-6.63: the greatest compression (N/mm²) at the edges of a node of that kind.</summary>
-    static double NodeLimit(Node kind, ConcreteValues c) => throw Missing("the node strengths of eqs. 6.61-6.63");
+    static double NodeLimit(Node kind, ConcreteValues c) => StrutAndTie.NodeLimit(c, (int)kind);
 
-    /// <summary>Eq. 6.64: the strength (N/mm²) of a node or strut in triaxial compression with lateral pressure σ2 (N/mm²): confined concrete (eq. 3.9) up to 3 (1 − fck/250) fcd.</summary>
-    static double TriaxialNodeLimit(ConcreteValues c, double sigma2) => throw Missing("the triaxial node strength of eq. 6.64 and confined concrete of eq. 3.9");
+    static double TriaxialNodeLimit(ConcreteValues c, double sigma2) => StrutAndTie.TriaxialLimit(c, sigma2);
 
-    /// <summary>§6.4.3: whether bars reaching that far (mm) from the node's start are anchored over the node's whole length (mm).</summary>
-    static bool TieAnchoredThroughNode(double nodeLength, double barLengthFromNodeStart) => throw Missing("the anchorage rule of 6.4.3");
-
-    static NotImplementedException Missing(string what) => new($"{what} is not in the engine.");
+    static bool TieAnchoredThroughNode(double nodeLength, double barLengthFromNodeStart) => StrutAndTie.AnchorageUse(nodeLength, barLengthFromNodeStart) <= 1;
 }

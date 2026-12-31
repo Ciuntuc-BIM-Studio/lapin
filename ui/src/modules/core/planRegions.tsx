@@ -5,7 +5,9 @@
  * (the shape kept or removed, the bar's tick); From room takes a room's, pushed out to the walls' outer faces by default (or
  * their centres, or the room's inside). The engine draws the plan with the regions cut out and each region by its own range,
  * merged into one drawing (`view.addPlanRegion`, PlanRegions.cs). Its outline's grips reshape it; Properties sets its cut height
- * and range with the same rows as the plan's View range.
+ * and range with the same rows as the plan's View range, and the storey it shows (forum topic 635, decision 4731): another
+ * storey drawn inside its outline at that storey's own plan cut, halftone by default or in its own plan's graphics, in the
+ * plan's view style or one of its own.
  */
 
 import { useEffect, useState } from 'react';
@@ -21,11 +23,14 @@ import { outlineGrips } from '../../viewport/gripKit';
 import { arcsOf, fromPairs, toPairs } from '../../viewport/contour';
 import { PLAIN_OUTLINE_METHODS, PlainShapeBar, toggleOutlineArcs } from '../../viewport/outlineShape';
 import { formatLevel, useStandards } from '../../engine/unitsStore';
-import { RANGE_LEVELS, RANGE_PROBLEMS } from './ViewRangeDialog';
+import { RANGE_PROBLEMS, RangeLevelOptions } from './ViewRangeDialog';
+import { useViewStyles } from './viewStyles';
+import { hasModule } from '../../platform/brand';
+import { useRegionScope } from './regionScope';
 
-export const PLAN_REGION = 'PLANREGION';
+import { PLAN_REGION, isPlanRegion } from './planRegionKind';
+export { PLAN_REGION, isPlanRegion };
 
-export const isPlanRegion = (n: NodeDto | undefined | null): boolean => n?.type === 'IfcAnnotation' && n.props.predefinedType === PLAN_REGION;
 
 /** Where a region from a room reaches: the walls' outer faces (the default), their centres, or the room's own inside. */
 export type RegionFace = 'outside' | 'centre' | 'inside';
@@ -161,7 +166,36 @@ export function planRegionGrips(node: NodeDto): Grip[] {
 }
 
 interface Edge { level: string; offset: number }
-interface RegionDto { cutHeight: number; range: { top: Edge; bottom: Edge; depth: Edge }; custom: boolean; problems: string[]; resolved: { cut: number; top: number | null; bottom: number | null; depth: number | null }; area: number }
+interface RegionDto {
+  cutHeight: number; range: { top: Edge; bottom: Edge; depth: Edge }; custom: boolean; problems: string[]; resolved: { cut: number; top: number | null; bottom: number | null; depth: number | null }; area: number;
+  /** The other storey it shows (decision 4731), its graphics and its own view style. */
+  showsStorey?: string | null; showsGraphics?: 'halftone' | 'own'; showsStyle?: string | null;
+}
+
+/**
+ * The tools kept to the region's outline (forum topic 635, decisions 4781–4784): rooms in its closed spaces, its rooms' dimensions,
+ * its facades' dimensions, and Tag by category, each as the region draws it, one undo step each.
+ */
+function InsideRegion({ id }: { id: string }) {
+  const run = (command: string, done: (r: Record<string, number>) => string) => void (execute(command, { region: id }) as Promise<Record<string, number> | null>).then((r) => { if (r) notify(done(r)); });
+  const rooms = hasModule('architecture'), drafting = hasModule('drafting');
+  if (!rooms && !drafting) return null;
+  return (
+    <div className="plan-region-tools" data-testid="plan-region-tools">
+      <div className="muted small" title="Each works only inside the region's outline, on what the region draws: its own cut, or the other level it shows">Inside the region</div>
+      <div className="row-buttons">
+        {rooms && <button type="button" className="btn small" data-testid="plan-region-fill-rooms" title="A room in every space the walls close inside the region that has none yet"
+          onClick={() => run('architecture.addRooms', (r) => (r.count ? 'Rooms placed in the region.' : 'Every closed space of the region has its room.'))}>Rooms</button>}
+        {drafting && <button type="button" className="btn small" data-testid="plan-region-room-dims" title="The interior dimensions of the rooms inside the region"
+          onClick={() => run('drafting.dimensionRooms', (r) => (r.rooms ? 'Rooms dimensioned in the region.' : 'No room inside the plan region to dimension: place rooms in it first (Architecture → Room, Within region).'))}>Room dimensions</button>}
+        {drafting && <button type="button" className="btn small" data-testid="plan-region-exterior-dims" title="The exterior dimensions of the facades the region draws, cut to its outline"
+          onClick={() => run('drafting.exteriorDimensions', (r) => (r.facades ? 'Facades dimensioned in the region.' : 'No exterior wall inside the plan region.'))}>Exterior dimensions</button>}
+        {drafting && <button type="button" className="btn small" data-testid="plan-region-tag" title="Tag by category, inside the region only"
+          onClick={() => { useRegionScope.setState({ region: id }); useUi.setState({ dialog: 'tagByCategory' }); }}>Tag by category…</button>}
+      </div>
+    </div>
+  );
+}
 
 /** Properties of a plan region: its name, its cut height and its range (the plan's View range rows), and their problems. */
 export function PlanRegionSection({ node }: { node: NodeDto }) {
@@ -175,7 +209,12 @@ export function PlanRegionSection({ node }: { node: NodeDto }) {
     void query<RegionDto>('view.planRegion', { id: node.id }).then((x) => { if (live) setR(x); });
     return () => { live = false; };
   }, [node.id, nodes]);
+  const styles = useViewStyles();
   if (!r) return null;
+  const host = nodes.get(String(node.props.viewId ?? ''));
+  const hostStorey = String(host?.props.storeyId ?? String(node.props.viewId ?? '').replace(/^plan:/, ''));
+  const storeys = [...nodes.values()].filter((n) => n.type === 'IfcBuildingStorey').sort((a, b) => Number(a.props.elevation ?? 0) - Number(b.props.elevation ?? 0));
+  const other = r.showsStorey ?? null;
   const fmt = (v: number | null) => (v == null ? 'unlimited' : formatLevel(v));
   const update = (patch: Record<string, unknown>) => void execute('view.updatePlanRegion', { id: node.id, ...patch });
   const set = (edge: 'top' | 'bottom' | 'depth', patch: Partial<Edge>) => update({ [edge]: { ...r.range[edge], ...patch } });
@@ -183,7 +222,7 @@ export function PlanRegionSection({ node }: { node: NodeDto }) {
   const row = (edge: 'top' | 'bottom' | 'depth', label: string, at: number | null) => (
     <tr key={edge}>
       <td>{label}</td>
-      <td><select data-testid={`plan-region-${edge}-level`} value={r.range[edge].level} disabled={!node.editable} onChange={(e) => set(edge, { level: e.target.value })}>{RANGE_LEVELS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></td>
+      <td><select data-testid={`plan-region-${edge}-level`} value={r.range[edge].level} disabled={!node.editable} onChange={(e) => set(edge, { level: e.target.value })}><RangeLevelOptions level={r.range[edge].level} nodes={nodes} /></select></td>
       <td><LengthField testId={`plan-region-${edge}-offset`} metres={r.range[edge].offset} readOnly={!node.editable || r.range[edge].level === 'unlimited'} onCommit={(m) => { if (m != null) set(edge, { offset: m }); }} /></td>
       <td className="muted small">{fmt(at)}</td>
     </tr>
@@ -193,10 +232,33 @@ export function PlanRegionSection({ node }: { node: NodeDto }) {
       <dl className="fields">
         <dt>Name</dt>
         <dd><input className="cell" value={name} disabled={!node.editable} onChange={(e) => setName(e.target.value)} onBlur={commitName} onKeyDown={(e) => { if (e.key === 'Enter') commitName(); }} /></dd>
-        <dt title="The region's own cut plane, over its plan's level">Cut height</dt>
-        <dd><LengthField testId="plan-region-cut" metres={r.cutHeight} readOnly={!node.editable} onCommit={(m) => { if (m != null) update({ cutHeight: m }); }} /></dd>
+        <dt title="The storey drawn inside the region's outline: its plan's own, or another one (a floor below or above), cut at that storey's own plan cut">Shows level</dt>
+        <dd><select data-testid="plan-region-storey" value={other ?? ''} disabled={!node.editable} onChange={(e) => update({ showsStorey: e.target.value || null })}>
+          <option value="">this plan's level</option>
+          {storeys.filter((n) => n.id !== hostStorey).map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
+        </select></dd>
+        {other && <>
+          <dt title="Halftone: the other storey greyed, as a storey shown under the plan. Its own plan's: drawn as that storey's floor plan draws it (its visibility, graphics and style)">Graphics</dt>
+          <dd><select data-testid="plan-region-graphics" value={r.showsGraphics ?? 'halftone'} disabled={!node.editable} onChange={(e) => update({ showsGraphics: e.target.value })}>
+            <option value="halftone">halftone</option>
+            <option value="own">its own plan's</option>
+          </select></dd>
+        </>}
+        <dt title="The view style the region is drawn in (a view template): the plan's, or one of its own">View style</dt>
+        <dd><select data-testid="plan-region-style" value={r.showsStyle ?? ''} disabled={!node.editable} onChange={(e) => update({ showsStyle: e.target.value || null })}>
+          <option value="">{other && r.showsGraphics === 'own' ? "its own plan's" : "the plan's"}</option>
+          {styles.map((st) => <option key={st.id} value={st.id}>{st.name}</option>)}
+        </select></dd>
+        {!other && <>
+          <dt title="The region's own cut plane, over its plan's level">Cut height</dt>
+          <dd><LengthField testId="plan-region-cut" metres={r.cutHeight} readOnly={!node.editable} onCommit={(m) => { if (m != null) update({ cutHeight: m }); }} /></dd>
+        </>}
+        {other && <>
+          <dt title="The level's own plan cut: change it in that level's floor plan">Cut plane</dt>
+          <dd className="num" data-testid="plan-region-storey-cut">{formatLevel(r.resolved.cut)}</dd>
+        </>}
       </dl>
-      <table className="layer-table">
+      {!other && <table className="layer-table">
         <thead><tr><th /><th>Level</th><th>Offset</th><th>At</th></tr></thead>
         <tbody>
           {row('top', 'Top', r.resolved.top)}
@@ -204,9 +266,10 @@ export function PlanRegionSection({ node }: { node: NodeDto }) {
           {row('bottom', 'Bottom', r.resolved.bottom)}
           {row('depth', 'View depth', r.resolved.depth)}
         </tbody>
-      </table>
+      </table>}
       {r.problems.length > 0 && <ul className="error-text">{r.problems.map((p) => <li key={p}>{RANGE_PROBLEMS[p] ?? p}</li>)}</ul>}
-      {r.custom && node.editable && <button type="button" className="btn small" onClick={() => update({ reset: true })}>Range back to the default</button>}
+      {r.custom && !other && node.editable && <button type="button" className="btn small" onClick={() => update({ reset: true })}>Range back to the default</button>}
+      <InsideRegion id={node.id} />
     </div>
   );
 }

@@ -127,8 +127,10 @@ public class Ec2WorkedExamplesCcipWideTBeamTests
         Assert.Equal(38.4, ConcreteDesign.SpanDepth(rho, 0, 35, 1.5) * 0.88 * 0.95 * 1.37, 1);
         // The member's reading of the same span: the web 2000 × 300 mm under the 393.2 kN·m moment, on the 4100 mm flange, d = 300 − 25
         // − 10 − 25/2 = 252.5 mm (the book rounds it to 252), K = 1.5 for an interior span (Table 7.4N). The check takes ρ on the
-        // web alone, 3729/(2000 × 252.5) = 0.738 % (over ρ0, so eq. 7.16b), where the book's ρ is over the T-section's concrete, and
-        // has none of F1, F2 and F3: its limit is 27.2 and the span's L/d = 29.7, so it reads 1.09 where the book passes.
+        // web alone, 3729/(2000 × 252.5) = 0.738 % (over ρ0, so eq. 7.16b), where the book's ρ is over the T-section's concrete. F1 is 1:
+        // beff/bw = 4.1/2.0 = 2.05 is under the 3 of EN 1992-1-1's 7.4.2(2), where the book's UK annex interpolates 0.88; F2 is 1 as
+        // no partitions are given and F3 is 1 as no bars or quasi-permanent forces are. So the limit is 27.2 against the span's
+        // L/d = 29.7, and the row reads 1.09 where the book passes.
         var c = C35Uk with { Cover = 0.025, Stirrup = 0.010, Bar = 0.025 };
         var member = new ConcreteMember(2.0, 0.3, 7.5, false, c, 7.5, 7.5, 1.5, "interior span") { Beff = 4.1 };
         var sagging = Set(7.5, x => 393.2 * 4 * x * (7.5 - x) / (7.5 * 7.5), x => 393.2 * 4 * (7.5 - 2 * x) / (7.5 * 7.5));
@@ -137,6 +139,7 @@ public class Ec2WorkedExamplesCcipWideTBeamTests
         Assert.Equal(3728.84, need.Bottom * 1e6, 2);
         Assert.Equal(0.73838, V(deflection, "ρ"), 5);
         Assert.Equal(27.165, V(deflection, "limit"), 3);
+        Assert.Equal(1.0, V(deflection, "F1"), 9);
         Assert.Equal(7.5 / 0.2525, V(deflection, "L/d"), 9);
         Assert.Equal(1.0934, deflection.Utilisation, 4);
     }

@@ -9,7 +9,9 @@
 import { Fragment, useEffect, useState, type ComponentType } from 'react';
 import { ArrowRightLeft, Brush, FlipHorizontal2, Mountain } from 'lucide-react';
 import { execute, query, useSession } from '../../engine/session';
-import { materialColor, materialName, ofClass, typeLayers, typeOf, usageOf, wallLength } from '../../engine/model';
+import { materialColor, materialName, ofClass, typeLayers, typeOf, usageOf, usedLayers, wallLength } from '../../engine/model';
+import { MakeTypeButton, NO_TYPE_TIP, OWN_MATERIAL_TIP, OWN_THICKNESS_TIP, OwnMaterialSelect, pickType, pickedType } from './noTypeProps';
+import { NO_TYPE } from '../../app/noType';
 import type { NodeDto } from '../../engine/protocol';
 import { lengthText } from '../../engine/unitsStore';
 import { useEngineQuery } from '../../engine/useEngineQuery';
@@ -18,19 +20,24 @@ import { sameKind } from '../../shell/params';
 import { LengthField, NumberField } from '../../shell/cells';
 import { openTypeDialog } from '../../shell/typeToEdit';
 import { PropRow } from '../../shell/props/PropRow';
-import { registryOf } from '../../shell/props/descriptors';
+import { mergeRegistries, registryOf } from '../../shell/props/descriptors';
+import roofProperties from './props/roofProperties.json';
+import roofLayout from './props/roof.json';
+import doorLayout from './props/door.json';
+import windowLayout from './props/window.json';
+import slabLayout from './props/slab.json';
 import { END_ANGLE_MAX, END_ANGLE_TIP, endAngleOf } from './wallEndAngle';
 import { ABOVE, StoreyOptions, UNCONNECTED, WALL_TOP_TIP, type WallTopNow } from './WallTop';
 import { openWallProfile } from './wallProfileBoard';
 import { argsOf, choiceOf, REFERENCE_TIP } from './WallReferenceField';
-import { END_TIP, EndShapeField, TOP_TIP, TopWrapField, topWrapOf, typeEndOf, wallEndOf } from './EndShapeField';
+import { BOTTOM_TIP, END_TIP, EdgeShapeField, EndShapeField, TOP_TIP, bottomShapeOf, topShapeOf, typeEndOf, wallEndOf } from './EndShapeField';
 import { batter, CutSelect, FromSelect, LEAN_CUT_TIP, LEAN_FROM_TIP, LEAN_TIP, leanValues } from './WallLeanFields';
 import { FACE_ALONG_TIP, FaceSelect, LayerSelect, PLUMB_TIP, TAPER_LAYER_TIP, TAPER_TIP, taperValues, WEDGE_TIP } from './WallTaperFields';
 import { WallDataButton } from './JoineryData';
 import { FLOOR_TIP, REVERSE_TIP, THICKNESS_TIP, setLength } from './WallLayers';
 import { LayerTextureFields, LAYER_TEXTURE_TIP } from './LayerTextureFields';
 import { hasPartTextureMap, layerKey } from './layerTexture';
-import { ARC_RISE_TIP, AXIS_LENGTH_TIP, keepsReference, lengthRows, REFERENCE_LENGTH_TIP, referenceLengthField, shownArcRise, type ReferenceLength } from './wallReferenceLength';
+import { ARC_ANGLE_TIP, ARC_RADIUS_TIP, ARC_RISE_TIP, AXIS_LENGTH_TIP, keepsReference, lengthRows, REFERENCE_LENGTH_TIP, referenceLengthField, shownArcAngle, shownArcRadius, shownArcRise, type ReferenceLength } from './wallReferenceLength';
 import { keptReference } from '../../viewport/wallReference';
 import architectureProperties from './props/properties.json';
 import wallLayout from './props/wall.json';
@@ -41,10 +48,11 @@ function useWall(node: NodeDto) {
   const relations = useSession((s) => s.relations);
   const model = { nodes, relations };
   const type = typeOf(model, node.id);
-  const layers = type ? typeLayers(model, type.id) : [];
+  // Of no type (forum chat, Akani 18.12.2026): its own layers, as its usage lays them.
+  const layers = type ? typeLayers(model, type.id) : usedLayers(model, node.id);
   const usage = usageOf(model, node.id);
   const straight = !node.props.arc && Array.isArray(node.props.start) && Array.isArray(node.props.end);
-  return { nodes, model, type, layers, usage, straight, total: layers.reduce((s, l) => s + l.thickness, 0) };
+  return { nodes, model, type, layers, usage, straight, own: !type && layers.length > 0, total: layers.reduce((s, l) => s + l.thickness, 0) };
 }
 
 /** Whether every selected wall has this value as this one does (else the row says "varies"). */
@@ -83,10 +91,24 @@ function TypeRow({ node, name, d }: PropRowProps) {
   const types = ofClass(model, 'IfcWallType');
   return (
     <PropRow d={d} name={name} edit={{ onClick: () => openTypeDialog('wallTypes', type?.id), title: 'Wall types…', action: 'wall-types' }}>
-      <select className="cell" data-field="wall-type" value={type?.id ?? ''} disabled={!node.editable} onChange={(e) => void execute('architecture.setWallType', { ids: sameKind(node), typeId: e.target.value })}>
-        {!type && <option value="">(none)</option>}
-        {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-      </select>
+      <span className="row" style={{ gap: 4 }}>
+        <select className="cell" data-field="wall-type" value={pickedType(type)} disabled={!node.editable} title={type ? undefined : NO_TYPE_TIP} onChange={(e) => pickType(node, e.target.value, 'architecture.setWallType')}>
+          {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          <option value={NO_TYPE}>No type</option>
+        </select>
+        {!type && <MakeTypeButton node={node} />}
+      </span>
+    </PropRow>
+  );
+}
+
+/** Of no type: its core's material, its own (forum chat, Akani 18.12.2026); nothing for a typed wall. */
+function OwnMaterialRow({ node, name, d }: PropRowProps) {
+  const { own, layers } = useWall(node);
+  if (!own) return null;
+  return (
+    <PropRow d={d} name={name} title={OWN_MATERIAL_TIP}>
+      <OwnMaterialSelect node={node} layers={layers} className="cell" />
     </PropRow>
   );
 }
@@ -138,11 +160,12 @@ function BuildUpRow({ node, name, d }: PropRowProps) {
 
 /** Its thickness (report #107): its type's build-up; a new one gives it the type with that thickness, made when the project has none. */
 function ThicknessRow({ node, name, d, letter }: PropRowProps) {
-  const { layers, total } = useWall(node);
+  const { layers, total, own } = useWall(node);
+  const tip = own ? OWN_THICKNESS_TIP : THICKNESS_TIP;
   return (
-    <PropRow d={d} name={name} letter={letter} title={THICKNESS_TIP}>
+    <PropRow d={d} name={name} letter={letter} title={tip}>
       {node.editable
-        ? <LengthField metres={layers.length ? total : typeof node.props.thickness === 'number' ? node.props.thickness : null} min={1e-3} testId="wall-thickness" title={THICKNESS_TIP}
+        ? <LengthField metres={layers.length ? total : typeof node.props.thickness === 'number' ? node.props.thickness : null} min={1e-3} testId="wall-thickness" title={tip}
             onCommit={(t) => { if (t != null) void execute('architecture.setWallThickness', { ids: sameKind(node), thickness: t }); }} />
         : <span className="num">{lengthText(total)}</span>}
     </PropRow>
@@ -248,6 +271,30 @@ function ArcRiseRow({ node, name, d }: PropRowProps) {
   return (
     <PropRow d={d} name={name} title={ARC_RISE_TIP} differs={node.editable && rise !== 0} onReset={() => set(0)}>
       <LengthField metres={rise} readOnly={!node.editable} testId="wall-arc-rise" title={ARC_RISE_TIP} onCommit={(v) => set(v ?? 0)} />
+    </PropRow>
+  );
+}
+
+/** Its arc radius (GitHub #387), at the reference line it keeps (else its axis): typed, the centre and the angle stay. A curved wall's only. */
+function ArcRadiusRow({ node, name, d }: PropRowProps) {
+  const radius = shownArcRadius(node);
+  if (radius == null) return null;
+  return (
+    <PropRow d={d} name={name} title={ARC_RADIUS_TIP}>
+      <LengthField metres={radius} min={1e-3} readOnly={!node.editable} testId="wall-arc-radius" title={ARC_RADIUS_TIP}
+        onCommit={(v) => { if (v != null) void execute('architecture.setWallArcRadius', { ids: sameKind(node), radius: v }); }} />
+    </PropRow>
+  );
+}
+
+/** Its arc angle (GitHub #387), degrees: typed, the centre and the radius stay, its end (else its start) moves along the circle. */
+function ArcAngleRow({ node, name, d }: PropRowProps) {
+  const angle = shownArcAngle(node);
+  if (angle == null) return null;
+  return (
+    <PropRow d={d} name={name} title={ARC_ANGLE_TIP}>
+      <NumberField value={Math.round(angle * 1e6) / 1e6} suffix="°" min={0.01} max={359.99} testId="wall-arc-angle" readOnly={!node.editable} title={ARC_ANGLE_TIP}
+        onCommit={(v) => { if (v != null) void execute('architecture.setWallArcAngle', { ids: sameKind(node), angle: v }); }} />
     </PropRow>
   );
 }
@@ -393,17 +440,22 @@ function endAngleRow(end: 'start' | 'end'): ComponentType<PropRowProps> {
   };
 }
 
-/** Forum topic 426 (decision 1831): the finish capping its free top; empty: its type's. A straight wall's only. */
-function WrapTopRow({ node, name, d }: PropRowProps) {
-  const { straight } = useWall(node);
-  if (!straight) return null;
-  const own = topWrapOf(node.props.wrapTop);
-  const set = (v: unknown) => void execute('architecture.updateWall', { id: node.id, wrapTop: v });
-  return (
-    <PropRow d={d} name={name} title={TOP_TIP} differs={own != null} onReset={() => set(null)}>
-      <TopWrapField inherit testId="wall-wrap-top" value={own} disabled={!node.editable} onChange={set} />
-    </PropRow>
-  );
+/**
+ * Forum topic 426 (decision 1831), GitHub #381 (decision 4993): its free top or bottom wrapped or with its layers returned; empty:
+ * its type's. A straight wall's only.
+ */
+function edgeRow(bottom: boolean): ComponentType<PropRowProps> {
+  return function EdgeRow({ node, name, d }: PropRowProps) {
+    const { straight } = useWall(node);
+    if (!straight) return null;
+    const own = bottom ? bottomShapeOf(node.props) : topShapeOf(node.props);
+    const set = (v: unknown) => void execute('architecture.updateWall', { id: node.id, [bottom ? 'bottomShape' : 'topShape']: v });
+    return (
+      <PropRow d={d} name={name} title={bottom ? BOTTOM_TIP : TOP_TIP} differs={own != null} onReset={() => set(null)}>
+        <EdgeShapeField inherit bottom={bottom} testId={bottom ? 'wall-wrap-bottom' : 'wall-wrap-top'} value={own} disabled={!node.editable} onChange={set} />
+      </PropRow>
+    );
+  };
 }
 
 // ─── Construction: the taper (plan-wall-lean-taper L2) and the thickness along it (forum topic 336) ────
@@ -493,7 +545,7 @@ function WallTools({ node }: { node: NodeDto }) {
 }
 
 /** The architecture module's properties (props/properties.json). */
-export const ARCHITECTURE_PROPERTIES = registryOf(architectureProperties);
+export const ARCHITECTURE_PROPERTIES = mergeRegistries(registryOf(architectureProperties), registryOf(roofProperties));
 
 /** The wall's panel: its layout, its rows, its tools; its Wall section (WallLayers) is what the rows stand in for. */
 export const WALL_PROPERTIES: PropertyLayoutDef = {
@@ -503,11 +555,11 @@ export const WALL_PROPERTIES: PropertyLayoutDef = {
   replaces: ['wall', 'layer'],
   tools: WallTools,
   rows: {
-    type: TypeRow, buildUp: BuildUpRow,
+    type: TypeRow, buildUp: BuildUpRow, ownMaterial: OwnMaterialRow,
     thickness: ThicknessRow, height: HeightRow, length: LengthRow, axisLength: AxisLengthRow, referenceLine: ReferenceLineRow, referenceOffset: ReferenceOffsetRow,
-    arcRise: ArcRiseRow, lean: LeanRow, leanFrom: LeanFromRow, leanOpenings: LeanOpeningsRow, profile: ProfileRow, layersRun: LayersRunRow,
+    arcRise: ArcRiseRow, arcRadius: ArcRadiusRow, arcAngle: ArcAngleRow, lean: LeanRow, leanFrom: LeanFromRow, leanOpenings: LeanOpeningsRow, profile: ProfileRow, layersRun: LayersRunRow,
     top: TopRow, topOffset: TopOffsetRow, finishedFloor: FinishedFloorRow,
-    startShape: endShapeRow('start'), startAngle: endAngleRow('start'), endShape: endShapeRow('end'), endAngle: endAngleRow('end'), wrapTop: WrapTopRow,
+    startShape: endShapeRow('start'), startAngle: endAngleRow('start'), endShape: endShapeRow('end'), endAngle: endAngleRow('end'), wrapTop: edgeRow(false), wrapBottom: edgeRow(true),
     thicknessTop: ThicknessTopRow, thicknessEnd: ThicknessEndRow, taperFace: TaperFaceRow, taperLayer: TaperLayerRow,
     assemblyData: AssemblyDataRow,
   },
@@ -516,3 +568,17 @@ export const WALL_PROPERTIES: PropertyLayoutDef = {
 /** For a test: the names the wall's rows draw. */
 export const WALL_ROW_NAMES: readonly string[] = Object.keys(WALL_PROPERTIES.rows);
 
+
+/**
+ * The door, window, roof and floor panels (forum topic 571, step 4): the same Basic (General, Geometry, Location) as the wall's,
+ * the class's own under Advanced. Their rows are the shell's (layer, storey, offset, pinned, linked to) and the class's engine
+ * fields (the generic row); the module's sections stand in the sub-categories that name them (`@joinery`, `@roof`, `@slab`…).
+ * The core's Layer section is the General row. What no layout places shows where it did, so no field or section is lost.
+ */
+const ownLayer = { rows: {}, replaces: ['layer'] };
+export const CLASS_PROPERTIES: PropertyLayoutDef[] = [
+  { classes: ['IfcDoor'], layout: doorLayout, ...ownLayer },
+  { classes: ['IfcWindow'], layout: windowLayout, ...ownLayer },
+  { classes: ['IfcRoof'], layout: roofLayout, ...ownLayer },
+  { classes: ['IfcSlab'], layout: slabLayout, ...ownLayer },
+];

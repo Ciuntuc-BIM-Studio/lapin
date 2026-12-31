@@ -7,7 +7,7 @@
 import type { NodeDto } from '../../engine/protocol';
 import { PROJECTIONS, type Projection } from '../core/textureProjection';
 
-export interface PartTextureMap { projection?: Projection; origin?: [number, number]; rotation?: number }
+export interface PartTextureMap { projection?: Projection; origin?: [number, number]; rotation?: number; followHatch?: boolean }
 
 /** The layer's own mapping as stored (nothing it does not set). */
 export function partTextureMap(node: NodeDto | undefined, key: string): PartTextureMap {
@@ -19,6 +19,7 @@ export function partTextureMap(node: NodeDto | undefined, key: string): PartText
   if (typeof o.projection === 'string' && (PROJECTIONS as string[]).includes(o.projection)) out.projection = o.projection as Projection;
   if (Array.isArray(o.origin) && o.origin.length >= 2 && o.origin.every((v) => typeof v === 'number')) out.origin = [o.origin[0] as number, o.origin[1] as number];
   if (typeof o.rotation === 'number') out.rotation = o.rotation;
+  if (typeof o.followHatch === 'boolean') out.followHatch = o.followHatch;
   return out;
 }
 

@@ -14,9 +14,10 @@ import { notify, useUi } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
 import type { NodeDto } from '../../engine/protocol';
 import { t, useLang } from '../../i18n';
-import { LengthField, NumberField } from '../../shell/cells';
+import { LengthField, SlopeField } from '../../shell/cells';
+import { slopeMark, slopeText } from '../../shell/slopeInput';
 import { mergeEdge, type Edge } from './roofEdges';
-import { lengthText } from '../../engine/unitsStore';
+import { lengthText, useStandards } from '../../engine/unitsStore';
 import { depthOf, lengthOf, MIN_SIZE, openingName, widthOf, type RoofOpeningProps } from './roofOpeningGrips';
 import { openCutout } from './roofCutout';
 import {
@@ -28,6 +29,7 @@ type Style = { id: string; label: string; family: string; shape: string; pitch: 
 
 export function RoofSection({ node }: { node: NodeDto }) {
   const info = useSession((s) => s.info);
+  const slopeUnit = useStandards((s) => s.slopeInput);
   useLang((s) => s.lang); // a style's option names its shape in the language chosen
   const styles = (info?.catalogs['architecture.roofStyles'] as unknown as Style[] | undefined) ?? [];
   // The project's own styles (decision 233) first.
@@ -68,9 +70,9 @@ export function RoofSection({ node }: { node: NodeDto }) {
             <option value="">No type</option>
             {roofTypes.map((rt) => <option key={rt.id} value={rt.id}>{rt.name}</option>)}
           </select>
-          <button type="button" className="icon" data-testid="roof-type-new" title="New roof type from this roof…" disabled={!node.editable} onClick={() => void newType()}><Plus size={14} /></button>
+          <button type="button" className="icon" data-testid="roof-type-new" title="New roof type from this roof…" aria-label="New roof type from this roof…" disabled={!node.editable} onClick={() => void newType()}><Plus size={14} /></button>
           {type?.type === 'IfcRoofType' && (
-            <button type="button" className="icon" data-testid="roof-type-save" title="Save this roof's build-up to its type: every roof of the type takes it" disabled={!node.editable}
+            <button type="button" className="icon" data-testid="roof-type-save" title="Save this roof's build-up to its type: every roof of the type takes it" aria-label="Save this roof's build-up to its type: every roof of the type takes it" disabled={!node.editable}
               onClick={() => void execute('architecture.updateRoofType', { id: type.id, roofId: node.id })}><Save size={14} /></button>
           )}
         </span>
@@ -85,11 +87,11 @@ export function RoofSection({ node }: { node: NodeDto }) {
           {userTemplates.length > 0 && <optgroup label={t('User templates')}>{userTemplates.map((tpl) => <option key={tpl.id} value={tpl.id}>{`${tpl.label} · ${t(tpl.shape)}${tpl.shape === 'barrel' ? '' : ` ${tpl.pitch}°`}`}</option>)}</optgroup>}
           {styles.map((s) => <option key={s.id} value={s.id}>{`${s.label} · ${t(s.shape)}${s.shape === 'barrel' ? '' : ` ${s.pitch}°`}`}</option>)}
         </select>
-        <button type="button" className="icon" title="Roof configurator…" disabled={!node.editable} onClick={() => useUi.setState({ dialog: 'roof', roofId: node.id })}><Settings2 size={14} /></button>
+        <button type="button" className="icon" title="Roof configurator…" aria-label="Roof configurator…" disabled={!node.editable} onClick={() => useUi.setState({ dialog: 'roof', roofId: node.id })}><Settings2 size={14} /></button>
         </span>
       </label>
       <table className="roof-edges with-arcs">
-        <thead><tr><th title="Edge">Edge</th><th title="Kind">Kind</th><th>°</th><th title="Overhang">Overhang</th><th title="Arc">Arc</th></tr></thead>
+        <thead><tr><th title="Edge">Edge</th><th title="Kind">Kind</th><th data-no-i18n>{slopeMark(slopeUnit)}</th><th title="Overhang">Overhang</th><th title="Arc">Arc</th></tr></thead>
         <tbody>
           {contour.map((p, i) => {
             const q = contour[(i + 1) % contour.length];
@@ -103,7 +105,7 @@ export function RoofSection({ node }: { node: NodeDto }) {
                     <option value="">auto</option><option value="eave">eave</option><option value="gable">gable</option><option value="halfhip">halfhip</option>
                   </select>
                 </td>
-                <td><NumberField value={e?.pitch} blank readOnly={!node.editable} placeholder={String(node.props.pitch ?? '')} onCommit={(v) => setEdge(i, { pitch: v ?? undefined })} /></td>
+                <td><SlopeField degrees={e?.pitch} blank noUnit readOnly={!node.editable} placeholder={String(node.props.pitch ?? '')} onCommit={(v) => setEdge(i, { pitch: v ?? undefined })} /></td>
                 <td><LengthField metres={e?.overhang} blank noUnit readOnly={!node.editable} onCommit={(v) => setEdge(i, { overhang: v ?? undefined })} /></td>
                 <td><LengthField metres={arcs[i] || null} blank noUnit readOnly={!node.editable} title="Arc rise (m off the chord; empty or 0 straight)" onCommit={(v) => void execute('architecture.setEdgeArc', { id: node.id, index: i, rise: v ?? 0 })} /></td>
               </tr>
@@ -115,12 +117,14 @@ export function RoofSection({ node }: { node: NodeDto }) {
       {(() => {
         const own = contour.map((_, i) => edges[i]?.pitch).map((v, i) => (typeof v === 'number' ? i + 1 : 0)).filter((i) => i > 0);
         if (node.props.shape === 'flat' || node.props.shape === 'barrel' || own.length === 0) return null;
-        const pitch = String(node.props.pitch ?? '');
+        // In the project's slope unit (forum topic 646): the phrase's ° becomes % when slopes are typed in percent.
+        const pitch = typeof node.props.pitch === 'number' ? slopeText(node.props.pitch, slopeUnit) : String(node.props.pitch ?? '');
+        const mark = slopeMark(slopeUnit) === '%' ? ' %' : '°';
         return (
           <p className="muted small" data-testid="roof-edge-pitches">
             {own.length === contour.length
-              ? t('Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.').replace('{0}', pitch)
-              : t('Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.').replace('{0}', own.join(', ')).replace('{1}', pitch)}
+              ? t('Every edge has its own pitch in the table: Pitch (eaves) {0}° is not used.').replace('{0}°', pitch + mark).replace('{0}', pitch)
+              : t('Edges with their own pitch: {0}; the others take Pitch (eaves) {1}°.').replace('{0}', own.join(', ')).replace('{1}°', pitch + mark).replace('{1}', pitch)}
           </p>
         );
       })()}
@@ -166,8 +170,8 @@ export function RoofSection({ node }: { node: NodeDto }) {
                 <td>{o.kind === 'dormer' ? <span className="muted small">dormer</span>
                   : o.kind === 'cutout' ? <LengthField metres={depthOf(o)} min={0.8} readOnly={!node.editable} title="Depth in plan, from the front line to the back wall" testId="roof-cutout-depth" onCommit={(v) => { if (v != null) void execute('architecture.updateRoofOpening', { roofId: node.id, id: o.id, depth: v }); }} />
                   : <LengthField metres={lengthOf(o)} min={MIN_SIZE} readOnly={!node.editable} title="Length up the slope" onCommit={(v) => { if (v != null) void execute('architecture.updateRoofOpening', { roofId: node.id, id: o.id, length: v }); }} />}</td>
-                <td>{o.kind === 'cutout' && <button type="button" className="icon mini" title="Roof cut-out settings…" data-testid="roof-cutout-settings" disabled={!node.editable} onClick={() => openCutout(node.id, o.id)}><Settings2 size={12} /></button>}
-                  <button type="button" className="icon mini" title="Remove" onClick={() => void execute('architecture.removeRoofOpening', { roofId: node.id, id: o.id })}>×</button></td>
+                <td>{o.kind === 'cutout' && <button type="button" className="icon mini" title="Roof cut-out settings…" aria-label="Roof cut-out settings…" data-testid="roof-cutout-settings" disabled={!node.editable} onClick={() => openCutout(node.id, o.id)}><Settings2 size={12} /></button>}
+                  <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => void execute('architecture.removeRoofOpening', { roofId: node.id, id: o.id })}>×</button></td>
               </tr>
             ))}
           </tbody>

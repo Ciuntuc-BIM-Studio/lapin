@@ -11,7 +11,7 @@ const part = (name: string, makes: boolean): PartReport => ({ file: `${name}.gsm
 /** The dialogs rendered with the preference as the storage had it when the modules loaded (a server render sees a store's first state). */
 async function load(on: boolean) {
   vi.resetModules();
-  vi.stubGlobal('localStorage', { getItem: (k: string) => (k === 'lapin.dialogFrame' ? JSON.stringify({ newFrame: on }) : null), setItem: () => undefined, removeItem: () => undefined });
+  vi.stubGlobal('localStorage', { getItem: (k: string) => (k === 'lapin.dialogFrame' ? JSON.stringify({ newFrame: on, chosen: true }) : null), setItem: () => undefined, removeItem: () => undefined });
   // A server render sees a store's first state, so the parts dialog's store answers with the report under test.
   vi.doMock('../modules/archicad/libraryParts', async (orig) => {
     const real = await orig<typeof import('../modules/archicad/libraryParts')>();

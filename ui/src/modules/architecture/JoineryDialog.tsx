@@ -235,7 +235,7 @@ export interface Preview { problem: string | null; boxes: { role: string; x0: nu
 export interface Stroke { pts: [number, number][]; weight: string; closed: boolean; dashed: boolean }
 export interface Drawing { strokes: Stroke[] }
 export interface Drawings { elevation: Drawing; exterior: Drawing; plan: Drawing; section: Drawing }
-export type Preview2 = Preview & { drawings?: Drawings | null; symbols?: { convention: string; hardware: boolean; windowSwing?: string };
+export type Preview2 = Preview & { drawings?: Drawings | null; symbols?: { convention: string; hardware: boolean; windowSwing?: string; windowPlan?: string };
   /** What the type is as the engine sees it (forum topic 34): a door when it has a leaf, a window when its sashes open and no leaf does. */
   kind?: 'door' | 'window';
   /** The glazing's build-up as read: its thickness (mm), panes, laminated or not. */
@@ -1293,6 +1293,10 @@ export function JoineryDialog() {
                   <option value="auto">Sash swings: dashed to the floor</option><option value="none">Sash swings: none</option>
                   <option value="dashed">Sash swings: all dashed</option><option value="solid">Sash swings: all solid</option>
                 </select>
+                <select className="mini-select" data-field="window-plan" title="How plans draw windows at scales smaller than 1:50, for the whole project" value={preview?.symbols?.windowPlan ?? 'auto'}
+                  onChange={(e) => void execute('architecture.joinerySymbols', { windowPlan: e.target.value }).then(() => setSpec({ ...spec }))}>
+                  <option value="auto">Windows in plan: simple under 1:50</option><option value="level">Windows in plan: by level of development</option>
+                </select>
               </div>
   );
   const notes = (
@@ -1595,7 +1599,7 @@ export function JoineryDialog() {
       <div className="dialog wide">
         <header className="dialog-head">
           <span className="panel-title">Doors and windows</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           {typeList}

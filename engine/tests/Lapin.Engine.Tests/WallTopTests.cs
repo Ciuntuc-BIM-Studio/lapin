@@ -105,8 +105,12 @@ public class WallTopTests
         Assert.Throws<CommandException>(() => f.Run("architecture.setWallTop", new JsonObject { ["ids"] = new JsonArray(w), ["top"] = ground }));
         Assert.Equal(WallTop.Above, f.Model.Get(w)!.Str(WallTop.Key));
         var low = Wall(f, ground, new JsonObject { ["top"] = first, ["topOffset"] = -0.1 });
-        // The first floor brought down to the ground floor's level: never a negative body, its own height, said so.
-        f.Run("storey.update", new JsonObject { ["id"] = first, ["elevation"] = 0.05 });
+        // The first floor brought down to the ground floor's level: refused, naming the wall (forum topic 404, decision 4983).
+        var ex = Assert.Throws<CommandException>(() => f.Run("storey.update", new JsonObject { ["id"] = first, ["elevation"] = 0.05 }));
+        Assert.Contains(f.Model.Get(low)!.Name, ex.Message);
+        Assert.Equal(2.9, Height(f, low), 9);
+        // Its base raised over its top: never a negative body, its own height, said so.
+        f.Run("element.update", new JsonObject { ["id"] = low, ["attrs"] = new JsonObject { ["baseOffset"] = 3.0 } });
         Assert.Equal(2.9, Height(f, low), 9);
         Assert.Contains(f.Session.Geometry(low)!.Diagnostics!, d => d.Contains("at or below its base", StringComparison.Ordinal));
     }

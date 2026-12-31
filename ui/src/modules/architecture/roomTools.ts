@@ -10,6 +10,8 @@ import { openPulldown } from '../../shell/pulldown';
 import { arcAlias, chainTool } from '../core/chainTool';
 import type { ToolContext, Vec2 } from '../../platform/module';
 import { EllipseShapeBar, toggleOutlineArcs } from '../../viewport/outlineShape';
+import { RoomBar } from './RoomBar';
+import { chosenRegion, regionArg } from '../core/regionScope';
 
 /**
  * A room the next Room or Room by outline gives its outline to instead of
@@ -23,14 +25,19 @@ function target(): string | null {
   return id && useUi.getState().selected.includes(id) ? id : null;
 }
 
-/** A room: a click inside the walls, curtain walls or columns that enclose it; its outline follows them. */
+/**
+ * A room: a click inside the walls, curtain walls or columns that enclose it; its outline follows them. On a plan with regions its
+ * bar keeps it to one (Within region, forum topic 635, decision 4781): the room is found as the region draws it (the other level it
+ * shows, at its cut) and only inside its outline; Fill the region places one in every closed space of it.
+ */
 export const room: ToolDef = {
   id: 'architecture.room', label: 'Room', icon: RoomIcon, shortcut: 'RM',
   gesture: { kind: 'point' },
+  options: RoomBar,
   complete: async ({ points: [p] }, ctx) => {
     const id = target();
     if (id) await ctx.execute('architecture.updateRoom', { id, x: p.x, y: p.y });
-    else await ctx.execute('architecture.addRoom', { storeyId: ctx.storeyId, x: p.x, y: p.y });
+    else await ctx.execute('architecture.addRoom', { storeyId: ctx.storeyId, x: p.x, y: p.y, ...regionArg(chosenRegion(ctx.viewId)) });
   },
 };
 

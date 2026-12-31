@@ -74,21 +74,21 @@ function Toolbar({ graphs }: { graphs: { id: string; name: string }[] }) {
         {graphs.length === 0 && <option value="">No graphs</option>}
         {graphs.map((g) => <option key={g.id} value={g.id} data-no-i18n>{g.name}</option>)}
       </select>
-      <button type="button" className="icon" title="New graph" data-action="graph-new" onClick={() => void newGraph()}><Plus size={14} /></button>
+      <button type="button" className="icon" title="New graph" aria-label="New graph" data-action="graph-new" onClick={() => void newGraph()}><Plus size={14} /></button>
       <ExampleMenu />
       {current && (
         <>
           <input className="graphs-name" value={name} onChange={(e) => setName(e.target.value)} data-field="graph-name" title="The graph's name"
             onBlur={() => { if (name.trim() && name !== current.name) void renameGraph(name); else setName(current.name); }}
             onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
-          <button type="button" className="icon" title="Delete graph" data-action="graph-delete" onClick={() => void deleteGraph()}><Trash2 size={14} /></button>
+          <button type="button" className="icon" title="Delete graph" aria-label="Delete graph" data-action="graph-delete" onClick={() => void deleteGraph()}><Trash2 size={14} /></button>
           <span className="grow" />
           <span className={`graphs-status small ${errors ? 'error-text' : 'muted'}`} data-field="graph-status">
             {busy ? 'Evaluating…' : errors ? <><span data-no-i18n>{errors}</span> <span>failed</span></> : result ? <span data-no-i18n>{result.ms} ms</span> : ''}
           </span>
-          <button type="button" className="icon" title="Open the graph's palette: its inputs as fields, Bake without the canvas" data-action="graph-palette" onClick={() => togglePalette(current.id)}>
+          <button type="button" className="icon" title="Open the graph's palette: its inputs as fields, Bake without the canvas" aria-label="Open the graph's palette: its inputs as fields, Bake without the canvas" data-action="graph-palette" onClick={() => togglePalette(current.id)}>
             <PanelsTopLeft size={14} /></button>
-          <button type="button" className={`icon${preview ? ' on' : ''}`} title={preview ? 'Hide the preview' : 'Show the preview in the views'} data-action="graph-preview" onClick={() => setPreview(!preview)}>
+          <button type="button" className={`icon${preview ? ' on' : ''}`} title={preview ? 'Hide the preview' : 'Show the preview in the views'} aria-label={preview ? 'Hide the preview' : 'Show the preview in the views'} data-action="graph-preview" onClick={() => setPreview(!preview)}>
             {preview ? <Eye size={14} /> : <EyeOff size={14} />}
           </button>
           <button type="button" className="primary" data-action="graph-bake" title="Make what the graph previews, in one undo step" onClick={() => void bake()}><Flame size={14} /> Bake</button>
@@ -321,11 +321,11 @@ function Editor() {
           </g>
         </svg>
         {selected.size > 0 && (
-          <button type="button" className="icon graphs-collapse" title="Collapse the selected nodes into one group (G)" data-action="graph-collapse"
+          <button type="button" className="icon graphs-collapse" title="Collapse the selected nodes into one group (G)" aria-label="Collapse the selected nodes into one group (G)" data-action="graph-collapse"
             onPointerDown={(e) => e.stopPropagation()} onClick={collapseSelected}><Group size={14} /></button>
         )}
         {graph.nodes.length > 0 && (
-          <button type="button" className="icon graphs-fit" title="Fit the graph in the canvas (F)" data-action="graph-fit"
+          <button type="button" className="icon graphs-fit" title="Fit the graph in the canvas (F)" aria-label="Fit the graph in the canvas (F)" data-action="graph-fit"
             onPointerDown={(e) => e.stopPropagation()} onClick={fit}><Maximize2 size={14} /></button>
         )}
         {graph.nodes.length === 0 && !search && <div className="graphs-hint muted">Double-click to add a node.</div>}

@@ -192,8 +192,10 @@ public class RebarAnchorTests
         f.Run("rebar.update", new JsonObject { ["id"] = bar, ["cover"] = 0.05 });
         Assert.Equal(0.05, (double)Describe()["cover"]!, 9);
         Assert.Equal("own", (string?)Describe()["coverSource"]);
+        // The anchors stand for the formwork (GitHub #382): the origin's stays where the 33 mm put it, the bar 50 mm inside it.
         var anchors = (JsonArray)Describe()["anchors"]!;
-        Assert.Equal(0.95, (double)anchors[0]!["at"]![0]!, 9);
+        Assert.Equal(0.967, (double)anchors[0]!["at"]![0]!, 9);
+        Assert.Equal(1.017, Rebars.At(f.Model.Get(bar)!).X, 9);
         f.Run("rebar.update", new JsonObject { ["id"] = bar, ["cover"] = null });
         Assert.Equal("host", (string?)Describe()["coverSource"]);
         Assert.Throws<CommandException>(() => f.Run("rebar.update", new JsonObject { ["id"] = bar, ["cover"] = 0.5 }));
@@ -211,5 +213,43 @@ public class RebarAnchorTests
         Assert.Equal(2, anchors.Count);
         Assert.Equal(RebarAnchors.End, (string?)anchors[1]!["key"]);
         Assert.Equal(3.03, (double)anchors[1]!["at"]![0]!, 9);
+    }
+
+    [Fact]
+    public void A_cover_changed_keeps_the_anchors_on_the_formwork_and_brings_the_legs_in()
+    {
+        // GitHub #382: the C of #306 (a U turned −90°), a = 0.35 and b = 0.5, laid with a 30 mm cover; its cover typed as 45 mm.
+        // Its three anchors stand for the formwork's corner and faces: they stay, and the bar comes 15 mm in from each face, so
+        // the back (a) is 30 mm shorter and so are the legs (b), the bar's corner moving 15 mm in both ways.
+        var f = F();
+        var view = Section(f);
+        var bar = Shaped(f, view, "U", new Vec2(0.03, 0.38), 0.35, 0.5, rotation: -90);
+        var e0 = f.Model.Get(bar)!;
+        var before = RebarAnchors.Anchors(Rebars.SpecOf(e0), Rebars.At(e0), 0.03);
+        Assert.Equal(3, before.Count);
+        f.Run("rebar.update", new JsonObject { ["id"] = bar, ["cover"] = 0.045 });
+        var e = f.Model.Get(bar)!;
+        var s = Rebars.SpecOf(e);
+        Assert.Equal(0.32, s["a"], 6);
+        Assert.Equal(0.47, s["b"], 6);
+        Assert.Equal(0.045, Rebars.At(e).X, 6);
+        Assert.Equal(0.365, Rebars.At(e).Y, 6);
+        var after = RebarAnchors.Anchors(s, Rebars.At(e), 0.045);
+        foreach (var a in before)
+        {
+            var b = after.Single(x => x.Key == a.Key);
+            Assert.Equal(a.At.X, b.At.X, 6);
+            Assert.Equal(a.At.Y, b.At.Y, 6);
+        }
+        // One undo step gives the bar and its cover back.
+        f.Session.Undo();
+        Assert.Equal(0.35, Rebars.SpecOf(f.Model.Get(bar)!)["a"], 9);
+        Assert.Equal(0.03, f.Model.Get(bar)!.Num("cover"), 9);
+        // Back to the project's cover (25 mm): the bar goes 5 mm out again, the anchors still where they were.
+        f.Run("rebar.update", new JsonObject { ["id"] = bar, ["cover"] = null });
+        var s2 = Rebars.SpecOf(f.Model.Get(bar)!);
+        var c2 = RebarAnchors.CoverOf(f.Model, f.Model.Get(bar)!, RebarSettings.Of(f.Model)).Cover;
+        Assert.Equal(0.35 + 2 * (0.03 - c2), s2["a"], 6);
+        Assert.Equal(0.5 + 2 * (0.03 - c2), s2["b"], 6);
     }
 }

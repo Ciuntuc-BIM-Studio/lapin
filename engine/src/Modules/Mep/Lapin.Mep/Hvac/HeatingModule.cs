@@ -22,6 +22,7 @@ public static class HeatingModule
     public static void Register(IModuleRegistry r)
     {
         // {systemId?} → every heating system's pipes, emitters, pump and source.
+        // catalogue description: Every heating system's pipes, emitters, pump and source: {systemId?}. Nothing changes (the interface asks per element: mep.heatingOf).
         r.Query("heating", (q, a) =>
         {
             var systems = (string?)a["systemId"] is { } sid ? [HeatingSystem(q.Model, sid)] : Systems.All(q.Model).Where(s => Systems.Service(s) == Services.Heating).ToList();
@@ -29,6 +30,7 @@ public static class HeatingModule
             return new JsonArray([.. systems.Select(s => (JsonNode)HeatingCalc.Json(HeatingCalc.Of(q, s, rooms)))]);
         });
         // {} → every room's heat loss and its emitters' output.
+        // catalogue description: Every room's heat loss and its emitters' output, in one answer. Nothing changes.
         r.Query("heatLoss", (q, _) => new JsonArray([.. HeatingCalc.Rooms(q).Select(x => (JsonNode)HeatingCalc.Json(x))]));
         // {id} → what the calculation says of a pipe, an emitter, the source or a room; null when nothing.
         r.Query("heatingOf", (q, a) => HeatingCalc.OfElement(q, (string?)a["id"] ?? ""));

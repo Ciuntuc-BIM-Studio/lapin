@@ -8,10 +8,10 @@ namespace Lapin.Engine.Tests;
 /// Gmainer, EUR 26566), §3.2.2.4 "Column B2", printed pages 75-83: the 500 mm square, 4 m high internal column of the flat
 /// slab building, C30/37, B500, NEd = 4384 kN and MEd = 42 kN·m (the book's chapter 2 loads), bars 46 mm from the face.
 /// The book takes the column's effective height from the relative flexibilities of its end springs (eq. 3.32, Table 3.2.1,
-/// pages 76-79) and gets l0 = 3.1 m; Lapin has no such rule yet (the buckling length of a concrete column is k·L, the user's
-/// k, or αcr's; GitHub #273), so this class gives the column the book's l0 and checks what follows from it. The book's own arithmetic has
-/// slips that these tests name where they matter: λ = 22.5 where 3.46 × 3.1/0.5 is 21.45, e_i taken over 4 m instead of l0, and
-/// e2 worked with l0 = 3.2 m and 0.25 d where eq. 3.38 has 0.45 d.
+/// pages 76-79) and gets l0 = 3.1 m (<see cref="EffectiveLengthTests"/> derives it from the model), so this class gives the
+/// column the book's l0 and checks what follows from it. The book's own arithmetic has slips that these tests name where they
+/// matter: λ = 22.5 where 3.46 × 3.1/0.5 is 21.45, e_i taken over 4 m instead of l0, and e2 worked with l0 = 3.2 m and 0.25 d
+/// where eq. 3.38 has 0.45 d.
 /// </summary>
 public class Ec2WorkedExamplesJrcColumnB2Tests
 {

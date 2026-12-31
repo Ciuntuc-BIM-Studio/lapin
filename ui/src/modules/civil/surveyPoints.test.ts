@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lowestElevation, surveyPoints } from './surveyPoints';
+import { hasSpacedDecimalComma, lowestElevation, surveyPoints } from './surveyPoints';
 
 /** Terrain from points (in-app report #378): the points read as the engine reads them (CivilTests, the same cases). */
 describe('survey points', () => {
@@ -25,5 +25,19 @@ describe('survey points', () => {
     expect(lowestElevation(surveyPoints('0 0 -3.5\n1 0 -2\n0 1 -1'))).toBe(-4);
     expect(lowestElevation([])).toBeNull();
     expect(surveyPoints('nothing here\n1 2')).toEqual([]);
+  });
+});
+
+describe('a decimal comma between spaces', () => {
+  it('is flagged, since it is read as two numbers', () => {
+    expect(hasSpacedDecimalComma('0 0 100,50')).toBe(true);
+    expect(surveyPoints('0 0 100,50')).toHaveLength(1);
+  });
+  it('is not flagged with ; or a tab, a point, or plain comma separators', () => {
+    expect(hasSpacedDecimalComma('0;0;100,50')).toBe(false);
+    expect(hasSpacedDecimalComma('0\t0\t100,50')).toBe(false);
+    expect(hasSpacedDecimalComma('0 0 100.5')).toBe(false);
+    expect(hasSpacedDecimalComma('1,2,3')).toBe(false);
+    expect(hasSpacedDecimalComma('# 0 0 1,5')).toBe(false);
   });
 });

@@ -96,6 +96,18 @@ describe('the Classic menus: what they are made of', () => {
     expect(walk(viewer.find((m) => m.id === 'file')!.entries).map((l) => l.id)).not.toContain('file.new');
   }, 120_000);
 
+  it('puts the Render tab under View as a Render submenu, its shortcuts taken there once (forum topic 660)', async () => {
+    const { ribbonTabs } = await import('../platform/modules');
+    const menus = buildClassicMenus('host', ribbonTabs());
+    const view = menus.find((m) => m.id === 'view')!;
+    const render = view.entries.filter(isItem).find((i) => i.id === 'sub:render')!;
+    expect(render).toBeTruthy();
+    const ids = walk(itemsOf(render)).map((l) => l.id);
+    // Materials stays in Options → Settings, where Manage's Settings group puts it first.
+    expect(ids).toEqual(expect.arrayContaining(['view.camera', 'view.saveView3d', 'view.sun', 'view.render', 'view.renderSettings', 'view.renderMovie', 'view.renderQueue', 'view.displayQuality']));
+    expect(menus.find((m) => m.id === 'design')!.entries.filter(isItem).map((i) => i.id)).not.toContain('sub:render');
+  }, 120_000);
+
   it('names the ribbon groups it takes whole, so a rename fails here', async () => {
     const { ribbonTabs } = await import('../platform/modules');
     const view = ribbonTabs().find((t) => t.id === 'view')!;

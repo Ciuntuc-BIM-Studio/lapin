@@ -35,7 +35,7 @@ Blocking: a title block without a number, a title or who drew it; a view without
 
 ![Issue: the sheets, the revision, the status, the checks](shots/cde-issue.webp)
 
-1. Give the issue a name, its **revision** (`P01`, `P02`… while preliminary, `C01`… once contractual; the next one is proposed from the last issue), its **status** (`S0`–`S7`, `A1`–`A9`, `B1`–`B9`, `CR`) and the **container**.
+1. Give the issue a name, its **revision** (`P01`, `P02`… while preliminary, `C01`… once contractual; the next one is proposed from the last issue), or a code from the issue's date: `{revision.date:yyMMdd}` writes `261230` and the next issue is offered the same field; letters, digits, dots and dashes, up to 24 characters; the same code on the same day is refused as already issued), its **status** (`S0`–`S7`, `A1`–`A9`, `B1`–`B9`, `CR`) and the **container**.
    - **Issue as**: when the sheets, documents and model you tick are those an earlier issue sent, the issue is proposed as a **New revision of issue #n** — the same number, its name, and the revision after its last (`P01` → `P02`; the first contractual one is `C01`), as ISO 19650 revises a document. **New issue** stays a choice, and any earlier issue can be picked. A new revision must come after the issue's last revision. On a CDE server the revision goes with the issue's number and identity, so the server keeps its earlier Published revision under **Archived** (see [Working on a CDE server](cde-server.md)).
 
    ![Issue as: the same sheet again, a new revision of issue 1](shots/cde-reissue.webp)

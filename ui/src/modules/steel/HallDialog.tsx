@@ -232,7 +232,7 @@ export function HallDialog() {
       <div className="dialog wide roof-dialog" data-dialog="steel-hall" data-i18n-ctx="hall">
         <header className="dialog-head">
           <span className="panel-title">Portal frame hall {node && <span className="muted small" data-no-i18n>· {node.name}</span>}</span>
-          <button type="button" className="icon" onClick={async () => { if (!dirty || await confirmAction(t('Close without applying the changes?'))) close(); }} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={async () => { if (!dirty || await confirmAction(t('Close without applying the changes?'))) close(); }} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <div className="type-list roof-styles">
@@ -242,8 +242,8 @@ export function HallDialog() {
             {own.map((s) => (
               <div key={s.id} className="row roof-own">
                 <button type="button" className={`tree-item grow${current === s.id ? ' on' : ''}`} onClick={() => pickStyle(s.id)}><span className="grow" data-no-i18n>{s.label}</span></button>
-                <button type="button" className="icon mini" title="Rename" onClick={async () => { const n = await promptText(t('Name of the hall style'), s.label); if (n?.trim()) void execute('steel.renameHallStyle', { styleId: s.id, name: n }); }}><Pencil size={12} /></button>
-                <button type="button" className="icon mini" title="Delete the style (its halls keep how they are)" onClick={async () => { if (await confirmAction(t('Delete this hall style? Its halls keep how they are.'))) void execute('steel.deleteHallStyle', { styleId: s.id }); }}><Trash2 size={12} /></button>
+                <button type="button" className="icon mini" title="Rename" aria-label="Rename" onClick={async () => { const n = await promptText(t('Name of the hall style'), s.label); if (n?.trim()) void execute('steel.renameHallStyle', { styleId: s.id, name: n }); }}><Pencil size={12} /></button>
+                <button type="button" className="icon mini" title="Delete the style (its halls keep how they are)" aria-label="Delete the style (its halls keep how they are)" onClick={async () => { if (await confirmAction(t('Delete this hall style? Its halls keep how they are.'))) void execute('steel.deleteHallStyle', { styleId: s.id }); }}><Trash2 size={12} /></button>
               </div>
             ))}
             <p className="eyebrow">Catalogue</p>

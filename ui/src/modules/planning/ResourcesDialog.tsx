@@ -38,7 +38,7 @@ export function ResourcesDialog() {
       <div className="dialog res-dialog" data-testid="resources-dialog">
         <header className="dialog-head">
           <span className="panel-title">Resources</span>
-          <button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">
           <table className="standards-table">
@@ -56,12 +56,12 @@ export function ResourcesDialog() {
                   <td className="small">
                     {r.assign.map((a) => (
                       <span key={a.task} className="res-chip" data-no-i18n>{a.name} ×{a.units}{a.hold ? ` +${a.hold}d` : ''}
-                        <button type="button" className="icon mini" title="Take off the task" onClick={() => void execute('planning.assignResource', { resource: r.id, tasks: [a.task], units: 0 })}><X size={10} /></button>
+                        <button type="button" className="icon mini" title="Take off the task" aria-label="Take off the task" onClick={() => void execute('planning.assignResource', { resource: r.id, tasks: [a.task], units: 0 })}><X size={10} /></button>
                       </span>
                     ))}
                     <button type="button" className="btn small" data-testid="resource-assign" onClick={() => void assign(r)} title="Put it on the tasks selected in the Gantt, with the units below">+ selected tasks</button>
                   </td>
-                  <td className="row-tools"><button type="button" className="icon mini" title="Delete" onClick={() => void execute('element.delete', { ids: [r.id] })}><Trash2 size={12} /></button></td>
+                  <td className="row-tools"><button type="button" className="icon mini" title="Delete" aria-label="Delete" onClick={() => void execute('element.delete', { ids: [r.id] })}><Trash2 size={12} /></button></td>
                 </tr>
               ))}
               {data.resources.length === 0 && <tr><td colSpan={9} className="muted">No resources yet: add a crew, a machine or the formwork sets.</td></tr>}

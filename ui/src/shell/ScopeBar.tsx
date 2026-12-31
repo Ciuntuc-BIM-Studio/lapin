@@ -7,6 +7,7 @@ import { halftoneOf, scopeOpacity } from '../app/halftone';
 import { setLooks, type Look } from '../platform/looks';
 import { exitScope, useScope } from '../platform/scope';
 import { useCad } from '../viewport/cad/session';
+import { Docked } from './OverlayDock';
 
 export function ScopeBar() {
   const scope = useScope((s) => s.scope);
@@ -31,13 +32,15 @@ export function ScopeBar() {
     return () => window.removeEventListener('keydown', onKey, true);
   }, [scope]);
   if (!scope) return null;
-  if (scope.head) return <scope.head />;
+  if (scope.head) return <Docked at="tc" order={1}><scope.head /></Docked>;
   return (
-    <div className="scope-bar" role="status">
+    <Docked at="tc" order={1}>
+    <div className="scope-bar" data-overlay="scope-bar" role="status">
       {/* Each word its own text, so the interface's language takes it; capitals by the style. */}
       <span className="scope-what"><span>Editing</span>{scope.kind && <><span>{scope.kind}</span><span>·</span></>}<span data-no-i18n>{scope.label}</span></span>
       {scope.bar && <scope.bar />}
       <button type="button" onClick={() => void exitScope()} title="Leave the edit mode (Esc)">Done</button>
     </div>
+    </Docked>
   );
 }

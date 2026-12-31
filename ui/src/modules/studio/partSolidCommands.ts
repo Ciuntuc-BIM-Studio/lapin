@@ -7,6 +7,7 @@
  */
 
 import { notify, useUi } from '../../app/store';
+import { t as tr } from '../../i18n';
 import { execute, query, useSession } from '../../engine/session';
 import { formatLength, lengthText, unitName } from '../../engine/unitsStore';
 import { cadLog, type Step } from '../../viewport/cad/session';
@@ -17,6 +18,8 @@ import {
   type BodyModeWord, type EdgeClick, type EdgeSweepPlacing, type SolidPlace,
 } from './solidPlace';
 import { beginEdgePick, edgeSeg, endEdgePick, useEdgePick } from './edgePick3d';
+import { regionsStep } from './extrudeRegions';
+import { clearRegionPicks, regionPickArgs, type RegionMode, type RegionPick } from './regionPicks';
 
 type PartPlace = Extract<SolidPlace, { kind: 'part' }>;
 
@@ -40,10 +43,11 @@ function modeKeywords(set: (m: BodyModeWord) => void, next: () => Step): Record<
  * The first step of a command in the part: a profile picked on the open sketch, or (none open) one of the part's sketches by its
  * keyword; `then` takes the picked draft's id or the sketch's id.
  */
-async function firstProfile(place: PartPlace, what: string, mode: { get: () => BodyModeWord; set: (m: BodyModeWord) => void }, then: (o: { profileId?: string; sketchId?: string }) => Step | null | Promise<Step | null>): Promise<Step | null> {
+async function firstProfile(place: PartPlace, what: string, mode: { get: () => BodyModeWord; set: (m: BodyModeWord) => void }, then: (o: { profileId?: string; sketchId?: string }) => Step | null | Promise<Step | null>, regions?: (back: () => Step) => Step): Promise<Step | null> {
   if (place.boardViewId) {
     const pick = (): Step => ({
-      prompt: `Pick the closed ${what} on the part's sketch [${modePrompt(mode.get())}]`, want: 'pick', keywords: modeKeywords(mode.set, pick),
+      prompt: `Pick the closed ${what} on the part's sketch [${modePrompt(mode.get())}${regions ? '; REgions' : ''}]`, want: 'pick',
+      keywords: { ...modeKeywords(mode.set, pick), ...(regions ? { RE: () => regions(pick) } : {}) },
       pick: (hit) => then({ profileId: hit.id }),
     });
     return pick();
@@ -77,6 +81,35 @@ export function extrudeInPart(place: PartPlace): Promise<Step | null> {
       value: (d) => run(d), enter: () => run(1),
     });
     return depth();
+  }, (back) => regionsStep({ target: null, back, part: { viewId: place.boardViewId! } }));
+}
+
+/** What the command line says when bodies were made from regions. */
+function madeBodies(r: unknown): null {
+  const n = ((r as { bodies?: string[] } | null)?.bodies ?? []).length;
+  if (n) cadLog(n > 1 ? tr('Added to the part as {n} bodies.').replace('{n}', String(n)) : 'Added to the part as a body.');
+  return null;
+}
+
+/** REVOLVE's Regions in the part (stage R2): the regions picked, then the axis (a line of the sketch, or U/V) and the angle. */
+function revolveRegions(place: PartPlace, back: () => Step): Step {
+  return regionsStep({
+    target: null, back,
+    part: { viewId: place.boardViewId! },
+    then: (picks: RegionPick[], first: RegionMode, keys: Record<string, RegionMode>, labels: string) => {
+        let mode = first;
+        const words = (next: () => Step) => Object.fromEntries(Object.entries(keys).map(([k, v]) => [k, () => { mode = v; return next(); }]));
+        const angle = (axis: { axisId?: string; axis?: string }): Step => {
+          const run = (a: number) => { clearRegionPicks(); return execute('studio.revolve', { regions: regionPickArgs(picks), ...axis, angle: a, mode }).then(madeBodies); };
+          return { prompt: 'Angle (degrees) <360>', want: 'none', scalar: (a) => run(a), enter: () => run(360), escape: () => clearRegionPicks() };
+        };
+        const axis = (): Step => ({
+          prompt: `Pick the axis (a line of the sketch) [U/V: the sketch's own axes; ${labels}: ${Object.keys(keys).join('/')}]`,
+          want: 'pick', keywords: { U: () => angle({ axis: 'u' }), V: () => angle({ axis: 'v' }), ...words(axis) },
+          pick: (hit) => angle({ axisId: hit.id }), escape: () => clearRegionPicks(),
+        });
+        return axis();
+    },
   });
 }
 
@@ -93,36 +126,42 @@ export function revolveInPart(place: PartPlace): Promise<Step | null> {
     return src.profileId
       ? { prompt: 'Pick the axis (a line of the sketch) [U/V: the sketch\'s own axes]', want: 'pick', keywords: own, pick: (hit) => angle({ axisId: hit.id }) }
       : { prompt: 'The axis: the sketch\'s own [U/V] <V>', want: 'none', keywords: own, enter: () => angle({ axis: 'v' }) };
-  });
+  }, (back) => revolveRegions(place, back));
 }
 
 /** SWEEP in the Parts editor: the profile, then the path (a line of the same sketch, or another sketch of the part). */
 export function sweepInPart(place: PartPlace): Promise<Step | null> {
   let mode: BodyModeWord = 'new';
   const m = { get: () => mode, set: (x: BodyModeWord) => { mode = x; } };
-  return firstProfile(place, 'profile', m, async (src) => {
-    const run = (path: { pathId?: string; pathSketchId?: string }) => execute('studio.sweep', placeArgs(place, { profileId: src.profileId, ...path }, { mode, sketchId: src.sketchId })).then(made);
+  const sweep = async (src: { profileId?: string; sketchId?: string; regions?: RegionPick[] }): Promise<Step | null> => {
+    const run = (path: { pathId?: string; pathSketchId?: string }) => {
+      clearRegionPicks();
+      return execute('studio.sweep', placeArgs(place, { profileId: src.profileId, ...(src.regions ? { regions: regionPickArgs(src.regions) } : {}), ...path }, { mode, sketchId: src.sketchId })).then(src.regions ? madeBodies : made);
+    };
     const sketches = ownSketches(await tree(place.partId));
     const others = sketchKeywords(sketches, src.sketchId ? [src.sketchId] : []);
     const keywords = Object.fromEntries(Object.entries(others).map(([w, id]) => [w, () => run({ pathSketchId: id })]));
-    return src.profileId
-      ? { prompt: `Pick the path (a line of the sketch), or another sketch of the part [${sketchList(sketches, others)}]`, want: 'pick', keywords, pick: (hit) => run({ pathId: hit.id }) }
+    return src.profileId || src.regions
+      ? { prompt: `Pick the path (a line of the sketch), or another sketch of the part [${sketchList(sketches, others)}]`, want: 'pick', keywords, pick: (hit) => run({ pathId: hit.id }), escape: () => clearRegionPicks() }
       : { prompt: `The sketch the path is drawn on [${sketchList(sketches, others)}]`, want: 'none', keywords };
-  });
+  };
+  // REgions (stage R4): the regions picked on the open sketch, swept together along the path.
+  return firstProfile(place, 'profile', m, sweep, (back) => regionsStep({ target: null, back, part: { viewId: place.boardViewId! }, then: (picks) => sweep({ regions: picks }) }));
 }
 
 /** LOFT in the Parts editor: the first profile, then the part's other sketches it goes through, in order; Enter lofts, Smooth on a curve. */
 export function loftInPart(place: PartPlace): Promise<Step | null> {
   let mode: BodyModeWord = 'new';
   const m = { get: () => mode, set: (x: BodyModeWord) => { mode = x; } };
-  return firstProfile(place, 'first profile', m, async (src) => {
+  const loft = async (src: { profileId?: string; sketchId?: string; regions?: RegionPick[] }): Promise<Step | null> => {
     const sketches = ownSketches(await tree(place.partId));
     const through: string[] = [];
     // How the profiles are lined up: none chosen, corner to corner when every profile has as many corners (decision 4354).
     let match: 'index' | 'length' | null = null;
     const run = (smooth: boolean) => {
       if (!through.length) { cadLog('Name another sketch of the part at least: the loft goes through them in order.'); return next(); }
-      return execute('studio.loft', placeArgs(place, { profileId: src.profileId, profileSketchIds: through, ...(smooth ? { smooth: true } : {}), ...(match ? { match } : {}) }, { mode, sketchId: src.sketchId })).then(made);
+      clearRegionPicks();
+      return execute('studio.loft', placeArgs(place, { profileId: src.profileId, ...(src.regions ? { regions: regionPickArgs(src.regions) } : {}), profileSketchIds: through, ...(smooth ? { smooth: true } : {}), ...(match ? { match } : {}) }, { mode, sketchId: src.sketchId })).then(src.regions ? madeBodies : made);
     };
     const next = (): Step => {
       const words = sketchKeywords(sketches, [...(src.sketchId ? [src.sketchId] : []), ...through]);
@@ -130,10 +169,13 @@ export function loftInPart(place: PartPlace): Promise<Step | null> {
         prompt: `Through the sketch [${sketchList(sketches, words)}${through.length ? `; ${through.length} so far` : ''}; Smooth; CORNERS${match === 'index' ? ' ✓' : ''}; BYLENGTH${match === 'length' ? ' ✓' : ''}] <loft>`, want: 'none',
         keywords: { ...Object.fromEntries(Object.entries(words).map(([w, id]) => [w, () => { through.push(id); return next(); }])), SMOOTH: () => run(true), SM: () => run(true), CORNERS: () => { match = match === 'index' ? null : 'index'; return next(); }, BYLENGTH: () => { match = match === 'length' ? null : 'length'; return next(); } },
         enter: () => run(false),
+        escape: () => clearRegionPicks(),
       };
     };
     return next();
-  });
+  };
+  // REgions (stage R4): neighbouring regions of the open sketch merged into the loft's first profile.
+  return firstProfile(place, 'first profile', m, loft, (back) => regionsStep({ target: null, back, part: { viewId: place.boardViewId! }, then: (picks) => loft({ regions: picks }) }));
 }
 
 /**

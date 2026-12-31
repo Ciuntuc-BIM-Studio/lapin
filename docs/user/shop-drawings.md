@@ -18,6 +18,10 @@ The drawing is always **live**. The views are views of the model like any other,
 
 Select **one** element, then right-click it and choose **Make drawing…**, or click **Shop drawing** in the **Annotate** tab. If nothing is selected, or more than one element, Lapin asks you to select a single one.
 
+Right-click an element and choose **Element views…** for one view of it alone: the views it has are listed first by their names (one chosen opens), then the ones it can have (its front, back, top, bottom, left or right, a section across, along or horizontal, a section across at a station, its iso, and a module's own: a hall's frame elevation or anchor plan, a roof's unfolded covering); one chosen is made, one step to undo, and opened, the iso in 3D.
+
+![Element views…: the views an element has, then those it can have](shots/element-views-ask.webp)
+
 ![The Make drawing dialog: the part with a check box on each face, the sections, the choices and the live sheet](shots/shop-drawing-dialog.webp)
 
 On the left is the element itself, drawn by the engine in iso with its axes: **X** red, **Y** green, **Z** blue. Each of its six faces has a check box: **Front**, **Back**, **Top**, **Bottom**, **Left** and **Right**. Tick a face to put the view of that face on the sheet. The **Iso** box adds the iso view.
@@ -64,9 +68,15 @@ A steel member (a member, or a steel beam or column) is drawn by the **Steel mem
 
 Choose **Dimensions → Features (holes, notches)** for any element; the plain **Overall** gives the length and the height only. A plate's holes and a Studio part's are found from its body.
 
-Holes are drilled in a run with the command `steel.addHoles` (station, count, pitch, diameter, through the web or a flange), from Python or the assistant; an SDNF file's holes come in with their members.
+To drill holes, select a steel member and, under **Holes** on the **Data / Info** tab of its Properties, click **Holes…**: say where the first one is (**From the start**), how many (**Holes**), the **Spacing between holes**, the **Diameter**, which face they go through (**Through**: the web or a flange) and how far **Off the middle** they are. **Drilled** counts the member's holes, and **Remove holes** takes them all away. Each run of holes is one undo step. An SDNF file's holes come in with their members, and Python or the assistant can drill them too.
 
-The dimensions are worked out every time the view is drawn, so they follow the member: drill a hole elsewhere, lengthen it, and the sheet says so. A string you move stays where you put it as the member changes (`drawing.moveDimension`).
+![Holes…: where the first hole is, how many, their spacing, diameter and face](shots/steel-holes-ask.webp)
+
+![The member's Holes in its Properties: how many are drilled, Holes… and Remove holes](shots/steel-holes-properties.webp)
+
+The dimensions are worked out every time the view is drawn, so they follow the member: drill a hole elsewhere, lengthen it, and the sheet says so. Drag a string off its place on the view (it lights up under the pointer) and it stays where you put it as the member changes; right-click a moved string and choose **Dimension back in its place** to return it. Each move is one undo step.
+
+![The hole chain dragged down on the front view; it keeps its place as the member changes](shots/shop-drawing-dim-moved.webp)
 
 ## Marks: identical parts
 
@@ -79,11 +89,11 @@ Marks do not move once given, like the parts' ids:
 - a new kind of part takes the next number of its prefix (the biggest parts first);
 - a part you edit keeps its mark when it was the only one of it; when the mark has other parts, the edited one takes a new mark and the others keep theirs;
 - once a part's sheet has gone out in an issue, its mark is **frozen**: an edited part takes a new mark;
-- a mark whose parts were all deleted stays free until you renumber (the command `marks.renumber`, which only the host of a shared session can run).
+- a mark whose parts were all deleted stays free until you renumber: **Annotate → Renumber parts** numbers the marks again from 1, keeping the frozen ones and dropping those with no part left (it asks first; only the host of a shared session can do it).
 
 A steel project numbered for the first time keeps the marks its steel members schedule showed (C1, R1, P1…), except where one mark there held mirror images: the second takes a new number.
 
-Which side of a part is its front is worked out from the part; to turn it for all the parts of its mark use `marks.setFrame` (a quarter turn about its height, or upside down). It is kept with the mark, never on the part, so a part from an IFC file is never written to.
+Which side of a part is its front is worked out from the part; to turn it for all the parts of its mark, select the part and, under **Mark** in its Properties, choose **Turn part** (a quarter turn about its height at a time) or tick **Upside down**. It is kept with the mark, never on the part, so a part from an IFC file is never written to.
 
 ## Making it again
 

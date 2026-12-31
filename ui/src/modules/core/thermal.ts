@@ -22,7 +22,28 @@ export interface Thermal {
   missing: string[]; typed: number | null; effective: number | null; indicative: boolean; notes: string[];
   /** With studs (EN ISO 6946 § 6.7.2): the upper and lower limits R'T and R''T (R total is their mean) and the relative error e. */
   bridged?: boolean; rUpper?: number | null; rLower?: number | null; error?: number | null;
+  /** Its behaviour under a daily temperature swing (EN ISO 13786, issue #290). */
+  dynamic?: ThermalDynamics | null;
 }
+
+/**
+ * The dynamic characteristics over 24 h: |Yie| (W/m²K), the decrement factor, the time shift (h), the areal heat capacities κ1 (inside)
+ * and κ2 (outside) (kJ/m²K) and the surface mass (kg/m²); null while a layer's data is missing (named in `missing`, `massMissing`).
+ */
+export interface ThermalDynamics {
+  yie: number | null; decrement: number | null; timeShift: number | null; kappa1: number | null; kappa2: number | null; surfaceMass: number | null;
+  complete: boolean; missing: string[]; massMissing: string[]; asResistance: string[];
+}
+
+/** |Yie| or f to three decimals; one that would read 0.000 is shown as under 0.001 (something always comes through). */
+export const fmtYie = (y: number) => (y < 0.0005 ? '< 0.001' : y.toFixed(3));
+/** A time shift as hours and minutes (12.22 h: "12 h 13 min"). */
+export function fmtShift(h: number): string {
+  const min = Math.round(h * 60);
+  return `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')} min`;
+}
+/** Whether a missing item is data the user can give the material (not a layer bridged by studs, which is not computed). */
+export const isMaterialData = (missing: string) => /\((λ|ρ|c)\)$/.test(missing);
 
 export interface ThermalCase { id: string; label: string; flow: 'horizontal' | 'upward' | 'downward'; rsi: number; rse: number; defaultRsi: number; defaultRse: number; own: boolean }
 /** A condensation check's design condition (issue #262): θ in °C, relative humidity in %, the surface check's Rsi in m²K/W. */

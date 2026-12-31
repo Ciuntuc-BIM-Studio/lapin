@@ -16,6 +16,7 @@ import { BLANK, listTitleBlocks, setSheetTitleBlock, type TbList } from './title
 import { titleBlocksDialog } from './titleBlocks/TitleBlocksDialog';
 import { VIEW_LEVEL_MODES, viewDatumPatch } from '../../shell/levelDatum';
 import { PRINT_COLOURS, printColourLabel, projectPrintColour, setPrintColour, setProjectPrintColour, sheetPrintColour, type PrintColour } from './printColours';
+import { UseForNew } from '../../shell/UseForNew';
 
 /** A field the sheet types for its title block: its own value, and what prints when it is left empty. */
 export interface SheetTbField { key: string; label: string; value?: string | null; otherwise?: string | null }
@@ -46,12 +47,18 @@ export function SheetSection({ node }: { node: NodeDto }) {
       <dt title="The sheet's own title block, or the project's default (Manage → Title blocks…)">Title block</dt>
       <dd className="row">
         <select value={own} disabled={!node.editable} data-field="sheet-title-block" onChange={(e) => void setSheetTitleBlock(node.id, e.target.value || null)}>
-          <option value="">{`${tr('Project default')} (${def?.name ?? 'Lapin standard'})`}</option>
+          <option value="">{`${tr('Project default')} (${def?.name ?? tr('Lapin standard')})`}</option>
           <option value={BLANK}>None (blank sheet)</option>
           {(blocks?.items ?? []).filter((b) => b.id !== BLANK).map((b) => <option key={b.id} value={b.id} data-no-i18n>{b.name}</option>)}
         </select>
-        <button type="button" className="btn mini" title="Edit the title blocks: Manage → Title blocks…" data-field="sheet-title-blocks"
+        <button type="button" className="btn mini" title="Edit the title blocks: Manage → Title blocks…" aria-label="Edit the title blocks: Manage → Title blocks…" data-field="sheet-title-blocks"
           onClick={() => { titleBlocksDialog.open = (own !== BLANK && own) || blocks?.default || null; useUi.setState({ dialog: 'titleBlocks' }); }}>…</button>
+      </dd>
+      <dt title="The paper new sheets take: this sheet's size and orientation, kept with the project">New sheets</dt>
+      <dd className="row" data-field="sheet-paper-for-new">
+        <span className="muted small"><span data-no-i18n>{`${String(node.props.paper ?? 'A1')} · `}</span><span>{node.props.orientation === 'portrait' ? 'portrait' : 'landscape'}</span></span>
+        <UseForNew field="sheetPaper" value={node.props.paper === 'custom' ? null : String(node.props.paper ?? 'A1')}
+          with={{ sheetOrientation: node.props.orientation === 'portrait' ? 'portrait' : 'landscape' }} testId="sheet-use-for-new" />
       </dd>
       <dt title="How the sheet prints its colours, on screen, in Print, the PDF and the DXF alike: as drawn, every colour its grey, or coloured lines and texts black with fills grey">Print colours</dt>
       <dd className="row">

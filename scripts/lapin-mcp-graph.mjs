@@ -43,6 +43,7 @@ export function buildGraph({ commands = [], queries = [] }) {
       const noun = (lw.length > 1 ? lw.slice(1) : words(prefix)).join('');
       nodes.push({
         name: e.name, kind, module: e.module ?? prefix, prefix, label: e.label ?? '', args: e.args ?? [], returns: e.returns ?? null,
+        description: e.description ?? null, use: e.deprecated ? (e.use ?? null) : null,
         verb, noun,
         nameWords: new Set([...words(prefix), ...lw]), labelWords: new Set(words(e.label)), argWords: new Set((e.args ?? []).flatMap((a) => words(a.name))),
       });
@@ -81,6 +82,7 @@ export function find(g, query, { kind, module, limit = 8 } = {}) {
   const scored = [];
   for (const n of g.nodes) {
     if (kind && n.kind !== kind) continue;
+    if (n.use) continue; // an old name kept for one release: its replacement is found instead
     let s = 0, hit = 0;
     const byArg = []; // the words of the request that only an argument of this command carries
     for (const [w, wt] of q) {
@@ -170,7 +172,9 @@ export function describeNode(g, name, examples = {}) {
   const r = related(g, name);
   return {
     name: n.name, kind: n.kind, module: n.module, ...(n.label ? { label: n.label } : {}),
-    args: n.args.map((a) => `${a.name}${a.type ? `: ${a.type}` : ''}${a.doc ? ` — ${a.doc}` : ''}`),
+    ...(n.use ? { deprecated: `Use ${n.use} instead: this old name is kept for one release.` } : {}),
+    ...(n.description ? { description: n.description } : {}),
+    args: n.args.map((a) => `${a.name}${a.type ? `: ${a.type}` : ''}${a.values ? ` (values its handler names: ${a.values.map((v) => JSON.stringify(v)).join(', ')}${a.default !== undefined ? `; ${JSON.stringify(a.default)} when absent` : ''})` : ''}${a.doc ? ` — ${a.doc}` : ''}`),
     ...(n.returns ? { returns: n.returns } : {}),
     ...(examples[name] ? { example: examples[name] } : {}),
     ...(r.needs.length ? { needs: r.needs.map((x) => `${x.arg} ← ${x.command.name}`) } : {}),

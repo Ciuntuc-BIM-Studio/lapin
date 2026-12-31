@@ -114,6 +114,7 @@ export function CadOverlay({ aimed, toScreen, closeAt }: { aimed: Aimed | null; 
       )}
       {lit && (
         <g data-testid="pick-highlight" data-kind={lit.label}>
+          {lit.others?.flatMap((s, i) => pointsOf(s, toScreen).map((pts, j) => <polyline key={`o${i}:${j}`} className="cad-pick-line cad-pick-other" points={pts} />))}
           {lit.shapes.flatMap((s, i) => pointsOf(s, toScreen).map((pts, j) => <polyline key={`h${i}:${j}`} className="cad-pick-line" points={pts} />))}
           {lit.label && <text className="cad-preview-text" x={litAt.x + 12} y={litAt.y + 22}>{t(lit.label)}</text>}
         </g>
@@ -138,6 +139,7 @@ export function CadOverlay({ aimed, toScreen, closeAt }: { aimed: Aimed | null; 
       {override && <text className="cad-preview-text cad-snap-override" data-testid="snap-override" x={c.x + 9} y={c.y + 22}>{`${t('Snap')}: ${t(overrideLabel(override))} · ${t('Esc cancels')}`}</text>}
       {closeAt && onClosePoint(c, toScreen(closeAt))
         ? <g className="cad-snap cad-snap-close" data-testid="snap-close"><Glyph mode="endpoint" x={c.x} y={c.y} k={k} /><text x={c.x + 9 * k} y={c.y - 9 * k}>{t('Close')}</text></g>
+        : aimed.named ? <g className="cad-snap cad-snap-port" data-testid="snap-port"><circle cx={c.x} cy={c.y} r={6 * k} /><circle cx={c.x} cy={c.y} r={2 * k} /><path d={`M${c.x - 10 * k},${c.y}H${c.x - 6 * k}M${c.x + 6 * k},${c.y}H${c.x + 10 * k}M${c.x},${c.y - 10 * k}V${c.y - 6 * k}M${c.x},${c.y + 6 * k}V${c.y + 10 * k}`} /><text x={c.x + 11 * k} y={c.y - 11 * k} data-no-i18n>{aimed.named}</text></g>
         : aimed.mode && <g className="cad-snap"><Glyph mode={aimed.mode} x={c.x} y={c.y} k={k} /><text x={c.x + 9 * k} y={c.y - 9 * k}>{aimed.mode === 'origin' ? projectPointName(aimed.point, useLocation.getState().loc) : TIP[aimed.mode] ?? aimed.mode}</text></g>}
     </g>
   );

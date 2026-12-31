@@ -5,7 +5,8 @@ Liberation Sans and Liberation Serif 2.1.x (SIL OFL 1.1), metric-compatible with
 the OFL asks of a modified font whose originals carry Reserved Font Names (Liberation, Arimo, Tinos).
 
 Each face holds WinAnsi's letters (printed through a simple TrueType font, the content streams' text unchanged), and the
-Romanian letters WinAnsi lacks and the Greek letters drawings write (printed through a Type0 font by glyph id).
+Romanian letters WinAnsi lacks, Latin Extended-A (Polish, Czech, Hungarian, Turkish, Baltic…), Greek and Cyrillic (printed
+through a Type0 font by glyph id; forum topic 209: Polish letters printed as '?').
 
 Dev-only, run by hand when the letters change; needs fontTools (pip install fonttools) and the Liberation 2.1.x TTFs
 (LibreOffice ships them: /Applications/LibreOffice.app/Contents/Resources/fonts/truetype on a Mac).
@@ -28,13 +29,17 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'engine/src
 WINANSI = list(range(0x20, 0x7F)) + list(range(0xA0, 0x100)) + [ord(c) for c in '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ']
 ROMANIAN = [0x0102, 0x0103, 0x0218, 0x0219, 0x021A, 0x021B]
 GREEK = [ord(c) for c in 'αβγδεηθλμνπρστφψωΔΣΦΩ']
-LETTERS = WINANSI + ROMANIAN + GREEK
+# Latin Extended-A, Greek and Coptic's Greek letters, Cyrillic (Russian, Ukrainian, Belarusian, Serbian, Bulgarian, Macedonian).
+EXTENDED = list(range(0x0100, 0x0180)) + list(range(0x0384, 0x03CF)) + list(range(0x0400, 0x0460)) + [0x0490, 0x0491]
 FACES = {
     'LapinSans': ('LiberationSans-Regular.ttf', 'Lapin Sans', 'Regular'),
     'LapinSans-Bold': ('LiberationSans-Bold.ttf', 'Lapin Sans', 'Bold'),
     'LapinSerif': ('LiberationSerif-Regular.ttf', 'Lapin Serif', 'Regular'),
     'LapinSerif-Bold': ('LiberationSerif-Bold.ttf', 'Lapin Serif', 'Bold'),
 }
+# Only the letters every face has (the engine prints a letter through whichever face the text asks for).
+_common = set.intersection(*(set(TTFont(os.path.join(SRC, f[0])).getBestCmap()) for f in FACES.values()))
+LETTERS = WINANSI + ROMANIAN + sorted(set(GREEK + [c for c in EXTENDED if c in _common]) - set(WINANSI) - set(ROMANIAN))
 
 register_path = os.path.join(OUT, 'pdf-fonts.json')
 files = {}

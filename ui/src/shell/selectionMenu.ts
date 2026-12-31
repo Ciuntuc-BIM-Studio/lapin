@@ -8,10 +8,13 @@ import { notify, useUi } from '../app/store';
 import { execute, useSession } from '../engine/session';
 import { copyable } from '../modules/core/CopyToStoreysDialog';
 import { drawableElement } from '../modules/core/shopDrawing';
+import { openElementViews } from '../modules/core/elementViews';
 import { editSelectedGroup, groupSelection, removeFromGroup, ungroupSelection } from '../modules/core/groupTools';
 import { GROUP, groupKindOf, groupOf, membersOf } from '../platform/groups';
 import { allTools, similarFor, typeEditorOf } from '../platform/modules';
 import { openTypeDialog } from './typeToEdit';
+import { phrase } from './prompts';
+import { askLength } from './AskBox';
 import { hasModule } from '../platform/brand';
 import { typeOf } from '../engine/model';
 import { hiddenHere, useShownHere } from '../viewport/cad/shown';
@@ -21,12 +24,17 @@ import { hideSelection, isolateSelection, resetTemporary, temporaryOn, useTempor
 import { useScope } from '../platform/scope';
 import type { MenuItem } from './ContextMenu';
 import type { NodeDto, RelationDto } from '../engine/protocol';
-import { bindingText } from '../app/commands';
+import { bindingText, runCommand } from '../app/commands';
+import { modifyCommandItems } from './modifyMenu';
+import { registerSelectionProvider, menuItems, type CommandGroupId, type SelectionProvider } from './selectionCommands';
+import { createElement } from 'react';
+import { Trash2 } from 'lucide-react';
 import { offsetMenuItems } from '../viewport/outlineOffset';
 import { SCALE_IMAGE_TOOL, scalableTrace, startScaleImage } from '../modules/drafting/scaleImage';
 import { shapeOpItems } from '../modules/drafting/shapeBooleans';
 import { explodeOffered, savePartOffered } from '../modules/studio/savePartModel';
 import { optionable, ownOptions, useOptionSets } from '../modules/options/model';
+import { letLabelsMove, placedByHand } from '../modules/drafting/labelsByHand';
 
 /** Group, Ungroup, Edit group, Remove from group: those that apply to the selection. */
 export function groupItems(): MenuItem[] {
@@ -43,6 +51,7 @@ export function groupItems(): MenuItem[] {
     const node = groups.length === 1 ? nodes.get(groups[0]) : undefined;
     if (kind && node) items.push({ label: kind.openLabel, onSelect: () => kind.open(node) });
     items.push({ label: kind?.ungroupLabel ?? 'Ungroup', onSelect: () => void ungroupSelection() });
+    if (kind?.remove && node) { const remove = kind.remove; items.push({ label: remove.label, onSelect: () => void remove.run(node) }); }
     if (groups.length === 1) items.push({ label: 'Edit group', onSelect: editSelectedGroup });
   }
   if (useScope.getState().scope && selected.some((id) => groupOf(id))) items.push({ label: 'Remove from group', onSelect: () => void removeFromGroup() });
@@ -161,6 +170,32 @@ export function wallDirectionItems(): MenuItem[] {
   ];
 }
 
+/**
+ * Beams already drawn set under what is over them, once (decision 3783; docs/plan-slanted-members.md §5): both tops on the
+ * underside at their ends, less an offset asked. With one roof or slab selected besides, under that one; else under the lowest
+ * roof over each. One undo step; the beams do not follow it afterwards.
+ */
+export function beamUnderItems(): MenuItem[] {
+  const { selected } = useUi.getState();
+  const nodes = useSession.getState().nodes;
+  const beams = selected.filter((id) => { const n = nodes.get(id); return n?.type === 'IfcBeam' && n.editable; });
+  if (!beams.length || !hasModule('structure')) return [];
+  const rest = selected.filter((id) => !beams.includes(id));
+  const target = rest.length === 1 && ['IfcRoof', 'IfcSlab'].includes(nodes.get(rest[0])?.type ?? '') ? rest[0] : null;
+  if (rest.length && !target) return [];
+  const put = async (offset: number) => {
+    const r = await execute('structure.beamToPlanes', { ids: beams, offset, ...(target ? { targetId: target } : {}) }) as { under?: string[] } | null;
+    if (r?.under?.length) notify(phrase('Set under {under}.', { under: r.under.join(', ') }));
+  };
+  return [
+    { label: target ? 'Put under the selected roof or slab' : 'Put under the roof', onSelect: () => void put(0) },
+    { label: target ? 'Put under the selected roof or slab, with an offset…' : 'Put under the roof, with an offset…', onSelect: async () => {
+      const v = await askLength('Put under the roof', 'Offset under its underside', 0);
+      if (v != null) await put(v);
+    } },
+  ];
+}
+
 /** Finish edges… on a floor selected alone (forum topic 390, decision 1204): its edges and soffit finished as the facade is. */
 export function finishEdgesItems(): MenuItem[] {
   const { selected } = useUi.getState();
@@ -256,14 +291,74 @@ export function designOptionItems(): MenuItem[] {
   return items;
 }
 
-export function selectionItems(): MenuItem[] {
+/** Copy to storeys… and Move to storey…, when something selected can be copied to another storey. */
+export function storeyItems(): MenuItem[] {
   const { selected } = useUi.getState();
-  const storeys: MenuItem[] = copyable(selected, useSession.getState().nodes).length ? [
+  return copyable(selected, useSession.getState().nodes).length ? [
     { label: 'Copy to storeys…', onSelect: () => useUi.setState({ dialog: 'copyToStoreys' }) },
     { label: 'Move to storey…', onSelect: () => useUi.setState({ dialog: 'moveToStorey' }) },
   ] : [];
-  const shop: MenuItem[] = drawableElement(selected, useSession.getState().nodes) ? [{ label: 'Make drawing…', onSelect: () => useUi.setState({ dialog: 'shopDrawing' }) }] : [];
-  return [...offsetMenuItems(), ...scaleImageItems(), ...groupItems(), ...storeys, ...shop, ...exportSelectionItems(), ...designOptionItems(), ...wallFromSolidsItems(), ...wallDirectionItems(), ...finishEdgesItems(), ...explodeRoofItems(), ...savePartItems(), ...createSimilarItems(), ...shapeOpItems(), ...similarItems(), ...editTypeItems(), ...editSketchItems(), ...historyItems()];
+}
+
+/** Make drawing… and Element views… for one element that can have them (decision 579): its views, those it has opened, those it can have made. */
+export function shopItems(): MenuItem[] {
+  const drawable = drawableElement(useUi.getState().selected, useSession.getState().nodes);
+  return drawable ? [{ label: 'Make drawing…', onSelect: () => useUi.setState({ dialog: 'shopDrawing' }) }, { label: 'Element views…', onSelect: () => void openElementViews(drawable) }] : [];
+}
+
+/** Zoom selection, for anything selected. */
+export function zoomSelectionItems(): MenuItem[] {
+  return useUi.getState().selected.length ? [{ label: 'Zoom selection', shortcut: bindingText('app.zoomSelection').split(', ')[0] || undefined, onSelect: () => runCommand('app.zoomSelection') }] : [];
+}
+
+/** Delete, for what can be edited (the Delete key's own command, which asks what depends on it). */
+export function deleteItems(): MenuItem[] {
+  const { selected } = useUi.getState();
+  const nodes = useSession.getState().nodes;
+  if (!selected.length || !selected.every((id) => nodes.get(id)?.editable)) return [];
+  return [{ label: 'Delete', shortcut: bindingText('app.delete').split(', ')[0] || undefined, icon: createElement(Trash2, { size: 14, strokeWidth: 1.5 }), onSelect: () => runCommand('app.delete') }];
+}
+
+/**
+ * The providers of the one command list (selectionCommands.ts), in the order the right-click menu has always had; each belongs to a
+ * group of the Modify tab. The right-click menu is the list's menu part.
+ */
+const provide = (id: string, group: CommandGroupId, items: () => MenuItem[], more: Partial<SelectionProvider> = {}) => registerSelectionProvider({ id, group, items, ...more });
+provide('modify', 'move', () => modifyCommandItems(bindingText), { submenu: 'Modify' });
+provide('offsetOutline', 'shape', offsetMenuItems);
+provide('letLabelsMove', 'arrange', letLabelsMoveItems);
+provide('scaleImage', 'shape', scaleImageItems);
+provide('group', 'arrange', groupItems);
+provide('storeys', 'move', storeyItems);
+provide('shop', 'view', shopItems);
+provide('export', 'arrange', exportSelectionItems);
+provide('options', 'type', designOptionItems);
+provide('wallFromSolids', 'shape', wallFromSolidsItems);
+provide('wallDirection', 'shape', wallDirectionItems);
+provide('beamUnder', 'shape', beamUnderItems);
+provide('finishEdges', 'shape', finishEdgesItems);
+provide('explodeRoof', 'shape', explodeRoofItems);
+provide('savePart', 'arrange', savePartItems);
+provide('createSimilar', 'move', createSimilarItems);
+provide('shapeOps', 'shape', shapeOpItems);
+provide('similar', 'type', similarItems);
+provide('editType', 'type', editTypeItems);
+provide('editSketch', 'shape', editSketchItems);
+provide('history', 'type', historyItems);
+// Not in the right-click menu (the 3D menu has Hide and Isolate of its own, and Delete is a key): the Modify tab and the Quad have them.
+provide('temporary', 'view', temporaryItems, { menu: false });
+provide('zoomSelection', 'view', zoomSelectionItems, { menu: false });
+provide('delete', 'delete', deleteItems, { menu: false });
+
+/** What the right-click menu offers for the selection: the one command list's menu part. */
+export function selectionItems(): MenuItem[] {
+  return menuItems();
+}
+
+/** Let it move with the others, on the right-click menu when the selection holds a text or a tag placed by hand. */
+export function letLabelsMoveItems(): MenuItem[] {
+  const ids = placedByHand(useUi.getState().selected, useSession.getState().nodes);
+  return ids.length ? [{ label: 'Let it move with the others', onSelect: () => void letLabelsMove(ids) }] : [];
 }
 
 /**

@@ -41,26 +41,64 @@ public static class PlanRegions
     /// <summary>A region's outline as drawn: its corners, each arc laid in chords by the one rule.</summary>
     public static Vec2[] Loop(Entity region) => [.. ArcOutline.BuiltOf(region)];
 
+    /// <summary>A region's other storey (forum topic 635, decision 4731): the storey it shows inside its outline, or null for its plan's own.</summary>
+    public const string StoreyKey = "showsStorey";
+    /// <summary>How a region draws the other storey it shows: <see cref="Halftone"/> (the default) or <see cref="OwnGraphics"/>.</summary>
+    public const string GraphicsKey = "showsGraphics";
+    /// <summary>A region's view style (a view template) for the storey it shows: null for the plan's (or the other storey's plan's).</summary>
+    public const string StyleKey = "showsStyle";
+    public const string Halftone = "halftone", OwnGraphics = "own";
+
+    /// <summary>The storey a region shows other than its plan's (decision 4731), when it still exists.</summary>
+    public static Entity? OtherStorey(IModelView m, Entity view, Entity region) =>
+        region.Str(StoreyKey) is { } sid && sid != view.Str("storeyId") && m.Get(sid) is { Class: IfcClass.BuildingStorey } s ? s : null;
+
+    /// <summary>Whether a region showing another storey draws it halftone (the default) rather than in its own plan's graphics.</summary>
+    public static bool HalftoneOf(Entity region) => region.Str(GraphicsKey) != OwnGraphics;
+
     /// <summary>
     /// The plan as the region sees it: the plan itself with the region's cut height and range in place of its own (the same id,
     /// so everything the plan says of itself, its style, its graphics, its storeys shown, holds in the region).
+    /// <para>
+    /// A region showing another storey (forum topic 635, decision 4731) is that storey's plan inside its outline, cut at that
+    /// storey's own plan's cut and range (its floor plan view's, else the default 1.20 m), worked out on every ask: halftone,
+    /// it keeps the host plan's graphics and style (greyed when drawn, <see cref="HalftoneOf"/>); with its own graphics, it takes
+    /// the other storey's plan's settings (its style, Visibility / Graphics, storeys shown). A view style named on the region
+    /// (<see cref="StyleKey"/>, a view template) draws it in that style either way. Still the host plan's id, its look (up or down).
+    /// </para>
     /// </summary>
-    public static Entity AsView(Entity view, Entity region)
+    public static Entity AsView(IModelView m, Entity view, Entity region)
     {
-        var attrs = view.CloneAttrs();
-        if (region.NumOrNull("cutHeight") is { } cut) attrs["cutHeight"] = cut;
-        if (region.Attrs["viewRange"] is JsonObject range) attrs["viewRange"] = range.DeepClone();
-        else attrs.Remove("viewRange");
-        return view.With(attrs: attrs);
+        if (OtherStorey(m, view, region) is { } other)
+        {
+            var own = StoreyPlans.Of(m, other.Id) ?? Views.Find(m, "plan:" + other.Id)!;
+            var attrs = HalftoneOf(region) ? view.CloneAttrs() : own.CloneAttrs();
+            attrs["kind"] = "plan";
+            attrs["storeyId"] = other.Id;
+            attrs["cutHeight"] = own.NumOrNull("cutHeight") ?? Views.DefaultCut;
+            if (own.Attrs["viewRange"] is JsonObject or) attrs["viewRange"] = or.DeepClone(); else attrs.Remove("viewRange");
+            // Halftone, the host's storeys shown are the host's own business: the region draws the other storey alone.
+            if (HalftoneOf(region)) attrs.Remove("storeys");
+            if (view.Attrs["look"] is JsonNode look) attrs["look"] = look.DeepClone(); else attrs.Remove("look");
+            attrs.Remove("site");
+            if (region.Str(StyleKey) is { } style) { attrs["viewStyle"] = style; attrs.Remove("styleOverrides"); }
+            return view.With(attrs: attrs);
+        }
+        var a = view.CloneAttrs();
+        if (region.NumOrNull("cutHeight") is { } cut) a["cutHeight"] = cut;
+        if (region.Attrs["viewRange"] is JsonObject range) a["viewRange"] = range.DeepClone();
+        else a.Remove("viewRange");
+        if (region.Str(StyleKey) is { } st) { a["viewStyle"] = st; a.Remove("styleOverrides"); }
+        return view.With(attrs: a);
     }
 
     /// <summary>A region's range as elevations, worked out against its plan's level and the project's levels.</summary>
-    public static ResolvedRange Range(IModelView m, Entity view, Entity region) => Views.Range(m, AsView(view, region));
+    public static ResolvedRange Range(IModelView m, Entity view, Entity region) => Views.Range(m, AsView(m, view, region));
 
     /// <summary>A region's range as kept, its resolved elevations and its problems, as <c>view.range</c> gives a plan's.</summary>
     public static JsonObject Describe(IModelView m, Entity view, Entity region)
     {
-        var rv = AsView(view, region);
+        var rv = AsView(m, view, region);
         var cut = rv.NumOrNull("cutHeight") ?? Views.DefaultCut;
         var range = ViewRange.From(rv.Attrs["viewRange"]) ?? ViewRanges.Default(cut);
         var resolved = Views.Range(m, rv);
@@ -71,6 +109,10 @@ public static class PlanRegions
             ["resolved"] = new JsonObject { ["cut"] = resolved.Cut, ["top"] = resolved.Top, ["bottom"] = range.Bottom.Level == "unlimited" ? null : resolved.Bottom, ["depth"] = resolved.Depth },
             ["problems"] = Problems(m, view, region),
             ["area"] = Math.Round(ArcOutline.AreaOf(region), 6),
+            // The other storey it shows (decision 4731): its cut and range are then that storey's plan's, not the region's own.
+            ["showsStorey"] = OtherStorey(m, view, region)?.Id,
+            ["showsGraphics"] = HalftoneOf(region) ? Halftone : OwnGraphics,
+            ["showsStyle"] = region.Str(StyleKey),
         };
     }
 
@@ -157,7 +199,7 @@ public static class PlanRegions
         foreach (var r in Of(m, view.Id))
         {
             var loop = Loop(r);
-            if (loop.Length >= 3 && Polygon2.Inside([loop], p)) return AsView(view, r);
+            if (loop.Length >= 3 && Polygon2.Inside([loop], p)) return AsView(m, view, r);
         }
         return view;
     }
@@ -278,6 +320,64 @@ public static class PlanRegions
     }
 
     // ---------------------------------------------------------------------------------------------------------------------
+    // Tools kept to a region's outline (forum topic 635, decisions 4735, 4780–4783; docs/plan-plan-regions.md §6, E2).
+
+    /// <summary>The argument that keeps Room, Room dimensions, Exterior dimensions and Tag by category to a region: its id.</summary>
+    public const string ScopeArg = "region";
+    /// <summary>On a generated dimension string: the region its run was kept to, so a live run made again keeps to it too.</summary>
+    public const string ScopeKey = "inRegion";
+
+    /// <summary>
+    /// A plan region a bounded tool keeps to: the region, its plan, its outline, the plan as the region sees it
+    /// (<see cref="AsView"/>: its cut and range, or the other storey it shows) and the storey that is.
+    /// </summary>
+    public sealed record Scope(Entity Region, Entity Plan, Vec2[] Loop, Entity Seen)
+    {
+        /// <summary>The storey the region shows: another one (decision 4731), else its plan's own.</summary>
+        public string? StoreyId => Seen.Str("storeyId");
+        /// <summary>Whether the region shows a storey other than its plan's.</summary>
+        public bool OtherStorey => StoreyId != Plan.Str("storeyId");
+        /// <summary>Whether a point lies inside the outline.</summary>
+        public bool Holds(Vec2 p) => Polygon2.Inside([Loop], p);
+
+        /// <summary>
+        /// Whether an area (an outline and its holes) lies inside the outline: what of it is outside no more than a hair (1 % of
+        /// it and 50 cm² at most), so a room drawn to the region's own edge, or a region taken from the room, keeps it.
+        /// </summary>
+        public bool HoldsArea(IReadOnlyList<Vec2> outer)
+        {
+            if (outer.Count < 3) return false;
+            var area = Math.Abs(Polygon2.SignedArea(outer));
+            var outside = ClipAreas([.. outer], [Loop], inside: false).Sum(r => Math.Abs(Polygon2.SignedArea(r[0])) - r.Skip(1).Sum(h => Math.Abs(Polygon2.SignedArea(h))));
+            return outside <= Math.Min(0.01 * area, 0.005) + 1e-9;
+        }
+
+        /// <summary>The parts of a segment inside the outline, as parameters from 0 (at a) to 1 (at b).</summary>
+        public List<(double T0, double T1)> Inside(Vec2 a, Vec2 b)
+        {
+            var spans = new List<(double, double)>();
+            Polygon2.InsideIntervals([Loop], a, b, 0, 1, spans);
+            return spans;
+        }
+    }
+
+    /// <summary>
+    /// The region a command names (<c>region</c>: a plan region's id), refused when it is not one or not on that plan; null when it
+    /// names none. <paramref name="view"/>: the plan the command works on, or null to take the region's own.
+    /// </summary>
+    public static Scope? ScopeOf(IModelView m, JsonNode? arg, Entity? view = null)
+    {
+        if ((string?)arg is not { Length: > 0 } id) return null;
+        var region = m.Get(id) is { } e && Is(e) ? e : throw new CommandException("That is not a plan region: name one of the plan's regions (region: its id).");
+        var plan = Views.Find(m, region.Str("viewId") ?? "") ?? throw new CommandException($"„{region.Name}” has lost its plan.");
+        if (view != null && view.Id != plan.Id && !(Views.Find(m, view.Id) is { } same && same.Id == plan.Id))
+            throw new CommandException($"„{region.Name}” is a region of another plan ({plan.Name}): work in that plan, or name one of this plan's regions.");
+        var loop = Loop(region);
+        if (loop.Length < 3) throw new CommandException($"„{region.Name}” has no outline.");
+        return new Scope(region, plan, loop, AsView(m, plan, region));
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------------
     // Commands.
 
     static string NextName(IModelView m, string viewId)
@@ -334,13 +434,20 @@ public static class PlanRegions
         }
     }
 
-    /// <summary>A range edge as a command gives it ({level?, offset?}), over the one it had.</summary>
-    static RangeEdge Edge(JsonNode? n, RangeEdge old) => n is JsonObject o
-        ? new RangeEdge((string?)o["level"] is { } l ? (RangeEdge.Levels.Contains(l) ? l : throw new CommandException($"„{l}” is not self, above, below or unlimited.")) : old.Level, Json.Number(o["offset"]) ?? (o.ContainsKey("level") ? 0 : old.Offset))
+    /// <summary>
+    /// A range edge as a command gives it ({level?, offset?}), over the one it had: a relative level, or any storey of the project
+    /// as storey:&lt;id&gt; (forum topic 640, decision 4773; a storey deleted later falls back as the plan's range does).
+    /// </summary>
+    static RangeEdge Edge(IModelView m, JsonNode? n, RangeEdge old) => n is JsonObject o
+        ? new RangeEdge((string?)o["level"] is { } l ? Level(m, l) : old.Level, Json.Number(o["offset"]) ?? (o.ContainsKey("level") ? 0 : old.Offset))
         : old;
 
+    static string Level(IModelView m, string l) =>
+        !RangeEdge.Valid(l) ? throw new CommandException($"„{l}” is not self, above, below, unlimited or storey:<id>.")
+        : new RangeEdge(l, 0).Storey is { } sid && m.Get(sid) is not { Class: IfcClass.BuildingStorey } ? throw new CommandException($"„{sid}” is not a storey of this project.") : l;
+
     /// <summary>The cut height and range a command sets on a region's attributes: {cutHeight?, top?, bottom?, depth?, viewRange?, reset?}.</summary>
-    static void WriteRange(JsonObject attrs, JsonObject a, Entity view)
+    static void WriteRange(IModelView m, JsonObject attrs, JsonObject a, Entity view)
     {
         if (a.ContainsKey("cutHeight"))
             attrs["cutHeight"] = Json.Number(a["cutHeight"]) is { } cut && double.IsFinite(cut) ? Math.Round(cut, 6) : throw new CommandException("A plan region's cut height is a length.");
@@ -352,7 +459,36 @@ public static class PlanRegions
         }
         if (!a.ContainsKey("top") && !a.ContainsKey("bottom") && !a.ContainsKey("depth")) return;
         var current = ViewRange.From(attrs["viewRange"]) ?? ViewRange.From(view.Attrs["viewRange"]) ?? ViewRanges.Default(Json.Number(attrs["cutHeight"]) ?? Views.DefaultCut);
-        attrs["viewRange"] = new ViewRange(Edge(a["top"], current.Top), Edge(a["bottom"], current.Bottom), Edge(a["depth"], current.Depth)).ToJson();
+        attrs["viewRange"] = new ViewRange(Edge(m, a["top"], current.Top), Edge(m, a["bottom"], current.Bottom), Edge(m, a["depth"], current.Depth)).ToJson();
+    }
+
+    /// <summary>
+    /// The other storey a command sets on a region's attributes: {showsStorey?: id|null, showsGraphics?: halftone|own,
+    /// showsStyle?: view style id|null} (decision 4731). Its plan's own storey, or null, shows the plan's own storey again.
+    /// </summary>
+    static void WriteStorey(IModelView m, JsonObject attrs, JsonObject a, Entity view)
+    {
+        if (a.ContainsKey(StoreyKey))
+        {
+            var sid = (string?)a[StoreyKey];
+            if (sid == null || sid.Length == 0 || sid == view.Str("storeyId")) attrs.Remove(StoreyKey);
+            else if (m.Get(sid) is { Class: IfcClass.BuildingStorey }) attrs[StoreyKey] = sid;
+            else throw new CommandException("A plan region shows a storey of the project.");
+        }
+        if (a.ContainsKey(GraphicsKey))
+        {
+            var g = (string?)a[GraphicsKey];
+            if (g is null or Halftone) attrs.Remove(GraphicsKey);
+            else if (g == OwnGraphics) attrs[GraphicsKey] = OwnGraphics;
+            else throw new CommandException($"„{g}” is not halftone or own.");
+        }
+        if (a.ContainsKey(StyleKey))
+        {
+            var st = (string?)a[StyleKey];
+            if (st is null or "") attrs.Remove(StyleKey);
+            else if (ViewStyles.All(m).Any(x => x.Id == st)) attrs[StyleKey] = st;
+            else throw new CommandException("There is no such view style.");
+        }
     }
 
     /// <summary>
@@ -365,7 +501,8 @@ public static class PlanRegions
         var attrs = new JsonObject { ["viewId"] = view.Id, ["cutHeight"] = view.NumOrNull("cutHeight") ?? Views.DefaultCut };
         if (view.Attrs["viewRange"] is JsonObject vr) attrs["viewRange"] = vr.DeepClone();
         WriteOutline(attrs, outline.Corners, outline.Rises);
-        WriteRange(attrs, a, view);
+        WriteRange(ctx.Model, attrs, a, view);
+        WriteStorey(ctx.Model, attrs, a, view);
         var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : NextName(ctx.Model, view.Id);
         var e = new Entity(ctx.NewId(), IfcClass.Annotation, name, attrs, Predefined);
         CheckOverlap(ctx.Model, e);
@@ -375,7 +512,8 @@ public static class PlanRegions
 
     public static void Register(IModuleRegistry r)
     {
-        // A plan region: {viewId, outline: [[x, y]…], arcs?, or circle: {centre, radius}; cutHeight?, viewRange? or top?/bottom?/depth?, name?}.
+        // A plan region: {viewId, outline: [[x, y]…], arcs?, or circle: {centre, radius}; cutHeight?, viewRange? or top?/bottom?/depth?, name?,
+        // showsStorey?, showsGraphics?, showsStyle?}.
         r.Command("view.addPlanRegion", "Plan region", (ctx, a) =>
         {
             var outline = OutlineArg(a) ?? throw new CommandException("A plan region needs its outline: {outline: [[x, y]…]} or {circle: {centre, radius}}.");
@@ -384,7 +522,8 @@ public static class PlanRegions
             return new JsonObject { ["id"] = e.Id, ["name"] = e.Name, ["problems"] = Problems(ctx.Model, view, e) };
         });
 
-        // Its outline, its range or its name: {id, outline?/arcs?/circle?, move?: [dx, dy], cutHeight?, top?, bottom?, depth?, viewRange?, reset?, name?}.
+        // Its outline, its range, its name or the storey it shows: {id, outline?/arcs?/circle?, move?: [dx, dy], cutHeight?, top?, bottom?,
+        // depth?, viewRange?, reset?, name?, showsStorey?: id|null, showsGraphics?: halftone|own, showsStyle?: id|null}.
         r.Command("view.updatePlanRegion", "Plan region", (ctx, a) =>
         {
             var e = ctx.Model.Get((string?)a["id"] ?? "") is { } x && Is(x) ? x : throw new CommandException("Not a plan region.");
@@ -393,7 +532,8 @@ public static class PlanRegions
             if (OutlineArg(a) is { } outline) WriteOutline(attrs, outline.Corners, outline.Rises);
             else if (Args.TryPoint(a["move"]) is { } by)
                 WriteOutline(attrs, [.. ArcOutline.CornersOf(e).Select(p => p + by)], ArcOutline.RisesOf(e));
-            WriteRange(attrs, a, view);
+            WriteRange(ctx.Model, attrs, a, view);
+            WriteStorey(ctx.Model, attrs, a, view);
             var name = (string?)a["name"] is { } nm ? (nm.Trim() is { Length: > 0 } t ? t : throw new CommandException("A plan region needs a name.")) : e.Name;
             var next = e.With(name: name, attrs: attrs);
             CheckOverlap(ctx.Model, next);
@@ -406,6 +546,7 @@ public static class PlanRegions
             q.Model.Get((string?)a["id"] ?? "") is { } e && Is(e) && Views.Find(q.Model, e.Str("viewId") ?? "") is { } view ? Describe(q.Model, view, e) : null);
 
         // A plan's regions: {viewId}.
+        // catalogue description: A plan's regions (decision 1661): {viewId} → [region]. Nothing changes.
         r.Query("view.planRegions", (q, a) =>
             Views.Find(q.Model, (string?)a["viewId"] ?? "") is { } view
                 ? new JsonArray([.. Of(q.Model, view.Id).Select(e => (JsonNode)Describe(q.Model, view, e))])

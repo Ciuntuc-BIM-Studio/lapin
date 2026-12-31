@@ -226,7 +226,10 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
             {
                 var path = PathOf(p);
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                await File.WriteAllTextAsync(path, (string?)p["code"] ?? "", new UTF8Encoding(false));
+                // Written whole or not at all (audit E18): a full disk or a crash mid-write leaves the script as it was. A file the
+                // user may not write stays theirs (a rename would replace it): opened for writing first, so the refusal says why.
+                if (File.Exists(path)) using (File.Open(path, FileMode.Open, FileAccess.Write)) { }
+                Lapin.Platform.AtomicFile.WriteText(path, (string?)p["code"] ?? "");
                 return new JsonObject { ["name"] = Path.GetFileName(path), ["modified"] = File.GetLastWriteTimeUtc(path).ToString("O") };
             }
             case "script.delete":
@@ -451,6 +454,8 @@ public sealed class ScriptHost(bool enabled, string? userDir, Func<JsonObject, T
         if (Port > 0) psi.Environment["LAPIN_PORT"] = Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
         else psi.Environment.Remove("LAPIN_PORT");
         psi.Environment["LAPIN_SCRIPT_KERNEL"] = "1";
+        // Never the window token (decision 4800): a script is a program, not the person at the window.
+        psi.Environment.Remove("LAPIN_WINDOW_TOKEN");
         // Its own connections show it with this (script.join): each one the script opens joins its run's step, nobody else's does.
         psi.Environment["LAPIN_SCRIPT_TOKEN"] = NewKernelToken();
         if (userDir != null) psi.Environment["LAPIN_USER_DIR"] = userDir;

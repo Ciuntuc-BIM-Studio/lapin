@@ -17,7 +17,8 @@ import { deleteElements } from '../engine/dependents';
 import { select } from '../app/store';
 import { usePrefs } from '../app/prefs';
 import { closeContextMenu, openContextMenu, type MenuItem } from './ContextMenu';
-import { groupItems, similarItems, temporaryItems } from './selectionMenu';
+import './selectionMenu'; // registers the selection's providers
+import { selectionCommandList } from './selectionCommands';
 import { CLASS_LABELS } from './quadSets';
 
 /** One command the Quad offers: `id` is stable (the recent list keeps it), `label` is translated by the panel. */
@@ -117,7 +118,7 @@ export function fromMenuItems(items: readonly MenuItem[]): QuadCommand[] {
 
 /** The selection's own commands: what it is made of and what to do with the selection as a whole (group, select similar, hide, isolate). */
 export function selectionCommands(): QuadCommand[] {
-  return fromMenuItems([...groupItems(), ...similarItems(), ...temporaryItems()]);
+  return fromMenuItems(selectionCommandList(['group', 'similar', 'temporary']).map((c) => c.item));
 }
 
 // ─── Recent ─────────────────────────────────────────────────────────────────

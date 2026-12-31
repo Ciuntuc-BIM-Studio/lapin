@@ -32,12 +32,20 @@ export interface DisplayMenuState {
   visualStyle: VisualStyle;
   fog: boolean;
   profile: RenderProfile;
+  /** The Diagram look is on with its white variant (the white model). */
+  whiteModel?: boolean;
+  /** The grid's axes in 3D: on the working storey's level, and the bubbles as spheres (forum topic 663). Absent: not offered. */
+  gridAxes?: { atStorey: boolean; sphere: boolean };
 }
 
 export interface DisplayMenuActions {
   setStyle: (style: Exclude<VisualStyle, 'xray'>) => void;
   toggleXray: () => void;
   toggleFog: () => void;
+  /** The white model: the Diagram profile with every element a light white-grey, or back to the profile it was over. */
+  toggleWhite?: () => void;
+  toggleGridAtStorey?: () => void;
+  toggleGridSphere?: () => void;
   open: (dialog: 'displayQuality' | 'sun') => void;
 }
 
@@ -49,12 +57,39 @@ export function displayMenuItems(state: DisplayMenuState, act: DisplayMenuAction
   const style = (s: Exclude<VisualStyle, 'xray'>): MenuItem => ({ label: styleName(s).replace(/^./, (c) => c.toUpperCase()), checked: state.visualStyle === s, onSelect: () => act.setStyle(s) });
   return [
     { label: 'Visual style', heading: true, onSelect: () => {} },
-    style('shaded'), style('edges'), style('wireframe'),
+    style('shaded'), style('edges'), style('hidden'), style('wireframe'),
     { label: 'X-ray', checked: state.visualStyle === 'xray', onSelect: act.toggleXray },
     { label: 'Fog', checked: state.fog, onSelect: act.toggleFog },
     { label: 'Look', heading: true, onSelect: () => {} },
-    { label: 'Display quality…', hint: PROFILE_NAMES[state.profile], onSelect: () => act.open('displayQuality') },
+    ...(act.toggleWhite ? [{ label: 'White model', checked: !!state.whiteModel, onSelect: act.toggleWhite }] : []),
     { label: 'Sky and landscape', onSelect: () => act.open('sun') },
     { label: 'Sun and shadows', onSelect: () => act.open('sun') },
+    ...(state.gridAxes && act.toggleGridAtStorey && act.toggleGridSphere ? [
+      { label: 'Grid axes', heading: true, onSelect: () => {} },
+      { label: 'Axes at the working storey', checked: state.gridAxes.atStorey, onSelect: act.toggleGridAtStorey },
+      { label: 'Axis bubbles as spheres', checked: state.gridAxes.sphere, onSelect: act.toggleGridSphere },
+    ] : []),
+    // Apart from the look: how hard this computer works for it (the render profile, resolution while moving, effects).
+    { label: 'This computer', heading: true, onSelect: () => {} },
+    { label: 'Display quality…', hint: PROFILE_NAMES[state.profile], onSelect: () => act.open('displayQuality') },
+  ];
+}
+
+/** The dialogs a plan's, section's or elevation's Display menu opens. */
+export type Display2dDialog = 'visibility' | 'viewRange' | 'viewSettings' | 'planStoreys' | 'objectStyles';
+
+/**
+ * The Display menu of a plan, a section or an elevation (docs/plan-ui-consistency.md, U5): the same place and name as the 3D view's, over
+ * what the ribbon's Graphics group has (what is drawn, the view's range and style, the object styles). Entries that are a plan's only
+ * (its range, the storeys shown) are not offered to a section or an elevation.
+ */
+export function display2dItems(state: { plan: boolean }, open: (dialog: Display2dDialog) => void): MenuItem[] {
+  return [
+    { label: 'Graphics', heading: true, onSelect: () => {} },
+    { label: 'Visibility / Graphics…', shortcut: 'VV', onSelect: () => open('visibility') },
+    ...(state.plan ? [{ label: 'View range…', onSelect: () => open('viewRange') }] : []),
+    { label: 'View settings…', onSelect: () => open('viewSettings') },
+    ...(state.plan ? [{ label: 'Storeys shown…', onSelect: () => open('planStoreys') }] : []),
+    { label: 'Object styles…', onSelect: () => open('objectStyles') },
   ];
 }

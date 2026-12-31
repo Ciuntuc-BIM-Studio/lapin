@@ -41,6 +41,7 @@ import { availableParallelism, freemem, tmpdir, totalmem } from 'node:os';
 import { dirname, join, resolve as resolvePath } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { newWindowToken, windowUrl } from '../engine-env.mjs';
 import { resolveProduct } from '../product.mjs';
 import { scenes as ownScenes } from './scenes.mjs';
 import { render } from './render.mjs';
@@ -182,16 +183,18 @@ async function takePictures() {
   /** One worker: its own relay, engine, Vite and Chrome, taking scenes from the queue until it is empty. */
   async function worker(w) {
     const [enginePort, uiPort, relayPort] = [await free(), await free(), await free()];
+    // The page is the window (decision 4800): it trusts scripts and installs extensions as the user's would.
+    const windowToken = newWindowToken();
     // A relay of its own for the shared session's pictures (docs/plan-multiplayer.md): the engine shares through it, the invitation opens this UI.
     const relay = spawn('dotnet', [join(root, 'engine/src/Relay/Lapin.Relay/bin/Debug/net10.0/Lapin.Relay.dll'), '--urls', `http://127.0.0.1:${relayPort}`]);
     children.push(relay);
     const engine = spawn('dotnet', [hostDll, '--product', manifest, '--modules-dir', join(root, 'engine/artifacts/modules'), '--user-dir', join(temp, `user-${w}`), '--port', String(enginePort), '--parent-pid', String(process.pid)], {
-      env: { ...process.env, LAPIN_RELAY: `ws://127.0.0.1:${relayPort}/relay`, LAPIN_JOIN_PAGE: `http://localhost:${uiPort}/` },
+      env: { ...process.env, LAPIN_WINDOW_TOKEN: windowToken, LAPIN_RELAY: `ws://127.0.0.1:${relayPort}/relay`, LAPIN_JOIN_PAGE: `http://localhost:${uiPort}/` },
     });
     children.push(engine);
     const ui = spawn('pnpm', ['--filter', 'ui', 'exec', 'vite', '--port', String(uiPort), '--strictPort'], {
       cwd: root, detached: true,
-      env: { ...process.env, VITE_ENGINE_URL: `ws://127.0.0.1:${enginePort}/ws`, LAPIN_PRODUCT_FILE: manifest, LAPIN_VITE_CACHE_DIR: join(root, 'ui', 'node_modules', `.vite-docs-${w}`) },
+      env: { ...process.env, VITE_ENGINE_URL: windowUrl(enginePort, windowToken), LAPIN_PRODUCT_FILE: manifest, LAPIN_VITE_CACHE_DIR: join(root, 'ui', 'node_modules', `.vite-docs-${w}`) },
     });
     ui.group = true;
     children.push(ui);
@@ -311,6 +314,12 @@ function tools(page, url, folder, lang) {
   }
   const t = {
     page, taken, files, lang,
+    /**
+     * The interface in the picture's language now, before what the picture shows is made: a text the interface composes when a step
+     * starts (a placing step's hint, built from several phrases) is made in that language, which switching at the picture cannot do.
+     * The next picture puts English back after it.
+     */
+    speak: () => (lang === 'en' ? Promise.resolve() : speak(lang)),
     /** A command of the engine, as the interface sends it. */
     cmd: (command, args = {}) => page.evaluate(async ([c, a]) => (await import('/src/engine/session.ts')).execute(c, a), [command, args]),
     /** A call of the engine's protocol (doc.snapshot, session.info…). */

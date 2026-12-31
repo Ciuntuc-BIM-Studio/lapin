@@ -1,0 +1,347 @@
+[
+ {
+  "key": "style",
+  "label": "Style",
+  "kind": "choice"
+ },
+ {
+  "key": "shape",
+  "label": "Shape",
+  "kind": "choice"
+ },
+ {
+  "key": "pitch",
+  "label": "Pitch (eaves)",
+  "kind": "angle"
+ },
+ {
+  "key": "overhang",
+  "label": "Eave overhang",
+  "kind": "length"
+ },
+ {
+  "key": "gableOverhang",
+  "label": "Gable overhang",
+  "kind": "length"
+ },
+ {
+  "key": "upperPitch",
+  "label": "Mansard: upper pitch",
+  "kind": "angle"
+ },
+ {
+  "key": "mansardInset",
+  "label": "Mansard: break inset",
+  "kind": "length"
+ },
+ {
+  "key": "hipPitch",
+  "label": "Half-hip: hip pitch",
+  "kind": "angle"
+ },
+ {
+  "key": "hipHeight",
+  "label": "Half-hip: hip height",
+  "kind": "length"
+ },
+ {
+  "key": "rise",
+  "label": "Barrel: rise at the crown",
+  "kind": "length"
+ },
+ {
+  "key": "ridgeDirection",
+  "label": "Ridge direction (gable, shed)",
+  "kind": "choice"
+ },
+ {
+  "key": "shedFlip",
+  "label": "Shed: flip the slope",
+  "kind": "bool"
+ },
+ {
+  "key": "eaveOffset",
+  "label": "Wall plate over the storey's top",
+  "kind": "length"
+ },
+ {
+  "key": "covering",
+  "label": "Covering",
+  "kind": "choice"
+ },
+ {
+  "key": "coveringMaterial",
+  "label": "Covering material",
+  "kind": "material"
+ },
+ {
+  "key": "coveringThickness",
+  "label": "Covering thickness",
+  "kind": "length"
+ },
+ {
+  "key": "structure",
+  "label": "Structure",
+  "kind": "choice"
+ },
+ {
+  "key": "deckMaterial",
+  "label": "Deck material",
+  "kind": "material"
+ },
+ {
+  "key": "deckThickness",
+  "label": "Deck thickness",
+  "kind": "length"
+ },
+ {
+  "key": "falls",
+  "label": "Falls",
+  "kind": "choice"
+ },
+ {
+  "key": "fallsGrade",
+  "label": "Falls: grade (%)",
+  "kind": "number"
+ },
+ {
+  "key": "cutPriority",
+  "label": "Cut priority",
+  "kind": "number"
+ },
+ {
+  "key": "valleyBoardWidth",
+  "label": "Valley boards: least width",
+  "kind": "length"
+ },
+ {
+  "key": "valleyBoardThickness",
+  "label": "Valley boards: thickness",
+  "kind": "length"
+ },
+ {
+  "key": "valleyFlashing",
+  "label": "Valley flashing",
+  "kind": "choice"
+ },
+ {
+  "key": "valleyFlashingWidth",
+  "label": "Valley flashing: width",
+  "kind": "length"
+ },
+ {
+  "key": "rafterSection",
+  "label": "Rafters and chords (cm, or mm)",
+  "kind": "choice"
+ },
+ {
+  "key": "rafterSpacing",
+  "label": "Rafter spacing",
+  "kind": "length"
+ },
+ {
+  "key": "webSection",
+  "label": "Truss webs",
+  "kind": "choice"
+ },
+ {
+  "key": "timberGrade",
+  "label": "Timber grade",
+  "kind": "choice"
+ },
+ {
+  "key": "collarHeight",
+  "label": "Collar ties: share of the rise",
+  "kind": "number"
+ },
+ {
+  "key": "collarSection",
+  "label": "Collar tie section",
+  "kind": "choice"
+ },
+ {
+  "key": "collarFlat",
+  "label": "Collar ties laid flat",
+  "kind": "bool"
+ },
+ {
+  "key": "rafterTail",
+  "label": "Rafter tails",
+  "kind": "choice"
+ },
+ {
+  "key": "rafterSeat",
+  "label": "Rafter seat on the wall plate",
+  "kind": "choice"
+ },
+ {
+  "key": "purlinPosition",
+  "label": "Purlin position",
+  "kind": "choice"
+ },
+ {
+  "key": "purlins",
+  "label": "Purlins per slope",
+  "kind": "number"
+ },
+ {
+  "key": "purlinSpacing",
+  "label": "Purlin spacing (along the slope)",
+  "kind": "length"
+ },
+ {
+  "key": "purlinOffset",
+  "label": "First purlin up from the eave",
+  "kind": "length"
+ },
+ {
+  "key": "purlinSection",
+  "label": "Purlin section",
+  "kind": "choice"
+ },
+ {
+  "key": "purlinFlat",
+  "label": "Purlins laid flat",
+  "kind": "bool"
+ },
+ {
+  "key": "ridgeSection",
+  "label": "Ridge beam section",
+  "kind": "choice"
+ },
+ {
+  "key": "ridgeFlat",
+  "label": "Ridge beam laid flat",
+  "kind": "bool"
+ },
+ {
+  "key": "plateSection",
+  "label": "Wall plate section",
+  "kind": "choice"
+ },
+ {
+  "key": "plateFlat",
+  "label": "Wall plate laid flat",
+  "kind": "bool"
+ },
+ {
+  "key": "plateOffset",
+  "label": "Wall plate out from the wall line",
+  "kind": "length"
+ },
+ {
+  "key": "plateExtend",
+  "label": "Wall plate past its gable ends",
+  "kind": "length"
+ },
+ {
+  "key": "plateToVerge",
+  "label": "Wall plate to the verge",
+  "kind": "bool"
+ },
+ {
+  "key": "plateTop",
+  "label": "Wall plate top",
+  "kind": "choice"
+ },
+ {
+  "key": "omitPlates",
+  "label": "Leave out the wall plates",
+  "kind": "bool"
+ },
+ {
+  "key": "omitHips",
+  "label": "Leave out the hip and valley rafters",
+  "kind": "bool"
+ },
+ {
+  "key": "fascia",
+  "label": "Fascia boards at the eaves",
+  "kind": "bool"
+ },
+ {
+  "key": "bargeboards",
+  "label": "Bargeboards at the verges",
+  "kind": "bool"
+ },
+ {
+  "key": "fasciaThickness",
+  "label": "Fascia and bargeboard thickness",
+  "kind": "length"
+ },
+ {
+  "key": "fasciaHeight",
+  "label": "Fascia and bargeboard height",
+  "kind": "length"
+ },
+ {
+  "key": "fasciaMaterial",
+  "label": "Fascia and bargeboard material",
+  "kind": "material"
+ },
+ {
+  "key": "soffit",
+  "label": "Soffit under the overhangs",
+  "kind": "choice"
+ },
+ {
+  "key": "soffitThickness",
+  "label": "Soffit board thickness",
+  "kind": "length"
+ },
+ {
+  "key": "soffitMaterial",
+  "label": "Soffit board material",
+  "kind": "material"
+ },
+ {
+  "key": "gutterProfile",
+  "label": "Gutters",
+  "kind": "choice"
+ },
+ {
+  "key": "gutterMaterial",
+  "label": "Gutter material",
+  "kind": "choice"
+ },
+ {
+  "key": "snowGuards",
+  "label": "Snow guards",
+  "kind": "choice"
+ },
+ {
+  "key": "gutterWidth",
+  "label": "Gutter size",
+  "kind": "length"
+ },
+ {
+  "key": "gutterOffset",
+  "label": "Gutter out from the eave",
+  "kind": "length"
+ },
+ {
+  "key": "gutterDrop",
+  "label": "Gutter below the covering",
+  "kind": "length"
+ },
+ {
+  "key": "gutterFall",
+  "label": "Gutter fall (mm/m)",
+  "kind": "number"
+ },
+ {
+  "key": "gutterEnds",
+  "label": "Gutter end caps",
+  "kind": "choice"
+ },
+ {
+  "key": "downpipes",
+  "label": "Downpipes",
+  "kind": "choice"
+ },
+ {
+  "key": "downpipeDiameter",
+  "label": "Downpipe size",
+  "kind": "length"
+ }
+]

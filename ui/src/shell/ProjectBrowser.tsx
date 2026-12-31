@@ -18,7 +18,7 @@ import { execute, activeStorey, query, useSession } from '../engine/session';
 import { browserScheduleKinds, newSchedule, useScheduleKinds } from '../modules/cost/schedules';
 import { ownPlanOf, storeyPlanView } from '../viewport/storeyPlan';
 import { num, storeys } from '../engine/model';
-import { useCamera } from '../viewport/camera';
+import { cameraNow, useCamera } from '../viewport/camera';
 import { forgetPose, key3d, savedPose } from '../viewport/viewState3d';
 import { disciplineOf, groupItems, implicitPlan, itemOf, setsOf, SHEETABLE, THREE_D, VIEW_DRAG, VIEWS_DRAG, pickRows, type BrowserItem, type BrowserSet } from './browserSets';
 import { IfcTree } from './IfcTree';
@@ -38,13 +38,14 @@ import { openDocuments, useDocumentsDialog } from '../modules/core/documents/doc
 import { otherScales, placeAgainLabel, sheetOfView } from '../viewport/placeAtScale';
 import { createScheduleOf } from './fieldSchedule';
 import { surfacesForStyle } from '../viewport/view3dSurfaces';
-import { canPlace, foldsFor, onSheetTitle, placedOn, placeOnSheet, sheetLabel, unfold, useBrowserFind, viewsOnSheet } from './browserFind';
+import { canPlace, foldsFor, newSheetPaper, onSheetTitle, placedOn, placeOnSheet, sheetLabel, unfold, useBrowserFind, viewsOnSheet } from './browserFind';
 import { NameEdit, commitRename, useRenameReadOnly } from './NameEdit';
 import { canRenameItem, renameTargetId } from './viewRename';
 import { LEVELS_FOLD, levelsShown } from './levelList';
 import { newSheetEntries, numberingOn, type SheetNumberingInfo } from '../modules/core/sheetNumbering';
 import { openStandards } from '../modules/core/standardsTab';
 import { readSegment, SEGMENT_HINT, SEGMENT_LABEL, SEGMENTS, segmentAfterKey, segmentShowsKind, segmentShowsSection, writeSegment, type Segment } from './browserSegments';
+import { runSteps } from '../viewport/grips';
 
 const TAB_KEY = 'lapin.browser.tab';
 
@@ -56,12 +57,8 @@ function loadCollapsed(): Set<string> {
   try { return new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? '[]') as string[]); } catch { return new Set(); }
 }
 
-/** The camera as it is now, as a saved 3D view keeps it. */
-export function cameraNow(): Record<string, unknown> {
-  const c = useCamera.getState();
-  // Its field of view (degrees) and the window's proportion too: what a perspective placed on a sheet takes in (forum topic 91).
-  return { azimuth: c.azimuth, pitch: c.pitch, distance: c.distance, target: [c.target.x, c.target.y, c.target.z], ortho: c.ortho, fov: (c.fov * 180) / Math.PI, aspect: c.aspect, ...(c.twoPoint && !c.ortho ? { twoPoint: true } : {}) };
-}
+// The camera as it is now, as a saved 3D view keeps it (viewport/camera.ts since decision 5040: the Render tab's Save 3D view takes it too).
+export { cameraNow } from '../viewport/camera';
 
 const made = (r: unknown): string | null => (r as { id?: string } | null)?.id ?? null;
 
@@ -197,13 +194,8 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   };
   // The "+" list of schedules: Lapin's own kinds, then every module's schedule sources (an extension's too) the engine makes.
   const scheduleKinds = browserScheduleKinds(useScheduleKinds(hasModule('architecture')));
-  const remove = (id: string) => void execute('element.delete', { id }).then(() => {
-    const s = useUi.getState();
-    if (s.drawingViewId === id || s.planViewId === id) useUi.setState({ view: 'plan', drawingViewId: null, planViewId: null });
-    if (s.view3dId === id) useUi.setState({ view3dId: null });
-    if (s.sheetId === id) useUi.setState({ view: 'plan', sheetId: null });
-    if (s.scheduleId === id) useUi.setState({ view: 'plan', scheduleId: null });
-  });
+  // The tabs and panes of a deleted view are cleaned when the engine's diff arrives (applyDiff → forgetViews), so a refused delete leaves the view as it is.
+  const remove = (id: string) => void execute('element.delete', { id });
   const duplicateView = (item: BrowserItem, withDetailing: boolean) => void execute('view.duplicate', { id: item.id, withDetailing }).then((r) => {
     const id = made(r);
     if (!id) return;
@@ -228,7 +220,8 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   });
   const updateCamera = (id: string) => void execute('view.setCamera', { id, camera: cameraNow() }).then(() => notify('The view keeps the camera as it is now.'));
   const addElevations = async (discipline: string) => {
-    for (const direction of ['south', 'east', 'north', 'west']) await execute('view.create', { kind: 'elevation', direction, discipline });
+    // One undo step for the four.
+    await runSteps(['south', 'east', 'north', 'west'].map((direction) => ({ command: 'view.create', args: { kind: 'elevation', direction, discipline } })));
   };
 
   // The level's own plan view is on while its plan is shown with none chosen (decision 386).
@@ -324,12 +317,12 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
           </button>}
       {item.kind === 'sheet' && countOpen(nodes, item.id) > 0 && <span className="count remarks" title="Remarks read from PDFs, still open" data-testid="sheet-remark-count">{countOpen(nodes, item.id)}</span>}
       {children}
-      {item.node && <button type="button" className="icon mini" title={item.kind === 'sheet' ? 'Delete the sheet' : item.kind === 'schedule' ? 'Delete the schedule' : 'Delete the view'} onClick={() => remove(item.id)}><Trash2 size={13} /></button>}
+      {item.node && <button type="button" className="icon mini" title={item.kind === 'sheet' ? 'Delete the sheet' : item.kind === 'schedule' ? 'Delete the schedule' : 'Delete the view'} aria-label={item.kind === 'sheet' ? 'Delete the sheet' : item.kind === 'schedule' ? 'Delete the schedule' : 'Delete the view'} onClick={() => remove(item.id)}><Trash2 size={13} /></button>}
     </span>
   ));
   const Dup = useStable(({ item }: { item: BrowserItem }) => (
     <>
-      <button type="button" className="icon mini" title="Duplicate the view (its settings)" onClick={() => duplicateView(item, false)}><Copy size={13} /></button>
+      <button type="button" className="icon mini" title="Duplicate the view (its settings)" aria-label="Duplicate the view (its settings)" onClick={() => duplicateView(item, false)}><Copy size={13} /></button>
     </>
   ));
 
@@ -338,7 +331,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
     return (
       <div className="tree-group">
         <div className="tree-label">
-          <button type="button" className="icon mini fold" title={closed ? 'Expand' : 'Collapse'} onClick={() => toggle(id)}>{closed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
+          <button type="button" className="icon mini fold" title={closed ? 'Expand' : 'Collapse'} aria-label={closed ? 'Expand' : 'Collapse'} onClick={() => toggle(id)}>{closed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
           {icon}{label}<span className="count">{list.length}</span>{plus}
         </div>
         {!closed && list.map((item) => <span key={item.id}>{children(item)}</span>)}
@@ -357,12 +350,12 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
     return (
       <div className={`tree-set${closed ? ' closed' : ''}`}>
         <div className="tree-label set">
-          <button type="button" className="icon mini fold" title={closed ? 'Expand' : 'Collapse'} onClick={() => toggle('set:' + id)}>{closed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
+          <button type="button" className="icon mini fold" title={closed ? 'Expand' : 'Collapse'} aria-label={closed ? 'Expand' : 'Collapse'} onClick={() => toggle('set:' + id)}>{closed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
           <span className="set-name">{set?.name ?? 'Other'}</span><span className="count">{list.filter((i) => segmentShowsKind(segment, i.kind)).length}</span>
         </div>
         {!closed && <>
           {segmentShowsKind(segment, 'plan') && <Kind id={`${id}:plans`} icon={<Square size={13} />} label="Floor plans" list={of('plan')}
-            plus={set && levels.length > 0 && <button type="button" className="icon mini" title="A foundation plan: choose its level" data-new-plan-level
+            plus={set && levels.length > 0 && <button type="button" className="icon mini" title="A foundation plan: choose its level" aria-label="A foundation plan: choose its level" data-new-plan-level
               onClick={(e) => {
                 // The plan's level is fixed when it is made (forum topic 208), so the "+" asks for it instead of taking the active one.
                 const r = e.currentTarget.getBoundingClientRect();
@@ -375,11 +368,11 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
             {(item) => <Row item={item} on={isPlanOn(item)} open={() => showPlan(item.storeyId ?? '', item.node ? item.id : null)}><Dup item={item} /></Row>}
           </Kind>}
           {segmentShowsKind(segment, 'section') && <Kind id={`${id}:sections`} icon={<Scissors size={13} />} label="Sections" list={of('section')}
-            plus={set && <button type="button" className="icon mini" title="Draw a section line in the plan" onClick={() => useUi.setState({ view: 'plan', tool: 'view.section' })}><Plus size={14} /></button>}>
+            plus={set && <button type="button" className="icon mini" title="Draw a section line in the plan" aria-label="Draw a section line in the plan" onClick={() => useUi.setState({ view: 'plan', tool: 'view.section' })}><Plus size={14} /></button>}>
             {(item) => <Row item={item} on={view === 'drawing' && ui.drawingViewId === item.id} open={() => showDrawing(item.id)}><Dup item={item} /></Row>}
           </Kind>}
           {segmentShowsKind(segment, 'elevation') && <Kind id={`${id}:elevations`} icon={<SquareStack size={13} />} label="Elevations" list={of('elevation')}
-            plus={set && of('elevation').length === 0 && <button type="button" className="icon mini" title="The four elevations" onClick={() => void addElevations(discipline)}><Plus size={14} /></button>}>
+            plus={set && of('elevation').length === 0 && <button type="button" className="icon mini" title="The four elevations" aria-label="The four elevations" onClick={() => void addElevations(discipline)}><Plus size={14} /></button>}>
             {(item) => <Row item={item} on={view === 'drawing' && ui.drawingViewId === item.id} open={() => showDrawing(item.id)}><Dup item={item} /></Row>}
           </Kind>}
           {details.length > 0 && segmentShowsKind(segment, 'plan') && (
@@ -391,7 +384,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
           )}
           {/* Drafting views (forum topic 548, decision 3874): drawings of their own, apart from every level; references are under References. */}
           {segmentShowsKind(segment, 'drafting') && (set || of('drafting').length > 0) && <Kind id={`${id}:drafting`} icon={<PencilRuler size={13} />} label="Drafting views" list={of('drafting')}
-            plus={set && <button type="button" className="icon mini" data-new-drafting-view title={NEW_DRAFTING_VIEW_HINT} onClick={() => void newDraftingView(discipline)}><Plus size={14} /></button>}>
+            plus={set && <button type="button" className="icon mini" data-new-drafting-view title={NEW_DRAFTING_VIEW_HINT} aria-label={NEW_DRAFTING_VIEW_HINT} onClick={() => void newDraftingView(discipline)}><Plus size={14} /></button>}>
             {(item) => <Row item={item} on={view === 'drawing' && ui.drawingViewId === item.id} open={() => showDrawing(item.id)}><Dup item={item} /></Row>}
           </Kind>}
           {of('plane').length > 0 && segmentShowsKind(segment, 'plane') && (
@@ -402,16 +395,16 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
           {segmentShowsKind(segment, '3d') && <Kind id={`${id}:3d`} icon={<Box size={13} />} label="3D views" list={of('3d')}>
             {(item) => (
               <Row item={item} on={view === '3d' && (ui.view3dId ?? '3d') === item.id} open={() => show3d(item.node ? item.id : null)}>
-                <button type="button" className="icon mini" title="Save the camera as a 3D view" onClick={() => save3d(item.id)}><Copy size={13} /></button>
-                {item.node && <button type="button" className="icon mini" title="Keep the camera as it is now" onClick={() => updateCamera(item.id)}><Camera size={13} /></button>}
+                <button type="button" className="icon mini" title="Save the camera as a 3D view" aria-label="Save the camera as a 3D view" onClick={() => save3d(item.id)}><Copy size={13} /></button>
+                {item.node && <button type="button" className="icon mini" title="Keep the camera as it is now" aria-label="Keep the camera as it is now" onClick={() => updateCamera(item.id)}><Camera size={13} /></button>}
               </Row>
             )}
           </Kind>}
           {segmentShowsKind(segment, 'sheet') && <Kind id={`${id}:sheets`} icon={<FileText size={13} />} label="Sheets" list={of('sheet')}
             plus={set && <>
-              <button type="button" className="icon mini" title="New sheet" onClick={() => void execute('sheet.create', { name: 'Sheet', paper: 'A3', discipline }).then((r) => { const n = made(r); if (n) showSheet(n); })}><Plus size={14} /></button>
+              <button type="button" className="icon mini" title="New sheet" aria-label="New sheet" onClick={() => void execute('sheet.create', { name: 'Sheet', ...newSheetPaper(useSession.getState().nodes), discipline }).then((r) => { const n = made(r); if (n) showSheet(n); })}><Plus size={14} /></button>
               {/* With sheet numbering on (in-app report #289): a sheet of a kind, each kind with the number it would take. */}
-              {numberingOn(nodes) && <button type="button" className="icon mini" title="New sheet of a kind" data-new-sheet-kind
+              {numberingOn(nodes) && <button type="button" className="icon mini" title="New sheet of a kind" aria-label="New sheet of a kind" data-new-sheet-kind
                 onClick={(e) => {
                   const r = e.currentTarget.getBoundingClientRect();
                   void query<SheetNumberingInfo>('sheetNumbering.get', { discipline }).then((info) => {
@@ -419,7 +412,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
                     openContextMenu(r.left, r.bottom, [
                       ...newSheetEntries(info).map((k) => ({
                         label: k.label, hint: k.number ?? undefined, icon: <FileText size={13} />,
-                        onSelect: () => void execute('sheet.create', { name: 'Sheet', paper: 'A3', discipline, drawingType: k.id }).then((res) => { const n = made(res); if (n) showSheet(n); }),
+                        onSelect: () => void execute('sheet.create', { name: 'Sheet', ...newSheetPaper(useSession.getState().nodes), discipline, drawingType: k.id }).then((res) => { const n = made(res); if (n) showSheet(n); }),
                       })),
                       { label: 'Sheet numbering…', icon: <ListOrdered size={13} />, onSelect: () => openStandards('sheets') },
                     ]);
@@ -434,8 +427,8 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
               return (
                 <>
                   <Row item={item} on={view === 'sheet' && ui.sheetId === item.id} open={() => showSheet(item.id)}>
-                    {placed.length > 0 && <button type="button" className="icon mini" data-sheet-views-toggle={item.id} title={opened ? 'Hide the views on this sheet' : 'Show the views on this sheet'} onClick={() => toggle(key)}>{opened ? <ChevronDown size={12} /> : <ChevronRight size={12} />}</button>}
-                    <button type="button" className="icon mini" title="Duplicate the sheet (paper, title block and what is drawn on it, without its views)" onClick={() => duplicateSheet(item.id)}><Copy size={13} /></button>
+                    {placed.length > 0 && <button type="button" className="icon mini" data-sheet-views-toggle={item.id} title={opened ? 'Hide the views on this sheet' : 'Show the views on this sheet'} aria-label={opened ? 'Hide the views on this sheet' : 'Show the views on this sheet'} onClick={() => toggle(key)}>{opened ? <ChevronDown size={12} /> : <ChevronRight size={12} />}</button>}
+                    <button type="button" className="icon mini" title="Duplicate the sheet (paper, title block and what is drawn on it, without its views)" aria-label="Duplicate the sheet (paper, title block and what is drawn on it, without its views)" onClick={() => duplicateSheet(item.id)}><Copy size={13} /></button>
                   </Row>
                   {opened && placed.map((p) => {
                     const target = items.find((i) => i.id === p.id);
@@ -454,7 +447,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
             )}>
             {(item) => (
               <Row item={item} on={view === 'schedule' && ui.scheduleId === item.id} open={() => showSchedule(item.id)}>
-                {!readOnly && <button type="button" className="icon mini" data-testid="duplicate-schedule" title="Duplicate the schedule (its fields, filter, order and typed cells)" onClick={() => duplicateSchedule(item.id)}><Copy size={13} /></button>}
+                {!readOnly && <button type="button" className="icon mini" data-testid="duplicate-schedule" title="Duplicate the schedule (its fields, filter, order and typed cells)" aria-label="Duplicate the schedule (its fields, filter, order and typed cells)" onClick={() => duplicateSchedule(item.id)}><Copy size={13} /></button>}
               </Row>
             )}
           </Kind>}
@@ -479,7 +472,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
           <button type="button" role="tab" className={`browser-tab${tab === 'catalog' ? ' on' : ''}`} aria-selected={tab === 'catalog'} data-tab="catalog" onClick={() => pickTab('catalog')}>Library</button>
           <button type="button" role="tab" className={`browser-tab${tab === 'groups' ? ' on' : ''}`} aria-selected={tab === 'groups'} data-tab="groups" title="Group Manager: the groups and linked files, shown, grey or invisible" onClick={() => pickTab('groups')}>Groups</button>
         </div>
-        <button type="button" className="icon mini" title="Organize the browser (sets)" onClick={() => useUi.setState({ dialog: 'browserSets' })}><Settings2 size={14} /></button>
+        <button type="button" className="icon mini" title="Organize the browser (sets)" aria-label="Organize the browser (sets)" onClick={() => useUi.setState({ dialog: 'browserSets' })}><Settings2 size={14} /></button>
       </div>
         {tab === 'project' && !levelsOnly && <SegmentBar value={segment} onPick={pickSegment} />}
       </div>
@@ -488,11 +481,11 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
       {tab === 'groups' && <GroupManager />}
       {tab === 'project' && inSeg('levels') && <div className="tree-group" data-testid="browser-levels">
         <div className="tree-label">
-          {!levelsOnly && <button type="button" className="icon mini fold" title={levelsFolded ? 'Expand' : 'Collapse'} aria-expanded={!levelsFolded} onClick={() => toggle(LEVELS_FOLD)}>{levelsFolded ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>}
+          {!levelsOnly && <button type="button" className="icon mini fold" title={levelsFolded ? 'Expand' : 'Collapse'} aria-label={levelsFolded ? 'Expand' : 'Collapse'} aria-expanded={!levelsFolded} onClick={() => toggle(LEVELS_FOLD)}>{levelsFolded ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>}
           <Layers size={13} />Levels<span className="count">{levels.length}</span>
-          <button type="button" className="icon mini" title="New level above" onClick={() => void execute('storey.create', {})}><Plus size={14} /></button>
-          <button type="button" className="icon mini" title="New levels… (several at once, from their heights)" data-new-levels-open onClick={() => useUi.setState({ dialog: 'newLevels' })}><ListPlus size={14} /></button>
-          <button type="button" className="icon mini" title="Levels… (names, heights and plan ranges of every level in one table)" data-levels-open onClick={() => useUi.setState({ dialog: 'levels' })}><ListOrdered size={14} /></button>
+          <button type="button" className="icon mini" title="New level above" aria-label="New level above" onClick={() => void execute('storey.create', {})}><Plus size={14} /></button>
+          <button type="button" className="icon mini" title="New levels… (several at once, from their heights)" aria-label="New levels… (several at once, from their heights)" data-new-levels-open onClick={() => useUi.setState({ dialog: 'newLevels' })}><ListPlus size={14} /></button>
+          <button type="button" className="icon mini" title="Levels… (names, heights and plan ranges of every level in one table)" aria-label="Levels… (names, heights and plan ranges of every level in one table)" data-levels-open onClick={() => useUi.setState({ dialog: 'levels' })}><ListOrdered size={14} /></button>
         </div>
         {levelRows.rows && <div className={levelRows.scroll ? 'tree-scroll levels-list' : undefined} ref={levelsRef}>{levels.map((s) => (
           <span key={s.id} className="tree-row">
@@ -502,14 +495,14 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
                   onKeyDown={(e) => { if (e.key === 'F2' && !readOnly) { e.preventDefault(); setRenaming(s.id); } }}>
                 {s.name} · {level(num(s, 'elevation'))}
               </button>}
-            <button type="button" className="icon mini" title="Duplicate the level with everything on it (Alt: an empty level)" onClick={(e) => duplicateLevel(s.id, !e.altKey)}><Copy size={13} /></button>
+            <button type="button" className="icon mini" title="Duplicate the level with everything on it (Alt: an empty level)" aria-label="Duplicate the level with everything on it (Alt: an empty level)" onClick={(e) => duplicateLevel(s.id, !e.altKey)}><Copy size={13} /></button>
           </span>
         ))}</div>}
       </div>}
       {tab === 'project' && !levelsOnly && inSeg('site') && (
         <div className="tree-group" data-testid="browser-site">
           <div className="tree-label">
-            <button type="button" className="icon mini fold" title={collapsed.has('site') ? 'Expand' : 'Collapse'} onClick={() => toggle('site')}>{collapsed.has('site') ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
+            <button type="button" className="icon mini fold" title={collapsed.has('site') ? 'Expand' : 'Collapse'} aria-label={collapsed.has('site') ? 'Expand' : 'Collapse'} onClick={() => toggle('site')}>{collapsed.has('site') ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
             <MapIcon size={13} />Site<span className="count">{siteItems.length}</span>
             <select className="mini-select" value="" title="New site plan or location plan" aria-label="New site drawing"
               onChange={(e) => { const p = e.target.value as SitePurpose; if (p) void createSiteView(p).then((id) => { const n = id ? nodes.get(id) ?? useSession.getState().nodes.get(id) : undefined; if (id) showPlan(String(n?.props.storeyId ?? active?.id ?? ''), id); }); }}>
@@ -530,9 +523,9 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
       {tab === 'project' && !levelsOnly && inSeg('documents') && (
         <div className="tree-group" data-testid="browser-documents">
           <div className="tree-label">
-            <button type="button" className="icon mini fold" title={collapsed.has('documents') ? 'Expand' : 'Collapse'} onClick={() => toggle('documents')}>{collapsed.has('documents') ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
+            <button type="button" className="icon mini fold" title={collapsed.has('documents') ? 'Expand' : 'Collapse'} aria-label={collapsed.has('documents') ? 'Expand' : 'Collapse'} onClick={() => toggle('documents')}>{collapsed.has('documents') ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button>
             <FileText size={13} />Documents<span className="count">{documents.length}</span>
-            <button type="button" className="icon mini" title="New document from a template" onClick={() => openDocuments(null)}><Plus size={14} /></button>
+            <button type="button" className="icon mini" title="New document from a template" aria-label="New document from a template" onClick={() => openDocuments(null)}><Plus size={14} /></button>
           </div>
           {!collapsed.has('documents') && documents.map((d) => (
             <span key={d.id} className="tree-row">

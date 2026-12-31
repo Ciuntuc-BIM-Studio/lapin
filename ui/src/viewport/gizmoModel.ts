@@ -17,6 +17,7 @@ import type { Vec3 } from './camera';
 import type { Ray3 } from './snap3d';
 import { lineNearRay } from './snap3d';
 import { moveArgs } from './moveIn3d';
+import type { GizmoMode } from '../app/display';
 
 export type GizmoAxis = 'x' | 'y' | 'z';
 export type GizmoHandle =
@@ -187,3 +188,70 @@ export function valueLabel(h: GizmoHandle, v: { along?: number; by?: [number, nu
     default: return '';
   }
 }
+
+/** The classes the gizmo never stands on (a level, the project, the site, a view). */
+const NOT_MOVABLE = ['IfcBuildingStorey', 'IfcProject', 'IfcSite', 'IfcBuilding', 'LapinView'];
+
+/** Whether the gizmo can stand on this selection: every one editable, not pinned, and none of the structure above the elements. */
+export const gizmoUsable = (nodes: readonly NodeDto[], selectedCount: number): boolean =>
+  nodes.length > 0 && nodes.length === selectedCount && nodes.every((n) => n.editable && n.props.pinned !== true && !NOT_MOVABLE.includes(n.type));
+
+/**
+ * Whether the passive gizmo (the one on a selection, no command asking for it) shows: never in 'off'; always in 'always'; in 'studio'
+ * when the Studio ribbon tab is the active one, every selected element is a Studio solid, or a Studio sub-pick (an edge, a corner) is
+ * active (docs/plan-gizmo-universal.md, stage 1).
+ */
+export function gizmoShown(mode: GizmoMode, c: { studioTab: boolean; studioSelection: boolean; subPick: boolean }): boolean {
+  if (mode === 'off') return false;
+  if (mode === 'always') return true;
+  return c.studioTab || c.studioSelection || c.subPick;
+}
+
+/** The commands whose handles the gizmo shows in the 3D view (docs/plan-gizmo-universal.md, stage 2). */
+export type GizmoCmd = 'move' | 'copy' | 'rotate';
+
+/** Which handles a command shows: Move and Copy the arrows and the plane squares, Rotate the rings. */
+export const commandHandles = (cmd: GizmoCmd | null): { arrows: boolean; planes: boolean; rings: boolean; scale: boolean } =>
+  cmd === 'rotate' ? { arrows: false, planes: false, rings: true, scale: false }
+    : cmd ? { arrows: true, planes: true, rings: false, scale: false }
+      : { arrows: true, planes: true, rings: true, scale: true };
+
+/** What the first prompt of Move, Copy and Rotate in the 3D view says (the gizmo is on the selection). */
+export const GIZMO_PROMPT = 'Pick an arrow, a plane or a ring, or type X, Y or Z; or click a base point';
+
+/** A direction held by key: the axis, as a plane (Shift: the plane without that axis) or a line, in the world's frame or the gizmo's own. */
+export interface GizmoHold { axis: GizmoAxis; plane: boolean; local: boolean }
+
+/** The axis a key stands for (x, y or z, either case), or null. */
+export const holdAxisOf = (key: string): GizmoAxis | null => { const k = key.toLowerCase(); return k === 'x' || k === 'y' || k === 'z' ? k : null; };
+
+/**
+ * The hold after X, Y or Z is pressed (Shift for the plane): none or another axis (or the other of line and plane) holds the world's
+ * axis; the same key again holds the gizmo's Local one; a third time lets go. A turn has no plane: Shift is ignored.
+ */
+export function nextHold(prev: GizmoHold | null, axis: GizmoAxis, shift: boolean, cmd: GizmoCmd): GizmoHold | null {
+  const plane = shift && cmd !== 'rotate';
+  if (!prev || prev.axis !== axis || prev.plane !== plane) return { axis, plane, local: false };
+  return prev.local ? null : { axis, plane, local: true };
+}
+
+/** The handle a hold stands for in a command: the arrow, the plane square (normal = the axis left out) or the ring. */
+export const holdHandle = (h: GizmoHold, cmd: GizmoCmd): GizmoHandle =>
+  cmd === 'rotate' ? { kind: 'turn', axis: h.axis } : h.plane ? { kind: 'plane', normal: h.axis } : { kind: 'move', axis: h.axis };
+
+/**
+ * Whether a key is the gizmo's to take as a held axis: no Ctrl, Cmd or Alt; the command's input box (the gizmo's own, or none) empty;
+ * nothing typed on the command line. A key in any other field, or with text already typed, stays a letter of that text.
+ */
+export function holdKeyTaken(e: { ctrlKey: boolean; metaKey: boolean; altKey: boolean }, boxText: string, bufferText: string): boolean {
+  return !e.ctrlKey && !e.metaKey && !e.altKey && boxText === '' && bufferText === '';
+}
+
+/** The direction held by key in the running command, if any (Gizmo3D.tsx sets it; the 3D click paths of Move and Draft leave a click to the gizmo while it is set). */
+export const useGizmoHold = create<{ hold: GizmoHold | null }>(() => ({ hold: null }));
+
+/** What the gizmo's mode says when it is chosen (a notice; also the tooltip of the 3D bar's button). */
+export const gizmoNotice = (m: GizmoMode): string =>
+  m === 'off' ? 'The gizmo is hidden on a selection; Move, Copy and Rotate still show their own handles.'
+    : m === 'studio' ? 'The gizmo shows in Studio: on its tab, or when Studio solids are selected.'
+      : 'The gizmo shows on every selection in 3D: arrows and squares move it, rings turn it, small cubes scale a Studio solid.';

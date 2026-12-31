@@ -43,6 +43,7 @@ import { ctrlPick, letterArrow } from './path3dModel';
 import { parseVcb } from './sketch/vcb';
 import { pushPullShape, type FacePick } from './sketch/sketch3d';
 import { DirectInputSwitch } from './sketch/DirectInputSwitch';
+import { Docked } from '../shell/OverlayDock';
 
 type Pt = { x: number; y: number };
 
@@ -423,18 +424,20 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
             }} />
         </div>
       )}
-      <div className="axis-drag-chip mode-chip" data-sketch3d="chip">
-        <span>{TOOL_NAME[st.tool]}</span>
-        {plane && <span data-no-i18n>{plane.name}</span>}
-        <DirectInputSwitch view3d />
-        <span className="mode-hint">{HINT[st.tool]}</span>
-        {!st.pts.length && !st.loop && st.tool !== 'offset' && !st.owner && !st.fixed
-          ? <span className="mode-hint" data-sketch3d="plane-hint">{st.planeLock ? 'Plane locked: the same key again lets go' : '↓ or Shift: the face under the cursor · ↑ the level'}</span>
-          : st.lock ? <span className="mode-hint">Locked: the same key again or Shift lets go</span>
-            : <span className="mode-hint" data-sketch3d="lock-hint">{lockHints({ axes: f ? axesInPlane(f.right, f.up).map((a) => a.name) : [], up: f ? upOf(st, axesInPlane(f.right, f.up)) : 'none' }).map((h, i) => <span key={h}>{i ? ' · ' : ''}<span>{h}</span></span>)}</span>}
-        {st.tool === 'line' && !st.pts.length && <span className="mode-hint" data-sketch3d="ctrl-hint">Ctrl+click: an edge whole, or a face's boundary</span>}
-        <button type="button" className="mode-close" title="Done (Esc)" aria-label="Done" onClick={endDirect}><X size={12} /></button>
-      </div>
+      <Docked at="bc" order={3}>
+        <div className="axis-drag-chip mode-chip" data-sketch3d="chip">
+          <span>{TOOL_NAME[st.tool]}</span>
+          {plane && <span data-no-i18n>{plane.name}</span>}
+          <DirectInputSwitch view3d />
+          <span className="mode-hint">{HINT[st.tool]}</span>
+          {!st.pts.length && !st.loop && st.tool !== 'offset' && !st.owner && !st.fixed
+            ? <span className="mode-hint" data-sketch3d="plane-hint">{st.planeLock ? 'Plane locked: the same key again lets go' : '↓ or Shift: the face under the cursor · ↑ the level'}</span>
+            : st.lock ? <span className="mode-hint">Locked: the same key again or Shift lets go</span>
+              : <span className="mode-hint" data-sketch3d="lock-hint">{lockHints({ axes: f ? axesInPlane(f.right, f.up).map((a) => a.name) : [], up: f ? upOf(st, axesInPlane(f.right, f.up)) : 'none' }).map((h, i) => <span key={h}>{i ? ' · ' : ''}<span>{h}</span></span>)}</span>}
+          {st.tool === 'line' && !st.pts.length && <span className="mode-hint" data-sketch3d="ctrl-hint">Ctrl+click: an edge whole, or a face's boundary</span>}
+          <button type="button" className="mode-close" title="Done (Esc)" aria-label="Done" onClick={endDirect}><X size={12} /></button>
+        </div>
+      </Docked>
     </>
   );
 

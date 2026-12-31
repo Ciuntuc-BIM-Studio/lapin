@@ -66,6 +66,11 @@ export function RoomSection({ node }: { node: NodeDto }) {
         <dt>Number</dt><dd><Cell value={str('number')} onCommit={(v) => update('number', v.trim())} /></dd>
         <dt title="What the room is used for: a colour scheme by function colours it">Function</dt>
         <dd><Suggest id={`fn-${node.id}`} value={str('function')} options={known('function', s?.functions ?? [])} onCommit={(v) => update('function', v.trim())} /></dd>
+        {/* Whether it counts in the building summary's usable area (decision 5011): yes, no, or by its function. */}
+        <dt title="Whether the room counts in the building summary's usable area; empty: by its function (technical rooms, shafts and circulation are not, unless you say so)">Usable</dt>
+        <dd><select data-field="room-usable" value={str('usable')} onChange={(e) => update('usable', e.target.value || null)}>
+          <option value="">by its function</option><option value="yes">yes</option><option value="no">no</option>
+        </select></dd>
         <dt>Department</dt>
         <dd><Suggest id={`dep-${node.id}`} value={str('department')} options={known('department')} onCommit={(v) => update('department', v.trim())} /></dd>
         <dt title="Empty: the floor of its finish (its top layer), as its tag and formulas read {finishFloor}">Floor finish</dt>
@@ -90,7 +95,7 @@ export function RoomSection({ node }: { node: NodeDto }) {
         <dt title="The room's own colour, over its colour scheme's">Own colour</dt>
         <dd>
           <ColourField value={str('fillColor') || '#ffffff'} onChange={(v) => update('fillColor', v)} />
-          {str('fillColor') && <button type="button" className="icon mini" title="As its scheme says" onClick={() => update('fillColor', null)}><X size={10} /></button>}
+          {str('fillColor') && <button type="button" className="icon mini" title="As its scheme says" aria-label="As its scheme says" onClick={() => update('fillColor', null)}><X size={10} /></button>}
         </dd>
         {/* The room's own opacity over its scheme entry's (forum #79): empty, its scheme's. */}
         <dt title="How much of the room's colour covers the plan under it, 0–100 %; empty: as its scheme says">Own opacity</dt>
@@ -132,7 +137,7 @@ export function RoomViewSection({ node }: { node: NodeDto }) {
           <option value="">none</option>
           {s.schemes.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
         </select>
-        <button type="button" className="icon mini" title="Room colours…" onClick={() => useUi.setState({ dialog: 'roomColors' })}><Palette size={12} /></button>
+        <button type="button" className="icon mini" title="Room colours…" aria-label="Room colours…" onClick={() => useUi.setState({ dialog: 'roomColors' })}><Palette size={12} /></button>
       </dd>
     </dl>
   );

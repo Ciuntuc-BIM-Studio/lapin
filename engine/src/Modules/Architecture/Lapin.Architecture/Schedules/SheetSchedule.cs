@@ -94,7 +94,7 @@ public sealed class SheetSchedule : IScheduleSource
                 var book = DraftingResources.Book(m);
                 return string.Join(", ", Sheets.Viewports(sheet).Select(vp => Views.Find(m, vp.ViewId)?.NumOrNull("scale")).OfType<double>().Where(x => x > 0).Distinct().Order()
                     .Select(x => Lapin.Drawing.Standards.ScaleText(book, x)));
-            case "revision": return CdeCheckContext.Field(sheet, "revision") ?? "";
+            case "revision": return TitleBlocks.CurrentRevision(m, sheet) ?? "";
             case "status": return CdeCheckContext.Field(sheet, "status") ?? "";
             case "date": return Sheets.RevisionRows(m, sheet, null) is { Count: > 0 } rd ? rd[^1].Date : "";
             case "issue": return Sheets.RevisionRows(m, sheet, null) is { Count: > 0 } ri ? ri[^1].Name : "";

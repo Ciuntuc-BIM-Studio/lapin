@@ -116,6 +116,10 @@ public static class PartBodies
             if (PartPanels.Is(b))
                 try { pieces = PartPanels.Pieces(def, b, values, name, r.Corners); }
                 catch (CommandException ex) { r.Problems.Add(ex.Message); continue; }
+            // A body of regions whose region is lost likewise (docs/plan-sketch-regions-parts.md, stage R2): told, never a silent change.
+            else if (PartSketches.FromRegions(b))
+                try { pieces = Pieces(def, b, values, name, r.Corners); }
+                catch (CommandException ex) { r.Problems.Add(ex.Message); continue; }
             else pieces = Pieces(def, b, values, name, r.Corners);
             if (pieces.Count > 0)
             {

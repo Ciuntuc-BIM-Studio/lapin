@@ -9,8 +9,9 @@ import { projectOf } from '../../shell/nodeIndex';
 import { confirmAction, promptText } from '../../shell/prompts';
 import { ColourField } from '../../shell/ColourField';
 import { useEffect, useMemo, useState } from 'react';
-import { lengthText } from '../../engine/unitsStore';
-import { DescriptorField, LengthField, NumberField } from '../../shell/cells';
+import { lengthText, useStandards } from '../../engine/unitsStore';
+import { slopeMark } from '../../shell/slopeInput';
+import { DescriptorField, LengthField, NumberField, SlopeField } from '../../shell/cells';
 import { PendingDialog } from '../core/PendingDialog';
 import { MaterialPicker } from '../core/MaterialPicker';
 import { mergeEdge, type Edge } from './roofEdges';
@@ -103,6 +104,9 @@ const FIELDS: Record<Tab, [string, ((v: (k: string) => unknown) => boolean)?][]>
     ['plateExtend', (v) => v('structure') !== 'none'],
     ['plateToVerge', (v) => v('structure') !== 'none'],
     ['plateTop', (v) => ['rafters', 'collar', undefined].includes(v('structure') as string | undefined)],
+    // Parts of the framing left out (forum topic 627): the wall plates, the hip and valley rafters.
+    ['omitPlates', (v) => v('structure') !== 'none'],
+    ['omitHips', (v) => v('structure') !== 'none'],
     ['webSection', (v) => v('structure') === 'trusses'], ['collarHeight', (v) => v('structure') === 'collar'],
     ['collarSection', (v) => v('structure') === 'collar'],
     ['collarFlat', (v) => v('structure') === 'collar'],
@@ -125,7 +129,7 @@ const FIELDS: Record<Tab, [string, ((v: (k: string) => unknown) => boolean)?][]>
 
 /** What the engine takes for a field the roof does not have yet (a roof made before the field was). */
 const DEFAULTS: Record<string, unknown> = { rafterTail: 'plumb', rafterSeat: 'birdsmouth', collarHeight: 0.66, timberGrade: 'C24', webSection: '45x95 mm', purlinSection: '14x16', ridgeSection: '14x20', plateSection: '14x14',
-  plateFlat: false, plateOffset: 0, plateExtend: 0, plateToVerge: false, plateTop: 'horizontal', ridgeFlat: false, purlinFlat: false, collarFlat: false, ridgeDirection: 'auto', shedFlip: false, meetsRoofs: true,
+  plateFlat: false, plateOffset: 0, plateExtend: 0, plateToVerge: false, plateTop: 'horizontal', omitPlates: false, omitHips: false, ridgeFlat: false, purlinFlat: false, collarFlat: false, ridgeDirection: 'auto', shedFlip: false, meetsRoofs: true,
   purlinPosition: 'under', purlinSpacing: 1, purlinOffset: 0.1,
   fascia: false, bargeboards: false, fasciaThickness: 0.025, fasciaHeight: 0.2, soffit: 'none', soffitThickness: 0.02,
   valleyBoardWidth: 0.24, valleyBoardThickness: 0.04, valleyFlashing: 'metal', valleyFlashingWidth: 0.5,
@@ -224,6 +228,7 @@ export function RoofDialog() {
   const roofId = useUi((s) => s.roofId);
   const node = useSession((s) => (roofId ? s.nodes.get(roofId) : undefined));
   const info = useSession((s) => s.info);
+  const slopeUnit = useStandards((s) => s.slopeInput);
   const error = useSession((s) => s.error);
   const styles = (info?.catalogs['architecture.roofStyles'] as unknown as Style[] | undefined) ?? [];
   const project = useSession((s) => projectOf(s.nodes));
@@ -386,7 +391,7 @@ export function RoofDialog() {
 
   const edgesEl = (
                   <table className="roof-edges">
-                    <thead><tr><th>Edge</th><th>Kind</th><th>°</th><th>Overhang</th><th title="Gutter">⌣</th></tr></thead>
+                    <thead><tr><th>Edge</th><th>Kind</th><th data-no-i18n>{slopeMark(slopeUnit)}</th><th>Overhang</th><th title="Gutter">⌣</th></tr></thead>
                     <tbody>
                       {contour.map((_, i) => {
                         const e = edges[i] ?? null;
@@ -398,7 +403,7 @@ export function RoofDialog() {
                                 <option value="">auto</option><option value="eave">eave</option><option value="gable">gable</option>
                               </select>
                             </td>
-                            <td><NumberField value={e?.pitch} blank placeholder={String(value('pitch') ?? '')} onCommit={(v) => setEdge(i, { pitch: v ?? undefined })} /></td>
+                            <td><SlopeField degrees={e?.pitch} blank noUnit placeholder={String(value('pitch') ?? '')} onCommit={(v) => setEdge(i, { pitch: v ?? undefined })} /></td>
                             <td><LengthField metres={e?.overhang} blank noUnit onCommit={(v) => setEdge(i, { overhang: v ?? undefined })} /></td>
                             <td>{(preview?.kinds?.[i] ?? 'eave') === 'eave' && <input type="checkbox" title="This eave's gutter" checked={e?.gutter !== false} onChange={(ev) => setEdge(i, { gutter: ev.target.checked ? undefined : false })} />}</td>
                           </tr>
@@ -445,9 +450,9 @@ export function RoofDialog() {
                                 <td><MaterialPicker value={l.material} placeholder="none" allowEmpty onChange={(m) => updateLayer(i, { material: m })} /></td>
                                 <td><LengthField metres={l.thickness} min={0.001} max={2} onCommit={(m) => { if (m != null) updateLayer(i, { thickness: m }); }} /></td>
                                 <td><div className="roof-layer-actions">
-                                  <button type="button" className="icon mini" title="Move down" disabled={i === 0} onClick={() => moveLayer(i, -1)}><ArrowUp size={12} /></button>
-                                  <button type="button" className="icon mini" title="Move up" disabled={i === roofLayers.length - 1} onClick={() => moveLayer(i, 1)}><ArrowDown size={12} /></button>
-                                  <button type="button" className="icon mini" title="Remove" onClick={() => removeLayer(i)}><X size={12} /></button>
+                                  <button type="button" className="icon mini" title="Move down" aria-label="Move down" disabled={i === 0} onClick={() => moveLayer(i, -1)}><ArrowUp size={12} /></button>
+                                  <button type="button" className="icon mini" title="Move up" aria-label="Move up" disabled={i === roofLayers.length - 1} onClick={() => moveLayer(i, 1)}><ArrowDown size={12} /></button>
+                                  <button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => removeLayer(i)}><X size={12} /></button>
                                 </div></td>
                               </tr>
                             ))}
@@ -510,7 +515,7 @@ export function RoofDialog() {
                                 {contour.map((_, idx) => <option key={idx} value={`${EDGE}:${idx}`}>Edge {idx + 1}</option>)}
                               </select>
                               <LengthField metres={x.offset} min={-1} max={1} onCommit={(m) => { if (m != null) setExtents(layerExtents.map((y, k) => (k === ei ? { ...y, offset: m } : y))); }} />
-                              <button type="button" className="icon" title="Remove" onClick={() => setExtents(layerExtents.filter((_, k) => k !== ei))}><X size={12} /></button>
+                              <button type="button" className="icon" title="Remove" aria-label="Remove" onClick={() => setExtents(layerExtents.filter((_, k) => k !== ei))}><X size={12} /></button>
                             </div>
                           ))
                         )}
@@ -539,7 +544,7 @@ export function RoofDialog() {
                               <td className="muted small">{o.kind === 'cutout'
                                 ? <button type="button" className="link" data-testid="roof-dialog-cutout" onClick={() => openCutout(node.id, o.id)}>cut-out…</button>
                                 : o.kind}</td>
-                              <td><button type="button" className="icon mini" title="Remove" onClick={() => void execute('architecture.removeRoofOpening', { roofId: node.id, id: o.id })}>×</button></td>
+                              <td><button type="button" className="icon mini" title="Remove" aria-label="Remove" onClick={() => void execute('architecture.removeRoofOpening', { roofId: node.id, id: o.id })}>×</button></td>
                             </tr>
                           ))}
                         </tbody>
@@ -591,17 +596,17 @@ export function RoofDialog() {
             <FrameBrowser id="roof" label="Styles" items={items} selected={current ?? AS_IT_IS} onSelect={onSelect} search={browse} onSearch={setBrowse} searchLabel="Search" empty="Nothing matches." itemIdData="style"
               footer={(
                 <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
-                  {(chosenOwn || chosenTemplate) && <button type="button" className="icon mini" title="Rename" onClick={async () => {
+                  {(chosenOwn || chosenTemplate) && <button type="button" className="icon mini" title="Rename" aria-label="Rename" onClick={async () => {
                     const n = await promptText(t(chosenOwn ? 'Name of the roof style' : 'Name of the roof template'), (chosenOwn ?? chosenTemplate)!.label);
                     if (!n?.trim()) return;
                     if (chosenOwn) void execute('architecture.renameRoofStyle', { styleId: chosenOwn.id, name: n }); else renameRoofTemplate(chosenTemplate!.id, n);
                   }}><Pencil size={12} /></button>}
-                  {chosenOwn && <button type="button" className="icon mini" title="Delete the style (its roofs keep how they look)" onClick={async () => { if (await confirmAction(t('Delete this roof style? Its roofs keep how they look.'))) void execute('architecture.deleteRoofStyle', { styleId: chosenOwn.id }); }}><Trash2 size={12} /></button>}
-                  {chosenTemplate && <button type="button" className="icon mini" title="Export template to JSON…" onClick={() => void exportUserTemplates([chosenTemplate], chosenTemplate.label)}><FileDown size={12} /></button>}
-                  {chosenTemplate && <button type="button" className="icon mini" title="Delete user template" onClick={async () => { if (await confirmAction(t('Delete this user roof template?'))) { forgetRoofTemplate(chosenTemplate.id); setDraft({ attrs: {} }); } }}><Trash2 size={12} /></button>}
+                  {chosenOwn && <button type="button" className="icon mini" title="Delete the style (its roofs keep how they look)" aria-label="Delete the style (its roofs keep how they look)" onClick={async () => { if (await confirmAction(t('Delete this roof style? Its roofs keep how they look.'))) void execute('architecture.deleteRoofStyle', { styleId: chosenOwn.id }); }}><Trash2 size={12} /></button>}
+                  {chosenTemplate && <button type="button" className="icon mini" title="Export template to JSON…" aria-label="Export template to JSON…" onClick={() => void exportUserTemplates([chosenTemplate], chosenTemplate.label)}><FileDown size={12} /></button>}
+                  {chosenTemplate && <button type="button" className="icon mini" title="Delete user template" aria-label="Delete user template" onClick={async () => { if (await confirmAction(t('Delete this user roof template?'))) { forgetRoofTemplate(chosenTemplate.id); setDraft({ attrs: {} }); } }}><Trash2 size={12} /></button>}
                   <span className="grow" />
-                  <button type="button" className="icon mini" title="Import user templates from JSON…" onClick={() => void importUserTemplates()}><FileUp size={12} /></button>
-                  {userTemplates.length > 0 && <button type="button" className="icon mini" title="Export all user templates to JSON…" onClick={() => void exportUserTemplates(userTemplates, 'roof-templates')}><FileDown size={12} /></button>}
+                  <button type="button" className="icon mini" title="Import user templates from JSON…" aria-label="Import user templates from JSON…" onClick={() => void importUserTemplates()}><FileUp size={12} /></button>
+                  {userTemplates.length > 0 && <button type="button" className="icon mini" title="Export all user templates to JSON…" aria-label="Export all user templates to JSON…" onClick={() => void exportUserTemplates(userTemplates, 'roof-templates')}><FileDown size={12} /></button>}
                 </div>
               )} />
           </div>
@@ -638,7 +643,7 @@ export function RoofDialog() {
       <div className="dialog wide roof-dialog">
         <header className="dialog-head">
           <span className="panel-title">Roof configurator <span className="muted small">· {node.name}</span></span>
-          <button type="button" className="icon" onClick={async () => { if (!dirty || await confirmAction('Close without applying the changes?')) close(); }} title="Close"><X size={15} /></button>
+          <button type="button" className="icon" onClick={async () => { if (!dirty || await confirmAction('Close without applying the changes?')) close(); }} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body split">
           <div className="type-list roof-styles">
@@ -651,14 +656,14 @@ export function RoofDialog() {
                   <span className="grow">{s.label}</span>
                   <span className="muted small">{t(s.shape)}{s.shape === 'barrel' ? '' : ` ${s.pitch}°`}{s.structure && s.structure !== 'rafters' ? ` · ${s.structure}` : ''}</span>
                 </button>
-                <button type="button" className="icon mini" title="Rename" onClick={async () => { const n = await promptText(t('Name of the roof style'), s.label); if (n?.trim()) void execute('architecture.renameRoofStyle', { styleId: s.id, name: n }); }}><Pencil size={12} /></button>
-                <button type="button" className="icon mini" title="Delete the style (its roofs keep how they look)" onClick={async () => { if (await confirmAction(t('Delete this roof style? Its roofs keep how they look.'))) void execute('architecture.deleteRoofStyle', { styleId: s.id }); }}><Trash2 size={12} /></button>
+                <button type="button" className="icon mini" title="Rename" aria-label="Rename" onClick={async () => { const n = await promptText(t('Name of the roof style'), s.label); if (n?.trim()) void execute('architecture.renameRoofStyle', { styleId: s.id, name: n }); }}><Pencil size={12} /></button>
+                <button type="button" className="icon mini" title="Delete the style (its roofs keep how they look)" aria-label="Delete the style (its roofs keep how they look)" onClick={async () => { if (await confirmAction(t('Delete this roof style? Its roofs keep how they look.'))) void execute('architecture.deleteRoofStyle', { styleId: s.id }); }}><Trash2 size={12} /></button>
               </div>
             ))}
             <div className="row roof-own">
               <p className="eyebrow grow">User templates</p>
-              <button type="button" className="icon mini" title="Import user templates from JSON…" onClick={() => void importUserTemplates()}><FileUp size={12} /></button>
-              {userTemplates.length > 0 && <button type="button" className="icon mini" title="Export all user templates to JSON…" onClick={() => void exportUserTemplates(userTemplates, 'roof-templates')}><FileDown size={12} /></button>}
+              <button type="button" className="icon mini" title="Import user templates from JSON…" aria-label="Import user templates from JSON…" onClick={() => void importUserTemplates()}><FileUp size={12} /></button>
+              {userTemplates.length > 0 && <button type="button" className="icon mini" title="Export all user templates to JSON…" aria-label="Export all user templates to JSON…" onClick={() => void exportUserTemplates(userTemplates, 'roof-templates')}><FileDown size={12} /></button>}
             </div>
             {userTemplates.length === 0 && <p className="muted small">Save a roof as a template to reuse it in future projects.</p>}
             {userTemplates.map((tpl) => (
@@ -667,9 +672,9 @@ export function RoofDialog() {
                   <span className="grow">{tpl.label}</span>
                   <span className="muted small">{t(tpl.shape)}{tpl.shape === 'barrel' ? '' : ` ${tpl.pitch}°`}{tpl.structure && tpl.structure !== 'rafters' ? ` · ${tpl.structure}` : ''}</span>
                 </button>
-                <button type="button" className="icon mini" title="Rename" onClick={async () => { const n = await promptText(t('Name of the roof template'), tpl.label); if (n?.trim()) renameRoofTemplate(tpl.id, n); }}><Pencil size={12} /></button>
-                <button type="button" className="icon mini" title="Export template to JSON…" onClick={() => void exportUserTemplates([tpl], tpl.label)}><FileDown size={12} /></button>
-                <button type="button" className="icon mini" title="Delete user template" onClick={async () => { if (await confirmAction(t('Delete this user roof template?'))) { forgetRoofTemplate(tpl.id); if (draft.templateId === tpl.id) setDraft({ attrs: {} }); } }}><Trash2 size={12} /></button>
+                <button type="button" className="icon mini" title="Rename" aria-label="Rename" onClick={async () => { const n = await promptText(t('Name of the roof template'), tpl.label); if (n?.trim()) renameRoofTemplate(tpl.id, n); }}><Pencil size={12} /></button>
+                <button type="button" className="icon mini" title="Export template to JSON…" aria-label="Export template to JSON…" onClick={() => void exportUserTemplates([tpl], tpl.label)}><FileDown size={12} /></button>
+                <button type="button" className="icon mini" title="Delete user template" aria-label="Delete user template" onClick={async () => { if (await confirmAction(t('Delete this user roof template?'))) { forgetRoofTemplate(tpl.id); if (draft.templateId === tpl.id) setDraft({ attrs: {} }); } }}><Trash2 size={12} /></button>
               </div>
             ))}
             {families.map((fam) => (

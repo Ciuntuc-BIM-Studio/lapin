@@ -7,7 +7,7 @@
 
 import { useEffect, useState } from 'react';
 import { RotateCcw, X } from 'lucide-react';
-import { backdropClose } from '../../shell/Dialog';
+import { backdropClose, DialogFooter } from '../../shell/Dialog';
 import { useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { MonthlyClimateEditor } from './MonthlyClimate';
@@ -66,7 +66,7 @@ export function ThermalSettingsDialog() {
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div className="dialog thermal-dialog" role="dialog" aria-label="Thermal settings" data-testid="thermal-settings" onClick={(e) => e.stopPropagation()}>
-        <header className="dialog-head"><span className="panel-title">Thermal settings</span><button type="button" className="icon" onClick={close} title="Close"><X size={15} /></button></header>
+        <header className="dialog-head"><span className="panel-title">Thermal settings</span><button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button></header>
         <div className="dialog-body">
           <h4 className="eyebrow">Surface resistances</h4>
           <table>
@@ -78,7 +78,7 @@ export function ThermalSettingsDialog() {
                   <td>{FLOW[c.flow]}</td>
                   <td><ResistanceBox value={c.rsi} field="thermal-rsi" onCommit={(v) => set({ [c.id]: { rsi: v, rse: c.rse } })} /></td>
                   <td><ResistanceBox value={c.rse} field="thermal-rse" onCommit={(v) => set({ [c.id]: { rsi: c.rsi, rse: v } })} /></td>
-                  <td>{c.own && <button type="button" className="icon" data-field="thermal-reset" title="Back to Lapin’s values" onClick={() => set({ [c.id]: null })}><RotateCcw size={14} /></button>}</td>
+                  <td>{c.own && <button type="button" className="icon" data-field="thermal-reset" title="Back to Lapin’s values" aria-label="Back to Lapin’s values" onClick={() => set({ [c.id]: null })}><RotateCcw size={14} /></button>}</td>
                 </tr>
               ))}
             </tbody>
@@ -101,7 +101,7 @@ export function ThermalSettingsDialog() {
                       <td>{c.label}</td>
                       <td><ConditionField value={cond.conditions[c.key]} field={`condensation-${c.key}`} onCommit={(v) => void execute('thermal.setSettings', { condensation: { [c.key]: v } })} /></td>
                       <td className="muted small">{c.unit}</td>
-                      <td>{own && <button type="button" className="icon" title="Back to Lapin’s values" onClick={() => void execute('thermal.setSettings', { condensation: { [c.key]: null } })}><RotateCcw size={14} /></button>}</td>
+                      <td>{own && <button type="button" className="icon" title="Back to Lapin’s values" aria-label="Back to Lapin’s values" onClick={() => void execute('thermal.setSettings', { condensation: { [c.key]: null } })}><RotateCcw size={14} /></button>}</td>
                     </tr>
                   );
                 })}
@@ -113,10 +113,7 @@ export function ThermalSettingsDialog() {
           {settings && <MonthlyClimateEditor climate={settings.climate ?? null} />}
           <p className="muted small">Lapin’s values follow EN ISO 6946 and are indicative: they are yours to check against the norm and your project’s requirements.</p>
         </div>
-        <footer className="dialog-foot">
-          <span className="grow" />
-          <button type="button" className="btn primary" onClick={close}>Close</button>
-        </footer>
+        <DialogFooter mode="live" onClose={close} />
       </div>
     </div>
   );

@@ -152,6 +152,10 @@ public sealed class ScriptOutputsTests : IDisposable
         f.Run("element.rename", new JsonObject { ["id"] = made[1], ["name"] = "Moved by hand" });
         var edited = ScriptOutputs.Edited(f.Model, Project, ["c1"]);
         Assert.Equal(made[1], (string)edited.Single()!["id"]!);
+        // The same question as the host asks it before a run that replaces the cell (scripting.cellConflicts): this cell's, not another's.
+        var asked = (JsonArray)f.Session.Query("scripting.cellConflicts", new JsonObject { ["source"] = Project, ["cells"] = new JsonArray("c1") })!;
+        Assert.Equal(made[1], (string)asked.Single()!["id"]!);
+        Assert.Empty((JsonArray)f.Session.Query("scripting.cellConflicts", new JsonObject { ["source"] = Project, ["cells"] = new JsonArray("c2") })!);
         Assert.Equal(made[1], (string)((JsonArray)f.Session.Query("scripting.cellOutputs", new JsonObject { ["source"] = Project, ["cell"] = "c1" })!["edited"]!).Single()!);
 
         // Keep mine: it stays as the user left it and is the user's from then on; the other is replaced.

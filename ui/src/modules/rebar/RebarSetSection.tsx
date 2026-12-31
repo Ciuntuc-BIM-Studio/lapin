@@ -14,6 +14,30 @@ import { ShownBlock } from './ShownFields';
 interface SetDescribed {
   layers: string[]; wall: boolean; mark: string; cover: number; bars: number; pieces: number; step: string;
   lengths: { shape: string; length: number; count: number }[]; total: number; mass: number; label: string; error?: string;
+  /** Starter bars that meet no bar of the wall above: their places along the wall, m (GitHub #338). */
+  unmatched?: number[];
+}
+
+/**
+ * How a wall's vertical bars end at its top (GitHub #338), as a column's: under the top as always, by the wall above (on into it by the
+ * lap, else hooked), as starter bars past the top (a length of their own, else the lap), or with 90° hooks inside the top.
+ */
+function TopBlock({ p, d, set }: { p: NodeDto['props']; d: SetDescribed | null; set: (args: Record<string, unknown>) => void }) {
+  const top = typeof p.top === 'string' ? p.top : 'none';
+  return (
+    <div data-field="rebar-set-top-block">
+      <label className="field-line" data-field="rebar-set-top"><span className="eyebrow">At the top</span>
+        <select value={top} onChange={(e) => set({ top: e.target.value })}>
+          <option value="none">Under the top</option><option value="auto">By the wall above</option>
+          <option value="starter">Starter bars past the top</option><option value="hooks">90° hooks inside the top</option>
+        </select>
+        {top === 'starter' && <LengthField style={{ width: 64 }} metres={typeof p.starter === 'number' ? p.starter : null} min={0.01} max={5} blank placeholder={lengthText(0.5)}
+          title="How far past the top; empty: the lap" onCommit={(m) => set({ starter: m })} />}
+      </label>
+      {top === 'auto' && <p className="muted small">Where a wall stands on this one, the bars run on into it by the lap past its foot (staggered when the splices are); elsewhere they end under the top with a 90° hook.</p>}
+      {(d?.unmatched?.length ?? 0) > 0 && <p className="small" style={{ color: '#c2410c' }} data-field="rebar-set-unmatched"><span>Starter bars meeting no bar of the wall above</span><span data-no-i18n>: {d!.unmatched!.length}</span></p>}
+    </div>
+  );
 }
 
 function useSetDescribed(id: string): SetDescribed | null {
@@ -75,6 +99,7 @@ export function RebarSetSection({ node }: { node: NodeDto }) {
       <label className="field-line"><span className="eyebrow">Legs</span>
         <LengthField style={{ width: 64 }} metres={typeof p.legs === 'number' ? p.legs : 0} min={0} max={2} title="Bent ends turned into the host, making a U bar; 0: straight bars" onCommit={(m) => { if (m != null) set({ legs: m }); }} />
       </label>
+      {wall && dir === 'vertical' && <TopBlock p={p} d={d} set={set} />}
       <label className="check small"><input type="checkbox" checked={p.splice !== false} onChange={(e) => set({ splice: e.target.checked })} /> Lapped at the stock length</label>
       {p.splice !== false && (
         <>

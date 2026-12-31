@@ -10,7 +10,7 @@ namespace Lapin.Architecture;
 /// thickness gives the wall a type with the same build-up whose core makes up the difference (its finishes kept): the
 /// project's type that has exactly that build-up, or one made from the wall's type (its attributes, sweeps and lintel
 /// rules copied) and named after it with the new thickness ("Partition wall 130mm" → "Partition wall 150mm"). A wall
-/// whose type has no layers keeps a thickness of its own.
+/// whose type has no layers keeps a thickness of its own; a wall of no type (<see cref="NoType"/>) has its own layers resized.
 /// </summary>
 public static partial class WallThickness
 {
@@ -26,6 +26,12 @@ public static partial class WallThickness
             var wall = Spatial.Require(edit.Model, id, IfcClass.Wall);
             var type = Walls.TypeOf(edit.Model, wall.Id);
             var layers = type == null ? [] : LayerSets.LayersOf(edit.Model, type.Id);
+            // A wall of no type with layers of its own (NoType): its own core resized, on it alone.
+            if (type == null && LayerSets.UsedLayersOf(edit.Model, wall.Id).Count > 0)
+            {
+                NoType.SetOwn(edit, [wall.Id], thickness, null);
+                continue;
+            }
             if (type == null || layers.Count == 0)
             {
                 // A wall that keeps a reference line grows round it (decision 685).
@@ -62,12 +68,14 @@ public static partial class WallThickness
 
     /// <summary>
     /// A build-up as a text two equal ones share: each layer's material, thickness to a hundredth of a mm, core, height band, pieces,
-    /// priority, declared thermal resistance and declared sd (PR #247: two build-ups differing only in a layer's R or sd are two types).
+    /// priority, declared thermal resistance and declared sd (PR #247: two build-ups differing only in a layer's R or sd are two types),
+    /// and whether it is marked to wrap or runs to the floor below or above (audit 28.12.2026: nor is a build-up whose render turns the
+    /// ends, or runs down over the slab's edge, one whose render does not).
     /// </summary>
     public static string Key(IReadOnlyList<MaterialLayer> layers) => string.Join(";", layers.Select(l => string.Join("|",
         l.Material, Math.Round(l.Thickness * 1e5).ToString(CultureInfo.InvariantCulture), l.Core, l.From?.ToString("R", CultureInfo.InvariantCulture), l.To?.ToString("R", CultureInfo.InvariantCulture),
         l.Parts == null ? "" : string.Join(",", l.Parts.Select(p => $"{p.Material}:{p.Height.ToString("R", CultureInfo.InvariantCulture)}")), l.Priority,
-        l.ThermalResistance?.ToString("R", CultureInfo.InvariantCulture), l.DeclaredSd?.ToString("R", CultureInfo.InvariantCulture))));
+        l.ThermalResistance?.ToString("R", CultureInfo.InvariantCulture), l.DeclaredSd?.ToString("R", CultureInfo.InvariantCulture), l.Wraps == true ? "wraps" : "", l.ExtendDown == true ? "down" : "", l.ExtendUp == true ? "up" : "")));
 
     static bool Same(IReadOnlyList<MaterialLayer> a, IReadOnlyList<MaterialLayer> b) => Key(a) == Key(b);
 
