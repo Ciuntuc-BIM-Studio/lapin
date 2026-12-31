@@ -5,6 +5,7 @@
  */
 
 import { wheelNavigates } from './wheelNavigates';
+import { axesLevel, drawBubble, useGridAxes3d } from './gridAxes3d';
 import { setMenuPick } from './menuPick';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
@@ -3344,7 +3345,10 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
   // Keyed on the grids and the lowest storey only, not on every diff.
   const grids = useSession(useShallow((st) => gridsOf(st.nodes)));
   const gridHidden = useLooks(useShallow((st) => grids.map((g) => !!st.looks[g.id]?.hidden)));
-  const base = useSession((st) => gridBase(st.nodes));
+  const lowest = useSession((st) => gridBase(st.nodes));
+  // Forum topic 663: on the working storey's level when asked, and the bubbles' look (gridAxes3d.ts).
+  const axesAtStorey = useGridAxes3d((st) => st.atStorey), bubbleStyle = useGridAxes3d((st) => st.bubble);
+  const base = axesLevel(axesAtStorey, lowest, storey ? elevation : null);
   useEffect(() => {
     const s = scene.current;
     if (!s) return;
@@ -3367,9 +3371,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         for (const end of [ax.a, ax.b]) {
           const cv = document.createElement('canvas');
           cv.width = cv.height = 64;
-          const c = cv.getContext('2d')!;
-          c.strokeStyle = '#8a5a44'; c.lineWidth = 4; c.beginPath(); c.arc(32, 32, 28, 0, Math.PI * 2); c.stroke();
-          c.fillStyle = '#8a5a44'; c.font = 'bold 30px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ax.tag, 32, 34);
+          drawBubble(cv.getContext('2d')!, ax.tag, bubbleStyle);
           const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false }));
           sprite.position.set(end[0], end[1], base + 0.3);
           sprite.scale.set(0.7, 0.7, 1);
@@ -3383,7 +3385,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     }
     s.add(group);
     invalidate.current();
-  }, [grids, gridHidden, base]);
+  }, [grids, gridHidden, base, bubbleStyle]);
 
   // Keep the scene in step with the engine's render items (rebuild only what changed).
   const render = useSession((st) => st.render);

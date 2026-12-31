@@ -15191,6 +15191,14 @@ export const ZH: Record<string, string> = {
   "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "圆弧在墙参照线处的半径（没有参照线时为轴线处）。输入一个值，墙保持圆心和角度不变：两端向圆心靠近或远离。",
   "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "墙的圆弧所转过的角度，单位为度。输入一个值，墙保持圆心和半径不变：终点（仅起点空闲时为起点）沿圆移动。",
   "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "点击输入圆弧角度：墙保持圆心和半径，其空闲端（否则为终点）沿圆转动",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "点的坐标",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "带累计总长的一串距离、闭合轮廓（其在最贴合平面内的面积和周长），或单个点：它的 X、Y 和 Z",
+  "Z (from ±0.00)": "Z（自 ±0.00 起）",
+  "On storey": "所在楼层",
+  "Copied: X, Y, Z": "已复制：X, Y, Z",
+  "Axes at the working storey": "轴线置于当前工作楼层",
+  "Axis bubbles as spheres": "轴号气泡显示为球体",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

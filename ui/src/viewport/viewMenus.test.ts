@@ -69,4 +69,13 @@ describe('the Display menu of a plan, a section and an elevation (U5)', () => {
     section.find((i) => i.label === 'Object styles…')!.onSelect();
     expect(open.mock.calls).toEqual([['viewRange'], ['objectStyles']]);
   });
+
+  it('offers the grid axes in 3D (forum topic 663) only when the view gives their state', () => {
+    const a = { setStyle: vi.fn(), toggleXray: vi.fn(), toggleFog: vi.fn(), open: vi.fn() };
+    const labels = (state: Parameters<typeof displayMenuItems>[0]) => displayMenuItems(state, { ...a, toggleGridAtStorey() {}, toggleGridSphere() {} }).map((i) => i.label);
+    expect(labels({ visualStyle: 'edges', fog: false, profile: 'drawing' })).not.toContain('Axes at the working storey');
+    const items = displayMenuItems({ visualStyle: 'edges', fog: false, profile: 'drawing', gridAxes: { atStorey: true, sphere: false } }, { ...a, toggleGridAtStorey() {}, toggleGridSphere() {} });
+    expect(items.find((i) => i.label === 'Axes at the working storey')?.checked).toBe(true);
+    expect(items.find((i) => i.label === 'Axis bubbles as spheres')?.checked).toBe(false);
+  });
 });

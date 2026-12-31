@@ -15196,6 +15196,14 @@ export const PT: Record<string, string> = {
   "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "O raio do arco na linha de referência da parede (senão no seu eixo). Digite um e a parede mantém o centro e o ângulo: as extremidades se aproximam ou se afastam do centro.",
   "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "O ângulo que o arco da parede percorre, em graus. Digite um e a parede mantém o centro e o raio: o fim (o início, quando só ele está livre) se move pelo círculo.",
   "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Clique para digitar o ângulo do arco: a parede mantém o centro e o raio, a extremidade livre (senão o fim) gira pelo círculo",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Coordenadas de um ponto",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Uma cadeia de distâncias com o total acumulado, um contorno fechado (a sua área e perímetro no plano que melhor se ajusta) ou um só ponto: o seu X, Y e Z",
+  "Z (from ±0.00)": "Z (a partir de ±0.00)",
+  "On storey": "No pavimento",
+  "Copied: X, Y, Z": "Copiado: X, Y, Z",
+  "Axes at the working storey": "Eixos no pavimento de trabalho",
+  "Axis bubbles as spheres": "Bolhas dos eixos como esferas",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

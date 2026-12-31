@@ -15160,6 +15160,14 @@ export const FR: Record<string, string> = {
   "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Le rayon de l'arc sur la ligne de référence du mur (sinon sur son axe). Saisissez-en un et le mur garde son centre et son angle : ses extrémités se rapprochent ou s'éloignent du centre.",
   "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "L'angle que décrit l'arc du mur, en degrés. Saisissez-en un et le mur garde son centre et son rayon : sa fin (son début quand seul celui-ci est libre) se déplace sur le cercle.",
   "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Cliquez pour saisir l'angle de l'arc : le mur garde son centre et son rayon, son extrémité libre (sinon sa fin) tourne sur le cercle",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Coordonnées d'un point",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Une chaîne de distances avec leur total cumulé, un contour fermé (son aire et son périmètre dans le plan qui lui convient le mieux) ou un seul point : ses X, Y et Z",
+  "Z (from ±0.00)": "Z (depuis ±0.00)",
+  "On storey": "Sur le niveau",
+  "Copied: X, Y, Z": "Copié : X, Y, Z",
+  "Axes at the working storey": "Axes au niveau de travail",
+  "Axis bubbles as spheres": "Bulles des axes en sphères",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

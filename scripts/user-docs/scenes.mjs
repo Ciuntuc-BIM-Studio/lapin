@@ -22785,7 +22785,8 @@ export const scenes = [
       await t.page.locator('[data-testid=view3d-display]').click();
       t.expect(await t.page.getByText('White model', { exact: true }).count() === 1 && await t.page.getByText('Hidden line', { exact: true }).count() === 1, 'the 3D Display menu offers the white model and Hidden line');
       t.expect(await t.page.getByText('This computer', { exact: true }).count() === 1, 'the display quality stands apart under This computer');
-      await t.shot('display-menu-3d', { clip: { x: 240, y: 200, width: 560, height: 420 } });
+      t.expect(await t.page.getByText('Axes at the working storey', { exact: true }).count() === 1 && await t.page.getByText('Axis bubbles as spheres', { exact: true }).count() === 1, 'the 3D Display menu offers the grid axes at the working storey and the bubbles as spheres (forum topic 663)');
+      await t.shot('display-menu-3d', { clip: { x: 240, y: 200, width: 560, height: 520 } });
       await t.keys('Escape');
       await t.ui({ view: 'plan' });
     },
@@ -30288,6 +30289,64 @@ export const scenes = [
       t.expect(await page.locator('[data-testid=measure-held]').count() === 0, 'Esc lets the loop go');
       t.expect(await page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().tool) === 'measure', 'the tool stays on');
       await t.keys('Escape');
+    },
+  },
+  {
+    // Forum topic 664 (decision 5261): Measure's Point mode in the 3D view: a click on a corner writes its X, Y and Z beside it
+    // (Z from ±0.00 and from the storey), and copies them.
+    id: 'measure-point-3d',
+    touches: ['core'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await house(t, { roof: false });
+      await t.ui({ view: '3d', keyPlan: false });
+      await t.wait(1200);
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -2.3, pitch: -0.3, distance: 20, target: { x: 6, y: 4, z: 1.5 } }, false));
+      await t.wait(1500);
+      await page.evaluate(async () => (await import('/src/modules/core/measure.ts')).setMeasureMode('point'));
+      await t.tool('measure');
+      const top = await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.({ x: 12, y: 0, z: 3 }) ?? null);
+      t.expect(!!top, 'the wall top corner is on the screen');
+      await page.mouse.move(top.x, top.y, { steps: 8 });
+      await t.wait(500);
+      await page.mouse.click(top.x, top.y);
+      await t.until(async () => (await page.locator('[data-place3d=point-readout]').count()) > 0, 'the point\'s coordinates are written beside it');
+      const text = await page.locator('[data-place3d=point-readout]').textContent();
+      t.expect(/X/.test(text) && /Y/.test(text) && /Z/.test(text) && /First floor|Ground floor/.test(text), `X, Y, Z and the storey are written (${text})`);
+      await page.mouse.move(top.x - 260, top.y + 120);
+      await t.wait(300);
+      await t.shot('measure-point-3d', { of: '[data-testid=view3d]', pad: 0 });
+      await t.keys('Escape');
+      await t.wait(300);
+      t.expect(await page.locator('[data-place3d=point-readout]').count() === 0, 'Esc lets the readout go');
+      await page.evaluate(async () => (await import('/src/modules/core/measure.ts')).setMeasureMode('distance'));
+      await t.keys('Escape');
+    },
+  },
+  {
+    // Forum topic 663 (decision 5262): the grid's axes in 3D on the working storey's level, their bubbles as spheres.
+    id: 'grid-axes-3d-storey',
+    touches: ['core', 'drafting'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      await t.cmd('drafting.makeGrid', { x: [6, 6], y: [4.5, 4.5] });
+      const upper = await t.storey('First floor');
+      await t.ui({ view: '3d', keyPlan: false, storeyId: upper });
+      await t.wait(1200);
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: -2.3, pitch: -0.5, distance: 22, target: { x: 6, y: 4.5, z: 3 } }, false));
+      await t.wait(1200);
+      const toggle = async (label) => { await page.locator('[data-testid=view3d-display]').click(); await page.getByText(label, { exact: true }).click(); await t.wait(600); };
+      await toggle('Axes at the working storey');
+      await toggle('Axis bubbles as spheres');
+      await page.locator('[data-testid=view3d-display]').click();
+      const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('lapin.gridAxes3d') ?? 'null'));
+      t.expect(kept?.atStorey === true && kept?.bubble === 'sphere', 'both choices are kept for this computer');
+      await t.keys('Escape');
+      await t.wait(400);
+      await t.shot('grid-axes-3d-storey', { of: '[data-testid=view3d]', pad: 0 });
+      await page.evaluate(async () => { const m = await import('/src/viewport/gridAxes3d.ts'); m.setGridAxes3d({ atStorey: false, bubble: 'flat' }); });
     },
   },
   {

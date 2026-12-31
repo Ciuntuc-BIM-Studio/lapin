@@ -34,6 +34,8 @@ export interface DisplayMenuState {
   profile: RenderProfile;
   /** The Diagram look is on with its white variant (the white model). */
   whiteModel?: boolean;
+  /** The grid's axes in 3D: on the working storey's level, and the bubbles as spheres (forum topic 663). Absent: not offered. */
+  gridAxes?: { atStorey: boolean; sphere: boolean };
 }
 
 export interface DisplayMenuActions {
@@ -42,6 +44,8 @@ export interface DisplayMenuActions {
   toggleFog: () => void;
   /** The white model: the Diagram profile with every element a light white-grey, or back to the profile it was over. */
   toggleWhite?: () => void;
+  toggleGridAtStorey?: () => void;
+  toggleGridSphere?: () => void;
   open: (dialog: 'displayQuality' | 'sun') => void;
 }
 
@@ -60,6 +64,11 @@ export function displayMenuItems(state: DisplayMenuState, act: DisplayMenuAction
     ...(act.toggleWhite ? [{ label: 'White model', checked: !!state.whiteModel, onSelect: act.toggleWhite }] : []),
     { label: 'Sky and landscape', onSelect: () => act.open('sun') },
     { label: 'Sun and shadows', onSelect: () => act.open('sun') },
+    ...(state.gridAxes && act.toggleGridAtStorey && act.toggleGridSphere ? [
+      { label: 'Grid axes', heading: true, onSelect: () => {} },
+      { label: 'Axes at the working storey', checked: state.gridAxes.atStorey, onSelect: act.toggleGridAtStorey },
+      { label: 'Axis bubbles as spheres', checked: state.gridAxes.sphere, onSelect: act.toggleGridSphere },
+    ] : []),
     // Apart from the look: how hard this computer works for it (the render profile, resolution while moving, effects).
     { label: 'This computer', heading: true, onSelect: () => {} },
     { label: 'Display quality…', hint: PROFILE_NAMES[state.profile], onSelect: () => act.open('displayQuality') },

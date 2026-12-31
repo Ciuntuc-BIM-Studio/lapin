@@ -15193,6 +15193,14 @@ export const DA: Record<string, string> = {
   "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Buens radius ved væggens referencelinje (ellers ved dens akse). Skriv en, og væggen beholder sit centrum og sin vinkel: enderne flytter sig mod eller væk fra centrum.",
   "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "Den vinkel væggens bue drejer, i grader. Skriv en, og væggen beholder sit centrum og sin radius: dens slutning (dens start, når kun den er fri) flytter sig langs cirklen.",
   "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Klik for at skrive buens vinkel: væggen beholder sit centrum og sin radius, dens frie ende (ellers dens slutning) drejer langs cirklen",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Punktkoordinater",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "En kæde af afstande med deres løbende sum, en lukket kontur (dens areal og omkreds i det plan, der passer bedst) eller ét punkt: dets X, Y og Z",
+  "Z (from ±0.00)": "Z (fra ±0.00)",
+  "On storey": "På etagen",
+  "Copied: X, Y, Z": "Kopieret: X, Y, Z",
+  "Axes at the working storey": "Akser på arbejdsetagen",
+  "Axis bubbles as spheres": "Aksebobler som kugler",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

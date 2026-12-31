@@ -15252,6 +15252,14 @@ export const LO: Record<string, string> = {
   "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "ລັດສະໝີຂອງເສັ້ນໂຄ້ງທີ່ເສັ້ນອ້າງອີງຂອງຝາ (ຖ້າບໍ່ມີ, ທີ່ແກນຂອງມັນ). ພິມຄ່າໜຶ່ງ ແລະ ຝາຈະຮັກສາຈຸດສູນກາງ ແລະ ມຸມຂອງມັນ: ປາຍທັງສອງເຄື່ອນເຂົ້າໃກ້ ຫຼື ອອກຫ່າງຈາກຈຸດສູນກາງ.",
   "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "ມຸມທີ່ເສັ້ນໂຄ້ງຂອງຝາໝຸນຜ່ານ, ເປັນອົງສາ. ພິມຄ່າໜຶ່ງ ແລະ ຝາຈະຮັກສາຈຸດສູນກາງ ແລະ ລັດສະໝີຂອງມັນ: ປາຍທ້າຍ (ປາຍຕົ້ນ ເມື່ອມີແຕ່ປາຍນັ້ນທີ່ວ່າງ) ເຄື່ອນໄປຕາມວົງມົນ.",
   "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "ຄລິກເພື່ອພິມມຸມຂອງເສັ້ນໂຄ້ງ: ຝາຮັກສາຈຸດສູນກາງ ແລະ ລັດສະໝີ, ປາຍທີ່ວ່າງ (ຖ້າບໍ່ມີ, ປາຍທ້າຍ) ໝຸນໄປຕາມວົງມົນ",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "ພິກັດຂອງຈຸດ",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "ລະບົບຂອງໄລຍະທາງພ້ອມຜົນລວມສະສົມ, ເສັ້ນຂອບປິດ (ເນື້ອທີ່ ແລະ ເສັ້ນອ້ອມຮອບໃນຮະນາບທີ່ເໝາະສົມທີ່ສຸດ) ຫຼື ຈຸດດຽວ: ຄ່າ X, Y ແລະ Z ຂອງມັນ",
+  "Z (from ±0.00)": "Z (ຈາກ ±0.00)",
+  "On storey": "ເທິງຊັ້ນ",
+  "Copied: X, Y, Z": "ສຳເນົາແລ້ວ: X, Y, Z",
+  "Axes at the working storey": "ແກນຢູ່ຊັ້ນທີ່ກຳລັງເຮັດວຽກ",
+  "Axis bubbles as spheres": "ຟອງແກນເປັນຮູບກົມ",
 };
 
 /** Phrases with a number or a name in them. */

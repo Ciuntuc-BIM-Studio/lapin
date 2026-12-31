@@ -21475,6 +21475,14 @@ export const HE: Record<string, string> = {
   "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "רדיוס הקשת בקו הייחוס של הקיר (אחרת בציר שלו). הקלד ערך והקיר שומר על המרכז ועל הזווית שלו: קצותיו מתקרבים אל המרכז או מתרחקים ממנו.",
   "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "הזווית שקשת הקיר מקיפה, במעלות. הקלד ערך והקיר שומר על המרכז ועל הרדיוס שלו: הסוף שלו (ההתחלה, כשרק היא חופשית) נע לאורך המעגל.",
   "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "לחץ כדי להקליד את זווית הקשת: הקיר שומר על המרכז והרדיוס שלו, הקצה החופשי (אחרת הסוף) מסתובב לאורך המעגל",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "קואורדינטות של נקודה",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "שרשרת מרחקים עם הסכום המצטבר, קווי מתאר סגורים (השטח וההיקף שלהם במישור המתאים ביותר) או נקודה אחת: ה־X, ה־Y וה־Z שלה",
+  "Z (from ±0.00)": "Z (מ־±0.00)",
+  "On storey": "בקומה",
+  "Copied: X, Y, Z": "הועתק: X, Y, Z",
+  "Axes at the working storey": "צירים בקומת העבודה",
+  "Axis bubbles as spheres": "בועות הצירים ככדורים",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

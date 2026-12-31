@@ -15152,6 +15152,14 @@ export const RO: Record<string, string> = {
   "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Raza arcului la linia de referință a peretelui (altfel la axa lui). Scrie una și peretele își păstrează centrul și unghiul: capetele se apropie sau se depărtează de centru.",
   "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "Unghiul pe care îl descrie arcul peretelui, în grade. Scrie unul și peretele își păstrează centrul și raza: capătul de sfârșit (cel de început când doar acela e liber) se mută pe cerc.",
   "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Clic pentru a scrie unghiul arcului: peretele își păstrează centrul și raza, capătul liber (altfel cel de sfârșit) se rotește pe cerc",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Coordonatele unui punct",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Un lanț de distanțe cu totalul lor curent, un contur închis (aria și perimetrul lui în planul care i se potrivește cel mai bine) sau un singur punct: X, Y și Z",
+  "Z (from ±0.00)": "Z (față de ±0.00)",
+  "On storey": "Pe nivelul",
+  "Copied: X, Y, Z": "Copiat: X, Y, Z",
+  "Axes at the working storey": "Axe la nivelul de lucru",
+  "Axis bubbles as spheres": "Bulele axelor ca sfere",
 };
 
 /** Phrases with a number or a name in them. */

@@ -21708,6 +21708,14 @@ export const JA: Record<string, string> = {
   "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "壁の基準線での円弧の半径（基準線がなければ軸での半径）。入力すると、壁は中心と角度を保ち、両端が中心に近づくか離れます。",
   "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "壁の円弧が回る角度（度）。入力すると、壁は中心と半径を保ち、終点（始点だけが自由なときは始点）が円に沿って動きます。",
   "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "クリックして円弧の角度を入力: 壁は中心と半径を保ち、自由な端（なければ終点）が円に沿って回ります",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "点の座標",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "累計付きの距離の連なり、閉じた輪郭（最もよく合う平面での面積と周長）、または1点：そのX、Y、Z",
+  "Z (from ±0.00)": "Z（±0.00から）",
+  "On storey": "階",
+  "Copied: X, Y, Z": "コピーしました：X, Y, Z",
+  "Axes at the working storey": "作業中の階に通り芯を置く",
+  "Axis bubbles as spheres": "通り芯の記号を球にする",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

@@ -21375,6 +21375,14 @@ export const TH: Record<string, string> = {
   "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "รัศมีของส่วนโค้งที่เส้นอ้างอิงของผนัง (ถ้าไม่มี ที่แกนของผนัง) พิมพ์ค่าแล้วผนังจะคงจุดศูนย์กลางและมุมไว้: ปลายทั้งสองจะเลื่อนเข้าหาหรือออกจากจุดศูนย์กลาง.",
   "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "มุมที่ส่วนโค้งของผนังกวาดไป หน่วยองศา พิมพ์ค่าแล้วผนังจะคงจุดศูนย์กลางและรัศมีไว้: ปลายท้าย (ปลายต้น เมื่อมีเพียงปลายนั้นที่ว่าง) จะเลื่อนไปตามวงกลม.",
   "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "คลิกเพื่อพิมพ์มุมส่วนโค้ง: ผนังคงจุดศูนย์กลางและรัศมีไว้ ปลายที่ว่าง (ถ้าไม่มี ปลายท้าย) จะหมุนไปตามวงกลม",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "พิกัดของจุด",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "ชุดของระยะทางพร้อมผลรวมสะสม เส้นขอบปิด (พื้นที่และเส้นรอบรูปในระนาบที่เหมาะที่สุด) หรือจุดเดียว: ค่า X, Y และ Z ของจุดนั้น",
+  "Z (from ±0.00)": "Z (จาก ±0.00)",
+  "On storey": "บนชั้น",
+  "Copied: X, Y, Z": "คัดลอกแล้ว: X, Y, Z",
+  "Axes at the working storey": "แกนที่ชั้นที่กำลังทำงาน",
+  "Axis bubbles as spheres": "ลูกโป่งแกนเป็นทรงกลม",
 };
 
 /** Phrases with a number or a name in them. */

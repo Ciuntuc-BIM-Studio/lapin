@@ -15156,6 +15156,14 @@ export const DE: Record<string, string> = {
   "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Der Radius des Bogens an der Bezugslinie der Wand (sonst an ihrer Achse). Geben Sie einen ein, und die Wand behält ihren Mittelpunkt und ihren Winkel: ihre Enden rücken zum Mittelpunkt hin oder von ihm weg.",
   "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "Der Winkel, den der Bogen der Wand beschreibt, in Grad. Geben Sie einen ein, und die Wand behält ihren Mittelpunkt und ihren Radius: ihr Ende (ihr Anfang, wenn nur dieser frei ist) wandert auf dem Kreis.",
   "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Klicken, um den Bogenwinkel einzugeben: die Wand behält Mittelpunkt und Radius, ihr freies Ende (sonst ihr Ende) dreht sich auf dem Kreis",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Punktkoordinaten",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Eine Kette von Abständen mit ihrer laufenden Summe, eine geschlossene Kontur (ihre Fläche und ihr Umfang in der am besten passenden Ebene) oder ein einzelner Punkt: sein X, Y und Z",
+  "Z (from ±0.00)": "Z (ab ±0.00)",
+  "On storey": "Im Geschoss",
+  "Copied: X, Y, Z": "Kopiert: X, Y, Z",
+  "Axes at the working storey": "Achsen im Arbeitsgeschoss",
+  "Axis bubbles as spheres": "Achsblasen als Kugeln",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

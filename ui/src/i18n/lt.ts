@@ -21343,6 +21343,14 @@ export const LT: Record<string, string> = {
   "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Lanko spindulys ties sienos atskaitos linija (kitaip ties jos ašimi). Įveskite reikšmę ir siena išlaikys centrą bei kampą: jos galai priartės prie centro arba nuo jo nutols.",
   "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "Kampas, kurį apibrėžia sienos lankas, laipsniais. Įveskite reikšmę ir siena išlaikys centrą bei spindulį: jos pabaiga (pradžia, kai laisva tik ji) pasislinks apskritimu.",
   "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Spustelėkite, kad įvestumėte lanko kampą: siena išlaiko centrą ir spindulį, jos laisvas galas (kitaip pabaiga) pasisuka apskritimu",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Taško koordinatės",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Atstumų grandinė su einamąja suma, uždaras kontūras (jo plotas ir perimetras geriausiai tinkančioje plokštumoje) arba vienas taškas: jo X, Y ir Z",
+  "Z (from ±0.00)": "Z (nuo ±0.00)",
+  "On storey": "Aukšte",
+  "Copied: X, Y, Z": "Nukopijuota: X, Y, Z",
+  "Axes at the working storey": "Ašys darbo aukšte",
+  "Axis bubbles as spheres": "Ašių burbulai kaip rutuliai",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

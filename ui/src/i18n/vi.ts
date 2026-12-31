@@ -21397,6 +21397,14 @@ export const VI: Record<string, string> = {
   "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Bán kính của cung tại đường tham chiếu của tường (nếu không thì tại trục của nó). Nhập một giá trị và tường giữ nguyên tâm và góc: các đầu của nó tiến lại gần hoặc ra xa tâm.",
   "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "Góc mà cung của tường quét qua, tính bằng độ. Nhập một giá trị và tường giữ nguyên tâm và bán kính: đầu cuối (đầu đầu khi chỉ đầu đó tự do) di chuyển dọc theo đường tròn.",
   "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Nhấp để nhập góc của cung: tường giữ nguyên tâm và bán kính, đầu tự do (nếu không thì đầu cuối) xoay dọc theo đường tròn",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Tọa độ của một điểm",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Một chuỗi khoảng cách với tổng cộng dồn, một đường bao kín (diện tích và chu vi trong mặt phẳng khớp nhất) hoặc một điểm: X, Y và Z của nó",
+  "Z (from ±0.00)": "Z (từ ±0.00)",
+  "On storey": "Trên tầng",
+  "Copied: X, Y, Z": "Đã sao chép: X, Y, Z",
+  "Axes at the working storey": "Trục tại tầng đang làm việc",
+  "Axis bubbles as spheres": "Bong bóng trục dạng hình cầu",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

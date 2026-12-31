@@ -21353,6 +21353,14 @@ export const UK: Record<string, string> = {
   "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Радіус дуги на опорній лінії стіни (інакше на її осі). Введіть значення, і стіна збереже центр і кут: її кінці наблизяться до центру або віддаляться від нього.",
   "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "Кут, який описує дуга стіни, у градусах. Введіть значення, і стіна збереже центр і радіус: її кінець (її початок, коли вільний лише він) зміститься по колу.",
   "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Клацніть, щоб ввести кут дуги: стіна зберігає центр і радіус, її вільний кінець (інакше кінець) повертається по колу",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Координати точки",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Ланцюжок відстаней із накопиченою сумою, замкнений контур (його площа й периметр у площині, що найкраще йому підходить) або одна точка: її X, Y і Z",
+  "Z (from ±0.00)": "Z (від ±0.00)",
+  "On storey": "На поверсі",
+  "Copied: X, Y, Z": "Скопійовано: X, Y, Z",
+  "Axes at the working storey": "Осі на робочому поверсі",
+  "Axis bubbles as spheres": "Маркери осей у вигляді куль",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

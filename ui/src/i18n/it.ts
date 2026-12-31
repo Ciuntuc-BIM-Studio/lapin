@@ -15159,6 +15159,14 @@ export const IT: Record<string, string> = {
   "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Il raggio dell'arco sulla linea di riferimento del muro (altrimenti sul suo asse). Digitane uno e il muro mantiene il centro e l'angolo: le estremità si avvicinano o si allontanano dal centro.",
   "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "L'angolo descritto dall'arco del muro, in gradi. Digitane uno e il muro mantiene il centro e il raggio: la fine (l'inizio quando solo quello è libero) si sposta lungo il cerchio.",
   "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Clic per digitare l'angolo dell'arco: il muro mantiene centro e raggio, l'estremità libera (altrimenti la fine) ruota lungo il cerchio",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Coordinate di un punto",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Una catena di distanze con il totale progressivo, un contorno chiuso (area e perimetro nel piano che meglio lo approssima) o un solo punto: le sue X, Y e Z",
+  "Z (from ±0.00)": "Z (da ±0.00)",
+  "On storey": "Sul piano",
+  "Copied: X, Y, Z": "Copiato: X, Y, Z",
+  "Axes at the working storey": "Assi al piano di lavoro",
+  "Axis bubbles as spheres": "Bolle degli assi come sfere",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

@@ -15198,6 +15198,14 @@ export const ES: Record<string, string> = {
   "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "El radio del arco en la línea de referencia del muro (si no, en su eje). Escribe uno y el muro conserva su centro y su ángulo: sus extremos se acercan o se alejan del centro.",
   "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "El ángulo que recorre el arco del muro, en grados. Escribe uno y el muro conserva su centro y su radio: su final (su inicio cuando solo ese está libre) se mueve por el círculo.",
   "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Haz clic para escribir el ángulo del arco: el muro conserva su centro y su radio, su extremo libre (si no, su final) gira por el círculo",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Coordenadas de un punto",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Una cadena de distancias con su total acumulado, un contorno cerrado (su área y perímetro en el plano que mejor se le ajusta) o un solo punto: su X, Y y Z",
+  "Z (from ±0.00)": "Z (desde ±0.00)",
+  "On storey": "En la planta",
+  "Copied: X, Y, Z": "Copiado: X, Y, Z",
+  "Axes at the working storey": "Ejes en la planta de trabajo",
+  "Axis bubbles as spheres": "Burbujas de los ejes como esferas",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

@@ -21353,6 +21353,14 @@ export const RU: Record<string, string> = {
   "The arc's radius at the wall's reference line (else its axis). Type one and the wall keeps its centre and its angle: its ends move toward or away from the centre.": "Радиус дуги по опорной линии стены (иначе по её оси). Введите значение, и стена сохранит центр и угол: её концы сместятся к центру или от него.",
   "The angle the wall's arc turns through, in degrees. Type one and the wall keeps its centre and its radius: its end (its start when only that is free) moves along the circle.": "Угол, который описывает дуга стены, в градусах. Введите значение, и стена сохранит центр и радиус: её конец (её начало, когда свободно только оно) сместится по окружности.",
   "Click to type the arc's angle: the wall keeps its centre and its radius, its free end (else its end) turns along the circle": "Щёлкните, чтобы ввести угол дуги: стена сохраняет центр и радиус, её свободный конец (иначе конец) поворачивается по окружности",
+  // Point coordinates and grid axes in 3D (forum topics 663-664)
+  "Point coordinates": "Координаты точки",
+  "A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z": "Цепочка расстояний с накопленной суммой, замкнутый контур (его площадь и периметр в плоскости, которая подходит лучше всего) или одна точка: её X, Y и Z",
+  "Z (from ±0.00)": "Z (от ±0.00)",
+  "On storey": "На этаже",
+  "Copied: X, Y, Z": "Скопировано: X, Y, Z",
+  "Axes at the working storey": "Оси на рабочем этаже",
+  "Axis bubbles as spheres": "Маркеры осей в виде шаров",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
