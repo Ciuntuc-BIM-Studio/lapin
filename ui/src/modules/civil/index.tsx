@@ -26,6 +26,8 @@ import { downloadLandXml, pickBinary, pickText, pickFiles } from './survey';
 import { datumOf } from './surveyPoints';
 import { confirmGeo, confirmRw5 } from './geoConfirm';
 import { codeFields, codeUses, sameCodes, type CodeUse, type JobCode } from './surveyCodes';
+import { lineFields, lineUses, readLines, settleLines, type LineArgs } from './lineCodes';
+import { useLang } from '../../i18n';
 import { TerrainSection } from './TerrainSection';
 import { breakline } from './breakline';
 import { FeatureLineSection } from './FeatureLineSection';
@@ -103,12 +105,24 @@ const terrainFromRw5: ToolDef = {
       if (!job) { notify('The file is not an RW5 job with stored points.'); return; }
       // What each code is: in the surface, drawn beside it, or left out; as the project's table has it, and kept in it when asked.
       let codes: { uses: Record<string, CodeUse>; remember: boolean } | undefined;
-      const inJob = sameCodes(job.codes);
-      if (inJob.length > 1 || inJob.some((c) => c.use && c.use !== 'ground')) {
-        const picked = await ask(phrase('Terrain from GNSS job (RW5)'), codeFields(inJob), { message: phrase('What are the points of each code?') });
+      // Its lines (a number and a letter in the code) are asked by name with the codes; then what looks like a coding mistake.
+      const found = await readLines(file.text, useLang.getState().lang);
+      const names = found?.names ?? [];
+      const ofLines = new Set(found?.codes ?? []);
+      const inJob = sameCodes(job.codes.filter((c) => !ofLines.has(c.code)));
+      let lines: LineArgs | undefined;
+      if (names.length > 0 || inJob.length > 1 || inJob.some((c) => c.use && c.use !== 'ground')) {
+        const fields = codeFields(inJob);
+        const picked = await ask(phrase('Terrain from GNSS job (RW5)'), [...fields.slice(0, -1), ...lineFields(names), ...fields.slice(-1)], { message: phrase('What are the points of each code?') });
         if (!picked) return;
         codes = codeUses(inJob, picked);
-        if (!Object.values(codes.uses).includes('ground')) { notify('No code goes into the surface: nothing to import.'); return; }
+        const uses = lineUses(names, picked);
+        if (!Object.values(codes.uses).includes('ground') && !Object.values(uses).some((u) => u === 'both' || u === 'foot')) { notify('No code goes into the surface: nothing to import.'); return; }
+        if (found && names.length > 0) {
+          const settled = await settleLines(file.text, phrase('Terrain from GNSS job (RW5)'), { lineUses: uses, letters: { top: found.top, foot: found.foot } });
+          if (!settled) return;
+          lines = settled;
+        }
       }
       // Asked only when the file allows both; a job with no reference system is in local coordinates without a question.
       let placement: string | undefined;
@@ -124,19 +138,21 @@ const terrainFromRw5: ToolDef = {
       const maxSigmaZ = limit.trim() === '' ? undefined : Number(limit.replace(',', '.'));
       // A finite length above 0: 1e309 reads as Infinity, which JSON sends as null (no limit), so it is refused here.
       if (maxSigmaZ !== undefined && !(Number.isFinite(maxSigmaZ) && maxSigmaZ > 0)) { notify('The precision limit is a length above 0 m (empty: keep all).'); return; }
-      const args = { text: file.text, ...(codes ?? {}), ...(placement ? { placement } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}) };
+      const args = { text: file.text, ...(codes ?? {}), ...(lines ?? {}), ...(placement ? { placement } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}) };
       const geo = await confirmRw5(args);
       if (!geo) return;
       if (projectId() !== startedIn) { notify('Another project was opened meanwhile: the job was not imported.'); return; }
       const storeyId = useUi.getState().storeyId;
       const r = await execute('civil.importRw5', { ...args, ...geo, ...(storeyId ? { storeyId } : {}) }) as
-        { points: number; leftByCode: number; features?: string[]; leftBySigma: string[]; ellipsoidal?: boolean; localized?: boolean;
+        { points: number; leftByCode: number; features?: string[]; lines?: string[]; breaklines?: number; heldLines?: string[]; leftBySigma: string[]; ellipsoidal?: boolean; localized?: boolean;
           placement: 'map' | 'local'; crs?: string; fromGps?: boolean; fileSystem?: string; asProject?: boolean; surveyPointSet?: boolean; unreduced?: number } | null;
       if (!r) return;
       // One notice: notify replaces the one before, so the counts and every warning go together, each part in the language chosen.
       notify([
         phrase(`Terrain from the job: ${r.points} points; left out: ${r.leftByCode} by code, ${r.leftBySigma.length} by precision.`),
         r.features?.length ? phrase(`Points drawn beside the surface: ${r.features.length}.`) : '',
+        r.lines?.length ? phrase(`Lines drawn: ${r.lines.length}, breaklines of the surface: ${r.breaklines ?? 0}.`) : '',
+        r.heldLines?.length ? phrase(`Kept out of the surface, in doubt or crossing another: ${r.heldLines.join(', ')}.`) : '',
         r.ellipsoidal ? phrase('The job\'s heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.') : '',
         // Where it was put and why, from what the file says: never deduced from the instrument.
         r.placement === 'map' ? phrase(`Georeferenced in ${r.crs}.`)
