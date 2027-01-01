@@ -38,12 +38,39 @@ public sealed class Recovery : IRecoveryJournal, IDisposable
     /// <summary>The journals in <c>&lt;userDir&gt;/recovery</c>, as files (the desktop).</summary>
     public Recovery(string userDir, Session session) : this(new FileJournalStore(System.IO.Path.Combine(userDir, "recovery")), session) { }
 
-    public Recovery(IJournalStore store, Session session)
+    public Recovery(IJournalStore store, Session session) : this(store, session, null) { }
+
+    /// <param name="tag">What the journal's start line says the work is beside the model (a part document's <c>part</c>: its name and the project's part it came from, docs/plan-parts-editor-window.md §2.5); read back by <see cref="TagOf"/>.</param>
+    public Recovery(IJournalStore store, Session session, JsonObject? tag)
     {
         _store = store;
         _session = session;
+        _tag = tag;
         session.HistoryChanged += OnHistory;
         Start();
+    }
+
+    readonly JsonObject? _tag;
+
+    /// <summary>
+    /// The journal ended on purpose (a part document closed, docs/plan-parts-editor-window.md §2.5): kept when <paramref name="keep"/>,
+    /// else removed; no more is written to it.
+    /// </summary>
+    public void End(bool keep)
+    {
+        _session.HistoryChanged -= OnHistory;
+        Close(delete: !keep);
+    }
+
+    /// <summary>The tag a journal's start line carries (<see cref="Recovery(IJournalStore, Session, JsonObject?)"/>); null: none, or no start.</summary>
+    public static JsonObject? TagOf(IJournalStore store, string file)
+    {
+        try
+        {
+            var first = store.StreamLines(file).FirstOrDefault(l => l.Length > 0);
+            return first != null && JsonNode.Parse(first) is JsonObject o && (string?)o["op"] == "start" ? o["part"]?.DeepClone() as JsonObject : null;
+        }
+        catch (Exception ex) when (ex is JsonException or IOException) { return null; }
     }
 
     public string? CurrentFile => _file;
@@ -70,6 +97,7 @@ public sealed class Recovery : IRecoveryJournal, IDisposable
         _edits = 0;
         var path = _session.Path;
         var start = new JsonObject { ["op"] = "start", ["at"] = DateTimeOffset.UtcNow, ["product"] = _session.Product.Id, ["path"] = path };
+        if (_tag != null) start["part"] = _tag.DeepClone();
         if (path != null && _store.ProjectHash(path) is { } sha) start["sha256"] = sha;
         else
         {
@@ -107,12 +135,16 @@ public sealed class Recovery : IRecoveryJournal, IDisposable
     // ------------------------------------------------------------ bringing work back
 
     /// <summary>The journals of earlier sessions with edits in them, newest first. Empty ones are removed; those of running sessions are left alone.</summary>
-    public IReadOnlyList<RecoverableWork> List()
+    public IReadOnlyList<RecoverableWork> List() => ListIn(_store, _file);
+
+    /// <summary>The journals of <paramref name="store"/> with edits in them, newest first, but <paramref name="except"/> (a running session's own); empty ones removed.</summary>
+    public static IReadOnlyList<RecoverableWork> ListIn(IJournalStore store, string? except = null)
     {
+        var _store = store;
         var o = new List<RecoverableWork>();
         foreach (var file in _store.Journals())
         {
-            if (file == _file || _store.InUse(file)) continue;
+            if (file == except || _store.InUse(file)) continue;
             try
             {
                 // Streamed, each line scanned for its "op" and "label" only: a journal can be hundreds of MB (a big

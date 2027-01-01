@@ -613,6 +613,12 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
     /// <summary>My furniture library kept on this computer (decision 476): the desktop's user folder; null in a host without one (the browser keeps its own).</summary>
     public FurnitureLibrary? Furniture { get; init; }
 
+    /// <summary>
+    /// Whether this dispatcher's session is the open project, the one said to the other Lapins on this computer after each call (in-app
+    /// report #282). A part document's (docs/plan-parts-editor-window.md §2.1) is not: its calls leave the project's claim alone.
+    /// </summary>
+    public bool FollowsOpenProject { get; init; } = true;
+
     /// <summary>Where a long call's progress goes (the host sends it to the caller); null: nobody listens.</summary>
     public Action<JsonObject>? Progress { get; set; }
 
@@ -790,7 +796,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
             {
                 var (result, diff) = IsRemoteCall(method) ? await RemoteCall(method, p) : Dispatch(method, p);
                 // The file this Lapin has open now, said to the others on this computer (in-app report #282).
-                OpenProjects.Follow(session.Path);
+                if (FollowsOpenProject) OpenProjects.Follow(session.Path);
                 if (result is Diff { Reset: true } snapshot)
                 {
                     if (Parts(snapshot) is { Count: > 1 } parts)

@@ -1189,6 +1189,8 @@ public static class Parts
         // A part's own sketches: the conversion of formula corners and their editing (§9 point 2).
         PartSketches.Register(r);
         PartEditor.Register(r);
+        // The Parts editor window's Load into project (docs/plan-parts-editor-window.md §5, stage P1).
+        PartLoad.Register(r);
         PartSubD.Register(r);
         PartPrimitives.Register(r);
         PartPanels.Register(r);

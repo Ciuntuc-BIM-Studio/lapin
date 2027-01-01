@@ -22,7 +22,7 @@ namespace Lapin.Host;
 /// what each has selected) goes round as text events, outside the history.
 /// </para>
 /// </summary>
-public sealed class EngineHub
+public sealed partial class EngineHub
 {
     readonly SemaphoreSlim _gate = new(1, 1);
     readonly List<Client> _clients = [];
@@ -39,6 +39,12 @@ public sealed class EngineHub
             Furniture = userDir == null ? null : new FurnitureLibrary(Path.Combine(userDir, "furniture")),
         };
         Sharing = new Sharing(this);
+        // The Parts editor window's part documents (docs/plan-parts-editor-window.md §2.1): sessions of their own beside the project's,
+        // their journals in the user folder's recovery/parts (apart from the projects', so the start screen never offers one as a project).
+        PartDocs = new PartDocuments(session, PackageFiles.Create, userDir == null ? null : new FileJournalStore(Path.Combine(userDir, "recovery", "parts")))
+        {
+            Made = d => d.Session.DeliveryWaiting += () => _ = PartDeliveries(d),
+        };
         // Python in Lapin (docs/plan-python-scripting.md): where the edition has the scripting module.
         Scripts = new ScriptHost(session.Product.Modules.Contains("scripting"), userDir, o => TellLocal("script.output", o));
         // A notebook cell run again (docs/plan-python-notebook-2.md §1.3): what it made that was changed since, asked of the model in the queue of calls.
@@ -135,6 +141,12 @@ public sealed class EngineHub
         /// opened and joined with its token (<c>script.join</c>).
         /// </summary>
         public object StepKey { get => _stepKey ?? this; set => _stepKey = value; }
+        /// <summary>
+        /// The part document this connection is bound to (<c>session.bind</c>, docs/plan-parts-editor-window.md §2.1): its calls go there
+        /// and it gets only that document's diffs. Null: the project's, as every connection was.
+        /// </summary>
+        public string? Document { get; set; }
+
         /// <summary>The participant it shows (null: a local window that has not said who it is, a detached view).</summary>
         public Participant? Participant { get; set; }
         /// <summary>A connection from a page of another site (docs/plan-web-connect.md): what the user let it do. Null: this computer's own.</summary>
@@ -417,6 +429,14 @@ public sealed class EngineHub
         // A script's connection lost (its Python killed, stopped, crashed) with its step open: the step taken back, every window told.
         // A script's Python with several connections (one it opened itself) keeps its step until the last of them goes.
         var key = c.StepKey;
+        // A script's step open in a part document: taken back there, its window told.
+        foreach (var d in PartDocs.Open.ToList())
+            if (d.Session.OwnsStep(key) && !Clients().Any(o => ReferenceEquals(o.StepKey, key)))
+            {
+                await _gate.WaitAsync();
+                try { if (d.Session.RollbackFor(key) is { } back) BroadcastPart(d, back); }
+                finally { _gate.Release(); }
+            }
         if (_session.OwnsStep(key) && !Clients().Any(o => ReferenceEquals(o.StepKey, key)))
         {
             await _gate.WaitAsync();
@@ -467,6 +487,8 @@ public sealed class EngineHub
             var frames = new Dictionary<string, byte[]?>();
             foreach (var c in Clients())
             {
+                // A part window (bound to a part document) never gets the project's diffs.
+                if (c.Document != null) continue;
                 var author = c.Caller.Author;
                 if (!frames.TryGetValue(author, out var frame)) frames[author] = frame = _dispatcher.TryDiffFrame(part, author);
                 if (frame != null) c.Post(frame);
@@ -491,6 +513,8 @@ public sealed class EngineHub
         // A site not let in yet (docs/plan-web-connect.md) may say hello and ask, nothing else (its messages are small: parsed here).
         if (client?.Web is { Paired: false } && Unpaired(text) is { } refused) return refused;
         if (Own(text) is { } own) return await HandleOwn(own, client, caller);
+        // A call to a part document (its connection bound to one, or the call naming one): that document's dispatcher answers it.
+        if (DocumentOf(text, client) is { } document) return await HandlePart(text, client, caller, document);
         // A call running is work however long it takes (an import): no trim until it ends, the rest counted from its end.
         using var working = Idle?.Begin();
         await _gate.WaitAsync();
@@ -564,7 +588,7 @@ public sealed class EngineHub
     }
 
     /// <summary>The families of the host's own calls, answered at once, past the queue of calls (a cancel stops the one running).</summary>
-    static readonly string[] OwnPrefixes = ["share.", "presence.", "cancel.", "extensions.", "script.", "measure.", "pair.", "sites.", "support.report", "support.messages", "render."];
+    static readonly string[] OwnPrefixes = ["share.", "presence.", "cancel.", "extensions.", "script.", "measure.", "pair.", "sites.", "support.report", "support.messages", "render.", "part.", "session.bind"];
 
     /// <summary>A share.*, presence.*, cancel.*, extensions.*, script.*, measure.*, pair.*, sites.*, support.report, support.messages or engine.hello call, parsed; null for any other.</summary>
     static JsonObject? Own(string text)
@@ -622,6 +646,12 @@ public sealed class EngineHub
                         "sites.set" => await Web.Set(p),
                         _ => await Web.Revoke(p),
                     };
+                    break;
+                // The Parts editor window's part documents (docs/plan-parts-editor-window.md §2.1): this computer's own, never a guest's
+                // (a guest edits a part in their own Lapin and loads it with doc.execute studio.loadPart).
+                case "session.bind" or "part.open" or "part.list" or "part.save" or "part.load" or "part.close" or "part.recoverable" or "part.discardRecovery":
+                    if (caller.Remote) throw new CommandException("Only the host can do that.");
+                    result = await PartCall(method, p, client);
                     break;
                 case "presence.update":
                     if (client?.Participant is { } me) { me.Presence = (JsonObject)p.DeepClone(); await BroadcastPresence(); }

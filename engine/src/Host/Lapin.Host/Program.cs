@@ -183,6 +183,8 @@ hub.Port = bound;
 hub.Scripts.Port = bound;
 app.Lifetime.ApplicationStopping.Register(hub.Scripts.Dispose);
 app.Lifetime.ApplicationStopping.Register(OpenProjects.Release);
+// The part documents' journals kept when they hold changes nobody loaded or saved (docs/plan-parts-editor-window.md §2.5).
+app.Lifetime.ApplicationStopping.Register(hub.PartDocs.Shutdown);
 // The browser sign-in's answer comes back here, on this engine's own port; the server's page opens in the system's browser.
 Lapin.Protocol.BrowserSignIn.CallbackUrl = $"http://127.0.0.1:{bound}/oauth/callback";
 Lapin.Protocol.BrowserSignIn.OpenBrowser = url =>
