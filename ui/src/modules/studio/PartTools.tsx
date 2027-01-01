@@ -85,7 +85,7 @@ export function PartTools({ tree }: { tree: PartTree }) {
       </div>
       {open && (
         <div className="part-tool-form">
-          {open === 'sketch' ? <AddSketch partId={tree.id} onDone={() => setOpen(null)} /> : open === 'free' ? <AddFreeForm tree={tree} onDone={() => setOpen(null)} /> : (open === 'sphere' || open === 'torus') ? <AddRoundForm key={open} tree={tree} shape={open} onDone={() => setOpen(null)} /> : (open === 'braid' || open === 'carve' || open === 'relief' || open === 'deform' || open === 'flow' || open === 'trace' || open === 'cnc') ? <SculpturalForm key={open} tree={tree} kind={open} onDone={() => setOpen(null)} /> : <AddBodyForm key={open} tree={tree} op={open} onDone={() => setOpen(null)} />}
+          {open === 'sketch' ? <AddSketch partId={tree.id} planes={tree.partPlanes} onDone={() => setOpen(null)} /> : open === 'free' ? <AddFreeForm tree={tree} onDone={() => setOpen(null)} /> : (open === 'sphere' || open === 'torus') ? <AddRoundForm key={open} tree={tree} shape={open} onDone={() => setOpen(null)} /> : (open === 'braid' || open === 'carve' || open === 'relief' || open === 'deform' || open === 'flow' || open === 'trace' || open === 'cnc') ? <SculpturalForm key={open} tree={tree} kind={open} onDone={() => setOpen(null)} /> : <AddBodyForm key={open} tree={tree} op={open} onDone={() => setOpen(null)} />}
         </div>
       )}
     </div>

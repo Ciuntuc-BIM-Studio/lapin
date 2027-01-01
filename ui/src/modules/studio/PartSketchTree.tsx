@@ -12,8 +12,9 @@ import { sketchHooks } from './partSketchStore';
 import { execute, useSession } from '../../engine/session';
 import { t as tr } from '../../i18n';
 import { lengthText, parseLength } from '../../engine/unitsStore';
-import { PLANE_LABELS, SKETCH_PLANES, canConstrain, depthInput, type PartPlane, type PartTree, type TreeSketch } from './partTreeModel';
+import { PLANE_LABELS, SKETCH_PLANES, canConstrain, depthInput, type PartTree, type TreeSketch } from './partTreeModel';
 import { normalOffset, offsetArg, renameDecision, sketchRemovable } from './partsEditorModel';
+import { kindOf, type PartRefPlane } from './partPlanesModel';
 
 /** An engine command; its refusal (or an unknown command) is the engine's own sentence, shown. */
 async function run(command: string, args: Record<string, unknown>): Promise<boolean> {
@@ -64,14 +65,16 @@ export function LocalSketchActions({ partId, sketch }: { partId: string; sketch:
 
 /** The sketch's offset from its plane: a height or distance along the plane's normal, a value or `=formula` (empty: none). */
 export function SketchOffset({ partId, sketch }: { partId: string; sketch: TreeSketch }) {
-  const axis = normalOffset(sketch.plane, sketch.offset);
+  // On one of the part's own planes, the offset is along the origin plane it is parallel to (and added to the plane's distance).
+  const kind = sketch.planeKind ?? sketch.plane;
+  const axis = normalOffset(kind, sketch.offset);
   const shown = axis == null ? '' : typeof axis === 'string' ? `=${axis}` : lengthText(axis);
   const [text, setText] = useState<string | null>(null);
   const commit = () => {
     const typed = text ?? shown;
     setText(null);
     if (typed === shown) return;
-    const offset = offsetArg(sketch.plane, typed, sketch.offset, parseLength);
+    const offset = offsetArg(kind, typed, sketch.offset, parseLength);
     if (offset === 'bad') { notify('A height or distance: a length, or =formula.'); return; }
     void run('studio.updatePartSketch', { partId, sketchId: sketch.id, offset });
   };
@@ -86,13 +89,13 @@ export function SketchOffset({ partId, sketch }: { partId: string; sketch: TreeS
 }
 
 /** + Sketch: a plane picker, its offset (a height or distance) and the button. */
-export function AddSketch({ partId, onDone }: { partId: string; onDone?: () => void }) {
-  const [plane, setPlane] = useState<PartPlane>('xy');
+export function AddSketch({ partId, planes = [], onDone }: { partId: string; planes?: readonly PartRefPlane[]; onDone?: () => void }) {
+  const [plane, setPlane] = useState<string>('xy');
   const [offset, setOffset] = useState('');
   const add = async () => {
     let arg: (number | string)[] | null = null;
     if (offset.trim()) {
-      const o = offsetArg(plane, offset, undefined, parseLength);
+      const o = offsetArg(kindOf(plane, planes), offset, undefined, parseLength);
       if (o === 'bad' || depthInput(offset, parseLength) == null) { notify('A height or distance: a length, or =formula.'); return; }
       arg = o;
     }
@@ -105,8 +108,10 @@ export function AddSketch({ partId, onDone }: { partId: string; onDone?: () => v
   };
   return (
     <div className="row part-add" data-testid="part-add-sketch">
-      <select value={plane} aria-label={tr('Plane')} onChange={(e) => setPlane(e.target.value as PartPlane)}>
+      <select value={plane} aria-label={tr('Plane')} data-testid="part-add-sketch-plane" onChange={(e) => setPlane(e.target.value)}>
         {SKETCH_PLANES.map((p) => <option key={p} value={p}>{tr(PLANE_LABELS[p])}</option>)}
+        {/* The part's own reference planes (P2): a sketch on one moves with it. */}
+        {planes.map((p) => <option key={p.id} value={p.name} data-no-i18n>{p.name}</option>)}
       </select>
       <input value={offset} placeholder={tr('Offset')} style={{ width: 70 }} aria-label={tr('Offset')} title={tr('How far the sketch stands from its plane: a length, or =formula of the parameters')} data-testid="part-add-sketch-offset" data-no-i18n
         onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') void add(); }} onChange={(e) => setOffset(e.target.value)} />

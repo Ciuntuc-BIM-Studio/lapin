@@ -17,6 +17,7 @@ import { hasModule } from '../platform/brand';
 import { leave } from '../engine/share';
 import { getLatest } from '../engine/remote';
 import { cdeActive, useCde } from '../engine/cdeServer';
+import { partWindowActions } from '../app/partWindows';
 
 /** A submenu of the File menu (Import ▸, Export ▸): its name and its actions by id; `recent` lists the recent projects instead. */
 export interface FileSub { sub: string; ids?: string[]; recent?: boolean }
@@ -31,7 +32,8 @@ export function baseFileActions(): FileAction[] {
   return [
     { id: 'file.new', label: 'New project', keys: 'app.new', run: () => newProject() },
     { id: 'file.open', label: 'Open…', keys: 'app.open', run: () => openProject() },
-    { id: 'file.save', label: 'Save', keys: 'app.save', run: () => saveProject() },
+    // In a Parts editor window, Save (Ctrl+S) is the part's: kept in the library (docs/plan-parts-editor-window.md §2.4).
+    { id: 'file.save', label: 'Save', keys: 'app.save', run: () => partWindowActions.save ? partWindowActions.save() : saveProject() },
     { id: 'file.saveAs', label: 'Save as…', keys: 'app.saveAs', run: () => saveProject(true) },
     { id: 'file.saveVersion', label: 'Save version…', run: dialog('versions') },
     // Project templates (issues #9 and #20, decision 470): the project's set-up kept on this computer, new projects started from it.

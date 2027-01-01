@@ -21504,6 +21504,27 @@ export const SV: Record<string, string> = {
   "Select one placed part first.": "Välj först en placerad del.",
   "That part document is not open: open the part again from the project.": "Det deldokumentet är inte öppet: öppna delen igen från projektet.",
   "A part document does not do that: do it in the project's window.": "Ett deldokument gör inte det: gör det i projektets fönster.",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "Deleditor-fönster",
+  "Bring the Parts editor window forward": "Hämta fram Deleditor-fönstret",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "Hämta fram Deleditor-fönstret (ändringar inte inlästa i projektet)",
+  "Parameter…": "Parameter…",
+  "Rename the plane": "Byt namn på planet",
+  "The plane its distance is measured from": "Planet som avståndet mäts från",
+  "Its dimension is labelled: it moves by the parameter": "Dess mått har en etikett: det flyttas av parametern",
+  "Take the label off its dimension: the plane stays where the parameter has it": "Ta bort etiketten från dess mått: planet stannar där parametern har det",
+  "Label its dimension with a parameter: the plane follows the parameter": "Sätt en parameteretikett på dess mått: planet följer parametern",
+  "Unlock the plane": "Lås upp planet",
+  "Lock the plane: it does not move": "Lås planet: det flyttas inte",
+  "Remove the plane": "Ta bort planet",
+  "Level (xy)": "Nivå (xy)",
+  "Front (xz)": "Front (xz)",
+  "Side (yz)": "Sida (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "Inga ännu: lägg till plan att skissa på och sätt parameteretiketter på måtten mellan dem.",
+  "A dimension needs two planes.": "Ett mått behöver två plan.",
+  "Only a part document is set up so.": "Bara ett deldokument är uppsatt så.",
+  "A plane of a part needs a name.": "Ett plan i en del behöver ett namn.",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Varje plan i en del är {name, plane: xy | xz | yz, offset}.",
 };
 
 /** Phrases with a number or a name in them. */

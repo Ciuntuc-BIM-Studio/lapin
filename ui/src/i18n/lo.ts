@@ -15381,6 +15381,27 @@ export const LO: Record<string, string> = {
   "Select one placed part first.": "ເລືອກຊິ້ນສ່ວນທີ່ວາງໄວ້ໜຶ່ງອັນກ່ອນ.",
   "That part document is not open: open the part again from the project.": "ເອກະສານຊິ້ນສ່ວນນັ້ນບໍ່ໄດ້ເປີດ: ເປີດຊິ້ນສ່ວນອີກຄັ້ງຈາກໂຄງການ.",
   "A part document does not do that: do it in the project's window.": "ເອກະສານຊິ້ນສ່ວນເຮັດສິ່ງນັ້ນບໍ່ໄດ້: ເຮັດໃນໜ້າຕ່າງຂອງໂຄງການ.",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "ໜ້າຕ່າງຕົວແກ້ໄຂຊິ້ນສ່ວນ",
+  "Bring the Parts editor window forward": "ນຳໜ້າຕ່າງຕົວແກ້ໄຂຊິ້ນສ່ວນມາດ້ານໜ້າ",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "ນຳໜ້າຕ່າງຕົວແກ້ໄຂຊິ້ນສ່ວນມາດ້ານໜ້າ (ການປ່ຽນແປງຍັງບໍ່ໄດ້ໂຫຼດເຂົ້າໂປຣເຈັກ)",
+  "Parameter…": "ພາລາມິເຕີ…",
+  "Rename the plane": "ປ່ຽນຊື່ລະນາບ",
+  "The plane its distance is measured from": "ລະນາບທີ່ໃຊ້ວັດໄລຍະຫ່າງ",
+  "Its dimension is labelled: it moves by the parameter": "ຂະໜາດຂອງມັນມີປ້າຍ: ມັນເຄື່ອນຕາມພາລາມິເຕີ",
+  "Take the label off its dimension: the plane stays where the parameter has it": "ເອົາປ້າຍອອກຈາກຂະໜາດຂອງມັນ: ລະນາບຢູ່ບ່ອນທີ່ພາລາມິເຕີກຳນົດ",
+  "Label its dimension with a parameter: the plane follows the parameter": "ໃສ່ປ້າຍພາລາມິເຕີໃຫ້ຂະໜາດຂອງມັນ: ລະນາບຕາມພາລາມິເຕີ",
+  "Unlock the plane": "ປົດລັອກລະນາບ",
+  "Lock the plane: it does not move": "ລັອກລະນາບ: ມັນຈະບໍ່ເຄື່ອນ",
+  "Remove the plane": "ລຶບລະນາບ",
+  "Level (xy)": "ລະດັບ (xy)",
+  "Front (xz)": "ດ້ານໜ້າ (xz)",
+  "Side (yz)": "ດ້ານຂ້າງ (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "ຍັງບໍ່ມີ: ເພີ່ມລະນາບເພື່ອແຕ້ມສະເກັດ ແລະ ໃສ່ປ້າຍພາລາມິເຕີໃຫ້ຂະໜາດລະຫວ່າງພວກມັນ.",
+  "A dimension needs two planes.": "ຂະໜາດຕ້ອງການສອງລະນາບ.",
+  "Only a part document is set up so.": "ມີພຽງເອກະສານຊິ້ນສ່ວນເທົ່ານັ້ນທີ່ຕັ້ງແບບນີ້.",
+  "A plane of a part needs a name.": "ລະນາບຂອງຊິ້ນສ່ວນຕ້ອງມີຊື່.",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "ແຕ່ລະລະນາບຂອງຊິ້ນສ່ວນແມ່ນ {name, plane: xy | xz | yz, offset}.",
 };
 
 /** Phrases with a number or a name in them. */

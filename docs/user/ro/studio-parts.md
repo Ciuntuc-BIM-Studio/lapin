@@ -159,7 +159,19 @@ Dacă piesa a fost schimbată între timp în proiect (editată pe loc sau înc�
 
 ![Încarcă în proiect, când piesa din proiect a fost schimbată între timp: Suprascrie, Încarcă ca piesă nouă sau Renunță](shots/parts-window-conflict.webp)
 
-Deschiderea unei piese care are deja o fereastră aduce acea fereastră în față. Fereastra cere aplicația desktop sau un browser cu motorul pornit pe calculatorul tău; în ediția web și pentru un invitat al unei sesiuni partajate, **Editează piesa** deschide piesa pe loc.
+Deschiderea unei piese care are deja o fereastră aduce acea fereastră în față. Fereastra cere aplicația desktop sau un browser cu motorul pornit pe calculatorul tău; în ediția web și pentru un invitat al unei sesiuni partajate, **Editează piesa** deschide piesa pe loc. Cât timp fereastra unei piese e deschisă, fereastra proiectului arată o etichetă a ei lângă taburi (cu un punct când are modificări neîncărcate); un clic aduce fereastra în față. **Ctrl+S** (Cmd+S) în fereastra piesei înseamnă **Salvează în bibliotecă**, iar pe Mac bara de meniu e a ferestrei din față, așa că acolo Cmd+Z anulează în piesă, niciodată în proiect. Dacă aplicația s-a oprit cu modificări ale unei piese nici încărcate, nici salvate, ecranul de start le arată la **Lucru nesalvat** (**Piesă: Birou**): **Recuperează** redeschide fereastra ei cu modificările, butonul coș le aruncă.
+
+#### Vederi și planuri de referință
+
+Fereastra piesei se deschide cu vederile unui editor de familii, listate în capul navigatorului: **Ref. Level** (planul nivelului piesei), **Front**, **Right**, **Back**, **Left** (fațade pe originea proprie a piesei) și **{3D}**. Fiecare arată **planurile de referință** ale piesei ca linii întrerupte cu numele lor: cele trei planuri ale originii (**Ref. Level**, **Center (Front/Back)**, **Center (Left/Right)**), care rămân pe loc, și planurile pe care le adaugi.
+
+![Planurile de referință ale piesei în fațada Front: o cotă între două dintre ele etichetată W](shots/parts-window-planes.webp)
+
+La **Planuri de referință** în navigator, **+ Plan** adaugă unul, paralel cu nivelul (xy), cu fața (xz) sau cu o latură (yz), la distanța pe care o scrii. Fiecare plan poate fi redenumit, mutat (distanța lui, măsurată de la planul originii sau de la alt plan paralel ales de tine), **blocat** (nu se mai mută) sau șters (nu cât timp o schiță sau un corp stă pe el). În vederi, un plan se alege, se trage, se fixează (blocat) și se redenumește ca orice plan de referință.
+
+**Etichetează** (butonul cu etichetă) leagă cota de la planul de la care se măsoară până la plan de un parametru, ca în Revit: alege una dintre lungimile piesei sau scrie un nume nou și **Fă** (parametrul se face cu distanța de acum). De atunci planul stă unde îl pune parametrul, cota se desenează în vederi etichetată cu parametrul, iar schimbarea parametrului în **Parametri** mută planul și tot ce e schițat pe el. Un plan etichetat nu se mută de mână; **×** de lângă eticheta lui o scoate și lasă planul unde este.
+
+O schiță nouă (**+ Schiță**) poate fi pusă pe unul dintre aceste planuri în loc de un plan al originii: e desenată pe plan și se mută odată cu el. Planurile unei piese merg cu ea în proiect și în fișierul ei `.lapinpart`; o piesă făcută înainte nu are niciunul și rămâne cum era.
 
 ### Uneltele
 

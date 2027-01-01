@@ -29783,6 +29783,70 @@ export const scenes = [
     },
   },
   {
+    // The Parts editor window's views and reference planes (docs/plan-parts-editor-window.md §4.2, stage P2): a desk whose right side
+    // stands on the plane Right, measured from Left by W (a labelled dimension), and whose top lies on the plane Top at H. Edit part
+    // opens its window: the project's window shows its chip; the browser lists Ref. Level, Front, Right, Back, Left and {3D}, and the
+    // part's planes; the Front elevation draws them, dashed and named, with the dimension labelled W. W changed: the plane moves.
+    id: 'parts-window-planes',
+    touches: ['studio', 'core'],
+    async run(t) {
+      const { page, lang } = t;
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const def = {
+        ifcClass: 'IfcFurniture', description: 'A desk',
+        params: [{ key: 'W', label: 'Width', kind: 'length', default: 1.2 }, { key: 'D', label: 'Depth', kind: 'length', default: 0.6 }, { key: 'H', label: 'Height', kind: 'length', default: 0.75 }],
+        planes: [
+          { name: 'Left', plane: 'yz', offset: 0 },
+          { name: 'Right', plane: 'yz', offset: 'W', from: 'Left' },
+          { name: 'Top', plane: 'xy', offset: 'H' },
+        ],
+        bodies: [
+          { name: 'Top', plane: 'Top', points: [[0, 0], ['W', 0], ['W', 'D'], [0, 'D']], depth: -0.04 },
+          { name: 'Drawers', plane: 'xy', points: [[0.05, 0.05], [0.45, 0.05], [0.45, 'D - 0.05'], [0.05, 'D - 0.05']], depth: 'H - 0.04' },
+          { name: 'Side', plane: 'Right', points: [[0.05, 0], ['D - 0.05', 0], ['D - 0.05', 'H - 0.04'], [0.05, 'H - 0.04']], depth: -0.05 },
+        ],
+      };
+      const part = (await t.cmd('studio.createPart', { name: 'Desk', def })).id;
+      const a = (await t.cmd('studio.placePart', { typeId: part, storeyId: storey, at: [1.5, 5.8] })).id;
+      await t.ui({ view: '3d', selection: a, selected: [a], keyPlan: false });
+      await t.wait(1500);
+      const edit = page.locator('[data-field=edit-part-window]').first();
+      await edit.waitFor({ timeout: 15_000 });
+      const [win] = await Promise.all([page.context().waitForEvent('page', { timeout: 30_000 }), edit.click()]);
+      await win.setViewportSize(page.viewportSize());
+      await win.waitForLoadState();
+      if (lang !== 'en') await win.evaluate(async (l) => (await import('/src/i18n/index.ts')).setLang(l), lang);
+      await win.locator('[data-testid=part-tree]').waitFor({ timeout: 90_000 });
+      // The project's window shows the open part's chip.
+      await page.locator('[data-testid=part-chips] .part-chip').first().waitFor({ timeout: 15_000 });
+      // The browser: the part's views and its reference planes.
+      await win.locator('[data-testid=part-views] [data-part-view=Front]').waitFor({ timeout: 15_000 });
+      for (const name of ['Left', 'Right', 'Top']) await win.locator(`[data-part-ref-plane="${name}"]`).waitFor({ timeout: 15_000 });
+      t.expect(await win.locator('[data-part-plane-labelled=Right]').count() === 1, 'Right is labelled W');
+      const planeX = () => win.evaluate(async () => [...(await import('/src/engine/session.ts')).useSession.getState().nodes.values()].find((n) => n.type === 'LapinView' && n.props.kind === 'plane' && n.name === 'Right')?.props.x);
+      t.expect(Math.abs((await planeX()) - 1.2) < 1e-6, 'the plane Right stands at W');
+      // The Front elevation, opened from the browser: the planes dashed and named, the dimension labelled W.
+      await win.locator('[data-part-view=Front]').click();
+      await win.evaluate(async () => (await import('/src/app/store.ts')).useUi.setState({ selection: null, selected: [] }));
+      await win.waitForTimeout(2000);
+      // Zoomed out a little about the drawing's middle, so the dimension W above the desk clears the view's bar.
+      { const box = await win.locator('[data-testid=drawing]').first().boundingBox();
+        if (box) { await win.mouse.move(box.x + box.width / 2, box.y + box.height / 2); for (let i = 0; i < 3; i++) { await win.mouse.wheel(0, 100); await win.waitForTimeout(80); } }
+        await win.waitForTimeout(800); }
+      await t.shot('parts-window-planes', { page: win });
+      // W changed in Parameters: the plane moves, and the side standing on it.
+      const doc = await win.evaluate(async () => (await import('/src/engine/session.ts')).engine.call('part.list'));
+      await win.evaluate(async ([id]) => (await import('/src/engine/session.ts')).execute('studio.updatePartParam', { partId: id, key: 'W', changes: { default: 1.6 } }), [doc.documents[0].typeId]);
+      await t.until(async () => Math.abs((await planeX()) - 1.6) < 1e-6, 'W = 1.6 moves the plane Right');
+      await win.locator('[data-field=part-window-close]').click();
+      // Changes not loaded: the window asks first.
+      const ok = win.locator('.ask-box button.primary').first();
+      if (await ok.waitFor({ timeout: 3000 }).then(() => true, () => false)) await ok.click().catch(() => {});
+      await t.until(async () => win.isClosed(), 'Close closes the Parts editor window');
+    },
+  },
+  {
     // Cutter bodies (decision 1233, docs/plan-cutter-bodies.md): Library → From the libraries → Lapin's cabinet parts; the kit Cabinet with
     // adjustable shelf placed with a click in plan (the carcass with its shelf inserted, one step); the pin holes drilled into both sides in 3D;
     // the carcass made taller with thicker panels, the holes following; the shelf's Cutter section in Properties.

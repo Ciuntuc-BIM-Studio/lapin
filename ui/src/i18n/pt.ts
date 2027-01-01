@@ -15325,6 +15325,27 @@ export const PT: Record<string, string> = {
   "Select one placed part first.": "Selecione primeiro uma peça posicionada.",
   "That part document is not open: open the part again from the project.": "Esse documento de peça não está aberto: abra a peça novamente a partir do projeto.",
   "A part document does not do that: do it in the project's window.": "Um documento de peça não faz isso: faça-o na janela do projeto.",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "Janelas do Editor de peças",
+  "Bring the Parts editor window forward": "Trazer para a frente a janela do Editor de peças",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "Trazer para a frente a janela do Editor de peças (alterações não carregadas no projeto)",
+  "Parameter…": "Parâmetro…",
+  "Rename the plane": "Renomear o plano",
+  "The plane its distance is measured from": "O plano a partir do qual sua distância é medida",
+  "Its dimension is labelled: it moves by the parameter": "Sua cota tem etiqueta: ela se move pelo parâmetro",
+  "Take the label off its dimension: the plane stays where the parameter has it": "Tirar a etiqueta de sua cota: o plano fica onde o parâmetro o deixou",
+  "Label its dimension with a parameter: the plane follows the parameter": "Etiquetar sua cota com um parâmetro: o plano segue o parâmetro",
+  "Unlock the plane": "Destravar o plano",
+  "Lock the plane: it does not move": "Travar o plano: ele não se move",
+  "Remove the plane": "Remover o plano",
+  "Level (xy)": "Nível (xy)",
+  "Front (xz)": "Frente (xz)",
+  "Side (yz)": "Lateral (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "Nenhum ainda: adicione planos para desenhar e etiquete com parâmetros as cotas entre eles.",
+  "A dimension needs two planes.": "Uma cota precisa de dois planos.",
+  "Only a part document is set up so.": "Só um documento de peça é configurado assim.",
+  "A plane of a part needs a name.": "Um plano de uma peça precisa de um nome.",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Cada plano de uma peça é {name, plane: xy | xz | yz, offset}.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

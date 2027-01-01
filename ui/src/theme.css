@@ -1594,6 +1594,10 @@ button.mode-chip:hover { color: var(--accent); }
 .mode-chip button.toggle.active { background: var(--accent); color: var(--accent-ink); }
 
 /* Working together (docs/plan-multiplayer.md): the participants, a guest's bar, the others in plan. */
+.part-chips { display: inline-flex; align-items: center; gap: 4px; margin-inline-end: 8px; }
+.part-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--rule-strong); border-radius: 11px; background: var(--panel); font-size: 12px; cursor: pointer; white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+.part-chip:hover { border-color: var(--accent); }
+.part-chip.changed::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .participants { display: inline-flex; align-items: center; gap: 2px; margin-inline-end: 8px; }
 .participant { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
 .participant.me { cursor: default; outline: 2px solid var(--panel); }
@@ -5124,3 +5128,9 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 .ws-custom-row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .ws-tabs { margin-bottom: 4px; }
 .ws-custom .tab-slot { gap: 8px; }
+/* The Parts editor's reference planes: the name and its buttons, then where it stands (docs/plan-parts-editor-window.md, P2). */
+.part-list li.part-ref-plane { display: block; padding: 3px 0; }
+.part-list li.part-ref-plane .row { display: flex; align-items: center; gap: 4px; }
+.part-list li.part-ref-plane .part-ref-plane-at { padding-left: 12px; margin-top: 2px; }
+.part-list li.part-ref-plane .part-ref-plane-at select { max-width: 140px; }
+.part-add-plane { margin-top: 6px; flex-wrap: wrap; gap: 4px; }

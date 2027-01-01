@@ -15327,6 +15327,27 @@ export const PL: Record<string, string> = {
   "Select one placed part first.": "Najpierw wybierz jedną umieszczoną część.",
   "That part document is not open: open the part again from the project.": "Dokument tej części nie jest otwarty: otwórz część ponownie z projektu.",
   "A part document does not do that: do it in the project's window.": "Dokument części tego nie robi: zrób to w oknie projektu.",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "Okna Edytora części",
+  "Bring the Parts editor window forward": "Przenieś okno Edytora części na wierzch",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "Przenieś okno Edytora części na wierzch (zmiany nie zostały wczytane do projektu)",
+  "Parameter…": "Parametr…",
+  "Rename the plane": "Zmień nazwę płaszczyzny",
+  "The plane its distance is measured from": "Płaszczyzna, od której mierzona jest jej odległość",
+  "Its dimension is labelled: it moves by the parameter": "Jej wymiar ma etykietę: przesuwa się wraz z parametrem",
+  "Take the label off its dimension: the plane stays where the parameter has it": "Zdejmij etykietę z jej wymiaru: płaszczyzna zostaje tam, gdzie ustawił ją parametr",
+  "Label its dimension with a parameter: the plane follows the parameter": "Opatrz jej wymiar etykietą parametru: płaszczyzna podąża za parametrem",
+  "Unlock the plane": "Odblokuj płaszczyznę",
+  "Lock the plane: it does not move": "Zablokuj płaszczyznę: nie przesuwa się",
+  "Remove the plane": "Usuń płaszczyznę",
+  "Level (xy)": "Poziom (xy)",
+  "Front (xz)": "Front (xz)",
+  "Side (yz)": "Bok (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "Na razie brak: dodaj płaszczyzny do szkicowania i opatrz etykietami parametrów wymiary między nimi.",
+  "A dimension needs two planes.": "Wymiar wymaga dwóch płaszczyzn.",
+  "Only a part document is set up so.": "Tylko dokument części jest tak skonfigurowany.",
+  "A plane of a part needs a name.": "Płaszczyzna części wymaga nazwy.",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Każda płaszczyzna części to {name, plane: xy | xz | yz, offset}.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

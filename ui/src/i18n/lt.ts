@@ -21472,6 +21472,27 @@ export const LT: Record<string, string> = {
   "Select one placed part first.": "Pirmiausia pasirinkite vieną padėtą detalę.",
   "That part document is not open: open the part again from the project.": "Tas detalės dokumentas neatidarytas: atidarykite detalę iš naujo iš projekto.",
   "A part document does not do that: do it in the project's window.": "Detalės dokumentas to nedaro: darykite tai projekto lange.",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "Detalių redaktoriaus langai",
+  "Bring the Parts editor window forward": "Iškelti Detalių redaktoriaus langą į priekį",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "Iškelti Detalių redaktoriaus langą į priekį (pakeitimai neįkelti į projektą)",
+  "Parameter…": "Parametras…",
+  "Rename the plane": "Pervadinti plokštumą",
+  "The plane its distance is measured from": "Plokštuma, nuo kurios matuojamas jos atstumas",
+  "Its dimension is labelled: it moves by the parameter": "Jos matmuo turi etiketę: ji juda pagal parametrą",
+  "Take the label off its dimension: the plane stays where the parameter has it": "Nuimti etiketę nuo jos matmens: plokštuma lieka ten, kur ją pastatė parametras",
+  "Label its dimension with a parameter: the plane follows the parameter": "Uždėti jos matmeniui parametro etiketę: plokštuma seka parametrą",
+  "Unlock the plane": "Atrakinti plokštumą",
+  "Lock the plane: it does not move": "Užrakinti plokštumą: ji nejuda",
+  "Remove the plane": "Pašalinti plokštumą",
+  "Level (xy)": "Lygis (xy)",
+  "Front (xz)": "Priekis (xz)",
+  "Side (yz)": "Šonas (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "Kol kas nėra: pridėkite plokštumų eskizams ir uždėkite parametrų etiketes matmenims tarp jų.",
+  "A dimension needs two planes.": "Matmeniui reikia dviejų plokštumų.",
+  "Only a part document is set up so.": "Taip nustatytas tik detalės dokumentas.",
+  "A plane of a part needs a name.": "Detalės plokštumai reikia pavadinimo.",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Kiekviena detalės plokštuma yra {name, plane: xy | xz | yz, offset}.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

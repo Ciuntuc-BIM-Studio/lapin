@@ -159,7 +159,19 @@ If the part was changed in the project meanwhile (edited in place, or loaded fro
 
 ![Load into project, when the project's part was changed meanwhile: Overwrite, Load as a new part or Cancel](shots/parts-window-conflict.webp)
 
-Opening a part that already has a window brings that window to the front. The window needs the desktop app, or a browser on an engine running on your computer; in the web edition, and for a guest of a shared session, **Edit part** opens the part in place.
+Opening a part that already has a window brings that window to the front. The window needs the desktop app, or a browser on an engine running on your computer; in the web edition, and for a guest of a shared session, **Edit part** opens the part in place. While a part's window is open, the project's window shows a chip for it beside the tabs (a dot when it has changes not loaded); a click brings the window forward. **Ctrl+S** (Cmd+S) in the part's window is **Save to library**, and on a Mac the menu bar is the window's in front, so Cmd+Z undoes the part there, never the project. If the app stopped with a part's changes neither loaded nor saved, the start screen lists it under **Unsaved work** (**Part: Desk**): **Recover** opens its window again with its changes, the trash button throws them away.
+
+#### Views and reference planes
+
+The part's window opens with the views of a family editor, listed at the top of its browser: **Ref. Level** (the plan of the part's level), **Front**, **Right**, **Back**, **Left** (elevations on the part's own origin) and **{3D}**. Each shows the part's **reference planes** as dashed lines with their names: the three origin planes (**Ref. Level**, **Center (Front/Back)**, **Center (Left/Right)**), which stay where they are, and the planes you add.
+
+![The part's reference planes in the Front elevation: a dimension between two of them labelled W](shots/parts-window-planes.webp)
+
+Under **Reference planes** in the browser, **+ Plane** adds one, parallel to the level (xy), the front (xz) or a side (yz), at a distance you type. Each plane can be renamed, moved (its distance, measured from its origin plane or from another parallel plane you choose), **locked** (it does not move) or removed (not while a sketch or body stands on it). In the views, a plane is picked, dragged, pinned (locked) and renamed as any reference plane.
+
+**Label** (the tag button) binds the dimension from the plane it is measured from to the plane to a parameter, as in Revit: pick one of the part's lengths, or type a new name and **Make** (the parameter is made with the distance now). From then on the plane stands where the parameter puts it, the dimension is drawn in the views labelled with the parameter, and changing the parameter in **Parameters** moves the plane and everything sketched on it. A labelled plane is not moved by hand; the **×** beside its label takes the label off and leaves the plane where it is.
+
+A new sketch (**+ Sketch**) may be put on one of these planes instead of an origin plane: it is drawn on the plane and moves with it. A part's planes go with it into the project and into its `.lapinpart` file; a part made before has none and stays as it was.
 
 ### The tools
 

@@ -21526,6 +21526,27 @@ export const VI: Record<string, string> = {
   "Select one placed part first.": "Hãy chọn trước một bộ phận đã đặt.",
   "That part document is not open: open the part again from the project.": "Tài liệu bộ phận đó chưa được mở: hãy mở lại bộ phận từ dự án.",
   "A part document does not do that: do it in the project's window.": "Tài liệu bộ phận không làm được việc đó: hãy làm trong cửa sổ của dự án.",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "Cửa sổ Trình soạn bộ phận",
+  "Bring the Parts editor window forward": "Đưa cửa sổ Trình soạn bộ phận lên trước",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "Đưa cửa sổ Trình soạn bộ phận lên trước (thay đổi chưa được nạp vào dự án)",
+  "Parameter…": "Tham số…",
+  "Rename the plane": "Đổi tên mặt phẳng",
+  "The plane its distance is measured from": "Mặt phẳng dùng để đo khoảng cách của nó",
+  "Its dimension is labelled: it moves by the parameter": "Kích thước của nó có nhãn: nó di chuyển theo tham số",
+  "Take the label off its dimension: the plane stays where the parameter has it": "Gỡ nhãn khỏi kích thước của nó: mặt phẳng giữ nguyên vị trí mà tham số đặt",
+  "Label its dimension with a parameter: the plane follows the parameter": "Gắn nhãn tham số cho kích thước của nó: mặt phẳng đi theo tham số",
+  "Unlock the plane": "Mở khóa mặt phẳng",
+  "Lock the plane: it does not move": "Khóa mặt phẳng: nó không di chuyển",
+  "Remove the plane": "Gỡ bỏ mặt phẳng",
+  "Level (xy)": "Tầng (xy)",
+  "Front (xz)": "Mặt trước (xz)",
+  "Side (yz)": "Mặt bên (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "Chưa có: thêm các mặt phẳng để phác thảo và gắn nhãn tham số cho các kích thước giữa chúng.",
+  "A dimension needs two planes.": "Một kích thước cần hai mặt phẳng.",
+  "Only a part document is set up so.": "Chỉ tài liệu bộ phận mới được thiết lập như vậy.",
+  "A plane of a part needs a name.": "Mặt phẳng của bộ phận cần có tên.",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Mỗi mặt phẳng của bộ phận là {name, plane: xy | xz | yz, offset}.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

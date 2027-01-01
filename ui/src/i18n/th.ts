@@ -21504,6 +21504,27 @@ export const TH: Record<string, string> = {
   "Select one placed part first.": "เลือกชิ้นส่วนที่วางไว้หนึ่งชิ้นก่อน.",
   "That part document is not open: open the part again from the project.": "เอกสารชิ้นส่วนนั้นไม่ได้เปิดอยู่: เปิดชิ้นส่วนอีกครั้งจากโครงการ.",
   "A part document does not do that: do it in the project's window.": "เอกสารชิ้นส่วนทำสิ่งนั้นไม่ได้: ทำในหน้าต่างของโครงการ.",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "หน้าต่างตัวแก้ไขชิ้นส่วน",
+  "Bring the Parts editor window forward": "นำหน้าต่างตัวแก้ไขชิ้นส่วนมาไว้ด้านหน้า",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "นำหน้าต่างตัวแก้ไขชิ้นส่วนมาไว้ด้านหน้า (การเปลี่ยนแปลงยังไม่ถูกโหลดเข้าโครงการ)",
+  "Parameter…": "พารามิเตอร์…",
+  "Rename the plane": "เปลี่ยนชื่อระนาบ",
+  "The plane its distance is measured from": "ระนาบที่ใช้วัดระยะ",
+  "Its dimension is labelled: it moves by the parameter": "มิติของระนาบมีป้าย: ระนาบเลื่อนตามพารามิเตอร์",
+  "Take the label off its dimension: the plane stays where the parameter has it": "เอาป้ายออกจากมิติ: ระนาบจะอยู่ตรงที่พารามิเตอร์กำหนด",
+  "Label its dimension with a parameter: the plane follows the parameter": "ติดป้ายพารามิเตอร์ที่มิติ: ระนาบจะเลื่อนตามพารามิเตอร์",
+  "Unlock the plane": "ปลดล็อกระนาบ",
+  "Lock the plane: it does not move": "ล็อกระนาบ: ระนาบจะไม่เลื่อน",
+  "Remove the plane": "นำระนาบออก",
+  "Level (xy)": "ระดับ (xy)",
+  "Front (xz)": "ด้านหน้า (xz)",
+  "Side (yz)": "ด้านข้าง (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "ยังไม่มี: เพิ่มระนาบเพื่อสเก็ตช์ และติดป้ายพารามิเตอร์ให้มิติระหว่างระนาบเหล่านั้น.",
+  "A dimension needs two planes.": "มิติต้องใช้สองระนาบ.",
+  "Only a part document is set up so.": "มีเพียงเอกสารชิ้นส่วนเท่านั้นที่ตั้งค่าแบบนี้.",
+  "A plane of a part needs a name.": "ระนาบของชิ้นส่วนต้องมีชื่อ.",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "แต่ละระนาบของชิ้นส่วนคือ {name, plane: xy | xz | yz, offset}.",
 };
 
 /** Phrases with a number or a name in them. */

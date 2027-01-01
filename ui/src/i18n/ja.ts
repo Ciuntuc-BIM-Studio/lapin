@@ -21837,6 +21837,27 @@ export const JA: Record<string, string> = {
   "Select one placed part first.": "先に配置済みの部品を1つ選択してください。",
   "That part document is not open: open the part again from the project.": "その部品のドキュメントは開かれていません:プロジェクトから部品をもう一度開いてください。",
   "A part document does not do that: do it in the project's window.": "部品のドキュメントではそれはできません:プロジェクトのウィンドウで行ってください。",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "パーツエディタのウィンドウ",
+  "Bring the Parts editor window forward": "パーツエディタのウィンドウを前面に表示",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "パーツエディタのウィンドウを前面に表示（変更はプロジェクトに読み込まれていません）",
+  "Parameter…": "パラメータ…",
+  "Rename the plane": "平面の名前を変更",
+  "The plane its distance is measured from": "距離の基準となる平面",
+  "Its dimension is labelled: it moves by the parameter": "寸法にラベルが付いています：パラメータによって移動します",
+  "Take the label off its dimension: the plane stays where the parameter has it": "寸法からラベルを外す：平面はパラメータの位置に留まります",
+  "Label its dimension with a parameter: the plane follows the parameter": "寸法にパラメータのラベルを付ける：平面はパラメータに従います",
+  "Unlock the plane": "平面のロックを解除",
+  "Lock the plane: it does not move": "平面をロック：移動しません",
+  "Remove the plane": "平面を削除",
+  "Level (xy)": "レベル (xy)",
+  "Front (xz)": "正面 (xz)",
+  "Side (yz)": "側面 (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "まだありません：スケッチ用の平面を追加し、平面間の寸法にパラメータのラベルを付けます。",
+  "A dimension needs two planes.": "寸法には2つの平面が必要です。",
+  "Only a part document is set up so.": "このように設定されるのは部品のドキュメントだけです。",
+  "A plane of a part needs a name.": "部品の平面には名前が必要です。",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "部品の各平面は {name, plane: xy | xz | yz, offset} です。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

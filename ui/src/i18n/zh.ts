@@ -15320,6 +15320,27 @@ export const ZH: Record<string, string> = {
   "Select one placed part first.": "请先选择一个已放置的零件。",
   "That part document is not open: open the part again from the project.": "该零件文档未打开:请从项目中重新打开该零件。",
   "A part document does not do that: do it in the project's window.": "零件文档无法执行此操作:请在项目窗口中执行。",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "零件编辑器窗口",
+  "Bring the Parts editor window forward": "将零件编辑器窗口置于前台",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "将零件编辑器窗口置于前台（更改尚未载入项目）",
+  "Parameter…": "参数…",
+  "Rename the plane": "重命名平面",
+  "The plane its distance is measured from": "测量其距离所依据的平面",
+  "Its dimension is labelled: it moves by the parameter": "其尺寸标注已加标签：它随参数移动",
+  "Take the label off its dimension: the plane stays where the parameter has it": "移除其尺寸标注上的标签：平面停留在参数所在的位置",
+  "Label its dimension with a parameter: the plane follows the parameter": "用参数为其尺寸标注加标签：平面跟随参数",
+  "Unlock the plane": "解锁平面",
+  "Lock the plane: it does not move": "锁定平面：它不会移动",
+  "Remove the plane": "移除平面",
+  "Level (xy)": "标高 (xy)",
+  "Front (xz)": "正面 (xz)",
+  "Side (yz)": "侧面 (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "暂无：添加可供绘制草图的平面，并用参数为它们之间的尺寸标注加标签。",
+  "A dimension needs two planes.": "尺寸标注需要两个平面。",
+  "Only a part document is set up so.": "只有零件文档才这样设置。",
+  "A plane of a part needs a name.": "零件的平面需要名称。",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "零件的每个平面为 {name, plane: xy | xz | yz, offset}。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

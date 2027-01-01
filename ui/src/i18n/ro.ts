@@ -15281,6 +15281,27 @@ export const RO: Record<string, string> = {
   "Select one placed part first.": "Selectează mai întâi o singură piesă plasată.",
   "That part document is not open: open the part again from the project.": "Documentul acelei piese nu este deschis: deschide piesa din nou din proiect.",
   "A part document does not do that: do it in the project's window.": "Un document de piesă nu face asta: fă-o în fereastra proiectului.",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "Ferestrele Editorului de piese",
+  "Bring the Parts editor window forward": "Adu în față fereastra Editorului de piese",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "Adu în față fereastra Editorului de piese (modificările nu sunt încărcate în proiect)",
+  "Parameter…": "Parametru…",
+  "Rename the plane": "Redenumește planul",
+  "The plane its distance is measured from": "Planul de la care se măsoară distanța sa",
+  "Its dimension is labelled: it moves by the parameter": "Cota sa are etichetă: se mișcă după parametru",
+  "Take the label off its dimension: the plane stays where the parameter has it": "Scoate eticheta de pe cota sa: planul rămâne unde îl are parametrul",
+  "Label its dimension with a parameter: the plane follows the parameter": "Etichetează cota sa cu un parametru: planul urmează parametrul",
+  "Unlock the plane": "Deblochează planul",
+  "Lock the plane: it does not move": "Blochează planul: nu se mișcă",
+  "Remove the plane": "Elimină planul",
+  "Level (xy)": "Nivel (xy)",
+  "Front (xz)": "Față (xz)",
+  "Side (yz)": "Lateral (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "Încă niciunul: adaugă plane pe care să schițezi și etichetează cu parametri cotele dintre ele.",
+  "A dimension needs two planes.": "O cotă are nevoie de două plane.",
+  "Only a part document is set up so.": "Doar un document de piesă este configurat astfel.",
+  "A plane of a part needs a name.": "Un plan al unei piese are nevoie de un nume.",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Fiecare plan al unei piese este {name, plane: xy | xz | yz, offset}.",
 };
 
 /** Phrases with a number or a name in them. */

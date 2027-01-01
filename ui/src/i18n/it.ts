@@ -15288,6 +15288,27 @@ export const IT: Record<string, string> = {
   "Select one placed part first.": "Seleziona prima un componente posizionato.",
   "That part document is not open: open the part again from the project.": "Quel documento di componente non è aperto: riapri il componente dal progetto.",
   "A part document does not do that: do it in the project's window.": "Un documento di componente non può farlo: fallo nella finestra del progetto.",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "Finestre dell'Editor dei componenti",
+  "Bring the Parts editor window forward": "Porta in primo piano la finestra dell'Editor dei componenti",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "Porta in primo piano la finestra dell'Editor dei componenti (modifiche non caricate nel progetto)",
+  "Parameter…": "Parametro…",
+  "Rename the plane": "Rinomina il piano",
+  "The plane its distance is measured from": "Il piano da cui si misura la sua distanza",
+  "Its dimension is labelled: it moves by the parameter": "La sua quota ha un'etichetta: si muove con il parametro",
+  "Take the label off its dimension: the plane stays where the parameter has it": "Togli l'etichetta dalla sua quota: il piano resta dove lo ha il parametro",
+  "Label its dimension with a parameter: the plane follows the parameter": "Etichetta la sua quota con un parametro: il piano segue il parametro",
+  "Unlock the plane": "Sblocca il piano",
+  "Lock the plane: it does not move": "Blocca il piano: non si muove",
+  "Remove the plane": "Rimuovi il piano",
+  "Level (xy)": "Livello (xy)",
+  "Front (xz)": "Fronte (xz)",
+  "Side (yz)": "Lato (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "Ancora nessuno: aggiungi piani su cui disegnare ed etichetta con parametri le quote tra di essi.",
+  "A dimension needs two planes.": "Una quota richiede due piani.",
+  "Only a part document is set up so.": "Solo un documento di componente è impostato così.",
+  "A plane of a part needs a name.": "Un piano di un componente ha bisogno di un nome.",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Ogni piano di un componente è {name, plane: xy | xz | yz, offset}.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

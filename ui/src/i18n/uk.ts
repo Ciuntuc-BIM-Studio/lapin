@@ -21482,6 +21482,27 @@ export const UK: Record<string, string> = {
   "Select one placed part first.": "Спершу виберіть одну розміщену деталь.",
   "That part document is not open: open the part again from the project.": "Документ цієї деталі не відкрито: відкрийте деталь знову з проєкту.",
   "A part document does not do that: do it in the project's window.": "Документ деталі цього не робить: зробіть це у вікні проєкту.",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "Вікна Редактора деталей",
+  "Bring the Parts editor window forward": "Вивести вікно Редактора деталей на передній план",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "Вивести вікно Редактора деталей на передній план (зміни не завантажено в проєкт)",
+  "Parameter…": "Параметр…",
+  "Rename the plane": "Перейменувати площину",
+  "The plane its distance is measured from": "Площина, від якої вимірюється відстань",
+  "Its dimension is labelled: it moves by the parameter": "Її розмір підписаний: вона переміщується за параметром",
+  "Take the label off its dimension: the plane stays where the parameter has it": "Зняти підпис з її розміру: площина залишається там, де її поставив параметр",
+  "Label its dimension with a parameter: the plane follows the parameter": "Підписати її розмір параметром: площина слідує за параметром",
+  "Unlock the plane": "Розблокувати площину",
+  "Lock the plane: it does not move": "Заблокувати площину: вона не переміщується",
+  "Remove the plane": "Видалити площину",
+  "Level (xy)": "Рівень (xy)",
+  "Front (xz)": "Фронт (xz)",
+  "Side (yz)": "Збоку (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "Поки немає: додайте площини для ескізів і підпишіть параметрами розміри між ними.",
+  "A dimension needs two planes.": "Для розміру потрібні дві площини.",
+  "Only a part document is set up so.": "Так налаштовується лише документ деталі.",
+  "A plane of a part needs a name.": "Площині деталі потрібне ім'я.",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Кожна площина деталі — це {name, plane: xy | xz | yz, offset}.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

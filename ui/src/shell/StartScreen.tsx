@@ -2,7 +2,7 @@
 
 import { confirmAction } from './prompts';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, CloudDownload, Feather, FileBox, FilePlus2, FolderOpen, Globe, History, LayoutTemplate, Server, Trash2, Users, X } from 'lucide-react';
+import { ArrowLeft, CloudDownload, Feather, FileBox, FilePlus2, FolderOpen, Globe, History, LayoutTemplate, Server, Shapes, Trash2, Users, X } from 'lucide-react';
 import { JoinDialog } from './Sharing';
 import { lazyPart } from '../platform/lazyPart';
 import { OptimizeIfcDialog } from './OptimizeIfcDialog';
@@ -27,6 +27,7 @@ import { openLink } from './support';
 import { LANGUAGES, setLang, t, useLang, type Lang } from '../i18n';
 import { CdeStart } from './CdeStart';
 import { detectCde, useCde } from '../engine/cdeServer';
+import { discardRecoverablePart, listRecoverableParts, recoverPart, type RecoverablePart } from '../app/partWindows';
 
 const when = (iso: string) => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -53,8 +54,10 @@ function LocalStart({ cde }: { cde: boolean }) {
   const connected = useSession((s) => s.connected);
   const doc = useSession((s) => s.doc);
   const [work, setWork] = useState<RecoverableWork[]>([]);
+  // The Parts editor windows' part documents a stopped engine left (docs/plan-parts-editor-window.md §2.5): beside the projects.
+  const [parts, setParts] = useState<RecoverablePart[]>([]);
   const [recent, setRecent] = useState(recentProjects);
-  useEffect(() => { if (connected) { void listRecovery().then(setWork); void refreshTemplates(); } }, [connected]);
+  useEffect(() => { if (connected) { void listRecovery().then(setWork); void listRecoverableParts().then(setParts); void refreshTemplates(); } }, [connected]);
   // The user's own project templates (decision 470), and the one File → New starts from.
   const saved = useTemplates((s) => s.list);
   const fromTemplate = defaultTemplateOf(usePrefs((p) => p.defaultTemplate), saved);
@@ -121,9 +124,20 @@ function LocalStart({ cde }: { cde: boolean }) {
             ))}
           </div>
         </>}
-        {work.length > 0 && (
+        {(work.length > 0 || parts.length > 0) && (
           <>
             <p className="eyebrow">Unsaved work</p>
+            {parts.map((w) => (
+              <div key={w.file} className="recent recover" data-testid="recover-part">
+                <Shapes size={18} />
+                <span className="recent-body">
+                  <span className="recent-name"><span>Part</span><span aria-hidden data-no-i18n>: </span><span data-no-i18n>{w.name ?? ''}</span></span>
+                  <span className="muted small">{w.edits} edits{w.lastEdit ? ` · last: ${w.lastEdit}` : ''} · {when(w.at)}</span>
+                </span>
+                <button type="button" className="btn primary" onClick={() => void recoverPart(w.file).then((ok) => { if (ok) setParts(parts.filter((x) => x.file !== w.file)); })}>Recover</button>
+                <button type="button" className="icon" title="Discard" aria-label="Discard" onClick={() => void discardRecoverablePart(w.file).then(() => setParts(parts.filter((x) => x.file !== w.file)))}><Trash2 size={14} /></button>
+              </div>
+            ))}
             {work.map((w) => (
               <div key={w.file} className="recent recover">
                 <History size={18} />

@@ -15327,6 +15327,27 @@ export const ES: Record<string, string> = {
   "Select one placed part first.": "Selecciona primero una pieza colocada.",
   "That part document is not open: open the part again from the project.": "Ese documento de pieza no está abierto: abre la pieza de nuevo desde el proyecto.",
   "A part document does not do that: do it in the project's window.": "Un documento de pieza no hace eso: hazlo en la ventana del proyecto.",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "Ventanas del Editor de piezas",
+  "Bring the Parts editor window forward": "Traer al frente la ventana del Editor de piezas",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "Traer al frente la ventana del Editor de piezas (cambios no cargados en el proyecto)",
+  "Parameter…": "Parámetro…",
+  "Rename the plane": "Renombrar el plano",
+  "The plane its distance is measured from": "El plano desde el que se mide su distancia",
+  "Its dimension is labelled: it moves by the parameter": "Su cota tiene etiqueta: se mueve con el parámetro",
+  "Take the label off its dimension: the plane stays where the parameter has it": "Quitar la etiqueta de su cota: el plano se queda donde lo tiene el parámetro",
+  "Label its dimension with a parameter: the plane follows the parameter": "Etiquetar su cota con un parámetro: el plano sigue al parámetro",
+  "Unlock the plane": "Desbloquear el plano",
+  "Lock the plane: it does not move": "Bloquear el plano: no se mueve",
+  "Remove the plane": "Quitar el plano",
+  "Level (xy)": "Nivel (xy)",
+  "Front (xz)": "Frente (xz)",
+  "Side (yz)": "Lateral (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "Ninguno todavía: añada planos sobre los que dibujar y etiquete con parámetros las cotas entre ellos.",
+  "A dimension needs two planes.": "Una cota necesita dos planos.",
+  "Only a part document is set up so.": "Solo un documento de pieza está configurado así.",
+  "A plane of a part needs a name.": "Un plano de una pieza necesita un nombre.",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Cada plano de una pieza es {name, plane: xy | xz | yz, offset}.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

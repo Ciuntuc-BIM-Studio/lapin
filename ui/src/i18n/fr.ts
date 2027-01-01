@@ -15289,6 +15289,27 @@ export const FR: Record<string, string> = {
   "Select one placed part first.": "Sélectionnez d'abord une pièce placée.",
   "That part document is not open: open the part again from the project.": "Ce document de pièce n'est pas ouvert : rouvrez la pièce depuis le projet.",
   "A part document does not do that: do it in the project's window.": "Un document de pièce ne fait pas cela : faites-le dans la fenêtre du projet.",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "Fenêtres de l'Éditeur de pièces",
+  "Bring the Parts editor window forward": "Amener la fenêtre de l'Éditeur de pièces au premier plan",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "Amener la fenêtre de l'Éditeur de pièces au premier plan (modifications non chargées dans le projet)",
+  "Parameter…": "Paramètre…",
+  "Rename the plane": "Renommer le plan",
+  "The plane its distance is measured from": "Le plan depuis lequel sa distance est mesurée",
+  "Its dimension is labelled: it moves by the parameter": "Sa cote est étiquetée : il se déplace selon le paramètre",
+  "Take the label off its dimension: the plane stays where the parameter has it": "Retirer l'étiquette de sa cote : le plan reste là où le paramètre l'a mis",
+  "Label its dimension with a parameter: the plane follows the parameter": "Étiqueter sa cote avec un paramètre : le plan suit le paramètre",
+  "Unlock the plane": "Déverrouiller le plan",
+  "Lock the plane: it does not move": "Verrouiller le plan : il ne bouge pas",
+  "Remove the plane": "Supprimer le plan",
+  "Level (xy)": "Niveau (xy)",
+  "Front (xz)": "Face (xz)",
+  "Side (yz)": "Côté (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "Aucun pour l'instant : ajoutez des plans sur lesquels dessiner, et étiquetez avec des paramètres les cotes entre eux.",
+  "A dimension needs two planes.": "Une cote a besoin de deux plans.",
+  "Only a part document is set up so.": "Seul un document de pièce est configuré ainsi.",
+  "A plane of a part needs a name.": "Un plan d'une pièce a besoin d'un nom.",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Chaque plan d'une pièce est {name, plane: xy | xz | yz, offset}.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

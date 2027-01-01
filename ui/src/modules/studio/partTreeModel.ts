@@ -2,13 +2,16 @@
 
 import type { PartMember } from './partMembersModel';
 import type { BodyInfo, SizeDto } from './partsEditorModel';
+import type { PartRefPlane } from './partPlanesModel';
 
 export type PartPlane = 'xy' | 'xz' | 'yz';
 export type PartParamKind = 'length' | 'number' | 'angle' | 'bool' | 'text' | 'integer';
 
 export interface TreeFrame { origin: number[]; right: number[]; up: number[]; normal: number[] }
 export interface TreeSketch {
-  id: string; role?: string; viewId?: string; plane: string; shapeIds: string[]; frame?: TreeFrame; points?: unknown[]; name?: string; missing?: boolean;
+  id: string; role?: string; viewId?: string; plane: string; shapeIds: string[];
+  /** On one of the part's own planes: the origin plane it is parallel to (xy, xz, yz). */
+  planeKind?: PartPlane; frame?: TreeFrame; points?: unknown[]; name?: string; missing?: boolean;
   /** A sketch of the part's own (`studio.constrainPart`, `studio.addPartSketch`), edited in place: its shapes (solved for this object, `{id, type, …}`), constraints and how it stands. */
   local?: boolean; shapes?: Record<string, unknown>[]; constraints?: unknown[]; constraintCount?: number; status?: string; dof?: number;
   freeShapes?: { shape: string; part: string }[]; redundant?: string[]; conflicting?: string[]; problem?: string;
@@ -44,6 +47,8 @@ export interface PartTree {
   sketches: TreeSketch[]; steps: TreeStep[]; params: TreeParam[];
   /** The native elements the part holds (audit S6). */
   members?: PartMember[];
+  /** The part's own reference planes (the Parts editor window's P2, `def.planes`), where they stand for this object's values. */
+  partPlanes?: PartRefPlane[];
   /** The part's named sets of instance values, the one this object takes, and whether the part was opened with no object placed. */
   sizes?: SizeDto[]; size?: string | null; temporary?: boolean;
 }

@@ -26,6 +26,7 @@ import { Participants } from './Sharing';
 import { MenuSub } from './MenuSub';
 import { useMenuOpen } from './openMenu';
 import { TabStrip, WorkspaceSwitch } from './TabStrip';
+import { PartWindowChips } from './PartWindowChips';
 import { useInterface, visibleTabIds } from '../app/interface';
 import { hiddenCount, useHiddenTools, useToolsDialogTab, visibleGroups } from '../app/hiddenTools';
 import { MY_TAB, isMyTab, tabInWorkspace, tabList, useMyTools } from '../app/myTools';
@@ -423,6 +424,7 @@ export function Ribbon() {
             title={pinned ? 'Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab' : 'Pin the ribbon: it stays open under the tabs'} aria-label={pinned ? 'Unpin the ribbon: it hides after a tool or a click outside, and opens from its tab' : 'Pin the ribbon: it stays open under the tabs'}
             onClick={() => setRibbonOpen({ pinned: !pin })}>{pinned ? <PinOff size={14} /> : <Pin size={14} />}</button>
         )}
+        <PartWindowChips />
         <Participants />
         <button type="button" className="search" onClick={() => useUi.setState({ dialog: 'palette' })}><Search size={14} />Commands… {paletteKeys && <kbd data-no-i18n>{paletteKeys.split(', ')[0]}</kbd>}</button>
         <button type="button" className="icon" title="Theme" aria-label="Theme" onClick={() => { const next = quickToggleTheme(theme, usePrefs.getState().lastLight); setPrefs({ theme: next }); useUi.setState({ theme: next }); }}>{theme !== 'graphite' ? <Moon size={15} /> : <Sun size={15} />}</button>

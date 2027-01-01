@@ -15285,6 +15285,27 @@ export const DE: Record<string, string> = {
   "Select one placed part first.": "Wähle zuerst ein platziertes Bauteil.",
   "That part document is not open: open the part again from the project.": "Dieses Bauteildokument ist nicht geöffnet: Öffne das Bauteil erneut aus dem Projekt.",
   "A part document does not do that: do it in the project's window.": "Ein Bauteildokument kann das nicht: Mache es im Fenster des Projekts.",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "Fenster des Bauteil-Editors",
+  "Bring the Parts editor window forward": "Fenster des Bauteil-Editors in den Vordergrund holen",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "Fenster des Bauteil-Editors in den Vordergrund holen (Änderungen nicht ins Projekt geladen)",
+  "Parameter…": "Parameter…",
+  "Rename the plane": "Ebene umbenennen",
+  "The plane its distance is measured from": "Die Ebene, von der der Abstand gemessen wird",
+  "Its dimension is labelled: it moves by the parameter": "Ihre Bemaßung ist beschriftet: Sie wird vom Parameter bewegt",
+  "Take the label off its dimension: the plane stays where the parameter has it": "Beschriftung von ihrer Bemaßung entfernen: die Ebene bleibt, wo der Parameter sie hat",
+  "Label its dimension with a parameter: the plane follows the parameter": "Ihre Bemaßung mit einem Parameter beschriften: die Ebene folgt dem Parameter",
+  "Unlock the plane": "Ebene entsperren",
+  "Lock the plane: it does not move": "Ebene sperren: sie bewegt sich nicht",
+  "Remove the plane": "Ebene entfernen",
+  "Level (xy)": "Ebene (xy)",
+  "Front (xz)": "Vorderansicht (xz)",
+  "Side (yz)": "Seite (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "Noch keine: Fügen Sie Ebenen zum Skizzieren hinzu und beschriften Sie die Bemaßungen dazwischen mit Parametern.",
+  "A dimension needs two planes.": "Eine Bemaßung braucht zwei Ebenen.",
+  "Only a part document is set up so.": "Nur ein Bauteil-Dokument ist so eingerichtet.",
+  "A plane of a part needs a name.": "Eine Ebene eines Bauteils braucht einen Namen.",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Jede Ebene eines Bauteils ist {name, plane: xy | xz | yz, offset}.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

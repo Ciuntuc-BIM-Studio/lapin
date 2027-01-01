@@ -17,29 +17,21 @@ import { engine, engineInBrowser, useSession } from '../../../engine/session';
 import { isDesktop } from '../../../engine/files';
 import { isGuest } from '../../../engine/share';
 import { brand } from '../../../platform/brand';
+import { partWindowActions, refreshOpenParts, showPartWindow, type PartDocInfo } from '../../../app/partWindows';
 import { t as tr } from '../../../i18n';
 import { confirmAction } from '../../../shell/prompts';
 import { keepComputerFile } from '../../../platform/libraries';
 import { editPartOfType } from './partEditing';
 import { thisPartWindow } from '../../../engine/partDocument';
 
-/** What `part.open` and the document's events say of a part document. */
-export interface PartDocInfo { document: string; name: string; typeId: string; instanceId: string; storeyId: string; sourceTypeId?: string | null; changed?: boolean; existing?: boolean }
+export type { PartDocInfo } from '../../../app/partWindows';
+export { partWindowLabel, partWindowSearch } from '../../../app/partWindows';
 
 const mine = thisPartWindow;
 
 /** The part document this window is bound to, or null in the project's windows. */
 export const partDocument = (): string | null => mine?.document ?? null;
 export const isPartWindow = (): boolean => mine != null;
-
-/** The URL search of a part document's window. */
-export function partWindowSearch(info: Pick<PartDocInfo, 'document' | 'instanceId' | 'typeId' | 'storeyId'>): string {
-  const q = new URLSearchParams({ document: info.document, instance: info.instanceId, type: info.typeId, storey: info.storeyId });
-  return `?${q.toString()}`;
-}
-
-/** A part document's window label (desktop) or tab name (browser): one per document. */
-export const partWindowLabel = (document: string): string => `part-${document.slice('part:'.length)}`;
 
 /** Whether Edit part can open a window of its own here: the engine is a local one the new window can reach too, and this is not a guest. */
 export const partWindowsHere = (): boolean => !engineInBrowser && !isGuest();
@@ -60,6 +52,7 @@ export async function editPartInWindow(typeId: string, instanceId?: string | nul
   try { info = await engine.call<PartDocInfo>('part.open', { typeId, instanceId: instanceId ?? null }); }
   catch (e) { notify(e instanceof Error ? e.message : String(e)); return false; }
   useUi.setState({ dialog: null });
+  void refreshOpenParts();
   return showPartWindow(info);
 }
 
@@ -78,31 +71,6 @@ export async function editSelectedPartInWindow(): Promise<boolean> {
   const type = id ? partTypeOf(id) : null;
   if (!id || !type) { notify('Select one placed part first.'); return false; }
   return editPartInWindow(type, id);
-}
-
-/** The window of a part document brought forward, or opened. */
-async function showPartWindow(info: PartDocInfo): Promise<boolean> {
-  const label = partWindowLabel(info.document);
-  const title = `${brand.name} · ${tr('Parts editor')} · ${info.name}`;
-  if (isDesktop()) {
-    const { WebviewWindow } = await import('@tauri-apps/api/webviewWindow');
-    const open = await WebviewWindow.getByLabel(label);
-    if (open) { await open.setFocus(); return true; }
-    const w = new WebviewWindow(label, { url: `index.html${partWindowSearch(info)}`, title, width: 1280, height: 860,
-      // On macOS the app's windows share one tabbing identifier: Window → Merge All Windows makes the part a tab of the main window.
-      tabbingIdentifier: 'lapin', dragDropEnabled: false });
-    return await new Promise<boolean>((resolve) => {
-      void w.once('tauri://created', () => resolve(true));
-      void w.once('tauri://error', (e) => { notify(`The Parts editor window could not open: ${String(e.payload)}`); resolve(false); });
-    });
-  }
-  // A browser on the local engine (pnpm dev, the guide): a tab of its own, named after the document, so opening it again brings it forward.
-  const url = new URL(window.location.href);
-  url.search = partWindowSearch(info);
-  const tab = window.open(url.toString(), `lapin-${label}`);
-  if (!tab) { notify('The Parts editor window could not open: allow this page to open windows.'); return false; }
-  tab.focus();
-  return true;
 }
 
 // ------------------------------------------------------------ inside the part window
@@ -169,6 +137,7 @@ async function closeThisWindow(): Promise<void> {
  */
 export function startPartWindow(): void {
   if (!mine) return;
+  partWindowActions.save = savePartToLibrary;
   useUi.setState({ screen: 'workspace', view: '3d', ...(mine.storeyId ? { storeyId: mine.storeyId } : {}) });
   engine.onEvent('part.state', (d) => { const info = d as PartDocInfo; if (info.document === mine.document) { usePartWindow.setState({ info }); document.title = `${brand.name} · ${tr('Parts editor')} · ${info.name}`; } });
   engine.onEvent('part.closed', (d) => { if ((d as { document?: string }).document === mine.document) { usePartWindow.setState({ closed: true }); void closeThisWindow(); } });

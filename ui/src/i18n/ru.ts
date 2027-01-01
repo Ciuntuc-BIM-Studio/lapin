@@ -21482,6 +21482,27 @@ export const RU: Record<string, string> = {
   "Select one placed part first.": "Сначала выберите одну размещённую деталь.",
   "That part document is not open: open the part again from the project.": "Документ этой детали не открыт: откройте деталь снова из проекта.",
   "A part document does not do that: do it in the project's window.": "Документ детали этого не делает: сделайте это в окне проекта.",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "Окна Редактора деталей",
+  "Bring the Parts editor window forward": "Вывести окно Редактора деталей на передний план",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "Вывести окно Редактора деталей на передний план (изменения не загружены в проект)",
+  "Parameter…": "Параметр…",
+  "Rename the plane": "Переименовать плоскость",
+  "The plane its distance is measured from": "Плоскость, от которой измеряется расстояние",
+  "Its dimension is labelled: it moves by the parameter": "Её размер подписан: она перемещается по параметру",
+  "Take the label off its dimension: the plane stays where the parameter has it": "Снять подпись с её размера: плоскость остаётся там, где её оставил параметр",
+  "Label its dimension with a parameter: the plane follows the parameter": "Подписать её размер параметром: плоскость следует за параметром",
+  "Unlock the plane": "Разблокировать плоскость",
+  "Lock the plane: it does not move": "Заблокировать плоскость: она не перемещается",
+  "Remove the plane": "Удалить плоскость",
+  "Level (xy)": "Уровень (xy)",
+  "Front (xz)": "Фронт (xz)",
+  "Side (yz)": "Сбоку (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "Пока нет: добавьте плоскости для эскизов и подпишите параметрами размеры между ними.",
+  "A dimension needs two planes.": "Для размера нужны две плоскости.",
+  "Only a part document is set up so.": "Так настраивается только документ детали.",
+  "A plane of a part needs a name.": "Плоскости детали нужно имя.",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Каждая плоскость детали — это {name, plane: xy | xz | yz, offset}.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

@@ -21604,6 +21604,27 @@ export const HE: Record<string, string> = {
   "Select one placed part first.": "בחר קודם חלק מוצב אחד.",
   "That part document is not open: open the part again from the project.": "מסמך החלק הזה אינו פתוח: פתח את החלק שוב מהפרויקט.",
   "A part document does not do that: do it in the project's window.": "מסמך חלק לא עושה את זה: עשה זאת בחלון הפרויקט.",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "חלונות עורך הרכיבים",
+  "Bring the Parts editor window forward": "הבא את חלון עורך הרכיבים לקדמה",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "הבא את חלון עורך הרכיבים לקדמה (השינויים לא נטענו לפרויקט)",
+  "Parameter…": "פרמטר…",
+  "Rename the plane": "שנה את שם המישור",
+  "The plane its distance is measured from": "המישור שממנו נמדד המרחק שלו",
+  "Its dimension is labelled: it moves by the parameter": "המידה שלו מסומנת בתווית: הוא זז לפי הפרמטר",
+  "Take the label off its dimension: the plane stays where the parameter has it": "הסר את התווית ממידתו: המישור נשאר במקום שבו הפרמטר מציב אותו",
+  "Label its dimension with a parameter: the plane follows the parameter": "סמן את מידתו בתווית של פרמטר: המישור עוקב אחרי הפרמטר",
+  "Unlock the plane": "שחרר את נעילת המישור",
+  "Lock the plane: it does not move": "נעל את המישור: הוא לא זז",
+  "Remove the plane": "הסר את המישור",
+  "Level (xy)": "מפלס (xy)",
+  "Front (xz)": "חזית (xz)",
+  "Side (yz)": "צד (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "אין עדיין: הוסיפו מישורים לשרטוט עליהם, וסמנו בתוויות של פרמטרים את המידות ביניהם.",
+  "A dimension needs two planes.": "מידה דורשת שני מישורים.",
+  "Only a part document is set up so.": "רק מסמך של חלק מוגדר כך.",
+  "A plane of a part needs a name.": "למישור של חלק דרוש שם.",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "כל מישור של חלק הוא {name, plane: xy | xz | yz, offset}.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

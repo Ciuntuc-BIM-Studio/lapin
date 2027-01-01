@@ -20,6 +20,8 @@ import { editPartInWindow, isPartWindow, partTypeOf } from './parts/partWindow';
 import { bodyId, bodyKeyOf, selectedBodyKey } from './bodyPick';
 import { usePartTree } from './partTreeStore';
 import { PartMembersSection } from './PartMembersSection';
+import { PartPlanesSection } from './PartPlanesSection';
+import { PartViewsSection } from './PartViewsSection';
 import { editSketch } from './sketch';
 import { ConstrainPartButton, LocalSketchActions, SketchOffset } from './PartSketchTree';
 import { EditBodyForm } from './PartBodyForm';
@@ -139,6 +141,7 @@ export function PartTreePanel() {
       {!tree && <p className="muted small">Reading the part…</p>}
       {tree && (
         <>
+          <PartViewsSection />
           <div className="part-section">
             <div className="part-title">Origin</div>
             <ul className="part-list">
@@ -152,6 +155,7 @@ export function PartTreePanel() {
               ))}
             </ul>
           </div>
+          <PartPlanesSection tree={tree} />
           <div className="part-section">
             <div className="part-title">Bodies</div>
             {!bodies.length && !loose.length && <p className="muted small">None: draw a sketch, then Extrude, Revolve, Sweep or Loft.</p>}

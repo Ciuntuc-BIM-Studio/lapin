@@ -15322,6 +15322,27 @@ export const DA: Record<string, string> = {
   "Select one placed part first.": "Vælg først én placeret del.",
   "That part document is not open: open the part again from the project.": "Det deldokument er ikke åbent: åbn delen igen fra projektet.",
   "A part document does not do that: do it in the project's window.": "Et deldokument kan ikke gøre det: gør det i projektets vindue.",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "Deleditor-vinduer",
+  "Bring the Parts editor window forward": "Bring Deleditor-vinduet frem",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "Bring Deleditor-vinduet frem (ændringer ikke indlæst i projektet)",
+  "Parameter…": "Parameter…",
+  "Rename the plane": "Omdøb planet",
+  "The plane its distance is measured from": "Planet, som afstanden måles fra",
+  "Its dimension is labelled: it moves by the parameter": "Dens mål har en etiket: det flyttes af parameteren",
+  "Take the label off its dimension: the plane stays where the parameter has it": "Fjern etiketten fra dens mål: planet bliver, hvor parameteren har det",
+  "Label its dimension with a parameter: the plane follows the parameter": "Sæt en etiket med en parameter på dens mål: planet følger parameteren",
+  "Unlock the plane": "Lås planet op",
+  "Lock the plane: it does not move": "Lås planet: det flyttes ikke",
+  "Remove the plane": "Fjern planet",
+  "Level (xy)": "Niveau (xy)",
+  "Front (xz)": "Forfra (xz)",
+  "Side (yz)": "Side (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "Ingen endnu: tilføj planer at skitsere på, og sæt etiketter med parametre på målene mellem dem.",
+  "A dimension needs two planes.": "Et mål kræver to planer.",
+  "Only a part document is set up so.": "Kun et deldokument er sat op sådan.",
+  "A plane of a part needs a name.": "Et plan i en del skal have et navn.",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Hvert plan i en del er {name, plane: xy | xz | yz, offset}.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

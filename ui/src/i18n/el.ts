@@ -21447,6 +21447,27 @@ export const EL: Record<string, string> = {
   "Select one placed part first.": "Επιλέξτε πρώτα ένα τοποθετημένο εξάρτημα.",
   "That part document is not open: open the part again from the project.": "Αυτό το έγγραφο εξαρτήματος δεν είναι ανοιχτό: ανοίξτε ξανά το εξάρτημα από το έργο.",
   "A part document does not do that: do it in the project's window.": "Ένα έγγραφο εξαρτήματος δεν το κάνει αυτό: κάντε το στο παράθυρο του έργου.",
+  // The Parts editor window, stage P2: the part's reference planes and views, the open part windows.
+  "Parts editor windows": "Παράθυρα του Επεξεργαστή εξαρτημάτων",
+  "Bring the Parts editor window forward": "Μεταφορά του παραθύρου του Επεξεργαστή εξαρτημάτων μπροστά",
+  "Bring the Parts editor window forward (changes not loaded into the project)": "Μεταφορά του παραθύρου του Επεξεργαστή εξαρτημάτων μπροστά (οι αλλαγές δεν έχουν φορτωθεί στο έργο)",
+  "Parameter…": "Παράμετρος…",
+  "Rename the plane": "Μετονομασία του επιπέδου",
+  "The plane its distance is measured from": "Το επίπεδο από το οποίο μετριέται η απόσταση",
+  "Its dimension is labelled: it moves by the parameter": "Η διάστασή του έχει ετικέτα: μετακινείται από την παράμετρο",
+  "Take the label off its dimension: the plane stays where the parameter has it": "Αφαίρεση της ετικέτας από τη διάστασή του: το επίπεδο μένει εκεί όπου το έχει η παράμετρος",
+  "Label its dimension with a parameter: the plane follows the parameter": "Προσθήκη ετικέτας παραμέτρου στη διάστασή του: το επίπεδο ακολουθεί την παράμετρο",
+  "Unlock the plane": "Ξεκλείδωμα του επιπέδου",
+  "Lock the plane: it does not move": "Κλείδωμα του επιπέδου: δεν μετακινείται",
+  "Remove the plane": "Αφαίρεση του επιπέδου",
+  "Level (xy)": "Στάθμη (xy)",
+  "Front (xz)": "Πρόσοψη (xz)",
+  "Side (yz)": "Πλευρά (yz)",
+  "None yet: add planes to sketch on, and label the dimensions between them with parameters.": "Κανένα ακόμη: προσθέστε επίπεδα για σχεδίαση και βάλτε ετικέτες παραμέτρων στις διαστάσεις μεταξύ τους.",
+  "A dimension needs two planes.": "Μια διάσταση χρειάζεται δύο επίπεδα.",
+  "Only a part document is set up so.": "Μόνο ένα έγγραφο εξαρτήματος ρυθμίζεται έτσι.",
+  "A plane of a part needs a name.": "Ένα επίπεδο εξαρτήματος χρειάζεται όνομα.",
+  "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Κάθε επίπεδο ενός εξαρτήματος είναι {name, plane: xy | xz | yz, offset}.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
