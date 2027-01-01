@@ -496,7 +496,7 @@ So <kbd>Tab</kbd> in the live input box is the next field everywhere, except at 
 
 A 3D tab keeps its state while you work in another view: the camera (where it looks from, perspective or orthographic) and the **section box**, on or off and where you left it, are as they were when you come back from a plan or a sheet. Each 3D view (the plain 3D and every saved one) keeps its own, for as long as the project is open; a saved view's own camera and box open it when nothing was kept yet.
 
-A right click on a tab offers the same: **Open in a new window**, **Split: open beside**, **Split: open below** (or **Open in the other pane** when the view is split), **Close** and **Close the others**. The window button at the right of the tabs, and **View → New window**, open the view in front in a window of its own. The windows share the model, the selection, the storey and the tool; each keeps its own zoom.
+A right click on a tab offers the same: **Open in a new window**, **Split: open beside**, **Split: open below** (or **Open in the other pane** when the view is split), **Close** and **Close the others**. The window button at the right of the tabs, and **View → New window**, open the view in front in a window of its own. The windows share the model, the selection, the storey and the tool; each keeps its own zoom. With two 3D views side by side, each keeps its own camera: its view cube, ORTHO/PERSP and the key plan show and turn only that view, and the keys, Zoom and Fit act on the view you last clicked.
 
 ## Adjust the last operation
 

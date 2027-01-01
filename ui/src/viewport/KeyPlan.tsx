@@ -10,7 +10,7 @@
  * section or elevation: where it is cut from and where it looks.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Docked } from '../shell/OverlayDock';
 import { useLeanCallback } from '../app/leanCallback';
 import { Compass, X } from 'lucide-react';
@@ -20,7 +20,7 @@ import { usePaneField } from '../app/pane';
 import { activeStorey, execute, query, useSession } from '../engine/session';
 import { num, storeys } from '../engine/model';
 import type { Vec2 } from '../platform/module';
-import { STANDARD, lookOf, useCamera, type CameraPose } from './camera';
+import { STANDARD, lookOf, useCamera, usePaneCamera, PaneCameraContext, type CameraPose } from './camera';
 import { wheelPixels } from './zoom';
 import { sectionPoints } from '../modules/core/sections';
 import { isPickArea } from './planPick';
@@ -94,7 +94,8 @@ function KeyPlanMap({ mode, frame, onLookAt, viewId, onFold }: Props) {
   const storey = activeStorey();
   const { polys, bounds } = useFootprint(storey?.id ?? null);
   // The 3D camera followed only by the 3D view's map (decision 3552): a plan's or a drawing's is not drawn again on each move.
-  const cam = useCamera((st) => (mode === '3d' ? st : null)) ?? useCamera.getState();
+  const ownCamera = useContext(PaneCameraContext);
+  const cam = usePaneCamera((st) => (mode === '3d' ? st : null)) ?? (ownCamera ?? useCamera).getState();
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<'move' | 'aim' | 'height' | null>(null);
 

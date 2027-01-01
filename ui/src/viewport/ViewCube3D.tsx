@@ -7,7 +7,7 @@
  */
 
 import { useRef } from 'react';
-import { POLE, STANDARD, useCamera } from './camera';
+import { POLE, STANDARD, usePaneCamera } from './camera';
 import { playSound } from '../app/sounds';
 import { usePrefs } from '../app/prefs';
 import { Docked } from '../shell/OverlayDock';
@@ -109,11 +109,11 @@ export function cubePose(dir: V3): { azimuth: number; pitch: number } {
 }
 
 export function ViewCube3D() {
-  const azimuth = useCamera((c) => c.azimuth);
-  const pitch = useCamera((c) => c.pitch);
-  const ortho = useCamera((c) => c.ortho);
-  const twoPoint = useCamera((c) => !!c.twoPoint);
-  const api = useCamera((c) => c.api);
+  const azimuth = usePaneCamera((c) => c.azimuth);
+  const pitch = usePaneCamera((c) => c.pitch);
+  const ortho = usePaneCamera((c) => c.ortho);
+  const twoPoint = usePaneCamera((c) => !!c.twoPoint);
+  const api = usePaneCamera((c) => c.api);
   // A Flow extra (Preferences → General): off by default, the 3D view as it was.
   const shown = usePrefs((p) => p.viewCube);
 

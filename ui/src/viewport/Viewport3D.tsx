@@ -9,6 +9,7 @@ import { axesLevel, drawBubble, useGridAxes3d } from './gridAxes3d';
 import { setMenuPick } from './menuPick';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
+import { useStore } from 'zustand';
 import { partLook, useLooks, type Look } from '../platform/looks';
 import { setSunlight, useSunlight } from '../platform/sunlight';
 import { pickable, pickHandlers } from '../platform/scope';
@@ -82,7 +83,7 @@ import { ViewCube3D } from './ViewCube3D';
 import { ViewZoom } from './ViewZoom';
 import { DisplayMenu3D } from './DisplayMenu3D';
 import { ndcRect, startZoomArea, stopZoomArea, useZoomArea, zoomToArea, ZOOM_AREA_CLICK } from './zoomArea';
-import { poseOf, positionOf, useCamera, type CameraApi, type CameraPose, type Vec3 } from './camera';
+import { createCameraStore, PaneCameraContext, poseOf, positionOf, useCamera, type CameraApi, type CameraPose, type Vec3 } from './camera';
 import { applyTwoPoint, clearTwoPoint } from './twoPoint';
 import { Grips3D } from './Grips3D';
 import { AxisDrag3D } from './AxisDrag3D';
@@ -856,6 +857,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
   const nav3d = useRef<ViewNavigator | null>(null);
   /** Whether this pane is the active one, for the scene's 3D mouse loop (set below, each render). */
   const paneActiveRef = useRef(true);
+  /** This view's own camera (its cube and buttons read it); the active pane's is copied to `useCamera`, which commands and shortcuts use (GitHub #390). */
+  const ownCamera = useRef(createCameraStore()).current;
   const [navMade, setNavMade] = useState(0);
   // Frames are drawn on demand: when the camera moves, the view resizes or the scene changes.
   const invalidate = useRef<() => void>(() => undefined);
@@ -1170,7 +1173,9 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     };
     const publishPose = () => {
       const p = pose();
-      useCamera.setState({ ...p, position: { x: cam.position.x, y: cam.position.y, z: cam.position.z }, fov: (persp.fov * Math.PI) / 180, ortho: cam === orthoCam, zoom: cam === orthoCam ? orthoCam.zoom : 1, aspect: persp.aspect, twoPoint });
+      const next = { ...p, position: { x: cam.position.x, y: cam.position.y, z: cam.position.z }, fov: (persp.fov * Math.PI) / 180, ortho: cam === orthoCam, zoom: cam === orthoCam ? orthoCam.zoom : 1, aspect: persp.aspect, twoPoint };
+      ownCamera.setState(next);
+      if (paneActiveRef.current) useCamera.setState(next);
     };
     // The camera's pose reaches the interface once a frame (decision 3552): the orbit's moves ask, the frame drawn publishes
     // (draw); a fly-to's steps and the api's jumps publish at once.
@@ -1303,12 +1308,13 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         } catch { return null; }
       },
     };
-    useCamera.setState({ api });
+    ownCamera.setState({ api });
+    if (paneActiveRef.current) useCamera.setState({ api });
     // Back from another tab: the camera this 3D view had (forum topic 62); a camera moved is kept as it moves.
     const kept = recall3d(keyRef.current);
     if (kept?.pose) { api.setOrtho(Boolean(kept.ortho)); api.setTwoPoint?.(Boolean(kept.twoPoint)); api.orbitTo(kept.pose, false); }
     // A walk's eye is not the camera the tab keeps: when the walk ends the camera there was comes back (and is what a returning viewport recalls).
-    const unkeep = useCamera.subscribe((c) => { if (useWalk.getState().start) return; remember3d(keyRef.current, { pose: { azimuth: c.azimuth, pitch: c.pitch, distance: c.distance, target: c.target }, ortho: c.ortho, twoPoint: Boolean(c.twoPoint) }); });
+    const unkeep = ownCamera.subscribe((c) => { if (useWalk.getState().start) return; remember3d(keyRef.current, { pose: { azimuth: c.azimuth, pitch: c.pitch, distance: c.distance, target: c.target }, ortho: c.ortho, twoPoint: Boolean(c.twoPoint) }); });
     s.add(new THREE.HemisphereLight(0xffffff, 0xd6cebf, 2.2));
     const hemi = s.children[s.children.length - 1] as THREE.HemisphereLight;
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -2986,7 +2992,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       if (!rmbHeld || !flyKeys.size || walk) return;
       const dt = Math.min(0.05, Math.max(0.004, (now - flyLast) / 1000));
       flyLast = now;
-      const pose = useCamera.getState();
+      const pose = ownCamera.getState();
       const wish = walkWish(pose.azimuth, flyKeys, flyKeys.has('ShiftLeft') || flyKeys.has('ShiftRight'));
       const speed = Math.max(2, pose.distance * 0.45);
       const scale = speed / 1.4;
@@ -3222,6 +3228,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       window.removeEventListener('keyup', onFlyKey, true);
       unkeep();
       if (useCamera.getState().api === api) useCamera.setState({ api: null });
+      ownCamera.setState({ api: null });
       unlisten();
       invalidate.current = () => undefined;
       ro.disconnect();
@@ -3435,7 +3442,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
   const keptOnMount = useRef<ReturnType<typeof recall3d> | null>(null);
   if (lastCamera.current === null && keptOnMount.current === null) keptOnMount.current = recall3d(key3d(view3dId)) ?? {};
   // The camera's api comes once the view is set up (it may be after this effect first runs): the stored camera waits for it.
-  const cameraApi = useCamera((c) => c.api);
+  const cameraApi = useStore(ownCamera, (c) => c.api);
   useEffect(() => {
     const api = cameraApi;
     if (!api) return;
@@ -3891,6 +3898,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
   const paneActive = usePaneActive();
   // Read by the scene's 3D mouse loop (made once): only the active pane's camera follows the device.
   paneActiveRef.current = paneActive;
+  // Becoming the active pane: its camera is the one the commands, shortcuts and tools read.
+  useEffect(() => { if (paneActive) useCamera.setState(ownCamera.getState()); }, [paneActive, ownCamera]);
   useNavigator3d(paneActive, nav3d, navMade);
   const paneKey = useRef(`3d:${Math.random().toString(36).slice(2)}`).current;
   // The zoom commands and keys in 3D too (report 207): ZE and the Fit button frame the model, ZS and Shift+Z the selection,
@@ -3926,7 +3935,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
   useEffect(() => () => clearShown(paneKey), [paneKey]);
 
   return (
-    <>
+    <PaneCameraContext.Provider value={ownCamera}>
       <div ref={host} className={`viewport${tool?.gesture || zoomAreaOn ? ' picking' : ''}`} data-testid="view3d" />
       <PerformanceHud />
       {lightBudget.total > 0 && (
@@ -4065,7 +4074,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       {!walkStart && overlays3d().map((Overlay, k) => <Overlay key={k} camera={camRef} canvas={host} scene={scene} invalidate={invalidate} />)}
       {!walkStart && <ViewCube3D />}
       <KeyPlan mode="3d" />
-    </>
+    </PaneCameraContext.Provider>
   );
 }
 

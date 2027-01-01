@@ -6,7 +6,8 @@
  * (east), π/2 along +Y (north); pitch below 0 looks down.
  */
 
-import { create } from 'zustand';
+import { createContext, useContext } from 'react';
+import { create, useStore, type StoreApi } from 'zustand';
 
 export interface Vec3 { x: number; y: number; z: number }
 
@@ -60,9 +61,30 @@ export interface CameraApi {
   probe?(x: number, y: number, o?: { skipAnnotations?: boolean }): { hit: { nodeId: string; point: number[]; normal?: number[] } | null; ray: { origin: number[]; dir: number[] } };
 }
 
-export const useCamera = create<CameraState & { api: CameraApi | null }>(() => ({
+type CameraStoreState = CameraState & { api: CameraApi | null };
+
+const initialCamera = (): CameraStoreState => ({
   azimuth: Math.PI / 4, pitch: -0.5, distance: 30, target: { x: 0, y: 0, z: 0 }, position: { x: -20, y: -20, z: 15 }, fov: (45 * Math.PI) / 180, ortho: false, zoom: 1, aspect: 16 / 9, twoPoint: false, api: null,
-}));
+});
+
+/**
+ * The camera of the active 3D view: the commands, shortcuts and tools everywhere read this one. With the workspace split
+ * into two 3D views each view keeps a camera store of its own (`createCameraStore`, lent to its cube and buttons through
+ * `PaneCameraContext`), and the active pane's is copied here (GitHub #390).
+ */
+export const useCamera = create<CameraStoreState>(initialCamera);
+
+/** A 3D view's own camera store, the same shape as `useCamera`. */
+export const createCameraStore = (): StoreApi<CameraStoreState> => create<CameraStoreState>(initialCamera);
+
+/** The camera store of the 3D view this component is in (its cube, its key plan); outside one, the active view's. */
+export const PaneCameraContext = createContext<StoreApi<CameraStoreState> | null>(null);
+
+/** One value of the camera of the 3D view this component is in, live. */
+export function usePaneCamera<T>(selector: (s: CameraStoreState) => T): T {
+  const own = useContext(PaneCameraContext);
+  return useStore(own ?? useCamera, selector);
+}
 
 /**
  * Drawn again on every camera move only while `on` (decision 3552): an overlay that places itself on screen from the camera
@@ -70,7 +92,7 @@ export const useCamera = create<CameraState & { api: CameraApi | null }>(() => (
  * again on each frame).
  */
 export function useCameraWhile(on: boolean): void {
-  useCamera((s) => (on ? s : null));
+  usePaneCamera((s) => (on ? s : null));
 }
 
 /** The camera as it is now, as a saved 3D view keeps it (view.setCamera). */
