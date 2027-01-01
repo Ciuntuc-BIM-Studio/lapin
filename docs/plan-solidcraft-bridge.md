@@ -129,3 +129,19 @@ the STEP import's tessellation leaves them short of SolidCraft's volume by more 
 2 mm pins −1.3 % at SC1): the user's choice of 30.12.2026. A foreign design brought as a reference is not gated like an IFC
 recognition; the user guide says round parts may come in slightly smaller. The tessellation itself follows `Chords` once the
 STEP reader's round faces are fixed.
+
+**SC2 and SC3** (built 01.01.2027 in `../lapin-solidcraft`, local; hook on main, contract 1.6, decision 5309). SC2: each component's
+parameters (those its features read, with what their expressions read) become its part type's, the expressions Lapin formulas
+(metres, degrees; a bare number beside a length in the design's unit, as SolidCraft reads it; `atan`/`asin`/`acos` through
+`atan2`, `hypot` as a root); what a Lapin formula cannot say (`exp`, `ln`, `log`, texts built by formula) keeps its value and says
+why. SC3: a component's sketches (origin and offset planes; lines, arcs, circles; points met by position) and features (box,
+cylinder, sphere, extrude, revolve, cuts and joins, fillet and chamfer on straight edges, mirror, move) become its part's own
+sketches, bodies and steps, built by Lapin through `IPartImports.Evaluate` and gated against the STEP's bodies (1 mm, 0.5 %);
+any other feature, or a body off the gate, keeps the whole component static with why, its parameters said to drive nothing.
+Parametric on the samples: the shelf (three types), the bracket, the material card, the rolled shelf, the shallow cuts, the
+Chebyshev linkage's four parts; static: planes of their own (holder lip, mirror lid, ring rib, tumblers), a loft, a revolve
+about a world axis, sketch dimensions driven by parameters (sensor enclosure, which needs Lapin's solver for SolidCraft's
+constraints). A parameter changed in Lapin rebuilds the part as SolidCraft does at that value (the bracket's width 80 mm, the
+shelf's W 800 mm, against the bench's evaluations). Each type keeps its own copy of the parameters; placements stay static
+numbers, as SolidCraft keeps them. Left: sketches on custom planes, patterns, shell, loft, sweep, parameter-driven sketch
+dimensions, design parameters shared across types (SC4 can keep them in step on re-import).

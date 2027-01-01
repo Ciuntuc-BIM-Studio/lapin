@@ -137,6 +137,89 @@ public sealed class ExtensionParts : IPartImports
         return new PartImportResult(typesOut, instancesOut, problems, removed);
     }
 
+    // ------------------------------------------------------------ definitions (contract 1.6)
+
+    /// <summary>What a definition given by an extension holds of a part's: the rest of a type's definition is Lapin's.</summary>
+    static readonly string[] DefinitionKeys = ["params", "sketches", "bodies", "features", "sizes"];
+
+    public PartEvaluation Evaluate(IServices services, JsonObject definition, IReadOnlyDictionary<string, double>? values = null)
+    {
+        PartBodies.Use(services);
+        var def = Prepared(definition, (string?)definition["ifcClass"] ?? Proxy, (_, _, _) => null);
+        if (values is { Count: > 0 })
+        {
+            // The values given as the part's defaults (a type parameter takes no instance's own), checked again so they hold.
+            foreach (var p in (def["params"] as JsonArray ?? []).OfType<JsonObject>())
+                if (values.FirstOrDefault(kv => kv.Key.Equals((string?)p["key"], StringComparison.OrdinalIgnoreCase)) is { Key: not null } hit)
+                {
+                    if (p["formula"] != null) throw new CommandException($"{hit.Key} is worked out by its formula: it takes no value.");
+                    p["default"] = hit.Value;
+                }
+            def = Parts.Check(def);
+        }
+        var built = PartBodies.Build(def, Parts.Values(def, null));
+        return new PartEvaluation([.. built.Items.Where(i => !i.IsCutter && !i.IsDriving).Select(i =>
+        {
+            var v = i.Solid.Vertices;
+            return new PartEvaluatedBody(i.Name, Measure.Volume(i.Solid),
+                new Vec3(v.Min(q => q.X), v.Min(q => q.Y), v.Min(q => q.Z)), new Vec3(v.Max(q => q.X), v.Max(q => q.Y), v.Max(q => q.Z)));
+        })], built.Problems);
+    }
+
+    /// <summary>
+    /// An extension's definition as a part keeps it: its bodies' materials named made ids by <paramref name="material"/> (their
+    /// colours dropped), checked as <c>studio.createPart</c> checks one, and its picked steps anchored (<see cref="Anchored"/>).
+    /// </summary>
+    static JsonObject Prepared(JsonObject definition, string cls, Func<string, string?, string?, string?> material)
+    {
+        var def = new JsonObject { ["ifcClass"] = cls };
+        foreach (var key in DefinitionKeys) if (definition[key] is { } v) def[key] = v.DeepClone();
+        var i = 0;
+        foreach (var b in (def["bodies"] as JsonArray ?? []).OfType<JsonObject>())
+        {
+            var bodyName = Parts.BodyName(b, ++i);
+            var id = material(bodyName, Str(b["material"])?.Trim() is { Length: > 0 } m ? m : null, Str(b["colour"]));
+            b.Remove("colour");
+            if (id != null) b["material"] = id; else b.Remove("material");
+        }
+        return Anchored(Parts.Check(def));
+    }
+
+    /// <summary>
+    /// A definition whose chamfers, fillets and push/pulls given by points (at the defaults, no <c>anchors</c>) are found on their
+    /// body, built with the steps before them, and anchored to its corners as <c>studio.addPartStep</c> anchors a picked one; a step
+    /// whose edge or face no body has is refused, naming it.
+    /// </summary>
+    static JsonObject Anchored(JsonObject def)
+    {
+        if (def["features"] is not JsonArray steps || !steps.OfType<JsonObject>().Any(Unanchored)) return def;
+        var values = Parts.Values(def, null);
+        for (var k = 0; k < steps.Count; k++)
+        {
+            if (steps[k] is not JsonObject f || !Unanchored(f)) continue;
+            var before = (JsonObject)def.DeepClone();
+            before["features"] = new JsonArray([.. steps.Take(k).Select(x => x?.DeepClone())]);
+            var built = PartBodies.Build(before, values);
+            var g = PartBodies.Evaluated(f, values, null, $"Step {k + 1}");
+            var on = (string?)f["on"];
+            var candidates = on != null ? built.Own(on) : built.Items.Where(x => !x.IsCutter && !x.IsDriving);
+            PartBodies.Item? hit;
+            if ((string?)f["op"] == "pushPull")
+                hit = Features.P(g["point"]) is { } p && Features.P(g["normal"]) is { } n ? candidates.FirstOrDefault(x => BrepPick.Face([x.Solid], p, n, 1e-3, inside: true) != null) : null;
+            else
+            {
+                var (p, q) = Features.P(g["a"]) is { } pa && Features.P(g["b"]) is { } pb ? (pa, pb) : g["edges"]?[0] is JsonArray first ? (Features.P(first[0]) ?? default, Features.P(first[1]) ?? default) : default;
+                hit = candidates.FirstOrDefault(x => BrepPick.Find([x.Solid], p, q, 1e-4) is { } edge && BrepPick.SegDistance(edge.A, edge.B, (p + q) * 0.5) < 1e-3);
+            }
+            if (hit == null) throw new CommandException($"Step {k + 1} ({Features.Label(g)}): {((string?)f["op"] == "pushPull" ? "no body has its face" : "no body has its edge")}{(on != null ? $" „{on}”" : "")} with the defaults.");
+            f["on"] = hit.Name;
+            if (PartAnchors.Make(g, built, hit.Solid) is { } anchors) f["anchors"] = anchors;
+        }
+        return def;
+    }
+
+    static bool Unanchored(JsonObject f) => (string?)f["op"] is "chamfer" or "fillet" or "pushPull" && f["anchors"] == null;
+
     // ------------------------------------------------------------ types
 
     static (Entity? Type, bool Created, List<string> Kept) ImportType(ICommandContext ctx, string source, PartTypeImport t, Entity? old, List<PartImportProblem> problems)
@@ -148,7 +231,26 @@ public sealed class ExtensionParts : IPartImports
         var bodies = new JsonArray();
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var failed = 0;
-        foreach (var b in t.Bodies)
+        // Contract 1.6: a parametric definition of its own bodies, checked and its picked steps anchored, all of it or nothing.
+        JsonObject? parametric = null;
+        if (t.Definition is { } definition && (definition["bodies"] as JsonArray)?.Count > 0)
+        {
+            try
+            {
+                PartBodies.Use(ctx.Services);
+                var def = Prepared(definition, cls, (bodyName, material, colour) =>
+                {
+                    if (material == null && colour is not { Length: 7 }) { givenMaterials[bodyName] = null; return null; }
+                    var mat = Materials.Ensure(ctx, material ?? $"Colour {colour}", colour);
+                    givenMaterials[bodyName] = mat.Id;
+                    return mat.Id;
+                });
+                parametric = def;
+                foreach (var b in (def["bodies"] as JsonArray ?? []).OfType<JsonObject>()) bodies.Add((JsonNode)b.DeepClone());
+            }
+            catch (CommandException ex) { problems.Add(new(t.Key, $"„{name}”: {ex.Message}")); return (null, false, []); }
+        }
+        foreach (var b in parametric != null ? [] : t.Bodies)
         {
             var bodyName = b.Name?.Trim() is { Length: > 0 } bn ? bn : $"Body {bodies.Count + 1}";
             for (var k = 2; !names.Add(bodyName); k++) bodyName = $"{b.Name} ({k})";
@@ -174,11 +276,21 @@ public sealed class ExtensionParts : IPartImports
         given["materials"] = givenMaterials;
         var kept = new List<string>();
 
+        // A definition's parameters, sketches, steps and sizes go with its bodies (with fixed bodies, its parameters alone).
+        JsonObject Defined(JsonObject def)
+        {
+            if (parametric != null) foreach (var key in DefinitionKeys) { if (parametric[key] is { } v) def[key] = v.DeepClone(); else if (key != "bodies") def.Remove(key); }
+            else if (t.Definition?["params"] is JsonArray ps) def["params"] = ps.DeepClone();
+            return def;
+        }
         if (old == null)
         {
-            var def = new JsonObject { ["ifcClass"] = cls, ["params"] = new JsonArray(), ["bodies"] = bodies };
+            var def = Defined(new JsonObject { ["ifcClass"] = cls, ["params"] = new JsonArray(), ["bodies"] = bodies });
             if (t.Description is { Length: > 0 } d) def["description"] = d;
-            var attrs = new JsonObject { ["def"] = Parts.Check(def), [Key] = TagOf(source, t.Key, given) };
+            JsonObject checkedDef;
+            try { checkedDef = Parts.Check(def); }
+            catch (CommandException ex) { problems.Add(new(t.Key, $"„{name}”: {ex.Message}")); return (null, false, []); }
+            var attrs = new JsonObject { ["def"] = checkedDef, [Key] = TagOf(source, t.Key, given) };
             if (t.Description is { Length: > 0 } desc) attrs["description"] = desc;
             if (Properties(t.PropertySet, t.Properties, null, cls) is { } ps) attrs["params"] = ps;
             var e = new Entity(ctx.NewId(), Parts.TypeClass, name, attrs, t.PredefinedType);
@@ -209,6 +321,7 @@ public sealed class ExtensionParts : IPartImports
         var newDef = oldDef.DeepClone().AsObject();
         newDef["ifcClass"] = nowCls;
         newDef["bodies"] = bodies;
+        if (parametric != null || t.Definition != null) Defined(newDef);
         newDef["params"] ??= new JsonArray();
         if (t.Description is { Length: > 0 } dd) newDef["description"] = dd;
         // The part updated as studio.updatePart does it: its placed parts follow, the class they are written as with it.

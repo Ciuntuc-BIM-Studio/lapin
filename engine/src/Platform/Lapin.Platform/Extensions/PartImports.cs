@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Lapin.Geometry;
 using Lapin.Model;
 
@@ -44,7 +45,23 @@ public interface IPartImports
     /// null: what an extension shows before importing says the same as the import.
     /// </summary>
     string? Check(PartBodyImport body);
+
+    /// <summary>
+    /// Contract 1.6 (decision 5309): a part definition in the Parts editor's schema (<see cref="PartTypeImport.Definition"/>)
+    /// checked and built as a part of it would be, at its defaults or with <paramref name="values"/> over them (by parameter key, in
+    /// the part's units: metres, degrees), nothing of the model touched: each of its own bodies (cutters and driving bodies left out)
+    /// with its volume and extents in the part's frame, and what its steps passed over. An extension measures a translation with it
+    /// before it imports one, and the import builds the same. Throws <see cref="CommandException"/> with why when the definition does
+    /// not check or its values do not hold.
+    /// </summary>
+    PartEvaluation Evaluate(IServices services, JsonObject definition, IReadOnlyDictionary<string, double>? values = null);
 }
+
+/// <summary>What <see cref="IPartImports.Evaluate"/> built: the part's own bodies and what its steps passed over, with why.</summary>
+public sealed record PartEvaluation(IReadOnlyList<PartEvaluatedBody> Bodies, IReadOnlyList<string> Problems);
+
+/// <summary>A body built: its name, volume (m³) and extents (the least and most of its vertices, metres, the part's frame).</summary>
+public sealed record PartEvaluatedBody(string Name, double Volume, Vec3 Min, Vec3 Max);
 
 /// <summary>What <see cref="IPartImports.Remap"/> changes on an imported type; null: as it is.</summary>
 public sealed record PartRemap
@@ -79,6 +96,18 @@ public sealed record PartTypeImport(string Key, string Name, IReadOnlyList<PartB
     public string? Description { get; init; }
     public string? PropertySet { get; init; }
     public IReadOnlyDictionary<string, string>? Properties { get; init; }
+
+    /// <summary>
+    /// Contract 1.6: the type as a parametric part, a definition in the Parts editor's schema (<c>{params, sketches?, bodies,
+    /// features?, sizes?}</c>, metres and degrees, the part's frame; docs/plan-parts-editor.md), checked as <c>studio.createPart</c>
+    /// checks one, so its parameters drive its bodies in Lapin. A body's <c>material</c> there is a material's name (made, in the
+    /// body's <c>colour</c> #rrggbb, when the project has none of that name), never an id. A chamfer, fillet or push/pull among its
+    /// <c>features</c> given by its points (<c>a</c>, <c>b</c>; <c>point</c>, <c>normal</c>) at the defaults, without <c>anchors</c>,
+    /// is found on its body (<c>on</c>, when not named) and anchored to the bodies' corners as the Parts editor anchors a picked step,
+    /// so it follows the parameters; a step whose edge or face no body has keeps the type out with why. With no <c>bodies</c> of its
+    /// own, <see cref="Bodies"/> are its bodies, fixed (its parameters then drive nothing). Null: a static type of <see cref="Bodies"/>, as in 1.5.
+    /// </summary>
+    public JsonObject? Definition { get; init; }
 }
 
 /// <summary>

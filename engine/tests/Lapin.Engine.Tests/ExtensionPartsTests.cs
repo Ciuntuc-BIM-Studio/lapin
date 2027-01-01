@@ -335,4 +335,114 @@ public class ExtensionPartsTests
         var ex = Assert.ThrowsAny<CommandException>(() => StepProducts.Read("ISO-10303-21;\nDATA;\n#1=FOO(;\n"u8.ToArray(), "broken.step"));
         Assert.Contains("broken.step", ex.Message);
     }
+
+    // ------------------------------------------------------------ contract 1.6: parametric definitions
+
+    /// <summary>
+    /// A board as another program's parametric part would be translated: W, D and T, the length a formula of W and T, a box pushed up
+    /// by T, its front top edge chamfered by points at the defaults (no anchors), its material by name with a colour.
+    /// </summary>
+    static JsonObject BoardDefinition(string? edgeAt = null) => new()
+    {
+        ["params"] = new JsonArray(
+            new JsonObject { ["key"] = "W", ["kind"] = "length", ["default"] = 0.6, ["description"] = "Overall width" },
+            new JsonObject { ["key"] = "D", ["kind"] = "length", ["default"] = 0.3 },
+            new JsonObject { ["key"] = "T", ["kind"] = "length", ["default"] = 0.018 },
+            new JsonObject { ["key"] = "L", ["kind"] = "length", ["formula"] = "W - 2 * T" }),
+        ["bodies"] = new JsonArray(new JsonObject
+        {
+            ["name"] = "Board", ["plane"] = "xy",
+            ["points"] = new JsonArray(new JsonArray("T", 0), new JsonArray("T + L", 0), new JsonArray("T + L", "D"), new JsonArray("T", "D")),
+            ["depth"] = "T", ["material"] = "Bench oak", ["colour"] = "#b5895a",
+        }),
+        ["features"] = new JsonArray(new JsonObject
+        {
+            ["op"] = "chamfer", ["distance"] = 0.002,
+            ["a"] = new JsonArray(0.018, 0, edgeAt == null ? 0.018 : 0.5), ["b"] = new JsonArray(0.582, 0, edgeAt == null ? 0.018 : 0.5),
+        }),
+    };
+
+    static double BoardVolume(double w, double d = 0.3, double t = 0.018) => (w - 2 * t) * d * t - (w - 2 * t) * 0.002 * 0.002 / 2;
+
+    [Fact]
+    public void A_definition_is_built_and_measured_before_import_and_again_with_other_values()
+    {
+        var (f, _) = Setup();
+        var imports = f.Session.Catalog.Get<IPartImports>()!;
+        var e = imports.Evaluate(f.Session.Catalog, BoardDefinition());
+        var board = Assert.Single(e.Bodies);
+        Assert.Empty(e.Problems);
+        Assert.Equal("Board", board.Name);
+        Assert.Equal(BoardVolume(0.6), board.Volume, 9);
+        Assert.True((board.Min - new Vec3(0.018, 0, 0)).Length < 1e-9 && (board.Max - new Vec3(0.582, 0.3, 0.018)).Length < 1e-9, $"{board.Min} {board.Max}");
+        // W doubled: the board 1.2 m wider, its chamfer along with it (anchored to the corners, not left at its points).
+        var wide = Assert.Single(imports.Evaluate(f.Session.Catalog, BoardDefinition(), new Dictionary<string, double> { ["W"] = 1.2 }).Bodies);
+        Assert.Equal(BoardVolume(1.2), wide.Volume, 9);
+        Assert.Equal(1.182, wide.Max.X, 9);
+        // A derived parameter takes no value; an edge no body has is named.
+        Assert.Contains("formula", Assert.ThrowsAny<CommandException>(() => imports.Evaluate(f.Session.Catalog, BoardDefinition(), new Dictionary<string, double> { ["L"] = 1 })).Message);
+        Assert.Contains("no body has its edge", Assert.ThrowsAny<CommandException>(() => imports.Evaluate(f.Session.Catalog, BoardDefinition(edgeAt: "high"))).Message);
+    }
+
+    [Fact]
+    public void A_type_given_a_definition_comes_in_parametric_and_its_placed_parts_follow_its_parameters()
+    {
+        var (f, x) = Setup();
+        var before = f.Model.Entities.Count();
+        x.Next = () => new PartImport("fakeext",
+            [new PartTypeImport("design/board", "Board", []) { Definition = BoardDefinition(), PropertySet = "Lapin_Fake", Properties = new Dictionary<string, string> { ["Source"] = "shelf.fake" } }],
+            [new PartInstanceImport("occ/1", "design/board", Move(0, 0, 0)), new PartInstanceImport("occ/2", "design/board", Move(0, 0, 0.351))]);
+        f.Run("fakeext.import", []);
+        var r = x.Last!;
+        Assert.Empty(r.Problems);
+        var type = f.Model.Get(Assert.Single(r.Types).Id)!;
+        var def = Parts.DefOf(type)!;
+        Assert.Equal(["W", "D", "T", "L"], def["params"]!.AsArray().Select(p => (string)p!["key"]!));
+        Assert.Equal("W - 2 * T", (string?)def["params"]![3]!["formula"]);
+        // The material made by its name in its colour; the step found on its body and anchored.
+        var body = def["bodies"]![0]!;
+        Assert.Equal("Bench oak", f.Model.Get((string)body["material"]!)!.Name);
+        Assert.Null(body["colour"]);
+        var step = def["features"]![0]!;
+        Assert.Equal("Board", (string?)step["on"]);
+        Assert.NotNull(step["anchors"]);
+        Assert.All(r.Instances, i => Assert.Equal(BoardVolume(0.6), Volume(f, i.Id), 9));
+
+        // A placed part's own W: its body rebuilt, the other one as it was.
+        f.Run("studio.setPartValues", new JsonObject { ["ids"] = new JsonArray(r.Instances[0].Id), ["values"] = new JsonObject { ["W"] = 1.2 } });
+        Assert.Equal(BoardVolume(1.2), Volume(f, r.Instances[0].Id), 9);
+        Assert.Equal(1.182, Extent(f, r.Instances[0].Id).Max.X, 9);
+        Assert.Equal(BoardVolume(0.6), Volume(f, r.Instances[1].Id), 9);
+
+        // Imported again: the same type and GlobalIds, its definition the import's.
+        f.Run("fakeext.import", []);
+        Assert.Equal(type.Id, x.Last!.Types[0].Id);
+        Assert.Equal(r.Instances.Select(i => i.Id), x.Last.Instances.Select(i => i.Id));
+        f.Session.Undo();
+        f.Session.Undo();
+        f.Session.Undo();
+        Assert.Equal(before, f.Model.Entities.Count());
+    }
+
+    [Fact]
+    public void A_definition_that_does_not_build_keeps_its_type_out_and_parameters_alone_go_with_fixed_bodies()
+    {
+        var (f, x) = Setup();
+        var bad = BoardDefinition(edgeAt: "high");
+        var staticWithParams = new JsonObject { ["params"] = new JsonArray(new JsonObject { ["key"] = "W", ["kind"] = "length", ["default"] = 0.6, ["instance"] = false, ["description"] = "Does not drive this part." }) };
+        x.Next = () => new PartImport("fakeext",
+            [
+                new PartTypeImport("design/bad", "Bad board", []) { Definition = bad },
+                new PartTypeImport("design/fixed", "Fixed board", [Body("Board", new Vec3(0.018, 0, 0), new Vec3(0.582, 0.3, 0.018))]) { Definition = staticWithParams },
+            ],
+            [new PartInstanceImport("occ/1", "design/fixed", Move(0, 0, 0))]);
+        f.Run("fakeext.import", []);
+        var r = x.Last!;
+        Assert.Contains(r.Problems, p => p.Key == "design/bad" && p.Reason.Contains("no body has its edge", StringComparison.Ordinal));
+        var type = f.Model.Get(Assert.Single(r.Types).Id)!;
+        Assert.Equal("Fixed board", type.Name);
+        Assert.Equal("W", (string?)Parts.DefOf(type)!["params"]![0]!["key"]);
+        Assert.True(PartMesh.Is(Parts.DefOf(type)!["bodies"]![0]!.AsObject()));
+        Assert.Equal(0.564 * 0.3 * 0.018, Volume(f, r.Instances[0].Id), 9);
+    }
 }
