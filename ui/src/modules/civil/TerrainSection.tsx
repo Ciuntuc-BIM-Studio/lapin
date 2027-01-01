@@ -1,6 +1,6 @@
 /** A terrain in the inspector: its points, what stands in it, the brush strokes on it, its analysis with the legend, its spot levels and parcel, a new survey or a LandXML of it. */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FileDown, FileUp } from 'lucide-react';
 import type { NodeDto } from '../../engine/protocol';
 import { activeStorey, execute, query, useSession } from '../../engine/session';
@@ -30,15 +30,18 @@ function SurveyOverRows({ node }: { node: NodeDto }) {
   const band = typeof node.props.surveyBand === 'number' ? node.props.surveyBand : BAND.usual;
   const [text, setText] = useState(formatLength(band));
   const units = useStandards((s) => s.units);
-  useEffect(() => setText(formatLength(band)), [band, node.id, units]);
+  const typed = useRef(false);
+  const show = () => { typed.current = false; setText(formatLength(band)); };
+  useEffect(show, [band, node.id, units]);
   if (others.length === 0) return null;
   const over = surveysOver(node, others);
   const put = (args: { over?: string[]; band?: number }) => void execute('civil.surveyOver', { id: node.id, ...args });
   const setBand = () => {
     // Left as written: its width kept, not read back from what the unit rounds it to.
-    if (text === formatLength(band)) return;
+    if (!typed.current) return;
+    typed.current = false;
     const m = parseLength(text);
-    if (m === null || m < BAND.min || m > BAND.max) { notify('The blend band is between 0.5 and 500 m wide.'); setText(formatLength(band)); return; }
+    if (m === null || m < BAND.min || m > BAND.max) { notify('The blend band is between 0.5 and 500 m wide.'); show(); return; }
     if (Math.abs(m - band) > 1e-9) put({ band: m });
   };
   return <>
@@ -50,7 +53,7 @@ function SurveyOverRows({ node }: { node: NodeDto }) {
       </select>
       {base && <div className="row small" title="How far outside the survey the older ground bends to meet it">
         <span>Blend band</span> <input type="text" value={text} disabled={!node.editable} style={{ width: '5.5em', flex: 'none' }} aria-label="Blend band"
-          onChange={(e) => setText(e.target.value)} onBlur={setBand} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} /> <span data-no-i18n>{unitLabel()}</span>
+          onChange={(e) => { typed.current = true; setText(e.target.value); }} onBlur={setBand} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} /> <span data-no-i18n>{unitLabel()}</span>
       </div>}
     </dd>
     {over.length > 0 && <><dt>Surveys over it</dt><dd data-testid="terrain-surveys" data-no-i18n>{over.map((s) => s.name).join(', ')}</dd></>}
