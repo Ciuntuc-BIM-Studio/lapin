@@ -21562,6 +21562,14 @@ export const HE: Record<string, string> = {
   "Swell factor": "מקדם תפיחה",
   "Every footing of the project (select footings to dig only for those).": "כל היסודות בפרויקט (בחר יסודות כדי לחפור רק עבורם).",
   "Indicative sample values: set your own for the soil and the site.": "ערכי דוגמה מנחים: הזן את שלך לקרקע ולאתר.",
+  "Dug, working days before the footings (sample 2)": "נחפר, ימי עבודה לפני היסודות (דוגמה 2)",
+  "Backfilled, working days after (sample 1)": "מולא בחזרה, ימי עבודה אחרי (דוגמה 1)",
+  "Dug before its footings are cast, filled back after what stands in it": "נחפרת לפני יציקת היסודות, ממולאת בחזרה אחרי שמה שעומד בה גמור",
+  "Excavations on their footings' tasks": "חפירות במשימות היסודות שלהן",
+  "Formwork, scaffolding and excavations": "טפסות, פיגומים וחפירות",
+  "The dig does not reach into the terrain under it: it starts from the level drawn.": "החפירה אינה מגיעה לקרקע שמתחתיה: היא מתחילה מהמפלס המשורטט.",
+  "Its own top is under the ground: the earth over it is not dug.": "הפסגה שלה עצמה מתחת לקרקע: האדמה שמעליה אינה נחפרת.",
+  "Excavations need the boolean library (manifold) to be dug out of the ground, missing here.": "חפירות צריכות את הספרייה הבוליאנית (manifold) כדי להיחפר בקרקע; היא חסרה כאן.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

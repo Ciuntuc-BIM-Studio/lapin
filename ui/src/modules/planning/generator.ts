@@ -18,7 +18,7 @@ export interface GenStep {
 }
 
 /** The generator's spec; any other key is a contributor's part (an extension's), kept as it came (generatorSections.ts). */
-export interface GenSpec { template: string; steps: GenStep[]; byStorey: boolean; demolition: boolean; formwork: boolean; scaffolding: boolean; [part: string]: unknown }
+export interface GenSpec { template: string; steps: GenStep[]; byStorey: boolean; demolition: boolean; formwork: boolean; scaffolding: boolean; /** Excavations dug before their footings and filled back after what stands in them (decision 5289); on when absent. */ excavations?: boolean; [part: string]: unknown }
 
 export interface Template { id: string; label: string; description: string; spec: GenSpec }
 export interface OwnStyle { id: string; label: string; spec: GenSpec }
@@ -40,7 +40,7 @@ export interface PreviewTask {
 export interface PreviewSummary {
   tasks: number; start: string; finish: string; workingDays: number; total: number; linked: number; none: string[]; partial: string[];
   unlinkedClasses: string[]; fromNorms: number; byDefault: number; noNorm: string[]; indicative: boolean;
-  formwork: number; scaffolds: number; demolished: number; kept: number; removed: number;
+  formwork: number; scaffolds: number; excavations?: number; demolished: number; kept: number; removed: number;
   /** The tasks each contributor made (not its summaries), by its key. */
   contributed?: Record<string, number>;
 }

@@ -24,6 +24,7 @@ import { executeSteps } from '../executeSteps';
 import { rememberedType } from './typeChoice';
 import { lazyPart } from '../../platform/lazyPart';
 import { createScheduleOf } from '../../shell/fieldSchedule';
+import { GroundCutLooks } from './GroundCutLooks';
 
 // Fetched the first time each is opened (platform/lazyPart.tsx).
 const ScaffoldDialog = lazyPart(() => import('./ScaffoldDialog').then((m) => m.ScaffoldDialog), { title: 'Scaffolds' });
@@ -168,6 +169,8 @@ const sitework: LapinModule = {
     { id: 'formwork', label: 'Formwork', classes: ['LapinFormwork'], component: FormworkSection, replacesFields: () => true },
   ],
   dialogs: { scaffoldTypes: ScaffoldDialog, formworkTypes: FormworkDialog, excavation: ExcavationDialog },
+  // The ground over an excavation filled back where the 3D does not draw the excavation (decision 5289).
+  background: GroundCutLooks,
   typeFields: { LapinScaffoldType: ScaffoldTypeFields, LapinFormworkType: FormworkTypeFields },
   // Edit type… (decision 735): the dialog opened on the element's type.
   editType: {

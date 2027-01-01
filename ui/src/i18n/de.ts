@@ -15243,6 +15243,14 @@ export const DE: Record<string, string> = {
   "Swell factor": "Auflockerungsfaktor",
   "Every footing of the project (select footings to dig only for those).": "Alle Fundamente des Projekts (Fundamente auswählen, um nur für diese auszuheben).",
   "Indicative sample values: set your own for the soil and the site.": "Richtwerte als Beispiel: setzen Sie Ihre eigenen für Boden und Baustelle.",
+  "Dug, working days before the footings (sample 2)": "Ausgehoben, Arbeitstage vor den Fundamenten (Beispiel 2)",
+  "Backfilled, working days after (sample 1)": "Verfüllt, Arbeitstage danach (Beispiel 1)",
+  "Dug before its footings are cast, filled back after what stands in it": "Ausgehoben, bevor die Fundamente betoniert werden, verfüllt, wenn fertig ist, was darin steht",
+  "Excavations on their footings' tasks": "Aushübe an den Vorgängen ihrer Fundamente",
+  "Formwork, scaffolding and excavations": "Schalung, Gerüste und Aushub",
+  "The dig does not reach into the terrain under it: it starts from the level drawn.": "Der Aushub reicht nicht in das Gelände darunter: er beginnt auf der gezeichneten Höhe.",
+  "Its own top is under the ground: the earth over it is not dug.": "Seine eigene Oberkante liegt unter dem Gelände: die Erde darüber wird nicht ausgehoben.",
+  "Excavations need the boolean library (manifold) to be dug out of the ground, missing here.": "Aushübe brauchen die Boolesche Bibliothek (manifold), um aus dem Gelände ausgehoben zu werden; sie fehlt hier.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

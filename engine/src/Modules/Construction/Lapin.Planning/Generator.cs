@@ -97,10 +97,10 @@ public sealed record GenStep(string Key, string Name, IReadOnlyList<string> Clas
 /// extension's procurement), kept as they came whether or not the contributor is there.
 /// </summary>
 public sealed record GenSpec(string Template, IReadOnlyList<GenStep> Steps, bool ByStorey = true, bool Demolition = true, bool Formwork = true, bool Scaffolding = true, DateOnly? Start = null,
-    JsonObject? Extra = null)
+    JsonObject? Extra = null, bool Excavations = true)
 {
     /// <summary>The keys the generator itself reads; any other is a contributor's (<see cref="Extra"/>).</summary>
-    public static readonly IReadOnlySet<string> Known = new HashSet<string> { "template", "steps", "byStorey", "demolition", "formwork", "scaffolding", "start" };
+    public static readonly IReadOnlySet<string> Known = new HashSet<string> { "template", "steps", "byStorey", "demolition", "formwork", "scaffolding", "excavations", "start" };
 
     /// <summary>A contributor's part of the spec (null when it has none).</summary>
     public JsonNode? Part(string key) => Extra?[key];
@@ -110,7 +110,7 @@ public sealed record GenSpec(string Template, IReadOnlyList<GenStep> Steps, bool
         var o = new JsonObject
         {
             ["template"] = Template, ["steps"] = new JsonArray(Steps.Select(s => (JsonNode)s.ToJson()).ToArray()),
-            ["byStorey"] = ByStorey, ["demolition"] = Demolition, ["formwork"] = Formwork, ["scaffolding"] = Scaffolding,
+            ["byStorey"] = ByStorey, ["demolition"] = Demolition, ["formwork"] = Formwork, ["scaffolding"] = Scaffolding, ["excavations"] = Excavations,
         };
         if (withStart && Start is { } d) o["start"] = WorkCalendar.Date(d);
         // Only what was given: a spec without contributors' parts is written as before.
@@ -143,7 +143,7 @@ public sealed record GenSpec(string Template, IReadOnlyList<GenStep> Steps, bool
         return new(((string?)o["template"])?.Trim() is { Length: > 0 } t ? t : fallback.Template, steps,
             Flag(o["byStorey"], fallback.ByStorey), Flag(o["demolition"], fallback.Demolition), Flag(o["formwork"], fallback.Formwork), Flag(o["scaffolding"], fallback.Scaffolding),
             o.ContainsKey("start") ? WorkCalendar.ParseDate((string?)o["start"]) : fallback.Start,
-            ExtraOf(o, fallback.Extra));
+            ExtraOf(o, fallback.Extra), Flag(o["excavations"], fallback.Excavations));
     }
 
     /// <summary>The contributors' parts: the fallback's, each replaced by the one given.</summary>

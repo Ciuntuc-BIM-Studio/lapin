@@ -21440,6 +21440,14 @@ export const RU: Record<string, string> = {
   "Swell factor": "Коэффициент разрыхления",
   "Every footing of the project (select footings to dig only for those).": "Все фундаменты проекта (выберите фундаменты, чтобы копать только под них).",
   "Indicative sample values: set your own for the soil and the site.": "Ориентировочные примерные значения: задайте свои для грунта и площадки.",
+  "Dug, working days before the footings (sample 2)": "Выкопан, рабочих дней до фундаментов (пример 2)",
+  "Backfilled, working days after (sample 1)": "Засыпан, рабочих дней после (пример 1)",
+  "Dug before its footings are cast, filled back after what stands in it": "Копается до бетонирования фундаментов, засыпается после того, что в нём стоит",
+  "Excavations on their footings' tasks": "Котлованы на задачах их фундаментов",
+  "Formwork, scaffolding and excavations": "Опалубка, леса и котлованы",
+  "The dig does not reach into the terrain under it: it starts from the level drawn.": "Выемка не доходит до рельефа под ней: она начинается с начерченной отметки.",
+  "Its own top is under the ground: the earth over it is not dug.": "Её собственный верх ниже земли: грунт над ним не вынимается.",
+  "Excavations need the boolean library (manifold) to be dug out of the ground, missing here.": "Выемкам нужна булева библиотека (manifold), чтобы вырезать их из рельефа; здесь её нет.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

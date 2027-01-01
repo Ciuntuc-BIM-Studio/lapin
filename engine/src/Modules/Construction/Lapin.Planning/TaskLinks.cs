@@ -236,7 +236,8 @@ public sealed class TaskElements
         var t = new TaskElements(m, services, describe, plan, query);
         var producers = services.Get<IGeometryProducers>();
         // The temporaries that live by their hosts (formwork, scaffolds: TaskLives), tied or not by the schedule: never a task's own.
-        var tied = services.All<ITaskLife>().SelectMany(l => l.Temporaries(m)).Select(x => x.Element).ToHashSet();
+        // An excavation the schedule does not tie to its footings (decision 5289) is dug by a task as any element is (Earthworks).
+        var tied = services.All<ITaskLife>().SelectMany(l => l.Temporaries(m)).Where(x => x.Kind != "excavation" || TaskLives.Tied(plan, x.Kind)).Select(x => x.Element).ToHashSet();
         foreach (var e in m.Entities)
             if (t.IsCandidate(e, producers, tied) && t.Facts(e.Id) is { } f) { t.Candidates.Add(f); t.candidateIds.Add(e.Id); }
         foreach (var task in plan.Rows)

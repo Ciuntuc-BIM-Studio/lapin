@@ -9,8 +9,8 @@ namespace Lapin.Structure;
 /// Strip foundations under walls (decision 5253): one strip foundation per wall, its axis on the centre of the wall's
 /// load-bearing core (its core layer, else its thickest; the whole wall when it has no layers), so the foundation's core
 /// (laid on its axis) and its footing (centred on it) stand right under the wall's core whatever the wall's reference line.
-/// Straight core lines meeting at a corner or a T are trimmed or extended to where they cross, so the foundations' axes meet
-/// there and join as walls do. The foundation stands on the storey asked for, else the one under the walls' (the highest
+/// Core lines meeting at a corner or a T, straight or curved, are trimmed or extended to where they cross, so the foundations'
+/// axes meet there and join as walls do. The foundation stands on the storey asked for, else the one under the walls' (the highest
 /// lower), else the walls' own, its top at the wall's base: its own offset from the storey (the footing's
 /// <c>offset</c>) makes up what its type's bottom and heights leave. A wall's foundation remembers the wall
 /// (<c>underWall</c>): run again, it is moved where the wall now is, keeping its id.
@@ -51,36 +51,114 @@ public static class FootingsUnderWalls
     }
 
     /// <summary>
-    /// The straight core lines' ends trimmed or extended to where they cross another's: an end within the walls' thickness (the
-    /// thicker's, and 5 cm) of the crossing, the crossing on the other's line or as near its ends, goes to the crossing; of
-    /// several, the nearest. Two ends going to one crossing make an L, one a T. Lines nearly parallel (under ~3°) never cross.
+    /// The core lines' ends trimmed or extended to where they cross another's: an end within the walls' thickness (the thicker's,
+    /// and 5 cm) of the crossing, the crossing on the other's line or as near its ends, goes to the crossing; of several, the
+    /// nearest. Two ends going to one crossing make an L, one a T. Lines nearly parallel there (under ~3°) never cross. A curved
+    /// core (decision 5289) meets as a straight one does, where its circle crosses the other's line or circle, and stays on its
+    /// circle: its end moves round it and its rise is worked out again for the new ends.
     /// </summary>
     public static List<CoreLine> Meet(IReadOnlyList<CoreLine> lines)
     {
         var ends = lines.Select(l => new[] { l.Start, l.End }).ToArray();
         var best = lines.Select(_ => new[] { double.PositiveInfinity, double.PositiveInfinity }).ToArray();
+        var curves = lines.Select(l => new PathCurve(l.Start, l.End, l.Rise)).ToArray();
         for (var i = 0; i < lines.Count; i++)
             for (var j = 0; j < lines.Count; j++)
             {
-                if (i == j || lines[i].Rise != 0 || lines[j].Rise != 0) continue;
-                var (a, b) = (lines[i].Start, lines[i].End);
-                var (c, d) = (lines[j].Start, lines[j].End);
-                var (u, v) = (b - a, d - c);
-                var cross = Vec2.Cross(u, v);
-                if (Math.Abs(cross) < 0.05 * u.Length * v.Length) continue;
-                var t = Vec2.Cross(c - a, v) / cross;
-                var p = a + u * t;
+                if (i == j) continue;
                 var reach = Math.Max(lines[i].Thickness, lines[j].Thickness) + 0.05;
-                // The crossing on the other's line, or within reach past its ends.
-                var s = Vec2.Dot(p - c, v.Normalized());
-                if (s < -reach || s > v.Length + reach) continue;
-                for (var k = 0; k < 2; k++)
+                foreach (var p in Crossings(curves[i], curves[j]))
                 {
-                    var dist = ((k == 0 ? a : b) - p).Length;
-                    if (dist <= reach && dist < best[i][k]) { best[i][k] = dist; ends[i][k] = p; }
+                    // The crossing on the other's line, or within reach past its ends, and the two not nearly parallel there.
+                    if (!Along(curves[j], p, reach) || Math.Abs(Vec2.Cross(Tangent(curves[i], p), Tangent(curves[j], p))) < 0.05) continue;
+                    for (var k = 0; k < 2; k++)
+                    {
+                        var dist = ((k == 0 ? lines[i].Start : lines[i].End) - p).Length;
+                        if (dist <= reach && dist < best[i][k]) { best[i][k] = dist; ends[i][k] = p; }
+                    }
                 }
             }
-        return lines.Select((l, i) => (ends[i][1] - ends[i][0]).Length < 1e-3 ? l : l with { Start = ends[i][0], End = ends[i][1] }).ToList();
+        return lines.Select((l, i) =>
+        {
+            if ((ends[i][1] - ends[i][0]).Length < 1e-3) return l;
+            if (!curves[i].IsArc) return l with { Start = ends[i][0], End = ends[i][1] };
+            return Rearc(curves[i], ends[i][0], ends[i][1]) is { } rise ? l with { Start = ends[i][0], End = ends[i][1], Rise = rise } : l;
+        }).ToList();
+    }
+
+    /// <summary>Where two axes' carriers cross: two lines once (none when parallel), a line and a circle or two circles up to twice.</summary>
+    public static IEnumerable<Vec2> Crossings(PathCurve a, PathCurve b)
+    {
+        if (!a.IsArc && !b.IsArc)
+        {
+            var (u, v) = (a.End - a.Start, b.End - b.Start);
+            var cross = Vec2.Cross(u, v);
+            if (Math.Abs(cross) < 1e-12) yield break;
+            yield return a.Start + u * (Vec2.Cross(b.Start - a.Start, v) / cross);
+            yield break;
+        }
+        if (a.IsArc && b.IsArc)
+        {
+            var (c0, r0, c1, r1) = (a.Centre, a.Radius, b.Centre, b.Radius);
+            var d = (c1 - c0).Length;
+            if (d < 1e-9 || d > r0 + r1 + 1e-9 || d < Math.Abs(r0 - r1) - 1e-9) yield break;
+            var along = (d * d + r0 * r0 - r1 * r1) / (2 * d);
+            var h = Math.Sqrt(Math.Max(0, r0 * r0 - along * along));
+            var dir = (c1 - c0) * (1 / d);
+            var m = c0 + dir * along;
+            yield return m + dir.Perp * h;
+            if (h > 1e-9) yield return m - dir.Perp * h;
+            yield break;
+        }
+        var (line, arc) = a.IsArc ? (b, a) : (a, b);
+        var o = line.Start;
+        var w = (line.End - line.Start).Normalized();
+        var f = o - arc.Centre;
+        var bq = Vec2.Dot(f, w);
+        var disc = bq * bq - (Vec2.Dot(f, f) - arc.Radius * arc.Radius);
+        if (disc < -1e-12) yield break;
+        var sq = Math.Sqrt(Math.Max(0, disc));
+        yield return o + w * (-bq - sq);
+        if (sq > 1e-9) yield return o + w * (-bq + sq);
+    }
+
+    /// <summary>An axis's direction at a point on its carrier.</summary>
+    static Vec2 Tangent(PathCurve c, Vec2 p) => c.IsArc ? (p - c.Centre).Normalized().Perp : (c.End - c.Start).Normalized();
+
+    /// <summary>Whether a point on an axis's carrier lies on the axis, or within <paramref name="reach"/> past its ends.</summary>
+    static bool Along(PathCurve c, Vec2 p, double reach)
+    {
+        if (!c.IsArc)
+        {
+            var v = c.End - c.Start;
+            var s = Vec2.Dot(p - c.Start, v.Normalized());
+            return s >= -reach && s <= v.Length + reach;
+        }
+        var t = Turn(c, c.Start, p);
+        var slack = reach / c.Radius;
+        return t <= c.Sweep + slack || t >= 2 * Math.PI - slack;
+    }
+
+    /// <summary>How far round an arc's circle, in the arc's own sense, <paramref name="to"/> lies from <paramref name="from"/> (0 to 2π).</summary>
+    static double Turn(PathCurve c, Vec2 from, Vec2 to)
+    {
+        // A rise to the left turns clockwise (PathCurve's sense).
+        var sense = c.Rise > 0 ? -1 : 1;
+        var (a0, a1) = (Math.Atan2(from.Y - c.Centre.Y, from.X - c.Centre.X), Math.Atan2(to.Y - c.Centre.Y, to.X - c.Centre.X));
+        var t = sense * (a1 - a0);
+        t %= 2 * Math.PI;
+        return t < 0 ? t + 2 * Math.PI : t;
+    }
+
+    /// <summary>The rise of an arc's circle between new ends on it, turning its own way; null when they leave no arc.</summary>
+    static double? Rearc(PathCurve c, Vec2 start, Vec2 end)
+    {
+        var t = Turn(c, start, end);
+        if (t < 1e-6 || t > 2 * Math.PI - 1e-6) return null;
+        var sense = c.Rise > 0 ? -1 : 1;
+        var a = Math.Atan2(start.Y - c.Centre.Y, start.X - c.Centre.X) + sense * t / 2;
+        var mid = c.Centre + new Vec2(Math.Cos(a), Math.Sin(a)) * c.Radius;
+        return PathCurve.RiseThrough(start, end, mid);
     }
 
     /// <summary>How high a strip foundation of the type stands from its bottom: its footing and its stem, or its profile's top.</summary>

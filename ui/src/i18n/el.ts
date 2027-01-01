@@ -21405,6 +21405,14 @@ export const EL: Record<string, string> = {
   "Swell factor": "Συντελεστής διόγκωσης",
   "Every footing of the project (select footings to dig only for those).": "Όλα τα θεμέλια του έργου (επιλέξτε θεμέλια για εκσκαφή μόνο γι' αυτά).",
   "Indicative sample values: set your own for the soil and the site.": "Ενδεικτικές τιμές παραδείγματος: ορίστε τις δικές σας για το έδαφος και το εργοτάξιο.",
+  "Dug, working days before the footings (sample 2)": "Εκσκαφή, εργάσιμες ημέρες πριν από τα θεμέλια (δείγμα 2)",
+  "Backfilled, working days after (sample 1)": "Επίχωση, εργάσιμες ημέρες μετά (δείγμα 1)",
+  "Dug before its footings are cast, filled back after what stands in it": "Εκσκάπτεται πριν σκυροδετηθούν τα θεμέλιά της, επιχώνεται όταν τελειώσει ό,τι στέκεται μέσα της",
+  "Excavations on their footings' tasks": "Εκσκαφές στις εργασίες των θεμελίων τους",
+  "Formwork, scaffolding and excavations": "Καλούπια, σκαλωσιές και εκσκαφές",
+  "The dig does not reach into the terrain under it: it starts from the level drawn.": "Η εκσκαφή δεν φτάνει στο έδαφος κάτω της: ξεκινά από τη σχεδιασμένη στάθμη.",
+  "Its own top is under the ground: the earth over it is not dug.": "Η δική της άνω στάθμη είναι κάτω από το έδαφος: το χώμα από πάνω δεν εκσκάπτεται.",
+  "Excavations need the boolean library (manifold) to be dug out of the ground, missing here.": "Οι εκσκαφές χρειάζονται τη βιβλιοθήκη λογικών πράξεων (manifold) για να αφαιρεθούν από το έδαφος· λείπει εδώ.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -2014,7 +2014,7 @@ public static partial class IfcExport
             var chosen = own == null ? IfcReclass.Resolved(m, e) : null;
             var cls = own?.Class ?? IfcReclass.WrittenClass(m, e);
             var objectType = own != null ? own.ObjectType : chosen != null ? chosen.ObjectType : e.Str("objectType");
-            if (cls == IfcClass.EarthworksCut && !o.Ifc43) return new(IfcClass.BuildingElementProxy, "USERDEFINED", e.PredefinedType == "TRENCH" ? "Trench" : objectType ?? "Earthworks cut");
+            if (cls == IfcClass.EarthworksCut && !o.Ifc43) return new(IfcClass.BuildingElementProxy, "USERDEFINED", (own?.Predefined ?? e.PredefinedType) == "TRENCH" ? "Trench" : objectType ?? "Earthworks cut");
             // IFC 4.3's earthworks fill (a grading, T5); IFC4 has none: a proxy named by its object type.
             if (cls == "IfcEarthworksFill" && !o.Ifc43) return new(IfcClass.BuildingElementProxy, "USERDEFINED", objectType ?? "Earthworks fill");
             // IFC 4.3's pavement and vegetation; IFC4 has a slab named Pavement and a user-defined geographic element.
@@ -2045,7 +2045,7 @@ public static partial class IfcExport
         /// <summary>What a module says the element is written as (<see cref="IIfcExportKind"/>); null: none says.</summary>
         IfcExportKind? OwnKind(Entity e)
         {
-            foreach (var k in exportKinds) if (k.KindOf(m, e) is { } kind) return kind;
+            foreach (var k in exportKinds) if (k.KindOf(m, e, id => s.Geometry(id)) is { } kind) return kind;
             return null;
         }
 

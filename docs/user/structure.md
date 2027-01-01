@@ -118,7 +118,9 @@ While you place a column, the dimensions show, read only, from the column under 
   Like the beam, it has **Line** / **Arc** in the bar; **Curved strip footing** (<kbd>CF</kbd>) starts it set to **Arc**.
 - **Pad footing** (<kbd>PF</kbd>): click under a column. While the tool is on, it snaps to the centres of the columns of the plan's level and of the level above.
 - **Pad footings under columns** puts a pad footing under each selected column that has none, at its centre and turned with it. With no column selected, it takes the columns of the plan's level (in a foundation plan, those of the level above).
-- **Foundations under walls** (under **Strip footing**'s arrow) puts a strip footing under each selected wall, else under every wall of the active level. Its axis is on the centre of the wall's load-bearing core, whatever the wall's reference line, so the footing and its stem stand right under the core; the cores' lines are met at corners and T's, so the footings join there. They go on the level you choose, by default the one under the walls' level, and their top is at the wall's base (the footing's **Offset from level** makes up the difference). Run it again after moving walls: each wall's footing moves under it and keeps its identity.
+- **Foundations under walls** (under **Strip footing**'s arrow) puts a strip footing under each selected wall, else under every wall of the active level. Its axis is on the centre of the wall's load-bearing core, whatever the wall's reference line, so the footing and its stem stand right under the core; the cores' lines, straight or curved, are met at corners and T's (a curved wall's footing stays on its circle), so the footings join there. They go on the level you choose, by default the one under the walls' level, and their top is at the wall's base (the footing's **Offset from level** makes up the difference). Run it again after moving walls: each wall's footing moves under it and keeps its identity.
+
+  ![Strip footings under the ground floor's walls](shots/footings-under-walls.webp)
 
 Draw foundations on the **Foundations** level, or give them a plan of their own.
 

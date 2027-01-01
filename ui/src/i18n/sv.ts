@@ -21462,6 +21462,14 @@ export const SV: Record<string, string> = {
   "Swell factor": "Luckringsfaktor",
   "Every footing of the project (select footings to dig only for those).": "Alla grundläggningar i projektet (markera dem för att schakta bara för dem).",
   "Indicative sample values: set your own for the soil and the site.": "Vägledande exempelvärden: ange dina egna för marken och bygget.",
+  "Dug, working days before the footings (sample 2)": "Schaktad, arbetsdagar före grundläggningen (exempel 2)",
+  "Backfilled, working days after (sample 1)": "Återfylld, arbetsdagar efter (exempel 1)",
+  "Dug before its footings are cast, filled back after what stands in it": "Schaktad innan grunden gjuts, återfylld när det som står i den är klart",
+  "Excavations on their footings' tasks": "Schakter på deras grunders aktiviteter",
+  "Formwork, scaffolding and excavations": "Formsättning, ställningar och schakter",
+  "The dig does not reach into the terrain under it: it starts from the level drawn.": "Schakten når inte ner i terrängen under den: den börjar från den ritade nivån.",
+  "Its own top is under the ground: the earth over it is not dug.": "Dess egen överkant ligger under marken: jorden ovanför schaktas inte.",
+  "Excavations need the boolean library (manifold) to be dug out of the ground, missing here.": "Schakter behöver det booleska biblioteket (manifold) för att grävas ur terrängen; det saknas här.",
 };
 
 /** Phrases with a number or a name in them. */

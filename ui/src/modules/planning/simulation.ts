@@ -183,7 +183,7 @@ export function legend(look: SimLookDto, baseline = false): { state: SimState; c
   const o: { state: SimState; color: string; label: string }[] = [
     { state: 'active', color: look.active, label: 'Under way' },
     { state: 'demolishing', color: look.demolishing, label: 'Being demolished' },
-    { state: 'temporary', color: look.temporary, label: 'Formwork and scaffolding' },
+    { state: 'temporary', color: look.temporary, label: 'Formwork, scaffolding and excavations' },
   ];
   if (look.plannedMode === 'ghost') o.push({ state: 'planned', color: look.planned, label: 'Not started (ghost)' });
   if (baseline && look.compare) o.push({ state: 'late', color: look.late, label: 'Late on the baseline' }, { state: 'ahead', color: look.ahead, label: 'Ahead of the baseline' });

@@ -183,6 +183,7 @@ public sealed partial class PlanningModule
                 ["indicative"] = norms.IsIndicative && leaves.Any(x => x.Source == "norm"),
                 ["formwork"] = lives.Count(x => x.Kind == "formwork"),
                 ["scaffolds"] = lives.Count(x => x.Kind == "scaffold"),
+                ["excavations"] = lives.Count(x => x.Kind == "excavation"),
                 ["demolished"] = links.Candidates.Count(f => f.Demolished != null),
                 ["kept"] = Kept(o),
                 ["removed"] = o.Removed.Count,

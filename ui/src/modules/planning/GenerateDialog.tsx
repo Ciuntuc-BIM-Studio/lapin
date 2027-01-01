@@ -255,6 +255,9 @@ export function GenerateDialog() {
                   <label className="field-line roof-field" title="From the first task on its walls to the last, their finishes too"><span className="eyebrow">Scaffolding</span>
                     <input type="checkbox" checked={spec.scaffolding} data-field="gen-scaffolding" onChange={(e) => change({ ...spec, scaffolding: e.target.checked })} />
                   </label>
+                  <label className="field-line roof-field" title="Dug before its footings are cast, filled back after what stands in it"><span className="eyebrow">Excavations</span>
+                    <input type="checkbox" checked={spec.excavations !== false} data-field="gen-excavations" onChange={(e) => change({ ...spec, excavations: e.target.checked })} />
+                  </label>
                   <p className="eyebrow">Generated again</p>
                   <label className="field-line roof-field" title="Tasks added by hand stay; tasks edited by hand stay as edited either way"><span className="eyebrow">Keep the tasks made by hand</span>
                     <input type="checkbox" checked={keep} data-field="gen-keep" onChange={(e) => setKeep(e.target.checked)} />
@@ -340,6 +343,7 @@ export function GenerateDialog() {
                     <dt>Durations from norms</dt><dd className="num" data-no-i18n>{summary.fromNorms}</dd>
                     <dt>Durations by default (no norm)</dt><dd className={`num${summary.byDefault ? ' warn-text' : ''}`} data-no-i18n title={summary.noNorm.join(', ')}>{summary.byDefault}</dd>
                     {(summary.formwork > 0 || summary.scaffolds > 0) && <><dt>Formwork and scaffolds on their hosts' tasks</dt><dd className="num" data-no-i18n>{`${summary.formwork} + ${summary.scaffolds}`}</dd></>}
+                    {(summary.excavations ?? 0) > 0 && <><dt>Excavations on their footings' tasks</dt><dd className="num" data-no-i18n>{`${summary.excavations}`}</dd></>}
                     {summary.kept > 0 && <><dt>Kept as edited by hand</dt><dd className="num" data-no-i18n>{summary.kept}</dd></>}
                     {summary.removed > 0 && <><dt>Tasks removed</dt><dd className="num" data-no-i18n>{summary.removed}</dd></>}
                   </dl>

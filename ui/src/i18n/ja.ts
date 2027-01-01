@@ -21795,6 +21795,14 @@ export const JA: Record<string, string> = {
   "Swell factor": "ほぐし率",
   "Every footing of the project (select footings to dig only for those).": "プロジェクトのすべての基礎 (基礎を選択するとその基礎だけを掘削します)。",
   "Indicative sample values: set your own for the soil and the site.": "参考の例示値です。地盤と現場に合わせて設定してください。",
+  "Dug, working days before the footings (sample 2)": "掘削、基礎の前の作業日数（例 2）",
+  "Backfilled, working days after (sample 1)": "埋め戻し、後の作業日数（例 1）",
+  "Dug before its footings are cast, filled back after what stands in it": "基礎の打設前に掘削し、中に立つものが終わってから埋め戻す",
+  "Excavations on their footings' tasks": "基礎のタスクに沿う掘削",
+  "Formwork, scaffolding and excavations": "型枠、足場、掘削",
+  "The dig does not reach into the terrain under it: it starts from the level drawn.": "掘削が下の地形に届きません：描かれた高さから始まります。",
+  "Its own top is under the ground: the earth over it is not dug.": "独自の天端が地面より下にあります：その上の土は掘削されません。",
+  "Excavations need the boolean library (manifold) to be dug out of the ground, missing here.": "掘削を地形からくり抜くにはブール演算ライブラリ（manifold）が必要ですが、ここにはありません。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

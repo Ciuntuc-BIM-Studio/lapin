@@ -42,6 +42,7 @@ Un proiect are un singur program. Se face prima oară când adaugi o sarcină ș
 - **Împarte pe etaje**: o sarcină pe etaj pentru pașii care merg etaj cu etaj (structura, zidăria, finisajele); debifat, o sarcină pe pas.
 - **Întâi demolările**: elementele pe care fazele le demolează intră într-o sarcină **Demolare**, înaintea tuturor (felul ei în IFC: DEMOLITION). Elementele existente care rămân nu sunt ale niciunei sarcini.
 - **Cofraje** și **Schele**: dacă aceste elemente temporare trăiesc după sarcinile gazdelor lor (mai jos).
+- **Săpături**: dacă fiecare săpătură se sapă înainte de sarcina fundațiilor ei și se umple la loc după ultima sarcină pe ce stă în ea (Lucrări de șantier, Săpături); debifat, intră în sarcina de terasamente.
 - **Păstrează sarcinile făcute de mână**: când programul e generat din nou (mai jos).
 
 ### Fila Secvență

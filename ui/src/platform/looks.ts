@@ -31,6 +31,10 @@ export function setLooks(source: string, looks: Record<string, Look>): void {
   const merged: Record<string, Look> = {};
   for (const map of Object.values(bySource))
     // One source's look kept as it is (the same object while it does not change, so the views restyle only what changed).
-    for (const [id, l] of Object.entries(map)) merged[id] = !merged[id] ? l : merged[id].hidden ? merged[id] : { ...merged[id], ...l };
+    // Two sources' part looks are both kept (the 4D's layers, the ground filled back over an excavation: decision 5289).
+    for (const [id, l] of Object.entries(map)) {
+      const was = merged[id];
+      merged[id] = !was ? l : was.hidden ? was : was.parts && l.parts ? { ...was, ...l, parts: { ...was.parts, ...l.parts } } : { ...was, ...l, parts: l.parts ?? was.parts };
+    }
   useLooks.setState({ bySource, looks: merged });
 }
