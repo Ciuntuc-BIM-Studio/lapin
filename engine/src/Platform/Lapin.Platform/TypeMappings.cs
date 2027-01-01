@@ -18,6 +18,13 @@ public interface ITypeAssigner
     /// the new layers, its type's sweeps).
     /// </summary>
     void Updated(IEdit edit, IServices services, Entity type) { }
+    /// <summary>
+    /// Called before the type and its layer set change in place: what its elements need from how they are now (a wall's kept
+    /// reference line, GitHub #377), handed back to <see cref="Updated(IEdit, IServices, Entity, object?)"/>.
+    /// </summary>
+    object? Updating(IEdit edit, IServices services, Entity type) => null;
+    /// <summary><see cref="Updated(IEdit, IServices, Entity)"/> with what <see cref="Updating"/> read before the change.</summary>
+    void Updated(IEdit edit, IServices services, Entity type, object? state) => Updated(edit, services, type);
 }
 
 /// <summary>

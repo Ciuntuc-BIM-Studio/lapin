@@ -147,6 +147,14 @@ public static class WallReference
     public static double? Before(IModelView m, Entity wall) => Stored(wall) is { } r ? SafeLeft(Walls.Section(m, wall), r) : null;
 
     /// <summary>
+    /// <see cref="Before"/> for every wall of the type that keeps a reference line, read before the type's layer set is rewritten:
+    /// the set is shared, so once it is rewritten each wall's section is already the new one (GitHub #377).
+    /// </summary>
+    public static Dictionary<string, double?> BeforeOfType(IModelView m, string typeId) =>
+        m.RelatedOf(typeId, IfcClass.RelDefinesByType).Where(w => w.Class == IfcClass.Wall && Stored(w) != null)
+            .ToDictionary(w => w.Id, w => Before(m, w));
+
+    /// <summary>
     /// After the wall's build-up changed (a type, a thickness, a flip): its axis set off so the kept reference line is where it was,
     /// <paramref name="before"/> left of the old axis. Its joined neighbours' ends go with it (<see cref="Joins.MoveEnds"/>).
     /// </summary>

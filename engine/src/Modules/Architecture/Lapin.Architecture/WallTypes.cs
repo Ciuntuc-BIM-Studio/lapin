@@ -128,8 +128,10 @@ public static class WallTypes
         }
         if (layers == null) return;
         Validate(layers);
+        // Where each kept reference line is, read before the shared set changes (GitHub #377: read after, the line moved with the layers).
+        var kept = WallReference.BeforeOfType(edit.Model, type.Id);
         LayerSets.Rewrite(edit, edit.Model.Get(type.Id)!, layers);
         foreach (var wall in edit.Model.RelatedOf(type.Id, IfcClass.RelDefinesByType).Where(w => w.Class == IfcClass.Wall).ToList())
-            Walls.LayOut(edit, wall, edit.Model.Get(type.Id)!);
+            Walls.LayOut(edit, wall, edit.Model.Get(type.Id)!, kept.GetValueOrDefault(wall.Id));
     }
 }

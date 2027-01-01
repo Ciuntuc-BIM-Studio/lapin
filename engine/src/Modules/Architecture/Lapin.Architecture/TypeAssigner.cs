@@ -44,13 +44,21 @@ public sealed class TypeAssigner : ITypeAssigner
     }
 
     /// <summary>As WallTypes.Update and Slabs.UpdateType do after the layers changed: every wall and floor of the type on its new layers, a wall with its type's sweeps.</summary>
-    public void Updated(IEdit edit, IServices services, Entity type)
+    /// <summary>A wall type's walls' kept reference lines, read before its layer set is rewritten in place (GitHub #377).</summary>
+    public object? Updating(IEdit edit, IServices services, Entity type) =>
+        type.Class == IfcClass.WallType ? WallReference.BeforeOfType(edit.Model, type.Id) : null;
+
+    public void Updated(IEdit edit, IServices services, Entity type) => Updated(edit, services, type, null);
+
+    public void Updated(IEdit edit, IServices services, Entity type, object? state)
     {
+        var kept = state as Dictionary<string, double?>;
         foreach (var e in edit.Model.RelatedOf(type.Id, IfcClass.RelDefinesByType).ToList())
         {
             if (type.Class == IfcClass.WallType && e.Class == IfcClass.Wall)
             {
-                Walls.LayOut(edit, e, edit.Model.Get(type.Id)!);
+                if (kept != null) Walls.LayOut(edit, e, edit.Model.Get(type.Id)!, kept.GetValueOrDefault(e.Id));
+                else Walls.LayOut(edit, e, edit.Model.Get(type.Id)!);
                 WallSweepTypes.Rebuild(edit, edit.Model.Get(e.Id)!);
             }
             else if (type.Class == IfcClass.SlabType && e.Class == IfcClass.Slab) Slabs.SetType(edit, e, edit.Model.Get(type.Id)!);

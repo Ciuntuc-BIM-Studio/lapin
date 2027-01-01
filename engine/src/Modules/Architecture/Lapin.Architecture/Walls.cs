@@ -91,10 +91,17 @@ public static partial class Walls
     /// leaves the wall its own thickness.
     /// </summary>
     /// <remarks>A wall that keeps a reference line (<see cref="WallReference"/>) grows round it: its axis set off so the line stays.</remarks>
-    public static void LayOut(IEdit edit, Entity wall, Entity type)
+    public static void LayOut(IEdit edit, Entity wall, Entity type) =>
+        LayOut(edit, wall, type, edit.Model.Get(wall.Id) is { } current ? WallReference.Before(edit.Model, current) : null);
+
+    /// <summary>
+    /// As <see cref="LayOut(IEdit, Entity, Entity)"/>, the kept reference line <paramref name="before"/> left of the axis taken before
+    /// the build-up changed: when the type's own layer set was rewritten first (<see cref="WallTypes.Update"/>), the wall's layers are
+    /// already the new ones and only <see cref="WallReference.BeforeOfType"/>, read before that, knows where its line was (GitHub #377).
+    /// </summary>
+    public static void LayOut(IEdit edit, Entity wall, Entity type, double? before)
     {
-        var before = edit.Model.Get(wall.Id) is { } current ? WallReference.Before(edit.Model, current) : null;
-        LayerSets.LayOut(edit, wall, type, "AXIS2", Layers.CoreOffset);
+        LayerSets.LayOut(edit, edit.Model.Get(wall.Id) ?? wall, type, "AXIS2", Layers.CoreOffset);
         WallReference.Keep(edit, wall.Id, before);
     }
 

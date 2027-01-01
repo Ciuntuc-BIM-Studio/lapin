@@ -166,4 +166,82 @@ public sealed class WallReferenceStaysTests
         Flip(f, walls[1]);
         Same(before, Snapshot(f, walls));
     }
+
+    // ------------------------------------------------------------ #377, the type edited (PHSantos's third video)
+
+    /// <summary>The type's layers rewritten through its own edit (Change wall type): one layer <paramref name="index"/> made <paramref name="thickness"/> thick.</summary>
+    static void Widen(Fixture f, string type, int index, double thickness)
+    {
+        (string M, double T, bool C)[] layers = [("Pladur", 0.015, false), ("Tijolo", 0.25, false), ("Ar", 0.05, false), ("Tijolo", 0.11, true), ("Reboco", 0.02, false)];
+        layers[index] = layers[index] with { T = thickness };
+        f.Run("architecture.updateWallType", new JsonObject
+        {
+            ["id"] = type,
+            ["layers"] = new JsonArray(layers.Select(l => (JsonNode)new JsonObject { ["material"] = l.M, ["thickness"] = l.T, ["core"] = l.C }).ToArray()),
+        });
+    }
+
+    /// <summary>Joined end to end, the two walls' axes still meet: the corner stays closed.</summary>
+    static void Closed(Fixture f, string a, string b)
+    {
+        var (wa, wb) = (f.Model.Get(a)!, f.Model.Get(b)!);
+        Vec2[] ea = [P(wa.Attrs["start"]), P(wa.Attrs["end"])], eb = [P(wb.Attrs["start"]), P(wb.Attrs["end"])];
+        Assert.Equal(0, ea.SelectMany(x => eb.Select(y => (x - y).Length)).Min(), 9);
+    }
+
+    /// <summary>The line the wall keeps (its axis when it keeps none, the core's centre) and its length along it as its joins leave it (GitHub #207).</summary>
+    static (PathCurve Line, double Length) Kept(Fixture f, string id)
+    {
+        var w = f.Model.Get(id)!;
+        var along = WallReference.LengthAlong(f.Model, f.Session.Catalog.Get<IPathElements>(), w);
+        return (WallReference.LineOf(f.Model, w) ?? PathCurve.Of(w), along?.Length ?? PathCurve.Of(w).Length);
+    }
+
+    [Theory]
+    [InlineData("coreExterior", 0)]
+    [InlineData("coreExterior", 3)]
+    [InlineData("coreExterior", 4)]
+    [InlineData("exteriorFace", 0)]
+    [InlineData("exteriorFace", 4)]
+    [InlineData("interiorFace", 0)]
+    [InlineData("interiorFace", 4)]
+    [InlineData("coreCentre", 3)]
+    public void A_layer_widened_in_the_type_leaves_every_reference_line_and_its_length_where_it_was(string reference, int layer)
+    {
+        var f = new Fixture();
+        var type = Brick285(f);
+        var walls = Square(f, type, reference);
+        var kept = walls.Select(w => Kept(f, w)).ToArray();
+        var before = Snapshot(f, walls);
+        Widen(f, type, layer, 0.06);
+        for (var i = 0; i < walls.Length; i++)
+        {
+            var now = Kept(f, walls[i]);
+            SameLine(kept[i].Line, now.Line);
+            Assert.Equal(kept[i].Length, now.Length, 6);
+            Closed(f, walls[i], walls[(i + 1) % walls.Length]);
+        }
+        Assert.All(walls, w => Assert.Equal(2, Joins.Of(f.Model, w).Count()));
+        f.Session.Undo();
+        Same(before, Snapshot(f, walls));
+    }
+
+    [Fact]
+    public void A_T_keeps_its_lines_when_the_type_gets_wider_and_back_again()
+    {
+        var f = new Fixture();
+        var type = Brick285(f);
+        string[] walls = [Draw(f, type, "coreExterior", 0, 4, 8, 4), Draw(f, type, "coreExterior", 4, 0, 4, 4)];
+        var kept = walls.Select(w => Kept(f, w)).ToArray();
+        var before = Snapshot(f, walls);
+        Widen(f, type, 0, 0.08);
+        for (var i = 0; i < walls.Length; i++)
+        {
+            SameLine(kept[i].Line, Kept(f, walls[i]).Line);
+            // The crossbar's length along its line; the stem's stops at the crossbar's face, which has moved by the wider layer.
+            if (i == 0) Assert.Equal(kept[i].Length, Kept(f, walls[i]).Length, 6);
+        }
+        Widen(f, type, 0, 0.015);
+        Same(before, Snapshot(f, walls));
+    }
 }

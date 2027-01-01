@@ -489,6 +489,8 @@ public static class TypePacks
     /// </summary>
     static Outcome UpdateType(ICommandContext ctx, PackItem t, Entity existing, JsonObject attrs, PackItem? set, JsonObject? setAttrs, Dictionary<string, string> map)
     {
+        var assigners = ctx.Services.All<ITypeAssigner>().Where(x => x.TypeClasses.Contains(t.Class)).ToList();
+        var states = assigners.Select(x => x.Updating(ctx, ctx.Services, existing)).ToList();
         foreach (var k in Volatile) if (existing.Attrs[k] is { } v) attrs[k] = v.DeepClone();
         if (attrs["spec"] is JsonObject spec && spec["name"] is not null) spec["name"] = existing.Name;
         ctx.Replace(existing.With(attrs: attrs, predefinedType: t.PredefinedType));
@@ -511,7 +513,7 @@ public static class TypePacks
         }
         else if (t.Material is { } matRef && map.TryGetValue(matRef, out var matId)) ctx.Relate(IfcClass.RelAssociatesMaterial, matId, existing.Id);
         var now = ctx.Model.Get(existing.Id)!;
-        foreach (var assigner in ctx.Services.All<ITypeAssigner>().Where(x => x.TypeClasses.Contains(t.Class))) assigner.Updated(ctx, ctx.Services, now);
+        for (var i = 0; i < assigners.Count; i++) assigners[i].Updated(ctx, ctx.Services, now, states[i]);
         return new Outcome(t.Ref, t.Class, existing.Name, existing.Id, "updated");
     }
 

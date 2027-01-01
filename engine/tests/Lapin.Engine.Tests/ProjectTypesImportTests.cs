@@ -197,6 +197,46 @@ public sealed class ProjectTypesImportTests
     }
 
     [Fact]
+    public void A_type_updated_in_place_with_a_wider_layer_leaves_its_walls_kept_reference_lines_where_they_were()
+    {
+        // GitHub #377: the set is rewritten in place and its walls laid out again (ITypeAssigner.Updated); where each wall's kept
+        // line was is read before the set changes, as the type's own edit reads it.
+        var from = F();
+        var wall = WallType(from);
+        var path = Save(from);
+        var to = F();
+        Import(to, Preview(to, path));
+        string Draw(double x1, double y1, double x2, double y2) => (string)to.Run("architecture.addWall", new JsonObject
+        {
+            ["storeyId"] = to.Storey, ["typeId"] = wall, ["x1"] = x1, ["y1"] = y1, ["x2"] = x2, ["y2"] = y2, ["reference"] = "interiorFace", ["rememberReference"] = true,
+        })!["id"]!;
+        string[] walls = [Draw(0, 4, 4, 4), Draw(4, 4, 4, 0), Draw(4, 0, 0, 0), Draw(0, 0, 0, 4)];
+        var lines = walls.Select(w => WallReference.LineOf(to.Model, to.Model.Get(w)!)!.Value).ToArray();
+
+        from.Run("architecture.updateWallType", new JsonObject
+        {
+            ["id"] = wall,
+            ["layers"] = new JsonArray(
+                new JsonObject { ["material"] = "Render", ["thickness"] = 0.03 },
+                new JsonObject { ["material"] = "EPS insulation", ["thickness"] = 0.15 },
+                new JsonObject { ["material"] = "Brick", ["thickness"] = 0.25, ["core"] = true },
+                new JsonObject { ["material"] = "Plaster", ["thickness"] = 0.015 }),
+        });
+        File.Delete(path);
+        path = Save(from);
+        Assert.Equal(1, (int)Import(to, Preview(to, path))["updated"]!);
+        Assert.Equal(0.445, LayerSets.LayersOf(to.Model, wall).Sum(l => l.Thickness), 6);
+        for (var i = 0; i < walls.Length; i++)
+        {
+            var now = WallReference.LineOf(to.Model, to.Model.Get(walls[i])!)!.Value;
+            var d = (lines[i].End - lines[i].Start).Normalized();
+            Assert.Equal(0, Math.Abs(Lapin.Geometry.Vec2.Cross(d, (now.End - now.Start).Normalized())), 6);
+            Assert.Equal(0, Lapin.Geometry.Vec2.Cross(d, now.Start - lines[i].Start), 6);
+        }
+        File.Delete(path);
+    }
+
+    [Fact]
     public void A_name_clash_asks_as_a_type_pack_does_kept_beside_by_default_the_material_the_project_s()
     {
         var from = F();
