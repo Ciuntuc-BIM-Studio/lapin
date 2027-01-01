@@ -6,7 +6,7 @@ summary: Familiile sunt acum piese — obiecte proprii cu parametri, o masă, un
 
 ## Familiile sunt acum piese
 
-Ceea ce se numea **familie** este acum o **piesă**. Un proiect salvat cu familii le deschide ca piese, cu aceleași nume, valori și identificatori, iar obiectele așezate din ele rămân unde erau. Fiecare colț care era o formulă din parametri este o schiță proprie a piesei, cu dimensiunile ca restricții, așa că o piesă se editează pe loc: selectezi un obiect al ei și apeși **Tab** (vezi pagina [Piese](studio-parts.md)). Fișierele **`.lapinfamily`** mai vechi se citesc în continuare și intră ca piese.
+Ceea ce se numea **familie** este acum o **piesă**. Un proiect salvat cu familii le deschide ca piese, cu aceleași nume, valori și identificatori, iar obiectele așezate din ele rămân unde erau. Fiecare colț care era o formulă din parametri este o schiță proprie a piesei, cu dimensiunile ca restricții, așa că o piesă se editează în **Editorul de piese**: selectezi un obiect al ei și apeși **Editează piesa** pentru fereastra editorului sau **Tab** ca s-o editezi pe loc (vezi pagina [Piese](studio-parts.md)). Fișierele **`.lapinfamily`** mai vechi se citesc în continuare și intră ca piese.
 
 O piesă este un obiect pe care îl definești o dată și îl așezi de câte ori ai nevoie. Are **parametri** (o lățime, o înălțime, un da/nu pentru un raft) și **corpuri**, fiecare o schiță închisă împinsă la o adâncime, și poate ține și **elemente** precum pereți sau mobilier (vezi Piese). Fiecare obiect așezat își păstrează valorile lui și urmează piesa când o schimbi. O piesă aparține proiectului; ca s-o folosești în alte proiecte, păstreaz-o într-o bibliotecă (mai jos).
 
@@ -18,7 +18,8 @@ O piesă este un obiect pe care îl definești o dată și îl așezi de câte o
 
 - **Nou** pornește o cutie cu parametrii W, H și D, gata de editat.
 - **Nume**: scrie unul nou și apasă Enter. **Clasa IFC** este ce se exportă obiectul: Element generic de clădire (implicit), Element de mobilier, Stâlp, Grindă, Membru, Placă, Planșeu, Perete, Terminal de flux și altele. Restul definiției se păstrează.
-- **Deschide în editorul de piese** închide dialogul, trece în 3D și deschide piesa în Editorul de piese, unde se editează schițele, corpurile, pașii, parametrii și elementele ei. Dacă piesa nu are încă niciun obiect, se editează pe un obiect temporar care dispare când se închide editorul; nu rămâne nimic în model.
+- **Editează piesa** deschide piesa în fereastra Editorului de piese, separat de proiect; **Încarcă în proiect** de acolo o pune înapoi (vezi *Fereastra Editorului de piese* în pagina Piese).
+- **Editare pe loc** închide dialogul, trece în 3D și deschide piesa în Editorul de piese, în vizualizarea proiectului, unde se editează schițele, corpurile, pașii, parametrii și elementele ei. Dacă piesa nu are încă niciun obiect, se editează pe un obiect temporar care dispare când se închide editorul; nu rămâne nimic în model.
 - **Plasează pe plan**, **Exportă…**, **Păstrează pe acest calculator** și **Șterge** sunt dedesubt; ștergerea e refuzată cât timp în proiect stau obiecte ale piesei.
 - **Importă…** citește un fișier `.lapinpart` sau unul `.lapinfamily` mai vechi, prin previzualizarea importului.
 
@@ -36,7 +37,7 @@ Un obiect se mută, se rotește, se oglindește, se copiază și se șterge ca o
 
 ## Proprietățile unui obiect
 
-Selectează un obiect ca să vezi secțiunea **Piesă** din proprietăți. Arată piesa și clasa ei IFC, iar **Piese…** deschide managerul pe ea; butonul **Editorul de piese** de mai jos (sau **Tab**) îl deschide. Dedesubt, secțiunea **Parametri** listează doar parametrii pe care piesa îi **publică**: un parametru de instanță e un câmp pentru acest obiect (un câmp gol e valoarea piesei; scrie o valoare ca să dai obiectului una proprie, șterge-o ca să te întorci), un parametru de tip e doar de citit, unul derivat își arată formula. Cu mai multe obiecte ale unei piese selectate, o valoare se pune pe toate. Vezi [Piese](studio-parts.md) pentru configurarea parametrilor. Dedesubt, **Rotire**, **Înălțime deasupra nivelului** și **Oglindit** sunt câmpurile proprii ale obiectului.
+Selectează un obiect ca să vezi secțiunea **Piesă** din proprietăți. Arată piesa și clasa ei IFC, iar **Piese…** deschide managerul pe ea; **Editează piesa** de mai jos deschide fereastra editorului, iar **Editare pe loc** (sau **Tab**) editorul în vizualizarea proiectului. Dedesubt, secțiunea **Parametri** listează doar parametrii pe care piesa îi **publică**: un parametru de instanță e un câmp pentru acest obiect (un câmp gol e valoarea piesei; scrie o valoare ca să dai obiectului una proprie, șterge-o ca să te întorci), un parametru de tip e doar de citit, unul derivat își arată formula. Cu mai multe obiecte ale unei piese selectate, o valoare se pune pe toate. Vezi [Piese](studio-parts.md) pentru configurarea parametrilor. Dedesubt, **Rotire**, **Înălțime deasupra nivelului** și **Oglindit** sunt câmpurile proprii ale obiectului.
 
 ![Proprietățile unui obiect: lățimea lui proprie, raftul oprit, valorile piesei în gri](shots/part-properties.webp)
 
@@ -46,7 +47,7 @@ O piesă nu poate fi ștearsă cât timp în proiect stau obiecte ale ei: șterg
 
 ## Fă piesă din schiță
 
-Desenează contururi închise pe un plan, o secțiune sau o fațadă cu uneltele Desen (polilinii închise, dreptunghiuri și cercuri), selectează-le și alege **Fă piesă din schiță…**, în grupul **Piesă** din fila Desen sau cu clic dreapta. Dialogul cere **numele**, **adâncimea** și **clasa IFC**. Contururile unui plan stau culcate, iar cele ale unei secțiuni sau fațade stau în picioare. Cu **Lățimea, înălțimea și adâncimea ca parametri** bifat, piesa are parametrii `W`, `H` și `D`, iar colțurile din dreapta și de sus ale conturului urmează `W` și `H`, deci se întinde. Desenul rămâne unde era. Piesa nouă e aleasă în manager; **Editează piesa** îi deschide schița, desenată din conturul tău și restricționată.
+Desenează contururi închise pe un plan, o secțiune sau o fațadă cu uneltele Desen (polilinii închise, dreptunghiuri și cercuri), selectează-le și alege **Fă piesă din schiță…**, în grupul **Piesă** din fila Desen sau cu clic dreapta. Dialogul cere **numele**, **adâncimea** și **clasa IFC**. Contururile unui plan stau culcate, iar cele ale unei secțiuni sau fațade stau în picioare. Cu **Lățimea, înălțimea și adâncimea ca parametri** bifat, piesa are parametrii `W`, `H` și `D`, iar colțurile din dreapta și de sus ale conturului urmează `W` și `H`, deci se întinde. Desenul rămâne unde era. Piesa nouă e aleasă în manager; **Editare pe loc** îi deschide schița, desenată din conturul tău și restricționată.
 
 ![Fă piesă din schiță: numele, adâncimea și clasa IFC](shots/part-from-sketch.webp)
 

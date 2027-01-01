@@ -16,7 +16,7 @@ A **part** is a Studio object with a definition behind it: sketches, the bodies 
 
 A plate with a slot and a hole, whose slot length is a parameter.
 
-1. **Start.** In the project browser open **Library**, choose **Parts** and press **New part**. The Parts editor opens on the new part. The part starts as a box with the parameters **W** (width), **D** (depth) and **H** (height); the box is its driving body, a blue reference to make panels from (see [Panels from a driving body](#panels-from-a-driving-body)). Nothing is placed in your model: the part is edited on a temporary object that goes when you finish.
+1. **Start.** In the project browser open **Library**, choose **Parts** and press **New part**. The Parts editor opens on the new part, in place. The part starts as a box with the parameters **W** (width), **D** (depth) and **H** (height); the box is its driving body, a blue reference to make panels from (see [Panels from a driving body](#panels-from-a-driving-body)). Nothing is placed in your model: the part is edited on a temporary object that goes when you finish.
 
    ![The Parts editor on a new part: the browser on the left, Parameters on the right, the tools over the view](shots/parts-editor-empty.webp)
 
@@ -124,7 +124,12 @@ A bulb, a bauble, a wreath: **Sphere** and **Torus** in the editor's tools add a
 
 ## The Parts editor
 
-Select a Studio solid or a placed part in 3D and do one of these: press **Tab**, **double-click** it, or use **Parts editor** in **Studio → Parts** or in its Properties. **New part** and **Open in Parts editor** in the Library open it too, with no object chosen.
+A part is edited in one of two ways:
+
+- **Edit part** opens it in the **Parts editor window**, apart from the project (next section). It is in **Studio → Parts**, in a placed part's Properties, on the part's card in the Library and in the Parts dialog.
+- **Edit in place** edits it here, in the project's view, with the model around it. Select a Studio solid or a placed part in 3D and press **Tab**, **double-click** it, or use **Edit in place** in **Studio → Parts** or in its Properties. **New part** in the Library opens a new part this way, with no object chosen.
+
+The editor is the same in both, with the same tools; what differs is where the changes go. In place, every change goes straight into the project. In the window, the project does not change until you press **Load into project**.
 
 ![A table in the model, selected](shots/studio-part-model.webp)
 
@@ -135,6 +140,26 @@ Select a Studio solid or a placed part in 3D and do one of these: press **Tab**,
 - The **bar** over the 3D view has the part's name (rename it there), **Show model**, **Save to library** and **Finish part**, and under them the tools.
 
 The rest of the model fades and cannot be selected, but you can snap to it; **Show model** turns it off altogether (it starts off for a part opened from the Library). Every change is one undo step. To leave, press **Finish part**, **Tab** or **Esc**. Tab does nothing special while a text field has the focus, while a dialog is open or while a tool is running.
+
+### The Parts editor window
+
+**Edit part** opens the part in a window of its own (in the browser, a tab of its own). The window holds only the part: one object of it at the origin, on a level called **Ref. Level**, with the values of the object you opened it from. Your walls, rooms and other objects are not there, and nothing you do in the window reaches the project until you load it. The window has its own undo, so undoing there never undoes the project's work, and its own recovery: if the app stops, the part's unloaded changes are kept.
+
+![The Parts editor window: the part alone, the browser on the left, Parameters on the right, Load into project in the bar](shots/parts-window.webp)
+
+The bar over the view says whether the part has **Changes not loaded into the project**. Its buttons:
+
+- **Load into project** puts the part into the project: every placed object of it follows and keeps its id, in one undo step of the project. The window stays open for more changes.
+- **Save to library** keeps the part on this computer as a `.lapinpart` file, which the **Library** offers in every project. It does not change the project.
+- **Close** closes the window. If the part has changes neither loaded nor saved, it asks first.
+
+![Back in the project after Load into project: both desks have the new height](shots/parts-window-loaded.webp)
+
+If the part was changed in the project meanwhile (edited in place, or loaded from another window), **Load into project** asks what to do: **Overwrite** the project's part with this one, **Load as a new part** (the project's part stays as it is, and this one comes in beside it under a free name), or **Cancel**. If the part was deleted from the project, it offers to load it as a new part.
+
+![Load into project, when the project's part was changed meanwhile: Overwrite, Load as a new part or Cancel](shots/parts-window-conflict.webp)
+
+Opening a part that already has a window brings that window to the front. The window needs the desktop app, or a browser on an engine running on your computer; in the web edition, and for a guest of a shared session, **Edit part** opens the part in place.
 
 ### The tools
 
@@ -196,7 +221,7 @@ A **size** is a named set of values (Revit's family types, Inventor's iPart rows
 
 ## In the model: the published parameters
 
-Back in the model, a placed part's Properties show **only its published parameters**. An instance parameter is a field to edit for this object (an empty field is the part's value); a type parameter is read-only, with a *type* badge; a derived one is read-only with a *formula* badge and its formula on hover. **Parts editor (Tab)**, in the **Part** section at the head of Properties, goes into the editor, where the rest is set up. With several objects of a part selected, a value is set on all of them. If the part has sizes, a **Size** select there picks one for the object.
+Back in the model, a placed part's Properties show **only its published parameters**. An instance parameter is a field to edit for this object (an empty field is the part's value); a type parameter is read-only, with a *type* badge; a derived one is read-only with a *formula* badge and its formula on hover. **Edit part** and **Edit in place (Tab)**, in the **Part** section at the head of Properties, go into the editor, where the rest is set up. With several objects of a part selected, a value is set on all of them. If the part has sizes, a **Size** select there picks one for the object.
 
 ## A part's values in schedules, filters and the estimate
 
@@ -212,7 +237,7 @@ The browser's **Library** tab (it was called Catalog) lists the parts under the 
 ![The Library's parts: the project's parts as cards](shots/parts-library.webp)
 
 - **New part** makes one and opens it in the Parts editor.
-- On a card: **Place** (also a click on the card) puts it in hand to place, **Open in Parts editor** edits it, **Duplicate** makes a copy to change, and **Save to library** keeps it on this computer as a `.lapinpart` file. **Delete** takes the part out of the project; a part in use (objects of it, or a device type drawn with it) asks for another part to take its place, and its objects keep their ids. **Purge unused**, beside **New part**, deletes at once every part nothing uses. Each is one undo step.
+- On a card: **Place** (also a click on the card) puts it in hand to place, **Edit part** edits it in the Parts editor window, **Duplicate** makes a copy to change, and **Save to library** keeps it on this computer as a `.lapinpart` file. **Delete** takes the part out of the project; a part in use (objects of it, or a device type drawn with it) asks for another part to take its place, and its objects keep their ids. **Purge unused**, beside **New part**, deletes at once every part nothing uses. Each is one undo step.
 - Under **From the libraries**, the kept parts (and those of the firm's folders and of extensions) have the same picture and a **Place** button: the part is added to the project and put in hand at once.
 
 A part nobody placed is edited on a **temporary object**, which goes when the editor closes; the part stays.
@@ -323,7 +348,7 @@ A part can hold **native elements**: walls, slabs, furniture, MEP equipment and 
 
 ![A bench with a wall behind it, the second object turned and wider](shots/part-members-3d.webp)
 
-**Editing.** Open the Parts editor (**Tab**) and the elements can be picked and edited there, with any command: change the wall's thickness, move it, give it a type. The change is written back to the part and reaches every placed part. Outside the editor, a click on an element of a part picks the part; its Properties say which part holds it, with **Parts editor**.
+**Editing.** Open the Parts editor (**Edit part**, or **Tab** in place) and the elements can be picked and edited there, with any command: change the wall's thickness, move it, give it a type. The change is written back to the part and reaches every placed part. Outside the editor, a click on an element of a part picks the part; its Properties say which part holds it, with **Parts editor**.
 
 **Elements in the browser.** The browser has an **Elements** section listing each element with its class. **Select** picks it, and **Let go** frees it: it stays in this object as a plain element and goes from the other objects.
 

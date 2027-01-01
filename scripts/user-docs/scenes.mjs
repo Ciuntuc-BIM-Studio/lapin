@@ -29468,6 +29468,88 @@ export const scenes = [
     },
   },
   {
+    // The Parts editor window (decisions 5294–5303, docs/plan-parts-editor-window.md, stage P1): Edit part on a placed part opens the
+    // part in a window of its own (a part document of the engine; here a browser tab on the same engine, the desktop app's own window
+    // there), which holds only the part; its height changed there, Save to library, Load into project: both placed desks follow, their
+    // ids kept. The project's copy changed meanwhile: Load asks Overwrite, Load as a new part or Cancel. Close closes the window.
+    id: 'parts-window',
+    touches: ['studio', 'core'],
+    async run(t) {
+      const { page, lang } = t;
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const def = {
+        ifcClass: 'IfcFurniture', description: 'A desk',
+        params: [{ key: 'W', label: 'Width', kind: 'length', default: 1.2 }, { key: 'D', label: 'Depth', kind: 'length', default: 0.6 }, { key: 'H', label: 'Height', kind: 'length', default: 0.75 }],
+        bodies: [
+          { name: 'Top', plane: 'xy', points: [[0, 0], ['W', 0], ['W', 'D'], [0, 'D']], depth: 0.04, offset: [0, 0, 'H - 0.04'] },
+          { name: 'Drawers', plane: 'xy', points: [[0.05, 0.05], [0.45, 0.05], [0.45, 'D - 0.05'], [0.05, 'D - 0.05']], depth: 'H - 0.04' },
+          { name: 'Leg', plane: 'xy', points: [['W - 0.1', 0.05], ['W - 0.05', 0.05], ['W - 0.05', 'D - 0.05'], ['W - 0.1', 'D - 0.05']], depth: 'H - 0.04' },
+        ],
+      };
+      const part = (await t.cmd('studio.createPart', { name: 'Desk', def })).id;
+      const a = (await t.cmd('studio.placePart', { typeId: part, storeyId: storey, at: [1.5, 5.8] })).id;
+      const b = (await t.cmd('studio.placePart', { typeId: part, storeyId: storey, at: [3.5, 5.8], values: { W: 1.6 } })).id;
+      const height = async () => (await t.call('doc.query', { name: 'studio.parts', args: {} })).parts.find((p) => p.id === part)?.def.params.find((p) => p.key === 'H')?.default;
+      await t.ui({ view: '3d', selection: a, selected: [a], keyPlan: false });
+      await t.wait(1500);
+      // Edit part, in the placed desk's Properties: the Parts editor window opens on it.
+      const edit = page.locator('[data-field=edit-part-window]').first();
+      await edit.waitFor({ timeout: 15_000 });
+      const [win] = await Promise.all([page.context().waitForEvent('page', { timeout: 30_000 }), edit.click()]);
+      await win.setViewportSize(page.viewportSize());
+      await win.waitForLoadState();
+      if (lang !== 'en') await win.evaluate(async (l) => (await import('/src/i18n/index.ts')).setLang(l), lang);
+      const bar = win.locator('[data-testid=parts-editor-bar]');
+      await bar.waitFor({ timeout: 90_000 });
+      await win.locator('[data-testid=part-tree]').waitFor({ timeout: 30_000 });
+      // It holds only the part: none of the project's walls, one desk at the origin.
+      const inWindow = () => win.evaluate(async () => [...(await import('/src/engine/session.ts')).useSession.getState().nodes.values()].map((n) => ({ id: n.id, type: n.type, op: n.props.operation })));
+      const held = await inWindow();
+      t.expect(!held.some((n) => n.type === 'IfcWall'), 'the window holds none of the project\'s walls');
+      t.expect(held.filter((n) => n.op === 'part').length === 1, 'the window holds one placed desk');
+      t.expect(!held.some((n) => n.id === a || n.id === b), 'the window\'s desk is not one of the project\'s');
+      // Nothing selected, so the picture shows the part without its gizmo.
+      await win.evaluate(async () => (await import('/src/app/store.ts')).useUi.setState({ selection: null, selected: [] }));
+      await win.waitForTimeout(2000);
+      await t.shot('parts-window', { page: win });
+      // The height changed in the window: the project does not change.
+      const doc = await win.evaluate(async () => (await import('/src/engine/session.ts')).engine.call('part.list'));
+      const typeIn = doc.documents[0].typeId;
+      const setHeight = (h) => win.evaluate(async ([id, h]) => (await import('/src/engine/session.ts')).execute('studio.updatePartParam', { partId: id, key: 'H', changes: { default: h } }), [typeIn, h]);
+      await setHeight(0.9);
+      await t.wait(800);
+      t.expect((await height()) === 0.75, 'the project\'s desk is unchanged while the window edits its copy');
+      await win.locator('[data-field=part-window-state]').waitFor({ timeout: 10_000 });
+      // Save to library, then Load into project: both desks follow, with the ids they had.
+      await win.locator('[data-field=part-save-library]').click();
+      await win.waitForTimeout(800);
+      await win.locator('[data-field=part-load]').click();
+      await t.until(async () => (await height()) === 0.9, 'Load into project puts the new height into the project\'s desk');
+      const nodes = await t.nodes();
+      t.expect(nodes.some((n) => n.id === a) && nodes.some((n) => n.id === b), 'both placed desks kept their ids');
+      await t.ui({ view: '3d', selection: null, selected: [] });
+      await t.wait(1500);
+      await t.fit();
+      await t.shot('parts-window-loaded', { of: '[data-testid=view3d]', pad: 0 });
+      // The project's copy changed meanwhile (edited in place): Load asks.
+      await t.cmd('studio.updatePartParam', { partId: part, key: 'H', changes: { default: 0.8 } });
+      await setHeight(1.0);
+      await win.waitForTimeout(600);
+      await win.locator('[data-field=part-load]').click();
+      const conflict = win.locator('[data-dialog=part-conflict]');
+      await conflict.waitFor({ timeout: 15_000 });
+      await win.waitForTimeout(600);
+      await t.shot('parts-window-conflict', { page: win, of: '[data-dialog=part-conflict]', pad: 12 });
+      await conflict.locator('[data-field=part-conflict-overwrite]').click();
+      await t.until(async () => (await height()) === 1.0, 'Overwrite puts the window\'s desk into the project');
+      // Close: the window goes, the part document with it.
+      await win.locator('[data-field=part-window-close]').click();
+      await t.until(async () => win.isClosed(), 'Close closes the Parts editor window');
+      t.expect((await t.call('part.list')).documents.length === 0, 'the part document is closed');
+    },
+  },
+  {
     // Cutter bodies (decision 1233, docs/plan-cutter-bodies.md): Library → From the libraries → Lapin's cabinet parts; the kit Cabinet with
     // adjustable shelf placed with a click in plan (the carcass with its shelf inserted, one step); the pin holes drilled into both sides in 3D;
     // the carcass made taller with thicker panels, the holes following; the shelf's Cutter section in Properties.

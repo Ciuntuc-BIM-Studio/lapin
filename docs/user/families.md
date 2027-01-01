@@ -6,7 +6,7 @@ summary: Families are parts now — objects of your own with parameters, a table
 
 ## Families are parts now
 
-What used to be a **family** is a **part**. A project saved with families opens them as parts with the same names, values and ids, and the objects placed from them stay where they were. Each corner that was a formula of the parameters is a sketch of the part's own, with its dimensions as constraints, so a part is edited in place in the **Parts editor**: select an object of it and press **Tab** (see the [Parts](studio-parts.md) page). Older **`.lapinfamily`** files are still read and come in as parts.
+What used to be a **family** is a **part**. A project saved with families opens them as parts with the same names, values and ids, and the objects placed from them stay where they were. Each corner that was a formula of the parameters is a sketch of the part's own, with its dimensions as constraints, so a part is edited in the **Parts editor**: select an object of it and press **Edit part** for the editor's window, or **Tab** to edit it in place (see the [Parts](studio-parts.md) page). Older **`.lapinfamily`** files are still read and come in as parts.
 
 A part is an object you define once and place as many times as you need. It has **parameters** (a width, a height, a yes/no for a shelf) and **bodies**, each a closed sketch pushed to a depth, and it may also hold **elements** such as walls or furniture (see Parts). Each object placed keeps its own values and follows the part when you change it. A part belongs to the project; to use it in other projects, keep it in a library (below).
 
@@ -18,7 +18,8 @@ A part is an object you define once and place as many times as you need. It has 
 
 - **New** starts a box with the parameters W, H and D, ready to edit.
 - **Name**: type a new one and press Enter. **IFC class** is what the object is exported as: Building element proxy (the default), Furnishing element, Column, Beam, Member, Plate, Slab, Wall, Flow terminal and others. The rest of the definition is kept.
-- **Open in Parts editor** closes the dialog, turns to 3D and opens the part in the Parts editor, where its sketches, bodies, steps, parameters and elements are edited. When the part has no object yet, it is edited on a temporary object that goes when the editor closes; nothing is left in the model.
+- **Edit part** opens the part in the Parts editor window, apart from the project; **Load into project** there puts it back (see *The Parts editor window* on the Parts page).
+- **Edit in place** closes the dialog, turns to 3D and opens the part in the Parts editor in the project's view, where its sketches, bodies, steps, parameters and elements are edited. When the part has no object yet, it is edited on a temporary object that goes when the editor closes; nothing is left in the model.
 - **Place on a plan**, **Export…**, **Keep on this computer** and **Delete** are below; delete is refused while objects of the part stand in the project.
 - **Import…** reads a `.lapinpart` or an older `.lapinfamily` file through the import preview.
 
@@ -36,7 +37,7 @@ An object is moved, turned, mirrored, copied and deleted like any element. It is
 
 ## An object's properties
 
-Select an object to see its **Part** section in the properties. It shows the part and its IFC class, and **Parts…** opens the manager on it; the **Parts editor** button below (or **Tab**) opens the editor. Under it, the **Parameters** section lists only the parameters the part **publishes**: an instance parameter is a field for this object (an empty field is the part's value; type a value to give this object its own, clear it to go back), a type parameter is read-only, a derived one shows its formula. With several objects of a part selected, a value is set on all of them. A part with sizes has a **Size** select there, and in the bar while placing. See [Parts](studio-parts.md) for setting the parameters up. Under it, **Rotation**, **Height above the storey** and **Mirrored** are the object's own fields.
+Select an object to see its **Part** section in the properties. It shows the part and its IFC class, and **Parts…** opens the manager on it; **Edit part** below opens the editor's window, and **Edit in place** (or **Tab**) the editor in the project's view. Under it, the **Parameters** section lists only the parameters the part **publishes**: an instance parameter is a field for this object (an empty field is the part's value; type a value to give this object its own, clear it to go back), a type parameter is read-only, a derived one shows its formula. With several objects of a part selected, a value is set on all of them. A part with sizes has a **Size** select there, and in the bar while placing. See [Parts](studio-parts.md) for setting the parameters up. Under it, **Rotation**, **Height above the storey** and **Mirrored** are the object's own fields.
 
 ![An object's properties: its own width, the shelf switched off, the part's values in grey](shots/part-properties.webp)
 
@@ -46,7 +47,7 @@ A part cannot be deleted while objects of it stand in the project: delete the ob
 
 ## Make part from sketch
 
-Draw closed outlines on a plan, a section or an elevation with the Draft tools (closed polylines, rectangles and circles), select them and choose **Make part from sketch…**, in the **Part** group of the Draft tab or with a right-click. The dialog asks the **name**, the **depth** and the **IFC class**. A plan's outlines lie flat and a section's or an elevation's stand. With **Width, height and depth as parameters** on, the part has the parameters `W`, `H` and `D`, and the outline's right and top corners follow `W` and `H`, so it stretches. The drafting stays where it was. The new part is chosen in the manager; **Open in Parts editor** opens its sketch, drawn from your outline and constrained.
+Draw closed outlines on a plan, a section or an elevation with the Draft tools (closed polylines, rectangles and circles), select them and choose **Make part from sketch…**, in the **Part** group of the Draft tab or with a right-click. The dialog asks the **name**, the **depth** and the **IFC class**. A plan's outlines lie flat and a section's or an elevation's stand. With **Width, height and depth as parameters** on, the part has the parameters `W`, `H` and `D`, and the outline's right and top corners follow `W` and `H`, so it stretches. The drafting stays where it was. The new part is chosen in the manager; **Edit in place** opens its sketch, drawn from your outline and constrained.
 
 ![Make part from sketch: its name, depth and IFC class](shots/part-from-sketch.webp)
 

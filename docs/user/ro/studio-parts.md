@@ -16,7 +16,7 @@ O **piesă** este un obiect Studio cu o definiție în spate: schițe, corpurile
 
 O placă cu o fantă și o gaură, a cărei lungime de fantă este un parametru.
 
-1. **Pornește.** În browserul proiectului deschide **Bibliotecă**, alege **Piese** și apasă **Piesă nouă**. Se deschide Editorul de piese pe piesa nouă. Piesa pornește ca o cutie cu parametrii **W** (lățime), **D** (adâncime) și **H** (înălțime); cutia este corpul ei director, o referință albastră din care faci panouri (vezi [Panouri dintr-un corp director](#panouri-dintr-un-corp-director)). Nu se pune nimic în modelul tău: piesa se editează pe un obiect temporar, care dispare când termini.
+1. **Pornește.** În browserul proiectului deschide **Bibliotecă**, alege **Piese** și apasă **Piesă nouă**. Se deschide Editorul de piese pe piesa nouă, pe loc. Piesa pornește ca o cutie cu parametrii **W** (lățime), **D** (adâncime) și **H** (înălțime); cutia este corpul ei director, o referință albastră din care faci panouri (vezi [Panouri dintr-un corp director](#panouri-dintr-un-corp-director)). Nu se pune nimic în modelul tău: piesa se editează pe un obiect temporar, care dispare când termini.
 
    ![Editorul de piese pe o piesă nouă: navigatorul în stânga, Parametri în dreapta, uneltele deasupra vederii](shots/parts-editor-empty.webp)
 
@@ -124,7 +124,12 @@ Un bec, un glob, o coroniță: **Sferă** și **Tor** din uneltele editorului ad
 
 ## Editorul de piese
 
-Selectează în 3D un solid Studio sau o piesă plasată și fă una dintre acestea: apasă **Tab**, dă **dublu clic** pe ea sau folosește **Editorul de piese** din **Studio → Piese** ori din Proprietățile ei. **Piesă nouă** și **Deschide în editorul de piese** din Bibliotecă îl deschid și ele, fără niciun obiect ales.
+O piesă se editează în două feluri:
+
+- **Editează piesa** o deschide în **fereastra Editorului de piese**, separat de proiect (secțiunea următoare). E în **Studio → Piese**, în Proprietățile unei piese plasate, pe cartela piesei din Bibliotecă și în dialogul Piese.
+- **Editare pe loc** o editează aici, în vizualizarea proiectului, cu modelul în jur. Selectează în 3D un solid Studio sau o piesă plasată și apasă **Tab**, dă **dublu clic** pe ea sau folosește **Editare pe loc** din **Studio → Piese** ori din Proprietățile ei. **Piesă nouă** din Bibliotecă deschide o piesă nouă în acest fel, fără niciun obiect ales.
+
+Editorul e același în ambele, cu aceleași unelte; diferă unde ajung modificările. Pe loc, fiecare modificare intră direct în proiect. În fereastră, proiectul nu se schimbă până nu apeși **Încarcă în proiect**.
 
 ![O masă în model, selectată](shots/studio-part-model.webp)
 
@@ -135,6 +140,26 @@ Selectează în 3D un solid Studio sau o piesă plasată și fă una dintre aces
 - **Bara** de deasupra vederii 3D are numele piesei (îl redenumești acolo), **Arată modelul**, **Salvează în bibliotecă** și **Termină piesa**, iar dedesubt uneltele.
 
 Restul modelului se estompează și nu poate fi selectat, dar te poți prinde de el; **Arată modelul** îl oprește de tot (pornește oprit pentru o piesă deschisă din Bibliotecă). Fiecare modificare e un pas de anulare. Ca să ieși apasă **Termină piesa**, **Tab** sau **Esc**. Tab nu face nimic special cât timp un câmp de text are focusul, cât timp e deschis un dialog sau cât timp rulează o unealtă.
+
+### Fereastra Editorului de piese
+
+**Editează piesa** deschide piesa într-o fereastră proprie (în browser, un tab propriu). Fereastra ține doar piesa: un obiect al ei în origine, pe un nivel numit **Ref. Level**, cu valorile obiectului din care ai deschis-o. Pereții, camerele și celelalte obiecte ale tale nu sunt acolo, iar nimic din ce faci în fereastră nu ajunge în proiect până nu încarci piesa. Fereastra are propria anulare, așa că o anulare acolo nu anulează niciodată munca din proiect, și propria recuperare: dacă aplicația se oprește, modificările neîncărcate ale piesei se păstrează.
+
+![Fereastra Editorului de piese: piesa singură, navigatorul în stânga, Parametri în dreapta, Încarcă în proiect în bară](shots/parts-window.webp)
+
+Bara de deasupra vederii spune dacă piesa are **Modificări neîncărcate în proiect**. Butoanele ei:
+
+- **Încarcă în proiect** pune piesa în proiect: fiecare obiect plasat al ei urmează și își păstrează id-ul, într-un singur pas de anulare al proiectului. Fereastra rămâne deschisă pentru alte modificări.
+- **Salvează în bibliotecă** păstrează piesa pe acest calculator ca fișier `.lapinpart`, pe care **Biblioteca** îl oferă în fiecare proiect. Nu schimbă proiectul.
+- **Închide** închide fereastra. Dacă piesa are modificări nici încărcate, nici salvate, întreabă înainte.
+
+![Înapoi în proiect după Încarcă în proiect: ambele birouri au noua înălțime](shots/parts-window-loaded.webp)
+
+Dacă piesa a fost schimbată între timp în proiect (editată pe loc sau încărcată din altă fereastră), **Încarcă în proiect** întreabă ce să facă: **Suprascrie** piesa din proiect cu aceasta, **Încarcă ca piesă nouă** (piesa din proiect rămâne cum e, iar aceasta intră lângă ea sub un nume liber) sau **Renunță**. Dacă piesa a fost ștearsă din proiect, oferă s-o încarce ca piesă nouă.
+
+![Încarcă în proiect, când piesa din proiect a fost schimbată între timp: Suprascrie, Încarcă ca piesă nouă sau Renunță](shots/parts-window-conflict.webp)
+
+Deschiderea unei piese care are deja o fereastră aduce acea fereastră în față. Fereastra cere aplicația desktop sau un browser cu motorul pornit pe calculatorul tău; în ediția web și pentru un invitat al unei sesiuni partajate, **Editează piesa** deschide piesa pe loc.
 
 ### Uneltele
 
@@ -195,7 +220,7 @@ O **mărime** este un set cu nume de valori (tipurile de familie din Revit, rân
 
 ## În model: parametrii publicați
 
-În model, Proprietățile unei piese plasate arată **doar parametrii ei publicați**. Un parametru de instanță e un câmp de editat pentru acest obiect (un câmp gol e valoarea piesei); unul de tip e doar de citit, cu insigna *type*; unul derivat e doar de citit, cu insigna *formula* și formula la trecerea cursorului. **Editorul de piese (Tab)**, în secțiunea **Piesă** din capul Proprietăților, intră în editor, unde se pregătește restul. Cu mai multe obiecte ale unei piese selectate, o valoare se setează pe toate. Dacă piesa are mărimi, un selector **Mărime** de acolo o alege pentru obiect.
+În model, Proprietățile unei piese plasate arată **doar parametrii ei publicați**. Un parametru de instanță e un câmp de editat pentru acest obiect (un câmp gol e valoarea piesei); unul de tip e doar de citit, cu insigna *type*; unul derivat e doar de citit, cu insigna *formula* și formula la trecerea cursorului. **Editează piesa** și **Editare pe loc (Tab)**, în secțiunea **Piesă** din capul Proprietăților, intră în editor, unde se pregătește restul. Cu mai multe obiecte ale unei piese selectate, o valoare se setează pe toate. Dacă piesa are mărimi, un selector **Mărime** de acolo o alege pentru obiect.
 
 ## Valorile piesei în extrase, filtre și deviz
 
@@ -210,7 +235,7 @@ Fila **Bibliotecă** a browserului (se numea Catalog) listează piesele sub chip
 ![Piesele din Bibliotecă: piesele proiectului ca cartele](shots/parts-library.webp)
 
 - **Piesă nouă** face una și o deschide în Editorul de piese.
-- Pe o cartelă: **Plasează** (și un clic pe cartelă) o pune în mână ca s-o plasezi, **Deschide în editorul de piese** o editează, **Duplică** face o copie de schimbat, iar **Salvează în bibliotecă** o păstrează pe acest calculator ca fișier `.lapinpart`. **Șterge** scoate piesa din proiect; o piesă folosită (obiecte din ea sau un tip de aparat desenat cu ea) cere o altă piesă care să-i ia locul, iar obiectele ei își păstrează id-urile. **Curăță nefolosite**, lângă **Piesă nouă**, șterge dintr-odată fiecare piesă pe care nu o folosește nimic. Fiecare e un singur pas de anulare.
+- Pe o cartelă: **Plasează** (și un clic pe cartelă) o pune în mână ca s-o plasezi, **Editează piesa** o editează în fereastra Editorului de piese, **Duplică** face o copie de schimbat, iar **Salvează în bibliotecă** o păstrează pe acest calculator ca fișier `.lapinpart`. **Șterge** scoate piesa din proiect; o piesă folosită (obiecte din ea sau un tip de aparat desenat cu ea) cere o altă piesă care să-i ia locul, iar obiectele ei își păstrează id-urile. **Curăță nefolosite**, lângă **Piesă nouă**, șterge dintr-odată fiecare piesă pe care nu o folosește nimic. Fiecare e un singur pas de anulare.
 - Sub **Din biblioteci**, piesele păstrate (și cele din folderele firmei și din extensii) au aceeași imagine și un buton **Plasează**: piesa e adăugată în proiect și pusă imediat în mână.
 
 O piesă pe care n-a plasat-o nimeni se editează pe un **obiect temporar**, care dispare când se închide editorul; piesa rămâne.
@@ -320,7 +345,7 @@ O piesă poate ține **elemente native**: pereți, planșee, mobilier, echipamen
 
 ![O bancă cu un perete în spate, al doilea obiect rotit și mai lat](shots/part-members-3d.webp)
 
-**Editarea.** Deschide editorul de piese (**Tab**) și elementele pot fi alese și editate acolo, cu orice comandă: schimbi grosimea peretelui, îl muți, îi dai un tip. Schimbarea se scrie înapoi în piesă și ajunge în fiecare piesă plasată. În afara editorului, un clic pe un element al unei piese alege piesa; proprietățile lui spun ce piesă îl ține, cu **Editează piesa**.
+**Editarea.** Deschide editorul de piese (**Editează piesa** sau, pe loc, **Tab**) și elementele pot fi alese și editate acolo, cu orice comandă: schimbi grosimea peretelui, îl muți, îi dai un tip. Schimbarea se scrie înapoi în piesă și ajunge în fiecare piesă plasată. În afara editorului, un clic pe un element al unei piese alege piesa; proprietățile lui spun ce piesă îl ține, cu **Editează piesa**.
 
 **Elementele în navigator.** Navigatorul are o secțiune **Elemente** care listează fiecare element cu clasa lui. **Selectează** îl alege, iar **Eliberează** îl lasă liber: rămâne în acest obiect ca element obișnuit și dispare din celelalte obiecte.
 
