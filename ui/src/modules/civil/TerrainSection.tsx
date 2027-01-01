@@ -8,18 +8,51 @@ import { SURVEY, downloadLandXml, pickText } from './survey';
 import { notify, useUi } from '../../app/store';
 import { redrawGrips, setPicked, useTerrainEdit } from './prefs';
 import { MAX_POINT_GRIPS, outlinePointIndices, terrainControls, type PointGripMode } from './pointGrips';
-import { formatLength, levelUnit, parseLevel } from '../../engine/unitsStore';
+import { formatLength, levelUnit, parseLength, parseLevel, unitLabel } from '../../engine/unitsStore';
 import { VIEW_LEVEL_MODES, spotDatumChoice, spotDatumPatch } from '../../shell/levelDatum';
 import { SetbacksSection } from './SetbacksSection';
 import { activate } from '../../platform/modules';
 import { breakline } from './breakline';
 import { SimplifyRow, SpotLevelList } from './spotLevels';
+import { BAND, baseOf, canLieOver, surveysOver, terrainsBut } from './surveyOver';
 
 interface Legend { kind: string; area: number; bands: { key: string; label: string; color: string; area: number }[] }
 
 const KINDS: [string, string][] = [['none', 'none'], ['slope', 'slopes'], ['cutfill', 'cut and fill'], ['elevation', 'elevations']];
 const GRIP_MODES: [PointGripMode, string][] = [['all', 'all points'], ['cage', 'controls only'], ['pick', 'choose controls']];
 const GRID_STEPS: [number, string][]= [[0, 'off'], [2, '2 m'], [5, '5 m'], [10, '10 m']];
+
+/** The older terrain a survey takes the place of where it lies on it (issue #293), its blend band, and the surveys over this one. */
+function SurveyOverRows({ node }: { node: NodeDto }) {
+  const nodes = useSession((s) => s.nodes);
+  const others = terrainsBut(nodes.values(), node.id);
+  const base = baseOf(node, others);
+  const band = typeof node.props.surveyBand === 'number' ? node.props.surveyBand : BAND.usual;
+  const [text, setText] = useState(formatLength(band));
+  useEffect(() => setText(formatLength(band)), [band, node.id]);
+  if (others.length === 0) return null;
+  const over = surveysOver(node, others);
+  const put = (args: { over?: string[]; band?: number }) => void execute('civil.surveyOver', { id: node.id, ...args });
+  const setBand = () => {
+    const m = parseLength(text);
+    if (m === null || m < BAND.min || m > BAND.max) { notify('The blend band is between 0.5 and 500 m wide.'); setText(formatLength(band)); return; }
+    if (Math.abs(m - band) > 1e-9) put({ band: m });
+  };
+  return <>
+    <dt title="A better survey of the same ground: it takes an older terrain's place where it lies on it, and the older one stays whole under it">Wins over</dt>
+    <dd data-testid="terrain-survey-over">
+      <select value={base?.id ?? ''} disabled={!node.editable} aria-label="Wins over" onChange={(e) => put({ over: e.target.value ? [e.target.value] : [] })}>
+        <option value="">none</option>
+        {canLieOver(node, others).map((t) => <option key={t.id} value={t.id} data-no-i18n>{t.name}</option>)}
+      </select>
+      {base && <div className="row small" title="How far outside the survey the older ground bends to meet it">
+        <span>Blend band</span> <input type="text" value={text} disabled={!node.editable} style={{ width: '5.5em', flex: 'none' }} aria-label="Blend band"
+          onChange={(e) => setText(e.target.value)} onBlur={setBand} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} /> <span data-no-i18n>{unitLabel()}</span>
+      </div>}
+    </dd>
+    {over.length > 0 && <><dt>Surveys over it</dt><dd data-testid="terrain-surveys" data-no-i18n>{over.map((s) => s.name).join(', ')}</dd></>}
+  </>;
+}
 
 export function TerrainSection({ node }: { node: NodeDto }) {
   const count = Array.isArray(node.props.points) ? node.props.points.length : 0;
@@ -84,6 +117,7 @@ export function TerrainSection({ node }: { node: NodeDto }) {
             {controls > 0 && <>{' · '}<button type="button" className="link small" onClick={() => void execute('civil.setTerrainControls', { id: node.id, clear: true })}>clear</button></>}
           </div>}
         </dd>
+        <SurveyOverRows node={node} />
         <dt>Platforms, ditches, paths</dt><dd>{pads}</dd>
         <dt>Brush strokes</dt>
         <dd>{strokes}{strokes > 0 && <> <button type="button" className="link small" onClick={() => void execute('civil.clearSculpt', { id: node.id, last: true })}>undo last</button> · <button type="button" className="link small" onClick={() => void execute('civil.clearSculpt', { id: node.id })}>clear</button></>}</dd>
