@@ -18,6 +18,8 @@
 //     --shot f.png   a picture of the view after the run (--back k: the camera k times as far first), and the sun's cascades
 //     --pan s        panned with the mouse (right button) for s seconds, sampled every 10 s; --pan-heap s0: allocations from s0, 20 s;
 //                    --cpu k: the page's processor k times slower meanwhile; PERF_RENDERS=1: the components drawn again, counted
+//   PERF_WIRE=1: what the engine sent, by the method it answered or the event it sent, and the first 60 messages in order
+//                    (decision 5325: the model sent twice, as the open's diff and as a snapshot asked after it, showed here)
 //     --zoom         the camera moved in and out on every turn instead of round (the sun's shadows fitted again each frame)
 //   LAPIN_SHADOWS=auto|single|cascades|sharp: the sun's shadows in the medium and realistic displays (localStorage
 //   lapin.render3d.live, decision 1450); unset: the setting (Automatic). A shader that does not compile is reported.
@@ -121,6 +123,8 @@ page.on('dialog', (d) => void d.accept());
 if (process.env.PERF_CONSOLE) page.on('response', (r) => { if (r.status() >= 400) console.log(`console response ${r.status()}: ${r.url().slice(0, 200)}`); });
 page.on('console', (m) => { if (m.text().startsWith('▸')) console.log(m.text()); if (process.env.PERF_CONSOLE && (m.type() === 'warning' || m.type() === 'error')) console.log('console ' + m.type() + ': ' + m.text().slice(0, 300)); if (/Shader Error|Program Info Log|VALIDATE_STATUS/.test(m.text())) errors.push(m.text().slice(0, 400)); });
 if (process.env.PERF_UPLOADS) await page.addInitScript(() => { window.__traceUploads = true; });
+// PERF_WIRE=1: the bytes the engine sends, by the method answered or the event sent (window.__wireBy), printed at the end.
+if (process.env.PERF_WIRE) await page.addInitScript(() => { window.__traceWire = true; });
 // PERF_RENDERS=1: the components React drew again while panning (--pan), counted by name (a stand-in for React's devtools hook).
 if (process.env.PERF_RENDERS) await page.addInitScript(() => {
   const counts = (window.__renders = new Map());
@@ -187,7 +191,27 @@ await page.addInitScript(([merge, lod, mergeWorker, display, mergeTransparent, d
   window.__wsBytes = 0;
   const WS = window.WebSocket;
   window.WebSocket = class extends WS {
-    constructor(...a) { super(...a); this.addEventListener('message', (e) => { const d = e.data; window.__wsBytes += typeof d === 'string' ? d.length : d.byteLength ?? d.size ?? 0; }); }
+    constructor(...a) {
+      super(...a);
+      const methods = new Map();
+      const by = (window.__wireBy ??= new Map());
+      this.addEventListener('message', (e) => {
+        const d = e.data;
+        const n = typeof d === 'string' ? d.length : d.byteLength ?? d.size ?? 0;
+        window.__wsBytes += n;
+        if (!window.__traceWire) return;
+        let head = null;
+        try {
+          if (typeof d === 'string') head = JSON.parse(d);
+          else { const len = new DataView(d).getUint32(4, true); head = JSON.parse(new TextDecoder().decode(new Uint8Array(d, 8, len))); }
+        } catch { /* not a frame */ }
+        const k = head?.event ? `event ${head.event}` : head && typeof head.id === 'number' ? (methods.get(head.id) ?? 'answer ?') : '?';
+        const o = by.get(k) ?? { n: 0, bytes: 0 };
+        o.n++; o.bytes += n; by.set(k, o);
+        (window.__wireLog ??= []).push(`${Math.round(performance.now())} ← ${k} ${n}`);
+      });
+      if (window.__traceWire) { const send = this.send.bind(this); this.send = (t) => { try { const m = JSON.parse(String(t)); if (typeof m.id === 'number') methods.set(m.id, m.method); (window.__wireLog ??= []).push(`${Math.round(performance.now())} → ${m.method}`); } catch { /* binary */ } return send(t); }; }
+    }
   };
   // PERF_UPLOADS=1: who uploads buffers while turning (each bufferData's callers, counted; window.__uploads).
   if (window.__traceUploads) {
@@ -372,6 +396,8 @@ const first = await turn(frames);
 if (process.env.PERF_UPLOADS) console.log('▸ left while turning:\n' + (await ev(() => [...window.__leftBy].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => `  ${v}  ${k}`).join('\n'))));
 if (process.env.PERF_UPLOADS) console.log('▸ uploads while turning:\n' + (await ev(() => [...window.__uploads].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `  ${v}  ${k}`).join('\n'))));
 const wsMB = +((await ev(() => window.__wsBytes)) / 2 ** 20).toFixed(1);
+if (process.env.PERF_WIRE) console.log((await ev(() => (window.__wireLog ?? []).slice(0, 60).join('\n'))));
+if (process.env.PERF_WIRE) console.log('▸ sent by the engine, by method:\n' + (await ev(() => [...(window.__wireBy ?? new Map())].sort((a, b) => b[1].bytes - a[1].bytes).slice(0, 25).map(([k, v]) => `  ${(v.bytes / 2 ** 20).toFixed(2).padStart(8)} MB  ${String(v.n).padStart(6)}×  ${k}`).join('\n'))));
 const result = { openMs, wsMB, gpu: gl.renderer, merge, instance, lod, mergeWorker, display, style, dynRes, movingFx, shadows, zoom, unmerged, size: [pageW, pageH, dpr], mergeTime, turning: summary(first), memory: [] };
 console.log(`▸ turning: ${JSON.stringify(result.turning)}`);
 // The other displays (--displays), each in the same page: the profile switched, the merge left to settle, turned again.

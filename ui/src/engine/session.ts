@@ -403,8 +403,13 @@ async function resync(attempt = 0): Promise<void> {
       try { await engine.call('session.bind', { document }); }
       catch (e) { useSession.setState({ engineProblem: e instanceof Error ? e.message : String(e) }); return; }
     }
-    const info = await engine.call<SessionInfo>('session.info');
-    const snapshot = await engine.call<Diff>('doc.snapshot', {}, { timeoutMs: LONG_TIMEOUT_MS });
+    // Both asked at once (decision 5325): asked one after the other, a project opened while the description (0.6 MB) was on its way
+    // reached the engine's queue before the snapshot, and the whole model came twice, as the open's diff and as the snapshot
+    // (98 MB instead of 49 MB for the scale guard's tower). Asked together, the snapshot is the model as it was when connecting.
+    const [info, snapshot] = await Promise.all([
+      engine.call<SessionInfo>('session.info'),
+      engine.call<Diff>('doc.snapshot', {}, { timeoutMs: LONG_TIMEOUT_MS }),
+    ]);
     useSession.setState({ info });
     setLibraryApp(info.engineVersion ?? null);
     applyDiff(snapshot);

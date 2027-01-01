@@ -23,11 +23,11 @@ describe('building summary', () => {
   it('is translated in every language', async () => {
     const phrases = ['Building summary', 'Coverage reads', 'Not usable by function', 'The height goes to', 'Usable', 'by its function',
       'Building summary schedule', 'Reference ground level', 'Coverage ratio', 'Usable floor area'];
-    for (const { id } of LANGUAGES) {
-      if (id === 'en') continue;
-      await loadLanguage(id);
-      for (const p of phrases) expect(translate(p, id), `${id}: ${p}`).toBeTruthy();
-    }
+    // Every language loaded at once, then each checked: loading them one after the other took about 20 s on a loaded machine,
+    // past the usual 5 s (the same phrases checked in every language as before; decision 5325).
+    const langs = LANGUAGES.map((l) => l.id).filter((id) => id !== 'en');
+    await Promise.all(langs.map((id) => loadLanguage(id)));
+    for (const id of langs) for (const p of phrases) expect(translate(p, id), `${id}: ${p}`).toBeTruthy();
     expect(translate('Building summary', 'ro')).toBe('Sinteza clădirii');
-  });
+  }, 120_000);
 });
