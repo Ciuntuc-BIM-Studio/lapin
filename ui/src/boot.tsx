@@ -55,7 +55,8 @@ if (!secondary && !isGuest()) startAutosave();
 // How many steps undo keeps, from the preferences (decision 3872); this computer's engine only.
 if (!secondary && !isGuest()) startUndoLimit();
 // On a Mac the menus go to the system's menu bar, unless the preferences say otherwise (decision 3945).
-if (!secondary) startNativeMenu();
+// A Parts editor window makes it too when it comes forward, so its Cmd+Z and Cmd+S are the part's (native_menu.rs).
+if (!detached) startNativeMenu();
 // The views' shared state (storey, selection, tool…) is the project's windows'; the part window's model is another.
 if (!partWindow) void syncWindows();
 // The interface in the language chosen (English, Romanian, Spanish, German, French, Danish, Italian, Polish, Portuguese, Lao,

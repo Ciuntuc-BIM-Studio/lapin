@@ -77,7 +77,7 @@ export function nativeMenuFailed(e: unknown): void {
 
 let started = false;
 
-/** Starts keeping the menu bar (the main window of the macOS desktop app only). */
+/** Starts keeping the menu bar (the project's window and the Parts editor windows of the macOS desktop app). */
 export function startNativeMenu(): void {
   if (started || !macDesktop()) return;
   started = true;
@@ -88,6 +88,9 @@ export function startNativeMenu(): void {
 
   const apply = async () => {
     timer = null;
+    // The menu bar is the window in front's (the project's, or a Parts editor window: its clicks go to the window that made it
+    // last, desktop/src-tauri/src/native_menu.rs): a window behind never makes it, and makes it again when it comes forward.
+    if (!document.hasFocus()) return;
     invoke ??= (await import('@tauri-apps/api/core')).invoke as Invoke;
     try {
       if (!usePrefs.getState().nativeMenu) {
@@ -107,6 +110,7 @@ export function startNativeMenu(): void {
   };
   const later = () => { if (!timer) timer = setTimeout(() => void apply(), 150); };
 
+  window.addEventListener('focus', () => { sent = null; later(); });
   for (const store of [useSession, useUi, usePrefs, useInterface, useLayoutStyle, useClassicMenus, useKeymap, useLang, useExtraTools, useReplies, useSafeMode, useShare]) {
     (store as unknown as { subscribe: (f: () => void) => unknown }).subscribe(later);
   }

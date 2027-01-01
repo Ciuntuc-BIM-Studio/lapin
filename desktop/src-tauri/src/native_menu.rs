@@ -165,9 +165,23 @@ mod mac {
     }
 }
 
-/// Makes the menu bar from the interface's description (null: Tauri's default menu again). Not macOS: nothing.
+/// The window whose interface made the menu bar last: its clicks go there. The project's window makes it, and so does a Parts
+/// editor window (`part-*`, docs/plan-parts-editor-window.md §4.1) when it comes forward, so Cmd+Z in a part's window undoes the
+/// part, never the project behind it.
+#[derive(Default)]
+pub struct MenuOwner(pub std::sync::Mutex<Option<String>>);
+
+impl MenuOwner {
+    /// The label of the window a click goes to: the last one to make the menu bar, else the main window.
+    pub fn label(&self, fallback: &str) -> String {
+        self.0.lock().ok().and_then(|o| o.clone()).unwrap_or_else(|| fallback.to_string())
+    }
+}
+
+/// Makes the menu bar from the interface's description (null: Tauri's default menu again), for the window that sends it. Not macOS: nothing.
 #[tauri::command]
-pub fn set_native_menu(app: tauri::AppHandle, spec: Option<NativeMenuSpec>) -> Result<(), String> {
+pub fn set_native_menu(app: tauri::AppHandle, window: tauri::Window, owner: tauri::State<'_, std::sync::Arc<MenuOwner>>, spec: Option<NativeMenuSpec>) -> Result<(), String> {
+    if let Ok(mut o) = owner.0.lock() { *o = Some(window.label().to_string()); }
     #[cfg(target_os = "macos")]
     return mac::set(&app, spec);
     #[cfg(not(target_os = "macos"))]

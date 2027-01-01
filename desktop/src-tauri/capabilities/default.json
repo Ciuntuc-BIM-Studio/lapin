@@ -13,6 +13,7 @@
     "core:window:allow-close",
     "core:window:allow-set-title",
     "core:window:allow-set-focus",
+    "core:window:allow-unminimize",
     "core:webview:allow-create-webview-window",
     "core:webview:allow-print",
     "dialog:allow-open",

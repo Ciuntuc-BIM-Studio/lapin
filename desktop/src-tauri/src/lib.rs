@@ -1346,9 +1346,13 @@ pub fn run() {
                 .build(),
         )
         // The macOS menu bar's clicks go to the interface (native_menu.rs); only the macOS build ever has a menu of its own.
+        // To the window that made the menu bar last (the project's, or a Parts editor window in front: native_menu::MenuOwner).
         .on_menu_event(|app, event| {
-            let _ = app.emit_to(KEPT_WINDOW, "native-menu", event.id().as_ref().to_string());
+            let to = app.state::<Arc<native_menu::MenuOwner>>().label(KEPT_WINDOW);
+            let to = if app.get_webview_window(&to).is_some() { to } else { KEPT_WINDOW.to_string() };
+            let _ = app.emit_to(to.as_str(), "native-menu", event.id().as_ref().to_string());
         })
+        .manage(Arc::new(native_menu::MenuOwner::default()))
         .manage(engine.clone())
         .manage(Arc::new(OllamaCalls::default()))
         .manage(Arc::new(SettingsFile::default()))
