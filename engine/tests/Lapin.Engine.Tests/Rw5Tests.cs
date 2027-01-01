@@ -246,7 +246,6 @@ public class Rw5Tests
     [Theory]
     // WGS 84 / UTM: known. The same zone on another datum, a national grid: named, never taken for WGS 84.
     [InlineData("User Defined: UTM WGS 84 UTM zone 32N", "WGS84/32 CM 9.0N", "EPSG:32632", null, false)]
-    [InlineData("User Defined: RDN2008 UTM zone 32N", "WGS84/32 CM 9.0N", null, "RDN2008 UTM zone 32N", false)]
     [InlineData("User Defined: Monte Mario Italy 1", "--Localization File: None", null, "Monte Mario Italy 1", false)]
     [InlineData("User Defined: GDA2020 UTM zone 55S", "WGS84/55 CM 147.0E", null, "GDA2020 UTM zone 55S", false)]
     [InlineData("--UTM WGS 84 UTM zone 32N", "--Software Version 8", "EPSG:32632", null, false)]
@@ -256,6 +255,11 @@ public class Rw5Tests
     [InlineData("User Defined: ETRS89 / UTM zone 32N", "--Localization File: site.loc", null, "ETRS89 / UTM zone 32N", true)]
     [InlineData("User Defined: ETRF2000 UTM zone 32N", "--Localization File: None", null, "ETRF2000 UTM zone 32N", false)]
     [InlineData("User Defined: ETRS89 / UTM zone 55N", "--Localization File: None", null, "ETRS89 / UTM zone 55N", false)]
+    // Italy's network, RDN2008: its three zones; one of them with another datum's beside it is two systems.
+    [InlineData("User Defined: RDN2008 UTM zone 32N", "WGS84/32 CM 9.0N", "EPSG:7791", null, false)]
+    [InlineData("User Defined: RDN2008 / UTM zone 33N", "--Localization File: None", "EPSG:7792", null, false)]
+    [InlineData("User Defined: RDN2008 / UTM zone 31N", "--Localization File: None", null, "RDN2008 / UTM zone 31N", false)]
+    [InlineData("User Defined: RDN2008 / UTM zone 32N", "Projection: ETRS89 / UTM zone 32N", null, "RDN2008 / UTM zone 32N; ETRS89 / UTM zone 32N", false)]
     // No system named, whatever the instrument: none said.
     [InlineData("User Defined: Local", "--Software Version 8", null, null, false)]
     [InlineData("User Defined: None", "--Scale Point not used", null, null, false)]
@@ -272,6 +276,10 @@ public class Rw5Tests
     [Fact]
     public void Sessions_in_two_systems_give_none()
     {
+        // A comment that is another datum's name, after the points too; a note that only mentions one is a note.
+        var rdn = Job("User Defined: RDN2008 / UTM zone 32N");
+        Assert.Null(Rw5.Read(rdn + "\n--ETRS89\n").Crs);
+        Assert.Equal("EPSG:7791", Rw5.Read(rdn + "\n--checked on the ETRS89 pillar\n").Crs);
         var job = Rw5.Read(Job("User Defined: UTM WGS 84 UTM zone 32N") + "\nUser Defined: UTM WGS 84 UTM zone 33N\n");
         Assert.Null(job.Crs);
         Assert.Contains("33N", job.SystemName);

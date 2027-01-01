@@ -56,6 +56,7 @@ public static class Rw5
     // about it: a GNSS job may be local, a total-station one may hang on control points of a national system.
     static readonly Regex Labelled = new(@"^(?:--)?\s*(?:User Defined|Coordinate System|Projection|Datum)\s*:\s*(.*)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex OtherDatum = new(@"\b(RDN\s*2008|ETR[SF]\s*\d*|ITRF\s*\d*|IGS\s*\d+|ED\s*50|NAD\s*\d+|Monte\s*Mario|Roma\s*(?:19)?40|Gauss|Boaga|Cassini|Bessel|Hayford|Pulkovo|Stereo)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex RdnName = new(@"\bRDN[\s_-]*2008\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex EtrsName = new(@"\bETRS[\s_-]*(?:19)?89\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     static readonly Regex Shot = new(@"^(SS|TR|FD|FR),", RegexOptions.CultureInvariant);
     static readonly Regex Stat = new(@"^--(Nor|Eas|Elv) Avg:\s*[-\d.]+\s+SD:\s*([\d.]+)", RegexOptions.CultureInvariant);
@@ -106,7 +107,9 @@ public static class Rw5
                 var local = label.Success && says.StartsWith("Local", StringComparison.OrdinalIgnoreCase);
                 saysLocal |= local;
                 if (!local && ((label.Success && says.Length > 0 && !None(line))
-                    || zoned.Success || (points.Count == 0 && line.StartsWith("--", StringComparison.Ordinal) && !line.Contains("File:", StringComparison.OrdinalIgnoreCase) && OtherDatum.IsMatch(line))))
+                    || zoned.Success || (points.Count == 0 && line.StartsWith("--", StringComparison.Ordinal) && !line.Contains("File:", StringComparison.OrdinalIgnoreCase) && OtherDatum.IsMatch(line))
+                    // After the first point a comment is a note, unless it is a datum's name and nothing else: a session in another one.
+                    || (line.StartsWith("--", StringComparison.Ordinal) && (Only(EtrsName, says) || Only(RdnName, says)))))
                     if (!systems.Contains(says, StringComparer.OrdinalIgnoreCase)) systems.Add(says);
                 if (points.Count == 0)
                 {
@@ -158,7 +161,7 @@ public static class Rw5
             // Any other record (GPS, G0–G3, LS, BP…) closes nothing: the statistics after a GS still belong to it.
         }
         // A UTM zone on WGS 84, the grid not moved by a localization: a system Lapin knows (EPSG:326zz north, 327zz south).
-        // Every line that names a system must agree: another datum's zone ("RDN2008 / UTM zone 32N") is not WGS 84's.
+        // Every line that names a system must agree: another datum's zone ("GDA2020 / UTM zone 55S") is not WGS 84's.
         string? system = null;
         static string? ZoneOf(string t) => Zone.Match(t) is { Success: true } m ? $"{int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)}{char.ToUpperInvariant(m.Groups[2].Value[0])}" : null;
         // What is left of a line without its zone, "UTM" and "WGS 84" is another name ("GDA2020"): not WGS 84's, whatever it is.
@@ -166,11 +169,11 @@ public static class Rw5
         var oneSystem = !saysLocal && systems.All(OnlyWgs84) && systems.Select(ZoneOf).OfType<string>().Distinct().Count() <= 1;
         if (crs is { } zn && wgs84 && oneSystem && !localized && int.TryParse(zn[..^1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var zone) && zone is >= 1 and <= 60)
             system = $"EPSG:{(zn[^1] == 'N' ? 32600 : 32700) + zone}";
-        // The same zone on ETRS89, every line that names a system saying so: EPSG:25828–25838, over Europe.
-        static bool OnlyEtrs89(string t) => EtrsName.IsMatch(t) && !Regex.Replace(EtrsName.Replace(Zone.Replace(t, " "), " "), @"UTM|User Defined|Coordinate System|Projection|Datum", " ", RegexOptions.IgnoreCase).Any(char.IsLetterOrDigit);
-        if (system == null && crs is { } ez && ez[^1] == 'N' && !localized && !saysLocal && systems.Count > 0 && systems.All(OnlyEtrs89)
-            && systems.Select(ZoneOf).OfType<string>().Distinct().Count() == 1 && int.TryParse(ez[..^1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var euro) && GeoRef.EtrsUtm(25800 + euro))
-            system = $"EPSG:{25800 + euro}";
+        // The same zone on ETRS89, every line that names a system saying so: EPSG:25828–25838, over Europe; or on RDN2008, Italy's:
+        // EPSG:7791–7793. One line on each is two systems, so none.
+        if (system == null && crs is { } ez && ez[^1] == 'N' && !localized && !saysLocal && systems.Count > 0 && (systems.All(t => Only(EtrsName, t)) || systems.All(t => Only(RdnName, t)))
+            && systems.Select(ZoneOf).OfType<string>().Distinct().Count() == 1 && int.TryParse(ez[..^1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var euro))
+            system = systems.All(t => RdnName.IsMatch(t)) ? euro is >= 32 and <= 34 ? $"EPSG:{7759 + euro}" : null : GeoRef.EtrsUtm(25800 + euro) ? $"EPSG:{25800 + euro}" : null;
         var all = order.Select(k => points[k]).ToList();
         // The file's own proof: a grid that is not where its raw GPS positions fall in the system it names is a local one, whatever
         // the header says (a base set on local coordinates). Datums differ by a metre or two at most; the middle difference counts.
@@ -189,6 +192,9 @@ public static class Rw5
             Unreduced = shots.Count(n => !points.ContainsKey(n)),
         };
     }
+
+    /// <summary>Whether a text names a datum and nothing but its zone: a system said, not a word in a note.</summary>
+    static bool Only(Regex datum, string t) => datum.IsMatch(t) && !Regex.Replace(datum.Replace(Zone.Replace(t, " "), " "), @"UTM|User Defined|Coordinate System|Projection|Datum", " ", RegexOptions.IgnoreCase).Any(char.IsLetterOrDigit);
 
     /// <summary>An angle written <c>DD.MMSSsss</c> (45.0900000 is 45° 09′ 00″), in degrees.</summary>
     static double? Dms(string line, string prefix)
