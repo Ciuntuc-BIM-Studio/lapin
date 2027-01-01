@@ -7,7 +7,8 @@ only a parts editor opens, which adds the part to the parts library."
 It builds on the Parts editor as it is (decision 1068, `docs/plan-parts-editor.md`), its special shapes (1104,
 `docs/plan-part-shapes.md`), furniture panels (`docs/plan-studio-furniture-panels.md`), the parametric parts and constraints
 (517, 520, `docs/plan-studio-parametric.md`) and the one modelling layer (3800–3808, `docs/plan-unified-modelling.md`). It changes
-**where** a part is edited, not **what** a part is. Nothing is built; §9 lists what the owner is asked.
+**where** a part is edited, not **what** a part is. Approved on 01.01.2027 with the owner's answers (§ Owner's answers, after §9);
+the templates of §4.4 were replaced by the owner's own answer.
 
 ## 1. What exists and what changes
 
@@ -66,10 +67,10 @@ The engine already holds a `Session` that is not the project's: a linked model's
   (`session.bind {document}`, sent by the part window after `hello`): its calls default to it, and it receives only that
   document's diffs and events. The project's clients never see a part document's diffs.
 - The host stays single-threaded: one gate for all documents, so a part command and a project command never run together.
-- New methods (not `doc.*`): `part.open {typeId? | text? | template? | file?}` → `{document, name, base}`, `part.list`,
+- New methods (not `doc.*`): `part.open {typeId? | text? | file?}` → `{document, name, base}`, `part.list`,
   `part.save {document, path? | binary?}` (the `.lapinpart`), `part.close {document, discard?}`, `part.load {document, into:
   "project", choice?}` (§5). `part.open` from a `typeId` copies the project's part out; from `text` or a file it reads a
-  `.lapinpart` through `LibraryFile.Read`; from a template (§4.4) the same from a shipped file.
+  `.lapinpart` through `LibraryFile.Read`; with nothing, an empty part (no templates, §4.4).
 - Memory: a part document is small (one part, one placed part, its views); it is dropped on `part.close`. `session.memory`
   lists each document.
 
@@ -90,8 +91,8 @@ A Lapin model, saved as nothing but a `.lapinpart`:
 - the part's **views** (§4.2), made by the document when it opens and kept in the file's `editor` block;
 - the **resources** the part names: the materials of its bodies and the types, materials and layer sets its members name, copied
   from the project when opened from one, or read from the file's `resources` (§2.6);
-- for a hosted template, the **test host** (a wall, a floor, a ceiling; §4.4), marked as the editor's: it is never written into
-  the definition and never loaded into a project.
+- for a hosted part, the **test host** (a wall, a floor, a ceiling; §4.4's host option), marked as the editor's: it is never
+  written into the definition and never loaded into a project.
 
 The part board (sketch editing on a reference plane, `studio.editPartSketch` / `finishPartSketch`) works as it does today, in
 the part document: the board's plane and drafts are the document's and go when the sketch is finished.
@@ -137,8 +138,8 @@ older ones (they read `name` and `def`):
 - `resources`: the materials and types the definition names (`materials[]`, `types[]` as the `.lapintypes` format writes them),
   so a part with members opens with no project and loads into a project that lacks them (merged by name through the types
   import's rules: the same kept, a different one of the same name kept beside as "Name (2)" and the member retargeted, reported).
-- `editor`: what the editor shows and keeps, not the part: the template it came from, the views (their names, crops, scales and
-  visibility), the test values, the test host's size. Dropped by any build that does not know it, with nothing lost of the part.
+- `editor`: what the editor shows and keeps, not the part: the views (their names, crops, scales and visibility), the test
+  values, the test host's size (no template: §4.4). Dropped by any build that does not know it, with nothing lost of the part.
 
 `def.planes` (§4.2) is the only addition to the definition itself: optional, absent in every saved part, so no `IProjectUpgrade`
 is needed (§7).
@@ -147,7 +148,7 @@ is needed (§7).
 
 | From | Does | The part document |
 |---|---|---|
-| **Studio → Parts → New part…**, **Library → Parts → New part** | the template chooser (§4.4), then the window | from the template's file |
+| **Studio → Parts → New part…**, **Library → Parts → New part** | the window, on an empty part (no templates, §4.4) | a new part |
 | **Edit part** on a placed part (Properties, right-click, the Modify tab) | the window, on that part | copied from the project's type, with that placed part's values as its test values |
 | **Edit** on a Library card (the project's part) | the same, no placed part needed | copied from the type |
 | **Edit** on a Library card (kept on this computer, a firm folder) | the window on the file | read from the file; Load into project adds or updates by `key` |
@@ -226,27 +227,25 @@ focuses the first window).
   (`studio.flexSizes {partId}`, a query on a copy: nothing stays).
 - A min or max on a parameter is checked in Flex and on placed parts (a value out of range is refused, saying the range).
 
-### 4.4 Category templates (decision 5300)
+### 4.4 No category templates: one editor with every tool (decision 5300, changed by the owner)
 
-A template is a `.lapinpart` with `editor.template`: a starting definition, its IFC class, its planes, its views, and for hosted
-ones the test host. Shipped (built-in, marked indicative) in the Studio module, and the user's own: any part saved with **Save as
-template** goes into the library's Templates folder (user-extensibility: drawn by the user, beside the coded ones).
+The owner's answer (01.01.2027) replaced the category templates this section first proposed: *"a system without templates, more
+like what we have now, Inventor or SolidWorks: put all the functions in the same engine."*
 
-| Template | IFC class (predefined type) | Planes | Host |
-|---|---|---|---|
-| Generic model | `IfcBuildingElementProxy` | centre left/right, centre front/back, W, D, H | — |
-| Furniture | `IfcFurniture` (`NOTDEFINED`; Chair, Table, Bed, Sofa… chosen) | as Generic | — |
-| Casework | `IfcFurniture` (`USERDEFINED`, object type "Casework") with the furniture panels' driving body (`plan-studio-furniture-panels.md`) | as Generic, plus the plinth | — |
-| Lighting fixture | `IfcLightFixture` | as Generic | — (ceiling-hosted later) |
-| Plumbing fixture | `IfcSanitaryTerminal` | as Generic | — (wall-hosted later) |
-| Column | `IfcColumn` | as Generic, the top by `H` | — |
-| Door | `IfcDoor` (`DOOR`) | the opening's sides, head, sill, wall faces | a test wall (a `Basic wall 200` of the document) |
-| Window | `IfcWindow` (`WINDOW`) | the same | a test wall |
-
-A hosted template's part has an **opening body** (a body of mode `void`) that cuts its host, and is placed in a project by
-picking a wall, as doors and windows are. This needs the one host system of `docs/plan-hosting.md` (a part hosted by `wallId` +
-`along`, today only balconies and sunshades); it is a stage of its own (P5b). The native doors and windows and their joinery
-engines do not change: a Door part is for what the configurators do not make (a round window, a custom gate).
+- There are **no template files** and no template chooser. **New part…** opens the editor on an empty part, as today's
+  `studio.createPart` makes one.
+- The editor is **one editor with every tool** (sketches, bodies, steps, panels, free-form, members, parameters), whatever the part
+  is.
+- The part's **category and IFC class** (and predefined type) are properties of the part chosen in the editor, as today
+  (`def.ifcClass`, Properties with nothing selected, §4.1), and reach every placed part on Load (`Parts.Update`).
+- **Hosted parts** (a door, a window, a wall-hung basin): when the part's class needs a host, the same editor offers a **host
+  option**: a test host (a wall, a floor, a ceiling) of the document, marked as the editor's, never written into the definition and
+  never loaded into a project, and an **opening body** (a body of mode `void`) that cuts the host. Placing such a part in a project
+  by picking a wall needs the one host system of `docs/plan-hosting.md` (a part hosted by `wallId` + `along`, today only balconies
+  and sunshades); it stays its own stage (P5b), after that plan. The native doors and windows and their joinery engines do not
+  change: a hosted part is for what the configurators do not make (a round window, a custom gate).
+- *Save as template* and the user's Templates folder are dropped with the templates; a part the user wants to start from is a part
+  in the library, duplicated (`studio.duplicatePart`).
 
 ## 5. Leaving: Load into project (decisions 5301, 5302)
 
@@ -325,7 +324,7 @@ linked-model batches already do for a link. Both ways write the same definition,
 
 ## 7. Rules the repo holds
 
-- **IFC-native**: each template's class is an IFC class (§4.4), exported as the part's IFC class and its `IfcTypeProduct` as today
+- **IFC-native**: the part's class, chosen in the editor, is an IFC class (§4.4), exported as the part's IFC class and its `IfcTypeProduct` as today
   (`PartIfc`); Lapin's own sets never start with `Pset_`. The part's IFC class set in the editor reaches every placed part on Load.
 - **One rule for curves**: the part document builds with `Lapin.Geometry/Chords` (and `Chords.ForBody` where it applies) as the
   project does; the views, Flex and the project's placed parts use the same bodies.
@@ -338,18 +337,17 @@ linked-model batches already do for a link. Both ways write the same definition,
   today's mode is still removed on open as now. If the in-canvas mode were ever removed, nothing saved would depend on it.
 - **AllowedRemote**: §2.3 (guests never address the host's part documents; `studio.loadPart` with `text` under `doc.execute`'s
   editor rule).
-- **Strings**: every new string (the window, the ribbon's part tabs, Family Types, the report, the conflict dialog, the templates'
-  names) in all the languages of `ui/src/i18n`.
-- **Extend, never break**: today's editor stays working, the same commands, until the window has everything it has; the
-  templates are files users make too; a part made in either way is the same part.
+- **Strings**: every new string (the window, the ribbon's part tabs, Family Types, the report, the conflict dialog, the host
+  option) in all the languages of `ui/src/i18n`.
+- **Extend, never break**: today's editor stays working, the same commands, until the window has everything it has; a part made in either way is the same part.
 - **Browser edition**: §4.1 (a browser tab through the opener; a worker of its own for a part with no project; files by download
   or the File System Access API). `pnpm check:web` budgets unchanged: the part workspace is the same code, no new lazy part.
 - **Command catalogue**: `part.*` and the new `studio.*` commands and queries go into `scripts/command-catalogue.mjs` (the MCP
   bridge and `lapinbim` can open, edit and load a part by document); `--check` kept fresh.
 - **The guide and the film**: `docs/user/studio-parts.md` and `families.md` (and their Romanian pages) rewritten around the window
   ("Make a part, step by step" in the editor window; Edit in place as its own section); the scenes `parts-editor` and
-  `studio-part` in `scripts/user-docs/scenes.mjs` retaken in the window, a new scene per stage (templates, Family Types and Flex,
-  Load into project and its report, a conflict, a door in its test wall); the `studio-parts` tutorial film (its `parts-editor`
+  `studio-part` in `scripts/user-docs/scenes.mjs` retaken in the window, a new scene per stage (Family Types and Flex, Load into
+  project and its report, a conflict, a door with its host option); the `studio-parts` tutorial film (its `parts-editor`
   scenario in `../lapin-film`) redone after P4 with the window, following the lessons of 12.12.2026 (a furnished room to load into,
   zoom on the part, real values).
 
@@ -363,8 +361,8 @@ Each stage ships on its own, behind nothing: the in-canvas editor keeps working 
 | **P2. Part views and reference planes** | Ref. Level, Front, Right, Back, Left, {3D} made by the document, crops by the part's box, settings in `editor`; `def.planes` with labelled dimensions, sketches on named planes; planes drawn and picked in every view. | L (2 weeks) | Dimensions between planes labelled with parameters are new in views (today only in sketches); elevations fixed on the part origin, not a project's markers. |
 | **P3. Family Types and Flex** | The Family Types dialog (sizes as columns), test values, Reset, **Flex all sizes** (`studio.flexSizes`), min/max. | M (1 week) | Little: the parameter and size commands exist; the preview's speed on parts with many sizes. |
 | **P4. Load into project, done fully** | `studio.loadPart` with `key`, the rename log, resources merged, the preview and report, the conflict check by base hash (Overwrite / Load as new / Cancel), Load and close, the close prompt. `perf:guard`. | M (1–1.5 weeks) | A definition loaded into a project whose own types or materials differ (members retargeted); a guest changing the part meanwhile. |
-| **P5. Templates** | Generic, Furniture, Casework, Lighting fixture, Plumbing fixture, Column as shipped `.lapinpart` templates; the chooser; Save as template, the user's Templates folder. | S–M (1 week) | Which predefined types and parameters each template starts with (owner's answer, §9). |
-| **P5b. Hosted templates** | Door and Window with a test wall, the `void` body, hosted placing in a project. After `docs/plan-hosting.md`'s host system. | L (2–3 weeks) | Depends on the host plan; overlaps the native door and window tools (kept apart: those stay the configurators). |
+| **P5. One editor, no templates** (changed by the owner, §4.4) | New part… opens the window on an empty part; the category, IFC class and predefined type chosen in the editor's Properties (with nothing selected), every tool in the one ribbon whatever the class. No template files, no chooser, no Save as template. | S (a few days) | Little: the class and category are today's `def.ifcClass`; the ribbon shows the same tools for every class. |
+| **P5b. The host option** | For a class that needs a host (door, window, a wall-hung fixture): a test host in the same editor, the `void` body, hosted placing in a project. After `docs/plan-hosting.md`'s host system. | L (2–3 weeks) | Depends on the host plan; overlaps the native door and window tools (kept apart: those stay the configurators). |
 | **P6. A part with no project** | Open a `.lapinpart` from the start screen, File → Open and the system (file association); the web's own worker for it; Load into a project opened later. | M (1 week) | The web opener transport and what happens when the project tab closes; file association on Linux packages. |
 | **P7. Import into the editor** | STEP into the part document, Save as part → editor, the extension hook `IPartDocuments.Open` (contract 1.6), SolidCraft wired in its own repo. | S–M (1 week in the open repo) | The contract's minor bump; a STEP body of triangles is fixed, so the editor says which bodies take no parameters. |
 | **P8 (later). A tab inside the main window** | The part workspace as a document tab of the main window (per-document stores kept aside and restored), if the owner wants it after using the window. | XL | Every store that holds the model; a big project's scene dropped and rebuilt at each switch. |
@@ -372,7 +370,7 @@ Each stage ships on its own, behind nothing: the in-canvas editor keeps working 
 
 Guide pages, scenes and translations go with each stage; the film is redone after P4.
 
-## 9. Open questions for the owner
+## 9. Open questions for the owner (answered 01.01.2027: § Owner's answers)
 
 1. **A window first, or a tab inside the main window?** Recommended: **a window** (and native tabs on macOS, a browser tab on the
    web). It isolates the part's interface for free and reuses the detached windows; a tab inside the main window is P8, if wanted
@@ -389,3 +387,19 @@ Guide pages, scenes and translations go with each stage; the film is redone afte
    (§5.5).
 7. **Reference planes labelled with parameters (P2) before templates (P5)?** Recommended: **yes**: templates are built from
    planes, as Revit's are.
+
+## Owner's answers (01.01.2027)
+
+1. **Window first.** The editor opens in its own window (a native tab on macOS, a browser tab on the web); the tab inside the
+   main window stays for later (P8).
+2. **Edit in place stays**: today's in-canvas mode, renamed **Edit in place** (Tab or a double click on a placed object).
+   **Edit part** opens the editor window.
+3. **No templates** (the owner's own answer, replacing the recommendation): *"am putea face un sistem fara sabloane - ceva mai
+   semenea cum avem acum - inventor - solidworks - practic sa punem toate functiile in acelasi motor"* ("a system without templates,
+   more like what we have now, Inventor or SolidWorks: put all the functions in the same engine"). No category templates and no
+   template files: one editor with every tool, the part's category or IFC class a property chosen in the editor, as today. Hosted
+   parts (doors, windows) get a host option or a test host inside the same editor when their class needs one, still after
+   `docs/plan-hosting.md`. §4.4, P5 and P5b rewritten so; decision 5300 changed.
+4. **Load into project when the project's copy changed**: Overwrite / Load as a new part / Cancel. No three-way merge.
+5. Unanswered, the plan's recommendations taken: **no project needs to be open** (P6); the name **Parts editor** is kept for the
+   window and the file stays `.lapinpart`; **reference planes (P2) come before the rest**.
