@@ -195,7 +195,10 @@ public static class Parts
         if (resolved.Problems.Count > 0) throw new CommandException($"With its defaults: {resolved.Problems.Values.First()}");
         // A part's own sketches (§9 point 2), checked and solved with the defaults.
         var defaults = resolved.Numbers;
-        var sketches = o["sketches"] is JsonArray { Count: > 0 } given ? PartSketches.Check(given, defaults) : null;
+        // The part's own reference planes (the Parts editor window's P2): checked first, as sketches and bodies may stand on them.
+        var planes = o["planes"] is JsonArray { Count: > 0 } givenPlanes ? PartPlanes.Check(givenPlanes, defaults) : null;
+        var withPlanes = new JsonObject { ["planes"] = planes?.DeepClone() };
+        var sketches = o["sketches"] is JsonArray { Count: > 0 } given ? PartSketches.Check(given, defaults, withPlanes) : null;
         var bodies = new JsonArray();
         foreach (var b in o["bodies"] as JsonArray ?? [])
         {
@@ -243,7 +246,7 @@ public static class Parts
                 continue;
             }
             var plane = (string?)bo["plane"] ?? "xy";
-            if (!Planes.Contains(plane)) throw new CommandException($"A body's plane is {string.Join(", ", Planes)}.");
+            if (!PartPlanes.Accepts(withPlanes, plane)) throw new CommandException($"A body's plane is {PartPlanes.Choices(withPlanes)}.");
             // A corner's third number bends the side after it into an arc (the Trei Ierarhi finding 11, decision 4457).
             const string corners = "each [x, y], or [x, y, bulge] for an arc to the next corner (the bulge a number: tan of a quarter of the arc's turn, positive anticlockwise; 1 a half circle)";
             if (bo["points"] is not JsonArray { Count: >= 2 } pts || pts.Any(p => !PartBodies.CornerReads(p)) || pts.Count < 3 && !pts.Any(PartBodies.Bent))
@@ -257,6 +260,7 @@ public static class Parts
         if (bodies.Count == 0 && members == null) throw new CommandException("A part has one body at least.");
         var cls = ((string?)o["ifcClass"])?.Trim() is { Length: > 3 } c && c.StartsWith("Ifc", StringComparison.Ordinal) ? c : IfcClass.BuildingElementProxy;
         var def = new JsonObject { ["ifcClass"] = cls, ["params"] = ps };
+        if (planes != null) def["planes"] = planes;
         if (sketches != null) def["sketches"] = sketches;
         def["bodies"] = bodies;
         // A body's own steps (rotate, scale and steps on one body, PR 279): checked as the part's are.
@@ -399,9 +403,10 @@ public static class Parts
     internal static (Vec3 Origin, Vec3 Right, Vec3 Up) SketchFrame(IModelView m, Entity? instance, JsonObject def, JsonObject sk)
     {
         var defaults = Values(def, null);
-        var (u, v, _) = Frame((string?)sk["plane"] ?? "xy");
+        // On an origin plane, or on one of the part's own (P2): its distance in the offset.
+        var (u, v, _) = Frame(PartPlanes.Kind(def, (string?)sk["plane"]));
         Vec3 off = default;
-        try { if (sk["offset"] is JsonArray oa && oa.Count == 3) off = new Vec3(Eval(oa[0], defaults, "offset"), Eval(oa[1], defaults, "offset"), Eval(oa[2], defaults, "offset")); }
+        try { off = PartPlanes.Place(def, sk, defaults, "offset").Off; }
         catch (CommandException) { }
         if (instance == null || !IsInstance(instance)) return (off, u, v);
         var (place, dir, _) = Placing(instance, m);
@@ -910,9 +915,9 @@ public static class Parts
         foreach (var (key, val) in PartSketches.Describe(sk, defaults)) o[key] = val?.DeepClone();
         PartSketches.Annotate(def, sk, o);
         o.Remove("bodies");
-        var (u, v, n2) = Frame((string?)sk["plane"] ?? "xy");
+        var (u, v, n2) = Frame(PartPlanes.Kind(def, (string?)sk["plane"]));
         Vec3 off = default;
-        try { if (sk["offset"] is JsonArray oa && oa.Count == 3) off = new Vec3(Eval(oa[0], defaults, "offset"), Eval(oa[1], defaults, "offset"), Eval(oa[2], defaults, "offset")); }
+        try { off = PartPlanes.Place(def, sk, defaults, "offset").Off; }
         catch (CommandException) { }
         o["frame"] = FrameJson(place(off), dir(u), dir(v), dir(n2));
         return o;
@@ -944,9 +949,9 @@ public static class Parts
             foreach (var sk in (def != null ? PartSketches.SketchesOf(def) : []).OfType<JsonObject>())
             {
                 var plane = (string?)sk["plane"] ?? "xy";
-                var (u, v, n) = Frame(plane);
+                var (u, v, n) = Frame(def != null && PartPlanes.Accepts(def, plane) ? PartPlanes.Kind(def, plane) : "xy");
                 Vec3 off = default;
-                try { if (sk["offset"] is JsonArray oa && oa.Count == 3) off = new Vec3(Eval(oa[0], values, "offset"), Eval(oa[1], values, "offset"), Eval(oa[2], values, "offset")); }
+                try { off = PartPlanes.Place(def, sk, values, "offset").Off; }
                 catch (CommandException) { }
                 var o = new JsonObject
                 {
@@ -954,6 +959,8 @@ public static class Parts
                     ["frame"] = FrameJson(place(off), dir(u), dir(v), dir(n)),
                 };
                 if (sk["offset"] is { } given) o["offset"] = given.DeepClone();
+                // On one of the part's own planes (P2): the origin plane it is parallel to, for the offset's axis.
+                if (!Planes.Contains(plane)) o["planeKind"] = def != null && PartPlanes.Accepts(def, plane) ? PartPlanes.Kind(def, plane) : "xy";
                 foreach (var (key, val) in PartSketches.Describe(sk, values)) o[key] = val?.DeepClone();
                 // The bodies drawn from it, and on each shape whether it is in their outlines (inProfile) or in any closed one (inLoop).
                 PartSketches.Annotate(def!, sk, o);
@@ -978,9 +985,9 @@ public static class Parts
                     continue;
                 }
                 var plane = (string?)b["plane"] ?? "xy";
-                var (u, v, n) = Frame(plane);
+                var (u, v, n) = Frame(def != null && PartPlanes.Accepts(def, plane) ? PartPlanes.Kind(def, plane) : "xy");
                 Vec3 off = default;
-                try { if (b["offset"] is JsonArray oa && oa.Count == 3) off = new Vec3(Eval(oa[0], values, name), Eval(oa[1], values, name), Eval(oa[2], values, name)); }
+                try { off = PartPlanes.Place(def, b, values, name).Off; }
                 catch (CommandException) { }
                 sketches.Add((JsonNode)new JsonObject
                 {
@@ -1089,6 +1096,9 @@ public static class Parts
         if (type != null) tree["partTypeId"] = type.Id;
         if (IsInstance(e))
         {
+            // The part's own reference planes (the Parts editor window's P2), where they stand for this object's values.
+            if (DefOf(type) is { } withPlanes && PartPlanes.PlanesOf(withPlanes).Count > 0)
+                tree["partPlanes"] = PartPlanes.Describe(withPlanes, PartParams.Resolve(withPlanes, OwnOf(withPlanes, e), null, Followed(m, withPlanes, e)).Numbers);
             tree["sizes"] = DefOf(type)?["sizes"]?.DeepClone() ?? new JsonArray();
             if (e.Str("size") is { } size) tree["size"] = size;
             if (e.Bool(PartEditor.Temporary)) tree["temporary"] = true;
@@ -1191,6 +1201,8 @@ public static class Parts
         PartEditor.Register(r);
         // The Parts editor window's Load into project (docs/plan-parts-editor-window.md §5, stage P1).
         PartLoad.Register(r);
+        PartPlanes.Register(r);
+        PartPlaneViews.Register(r);
         PartSubD.Register(r);
         PartPrimitives.Register(r);
         PartPanels.Register(r);

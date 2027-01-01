@@ -79,7 +79,7 @@ public static partial class PartSketches
     /// <c>c1</c>…), planes, shapes that read, constraints checked against them and the parameters, and the sketch solved with the
     /// defaults (refused, naming the constraints, when it does not solve), its shapes stored as solved.
     /// </summary>
-    internal static JsonArray Check(JsonNode? n, IReadOnlyDictionary<string, double> defaults)
+    internal static JsonArray Check(JsonNode? n, IReadOnlyDictionary<string, double> defaults, JsonObject? planes = null)
     {
         var o = new JsonArray();
         var ids = new HashSet<string>(StringComparer.Ordinal);
@@ -93,7 +93,7 @@ public static partial class PartSketches
             if (!GoodId(id)) throw new CommandException($"A sketch's id is letters and digits („{id}”).");
             if (!ids.Add(id)) throw new CommandException($"The sketch „{id}” is there twice.");
             var plane = (string?)so["plane"] ?? "xy";
-            if (!Parts.Planes.Contains(plane)) throw new CommandException($"A sketch's plane is {string.Join(", ", Parts.Planes)}.");
+            if (!PartPlanes.Accepts(planes, plane)) throw new CommandException($"A sketch's plane is {PartPlanes.Choices(planes)}.");
             var name = ((string?)so["name"])?.Trim() is { Length: > 0 } nm ? nm : $"Sketch {i}";
             // Its shapes.
             var shapes = new List<(string Id, Shape Shape)>();

@@ -68,7 +68,13 @@ public sealed partial class EngineHub
             var (reply, diff) = await d.Dispatcher.HandleAsync(text, caller);
             d.Dispatcher.Progress = null;
             foreach (var frame in d.Dispatcher.TakeCallerFrames()) client?.Post(frame);
-            if (diff != null) BroadcastPart(d, diff);
+            if (diff != null)
+            {
+                BroadcastPart(d, diff);
+                // The project's windows show the part's name and whether it has changes not loaded: told when either moved.
+                var now = (d.Name, d.Changed);
+                if (d.Told != now) { d.Told = now; TellProjectWindows(); }
+            }
             return reply;
         }
         finally { _gate.Release(); }
@@ -90,6 +96,17 @@ public sealed partial class EngineHub
     {
         var text = new JsonObject { ["event"] = name, ["data"] = data }.ToJsonString();
         foreach (var c in Clients().Where(c => c.Document == document)) c.Post(text);
+    }
+
+    /// <summary>
+    /// The open part documents told to the project's own windows (not a guest, not a site, not a part window): the chips of the tabs'
+    /// row (docs/plan-parts-editor-window.md §4.1) follow them.
+    /// </summary>
+    void TellProjectWindows()
+    {
+        foreach (var d in PartDocs.Open) d.Told = (d.Name, d.Changed);
+        var text = new JsonObject { ["event"] = "part.documents", ["data"] = PartDocs.List() }.ToJsonString();
+        foreach (var c in Clients().Where(c => c.Document == null && c.Web == null && !c.Caller.Remote)) c.Post(text);
     }
 
     /// <summary>A part document's module results delivered between calls, as the project's are (<see cref="Deliveries"/>).</summary>
@@ -122,7 +139,12 @@ public sealed partial class EngineHub
                     client.Document = PartDocs.Require(named).Id;
                     return PartDocs.Get(named)!.ToJson();
                 }
-                case "part.open": return PartDocs.OpenPart(p);
+                case "part.open":
+                {
+                    var o = PartDocs.OpenPart(p);
+                    TellProjectWindows();
+                    return o;
+                }
                 case "part.list": return PartDocs.List();
                 case "part.recoverable": return PartDocs.Recoverable();
                 case "part.discardRecovery": return PartDocs.DiscardRecovery((string?)p["file"]);
@@ -131,6 +153,7 @@ public sealed partial class EngineHub
                     var d = PartDocs.Require((string?)p["document"] ?? client?.Document);
                     var o = PartDocs.Save(d.Id);
                     TellPart(d.Id, "part.state", d.ToJson());
+                    TellProjectWindows();
                     return o;
                 }
                 case "part.load":
@@ -143,6 +166,7 @@ public sealed partial class EngineHub
                         AfterChange(diff, client, byScript: false);
                     }
                     if (PartDocs.Get(document) is { } d) TellPart(d.Id, "part.state", d.ToJson());
+                    TellProjectWindows();
                     return result;
                 }
                 case "part.close":
@@ -152,6 +176,7 @@ public sealed partial class EngineHub
                     var id = (string)o["document"]!;
                     // Its windows told (they close); they stay bound to it, so nothing of the project's reaches them meanwhile.
                     TellPart(id, "part.closed", new JsonObject { ["document"] = id });
+                    TellProjectWindows();
                     return o;
                 }
                 default: throw new CommandException($"No such call: {method}.");

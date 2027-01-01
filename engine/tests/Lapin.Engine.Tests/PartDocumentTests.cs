@@ -201,6 +201,47 @@ public sealed class PartDocumentTests
     }
 
     [Fact]
+    public async Task A_parts_members_come_with_their_types_and_layer_sets_and_go_back_naming_the_projects_own()
+    {
+        var f = F();
+        var part = (string)f.Run("studio.createPart", O(("name", "Bay"), ("def", O(
+            ("params", J(O(("key", "W"), ("default", 1)))),
+            ("bodies", J(O(("name", "Plinth"), ("plane", "xy"), ("points", J(J(0, -0.5), J(1, -0.5), J(1, -0.2), J(0, -0.2))), ("depth", 0.1))))))))!["id"]!;
+        var placed = (string)f.Run("studio.placePart", O(("typeId", part), ("storeyId", f.Storey), ("at", J(0, 0))))!["id"]!;
+        var type = f.Type("Brick 300", ("Brick", 0.25, true), ("Plaster", 0.05, false));
+        var wall = f.Wall(0, 0, 4, 0, typeId: type, height: 2.5);
+        f.Run("studio.addPartMembers", O(("partId", placed), ("ids", J(wall))));
+        var want = f.Session.Geometry(wall)!.Parts.Sum(p => Lapin.Geometry.Measure.Volume(p.Solid));
+        var (hub, _, window, d) = await Open(f, part, placed);
+        var m = d.Session.Model;
+        // The member in the part document is a wall of its own type, standing on the same layers, built as in the project.
+        var member = m.RelatedOf(d.InstanceId, IfcClass.RelAggregates).Single(e => e.Class == IfcClass.Wall);
+        var itsType = m.RelatingOf(member.Id, IfcClass.RelDefinesByType);
+        Assert.NotNull(itsType);
+        Assert.Equal("Brick 300", itsType!.Name);
+        Assert.NotNull(m.RelatingOf(itsType.Id, IfcClass.RelAssociatesMaterial));
+        Assert.Contains(m.OfClass(IfcClass.Material), x => x.Name == "Brick");
+        Assert.Equal(want, d.Session.Geometry(member.Id)!.Parts.Sum(p => Lapin.Geometry.Measure.Volume(p.Solid)), 6);
+        // Under ids of its own: nothing of the project's is shared.
+        Assert.Empty(m.Entities.Select(e => e.Id).Intersect(f.Model.Entities.Select(e => e.Id)));
+        // Nothing else of the project came along: no storey but Ref. Level, no other wall.
+        Assert.Single(Spatial.Storeys(m));
+        Assert.Single(m.OfClass(IfcClass.Wall));
+        // Loaded back, the definition names the project's own type again, and the placed part's wall keeps it.
+        var h = Def(d.Session.Model, d.TypeId).DeepClone().AsObject();
+        h["params"]![0]!["default"] = 2;
+        Result(await hub.Handle(X("studio.updatePart", O(("id", d.TypeId), ("def", h))), window));
+        Assert.True((bool)Result(await hub.Handle(Call("part.load"), window))["loaded"]!);
+        Assert.Equal(type, (string)PartMembers.MembersOf(Def(f.Model, part))[0]!["type"]!);
+        Assert.Equal(type, f.Model.RelatingOf(wall, IfcClass.RelDefinesByType)!.Id);
+        Assert.Equal(want, f.Session.Geometry(wall)!.Parts.Sum(p => Lapin.Geometry.Measure.Volume(p.Solid)), 6);
+        // The saved file names the project's ids too, as the project's own export would.
+        var saved = (string)Result(await hub.Handle(Call("part.save"), window))["text"]!;
+        Assert.Contains(type, saved);
+        Assert.DoesNotContain(d.Ids[type], saved);
+    }
+
+    [Fact]
     public async Task A_project_copy_changed_meanwhile_asks_overwrite_load_as_new_or_cancel()
     {
         var f = F();

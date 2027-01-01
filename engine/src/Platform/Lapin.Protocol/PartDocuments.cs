@@ -37,6 +37,13 @@ public sealed class PartDocument
     /// <summary>The storey it stands on (Ref. Level).</summary>
     public string StoreyId { get; internal set; } = "";
 
+    /// <summary>
+    /// The project's entities the part's members name by id (their types, layer sets, materials…), copied in under new ids: the project's
+    /// id → this document's. Load into project and Save write the project's ids back into the definition, so the members name the
+    /// project's own types again.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> Ids { get; internal set; } = new Dictionary<string, string>();
+
     /// <summary>The hash of the part's definition when it was opened, loaded or saved (null: never, a recovered document).</summary>
     internal string? Settled { get; set; }
 
@@ -50,6 +57,9 @@ public sealed class PartDocument
     public bool Changed => Hash() != Settled;
 
     internal void Settle() => Settled = Hash();
+
+    /// <summary>The name and changed state the project's windows were last told (the host's).</summary>
+    public (string Name, bool Changed)? Told { get; set; }
 
     /// <summary>The part's name as it stands in the document.</summary>
     public string Name => Session.Model.Get(TypeId)?.Name ?? "Part";
@@ -75,6 +85,9 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
 
     /// <summary>The storey a part document's part stands on: Revit's family templates' reference level.</summary>
     public const string RefLevel = "Ref. Level";
+
+    /// <summary>The part document's elevations, as Revit's family templates name them, and where each looks from.</summary>
+    public static readonly (string Name, string Direction)[] Elevations = [("Front", "south"), ("Right", "east"), ("Back", "north"), ("Left", "west")];
 
     /// <summary>What a call to a closed (or never opened) part document is told.</summary>
     public const string Closed = "That part document is not open: open the part again from the project.";
@@ -128,7 +141,9 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
         var d = NewDocument();
         try
         {
-            Seed(d, text, MaterialsNamed(file), values, size);
+            var (resources, relations, ids) = Referenced(project.Model, text);
+            d.Ids = ids;
+            Seed(d, PartIds.Mapped(text, ids), MaterialsNamed(file), values, size, resources, relations);
             d.SourceTypeId = typeId;
             d.Base = (string?)state["hash"];
             d.Settle();
@@ -162,14 +177,68 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
         return [.. project.Model.OfClass(IfcClass.Material).Where(m => names.Contains(m.Name))];
     }
 
+    /// <summary>Studio's part type (<c>Parts.TypeClass</c>): a part never brings another part along.</summary>
+    const string PartTypeClass = "LapinSolidType";
+
+    /// <summary>What never comes into a part document with a part: the spatial structure, views and annotations.</summary>
+    static readonly HashSet<string> NotCarried = [IfcClass.Project, IfcClass.Site, IfcClass.Building, IfcClass.BuildingStorey, IfcClass.Space, IfcClass.Annotation, Views.Class];
+
+    /// <summary>
+    /// The project's entities a part file's definition names by id (Part A of the window's P2, decision 5314): its members' types,
+    /// materials and the layer sets their usages stand on, their doors' and windows' types, and everything those name in turn (a layer
+    /// set's materials, a type's own layer set through IfcRelAssociatesMaterial, a profile copy), each copied under a new id, with the
+    /// material associations among them. Never an element placed in the project, the spatial structure or a view.
+    /// </summary>
+    internal static (List<Entity> Entities, List<Relation> Relations, Dictionary<string, string> Ids) Referenced(IModelView m, string text)
+    {
+        JsonNode? def;
+        try { def = JsonNode.Parse(text)?["def"]; } catch (System.Text.Json.JsonException) { return ([], [], []); }
+        var ids = new Dictionary<string, string>();
+        var queue = new Queue<Entity>();
+        bool Carried(Entity e) => !NotCarried.Contains(e.Class) && e.Class != PartTypeClass
+            && m.RelatingOf(e.Id, IfcClass.RelContainedInSpatialStructure) is null && m.RelatingOf(e.Id, IfcClass.RelDefinesByType) is null
+            && m.RelatingOf(e.Id, IfcClass.RelAggregates) is null;
+        void Need(string id)
+        {
+            if (ids.ContainsKey(id) || m.Get(id) is not { } e || !Carried(e)) return;
+            ids[id] = GlobalId.New();
+            queue.Enqueue(e);
+        }
+        PartIds.Strings(def, Need);
+        var relations = new List<Relation>();
+        var entities = new List<Entity>();
+        while (queue.Count > 0)
+        {
+            var e = queue.Dequeue();
+            PartIds.Strings(e.Attrs, Need);
+            // What a type stands on: its layer set or material, given by the association it is a related of.
+            foreach (var r in m.RelationsOf(e.Id, IfcClass.RelAssociatesMaterial).Where(r => r.Related.Contains(e.Id))) Need(r.Relating);
+            entities.Add(e);
+        }
+        var copied = entities.Select(e => new Entity(ids[e.Id], e.Class, e.Name, (JsonObject)PartIds.Map(e.CloneAttrs(), ids)!, e.PredefinedType)).ToList();
+        var seen = new HashSet<string>();
+        foreach (var e in entities)
+            foreach (var r in m.RelationsOf(e.Id).Where(r => seen.Add(r.Id)))
+            {
+                if (!r.Class.StartsWith("IfcRelAssociates", StringComparison.Ordinal) || !ids.TryGetValue(r.Relating, out var relating)) continue;
+                var related = r.Related.Where(ids.ContainsKey).Select(x => ids[x]).ToList();
+                if (related.Count > 0) relations.Add(new Relation(GlobalId.New(), r.Class, relating, related, r.Attrs?.DeepClone() as JsonObject));
+            }
+        return (copied, relations, ids);
+    }
+
     /// <summary>
     /// A new document's model: a new project with one storey, the part brought in from its file text, one placed part of it at the origin,
     /// the materials it names that the new project lacks; then started over from that, so its undo history begins empty.
     /// </summary>
-    static void Seed(PartDocument d, string text, IReadOnlyList<Entity> materials, JsonObject? values, string? size)
+    static void Seed(PartDocument d, string text, IReadOnlyList<Entity> materials, JsonObject? values, string? size,
+        IReadOnlyList<Entity>? resources = null, IReadOnlyList<Relation>? relations = null)
     {
         var s = d.Session;
         s.New(storeys: [(RefLevel, 0.0, 3.0)]);
+        // What the members name comes first, so the placed part's members build with their own types and layer sets.
+        if (resources is { Count: > 0 })
+            s.Load([.. s.Model.Entities, .. resources], [.. s.Model.Relations, .. relations ?? []], null);
         var storey = Spatial.Storeys(s.Model).First();
         s.Execute("library.import", new JsonObject { ["text"] = text, ["ext"] = "lapinpart" }, out var imported);
         var typeId = (string?)imported?["id"] ?? throw new CommandException("The part did not come into its document.");
@@ -185,6 +254,11 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
             s.Execute("studio.placePart", place, out placed);
         }
         var instanceId = (string?)placed?["id"] ?? throw new CommandException("The part could not be placed in its document.");
+        // The part's views and planes (stage P2, §4.2): its reference planes bound to its definition, and the elevations of Revit's
+        // family templates on the part's own origin (Front looks at it from −y, Right from +x…); Ref. Level is the storey's plan, {3D} the 3D view.
+        s.Execute("studio.setupPartDocument", new JsonObject { ["typeId"] = typeId, ["instanceId"] = instanceId }, out _);
+        foreach (var (name, direction) in Elevations)
+            s.Execute("view.create", new JsonObject { ["kind"] = "elevation", ["direction"] = direction, ["name"] = name, ["scale"] = 20 }, out _);
         var have = s.Model.OfClass(IfcClass.Material).Select(m => m.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var entities = s.Model.Entities.ToList();
         foreach (var m in materials.Where(m => have.Add(m.Name)))
@@ -202,6 +276,7 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
     static JsonObject Tag(PartDocument d) => new()
     {
         ["name"] = d.Name, ["typeId"] = d.TypeId, ["instanceId"] = d.InstanceId, ["storeyId"] = d.StoreyId, ["sourceTypeId"] = d.SourceTypeId, ["base"] = d.Base,
+        ["ids"] = new JsonObject([.. d.Ids.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value))]),
     };
 
     JsonObject Recover(string file)
@@ -220,6 +295,7 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
             d.StoreyId = (string?)tag["storeyId"] ?? Spatial.Storeys(d.Session.Model).FirstOrDefault()?.Id ?? "";
             d.SourceTypeId = (string?)tag["sourceTypeId"];
             d.Base = (string?)tag["base"];
+            d.Ids = (tag["ids"] as JsonObject ?? []).Where(kv => kv.Value is JsonValue).ToDictionary(kv => kv.Key, kv => (string)kv.Value!);
             if (d.Session.Model.Get(d.TypeId) is null) throw new CommandException("The journal does not hold its part.");
         }
         catch
@@ -268,7 +344,10 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
     static JsonObject FileOf(PartDocument d)
     {
         var f = Obj(d.Session.Query("studio.exportPart", new JsonObject { ["id"] = d.TypeId }), "The part's export");
-        return new JsonObject { ["text"] = (string?)f["text"], ["file"] = (string?)f["file"], ["name"] = d.Name };
+        // The members name the project's types and layer sets again, as the project's own export of the part would.
+        var text = (string?)f["text"];
+        if (text != null && d.Ids.Count > 0) text = PartIds.Mapped(text, d.Ids.ToDictionary(kv => kv.Value, kv => kv.Key));
+        return new JsonObject { ["text"] = text, ["file"] = (string?)f["file"], ["name"] = d.Name };
     }
 
     /// <summary><c>part.save {document}</c>: the part's file text (the window keeps it in the library or writes it); its changes count as saved.</summary>
@@ -346,5 +425,54 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
             d.Recovery?.End(keep: keep);
         }
         _open.Clear();
+    }
+}
+
+/// <summary>Ids in a part file's definition: every string of a JSON tree, and the tree with some of them replaced.</summary>
+internal static class PartIds
+{
+    public static void Strings(JsonNode? n, Action<string> each, int depth = 0)
+    {
+        if (depth > 64) return;
+        switch (n)
+        {
+            case JsonObject o: foreach (var (_, v) in o) Strings(v, each, depth + 1); break;
+            case JsonArray a: foreach (var v in a) Strings(v, each, depth + 1); break;
+            case JsonValue v when v.TryGetValue<string>(out var s) && s.Length > 0: each(s); break;
+        }
+    }
+
+    /// <summary>The tree with every string that is a key of <paramref name="map"/> replaced by its value (the tree itself, changed).</summary>
+    public static JsonNode? Map(JsonNode? n, IReadOnlyDictionary<string, string> map)
+    {
+        static JsonNode? To(JsonNode? v, IReadOnlyDictionary<string, string> map) =>
+            v is JsonValue jv && jv.TryGetValue<string>(out var s) && map.TryGetValue(s, out var to) ? JsonValue.Create(to) : null;
+        switch (n)
+        {
+            case JsonObject o:
+                foreach (var k in o.Select(kv => kv.Key).ToList())
+                    if (To(o[k], map) is { } r) o[k] = r; else Map(o[k], map);
+                return o;
+            case JsonArray a:
+                for (var i = 0; i < a.Count; i++)
+                    if (To(a[i], map) is { } r) a[i] = r; else Map(a[i], map);
+                return a;
+            default: return To(n, map) ?? n;
+        }
+    }
+
+    /// <summary>A part file's text with its definition's ids mapped (unchanged when none is named).</summary>
+    public static string Mapped(string text, IReadOnlyDictionary<string, string> map)
+    {
+        if (map.Count == 0) return text;
+        JsonNode? root;
+        try { root = JsonNode.Parse(text); } catch (System.Text.Json.JsonException) { return text; }
+        if (root is not JsonObject o || o["def"] is not JsonObject def) return text;
+        var any = false;
+        Strings(def, x => any |= map.ContainsKey(x));
+        if (!any) return text;
+        var detached = def.DeepClone();
+        o["def"] = Map(detached, map);
+        return o.ToJsonString();
     }
 }

@@ -2134,23 +2134,61 @@ public static class Views
         var margin = 1.0 * k;
         var (x0, x1, y0, y1) = (bounds.Min.X - margin, bounds.Max.X + margin, bounds.Min.Y - margin, bounds.Max.Y + margin);
         var frames = ViewPlanes(c, x0, x1);
+        // Where each plane cuts the view's first piece: what a labelled dimension between two is drawn across.
+        var cuts = new Dictionary<string, (Vec2 A, Vec2 B)>();
+        var marks = new List<ViewMark>();
+        // A plane named as a storey (a part document's Ref. Level) lies on that storey's level line: the level's head names it once.
+        var levels = m.OfClass(IfcClass.BuildingStorey).Select(s => s.Name).Where(n => !string.IsNullOrEmpty(n)).ToHashSet();
         foreach (var v in planes)
         {
             var plane = RefPlanes.Of(v);
+            var named = !(Math.Abs(plane.Normal.Z) > 0.999 && levels.Contains(v.Name ?? ""));
             var mk = new ViewMark(v.Id);
+            var first = true;
             foreach (var (view, fx0, fx1) in frames)
             {
-                if (fx1 - fx0 < 1e-6 || PlaneCut(view, plane, fx0, fx1, y0, y1) is not var (a, b)) continue;
+                if (fx1 - fx0 < 1e-6 || PlaneCut(view, plane, fx0, fx1, y0, y1) is not var (a, b)) { first = false; continue; }
+                if (first) cuts[v.Id] = (a, b);
+                first = false;
                 mk.Line(a, b, ConstructionLayer, Pens.Default.Hatch, RefPlaneColor, LineStyles.DashOf("dashed"));
                 // The name past the end that lies up or to the right.
                 var (tail, head) = b.Y > a.Y + 1e-9 || (Math.Abs(b.Y - a.Y) <= 1e-9 && b.X >= a.X) ? (a, b) : (b, a);
                 var u = (head - tail).Normalized();
-                mk.Text(new PenText(head + u * (0.3 * k), v.Name, text.Height, Anchor: u.X < -0.5 ? "end" : "start", Baseline: "middle", Font: text.Font), RefPlaneColor);
+                if (named) mk.Text(new PenText(head + u * (0.3 * k), v.Name ?? "", text.Height, Anchor: u.X < -0.5 ? "end" : "start", Baseline: "middle", Font: text.Font), RefPlaneColor);
                 mk.Snaps.AddRange([a, b]);
             }
-            if (mk.Lines.Count > 0) yield return mk;
+            if (mk.Lines.Count > 0) marks.Add(mk);
         }
+        // A labelled dimension between two parallel planes (a part document's, docs/plan-parts-editor-window.md §4.2): from the plane
+        // it is measured from to this one, near the traces' start, its label over its middle, in the planes' colour.
+        foreach (var v in planes)
+        {
+            if (v.Str(DimFromKey) is not { } fromId || v.Str(DimTextKey) is not { Length: > 0 } label) continue;
+            if (!cuts.TryGetValue(v.Id, out var to) || !cuts.TryGetValue(fromId, out var from)) continue;
+            var dir = to.B - to.A;
+            if (dir.Length < 1e-9) continue;
+            var u = dir.Normalized();
+            var fu = from.B - from.A;
+            if (fu.Length < 1e-9 || Math.Abs(Math.Abs(u.X * fu.Normalized().Y - u.Y * fu.Normalized().X)) > 1e-6) continue;
+            var p = to.A + u * (0.6 * k);
+            var q = from.A + u * Vec2.Dot(p - from.A, u);
+            if ((p - q).Length < 1e-6) continue;
+            var mk = marks.FirstOrDefault(x => x.Owner == v.Id) ?? new ViewMark(v.Id);
+            var along = (p - q).Normalized();
+            var across = new Vec2(-along.Y, along.X);
+            // A slash at each end (45°), as the view's dimensions are ticked.
+            var slash = (along + across) * (0.1 * k);
+            mk.Line(q, p, ConstructionLayer, Pens.Default.Hatch, RefPlaneColor, null);
+            foreach (var end in new[] { p, q }) mk.Line(end - slash, end + slash, ConstructionLayer, Pens.Default.Hatch, RefPlaneColor, null);
+            mk.Text(new PenText(q + (p - q) * 0.5 + across * (0.25 * k), label, text.Height, Anchor: "middle", Baseline: "middle", Font: text.Font), RefPlaneColor);
+            if (!marks.Contains(mk)) marks.Add(mk);
+        }
+        foreach (var mk in marks) yield return mk;
     }
+
+    /// <summary>On a reference plane: the plane a labelled dimension measures it from (a part document's, Studio's PartPlaneViews), and its label.</summary>
+    public const string DimFromKey = "dimFrom";
+    public const string DimTextKey = "dimText";
 
     /// <summary>
     /// The view's plane (its drawing's x and y on it), or a developed section's pieces, each over the x it covers within

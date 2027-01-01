@@ -948,7 +948,7 @@ public sealed partial class EngineDispatcher(Session session, ProjectFiles files
     /// (<c>render.*</c>, docs/plan-render-bridge.md R2: each names a file on the host's disk and writes it there), and renumbering
     /// the sheets (<c>sheets.renumber</c>, in-app report #289: it changes the numbers other people's sheets and transmittals show).
     /// </summary>
-    public static readonly string[] HostOnlyCommands = ["scripting.", "graphs.", "marks.renumber", "markRules.renumber", "speckle.", "archicad.", "material.renumberKeys", "references.delete", "render.", "sheets.renumber"];
+    public static readonly string[] HostOnlyCommands = ["scripting.", "graphs.", "marks.renumber", "markRules.renumber", "speckle.", "archicad.", "material.renumberKeys", "references.delete", "render.", "sheets.renumber", "studio.setupPartDocument"];
 
     /// <summary>
     /// The namespaces of queries no guest asks: a project's graphs (their evaluation runs the host's commands on a copy of the

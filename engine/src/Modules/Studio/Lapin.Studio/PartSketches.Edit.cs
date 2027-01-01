@@ -76,7 +76,7 @@ public static partial class PartSketches
     {
         var (type, def) = PartOf(ctx.Model, (string?)a["partId"]);
         var plane = (string?)a["plane"] ?? "xy";
-        if (!Parts.Planes.Contains(plane)) throw new CommandException($"A sketch's plane is {string.Join(", ", Parts.Planes)}.");
+        if (!PartPlanes.Accepts(def, plane)) throw new CommandException($"A sketch's plane is {PartPlanes.Choices(def)}.");
         var list = def["sketches"] as JsonArray ?? (JsonArray)(def["sketches"] = new JsonArray());
         var id = Next(list.OfType<JsonObject>().Select(s => (string?)s["id"]).OfType<string>(), "s");
         var name = ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : $"Sketch {list.Count + 1}";
@@ -107,7 +107,7 @@ public static partial class PartSketches
     {
         var (type, def, sketch) = Target(ctx, a);
         if (((string?)a["name"])?.Trim() is { Length: > 0 } n) sketch["name"] = n;
-        if ((string?)a["plane"] is { } plane) sketch["plane"] = Parts.Planes.Contains(plane) ? plane : throw new CommandException($"A sketch's plane is {string.Join(", ", Parts.Planes)}.");
+        if ((string?)a["plane"] is { } plane) sketch["plane"] = PartPlanes.Accepts(def, plane) ? plane : throw new CommandException($"A sketch's plane is {PartPlanes.Choices(def)}.");
         if (a.ContainsKey("offset"))
         {
             if (a["offset"] == null) sketch.Remove("offset");

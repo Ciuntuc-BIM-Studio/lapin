@@ -104,6 +104,8 @@ public static class PartBodies
     /// <summary>The bodies for some values. Throws what does not read or solve; a step that fails is passed over and told.</summary>
     internal static Result Build(JsonObject def, IReadOnlyDictionary<string, double> values)
     {
+        // Sketches and bodies on the part's own reference planes put on their origin planes, the planes' formulas in their offsets (P2).
+        def = PartPlanes.Flatten(def);
         var r = new Result([], [], [], new(StringComparer.OrdinalIgnoreCase));
         var i = 0;
         foreach (var b in Objects(def["bodies"]))
