@@ -39,9 +39,10 @@ import { frameOfView } from './workPlane';
 import { useWorkPlane } from './sketch/sketch3d';
 import { arrowMovable, useSubPick } from './subPick';
 import {
+  activeFor, holdOfActive, toggleActive, typedBy, typedTaken, useGizmoAxis, type ActiveHandle,
   AXIS_COLOR, alongAxis, angleAbout, commandHandles, frameFor, gizmoShown, gizmoUsable, holdAxisOf, holdHandle, holdKeyTaken, inFrame, middle, moveRequest,
   nextHold, planeAxes, rayOnPlane, ringPoints, toStep, turnRequest, typedValue, upright, useGizmo, useGizmoHold, valueLabel, worthIt,
-  type GizmoAxis, type GizmoCmd, type GizmoFrame, type GizmoHandle,
+  type GizmoAxis, type GizmoCmd, type GizmoFrame, type GizmoHandle, type GizmoHold,
 } from './gizmoModel';
 
 
@@ -80,6 +81,8 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
   const rotateStep = useCad((s) => s.step?.gizmo ?? null);
   const cmd: GizmoCmd | null = moveCmd ?? (rotateStep ? 'rotate' : null);
   const cmdCopy = cmd === 'copy' || rotateStep === 'rotate-copy';
+  const cmdRef = useRef(cmd);
+  cmdRef.current = cmd;
   const hold = useGizmoHold((s) => s.hold);
   const axisDrag = useAxisDrag((s) => !!s.spec);
   const { space, pivot: pivotSet, pivotFor } = useGizmo();
@@ -103,6 +106,7 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
   const spaceBefore = useRef<'world' | 'local' | 'plane' | null>(null);
   const [tick, setTick] = useState(0);
 
+  const activeAll = useGizmoAxis((g) => g.active);
   const chosen = useMemo(() => selected.map((id) => nodes.get(id)).filter((n): n is NonNullable<typeof n> => !!n), [selected, nodes]);
   const usable = gizmoUsable(chosen, selected.length);
   // Edges, corners or lines of a solid picked: their own gizmo stands there instead (modules/studio/SubGizmo3D.tsx).
@@ -141,6 +145,10 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
   /** A ring about this axis is offered: any element turns about the upright, a module's own solids about any axis. */
   const canTurn = (a: GizmoAxis) => upright(frame[a]) || !!ops;
   const pivot = pivotSet && pivotFor === selKey ? pivotSet : box ? middle(box.min, box.max) : null;
+  const frameRef = useRef(frame);
+  frameRef.current = frame;
+  const pivotRef = useRef(pivot);
+  pivotRef.current = pivot;
 
   // The carried objects and where they stood.
   const carried = useRef(new Map<THREE.Object3D, { p: THREE.Vector3; q: THREE.Quaternion; s: THREE.Vector3 }>());
@@ -171,9 +179,25 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => () => restore(), []);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { restore(); setDrag(null); setArmed(null); setPreview(null); releaseHold(); }, [selKey, shown, cmd]);
+  useEffect(() => {
+    restore(); setDrag(null); setArmed(null); setPreview(null); releaseHold();
+    // Move or Copy begun with an arrow (or a square) active: held on it at once, so a typed value goes along it (Blender's way).
+    const a = activeFor(useGizmoAxis.getState().active, selKey);
+    if (shown && a && (cmd === 'move' || cmd === 'copy')) {
+      useGizmoAxis.setState({ active: null });
+      holdOn(holdOfActive(a));
+    }
+  }, [selKey, shown, cmd]);
+  // The active direction belongs to this selection: another selection lets it go.
+  useEffect(() => { const a = useGizmoAxis.getState().active; if (a && !a.target.startsWith('sub:') && a.target !== selKey) useGizmoAxis.setState({ active: null }); }, [selKey]);
 
   const level = () => num(activeStorey() ?? undefined, 'elevation');
+  /** The menu the cancelling right click would open, swallowed once. */
+  const menuAfter = () => {
+    const stop = (e: MouseEvent) => { e.preventDefault(); e.stopImmediatePropagation(); window.removeEventListener('contextmenu', stop, true); };
+    window.addEventListener('contextmenu', stop, true);
+    setTimeout(() => window.removeEventListener('contextmenu', stop, true), 600);
+  };
   /** How long a metre is on the screen at the pivot (px). */
   const pxPerM = (() => {
     if (!shown || !pivot || !camera.current) return 0;
@@ -276,6 +300,7 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
     return d;
   };
 
+  const applyRef = useRef<(d: Drag, copy: boolean) => Promise<void>>(async () => {});
   const apply = async (d: Drag, copyHeld: boolean) => {
     const h = d.handle;
     if (!pivot) return;
@@ -311,6 +336,7 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
     }
   };
 
+  applyRef.current = apply;
   /** Where a handle's value is measured from when it is held by key: the cursor's own place on the axis, the plane or the ring. */
   const originFor = (h: GizmoHandle, ray: ReturnType<typeof rayAt>): Vec3 => {
     if (!pivot) return { x: 0, y: 0, z: 0 };
@@ -350,13 +376,19 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
     const next = nextHold(prev, axis, shift, cmd);
     if (next && cmd === 'rotate' && !canTurn(axis)) { notify('This turns about the vertical axis (Z) only.'); return; }
     if (!next) { releaseHold(); setArmed(null); setPreview(null); restore(); return; }
-    if (!prev && spaceBefore.current == null) spaceBefore.current = space;
+    holdOn(next);
+  };
+  /** A direction held in the running command (a key, a click on a handle, or the active arrow Move began with). */
+  function holdOn(next: GizmoHold) {
+    const c = cmdRef.current;
+    if (!c) return;
+    if (!useGizmoHold.getState().hold && spaceBefore.current == null) spaceBefore.current = useGizmo.getState().space;
     useGizmo.setState({ space: next.local ? 'local' : 'world' });
     useGizmoHold.setState({ hold: next });
     fromRef.current = null;
     setDrag(null);
-    setArmed({ handle: holdHandle(next, cmd), text: '', held: true });
-  };
+    setArmed({ handle: holdHandle(next, c), text: '', held: true });
+  }
   const holdKeyRef = useRef(holdKey);
   holdKeyRef.current = holdKey;
   /** The held direction applied as the preview stands (a click). */
@@ -436,7 +468,19 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
       e.stopPropagation();
       setDrag(null);
       if (d.handle.kind === 'pivot') return;
-      if (!d.moved && !d.text) { restore(); setArmed({ handle: d.handle, text: '' }); return; }
+      if (!d.moved && !d.text) {
+        restore();
+        const h = d.handle;
+        if (h.kind === 'move' || h.kind === 'plane') {
+          const local = useGizmo.getState().space === 'local';
+          // In Move or Copy: the click holds that direction, as X, Y, Z do. Else the arrow (or square) becomes the active one.
+          if (cmdRef.current === 'move' || cmdRef.current === 'copy') holdOn(h.kind === 'move' ? { axis: h.axis, plane: false, local } : { axis: h.normal, plane: true, local });
+          else useGizmoAxis.setState((g) => ({ active: toggleActive(g.active, selKey, h as ActiveHandle, local) }));
+          return;
+        }
+        setArmed({ handle: h, text: '' });
+        return;
+      }
       void apply(d, e.ctrlKey || e.metaKey);
     };
     const onKey = (e: KeyboardEvent) => {
@@ -450,6 +494,12 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
     const onCancel = () => { if (!dragRef.current) return; setDrag(null); restore(); };
     window.addEventListener('pointercancel', onCancel, true);
     window.addEventListener('keydown', onKey, true);
+    // A right click while dragging cancels, as Blender's: everything back where it was, no menu.
+    // A second button pressed while one is held comes as a pointermove with that button (Pointer Events' chorded buttons), a
+    // first one as a pointerdown; either cancels.
+    const onRight = (e: PointerEvent) => { if (e.button !== 2 || !dragRef.current) return; e.preventDefault(); e.stopImmediatePropagation(); setDrag(null); restore(); menuAfter(); };
+    window.addEventListener('pointerdown', onRight, true);
+    window.addEventListener('pointermove', onRight, true);
     const release = claimValue({
       text: () => dragRef.current?.text ?? '',
       set: (text) => {
@@ -467,10 +517,45 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
       window.removeEventListener('pointerup', onUp, true);
       window.removeEventListener('pointercancel', onCancel, true);
       window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('pointerdown', onRight, true);
+      window.removeEventListener('pointermove', onRight, true);
       release();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [!!drag]);
+
+  // The active direction (no command, nothing dragged): a value typed goes along it and Enter moves (one undo step); Esc lets it go.
+  const activeHere = shown && !cmd && !drag ? activeFor(activeAll, selKey) : null;
+  const activeKeyStr = activeHere ? keyOf(activeHere.handle) : '';
+  useEffect(() => {
+    if (!activeHere) return;
+    const release = claimValue({
+      text: () => useGizmoAxis.getState().active?.text ?? '',
+      set: (text) => {
+        const a = useGizmoAxis.getState().active;
+        if (!a || !typedTaken(text)) return;
+        useGizmoAxis.setState({ active: { ...a, text } });
+      },
+      enter: () => {
+        const a = useGizmoAxis.getState().active;
+        if (!a?.text.trim()) return;
+        const by = typedBy(a.handle, frameRef.current, a.text, (t) => parseLength(t));
+        if (!by) { notify(a.handle.kind === 'plane' ? 'Type two distances: a, b.' : 'Type a distance.'); return; }
+        useGizmoAxis.setState({ active: { ...a, text: '' } });
+        const d = blank(a.handle, pivotRef.current ?? { x: 0, y: 0, z: 0 }, '');
+        void applyRef.current({ ...d, by }, false);
+      },
+    });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || keyIsForField(e, '[data-gizmo]')) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      const a = useGizmoAxis.getState().active;
+      useGizmoAxis.setState({ active: a?.text ? { ...a, text: '' } : null });
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => { release(); window.removeEventListener('keydown', onKey, true); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [!!activeHere, activeKeyStr, selKey]);
 
   if (!shown || !pivot || pxPerM <= 0) return null;
   const project = projector(refs);
@@ -491,10 +576,13 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
     setDrag({ handle: h, from, start: { x: e.clientX, y: e.clientY }, moved: false, by: { x: 0, y: 0, z: 0 }, along: 0, plane: [0, 0], degrees: 0, factor: 1, text: '', snap: null });
   };
 
-  const active = drag?.handle ?? armed?.handle ?? null;
+  const active = drag?.handle ?? armed?.handle ?? activeHere?.handle ?? null;
+  const lit = (h: GizmoHandle) => !!activeHere && !drag && keyOf(activeHere.handle) === keyOf(h);
   const dim = (h: GizmoHandle) => (active && keyOf(active) !== keyOf(h) ? 0.25 : 1);
   const live = drag ?? (armed?.held ? preview : null);
-  const label = live && (live.moved || live.text) ? valueLabel(live.handle, { along: live.along, by: live.plane, degrees: live.degrees, factor: live.factor }, formatLength) : null;
+  // While dragging, what is typed shows as typed (Blender's numeric input), the distance it makes beside it.
+  const label = live?.text && drag ? `${live.text} → ${valueLabel(live.handle, { along: live.along, by: live.plane, degrees: live.degrees, factor: live.factor }, formatLength)}`
+    : live && (live.moved || live.text) ? valueLabel(live.handle, { along: live.along, by: live.plane, degrees: live.degrees, factor: live.factor }, formatLength) : null;
   const handles = commandHandles(cmd);
   const armedAt = armed ? (armed.handle.kind === 'move' || armed.handle.kind === 'scale' && armed.handle.axis !== 'all' ? end(armed.handle.axis as GizmoAxis, 1.15) : armed.handle.kind === 'turn' ? end(planeAxes(armed.handle.axis)[0], 0.8) : { x: o.x + 18, y: o.y + 18 }) : null;
   const applyTyped = () => {
@@ -524,7 +612,7 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
           return (
             <g key={`turn-${a}`} opacity={dim(h)}>
               <path d={d} fill="none" stroke={AXIS_COLOR[a]} strokeWidth={2} opacity={0.75} pointerEvents="none" />
-              <path d={d} fill="none" stroke="transparent" strokeWidth={10} className="grip3d" data-gizmo={`turn-${a}`} style={{ cursor: 'grab' }} onPointerDown={press(h)}><title>{t(`Turn about ${a.toUpperCase()}`)}</title></path>
+              <path d={d} className="grip3d gizmo3d-hit gizmo3d-ring" data-gizmo={`turn-${a}`} style={{ cursor: 'grab' }} onPointerDown={press(h)}><title>{t(`Turn about ${a.toUpperCase()}`)}</title></path>
             </g>
           );
         })}
@@ -533,7 +621,7 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
           const q = [addk(addk(pivot, frame[a], L * 0.22), frame[b], L * 0.22), addk(addk(pivot, frame[a], L * 0.4), frame[b], L * 0.22), addk(addk(pivot, frame[a], L * 0.4), frame[b], L * 0.4), addk(addk(pivot, frame[a], L * 0.22), frame[b], L * 0.4)].map(project);
           if (q.some((p) => !p)) return null;
           const h: GizmoHandle = { kind: 'plane', normal: n };
-          return <polygon key={`plane-${n}`} points={q.map((p) => `${p!.x},${p!.y}`).join(' ')} fill={AXIS_COLOR[n]} fillOpacity={0.35} stroke={AXIS_COLOR[n]} className="grip3d" data-gizmo={`plane-${n}`} opacity={dim(h)} style={{ cursor: 'move' }} onPointerDown={press(h)}><title>{t('Move in the plane')}</title></polygon>;
+          return <polygon key={`plane-${n}`} points={q.map((p) => `${p!.x},${p!.y}`).join(' ')} className={`grip3d gizmo3d-arrow${lit(h) ? ' active' : ''}`} data-gizmo={`plane-${n}`} opacity={dim(h)} style={{ cursor: 'move', fill: AXIS_COLOR[n], fillOpacity: lit(h) ? 0.7 : 0.35, stroke: AXIS_COLOR[n], strokeWidth: lit(h) ? 2.5 : 1.2 }} onPointerDown={press(h)}><title>{t('Move in the plane')}</title></polygon>;
         })}
         {handles.arrows && AXES.map((a) => {
           const tip = end(a, 1);
@@ -541,11 +629,12 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
           const h: GizmoHandle = { kind: 'move', axis: a };
           const s = handles.scale && ops?.scale ? end(a, 0.62) : null;
           return (
-            <g key={`move-${a}`} opacity={dim(h)}>
-              <line x1={o.x} y1={o.y} x2={tip.x} y2={tip.y} stroke={AXIS_COLOR[a]} strokeWidth={2.5} pointerEvents="none" />
-              <line x1={o.x} y1={o.y} x2={tip.x} y2={tip.y} stroke="transparent" strokeWidth={10} className="grip3d" data-gizmo={`move-${a}`} style={{ cursor: 'move' }} onPointerDown={press(h)}><title>{t(`Move along ${a.toUpperCase()}`)}</title></line>
-              <circle cx={tip.x} cy={tip.y} r={6} fill={AXIS_COLOR[a]} stroke="#fff" className="grip3d" data-gizmo={`move-${a}-tip`} onPointerDown={press(h)} />
-              {s && <rect x={s.x - 4.5} y={s.y - 4.5} width={9} height={9} fill="#fff" stroke={AXIS_COLOR[a]} strokeWidth={2} className="grip3d" data-gizmo={`scale-${a}`} opacity={dim({ kind: 'scale', axis: a })} style={{ cursor: 'nesw-resize' }} onPointerDown={press({ kind: 'scale', axis: a })}><title>{t(`Scale along ${a.toUpperCase()}`)}</title></rect>}
+            <g key={`move-${a}`} opacity={dim(h)} className={`gizmo3d-arrow${lit(h) ? ' active' : ''}`}>
+              <line x1={o.x} y1={o.y} x2={tip.x} y2={tip.y} stroke={AXIS_COLOR[a]} strokeWidth={lit(h) ? 4.5 : 3} strokeLinecap="round" pointerEvents="none" />
+              <circle cx={tip.x} cy={tip.y} r={lit(h) ? 8 : 6.5} style={{ fill: AXIS_COLOR[a], stroke: '#fff', strokeWidth: 1.5 }} pointerEvents="none" />
+              <line x1={o.x} y1={o.y} x2={tip.x} y2={tip.y} className="grip3d gizmo3d-hit" data-gizmo={`move-${a}`} style={{ cursor: 'move' }} onPointerDown={press(h)}><title>{lit(h) ? t('The active axis: type a distance and Enter, or Move; click it again or Esc to let it go') : t(`Move along ${a.toUpperCase()}`)}</title></line>
+              <circle cx={tip.x} cy={tip.y} r={13} className="grip3d gizmo3d-tip" data-gizmo={`move-${a}-tip`} style={{ cursor: 'move' }} onPointerDown={press(h)} />
+              {s && <rect x={s.x - 4.5} y={s.y - 4.5} width={9} height={9} className="grip3d" data-gizmo={`scale-${a}`} opacity={dim({ kind: 'scale', axis: a })} style={{ cursor: 'nesw-resize', fill: '#fff', stroke: AXIS_COLOR[a], strokeWidth: 2 }} onPointerDown={press({ kind: 'scale', axis: a })}><title>{t(`Scale along ${a.toUpperCase()}`)}</title></rect>}
             </g>
           );
         })}
@@ -560,9 +649,20 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
           const p = project(addk(pivot, frame[a], -L * 3)), q = project(addk(pivot, frame[a], L * 3));
           return p && q ? <line key={`hold-${a}`} data-gizmo={`hold-${a}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={AXIS_COLOR[a]} strokeWidth={3} strokeLinecap="round" pointerEvents="none" /> : null;
         })}
+        {activeHere && !hold && (activeHere.handle.kind === 'plane' ? planeAxes(activeHere.handle.normal) : [activeHere.handle.axis]).map((a) => {
+          // The active direction, long and dashed through the pivot.
+          const p = project(addk(pivot, frame[a], -L * 3)), q = project(addk(pivot, frame[a], L * 3));
+          return p && q ? <line key={`axis-${a}`} data-gizmo={`axis-${a}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={AXIS_COLOR[a]} strokeWidth={2} strokeDasharray="8 5" opacity={0.85} pointerEvents="none" /> : null;
+        })}
         {live?.snap && <circle cx={live.snap.x} cy={live.snap.y} r={5} className="face-sketch-snap" fill="none" stroke="#e0a000" strokeWidth={2} pointerEvents="none" />}
       </svg>
       {label && <div className="axis-drag-value" style={{ left: o.x + 16, top: o.y - 34 }} data-gizmo="value" data-no-i18n><span>{label}</span></div>}
+      {activeHere && (
+        <div className="axis-drag-value gizmo3d-typed" style={{ left: o.x + 16, top: o.y - 34 }} data-gizmo="active-value">
+          {activeHere.text ? <span data-no-i18n>{activeHere.text}</span>
+            : <span className="mode-hint">{activeHere.handle.kind === 'plane' ? 'Type a, b and Enter, or Move · Esc' : 'Type a distance and Enter, or Move · Esc'}</span>}
+        </div>
+      )}
       {armed && armedAt && (
         <div className="axis-drag-value" style={{ left: armedAt.x + 10, top: armedAt.y - 12 }} data-gizmo="typed">
           <input autoFocus value={armed.text} placeholder={placeholder} aria-label={placeholder}

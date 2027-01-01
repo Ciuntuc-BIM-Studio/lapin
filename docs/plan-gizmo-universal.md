@@ -1,4 +1,4 @@
-# One gizmo for transforms in 3D (proposed 29.12.2026; stages 1 and 2 approved and built 29.12.2026, decisions 4945–4946)
+# One gizmo for transforms in 3D (proposed 29.12.2026; stages 1 and 2 approved and built 29.12.2026, decisions 4945–4946; stage 2b built 01.01.2027, decision 5315)
 
 The owner's request (29.12.2026): "a universal tool like Blender's or Rhino's: a widget with the three orthogonal axes and the
 rotation rings, with numeric input for the Studio tools (move, rotate), so the user sees clearly and picks the direction of the
@@ -56,6 +56,47 @@ a plane or a ring, or type X, Y or Z; or click a base point*.
 - One undo step per command; **Adjust last operation** opens after it with the same values (distance along the axis, or the
   angle), as for the click-made command.
 - Copy keeps its count (`*N`, `/N`) after the direction is chosen.
+
+### Stage 2b: the arrows, Blender's way (built 01.01.2027, decision 5315)
+
+The owner stopped a tutorial film at *move edges* (01.01.2027): "the widget with arrows does not work as I want: I should be able
+to drag an arrow, or select the arrow and give the Move command with a numeric value, as in Blender." What was wrong, found in the
+app (a scripted run on a box's corner, edge and face, a whole Studio solid and a coffee table):
+
+- **The arrows were hard to hit.** `.grip3d`'s CSS stroke and fill overrode the SVG attributes of the transparent 10 px hit line
+  (CSS beats presentation attributes), leaving a line 1.6 px wide to catch (measured: 2 px beside the arrow the press went to the
+  model, or on a selection to a ring) and painting the tips the panel's colour; the rings' hit paths were filled the same way, so
+  their whole disc took presses meant for the arrows or the model inside it. A press just off the line missed and, on a sub-pick,
+  a digit typed next started a quick tool (5 → Opening).
+- **A click on a sub-pick's arrow started a held move** that followed the mouse, the gizmo gone, nothing showing an axis was chosen;
+  Move (M) then began again without it. On a selection, a click opened a box that took the focus: M typed an "m" into it, and
+  leaving the box dropped the choice.
+- **A value typed on a sub-pick's held axis** was read as a distance toward the pointer, not signed along the arrow (500 typed with
+  the pointer below the corner moved it 0.5 m down); during a drag Esc first only cleared the value; a right click did nothing.
+  Elements' drags already took a typed value exactly.
+
+What is built (`gizmoModel.ts`: `useGizmoAxis`, `toggleActive`, `activeFor`, `holdOfActive`, `typedTaken`, `typedBy`;
+`Gizmo3D.tsx`; `SubGizmo3D.tsx`, `SubMove3D.tsx`, `subMoveStore.ts`: `signedTarget`, `subTargetKey`; `SubPick3D.tsx`):
+
+- **Drag an arrow** (or a square): the move follows live with the snaps and, on a sub-pick, Move's preview and refusals; let go,
+  one undo step. `studio.moveSub` is now adjustable (**Adjust last operation** offers its displacement, `AdjustLast.Commands`), as
+  `element.transform` already was.
+- **Typed while dragging**: digits, `-`, decimal marks and units go to the drag (the value owner, decision 378), shown beside the
+  gizmo (`500 → 0.50 m`); the distance is exact and signed along the arrow; Enter makes it, Backspace edits, Esc or a right click
+  cancels everything.
+- **Click an arrow** (no drag: within the hand's wobble, 5 px on a sub-pick as decision 5314 set it, 3 px on a selection): it becomes the **active axis** of that gizmo (the selection's ids, or the sub-pick's
+  key), drawn bright with its axis dashed through the pivot, the others dimmed, the pick kept. A value typed then (begun with a
+  digit, a sign or a decimal mark, so M or R stay shortcuts) moves along it: on a selection it shows beside the gizmo and Enter
+  applies it; on a sub-pick the first digit begins the move held on the axis, so the faces follow as it is typed. **Move** (M, the
+  ribbon's, the Picked bar's, MOVE) begins held on it (`holdOfActive`; `beginSubMove` takes the lock). The same arrow again, Esc,
+  or another selection lets it go. A plane square works the same with `a, b`. Rings and scale cubes keep their click box.
+- **Inside Move or Copy**, a click on an arrow or square holds that direction, as X, Y, Z do.
+- **Easy to hit**: an 18 px screen-space band along each arrow and a 13 px round tip (`.gizmo3d-hit`, `.gizmo3d-tip`); over a gizmo
+  handle the sub-pick lights nothing and a press never picks what is under it.
+- Kept: the base-point click, X/Y/Z, the arrow keys, `dx,dy,dz` typed, Tab, Alt, the value typed after a drop; and decision 5314's
+  faces moved by the arrows (a face's active axis takes a typed distance; Move on a face's chip stays Push/Pull's).
+
+Not done: plane squares on a sub-pick (a move held to a plane is not in `Lock3` yet), the active axis on a ring (stage 4).
 
 ### Stage 3: tilting what is not a Studio solid (proposed)
 

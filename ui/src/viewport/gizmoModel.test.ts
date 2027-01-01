@@ -3,7 +3,9 @@ import type { NodeDto } from '../engine/protocol';
 import {
   angleAbout, commandHandles, frameFor, gizmoShown, gizmoUsable, holdAxisOf, holdHandle, holdKeyTaken, inFrame, moveRequest, nextHold, planAngleOf, planeFrame, rayOnPlane, toStep,
   turnRequest, typedValue, upright, worthIt, WORLD,
+  activeFor, holdOfActive, toggleActive, typedBy, typedTaken, turnedFrame,
 } from './gizmoModel';
+import { parseLength as parseIn } from '../engine/unitsStore';
 
 const node = (props: Record<string, unknown>): NodeDto => ({ id: 'a', type: 'IfcWall', name: 'W', props } as unknown as NodeDto);
 const len = (t: string) => (/^-?\d+(\.\d+)?$/.test(t.trim()) ? Number(t) / 1000 : null);
@@ -126,5 +128,46 @@ describe('Move, Copy and Rotate through the gizmo (docs/plan-gizmo-universal.md,
     expect(moveRequest(['w'], { x: 2, y: 0, z: 0 }, false)).toEqual({ command: 'element.transform', args: { ids: ['w'], op: 'move', by: [2, 0] } });
     expect(moveRequest(['w'], { x: 0, y: 1, z: 0.5 }, true)).toEqual({ command: 'element.transform', args: { ids: ['w'], op: 'copy', by: [0, 1], up: 0.5 } });
     expect(turnRequest(['w'], { x: 1, y: 2, z: 0 }, { x: 0, y: 0, z: 1 }, 30, false)).toEqual({ command: 'element.transform', args: { ids: ['w'], op: 'rotate', center: [1, 2], angle: 30 } });
+  });
+});
+
+describe('the active direction, Blender\'s way (the owner\'s request of 01.01.2027)', () => {
+  const x = { kind: 'move', axis: 'x' } as const;
+  const z = { kind: 'move', axis: 'z' } as const;
+  const sq = { kind: 'plane', normal: 'z' } as const;
+  it('a click on an arrow makes it active; the same arrow again lets it go; another arrow or another target takes its place', () => {
+    const a = toggleActive(null, 'w1', x, false);
+    expect(a).toEqual({ target: 'w1', handle: x, local: false, text: '' });
+    expect(toggleActive(a, 'w1', x, false)).toBeNull();
+    expect(toggleActive(a, 'w1', z, false)?.handle).toEqual(z);
+    expect(toggleActive(a, 'w2', x, false)?.target).toBe('w2');
+    expect(activeFor(a, 'w1')).toBe(a);
+    expect(activeFor(a, 'w2')).toBeNull();
+    expect(activeFor(null, 'w1')).toBeNull();
+  });
+  it('Move started with an active arrow holds its axis; a square holds its plane; Local is kept', () => {
+    expect(holdOfActive({ target: 't', handle: z, local: false, text: '' })).toEqual({ axis: 'z', plane: false, local: false });
+    expect(holdOfActive({ target: 't', handle: sq, local: true, text: '' })).toEqual({ axis: 'z', plane: true, local: true });
+  });
+  it('takes a value begun with a digit, a sign or a decimal mark, never a letter first (M stays Move)', () => {
+    for (const t of ['', '5', '-', '-0.5', '.5', ',5', '+2', '50cm', '1.2 m']) expect(typedTaken(t)).toBe(true);
+    for (const t of ['m', 'r', 'x', ' 5']) expect(typedTaken(t)).toBe(false);
+  });
+  it('a typed value moves along the arrow, signed; in a square along its two axes; in the gizmo\'s own frame', () => {
+    const m = (t: string) => parseIn(t, 'm');
+    expect(typedBy(z, WORLD, '0.5', m)).toEqual({ x: 0, y: 0, z: 0.5 });
+    expect(typedBy(x, WORLD, '-1.25', m)).toEqual({ x: -1.25, y: 0, z: 0 });
+    expect(typedBy(sq, WORLD, '1, 2', m)).toEqual({ x: 1, y: 2, z: 0 });
+    expect(typedBy(sq, WORLD, '1', m)).toBeNull();
+    expect(typedBy(x, WORLD, '', m)).toBeNull();
+    expect(typedBy(x, WORLD, 'abc', m)).toBeNull();
+    const by = typedBy(x, turnedFrame(90), '2', m)!;
+    expect(by.x).toBeCloseTo(0); expect(by.y).toBeCloseTo(2);
+  });
+  it('reads units as Lapin does, whatever the project\'s unit', () => {
+    expect(typedBy(z, WORLD, '50cm', (t) => parseIn(t, 'mm'))!.z).toBeCloseTo(0.5);
+    expect(typedBy(z, WORLD, '500', (t) => parseIn(t, 'mm'))!.z).toBeCloseTo(0.5);
+    expect(typedBy(z, WORLD, '-1.5 m', (t) => parseIn(t, 'mm'))!.z).toBeCloseTo(-1.5);
+    expect(typedBy(z, WORLD, '25 mm', (t) => parseIn(t, 'm'))!.z).toBeCloseTo(0.025);
   });
 });

@@ -274,6 +274,20 @@ public sealed class AdjustLastTests
     }
 
     [Fact]
+    public void A_solid_edge_moved_takes_a_new_displacement_one_step_still()
+    {
+        var f = F();
+        var box = Region(f, 1);
+        f.Run("studio.moveSub", new JsonObject { ["id"] = box, ["picks"] = new JsonArray(new JsonObject { ["kind"] = "edge", ["a"] = J3(0, 0, 1), ["b"] = J3(2, 0, 1) }), ["by"] = J3(0, 0, 0.5) });
+        Assert.Equal(1.5, f.Bounds(box).Max.Z, 6);
+        Assert.Equal("by", f.Session.AdjustFor(History.Me)!.Params.Single().Name);
+        Amend(f, new JsonObject { ["by"] = J3(0, 0, 1) });
+        Assert.Equal(2, f.Bounds(box).Max.Z, 6);
+        var steps = f.Model.Get(box)!.Attrs["features"] as JsonArray ?? [];
+        Assert.Single(steps, s => (string?)s!["op"] == "moveSub");
+    }
+
+    [Fact]
     public void A_light_string_takes_a_new_count_keeping_its_first_bulbs()
     {
         var f = F();

@@ -449,7 +449,10 @@ A gizmo shown before this choice existed and turned on stays **Always**; one tha
 
 - The **red, green and blue arrows** move the selection along X, Y or Z; the **squares** between two arrows move it in their plane. A corner, a middle or a crossing of the model near the cursor gives the move its point, otherwise the grid's snap step rounds it.
 - The **rings** turn it. The blue ring (about the upright) turns any element, as Rotate does; the red and green rings, and the **small white cubes** that scale it (along one axis, or every way with the cube between the red and green arrows), are there when every element selected is a Studio solid: each turn or scale becomes a step of the solid (**Rotate**, **Scale**), listed with its other steps and redone when its sketch changes. Hold <kbd>Shift</kbd> to keep a turn to 15° and a scale to tenths.
-- Type a value while you drag, or click a handle without dragging and type in the box that opens: a length for an arrow, `a, b` for a square, degrees for a ring (`90` lays a Studio solid on its side), a factor or a percentage for a scale (`2`, `150%`). <kbd>Enter</kbd> applies it, <kbd>Esc</kbd> drops it.
+- **Drag an arrow** (or a square) to move along it, live, with the snaps; let go and it is done, one undo step, and **Adjust last operation** opens with the distance. **While you drag, type a value** (as in Blender): `500`, `-1.2`, `50cm`, `1.5 m` for an arrow, `a, b` for a square. It shows beside the gizmo and sets the exact distance along the arrow (a negative one goes the other way), whatever side the mouse is on. <kbd>Enter</kbd> makes the move, <kbd>Backspace</kbd> edits the value, <kbd>Esc</kbd> or a right click cancels and puts everything back.
+- **Click an arrow** without dragging and it becomes the **active axis**: it is drawn bright, its axis long and dashed through the pivot, the others dim, and it stays so. Now type a distance and <kbd>Enter</kbd> to move along it, or start **Move** (<kbd>M</kbd>, the ribbon's Move): Move begins already held on that axis, so the value you type goes along it. Click the same arrow again, or <kbd>Esc</kbd>, to let it go. A square works the same way with two values, `a, b`.
+- For a ring or a scale cube, click it without dragging and type in the box that opens: degrees for a ring (`90` lays a Studio solid on its side), a factor or a percentage for a scale (`2`, `150%`). <kbd>Enter</kbd> applies it, <kbd>Esc</kbd> drops it.
+- The arrows are easy to catch: a band about 18 pixels wide along each one and a round tip take the click, over the model; while the pointer is on the gizmo, nothing under it lights or gets picked.
 - Hold <kbd>Ctrl</kbd> as you let go to leave the original where it was and make a copy (moves and turns about the upright).
 - Drag the **white dot** in the middle to put the pivot on a point of the model (a corner to turn about, for example) without moving anything; a double click puts it back in the middle.
 - **World**, **Local** and **Plane** under the gizmo turn it along the model's axes, along the first element's own run (a wall's line, an object's rotation), or onto the Studio work plane when one is active (Sketch on face, a reference plane).
@@ -464,6 +467,8 @@ Each drag is one undo step.
 - Clicking a point of the model instead is the command's base point, exactly as before. Plans, sections and sheets have no gizmo; their commands are unchanged.
 
 Each one is a single undo step, and **Adjust last operation** (Shift+F9) opens with the same distance or angle.
+
+![An arrow clicked: the active axis, a value typed beside the gizmo](shots/gizmo-3d-active-axis.webp)
 
 ![Move held on the red axis: the arrows only, the held axis drawn long](shots/gizmo-3d-move-held.webp)
 

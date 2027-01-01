@@ -2,23 +2,25 @@
  * The gizmo on a sub-selection (docs/plan-studio-move-edges.md S4): with View → Gizmo on and edges, corners, lines or faces of a
  * Studio solid picked (one, or several with Shift-click), the red, green and blue arrows stand at their middle; a drag on an arrow
  * moves them along that axis only, the faces round them following as with Move (the same preview, typed distance, Alt and
- * refusals, SubMove3D.tsx), and letting go makes the move, ONE `studio.moveSub`. A click on an arrow (the pointer wobbling less than
- * DRAG_PX) starts the same move held on that axis: type a distance and Enter, and it goes that far the arrow's way (a negative value
- * the other way), or click where it goes. A face moves whole, its neighbours following: along its normal it is pushed or pulled
- * (decision 5314).
+ * refusals, SubMove3D.tsx), and letting go makes the move, ONE `studio.moveSub`; a distance typed while dragging is the move's,
+ * signed along the arrow (Enter makes it, Esc or a right click cancels). A face moves whole, its neighbours following (decision
+ * 5314). A click on an arrow (the pointer wobbling less than DRAG_PX) makes it the ACTIVE axis (Blender's way, the owner's request
+ * of 01.01.2027): drawn bright, its axis long through the pivot, until it is clicked again or Esc; a distance typed then moves along
+ * it (the move begins with it, Enter makes it), and Move (M, the chip's Move, MOVE) begins held on it.
  */
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { claimValue } from '../../app/valueOwner';
 import type { Overlay3DProps } from '../../platform/module';
 import { useUi } from '../../app/store';
 import { useDisplay } from '../../app/display';
 import { t } from '../../i18n';
 import { useCameraWhile, poseKey, type Vec3 } from '../../viewport/camera';
 import { projector, rayAt, type ViewRefs } from '../../viewport/scene3d';
-import { AXIS_COLOR, gizmoShown } from '../../viewport/gizmoModel';
+import { activeFor, AXIS_COLOR, gizmoShown, typedTaken, useGizmoAxis } from '../../viewport/gizmoModel';
 import { allPicked, arrowMovable, useSubPick } from '../../viewport/subPick';
 import type { Axis3 } from '../../viewport/snap3d';
-import { beginSubMove, picksOf, refusedOf, useSubMove } from './subMoveStore';
+import { beginSubMove, picksOf, refusedOf, subTargetKey, useSubMove } from './subMoveStore';
 import { subPivot } from './subMove';
 
 /** How long the arrows are on the screen (px), as the selection's gizmo. */
@@ -56,9 +58,41 @@ export function SubGizmo3D({ camera, canvas, scene }: Overlay3DProps) {
   const refs: ViewRefs = { camera, canvas, scene: scene ?? { current: null } };
   const refsRef = useRef(refs);
   refsRef.current = refs;
-  if (!shown) return null;
-  const what = picksOf(picks as Parameters<typeof picksOf>[0]);
-  const pivot = subPivot([...what.corners, ...what.lines.flat(), ...what.loops.flat()]);
+  const target = usable ? subTargetKey(picks) : '';
+  const active = useGizmoAxis((g) => activeFor(g.active, target));
+  const what = usable ? picksOf(picks as Parameters<typeof picksOf>[0]) : null;
+  const pivot = what ? subPivot([...what.corners, ...what.lines.flat(), ...what.loops.flat()]) : null;
+  const pivotRef = useRef(pivot);
+  pivotRef.current = pivot;
+  const picksRef = useRef(picks);
+  picksRef.current = picks;
+  const activeOn = shown && !!active;
+  const activeKey = active ? `${active.handle.kind}-${active.handle.kind === 'move' ? active.handle.axis : active.handle.normal}` : '';
+  // The active axis takes a typed distance: the first digit (or sign, or decimal mark) begins the move held on it, with the value,
+  // so its preview and its refusals are Move's; Esc (or a click on the same arrow) lets the axis go, the pick kept.
+  useEffect(() => {
+    if (!activeOn) return;
+    const release = claimValue({
+      text: () => '',
+      set: (text) => {
+        const a = useGizmoAxis.getState().active;
+        const pv = pivotRef.current;
+        if (!a || a.handle.kind !== 'move' || !pv || !text || !typedTaken(text)) return;
+        const d = AXES.find((x) => x.key === (a.handle as { axis: string }).axis)!;
+        void beginSubMove(picksRef.current, { lock: { axis: d.axis }, base: pv, text, signed: true });
+      },
+      enter: () => {},
+    });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || useSubMove.getState().job) return;
+      if ((e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable], [role="dialog"]')) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      useGizmoAxis.setState({ active: null });
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => { release(); window.removeEventListener('keydown', onKey, true); };
+  }, [activeOn, activeKey, target]);
+  if (!shown || !what) return null;
   const project = projector(refs);
   const o = pivot ? project(pivot) : null;
   if (!pivot || !o) return null;
@@ -76,20 +110,29 @@ export function SubGizmo3D({ camera, canvas, scene }: Overlay3DProps) {
     e.stopPropagation(); e.preventDefault();
     const ray = rayAt(refsRef.current, e.clientX, e.clientY);
     const base = onAxis(pivot, dir, ray ? { origin: ray.origin, dir: ray.dir } : null);
-    void beginSubMove(picks, { lock: { axis }, base, drag: true, press: { x: e.clientX, y: e.clientY } });
+    void beginSubMove(picks, { lock: { axis }, base, drag: true, press: { x: e.clientX, y: e.clientY }, signed: true });
   };
+  const onAxisKey = active?.handle.kind === 'move' ? active.handle.axis : null;
 
   return (
-    <svg className="grip-overlay gizmo3d subgizmo3d" data-testid="subgizmo3d" data-subgizmo="arrows">
+    <svg className="grip-overlay gizmo3d subgizmo3d" data-testid="subgizmo3d" data-subgizmo="arrows" data-subgizmo-active={onAxisKey ?? undefined}>
+      {onAxisKey && (() => {
+        // The active axis, long and bright through the pivot.
+        const d = AXES.find((x) => x.key === onAxisKey)!.dir;
+        const p = project({ x: pivot.x - d.x * L * 3, y: pivot.y - d.y * L * 3, z: pivot.z - d.z * L * 3 }), q = project({ x: pivot.x + d.x * L * 3, y: pivot.y + d.y * L * 3, z: pivot.z + d.z * L * 3 });
+        return p && q ? <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={AXIS_COLOR[onAxisKey]} strokeWidth={2} strokeDasharray="8 5" opacity={0.85} pointerEvents="none" data-subgizmo={`axis-${onAxisKey}`} /> : null;
+      })()}
       {AXES.map(({ axis, key, dir }) => {
         const tip = project({ x: pivot.x + dir.x * L, y: pivot.y + dir.y * L, z: pivot.z + dir.z * L });
         if (!tip) return null;
-        const title = why ?? t(key === 'x' ? 'Move along X' : key === 'y' ? 'Move along Y' : 'Move along Z');
+        const title = why ?? (onAxisKey === key ? t('The active axis: type a distance and Enter, or Move; click it again or Esc to let it go') : t(key === 'x' ? 'Move along X' : key === 'y' ? 'Move along Y' : 'Move along Z'));
+        const lit = onAxisKey === key;
         return (
-          <g key={axis} opacity={why ? 0.35 : 1}>
-            <line x1={o.x} y1={o.y} x2={tip.x} y2={tip.y} stroke={AXIS_COLOR[key]} strokeWidth={2.5} pointerEvents="none" />
-            <line x1={o.x} y1={o.y} x2={tip.x} y2={tip.y} stroke="transparent" strokeWidth={10} className="grip3d" data-subgizmo={`move-${key}`} style={{ cursor: 'move' }} onPointerDown={press(axis, dir)}><title>{title}</title></line>
-            <circle cx={tip.x} cy={tip.y} r={6} fill={AXIS_COLOR[key]} stroke="#fff" className="grip3d" data-subgizmo={`move-${key}-tip`} onPointerDown={press(axis, dir)}><title>{title}</title></circle>
+          <g key={axis} opacity={why ? 0.35 : onAxisKey && !lit ? 0.3 : 1} className={`gizmo3d-arrow${lit ? ' active' : ''}`}>
+            <line x1={o.x} y1={o.y} x2={tip.x} y2={tip.y} stroke={AXIS_COLOR[key]} strokeWidth={lit ? 4.5 : 3} strokeLinecap="round" pointerEvents="none" />
+            <circle cx={tip.x} cy={tip.y} r={lit ? 8 : 6.5} style={{ fill: AXIS_COLOR[key], stroke: '#fff', strokeWidth: 1.5 }} pointerEvents="none" />
+            <line x1={o.x} y1={o.y} x2={tip.x} y2={tip.y} className="grip3d gizmo3d-hit" data-subgizmo={`move-${key}`} style={{ cursor: 'move' }} onPointerDown={press(axis, dir)}><title>{title}</title></line>
+            <circle cx={tip.x} cy={tip.y} r={13} className="grip3d gizmo3d-tip" data-subgizmo={`move-${key}-tip`} style={{ cursor: 'move' }} onPointerDown={press(axis, dir)}><title>{title}</title></circle>
           </g>
         );
       })}

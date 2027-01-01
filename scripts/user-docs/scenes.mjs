@@ -25888,7 +25888,7 @@ export const scenes = [
       await page.locator('[data-subpick=close]').click();
 
       // A face moved by the gizmo (decision 5314): a block's top picked with Faces on, a click on its red arrow (the hand wobbling a
-      // pixel or two), 1 m typed and Enter: the top slides 1 m east, the sides beside it leaning, still flat; one step of the block.
+      // pixel or two) making it the active axis, 1 m typed and Enter: the top slides 1 m east, the sides beside it leaning, still flat; one step of the block.
       const slab = (await t.cmd('studio.extrude', { profileId: await draw(plan, rect(19, 0, 22, 3)), depth: 2 })).id;
       await t.wait(800);
       await look({ x: 20.5, y: 1.5, z: 1.2 }, -Math.PI / 2 + 0.6, -0.5, 12);
@@ -25913,9 +25913,10 @@ export const scenes = [
       await page.mouse.move(red.x + red.width / 2 + 1, red.y + red.height / 2 + 2);
       await page.mouse.up();
       await t.wait(600);
-      t.expect(await page.locator('[data-submove=chip]').count() === 1, 'a click on the arrow holds the move on its axis');
+      t.expect(await page.locator('[data-subgizmo=arrows][data-subgizmo-active=x]').count() === 1, 'a click on the arrow makes it the active axis');
       await page.keyboard.type(await length(1));
       await t.wait(800);
+      t.expect(await page.locator('[data-submove=chip]').count() === 1, 'the distance typed begins the move held on that axis');
       t.expect(await page.locator('[data-submove=preview] .submove-face').count() >= 5, 'the top and the sides beside it follow live');
       await t.shot('studio-move-face', { of: '[data-testid=view3d]', pad: 0 });
       await t.keys('Enter');
@@ -25929,6 +25930,105 @@ export const scenes = [
       void cyl;
     },
 
+  },
+  {
+    // The gizmo's arrows on a sub-pick, Blender's way (the owner's film of 01.01.2027: "I should be able to drag an arrow, or select
+    // it and give Move a numeric value"): a box's corner picked; its blue arrow clicked becomes the active axis (drawn bright, the
+    // pick kept), 0.5 m typed moves the corner up; then the arrow clicked and Move (M) begun held on it; a drag cancelled with Esc.
+    id: 'studio-move-edges-gizmo',
+    touches: ['studio'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const storey = await t.storey();
+      const plan = 'plan:' + storey;
+      const length = (m) => page.evaluate(async (m) => (await import('/src/engine/unitsStore.ts')).formatLength(m), m);
+      const look = async (target, azimuth, pitch, distance) => {
+        await page.evaluate(async ([target, azimuth, pitch, distance]) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target, azimuth, pitch, distance }, false), [target, azimuth, pitch, distance]);
+        await t.wait(800);
+      };
+      const screen = (p) => page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, p);
+      const profile = (await t.cmd('drafting.draw', { viewId: plan, shape: { type: 'polyline', pts: [[0, 0], [3, 0], [3, 2], [0, 2]], closed: true } })).ids[0];
+      const box = (await t.cmd('studio.extrude', { profileId: profile, depth: 1.5 })).id;
+      const steps = async () => ((await t.nodes()).find((n) => n.id === box)?.props.features ?? []).filter((f) => f.op === 'moveSub');
+      await t.ui({ view: '3d', selection: null, selected: [] });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await t.wait(1500);
+      await look({ x: 1.5, y: 1, z: 0.8 }, -Math.PI / 2 + 0.6, -0.5, 9);
+      await page.evaluate(async () => (await import('/src/app/display.ts')).setDisplay({ gizmoMode: 'studio' }));
+      await t.tool('studio.selectFilter');
+      await t.wait(400);
+      for (const mode of ['edges', 'vertices']) {
+        const b = page.locator(`[data-subpick=filter] [data-mode=${mode}]`);
+        if ((await b.getAttribute('aria-pressed')) !== 'true') await b.click();
+      }
+      const pick = async () => {
+        const q = await screen({ x: 0, y: 2, z: 1.5 });
+        await page.mouse.move(q.x - 25, q.y - 15);
+        await page.mouse.move(q.x, q.y, { steps: 6 });
+        await t.wait(900);
+        await page.mouse.click(q.x, q.y);
+        await t.wait(600);
+        await page.mouse.move(5, 5);
+        await t.wait(300);
+        t.expect(await page.locator('[data-subpick=picked]').count() === 1 && await page.locator('[data-subgizmo=arrows]').count() === 1, 'the corner is picked, the gizmo on it');
+      };
+      const arrow = async (key) => { const b = await page.locator(`[data-subgizmo=move-${key}]`).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+
+      // A click on the blue arrow: the active axis, the pick kept.
+      await pick();
+      let a = await arrow('z');
+      await page.mouse.click(a.x + 3, a.y);
+      await t.wait(500);
+      t.expect(await page.locator('[data-subgizmo=arrows][data-subgizmo-active=z]').count() === 1, 'the clicked arrow is the active axis');
+      t.expect(await page.locator('[data-subgizmo=axis-z]').count() === 1, 'its axis is drawn long through the pivot');
+      t.expect(await page.locator('[data-subpick=picked]').count() === 1, 'the corner stays picked');
+      await page.mouse.move(a.x + 80, a.y + 60, { steps: 4 });
+      await t.wait(300);
+      await t.shot('studio-gizmo-active', { of: '[data-testid=view3d]', pad: 0 });
+      // A distance typed moves along it: the move begins with it, Enter makes it.
+      await page.keyboard.type(await length(0.5));
+      await t.wait(700);
+      t.expect(await page.locator('[data-submove=chip]').count() === 1, 'the value typed begins the move held on the axis');
+      await t.keys('Enter');
+      await t.wait(1500);
+      let made = await steps();
+      t.expect(made.length === 1 && Math.abs(made[0].by[2] - 0.5) < 1e-6 && Math.abs(made[0].by[0]) < 1e-9, `0.5 m typed moves the corner up 0.5 m (${JSON.stringify(made[0]?.by)})`);
+      await page.evaluate(async () => (await import('/src/engine/session.ts')).undo());
+      await t.wait(1000);
+
+      // The arrow clicked, then Move (M): held on that axis, a value typed goes along it.
+      await pick();
+      a = await arrow('z');
+      await page.mouse.click(a.x, a.y);
+      await t.wait(400);
+      await page.mouse.move(a.x + 80, a.y + 60, { steps: 4 });
+      await t.keys('m', ' ');
+      await t.wait(900);
+      const lock = await page.evaluate(async () => (await import('/src/modules/studio/subMoveStore.ts')).useSubMove.getState().job?.lock?.axis ?? null);
+      t.expect(lock === 'blue', `Move begins held on the active axis (${lock})`);
+      await page.keyboard.type(await length(0.25));
+      await t.keys('Enter');
+      await t.wait(1500);
+      made = await steps();
+      t.expect(made.length === 1 && Math.abs(made[0].by[2] - 0.25) < 1e-6, `Move with the active axis moves 0.25 m up (${JSON.stringify(made[0]?.by)})`);
+      await page.evaluate(async () => (await import('/src/engine/session.ts')).undo());
+      await t.wait(1000);
+
+      // A drag with a value typed, Esc: nothing moves; a drag let go: one step.
+      await pick();
+      a = await arrow('z');
+      await page.mouse.move(a.x, a.y);
+      await page.mouse.down();
+      await page.mouse.move(a.x, a.y - 40, { steps: 8 });
+      await page.keyboard.type(await length(0.4));
+      await t.wait(400);
+      await t.keys('Escape');
+      await page.mouse.up();
+      await t.wait(800);
+      t.expect((await steps()).length === 0, 'Esc during the drag cancels it, the value typed with it');
+      await t.keys('Escape');
+    },
   },
   {
     // ↑ or Z off the level (in-app report #359): after a rectangle's first corner on the level, ↑ stands the plane up there, so the
@@ -26079,6 +26179,99 @@ export const scenes = [
       await t.wait(1500);
       const b2 = await box();
       t.expect(Math.abs((b2.max.x - b2.min.x) - 3) < 0.01 && Math.abs((b2.max.y - b2.min.y) - 4) < 0.01, 'the floor turned a quarter: 3 m by 4 m');
+    },
+  },
+  {
+    // The gizmo's arrows, Blender's way (the owner's film of 01.01.2027): on a Studio box, an arrow dragged with 0.5 m typed during the
+    // drag moves it exactly; an arrow clicked becomes the active axis and 1 m typed moves along it; clicked again, then Move (M) is held
+    // on it. On a coffee table (the gizmo always shown), a drag cancelled by a right click leaves it where it was.
+    id: 'gizmo-3d-arrows',
+    touches: ['core', 'studio', 'furniture'],
+    async run(t) {
+      const { page } = t;
+      await t.fresh();
+      const storey = await t.storey();
+      const profile = (await t.cmd('drafting.draw', { viewId: 'plan:' + storey, shape: { type: 'polyline', pts: [[0, 0], [2, 0], [2, 1.5], [0, 1.5]], closed: true } })).ids[0];
+      const box = (await t.cmd('studio.extrude', { profileId: profile, depth: 1 })).id;
+      const table = (await t.cmd('furniture.place', { storeyId: storey, kind: 'coffeeTable', x: 5, y: 1, against: false })).id;
+      const length = (m) => page.evaluate(async (m) => (await import('/src/engine/unitsStore.ts')).formatLength(m), m);
+      const bounds = (id) => page.evaluate(async (ids) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.boxOf?.(ids) ?? null, [id]);
+      const undo = async () => { await page.evaluate(async () => (await import('/src/engine/session.ts')).undo()); await t.wait(1000); };
+      const arrow = async (key) => { const b = await page.locator(`[data-gizmo=move-${key}]`).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+      const select = async (id) => { await t.ui({ selection: id, selected: [id] }); await t.wait(900); await page.mouse.move(5, 5); await page.evaluate(() => document.activeElement?.blur?.()); };
+      await t.ui({ view: '3d', selection: null, selected: [] });
+      await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
+      await t.wait(1500);
+      await page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ target: { x: 3, y: 1, z: 0.5 }, azimuth: -Math.PI / 2 + 0.6, pitch: -0.5, distance: 11 }, false));
+      await t.wait(800);
+      await select(box);
+      const b0 = await bounds(box);
+      t.expect(await page.locator('[data-testid=gizmo3d]').count() === 1, 'a Studio solid selected shows the gizmo');
+
+      // A drag, with 0.5 m typed during it: exactly 0.5 m up, one undo step.
+      let a = await arrow('z');
+      await page.mouse.move(a.x, a.y);
+      await page.mouse.down();
+      await page.mouse.move(a.x, a.y - 30, { steps: 6 });
+      await page.keyboard.type(await length(0.5));
+      await t.wait(400);
+      t.expect(/→/.test(await page.locator('[data-gizmo=value]').innerText()), 'the value typed shows beside the gizmo');
+      await t.keys('Enter');
+      await page.mouse.up();
+      await t.wait(1300);
+      let b = await bounds(box);
+      t.expect(Math.abs(b.min.z - b0.min.z - 0.5) < 0.005, `the typed value sets the drag's distance (${(b.min.z - b0.min.z).toFixed(3)})`);
+      await undo();
+
+      // A click on the red arrow: the active axis; 1 m typed and Enter moves along it.
+      await select(box);
+      a = await arrow('x');
+      await page.mouse.click(a.x, a.y + 3);
+      await t.wait(500);
+      t.expect(await page.locator('[data-gizmo=axis-x]').count() === 1 && await page.locator('[data-gizmo=active-value]').count() === 1, 'the clicked arrow stays active, its axis drawn through the pivot');
+      await page.keyboard.type(await length(1));
+      await t.wait(300);
+      await t.shot('gizmo-3d-active-axis', { of: '[data-testid=view3d]', pad: 0 });
+      await t.keys('Enter');
+      await t.wait(1300);
+      b = await bounds(box);
+      t.expect(Math.abs(b.min.x - b0.min.x - 1) < 0.005 && Math.abs(b.min.z - b0.min.z) < 0.005, `1 m typed moves it along X (${(b.min.x - b0.min.x).toFixed(3)})`);
+      await t.keys('Escape');
+      await t.wait(300);
+      t.expect(await page.locator('[data-gizmo=axis-x]').count() === 0, 'Esc lets the active axis go');
+      await undo();
+
+      // The arrow clicked, then Move (M): held on that axis at once.
+      await select(box);
+      a = await arrow('x');
+      await page.mouse.click(a.x, a.y + 3);
+      await t.wait(400);
+      await t.keys('m', ' ');
+      await t.wait(700);
+      t.expect(await page.locator('[data-gizmo=hold-x]').count() === 1, 'Move begins held on the active arrow\'s axis');
+      await page.keyboard.type(await length(0.75));
+      await t.keys('Enter');
+      await t.wait(1300);
+      b = await bounds(box);
+      t.expect(Math.abs(b.min.x - b0.min.x - 0.75) < 0.005, `Move with the active axis moves 0.75 m along X (${(b.min.x - b0.min.x).toFixed(3)})`);
+      await undo();
+
+      // A furniture element, the gizmo always shown: a drag cancelled by a right click.
+      await page.evaluate(async () => (await import('/src/app/display.ts')).setDisplay({ gizmoMode: 'always' }));
+      await select(table);
+      const t0 = await bounds(table);
+      a = await arrow('y');
+      await page.mouse.move(a.x, a.y);
+      await page.mouse.down();
+      await page.mouse.move(a.x + 40, a.y + 10, { steps: 6 });
+      await t.wait(300);
+      await page.mouse.down({ button: 'right' });
+      await page.mouse.up({ button: 'right' });
+      await page.mouse.up();
+      await t.wait(900);
+      const t1 = await bounds(table);
+      t.expect(Math.abs(t1.min.x - t0.min.x) < 1e-6 && Math.abs(t1.min.y - t0.min.y) < 1e-6, 'a right click during the drag cancels it');
+      await page.evaluate(async () => (await import('/src/app/display.ts')).setDisplay({ gizmoMode: 'studio' }));
     },
   },
   {

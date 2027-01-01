@@ -10,9 +10,10 @@ import { create } from 'zustand';
 import { execute, previewCommand, query, redo, undo, undoWorked, useSession } from '../../engine/session';
 import { notify, useUi } from '../../app/store';
 import type { Vec3 } from '../../viewport/camera';
-import type { Lock3, Snapped3 } from '../../viewport/snap3d';
+import { AXIS_DIR, type Lock3, type Snapped3 } from '../../viewport/snap3d';
 import { allPicked, arrowMovable, movable, subMoveHook, useSubPick, type SubPick } from '../../viewport/subPick';
 import { moveArgs, type Fold, type MovePick, type Star, type V3 } from './subMove';
+import { activeFor, LOCK_OF, useGizmoAxis } from '../../viewport/gizmoModel';
 
 export interface SubMoveJob {
   id: string;
@@ -37,6 +38,8 @@ export interface SubMoveJob {
    * and a distance typed goes the arrow's way (a negative one the other way), wherever the pointer drifts.
    */
   arrow?: { x: number; y: number; dragged: boolean };
+  /** Held on a gizmo axis (a drag on its arrow, Move with an active arrow): a distance typed goes along it, signed, as Blender's. */
+  signed?: boolean;
   star: Star | null;
   base: Vec3;
   at: Snapped3 | null;
@@ -61,6 +64,19 @@ export interface SubMoveJob {
  */
 export function refusalShown(job: Pick<SubMoveJob, 'lock' | 'text' | 'held' | 'rested' | 'fold'>, by: V3): boolean {
   return !!job.lock || !!job.text.trim() || !!job.held || job.rested === `${by.join(',')}|${job.fold}`;
+}
+
+/**
+ * Where a move held on a gizmo axis goes for a distance typed (Blender's numeric input): the base plus that distance along the axis,
+ * signed (a negative one goes the other way), whatever side the pointer is on; null when the text is no single length (dx,dy,dz and
+ * the rest are the drag's own, subDrag.ts).
+ */
+export function signedTarget(job: Pick<SubMoveJob, 'base' | 'lock' | 'text' | 'signed'>, parse: (t: string) => number | null): Vec3 | null {
+  if (!job.signed || !job.lock || !job.text.trim() || /[,;]/.test(job.text)) return null;
+  const v = parse(job.text.trim());
+  if (v == null || !Number.isFinite(v)) return null;
+  const d = AXIS_DIR[job.lock.axis];
+  return { x: job.base.x + d.x * v, y: job.base.y + d.y * v, z: job.base.z + d.z * v };
 }
 
 /** The move just dropped: its picks and vector, the model's version after it, and a value typed since. */
@@ -130,7 +146,11 @@ export function refusedOf(p: Movable): string | null {
 }
 
 /** How a move begun from the gizmo starts (S4): the axis held, the point it starts from, the button let go ends it. */
-export interface BeginOpts { lock?: Lock3; base?: Vec3; drag?: boolean; /** The screen point the arrow was pressed at (decision 5314). */ press?: { x: number; y: number } }
+export interface BeginOpts { lock?: Lock3; base?: Vec3; drag?: boolean; /** The screen point the arrow was pressed at (decision 5314). */ press?: { x: number; y: number }; text?: string; signed?: boolean }
+
+/** What a gizmo on these picks is known by (its active axis belongs to them alone, gizmoModel.ts `ActiveAxis.target`). */
+export const subTargetKey = (picks: readonly SubPick[]): string =>
+  'sub:' + picks.map((p) => `${p.kind}|${'id' in p ? p.id : ''}|${(p.point ?? []).join(',')}`).join(';');
 
 /**
  * The move begun on what is picked (the chip's Move, M or MOVE with a sub-selection, MOVEEDGE / MOVEVERTEX, the gizmo): refused with
@@ -140,12 +160,23 @@ export interface BeginOpts { lock?: Lock3; base?: Vec3; drag?: boolean; /** The 
 export async function beginSubMove(given: SubPick | readonly SubPick[] | null = allPicked(useSubPick.getState()), opts: BeginOpts = {}): Promise<boolean> {
   const list = (Array.isArray(given) ? given : given ? [given as SubPick] : []) as SubPick[];
   // A face is moved by the gizmo's arrows only (decision 5314); Move on its chip stays Push/Pull's and DME's.
-  if (!list.length || !list.every((p) => movable(p) || (!!opts.drag && arrowMovable(p)))) { notify('Pick an edge, a vertex or a line across a face first: Select faces and edges, Edges or Vertices on.'); return false; }
+  if (!list.length || !list.every((p) => movable(p) || ((!!opts.drag || !!opts.signed) && arrowMovable(p)))) { notify('Pick an edge, a vertex or a line across a face first: Select faces and edges, Edges or Vertices on.'); return false; }
   const ms = list as Movable[];
   for (const p of ms) { const why = refusedOf(p); if (why) { notify(why); return false; } }
   const p = ms[0]!;
   const what = picksOf(ms);
-  const job: SubMoveJob = { id: p.id, name: p.name, ...what, star: null, base: opts.base ?? baseOf(p), at: null, inPlane: null, lock: opts.lock ?? null, text: '', fold: 'auto', refused: null, checked: null, ...(opts.drag ? { drag: true } : {}), ...(opts.press ? { arrow: { ...opts.press, dragged: false } } : {}) };
+  // The gizmo's arrow clicked before (the active axis): Move begun now is held on it (the chip's Move, M, MOVE).
+  let lock = opts.lock;
+  let signed = opts.signed;
+  if (lock === undefined) {
+    const active = activeFor(useGizmoAxis.getState().active, subTargetKey(ms));
+    if (active?.handle.kind === 'move') { lock = { axis: LOCK_OF[active.handle.axis] }; signed = true; }
+  }
+  if (useGizmoAxis.getState().active?.target.startsWith('sub:')) useGizmoAxis.setState({ active: null });
+  const job: SubMoveJob = {
+    id: p.id, name: p.name, ...what, star: null, base: opts.base ?? baseOf(p), at: null, inPlane: null, lock: lock ?? null, text: opts.text ?? '', fold: 'auto', refused: null, checked: null,
+    ...(opts.drag ? { drag: true } : {}), ...(opts.press ? { arrow: { ...opts.press, dragged: false } } : {}), ...(signed ? { signed: true } : {}), ...(opts.text ? { held: true } : {}),
+  };
   useUi.setState({ view: '3d', tool: null });
   useSubMove.setState({ job, after: null });
   const star = await query<Star>('studio.subStar', { id: p.id, picks: what.picks });

@@ -82,6 +82,8 @@ public static class AdjustLast
         Adjust("drafting.fillet", Length("radius", min: 0)),
         Adjust("drafting.chamfer", Length("distance", min: 0), Length("d1", min: 0), Length("d2", min: 0)),
         Adjust("studio.pushPull", Length("distance")),
+        // An edge, a vertex or a line of a solid moved (the gizmo's arrow dragged, Move on a sub-pick): its displacement again.
+        Adjust("studio.moveSub", Vector("by")),
         Adjust("studio.extrudeNew", Length("distance")),
         Adjust("studio.extrudeRegions", Length("distance"), Choice("mode", "new", "each", "join", "cut", "intersect", "auto")),
         Adjust("studio.lightString", Count("count", min: 2, max: 10000), Length("spacing", min: 0.000001), Length("sag", min: 0)),

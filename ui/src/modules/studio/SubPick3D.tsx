@@ -27,6 +27,8 @@ import { rayOnPlane, type RegionPick } from './regionPicks';
 import { Docked } from '../../shell/OverlayDock';
 
 type Pt = { x: number; y: number };
+/** Whether the pointer is on a gizmo's handle (the sub-pick's arrows, the selection's gizmo): a press there is the gizmo's, never a pick. */
+const onGizmo = (e: Event): boolean => !!(e.target as Element | null)?.closest?.('[data-subgizmo], [data-gizmo], .gizmo3d-space');
 
 export function SubPick3D({ camera, canvas }: Overlay3DProps) {
   const { filter, hover, picked, also } = useSubPick();
@@ -107,6 +109,8 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
     let frame = 0;
     const onMove = (e: PointerEvent) => {
       if (e.buttons !== 0 || frame) return;
+      // Over a gizmo's handle, the handle wins: nothing of the solid under it lights (the owner's film, 01.01.2027).
+      if (onGizmo(e)) { ask.current++; if (useSubPick.getState().hover) useSubPick.setState({ hover: null }); return; }
       if (!inside(e)) { if (useSubPick.getState().hover) useSubPick.setState({ hover: null }); return; }
       const { clientX: x, clientY: y } = e;
       frame = requestAnimationFrame(() => {
@@ -116,7 +120,7 @@ export function SubPick3D({ camera, canvas }: Overlay3DProps) {
       });
     };
     let down: Pt | null = null;
-    const onDown = (e: PointerEvent) => { down = e.button === 0 && inside(e) ? { x: e.clientX, y: e.clientY } : null; };
+    const onDown = (e: PointerEvent) => { down = e.button === 0 && inside(e) && !onGizmo(e) ? { x: e.clientX, y: e.clientY } : null; };
     // A click on what is lit picks it, and the view does not select the object under it.
     const onUp = (e: PointerEvent) => {
       const start = down;

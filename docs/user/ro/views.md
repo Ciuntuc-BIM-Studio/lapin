@@ -447,7 +447,10 @@ Un manipulator pornit înainte de această alegere rămâne **Mereu**; unul opri
 
 - **Săgețile roșie, verde și albastră** mută selecția pe X, Y sau Z; **pătratele** dintre două săgeți o mută în planul lor. Un colț, un mijloc sau o intersecție a modelului de lângă cursor dă punctul mutării, altfel pasul de prindere al grilei o rotunjește.
 - **Inelele** o rotesc. Inelul albastru (în jurul verticalei) rotește orice element, ca Rotate; inelele roșu și verde și **cuburile mici albe** care o scalează (pe o axă sau în toate direcțiile, cu cubul dintre săgețile roșie și verde) apar când toate elementele selectate sunt solide Studio: fiecare rotire sau scalare devine un pas al solidului (**Rotate**, **Scale**), în lista pașilor lui, refăcut când se schimbă schița. Ține <kbd>Shift</kbd> ca rotirea să meargă din 15 în 15° și scalarea din zecime în zecime.
-- Scrie o valoare în timp ce tragi, sau dă clic pe un mâner fără să tragi și scrie în căsuța care se deschide: o lungime pentru o săgeată, `a, b` pentru un pătrat, grade pentru un inel (`90` culcă un solid Studio pe o parte), un factor sau un procent pentru scalare (`2`, `150%`). <kbd>Enter</kbd> aplică, <kbd>Esc</kbd> renunță.
+- **Trage o săgeată** (sau un pătrat) ca să muți de-a lungul ei, live, cu agățări; eliberezi și mutarea e făcută, un singur pas de undo, iar **Adjust last operation** se deschide cu distanța. **În timp ce tragi, tastează o valoare** (ca în Blender): `500`, `-1.2`, `50cm`, `1.5 m` pentru o săgeată, `a, b` pentru un pătrat. Apare lângă manipulator și fixează distanța exactă de-a lungul săgeții (una negativă merge invers), oricare ar fi partea în care e mouse-ul. <kbd>Enter</kbd> face mutarea, <kbd>Backspace</kbd> corectează valoarea, <kbd>Esc</kbd> sau un clic dreapta renunță și pune totul înapoi.
+- **Dă clic pe o săgeată** fără să tragi și devine **axa activă**: e desenată aprins, axa ei lungă și punctată prin pivot, celelalte estompate, și rămâne așa. Acum tastează o distanță și <kbd>Enter</kbd> ca să muți de-a lungul ei, sau pornește **Move** (<kbd>M</kbd>, Move din ribbon): Move începe deja ținut pe acea axă, deci valoarea tastată merge pe ea. Clic din nou pe aceeași săgeată, sau <kbd>Esc</kbd>, o eliberează. Un pătrat merge la fel, cu două valori, `a, b`.
+- Pentru un inel sau un cub de scalare, dă clic fără să tragi și scrie în căsuța care se deschide: grade pentru un inel (`90` culcă un solid Studio pe o parte), un factor sau un procent pentru scalare (`2`, `150%`). <kbd>Enter</kbd> aplică, <kbd>Esc</kbd> renunță.
+- Săgețile se prind ușor: o bandă de vreo 18 pixeli de-a lungul fiecăreia și un vârf rotund iau clicul, peste model; cât timp indicatorul e pe manipulator, nimic de sub el nu se aprinde și nu se alege.
 - Ține <kbd>Ctrl</kbd> când eliberezi ca originalul să rămână pe loc și să se facă o copie (mutări și rotiri în jurul verticalei).
 - Trage **punctul alb** din mijloc ca să pui pivotul pe un punct al modelului (un colț în jurul căruia să rotești, de pildă) fără să miști nimic; un dublu clic îl pune înapoi în mijloc.
 - **World**, **Local** și **Plane** de sub manipulator îl orientează pe axele modelului, pe direcția primului element (linia unui perete, rotirea unui obiect) sau pe planul de lucru Studio când e unul activ (Sketch on face, un plan de referință).
@@ -462,6 +465,8 @@ Fiecare tragere e un singur pas de undo.
 - Un clic pe un punct al modelului e, în schimb, punctul de bază al comenzii, exact ca înainte. Planurile, secțiunile și planșele nu au manipulator; comenzile lor rămân neschimbate.
 
 Fiecare e un singur pas de undo, iar **Adjust last operation** (Shift+F9) se deschide cu aceeași distanță sau același unghi.
+
+![O săgeată apăsată: axa activă, o valoare tastată lângă manipulator](shots/gizmo-3d-active-axis.webp)
 
 ![Move ținut pe axa roșie: doar săgețile, axa ținută desenată lungă](shots/gizmo-3d-move-held.webp)
 

@@ -23,8 +23,11 @@ import { insideView, projector, rayAt, snapAt, type ViewRefs } from '../../viewp
 import { arrowLock3, SNAP_REACH_PX, type Snapped3 } from '../../viewport/snap3d';
 import { dragBy, dragTarget, redoneBy } from '../../viewport/subDrag';
 import { keptFlat, lineMoves, planeSnap, planeUnderCursor, previewMove, type V3 } from './subMove';
-import { checkSubMove, commitSubMove, dropAfter, pastClick, refusalShown, endSubMove, redoSubMoveAs, useSubMove, type SubMoveJob } from './subMoveStore';
+import { checkSubMove, commitSubMove, dropAfter, pastClick, refusalShown, endSubMove, redoSubMoveAs, signedTarget, subTargetKey, useSubMove, type SubMoveJob } from './subMoveStore';
+import { toggleActive, useGizmoAxis, type GizmoAxis } from '../../viewport/gizmoModel';
+import type { Axis3 } from '../../viewport/snap3d';
 import { Docked } from '../../shell/OverlayDock';
+import { useSubPick } from '../../viewport/subPick';
 
 /** How long the pointer rests before the engine is asked whether the move would cross the body (§7). */
 const DRY_RUN_MS = 150;
@@ -41,6 +44,9 @@ const toV = (p: Vec3): V3 => [p.x, p.y, p.z];
 export function typedOnArrow<J extends Pick<SubMoveJob, 'arrow' | 'lock' | 'text' | 'at' | 'base'>>(j: J): J {
   return j.arrow && !j.arrow.dragged && j.lock && j.text.trim() && !/[,;]/.test(j.text) ? { ...j, at: null } : j;
 }
+const AXIS_KEY: Record<Axis3, GizmoAxis> = { red: 'x', green: 'y', blue: 'z' };
+/** What is picked now (the arrow's click belongs to it). */
+const pickedNow = () => { const s = useSubPick.getState(); return s.picked ? [s.picked, ...(s.also ?? [])] : []; };
 const ofV = (p: V3): Vec3 => ({ x: p[0], y: p[1], z: p[2] });
 
 export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps) {
@@ -70,7 +76,7 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
 
   const targetOf = (): Vec3 | null => {
     const j = useSubMove.getState().job;
-    return j ? dragTarget(typedOnArrow(j), (x) => parseLength(x)) : null;
+    return j ? signedTarget(j, (x) => parseLength(x)) ?? dragTarget(typedOnArrow(j), (x) => parseLength(x)) : null;
   };
   const byOf = (): V3 => { const j = useSubMove.getState().job, to = targetOf(); return j && to ? toV(dragBy(j.base, to)) : [0, 0, 0]; };
   const finishing = useRef(false);
@@ -132,6 +138,7 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
     let last: { x: number; y: number } | null = null;
     let rest = 0;
     let swallowUp = false;
+    let swallowMenu = false;
     const follow = () => {
       frame = 0;
       const j = useSubMove.getState().job;
@@ -162,12 +169,16 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
     const queue = (e: { clientX: number; clientY: number }) => { last = { x: e.clientX, y: e.clientY }; if (!frame) frame = requestAnimationFrame(follow); };
     const onUi = (e: Event) => !!(e.target as Element | null)?.closest?.('.sketch-bar, .mode-chip, input, button, select, textarea');
     const onMove = (e: PointerEvent) => {
+      // The right button pressed while the arrow is held (a chorded button comes as a move): cancelled, as Blender's.
+      if (e.button === 2 && useSubMove.getState().job?.drag) { e.stopPropagation(); swallowMenu = true; endSubMove(); return; }
       // The gizmo's arrow held down: a drag once the pointer leaves the click's wobble (decision 5314).
       const j = useSubMove.getState().job;
       if (j?.drag && j.arrow && !j.arrow.dragged && (e.buttons & 1) && pastClick(j.arrow, e.clientX, e.clientY)) useSubMove.setState({ job: { ...j, arrow: { ...j.arrow, dragged: true } } });
       if (insideView(canvas.current, e.clientX, e.clientY)) queue(e);
     };
     const onDown = (e: PointerEvent) => {
+      // A right click while an arrow is dragged cancels, as Blender's: nothing moves.
+      if (e.button === 2 && useSubMove.getState().job?.drag) { e.stopPropagation(); e.preventDefault(); swallowMenu = true; endSubMove(); return; }
       if (e.button !== 0 || !insideView(canvas.current, e.clientX, e.clientY) || onUi(e)) return;
       e.stopPropagation(); e.preventDefault();
       swallowUp = true;
@@ -181,6 +192,13 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
       const j = useSubMove.getState().job;
       if (!j?.drag || e.button !== 0) return;
       e.stopPropagation();
+      // Let go where it was pressed, nothing typed: a click on the arrow, which makes it the active axis (Blender's way).
+      if (j.arrow && !j.arrow.dragged && !pastClick(j.arrow, e.clientX, e.clientY) && !j.text.trim()) {
+        endSubMove();
+        const axis = j.lock ? AXIS_KEY[j.lock.axis] : null;
+        if (axis) useGizmoAxis.setState((g) => ({ active: toggleActive(g.active, subTargetKey(pickedNow()), { kind: 'move', axis }, false) }));
+        return;
+      }
       queue(e);
       // Let go within the click's wobble of where the arrow was pressed: a click, the move held on the axis for a typed distance
       // (a pixel or two of the hand no longer makes a move of a few millimetres at once, decision 5314).
@@ -194,7 +212,8 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
       if (e.target && (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable], [role="dialog"]')) return;
       if (e.key === 'Escape') {
         e.preventDefault(); e.stopImmediatePropagation();
-        if (j.text) useSubMove.setState({ job: { ...j, text: '' } }); else endSubMove();
+        // An arrow dragged: Esc cancels it all, the typed value with it (Blender's); a held move lets the typed value go first.
+        if (j.text && !j.drag) useSubMove.setState({ job: { ...j, text: '' } }); else endSubMove();
         return;
       }
       // Alt/⌥: the faces that fold take the other diagonal (SketchUp's modifier, decision 4428's Q5).
@@ -215,6 +234,8 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
     // A pointer the system cancelled (pen, touch, an OS gesture) drops a drag from the arrow like Esc.
     const onCancel = () => { swallowUp = false; if (useSubMove.getState().job?.drag) endSubMove(); };
     window.addEventListener('pointercancel', onCancel, true);
+    const onMenu = (e: MouseEvent) => { if (swallowMenu || useSubMove.getState().job?.drag) { swallowMenu = false; e.preventDefault(); e.stopPropagation(); } };
+    window.addEventListener('contextmenu', onMenu, true);
     window.addEventListener('keydown', onKey, true);
     return () => {
       cancelAnimationFrame(frame);
@@ -224,6 +245,9 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
       window.removeEventListener('pointerup', onUp, true);
       window.removeEventListener('pointercancel', onCancel, true);
       window.removeEventListener('keydown', onKey, true);
+      // The menu a right click that cancelled opens comes after the move ended: still swallowed once.
+      if (swallowMenu) setTimeout(() => window.removeEventListener('contextmenu', onMenu, true), 400);
+      else window.removeEventListener('contextmenu', onMenu, true);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, canvas, camera]);

@@ -250,6 +250,53 @@ export function holdKeyTaken(e: { ctrlKey: boolean; metaKey: boolean; altKey: bo
 /** The direction held by key in the running command, if any (Gizmo3D.tsx sets it; the 3D click paths of Move and Draft leave a click to the gizmo while it is set). */
 export const useGizmoHold = create<{ hold: GizmoHold | null }>(() => ({ hold: null }));
 
+/**
+ * The active direction (Blender's way, the owner's request of 01.01.2027): an arrow or a plane square clicked without dragging
+ * stays chosen on that gizmo, drawn bright with its axis long through the pivot, until it is clicked again, Esc, or the selection
+ * changes. A value typed then moves along it (Enter), and Move (M, the ribbon's, the Picked bar's) starts held on it.
+ * `target`: what the gizmo stands on (the selection's ids, or a sub-pick's key), so a choice never carries over to another.
+ */
+export type ActiveHandle = { kind: 'move'; axis: GizmoAxis } | { kind: 'plane'; normal: GizmoAxis };
+export interface ActiveAxis { target: string; handle: ActiveHandle; local: boolean; text: string }
+export const useGizmoAxis = create<{ active: ActiveAxis | null }>(() => ({ active: null }));
+
+export const handleKey = (h: GizmoHandle): string => h.kind === 'pivot' ? 'pivot' : h.kind === 'plane' ? `plane-${h.normal}` : `${h.kind}-${h.axis}`;
+
+/** The active direction after a click on `handle`: the same one again lets it go; another (or another target's) becomes it. */
+export function toggleActive(prev: ActiveAxis | null, target: string, handle: ActiveHandle, local: boolean): ActiveAxis | null {
+  if (prev && prev.target === target && handleKey(prev.handle) === handleKey(handle)) return null;
+  return { target, handle, local, text: '' };
+}
+
+/** The active direction of this gizmo, if it has one. */
+export const activeFor = (a: ActiveAxis | null, target: string): ActiveAxis | null => (a && a.target === target ? a : null);
+
+/** The hold a command started with an active direction begins with (the arrow's axis, or the square's plane). */
+export const holdOfActive = (a: ActiveAxis): GizmoHold =>
+  a.handle.kind === 'move' ? { axis: a.handle.axis, plane: false, local: a.local } : { axis: a.handle.normal, plane: true, local: a.local };
+
+/**
+ * Whether text typed for an active direction is taken: empty, or begun with a digit, a sign or a decimal mark (so a letter typed
+ * first — M for Move, R — stays the shortcut it is; units come after a number).
+ */
+export const typedTaken = (text: string): boolean => text === '' || /^[-+0-9.,]/.test(text);
+
+/**
+ * The displacement a value typed for an active direction (or during a drag) makes along it: signed along the arrow (a negative
+ * value goes the other way), `a, b` along a square's two axes; null while it does not read.
+ */
+export function typedBy(h: ActiveHandle, f: GizmoFrame, text: string, parseLength: (t: string) => number | null): Vec3 | null {
+  const v = typedValue(h, text, parseLength);
+  if (v == null) return null;
+  if (h.kind === 'move') return typeof v === 'number' ? inFrame(f, { [h.axis]: v }) : null;
+  if (!Array.isArray(v)) return null;
+  const [a, b] = planeAxes(h.normal);
+  return inFrame(f, { [a]: v[0], [b]: v[1] });
+}
+
+/** The colour word the 3D snaps use for a gizmo axis (a Studio sub-pick's move is held by it). */
+export const LOCK_OF: Record<GizmoAxis, 'red' | 'green' | 'blue'> = { x: 'red', y: 'green', z: 'blue' };
+
 /** What the gizmo's mode says when it is chosen (a notice; also the tooltip of the 3D bar's button). */
 export const gizmoNotice = (m: GizmoMode): string =>
   m === 'off' ? 'The gizmo is hidden on a selection; Move, Copy and Rotate still show their own handles.'
