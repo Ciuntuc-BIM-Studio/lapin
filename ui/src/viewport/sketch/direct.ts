@@ -98,6 +98,16 @@ export function takenNear<T extends { point: Vec3; normal: Vec3 }>(first: { poin
   return null;
 }
 
+/**
+ * The cursor just beside a body (a box's top corner, where the ray passes by its silhouette and meets nothing): the nearest hit a
+ * few pixels in (`near`, in NEAR_FACE_PX's order) on a face the tool takes; else null, and the line goes on the level. A hip line
+ * begun on a box's top corner went on the ground below (a tutorial film's find, 01.01.2027).
+ */
+export function missedNear<T extends { normal: Vec3 }>(near: readonly (T | null | undefined)[], takes: (normal: Vec3) => boolean): T | null {
+  for (const h of near) if (h && takes(h.normal)) return h;
+  return null;
+}
+
 /** An arrow or Shift before the first click: the plane lock it makes (or lets go of: null); undefined when it is not one of those. */
 export function planeKey(key: string, current: 'face' | 'level' | null): 'face' | 'level' | null | undefined {
   const want = key === 'ArrowDown' || key === 'Shift' ? 'face' : key === 'ArrowUp' ? 'level' : undefined;

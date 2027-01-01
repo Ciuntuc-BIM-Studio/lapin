@@ -15216,6 +15216,15 @@ export const scenes = [
       const axes = (grid?.props.axes ?? []).map((a) => `${grid.id}#${a.tag}`);
       t.expect(axes.length >= 2, `the house has a grid with its axes (${axes.length})`);
       await t.ui({ selection: axes[0], selected: axes });
+      // The one command list for the selection (the Modify tab, the right-click menu, the pie menu, the Quad) offers Pin for the axes
+      // as for any element, and Unpin once the grid is pinned (a tutorial film's find, 01.01.2027: only Architecture → Modify had it).
+      const offered = () => page.evaluate(async () => {
+        await import('/src/shell/modifyTab.ts');
+        const { selectionCommandList, menuItems } = await import('/src/shell/selectionCommands.ts');
+        return { tab: selectionCommandList().map((c) => c.item.label), menu: menuItems().map((i) => i.label) };
+      });
+      const o1 = await offered();
+      t.expect(o1.tab.includes('Pin') && o1.menu.includes('Pin') && !o1.tab.includes('Unpin'), `the Modify tab and the right-click menu offer Pin for the grid's axes (${JSON.stringify(o1)})`);
       await t.tool('modify.pin');
       await t.until(async () => (await t.nodes()).find((n) => n.id === grid.id)?.props.pinned === true, 'Pin with the grid\'s axes selected pins the grid');
       const taken = await page.evaluate(async (axes) => {
@@ -15228,7 +15237,10 @@ export const scenes = [
       }, axes);
       t.expect(taken === 0, `Pinned off: the pinned grid's axes are left alone (${taken} taken)`);
       await t.ui({ selection: axes[1], selected: [axes[1]] });
-      await t.tool('modify.unpin');
+      const o2 = await offered();
+      t.expect(o2.tab.includes('Unpin') && o2.menu.includes('Unpin') && !o2.tab.includes('Pin'), `with the grid pinned they offer Unpin (${JSON.stringify(o2)})`);
+      // Unpin taken from the right-click menu's own entry.
+      await page.evaluate(async () => { const { menuItems } = await import('/src/shell/selectionCommands.ts'); menuItems().find((i) => i.label === 'Unpin')?.onSelect(); });
       await t.until(async () => (await t.nodes()).find((n) => n.id === grid.id)?.props.pinned !== true, 'Unpin with one axis selected lets the grid go');
       await t.ui({ selection: null, selected: [] });
     },
@@ -25694,6 +25706,12 @@ export const scenes = [
       await t.wait(1500);
       const slid = (await t.nodes()).find((n) => n.id === block);
       t.expect(Array.isArray(slid?.props.features) && slid.props.features.length === 1, 'the corner slid is one step of the block');
+      // The hint after the drop (a distance typed changes it) ends with Esc, as after the SubD cage's drag (a tutorial film's find,
+      // 01.01.2027: it stayed until the model changed).
+      t.expect(await page.locator('[data-submove=after]').count() === 1, 'after the click the hint offers a distance typed to change the move');
+      await t.keys('Escape');
+      await t.wait(300);
+      t.expect(await page.locator('[data-submove=after]').count() === 0, 'Esc ends the hint');
 
       // A corner pushed 3 m down, through the bottom: refused before the click, the preview red and the chip saying why.
       const d = await hover({ x: 9.04, y: 0.04, z: 2 });
@@ -25701,6 +25719,15 @@ export const scenes = [
       await t.wait(500);
       await page.locator('[data-subpick=picked] [data-subpick=move]').click();
       await t.wait(900);
+      // Swept far and fast before an axis is held, the free drag says no refusal for where the pointer only passes (it waits for
+      // the pointer to rest there; a tutorial film's find, 01.01.2027: a red banner flashed).
+      let flashed = 0;
+      for (let k = 1; k <= 8; k++) {
+        await page.mouse.move(d.x - 60 * k, d.y - 45 * k);
+        await t.wait(40);
+        flashed += await page.locator('[data-submove=refused]').count();
+      }
+      t.expect(flashed === 0, `no refusal flashes while the pointer sweeps by (${flashed})`);
       await page.mouse.move(d.x, d.y - 50, { steps: 6 });
       await t.keys('ArrowUp');
       await page.evaluate(() => document.activeElement?.blur?.());
@@ -25744,15 +25771,41 @@ export const scenes = [
         return q;
       };
       const house = (await t.cmd('studio.extrude', { profileId: await draw(plan, rect(0, 0, 6, 4)), depth: 3 })).id;
-      const onTop = async (id, z, ...outline) => (await t.cmd('studio.onFace', { id, point: [outline[0][0], outline[0][1], z], normal: [0, 0, 1], open: true, outline })).sketchId;
       const r1 = [1.5, 2, 3], r2 = [4.5, 2, 3];
-      const lines = [await onTop(house, 3, r1, r2), await onTop(house, 3, [0, 0, 3], r1), await onTop(house, 3, [0, 4, 3], r1), await onTop(house, 3, r2, [6, 0, 3]), await onTop(house, 3, r2, [6, 4, 3])];
       const block = (await t.cmd('studio.extrude', { profileId: await draw(plan, rect(9, 0, 12, 3)), depth: 2 })).id;
       const circle = (await t.cmd('studio.onFace', { id: block, point: [10.5, 1.5, 2], normal: [0, 0, 1], circle: { center: [10.5, 1.5, 2], radius: 0.8 } })).sketchId;
       const cyl = (await t.cmd('studio.extrude', { profileId: await draw(plan, { type: 'circle', c: [15.5, 1.5], r: 1 }), depth: 2 })).id;
       await t.ui({ view: '3d', selection: null, selected: [] });
       await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
       await t.wait(1500);
+      await look({ x: 3, y: 2, z: 2.5 }, -Math.PI / 2 + 0.6, -0.75, 13);
+
+      // The ridge and its four hips drawn with the Line tool, as a user draws them (a tutorial film's find, 01.01.2027): a corner of
+      // the top, the ridge's two ends, the other corner in one chain (its first point on the corner, where the pointer passes just
+      // beside the box, still on the top); then a hip from each of the two other corners to the ridge's end it snaps to.
+      const drafted = new Set((await t.nodes()).map((n) => n.id));
+      const chain = async (pts) => {
+        await t.tool('studio.sketch.line');
+        await t.wait(500);
+        for (const p of pts) {
+          const q = await screen({ x: p[0], y: p[1], z: p[2] });
+          await page.mouse.move(q.x - 20, q.y - 12);
+          await page.mouse.move(q.x, q.y, { steps: 8 });
+          await t.wait(600);
+          await page.mouse.click(q.x, q.y);
+          await t.wait(400);
+        }
+        await t.keys('Escape');
+        await t.wait(400);
+        await t.keys('Escape');
+        await t.wait(600);
+      };
+      await chain([[0, 0, 3], r1, r2, [6, 0, 3]]);
+      await chain([[0, 4, 3], r1]);
+      await chain([r2, [6, 4, 3]]);
+      const lines = (await t.nodes()).filter((n) => !drafted.has(n.id) && n.type === 'IfcAnnotation');
+      const faceViews = new Set((await t.nodes()).filter((n) => n.type === 'LapinView' && n.props.onFace === house).map((n) => n.id));
+      t.expect(lines.length === 3 && lines.every((l) => faceViews.has(l.props.viewId)), `the Line tool draws the ridge's chain and two hips on the box's top (${lines.map((l) => l.props.viewId).join(', ')})`);
       await look({ x: 3, y: 2, z: 2.5 }, -Math.PI / 2 + 0.6, -0.55, 15);
 
       await t.tool('studio.selectFilter');
@@ -25796,7 +25849,7 @@ export const scenes = [
       const roofed = (await t.nodes()).find((n) => n.id === house);
       t.expect(Array.isArray(roofed?.props.features) && roofed.props.features.length === 1 && roofed.props.features[0].op === 'moveSub', 'the hip roof is one step of the box');
       const now = new Set((await t.nodes()).map((n) => n.id));
-      t.expect(lines.every((l) => !now.has(l)), 'the ridge and its hips are taken into the solid');
+      t.expect(lines.every((l) => !now.has(l.id)), 'the ridge and its hips are taken into the solid');
       await page.mouse.move(5, 5);
       await look({ x: 3, y: 2, z: 3 }, -Math.PI / 2 + 0.7, -0.4, 14);
       await t.shot('studio-move-hip', { of: '[data-testid=view3d]', pad: 0 });

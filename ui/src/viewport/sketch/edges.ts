@@ -9,7 +9,8 @@
 import * as THREE from 'three';
 import type { Vec2 } from '../../platform/module';
 import type { Vec3 } from '../camera';
-import { toPlane, type WorkFrame } from '../workPlane';
+import { frameOfView, toPlane, toWorld, type WorkFrame } from '../workPlane';
+import type { NodeDto } from '../../engine/protocol';
 import type { Seg2 } from './inference';
 import { underlaySegmentsInPlane } from '../underlays3d';
 
@@ -120,4 +121,41 @@ export function nearPoint(edges: readonly Seg2[], points: readonly Vec2[], p: Ve
     return Math.hypot(s.a.x + dx * t - p.x, s.a.y + dy * t - p.y);
   };
   return { edges: edges.filter((s) => d(s) <= reach), points: points.filter((q) => Math.hypot(q.x - p.x, q.y - p.y) <= reach) };
+}
+
+/**
+ * The lines and polylines drafted on planes (a ridge drawn on a box's top, a line left on a face) lying in this plane, as model
+ * segments: a hip's end then snaps to the ridge's end, so the lines meet exactly and are imprinted together (a tutorial film's find,
+ * 01.01.2027). Once per plane and model, as the other edges.
+ */
+export function draftSegments(nodes: ReadonlyMap<string, NodeDto>, f: WorkFrame, tol = 1e-3): [Vec3, Vec3][] {
+  const out: [Vec3, Vec3][] = [];
+  const frames = new Map<string, WorkFrame | null>();
+  const pt = (q: unknown): Vec2 | null => (Array.isArray(q) && typeof q[0] === 'number' && typeof q[1] === 'number' ? { x: q[0], y: q[1] } : null);
+  for (const n of nodes.values()) {
+    if (n.type !== 'IfcAnnotation' || typeof n.props.viewId !== 'string') continue;
+    const shape = n.props.shape as { type?: string; a?: unknown; b?: unknown; pts?: unknown[]; closed?: boolean } | undefined;
+    if (!shape || (shape.type !== 'line' && shape.type !== 'polyline')) continue;
+    const viewId = n.props.viewId;
+    if (!frames.has(viewId)) { const w = frameOfView(viewId, nodes); frames.set(viewId, w && Math.abs(Math.abs(w.normal.x * f.normal.x + w.normal.y * f.normal.y + w.normal.z * f.normal.z) - 1) < 1e-6 && Math.abs(off(f, w.origin)) <= tol ? w : null); }
+    const w = frames.get(viewId);
+    if (!w) continue;
+    const pts = (shape.type === 'line' ? [shape.a, shape.b] : shape.pts ?? []).map(pt);
+    if (pts.some((q) => !q)) continue;
+    const world = (pts as Vec2[]).map((q) => toWorld(w, q));
+    for (let i = 0; i + 1 < world.length; i++) out.push([world[i], world[i + 1]]);
+    if (shape.type === 'polyline' && shape.closed && world.length > 2) out.push([world[world.length - 1], world[0]]);
+  }
+  return out;
+}
+
+/**
+ * What the edges found for a plane depend on: the frame whole (its origin and axes, not only the plane), since they are kept in its
+ * (x, y). A face's frame changes when its outline comes (the hit point as its origin first, then the outline's corner): keyed by the
+ * plane alone, the edges found in the first frame were snapped to in the second, a face's corner and the lines drafted on it off by
+ * the distance between the origins (a hip that missed its corner; a tutorial film's find, 01.01.2027).
+ */
+export function frameKey(f: WorkFrame): string {
+  const v = (p: Vec3) => `${p.x.toFixed(6)},${p.y.toFixed(6)},${p.z.toFixed(6)}`;
+  return `${v(f.origin)}|${v(f.right)}|${v(f.up)}|${v(f.normal)}`;
 }

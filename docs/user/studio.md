@@ -221,7 +221,7 @@ Pick an edge, a corner or a line drawn across a face of a Studio solid and move 
 **Moving.** **Move** on the chip, **MOVE** (<kbd>M</kbd>) with an edge or a corner picked, or **MOVEEDGE** / **MOVEVERTEX** (Rhino's **MoveEdge** and **MoveVertex**: with nothing picked they open the filter, and the move begins as soon as you pick). The move starts from the pick; the faces round it follow the pointer, and a click ends it. As when moving the points of a SubD cage:
 
 - <kbd>→</kbd> holds the red axis, <kbd>←</kbd> the green one, <kbd>↑</kbd> the blue one; the same key lets go. <kbd>Tab</kbd> holds the move without the button.
-- A distance typed and <kbd>Enter</kbd> goes along the way the pointer points; `dx,dy,dz` is the move itself. After the click, a distance typed and <kbd>Enter</kbd> makes the same move that long instead, still one undo step.
+- A distance typed and <kbd>Enter</kbd> goes along the way the pointer points; `dx,dy,dz` is the move itself. After the click, a distance typed and <kbd>Enter</kbd> makes the same move that long instead, still one undo step; the hint that says so goes at the next click or pick, with <kbd>Esc</kbd>, or when another tool starts or the selection changes, as after a SubD cage's drag.
 - The model's snaps (ends, middles, edges, the axes) work as for **Move**, and one more: **In the plane of** a neighbouring face. Over a side you see more face-on than the level, the corner is dragged on that side's plane, up and down as on it; near a side's plane, the point is brought into it. Either way the side lights magenta and stays flat; between two such faces, the point runs along the line where they meet.
 - The faces are drawn as they will be while you move; a face that has to fold shows its fold line dashed. <kbd>Alt</kbd> (<kbd>⌥</kbd> on a Mac) folds it along the other diagonal.
 
@@ -231,7 +231,7 @@ Pick an edge, a corner or a line drawn across a face of a Studio solid and move 
 
 **Several at once.** <kbd>Shift</kbd>-click adds another edge, corner or line of the same solid to what is picked, or takes it off; the chip says how many are picked, and **Move** moves them all together, in one undo step. Two opposite top edges of a box raised together lift its whole top, flat; a box's front edge raised and its back edge lowered tilt it.
 
-**A ridge with hips.** Draw the ridge inside the top and a line from each of its ends to the top's corners (each line on its own, in any order). With **Vertices** on, the ridge's ends light as corners though they are not the box's yet: pick one, <kbd>Shift</kbd>-click the other and move them up. The lines meeting there are taken into the solid, the two ends rise, and the top becomes four flat slopes: a hip roof. Only the points you picked move; the hips' feet stay on the corners.
+**A ridge with hips.** Draw the ridge inside the top and a line from each of its ends to the top's corners (each line on its own, in any order). With **Vertices** on, the ridge's ends light as corners though they are not the box's yet: pick one, <kbd>Shift</kbd>-click the other and move them up. The lines meeting there are taken into the solid, the two ends rise, and the top becomes four flat slopes: a hip roof. Only the points you picked move; the hips' feet stay on the corners. With **Line** it is drawn by clicking: a top corner, the ridge's two ends (<kbd>→</kbd> holds the ridge along red), the next corner, <kbd>Esc</kbd>; then each of the two other corners and the ridge's end it runs to, <kbd>Esc</kbd>. A line begun on a corner stays on the top even where the pointer passes just beside the box, and a line's end snaps to the ends of the lines already drawn on the face, so the hips meet the ridge exactly; ends within a millimetre of a corner or of one another count as the same point.
 
 ![A hip roof: the ridge's two ends picked with Shift-click and raised, the top in four flat slopes](shots/studio-move-hip.webp)
 
@@ -245,7 +245,7 @@ Pick an edge, a corner or a line drawn across a face of a Studio solid and move 
 
 ![A corner of a block dragged up and out on its side with the In the plane of inference: that side lit and kept flat, the top and the side it leaves folded](shots/studio-move-vertex.webp)
 
-**What is refused.** A move that would break the solid is refused, the preview turns red and the chip says why before you click: a corner brought onto another, a face closed up, turned over or crossing itself, the solid crossing itself (a corner pushed through the bottom). Nothing is changed.
+**What is refused.** A move that would break the solid is refused, the preview turns red and the chip says why before you click: a corner brought onto another, a face closed up, turned over or crossing itself, the solid crossing itself (a corner pushed through the bottom). Nothing is changed. While the pointer sweeps freely, the refusal waits for it to rest, so a position it only passes does not flash red; with an axis held, a distance typed or <kbd>Tab</kbd>, it shows at once, and a click where the move is refused never makes it.
 
 ![A corner pushed through the bottom of the block: the preview red, and the chip saying why](shots/studio-move-refused.webp)
 

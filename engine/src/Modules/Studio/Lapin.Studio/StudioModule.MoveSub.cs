@@ -128,7 +128,8 @@ public sealed partial class StudioModule
             grew = false;
             foreach (var l in all)
             {
-                if (taken.Contains(l) || !l.Item2.Any(q => points.Any(p => (p - q).Length < 1e-6))) continue;
+                // Met within the pick's reach (1 mm), as the imprint joins them: a hip drawn by hand to the ridge's end is taken with it.
+                if (taken.Contains(l) || !l.Item2.Any(q => points.Any(p => (p - q).Length <= SubReach))) continue;
                 taken.Add(l);
                 points.AddRange(l.Item2);
                 grew = true;
@@ -269,9 +270,20 @@ public sealed partial class StudioModule
         var imprint = new JsonArray();
         var chains = new List<IReadOnlyList<Vec3>>();
         var loops = new List<IReadOnlyList<Vec3>>();
+        // Points of the lines within the reach (1 mm) of a corner of the body, or of a point of a line already taken, are that one:
+        // hips drawn by hand to the box's corners and the ridge's ends meet them exactly, in the move and in the step kept, which finds
+        // a corner or a junction again only where the points are the same.
+        var seen = new List<Vec3>();
+        Vec3 Weld(Vec3 p)
+        {
+            if (adj.VertexAt(p, SubReach) is var v and >= 0) return body.Vertices[v];
+            foreach (var q in seen) if ((q - p).Length <= SubReach) return q;
+            seen.Add(p);
+            return p;
+        }
         foreach (var (_, (pts, plane, _, closed)) in lines)
         {
-            var chain = pts.Select(Pt).ToList();
+            var chain = pts.Select(Pt).Select(Weld).ToList();
             (closed ? loops : chains).Add(chain);
             if (!closed) points.AddRange(chain);
             var entry = new JsonObject { ["points"] = new JsonArray([.. chain.Select(q => (JsonNode)Features.J(q))]), ["normal"] = Features.J(Dir(plane.Normal).Normalized()) };
@@ -290,9 +302,9 @@ public sealed partial class StudioModule
             {
                 if (lines.Any(l => l.Pick.Line!.Id == line.Id)) continue;
                 cut.Add(line);
-                var chain = pts.Select(Pt).ToList();
+                var chain = pts.Select(Pt).Select(Weld).ToList();
                 chains.Add(chain);
-                var moves = Enumerable.Range(0, chain.Count).Where(k => group.Any(x => (x.Here - chain[k]).Length < 1e-6)).ToList();
+                var moves = Enumerable.Range(0, chain.Count).Where(k => group.Any(x => (x.Here - chain[k]).Length <= SubReach)).ToList();
                 imprint.Add((JsonNode)new JsonObject
                 {
                     ["points"] = new JsonArray([.. chain.Select(q => (JsonNode)Features.J(q))]), ["normal"] = Features.J(Dir(plane.Normal).Normalized()),
@@ -300,9 +312,9 @@ public sealed partial class StudioModule
                 });
             }
             foreach (var x in group)
-                if (!through.Any(t => t.Points.Any(q => (q - x.Model).Length < 1e-6)))
+                if (!through.Any(t => t.Points.Any(q => (q - x.Model).Length <= SubReach)))
                     throw new CommandException($"There is no corner of „{e.Name}” nor a point of a line drawn on it at {Fmt(x.Model)}.");
-            points.AddRange(group.Select(x => x.Here));
+            points.AddRange(group.Select(x => Weld(x.Here)));
         }
 
         var absorbed = lines.Select(l => l.Pick.Line!.Id).Concat(cut.Select(c => c.Id)).ToList();

@@ -44,6 +44,17 @@ export interface SubMoveJob {
   /** The engine's refusal of the move as it stands now (its dry run), and the move it answered. */
   refused: string | null;
   checked: string | null;
+  /** The move the pointer last rested on (`by|fold`): a free drag's refusal is shown there only, not while the pointer sweeps by. */
+  rested?: string | null;
+}
+
+/**
+ * Whether the preview's refusal of a move is shown now (the chip red, the faces red): for a move held to an axis, typed or held
+ * (Tab), at once; for a free drag only once the pointer rests on it, so a far ray hit swept past says nothing (a film's find,
+ * 01.01.2027). A click still refuses a move that would be refused, wherever the pointer is.
+ */
+export function refusalShown(job: Pick<SubMoveJob, 'lock' | 'text' | 'held' | 'rested' | 'fold'>, by: V3): boolean {
+  return !!job.lock || !!job.text.trim() || !!job.held || job.rested === `${by.join(',')}|${job.fold}`;
 }
 
 /** The move just dropped: its picks and vector, the model's version after it, and a value typed since. */
@@ -52,6 +63,14 @@ export interface SubMoveAfter { id: string; picks: MovePick[]; by: V3; fold: Fol
 export const useSubMove = create<{ job: SubMoveJob | null; after: SubMoveAfter | null }>(() => ({ job: null, after: null }));
 
 export const subMoving = (): boolean => !!useSubMove.getState().job;
+
+/**
+ * The hint after a drop ("Type a distance to change it") ends as the SubD cage's does: at the next click in the view or pick, Esc, a
+ * selection or a tool begun, another view (and when the model changes, SubMove3D). A distance typed then no longer changes the move.
+ */
+export const dropAfter = (): void => { if (useSubMove.getState().after) useSubMove.setState({ after: null }); };
+useSubPick.subscribe((s, p) => { if ((s.picked !== p.picked && s.picked) || (s.also !== p.also && s.also?.length)) dropAfter(); });
+useUi.subscribe((s, p) => { if (s.tool !== p.tool || s.view !== p.view || s.selected.join('\n') !== p.selected.join('\n')) dropAfter(); });
 export const endSubMove = (): void => useSubMove.setState({ job: null });
 
 type Movable = Extract<SubPick, { kind: 'vertex' | 'edge' | 'line' }>;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { click, escapeAction, finishOpen, lockHints, preview, remapOutcome, takenNear, takesFace, typed, upKey, uprightFrame } from './direct';
+import { click, escapeAction, finishOpen, lockHints, missedNear, preview, remapOutcome, takenNear, takesFace, typed, upKey, uprightFrame } from './direct';
 import { axesInPlane } from './inference';
 import { toPlane, toWorld } from '../workPlane';
 
@@ -124,5 +124,16 @@ describe('a line begun on the edge of a face it takes (a tutorial film, 01.01.20
     const far = { point: { x: 4, y: 9, z: 3 }, normal: { x: 0, y: 0, z: 1 } };
     expect(takenNear(side, [side, far], takes, 0.3)).toBeNull();
     expect(takenNear(side, [side, side], takes, 0.3)).toBeNull();
+  });
+});
+
+describe('a line begun on a top corner, the ray passing beside the body (a tutorial film, 01.01.2027)', () => {
+  const takes = (n: { x: number; y: number; z: number }) => takesFace(n, 'line', false);
+  it('takes the top a few pixels in, and the level when nothing the tool takes is near', () => {
+    const side = { point: { x: 0, y: 0.01, z: 2.99 }, normal: { x: -1, y: 0, z: 0 } };
+    const top = { point: { x: 0.01, y: 0.01, z: 3 }, normal: { x: 0, y: 0, z: 1 } };
+    expect(missedNear([null, side, top], takes)).toBe(top);
+    expect(missedNear([null, side, null], takes)).toBeNull();
+    expect(missedNear([null, side], () => true)).toBe(side);
   });
 });

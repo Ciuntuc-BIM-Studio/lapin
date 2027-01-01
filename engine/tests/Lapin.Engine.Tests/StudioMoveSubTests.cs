@@ -501,6 +501,33 @@ public class StudioMoveSubTests
     }
 
     [Fact]
+    public void A_hip_roof_drawn_by_hand_one_chain_and_two_lines_meeting_its_ends_within_a_millimetre_is_raised()
+    {
+        // As the Line tool draws it (a tutorial film's find, 01.01.2027): a corner to the ridge's ends to the other corner in one
+        // chain, then the two other hips, their ends clicked on the ridge's within 0.4 mm and on the corners within 0.3 mm. Before,
+        // the hips were looked for only exactly at the ridge's ends: "the line does not reach the face's edges at both ends".
+        var (f, box, _) = Box();
+        double[] r1 = [0.5, 0.5, 1], r2 = [1.5, 0.5, 1];
+        var chain = OnTop(f, box, [0, 0, 1], r1, r2, [2, 0, 1]);
+        var hips = new[] { OnTop(f, box, [0.0003, 1, 1], [0.5003, 0.4998, 1]), OnTop(f, box, [1.4997, 0.5002, 1], [2, 0.9997, 1]) };
+        JsonObject OnLine(double[] p) => new() { ["kind"] = "vertex", ["point"] = J3(p[0], p[1], p[2]), ["draftId"] = chain };
+        var r = f.Run("studio.moveSub", new JsonObject { ["id"] = box, ["picks"] = new JsonArray(OnLine(r1), OnLine(r2)), ["by"] = J3(0, 0, 0.5) })!;
+        Assert.Equal(3, r["absorbed"]!.AsArray().Count);
+        Assert.Null(f.Model.Get(chain));
+        Assert.All(hips, l => Assert.Null(f.Model.Get(l)));
+        var s = Body(f, box);
+        Sound(s);
+        Assert.Equal(9, s.Faces.Length);
+        Assert.Equal(2 + 2.5 / 6, Vol(f, box), 3);
+        Assert.Equal(1.5, s.Vertices.Max(v => v.Z), 9);
+        // The step kept finds the hips' ends again (welded to the corners and the ridge's ends) on a deeper box.
+        f.Run("element.update", new JsonObject { ["id"] = box, ["attrs"] = new JsonObject { ["depth"] = 1.2 } });
+        Assert.Null(f.Session.Geometry(box)!.Diagnostics);
+        Assert.Equal(9, Body(f, box).Faces.Length);
+        Assert.Equal(1.7, Body(f, box).Vertices.Max(v => v.Z), 9);
+    }
+
+    [Fact]
     public void A_circle_drawn_on_the_top_raised_is_a_cylinder_standing_on_it()
     {
         var (f, box, _) = Box();

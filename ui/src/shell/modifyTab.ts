@@ -7,7 +7,7 @@
  * classes and the view, not kept anywhere).
  */
 
-import { Archive, Copy, Eye, EyeOff, FlipHorizontal2, Info, Maximize, Move, PenLine, RotateCw, Tags, Trash2, Wrench } from 'lucide-react';
+import { Archive, Copy, Eye, EyeOff, FlipHorizontal2, Info, Maximize, Move, PenLine, Pin, PinOff, RotateCw, Tags, Trash2, Wrench } from 'lucide-react';
 import type { Icon } from '../icons';
 import type { RibbonGroupDef, RibbonTabDef, ToolDef } from '../platform/module';
 import { notify, useUi } from '../app/store';
@@ -22,7 +22,7 @@ export const MODIFY_TAB_ID = 'modify.selection';
 
 const GROUP_ICON: Record<CommandGroupId, Icon> = { move: Move, shape: PenLine, type: Tags, arrange: Archive, view: Eye, delete: Trash2 };
 const LABEL_ICON: Record<string, Icon> = {
-  Move: Move, Copy: Copy, Rotate: RotateCw, Mirror: FlipHorizontal2, Hide: EyeOff, Isolate: Eye, 'Zoom selection': Maximize, Delete: Trash2,
+  Move: Move, Copy: Copy, Rotate: RotateCw, Mirror: FlipHorizontal2, Hide: EyeOff, Isolate: Eye, 'Zoom selection': Maximize, Delete: Trash2, Pin, Unpin: PinOff,
 };
 
 const toolOf = (id: string, item: MenuItem, fallback: Icon): ToolDef => {

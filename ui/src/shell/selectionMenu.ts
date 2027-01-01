@@ -28,13 +28,15 @@ import { bindingText, runCommand } from '../app/commands';
 import { modifyCommandItems } from './modifyMenu';
 import { registerSelectionProvider, menuItems, type CommandGroupId, type SelectionProvider } from './selectionCommands';
 import { createElement } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Pin, PinOff, Trash2 } from 'lucide-react';
 import { offsetMenuItems } from '../viewport/outlineOffset';
 import { SCALE_IMAGE_TOOL, scalableTrace, startScaleImage } from '../modules/drafting/scaleImage';
 import { shapeOpItems } from '../modules/drafting/shapeBooleans';
 import { explodeOffered, savePartOffered } from '../modules/studio/savePartModel';
 import { optionable, ownOptions, useOptionSets } from '../modules/options/model';
 import { letLabelsMove, placedByHand } from '../modules/drafting/labelsByHand';
+import { ownerOfPick } from '../app/selectFilter';
+import { setPinned } from '../modules/core/pinTools';
 
 /** Group, Ungroup, Edit group, Remove from group: those that apply to the selection. */
 export function groupItems(): MenuItem[] {
@@ -311,6 +313,25 @@ export function zoomSelectionItems(): MenuItem[] {
   return useUi.getState().selected.length ? [{ label: 'Zoom selection', shortcut: bindingText('app.zoomSelection').split(', ')[0] || undefined, onSelect: () => runCommand('app.zoomSelection') }] : [];
 }
 
+/**
+ * Pin or Unpin, for what can be pinned (decision 449): an element, a group, or a part selected on its own (a grid's axis grid#tag,
+ * which pins its grid). Read from the elements' state: Unpin when they are all pinned, Pin when none is, both for a mix.
+ */
+export function pinItems(): MenuItem[] {
+  const { selected } = useUi.getState();
+  if (!selected.length) return [];
+  const nodes = useSession.getState().nodes;
+  const owners = [...new Map(selected.map((id) => ownerOfPick(id, nodes)).filter((n): n is NodeDto => !!n).map((n) => [n.id, n])).values()]
+    .filter((n) => n.editable && !['IfcProject', 'IfcSite', 'IfcBuilding', 'IfcBuildingStorey'].includes(n.type));
+  if (!owners.length) return [];
+  const pinned = owners.filter((n) => n.props.pinned === true).length;
+  const icon = (i: typeof Pin) => createElement(i, { size: 14, strokeWidth: 1.5 });
+  const items: MenuItem[] = [];
+  if (pinned < owners.length) items.push({ label: 'Pin', icon: icon(Pin), onSelect: () => void setPinned(selected, true) });
+  if (pinned > 0) items.push({ label: 'Unpin', shortcut: 'UP', icon: icon(PinOff), onSelect: () => void setPinned(selected, false) });
+  return items;
+}
+
 /** Delete, for what can be edited (the Delete key's own command, which asks what depends on it). */
 export function deleteItems(): MenuItem[] {
   const { selected } = useUi.getState();
@@ -345,6 +366,7 @@ provide('similar', 'type', similarItems);
 provide('editType', 'type', editTypeItems);
 provide('editSketch', 'shape', editSketchItems);
 provide('history', 'type', historyItems);
+provide('pin', 'arrange', pinItems);
 // Not in the right-click menu (the 3D menu has Hide and Isolate of its own, and Delete is a key): the Modify tab and the Quad have them.
 provide('temporary', 'view', temporaryItems, { menu: false });
 provide('zoomSelection', 'view', zoomSelectionItems, { menu: false });

@@ -35,8 +35,8 @@ import { claimValue, valueOwner } from '../app/valueOwner';
 import { valueKey } from '../app/keys';
 import { activate, findTool } from '../platform/modules';
 import { arcThrough, toJson, type Shape } from './cad/shapes';
-import { arcPts, click, escapeAction, insideDistance, NEAR_FACE_PX, takenNear, lockHints, planeKey, remapOutcome, takesFace, tapeOutcome, endDirect, finishOpen, offsetOutcome, preview, resetDirect, typed, upKey, uprightFrame, useDirect, type DirectPlane, type DirectState, type Outcome } from './sketch/direct';
-import { edgesInPlane, gridInPlane, guidesInPlane, guidesOf, nearPoint, sceneSegments } from './sketch/edges';
+import { arcPts, click, escapeAction, insideDistance, NEAR_FACE_PX, missedNear, takenNear, lockHints, planeKey, remapOutcome, takesFace, tapeOutcome, endDirect, finishOpen, offsetOutcome, preview, resetDirect, typed, upKey, uprightFrame, useDirect, type DirectPlane, type DirectState, type Outcome } from './sketch/direct';
+import { draftSegments, edgesInPlane, frameKey, gridInPlane, guidesInPlane, guidesOf, nearPoint, sceneSegments } from './sketch/edges';
 import { gridAxes3d } from './scene3d';
 import { arrowLock, axesInPlane, holdLock, infer, segsOf, type PlaneAxis, type Seg2 } from './sketch/inference';
 import { ctrlPick, letterArrow } from './path3dModel';
@@ -177,14 +177,16 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
         return { object: h.object, distance: h.distance, normal: { x: n3.x, y: n3.y, z: n3.z }, point: { x: h.point.x, y: h.point.y, z: h.point.z } };
       };
       let hit = faceHit(ray);
-      if (!hit) return levelPlane();
       const d0 = useDirect.getState();
       const takes = (n: Vec3) => takesFace(n, d0.tool, !!d0.owner);
+      const around = (c: { clientX: number; clientY: number }) => NEAR_FACE_PX.map(([dx, dy]) => { const r = rayAt({ clientX: c.clientX + dx, clientY: c.clientY + dy }); return r ? faceHit(r) : null; });
+      // On a box's top corner the pointer may pass just beside the body (its silhouette): the top a few pixels in, not the level.
+      if (!hit && cursor) hit = missedNear(around(cursor), any ? () => true : takes);
+      if (!hit) return levelPlane();
       // On the edge of a face it takes (a box's top) where the pointer hits the side by a pixel: that face, not the level.
       if (!any && !takes(hit.normal) && cursor) {
         const first = hit;
-        const near = NEAR_FACE_PX.map(([dx, dy]) => { const r = rayAt({ clientX: cursor.clientX + dx, clientY: cursor.clientY + dy }); return r ? faceHit(r) : null; });
-        hit = takenNear(first, near, takes, 0.02 * first.distance) ?? first;
+        hit = takenNear(first, around(cursor), takes, 0.02 * first.distance) ?? first;
       }
       const normal = hit.normal, at = hit.point;
       if (!any && !takes(normal)) return levelPlane();
@@ -228,11 +230,11 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
      * once per plane and model; from the first point on (decision 1081).
      */
     let near: { key: string; nodes: unknown; edges: Seg2[]; points: Vec2[] } | null = null;
-    const keyOf = (f: WorkFrame) => `${f.normal.x.toFixed(4)},${f.normal.y.toFixed(4)},${f.normal.z.toFixed(4)}|${(f.normal.x * f.origin.x + f.normal.y * f.origin.y + f.normal.z * f.origin.z).toFixed(4)}`;
+    const keyOf = frameKey;
     const others = (plane: DirectPlane) => {
       const key = keyOf(plane.frame), nodes = useSession.getState().nodes;
       if (!near || near.key !== key || near.nodes !== nodes) {
-        const bodies = edgesInPlane(sceneSegments(scene.current, plane.frame), plane.frame);
+        const bodies = edgesInPlane([...sceneSegments(scene.current, plane.frame), ...draftSegments(nodes, plane.frame)], plane.frame);
         const guides = guidesInPlane(guidesOf(nodes), plane.frame);
         const grid = gridInPlane(gridAxes3d(scene.current), plane.frame);
         near = { key, nodes, edges: [...bodies.edges, ...guides.edges, ...grid], points: [...bodies.points, ...guides.points] };

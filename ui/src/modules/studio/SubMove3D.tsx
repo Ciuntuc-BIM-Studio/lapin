@@ -23,7 +23,7 @@ import { insideView, projector, rayAt, snapAt, type ViewRefs } from '../../viewp
 import { arrowLock3, SNAP_REACH_PX, type Snapped3 } from '../../viewport/snap3d';
 import { dragBy, dragTarget, redoneBy } from '../../viewport/subDrag';
 import { keptFlat, lineMoves, planeSnap, planeUnderCursor, previewMove, type V3 } from './subMove';
-import { checkSubMove, commitSubMove, endSubMove, redoSubMoveAs, useSubMove } from './subMoveStore';
+import { checkSubMove, commitSubMove, dropAfter, refusalShown, endSubMove, redoSubMoveAs, useSubMove } from './subMoveStore';
 import { Docked } from '../../shell/OverlayDock';
 
 /** How long the pointer rests before the engine is asked whether the move would cross the body (§7). */
@@ -107,6 +107,15 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
       },
     });
   }, [afterOn]);
+  // The hint goes at the next click in the view (a pick, a turn of the view) and with Esc, as the SubD cage's.
+  useEffect(() => {
+    if (!afterOn) return;
+    const onDown = (e: PointerEvent) => { if (insideView(canvas.current, e.clientX, e.clientY)) dropAfter(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') dropAfter(); };
+    window.addEventListener('pointerdown', onDown, true);
+    window.addEventListener('keydown', onKey, true);
+    return () => { window.removeEventListener('pointerdown', onDown, true); window.removeEventListener('keydown', onKey, true); };
+  }, [afterOn, canvas]);
 
   useEffect(() => {
     if (!active) return;
@@ -135,7 +144,11 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
       useSubMove.setState({ job: { ...j, at, inPlane } });
       // The engine asked once the pointer rests, never per frame.
       clearTimeout(rest);
-      rest = window.setTimeout(() => { const by = byOf(); if (moves(ofV(by))) void checkSubMove(by); }, DRY_RUN_MS);
+      rest = window.setTimeout(() => {
+        const by = byOf(), k = useSubMove.getState().job;
+        if (k && k.id === j.id) useSubMove.setState({ job: { ...k, rested: `${by.join(',')}|${k.fold}` } });
+        if (moves(ofV(by))) void checkSubMove(by);
+      }, DRY_RUN_MS);
     };
     const queue = (e: { clientX: number; clientY: number }) => { last = { x: e.clientX, y: e.clientY }; if (!frame) frame = requestAnimationFrame(follow); };
     const onUi = (e: Event) => !!(e.target as Element | null)?.closest?.('.sketch-bar, .mode-chip, input, button, select, textarea');
@@ -213,7 +226,8 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
   const slides = job.kind === 'line' && lineMoves(job.lineNormal ?? [0, 0, 1], by) === 'slide';
   const preview = job.star && !slides ? previewMove(job.star, job.corners, by, job.fold, job.lines, { cuts: job.cuts, loops: job.loops }) : null;
   const engineSays = job.checked === `${by.join(',')}|${job.fold}` ? job.refused : null;
-  const refused = preview?.refused ?? engineSays;
+  // A free drag's refusal waits for the pointer to rest there (refusalShown); the engine's answers are for a rested move already.
+  const refused = (preview?.refused && refusalShown(job, by) ? preview.refused : null) ?? engineSays;
   const loopD = (l: V3[]) => {
     const s = l.map((p) => project(ofV(p)));
     if (s.some((q) => !q)) return '';

@@ -76,6 +76,29 @@ describe('what applies: the commands follow the class, the view and the mix', ()
   });
 });
 
+describe('Pin and Unpin in the one list (the Modify tab, the right-click menu)', () => {
+  beforeEach(() => {
+    const g = { ...node('g1', 'IfcGrid'), props: { axes: [{ tag: 'A' }, { tag: '1' }] } } as NodeDto;
+    const p = { ...node('w2', 'IfcWall'), props: { pinned: true } } as NodeDto;
+    useSession.setState({ nodes: new Map([node('w1', 'IfcWall'), p, g, node('l1', 'IfcWall', false)].map((n) => [n.id, n])), relations: new Map(), info: null });
+  });
+  const pin = (ids: string[]) => { useUi.setState({ view: 'plan', selected: ids, selection: ids[0] ?? null }); return selectionCommandList(['pin']).map((c) => c.item.label); };
+  it('offers Pin for an element not pinned, Unpin for one pinned, both for a mix', () => {
+    expect(pin(['w1'])).toEqual(['Pin']);
+    expect(pin(['w2'])).toEqual(['Unpin']);
+    expect(pin(['w1', 'w2'])).toEqual(['Pin', 'Unpin']);
+    expect(pin(['l1'])).toEqual([]);
+  });
+  it('offers them for a grid\'s axes selected on their own (grid#tag), read from the grid', () => {
+    expect(pin(['g1#A', 'g1#1'])).toEqual(['Pin']);
+    const nodes = new Map(useSession.getState().nodes);
+    nodes.set('g1', { ...nodes.get('g1')!, props: { ...nodes.get('g1')!.props, pinned: true } });
+    useSession.setState({ nodes });
+    expect(pin(['g1#A'])).toEqual(['Unpin']);
+    expect(selectionItems().map((i) => i.label)).toContain('Unpin');
+  });
+});
+
 describe('the pie menu reads the same list', () => {
   it('shows only the sectors that apply', () => {
     expect(pieSectors(true).map((s) => s.id)).toContain('delete');

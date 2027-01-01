@@ -540,11 +540,12 @@ When any choice differs from the default, the button is highlighted and says **F
 
 ## The Modify tab
 
-Select something and a **Modify** tab appears after the other tabs, coloured apart as the tabs of an edit mode are. It holds every command that applies to what you selected, in groups: **Move and copy** (Move, Copy, Rotate, Mirror, Offset, Stretch, Scale, Array, Create similar, Copy to storeys…), **Shape and edit** (what the class itself offers: Flip and Reverse direction for walls, Edit sketch, Finish edges, Explode…), **Properties and type** (Edit type…, Select similar, Previous selections…), **Arrange and group** (Create group, Save as part…, Export selected objects…), **View and visibility** (Hide, Isolate, Zoom selection, Make drawing…) and **Delete**. The tab goes when nothing is selected.
+Select something and a **Modify** tab appears after the other tabs, coloured apart as the tabs of an edit mode are. It holds every command that applies to what you selected, in groups: **Move and copy** (Move, Copy, Rotate, Mirror, Offset, Stretch, Scale, Array, Create similar, Copy to storeys…), **Shape and edit** (what the class itself offers: Flip and Reverse direction for walls, Edit sketch, Finish edges, Explode…), **Properties and type** (Edit type…, Select similar, Previous selections…), **Arrange and group** (Create group, Pin or Unpin, Save as part…, Export selected objects…), **View and visibility** (Hide, Isolate, Zoom selection, Make drawing…) and **Delete**. The tab goes when nothing is selected.
 
 - It only **appears**: the tab you are on stays in front, and a click on **Modify** opens it. To have it open by itself on every selection, tick **Go to Modify when I select** in **View → Interface… → Modify tab**; untick **Show the Modify tab when something is selected** there to go without it.
 - A command that does not apply is **not shown** rather than greyed: a wall's Flip is not there for a column, a plan's Offset is not there in 3D, and nothing that edits is there when part of what you selected is a link, a reference or a locked element (a note, **Why fewer commands?**, says so).
 - The right-click menu, the radial menu and the Quad read the same list, so they offer the same commands as the tab for the same selection.
+- **Pin** and **Unpin** follow what is selected: **Unpin** when it is all pinned, **Pin** when none of it is, both for a mix. A grid's axes selected in a plan pin or unpin their grid.
 - The tab works from the classes and the view, not from every element, so it stays as quick with a hundred thousand elements selected.
 
 ![The Modify tab with a wall selected](shots/modify-tab.webp)
