@@ -104,8 +104,9 @@ public sealed record LineImport(string Top, string Foot, IReadOnlyList<Rw5.Point
         var made = lines.Where(l => l.Shots.Count > 1 && Use(l.Code.Name) != null)
             .Select(l => Wanted(l) && !held.Contains(l.Label) && !barred.Contains(l.Label) ? new Made(l, true, false) : new Made(l, false, Wanted(l))).ToList();
         var by = points.ToDictionary(p => p.Name, StringComparer.Ordinal);
-        // The names worth keeping: not one that looks like a slip nobody has vouched for.
-        var slips = doubts.Where(d => d.Kind == "near" && !trust.Contains(d.Line)).Select(d => lines.First(l => l.Label == d.Line).Code.Name).ToHashSet(SurveyCodes.Same);
+        // The names worth keeping: not one that looks like a slip, unless one of its lines was vouched for (a top only drawn is not asked about).
+        var slips = doubts.Where(d => d.Kind == "near").GroupBy(d => lines.First(l => l.Label == d.Line).Code.Name, SurveyCodes.Same)
+            .Where(g => !g.Any(d => trust.Contains(d.Line))).Select(g => g.Key).ToHashSet(SurveyCodes.Same);
         return new LineImport(top, foot, points, field, all, made, [.. singles.Select(n => by[n])], taken, leftOut, bySigma, doubts, slips);
     }
 
