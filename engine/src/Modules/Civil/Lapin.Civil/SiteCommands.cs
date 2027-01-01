@@ -284,6 +284,7 @@ public static class SiteCommands
             ctx.Replace(t.With(attrs: keptAttrs));
             var second = PathEdits.AddLike(ctx, t, otherAttrs);
             ctx.Replace(second.With(name: $"{t.Name} 2"));
+            SurveyMerge.Follow(ctx, t.Id, second.Id, keep: true);
             // What the terrain relates (what voids it) goes to the half it lies in.
             foreach (var rel in ctx.Model.RelationsOf(t.Id).Where(x => x.Relating == t.Id).ToList())
             {
@@ -405,6 +406,7 @@ public static class SiteCommands
                     fa[FeatureLines.TerrainKey] = primary.Id;
                     ctx.Replace(fl.With(attrs: fa));
                 }
+                SurveyMerge.Follow(ctx, tr.Id, primary.Id, keep: false);
                 ctx.Remove(tr.Id);
             }
             var result = new JsonObject { ["id"] = primary.Id, ["points"] = pts.Count };
@@ -463,7 +465,8 @@ public static class SiteCommands
             else
             {
                 var datum = t.Num("datum");
-                var tin = Terrains.Of(t).Tin;
+                // Whole under a survey: what the survey covers comes back with it gone.
+                var tin = Terrains.Uncut(t).Tin;
                 attrs["existingPoints"] = Terrains.PointsJson(tin.Points.Select(p => new Vec3(p.X, p.Y, p.Z + datum)));
                 // Its triangles too: the existing ground is this surface exactly, not the points triangulated again.
                 attrs["existingFaces"] = Terrains.FacesJson(tin.Triangles);

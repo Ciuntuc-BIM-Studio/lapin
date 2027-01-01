@@ -735,6 +735,17 @@ public static class GeoImportCommands
         Spatial.Contain(ctx, Storey(ctx, a), e.Id);
         var made = new JsonObject { ["id"] = e.Id, ["points"] = pts.Count, ["datum"] = datum };
         if (Terrains.AdoptAltitude(ctx, datum) is { } note) made["note"] = note;
+        // A survey over an older terrain (#293, step 4): it wins inside its outline, the older one stays whole under it.
+        if ((string?)a["over"] is { Length: > 0 } older)
+        {
+            // One that lies elsewhere is a terrain of its own, and the result says so: the import's questions are not asked again for it.
+            if (SurveyMerge.Lies(e, Terrains.Require(ctx.Model, older)))
+            {
+                SurveyMerge.Put(ctx, e, [older], Json.Number(a["band"]));
+                made["over"] = older;
+            }
+            else made["apart"] = older;
+        }
         return made;
     }
 }

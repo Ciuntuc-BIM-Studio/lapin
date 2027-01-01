@@ -130,9 +130,23 @@ public static class Terrains
     /// </summary>
     public static Terrain Base(Entity e) => e.Attrs[FeatureLines.Derived] == null ? Of(e) : Keep(BaseCache.GetValue(e, x => Built(x, sculpted: true, features: false))).Terrain;
 
+    static readonly ConditionalWeakTable<Entity, Keyed> UncutCache = new();
+
+    /// <summary>The ground as worked, whole: as if no survey were over it (<see cref="SurveyMerge"/>). The same as <see cref="Of"/> for a terrain with none.</summary>
+    public static Terrain Uncut(Entity e) => e.Attrs[SurveyMerge.Derived] == null ? Of(e) : Keep(UncutCache.GetValue(e, x => Built(x, sculpted: true, surveys: false))).Terrain;
+
+    static readonly ConditionalWeakTable<Entity, Keyed> MeasuredCache = new();
+
+    /// <summary>The ground its survey points and breaklines alone make, whole: no brush, no feature lines, no survey over it.</summary>
+    static Terrain Measured(Entity e) => Keep(MeasuredCache.GetValue(e, x => Built(x, sculpted: true, features: false, surveys: false, brush: false))).Terrain;
+
+    static readonly ConditionalWeakTable<Entity, Keyed> ExistingUncutCache = new();
+
+    static Terrain ExistingUncut(Entity e) => Keep(ExistingUncutCache.GetValue(e, x => Built(x, sculpted: false, surveys: false))).Terrain;
+
     /// <summary>The attributes a terrain's surface is made of; the others (spot levels, tags, subregions, the parcel, labels) leave it as it is.</summary>
-    static readonly string[] SurfaceKeys = ["points", "faces", "breaklines", "sculpts", "datum", BoundaryKey, BoundaryArcs, FeatureLines.Derived];
-    static readonly string[] ExistingKeys = ["points", "faces", "existingPoints", "existingFaces", "breaklines", "datum", BoundaryKey, BoundaryArcs];
+    static readonly string[] SurfaceKeys = ["points", "faces", "breaklines", "sculpts", "datum", BoundaryKey, BoundaryArcs, FeatureLines.Derived, SurveyMerge.Derived];
+    static readonly string[] ExistingKeys = ["points", "faces", "existingPoints", "existingFaces", "breaklines", "datum", BoundaryKey, BoundaryArcs, SurveyMerge.Derived];
 
     sealed record Keyed(string Key, Terrain Terrain);
 
@@ -140,15 +154,15 @@ public static class Terrains
     static readonly Dictionary<string, LinkedListNode<Keyed>> ByContent = [];
     static readonly LinkedList<Keyed> ByUse = new();
 
-    static Keyed Built(Entity x, bool sculpted, bool features = true)
+    static Keyed Built(Entity x, bool sculpted, bool features = true, bool surveys = true, bool brush = true)
     {
         using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
         foreach (var k in sculpted ? SurfaceKeys : ExistingKeys)
-            if (features || k != FeatureLines.Derived)
+            if ((features || k != FeatureLines.Derived) && (surveys || k != SurveyMerge.Derived) && (brush || k != "sculpts"))
                 hash.AppendData(System.Text.Encoding.UTF8.GetBytes($"{k}={x.Attrs[k]?.ToJsonString()}\n"));
-        var key = (sculpted ? features ? "s" : "b" : "e") + Convert.ToHexString(hash.GetHashAndReset());
+        var key = (sculpted ? features ? "s" : "b" : "e") + (surveys ? "" : "u") + (brush ? "" : "m") + Convert.ToHexString(hash.GetHashAndReset());
         lock (ByContent) if (ByContent.TryGetValue(key, out var known)) return known.Value;
-        return new Keyed(key, BuildTerrain(x, sculpted, features));
+        return new Keyed(key, BuildTerrain(x, sculpted, features, surveys, brush));
     }
 
     /// <summary>Marks a surface as the one used last, keeping it when none is kept under its key; the one kept.</summary>
@@ -201,23 +215,30 @@ public static class Terrains
     static Tin FromFaces(IReadOnlyList<Vec3> pts, List<int> faces, double datum) =>
         Tin.FromMesh(pts.SelectMany(p => new[] { p.X, p.Y, p.Z - datum }).ToList(), faces);
 
-    static Terrain BuildTerrain(Entity x, bool sculpted, bool features = true)
+    static Terrain BuildTerrain(Entity x, bool sculpted, bool features, bool surveys, bool brush)
     {
         var datum = x.Num("datum");
         var survey = Points(x);
         var ownBase = sculpted || x.Attrs["existingPoints"] is not JsonArray { Count: >= 3 };
+        // The surveys that win over it (#293): the ground inside them goes, and round them it bends to meet them.
+        var over = surveys ? SurveyMerge.Of(x) : [];
+        var whole = over.Count == 0 ? null : sculpted ? Measured(x) : ExistingUncut(x);
+        var seam = whole == null ? null : new SurveyMerge.Seam(over, whole, datum);
         // A snapshot taken with its triangles is that surface again.
-        if (!ownBase && Faces(x.Attrs["existingFaces"], ((JsonArray)x.Attrs["existingPoints"]!).Count) is { } ef)
-            return new Terrain(FromFaces(ExistingPoints(x), ef, datum));
-        var faces = Faces(x.Attrs["faces"], survey.Count);
-        var footprint = faces != null ? FromFaces(survey, faces, datum) : null;
+        var snapshot = ownBase ? null : Faces(x.Attrs["existingFaces"], ((JsonArray)x.Attrs["existingPoints"]!).Count);
+        if (snapshot != null && seam == null) return new Terrain(FromFaces(ExistingPoints(x), snapshot, datum));
+        var faces = snapshot ?? Faces(x.Attrs["faces"], survey.Count);
+        var footprint = faces != null ? FromFaces(snapshot != null ? ExistingPoints(x) : survey, faces, datum) : null;
         var lines = Breaklines(x);
+        if (seam != null) lines = seam.Cut(lines);
         // The feature lines it is shaped by (T2): the proposed ground's only, never the existing one's.
         var featured = sculpted && features ? FeatureLines.OnTerrain(x) : [];
-        var dabs = sculpted ? Sculpt.Of(x) : [];
+        // Where a survey's edge lies on it, the ground ends at that edge, at the survey's heights: a line that holds as they do.
+        if (seam != null) featured = [.. seam.Edges.Select(l => ((IReadOnlyList<Vec3>)l, 0.001, "")), .. featured];
+        var dabs = sculpted && brush ? Sculpt.Of(x) : [];
         var boundary = BoundaryOutline(x);
         // The file's triangles as they are (audit G9): nothing added to them, every point on one.
-        if (footprint != null && lines.Count == 0 && featured.Count == 0 && dabs.Count == 0 && ownBase && faces!.Distinct().Count() == survey.Count)
+        if (footprint != null && seam == null && lines.Count == 0 && featured.Count == 0 && dabs.Count == 0 && ownBase && faces!.Distinct().Count() == survey.Count)
             return new Terrain(boundary.Count >= 3 && SubregionSurface(new Terrain(footprint), boundary) is { } clipped ? clipped : footprint);
         // Breaklines first (their heights win where a survey point is in the same place), their segments kept as edges.
         var all = new List<Vec3>();
@@ -243,6 +264,24 @@ public static class Terrains
         // The section lines' changes (T3): the survey points within a reach follow them, faded across it (derived, never stored).
         var shifts = sculpted && features ? FeatureLines.Shifts(x) : [];
         var keptPts = basePts.Where(p => near?.Within(p.Xy) != true && !FeatureLines.InAreas(areas, p.Xy)).ToList();
+        if (seam != null)
+        {
+            // A file's triangles out of the surveys' reach stay as they are: their edges are kept.
+            if (faces != null && dabs.Count == 0)
+            {
+                var at = new Dictionary<Vec3, int>();
+                foreach (var p in keptPts) if (!seam.Inside(p.Xy)) at.TryAdd(p, all.Count + at.Count);
+                keptPts = [.. at.Keys];
+                var own = new HashSet<(int, int)>();
+                for (var i = 0; i < faces.Count; i += 3)
+                    foreach (var (u, v) in new[] { (faces[i], faces[i + 1]), (faces[i + 1], faces[i + 2]), (faces[i + 2], faces[i]) })
+                        if (own.Add((Math.Min(u, v), Math.Max(u, v))) && at.TryGetValue(basePts[u], out var iu) && at.TryGetValue(basePts[v], out var iv) && seam.Clear(basePts[u].Xy, basePts[v].Xy))
+                            segments.Add((iu, iv));
+            }
+            else keptPts = [.. keptPts.Where(p => !seam.Inside(p.Xy))];
+            keptPts = [.. keptPts.Select(p => p with { Z = p.Z + seam.RiseAt(p.Xy) })];
+            keptPts.AddRange(seam.Band(whole!, datum, keptPts).Where(p => near?.Within(p.Xy) != true && !FeatureLines.InAreas(areas, p.Xy)));
+        }
         all.AddRange(keptPts.Select(p => onLine?.HeightAt(p) is { } z ? p with { Z = z } : shifts.Count > 0 ? p with { Z = p.Z + FeatureLines.ShiftAt(shifts, p.Xy) } : p));
         var pts = all.Select(p => new Vec3(p.X, p.Y, p.Z - datum)).ToList();
         if (dabs.Count > 0)
@@ -268,6 +307,7 @@ public static class Terrains
             }).ToList();
             if (kept.Count > 0) tin = Tin.Compact(tin.Points, kept);
         }
+        if (seam != null) tin = seam.Without(tin);
         return new Terrain(tin);
     }
 
@@ -709,6 +749,7 @@ public static class Terrains
     public static ElementGeometry? Geometry(Entity e, IModelView m, IServices? services)
     {
         var t = Of(e);
+        if (t.Tin.Triangles.Count == 0 && SurveyMerge.Of(e).Count > 0) return new ElementGeometry([], Diagnostics: [.. SurveyMerge.Notes(e, m)]);
         if (t.Tin.Triangles.Count == 0) return new ElementGeometry([], Diagnostics: ["The terrain needs at least three points that are not in a line."]);
         var existing = Existing(e);
         var baseZ = BaseZ(e);
@@ -716,7 +757,7 @@ public static class Terrains
         if (LevelledOf(e, m, services) is not { } levelled) return new ElementGeometry([], Diagnostics: ["The terrain's surface could not be closed into a solid."]);
         var body = levelled.Body;
         var (sculptCut, sculptFill) = existing.Tin.Triangles.Count > 0 ? ComputeSculptEarthwork(e, existing, t, baseZ, services) : (0.0, 0.0);
-        var problems = new List<string>(DrawnNotes(e, t));
+        var problems = new List<string>(DrawnNotes(e, t).Concat(SurveyMerge.Notes(e, m)));
         // What its feature lines did to its survey (T2): the points they dropped, the crossings where two disagreed.
         if (e.Attrs[FeatureLines.Derived] != null)
         {

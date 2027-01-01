@@ -1033,7 +1033,7 @@ public static class FeatureLines
             return result;
         }
 
-        static readonly string[] GroundKeys = ["points", "faces", "breaklines", "sculpts", "datum", Terrains.BoundaryKey, Terrains.BoundaryArcs];
+        static readonly string[] GroundKeys = ["points", "faces", "breaklines", "sculpts", "datum", Terrains.BoundaryKey, Terrains.BoundaryArcs, SurveyMerge.Derived];
 
         static bool GroundChanged(Entity? before, Entity? after) =>
             before == null || after == null || GroundKeys.Any(k => before.Attrs[k]?.ToJsonString() != after.Attrs[k]?.ToJsonString());
