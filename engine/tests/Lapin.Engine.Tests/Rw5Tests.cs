@@ -776,6 +776,9 @@ public class Rw5Tests
         // A name one slip from a known one is not kept, unless it is vouched for.
         ImportLines(f, it.Replace("fence1", "fense1"), new JsonObject { ["lineUses"] = new JsonObject { ["wall"] = "both", ["fense"] = "foot" }, ["remember"] = true });
         Assert.Equal(["wall", "fence"], SurveyLines.Of(f.Model)!.Names.Select(x => x.Name));
+        // Its top is only drawn and nobody is asked about it: the foot vouched for is enough.
+        ImportLines(f, it.Replace("fence1", "fense1"), new JsonObject { ["lineUses"] = new JsonObject { ["wall"] = "both", ["fense"] = "foot" }, ["trust"] = new JsonArray("fense1 P"), ["remember"] = true });
+        Assert.Equal(["wall", "fence", "fense"], SurveyLines.Of(f.Model)!.Names.Select(x => x.Name));
         foreach (var bad in new JsonObject[]
         {
             new() { ["top"] = "T", ["foot"] = "t", ["names"] = new JsonArray() }, new() { ["top"] = "T", ["foot"] = "1", ["names"] = new JsonArray() },
