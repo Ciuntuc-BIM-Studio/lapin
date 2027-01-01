@@ -66,6 +66,8 @@ public static class StairsModule
         r.Service<ITransformFollowers>(new StairLinks());
         // A stair a plan's range holds under its level draws its symbol, whole, as its own storey's plan does (forum topic 367, decision 2390).
         r.Service<IPlanInView>(new StairInRange());
+        // A stair coming up from the storey below into a plan's, drawn there by its marks: its lines held on by dimensions (forum topic 404).
+        r.Service<IPlanMarkedOutline>(new StairSeenAbove());
 
         var web = new JsonSerializerOptions(JsonSerializerDefaults.Web);
         r.Catalog("stairDefaults", new JsonObject
@@ -682,4 +684,15 @@ sealed class StairInRange : IPlanInView
             .Select(l => new PlanItem("symbol", false, l.Select(x => x.P).ToArray()));
         return [.. items, .. symbol.Lines.Concat(symbol.Walk).Select(l => new PlanItem("symbol", l.Closed, l.Points.Select(p => place.World(p)).ToArray())), .. rails];
     }
+}
+
+/// <summary>
+/// A stair of a lower storey reaching a plan's level (forum topic 404): the plan draws it by its marks only (<see cref="StairMarks"/>),
+/// so its lines go into the drawing's outlines as its own storey's plan has them, and a dimension's point snapped to its corner
+/// there holds on the stair instead of on nothing.
+/// </summary>
+sealed class StairSeenAbove : IPlanMarkedOutline
+{
+    public bool Handles(Entity e) => e.Class == IfcClass.Stair;
+    public IReadOnlyList<(Vec2 A, Vec2 B)>? OutlineIn(IModelView m, Entity view, Entity e) => StairMarks.SeenFrom(m, view, e);
 }

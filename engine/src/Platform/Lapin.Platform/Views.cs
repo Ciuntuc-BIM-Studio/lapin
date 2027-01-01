@@ -733,6 +733,16 @@ public static class Views
         var planStorey = plan && storey != null && m.Get(storey) is { Class: IfcClass.BuildingStorey } ps ? ps : null;
         // What a module draws of an element by the view (an MEP device's coverage, as the view or its system says).
         IReadOnlyList<IPlanInView> inView = plan ? q.Services.All<IPlanInView>() : [];
+        // What a plan draws of another storey's element by marks alone (a stair coming up from the storey below: forum topic 404):
+        // its lines in the drawing's outlines, for a dimension's point to hold on it there as in its own storey's plan.
+        IReadOnlyList<IPlanMarkedOutline> marked = plan && !site && planStorey != null && outlines != null ? q.Services.All<IPlanMarkedOutline>() : [];
+        void MarkedOnly(Entity e)
+        {
+            if (marked.Count == 0 || marked.FirstOrDefault(x => x.Handles(e)) is not { } mk) return;
+            if (filters.Select(f => f.For(q, view, e)).FirstOrDefault(x => x != null) is { Hide: true } || vg.Hides(e)) return;
+            foreach (var (a, b) in mk.OutlineIn(m, view, e) ?? [])
+                if ((b - a).Length >= 1e-6) outlines!.Add(new DLine(a, b, "outline", e.Id, e.Class));
+        }
         // Where a symbol drawn by its heights (PlanItem.Heights) leaves the cut's reach: over the plan's cut, under its level (a plan seen from above).
         (double Cut, double Floor)? reach = plan && !site && planStorey != null && view.Str("look") != "up" ? (Range(m, view).Cut, planStorey.Num("elevation")) : null;
         // In a plan the partial structure display and the finishes by kind of view rule what the cut plane cuts (decision 500):
@@ -770,7 +780,7 @@ public static class Views
             // Another storey's element the range may hold: one of a storey under the cut (decided once its body is known, below),
             // whether or not the plan also shows its storey.
             var byRange = (!shownHere || otherShown) && rangeBelow is { } rb && e.Class != IfcClass.Roof && es != null && es.Num("elevation") < rb.Cut;
-            if (!shownHere && !(lookingDown != null && e.Class == IfcClass.Roof) && !byRange) continue;
+            if (!shownHere && !(lookingDown != null && e.Class == IfcClass.Roof) && !byRange) { MarkedOnly(e); continue; }
             if (filters.Select(f => f.For(q, view, e)).FirstOrDefault(x => x != null) is { Hide: true }) continue;
             if (vg.Hides(e)) continue;
             var stored = StoredBodies.Has(e);
@@ -789,7 +799,7 @@ public static class Views
             // Its body drawn seen from above, never cut, only for one the plan shows by its range alone: a storey it shows keeps its
             // elements' bodies as they are.
             var inRange = held && !shownHere;
-            if (!shownHere && !fromAbove && !inRange) continue;
+            if (!shownHere && !fromAbove && !inRange) { MarkedOnly(e); continue; }
             // An element of another storey the range holds whose class a plan draws by its symbol (forum topic 367, ravk's post 5;
             // decision 2390): drawn as its own storey's plan draws it, by its symbol at the view's level of development (a stair's
             // treads and walking line, a door's swing, a sofa's outline), seen from above and never cut, where nothing the plan sees

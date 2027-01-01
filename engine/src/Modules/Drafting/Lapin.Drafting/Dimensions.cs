@@ -157,6 +157,13 @@ public static class Dimensions
     static Vec2 P(JsonNode? n) => Args.PointOf(n);
 
     /// <summary>
+    /// A point within a hundredth of a millimetre of an end of the edge it holds on taken at that end: the interface snaps to the
+    /// lines a plan's marks draw, sent to it to five decimals (a stair coming up from the storey below, forum topic 404), so a
+    /// vertex snapped there comes back a few micrometres off, and the dimension would measure 1.100000302 m for 1.1 m.
+    /// </summary>
+    static Vec2 Tip(Vec2 p, Vec2 a, Vec2 b) => (p - a).Length <= 1e-5 ? a : (p - b).Length <= 1e-5 ? b : p;
+
+    /// <summary>
     /// An element's frame in plan: its axis (start → end), its placement and rotation (degrees, as every element keeps it), its
     /// outline's first side (a floor, a ceiling) or its path's first piece (a railing); null when it has none. Each goes with
     /// the element when it is moved or turned (<see cref="Placement.Carry"/>).
@@ -239,7 +246,7 @@ public static class Dimensions
                 }
         if (best is { } hit && Middle(d, hit.Poly.Element) is { })
             Offer((viewKind == "plan" && openings != null ? OnJamb(m, openings, hit.Poly.Element, p, hit.B - hit.A, tolerance) : null)
-                ?? HoldOn(m, viewKind, d, hit.Poly.Element, p, hit.B - hit.A), hit.Dist);
+                ?? HoldOn(m, viewKind, d, hit.Poly.Element, Tip(p, hit.A, hit.B), hit.B - hit.A), hit.Dist);
         if (viewKind != "plan") return found?.Ref;
         foreach (var grid in m.OfClass(IfcClass.Grid))
             foreach (var ax in Grids.Axes(grid))
@@ -255,7 +262,7 @@ public static class Dimensions
             var across = along is { } u ? Math.Abs(Vec2.Cross((b - a).Normalized(), u)) : 0;
             if (line == null || dist < line.Value.Dist - 1e-6 || (dist <= line.Value.Dist + 1e-6 && across > line.Value.Across + 1e-9)) line = (el, a, b, dist, across);
         }
-        if (line is { } seen) Offer(HoldOn(m, viewKind, d, seen.Element, p, seen.B - seen.A), seen.Dist);
+        if (line is { } seen) Offer(HoldOn(m, viewKind, d, seen.Element, Tip(p, seen.A, seen.B), seen.B - seen.A), seen.Dist);
         foreach (var e in m.Entities.Where(e => e.Class is IfcClass.Wall or IfcClass.Beam && e.Attrs["start"] is JsonArray))
             if (Frame(e) is { } f && Foot(p, P(e.Attrs["start"]), P(e.Attrs["end"])).Dist is var wd && wd <= tolerance)
                 Offer(new DimEndRef("axis", e.Id, default, default, S: Vec2.Dot(p - f.O, f.U), S2: Vec2.Dot(P(e.Attrs["end"]) - p, f.U)), wd);

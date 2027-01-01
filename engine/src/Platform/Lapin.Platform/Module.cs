@@ -776,6 +776,18 @@ public sealed record PlanItem(string Kind, bool Closed, IReadOnlyList<Vec2> Poin
 public sealed record PaperAnchor(Vec2 At, double Scale);
 
 /// <summary>
+/// An element of another storey a plan draws by its module's marks alone, not by its body or its symbols (a stair coming up
+/// from the storey below into the plan's: forum topic 404): the lines of it the plan shows (model plan coordinates), for a
+/// dimension's point, a snap and a pick to hold on it as on the same element in its own storey's plan; null: the plan does
+/// not draw it. Asked only of the elements the plan leaves out otherwise.
+/// </summary>
+public interface IPlanMarkedOutline
+{
+    bool Handles(Entity e);
+    IReadOnlyList<(Vec2 A, Vec2 B)>? OutlineIn(IModelView m, Entity view, Entity e);
+}
+
+/// <summary>
 /// An element's plan symbols as one view draws them (MEP: a device's coverage drawn in every view, only on the selected
 /// ones, or in none, as the view or the system says): given its symbols, the ones the view draws.
 /// </summary>

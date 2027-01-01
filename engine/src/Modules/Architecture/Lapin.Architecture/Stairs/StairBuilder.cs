@@ -1443,6 +1443,33 @@ public static class StairMarks
     }
 
     /// <summary>
+    /// What a plan of a storey a stair climbs to from a lower one draws of it by <see cref="Marks"/> (forum topic 404): its plan
+    /// lines, whole from the foot to the top, less what the floor it climbs to hides, in the model's plan coordinates; null when
+    /// the plan draws none of it (a site plan, its own storey's plan, a storey it does not reach, hidden). The same stairs and the
+    /// same covers as the marks, so a dimension's point snapped to a line seen there holds on the stair, as in its own plan.
+    /// </summary>
+    public static List<(Vec2 A, Vec2 B)>? SeenFrom(IModelView m, Entity view, Entity stair)
+    {
+        if (view.Str("kind") is not ("plan" or null) || SitePlans.Of(view) != null) return null;
+        if (m.Get(view.Str("storeyId") ?? "") is not { Class: IfcClass.BuildingStorey } storey || Spatial.StoreyOf(m, stair.Id)?.Id == storey.Id) return null;
+        var hidden = (view.Attrs["hiddenElements"] as JsonArray)?.Select(x => (string?)x).OfType<string>().ToHashSet() ?? [];
+        var graphics = VisibilityGraphics.Of(m, view);
+        if (hidden.Contains(stair.Id) || graphics.Hides(stair)) return null;
+        var sz = storey.Num("elevation");
+        if (StairBuilder.Resolve(m, stair) is not var (r, place, _) || !(place.Z0 < sz - 1e-3 && place.Z0 + r.Height >= sz - 1e-3)) return null;
+        var covers = Covers(m, place.Z0, place.Z0 + r.Height, Views.Range(m, view).Cut, hidden, graphics);
+        var o = new List<(Vec2, Vec2)>();
+        var symbol = StairPlan.Of(r, null);
+        foreach (var line in symbol.Lines.Concat(symbol.Walk))
+        {
+            var pts = line.Points.Select(p => place.World(p)).ToList();
+            for (var i = 0; i + 1 < pts.Count + (line.Closed ? 1 : 0); i++)
+                o.AddRange(UncoveredSpans(pts[i], pts[(i + 1) % pts.Count], covers));
+        }
+        return o;
+    }
+
+    /// <summary>
     /// The floors that hide a stair from a plan above (forum topic 594): those shown whose top is over the stair's foot and no
     /// higher than the plan's cut, and that the stair climbs to (their top no lower than a quarter metre under the stair's top: a
     /// stair through two storeys stays whole on the one between). Each one's outline and its holes, even-odd, in plan.
