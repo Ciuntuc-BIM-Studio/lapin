@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from 'react';
 import * as THREE from 'three';
-import { ArrowDown, ArrowUp, Box, CircleCheckBig, Eye, EyeOff, Pencil, PenTool, PencilRuler, Spline, X } from 'lucide-react';
+import { AppWindow, ArrowDown, ArrowUp, Box, CircleCheckBig, Eye, EyeOff, Pencil, PenTool, PencilRuler, Spline, X } from 'lucide-react';
 import { create } from 'zustand';
 import type { Overlay3DProps } from '../../platform/module';
 import { notify, useUi } from '../../app/store';
@@ -16,6 +16,7 @@ import { useCameraWhile } from '../../viewport/camera';
 import { useScope } from '../../platform/scope';
 import type { NodeDto } from '../../engine/protocol';
 import { editedPartId, editPart, finishPart } from './editMode';
+import { editPartInWindow, isPartWindow, partTypeOf } from './parts/partWindow';
 import { bodyId, bodyKeyOf, selectedBodyKey } from './bodyPick';
 import { usePartTree } from './partTreeStore';
 import { PartMembersSection } from './PartMembersSection';
@@ -213,7 +214,10 @@ export function PartPlane3D({ camera, canvas }: Overlay3DProps) {
   );
 }
 
-/** Properties of a Studio solid: the way into the Parts editor (Tab, or a double click in 3D). */
+/**
+ * Properties of a Studio solid: the ways into the Parts editor. A placed part: Edit part (the Parts editor window, decision 5298)
+ * and Edit in place (today's mode in the project's view: Tab, or a double click in 3D, decision 5303). A plain solid: Edit in place.
+ */
 export function EditPartSection({ node }: { node: NodeDto }) {
   const editing = editedPartId(useScope((s) => s.scope)) === node.id;
   const tree = usePartTree(node.props.operation === 'part' ? node.id : null);
@@ -224,7 +228,11 @@ export function EditPartSection({ node }: { node: NodeDto }) {
         <ConstrainPartButton tree={tree} className="btn small constrain-part" />
         {editing
           ? <button type="button" data-field="finish-part" onClick={() => void finishPart()}><CircleCheckBig size={13} /> Finish part</button>
-          : <button type="button" data-field="edit-part" title="Tab, or a double click on it in 3D" onClick={() => editPart(node.id)}><PencilRuler size={13} /> Parts editor</button>}
+          : <>
+            {node.props.operation === 'part' && !isPartWindow() && partTypeOf(node.id) && <button type="button" data-field="edit-part-window" title="Open the part in the Parts editor window: edited apart from the project, then loaded into it"
+              onClick={() => { const type = partTypeOf(node.id); if (type) void editPartInWindow(type, node.id); }}><AppWindow size={13} /> Edit part</button>}
+            <button type="button" data-field="edit-part" title="Edit it here, in the project's view (Tab, or a double click on it in 3D)" onClick={() => editPart(node.id)}><PencilRuler size={13} /> Edit in place</button>
+          </>}
       </dd>
     </dl>
   );

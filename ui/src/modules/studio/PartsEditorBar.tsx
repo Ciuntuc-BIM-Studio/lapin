@@ -5,7 +5,7 @@
  */
 
 import { useEffect } from 'react';
-import { CircleCheckBig, Eye, EyeOff, HardDriveDownload } from 'lucide-react';
+import { CircleCheckBig, Eye, EyeOff, HardDriveDownload, PackageCheck, X } from 'lucide-react';
 import { create } from 'zustand';
 import { notify } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
@@ -13,12 +13,43 @@ import { t as tr } from '../../i18n';
 import { setLooks } from '../../platform/looks';
 import { keepComputerFile } from '../../platform/libraries';
 import { useScope } from '../../platform/scope';
+import { DialogFooter } from '../../shell/Dialog';
 import { exportPart } from './families/familyApi';
 import { editedPartId, finishPart } from './editMode';
 import { usePartTree } from './partTreeStore';
 import { PartTools } from './PartTools';
 import { usePartSketch } from './partSketchStore';
 import { Docked } from '../../shell/OverlayDock';
+import { closePartWindow, isPartWindow, loadIntoProject, savePartToLibrary, usePartWindow } from './parts/partWindow';
+
+/**
+ * The question Load into project asks when the project's copy changed while the window was open, or was deleted (decision 5302):
+ * Overwrite, Load as a new part, or Cancel. No merge.
+ */
+export function PartConflict() {
+  const conflict = usePartWindow((s) => s.conflict);
+  const busy = usePartWindow((s) => s.busy);
+  if (!conflict) return null;
+  const cancel = () => void loadIntoProject('cancel');
+  return (
+    <div className="dialog-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) cancel(); }}>
+      <div className="dialog" role="dialog" aria-label="Load into project" data-dialog="part-conflict">
+        <header className="dialog-head"><span className="panel-title">Load into project</span><button type="button" className="icon" onClick={cancel} title="Cancel" aria-label="Cancel"><X size={15} /></button></header>
+        <div className="dialog-body">
+          <p>{conflict === 'changed'
+            ? 'The part in the project was changed since you opened it. Overwrite it with this one, load this one as a new part, or cancel?'
+            : 'The part is no longer in the project. Load this one as a new part?'}</p>
+        </div>
+        <DialogFooter className="row">
+          <span className="grow" />
+          <button type="button" className="btn" onClick={cancel} data-field="part-conflict-cancel">Cancel</button>
+          <button type="button" className="btn" disabled={busy} onClick={() => void loadIntoProject('new')} data-field="part-conflict-new">Load as a new part</button>
+          {conflict === 'changed' && <button type="button" className="btn primary" disabled={busy} onClick={() => void loadIntoProject('overwrite')} data-field="part-conflict-overwrite">Overwrite</button>}
+        </DialogFooter>
+      </div>
+    </div>
+  );
+}
 
 /** Show model: null follows the part (hidden for a temporary one), else what was chosen. */
 export const useEditorView = create<{ showModel: boolean | null }>(() => ({ showModel: null }));
@@ -46,7 +77,11 @@ export function PartsEditorBar() {
   const chosen = useEditorView((s) => s.showModel);
   const nodes = useSession((s) => s.nodes);
   const sketching = usePartSketch((s) => !!s.viewId);
-  const shown = modelShown(chosen, tree?.temporary);
+  const inWindow = isPartWindow();
+  const busy = usePartWindow((s) => s.busy);
+  const changed = usePartWindow((s) => !!s.info?.changed);
+  // In the Parts editor window there is nothing but the part to show.
+  const shown = inWindow || modelShown(chosen, tree?.temporary);
   useEffect(() => { if (!id) useEditorView.setState({ showModel: null }); }, [id]);
   useEffect(() => {
     if (!id || !scope || shown) { setLooks('part-editor', {}); return undefined; }
@@ -66,13 +101,21 @@ export function PartsEditorBar() {
         <input key={tree.name} defaultValue={tree.name} className="parts-editor-name" aria-label={tr('Part name')} title={tr('The part\'s name')} data-field="part-bar-name" data-no-i18n disabled={!tree.partTypeId}
           onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); else if (e.key === 'Escape') { (e.target as HTMLInputElement).value = tree.name; (e.target as HTMLInputElement).blur(); } }}
           onBlur={(e) => rename(e.target.value)} />
-        <button type="button" className={`btn small${shown ? ' on' : ''}`} aria-pressed={shown} data-field="part-show-model" title="Draw the rest of the project round the part, or hide it"
-          onClick={() => useEditorView.setState({ showModel: !shown })}>{shown ? <Eye size={12} /> : <EyeOff size={12} />}Show model</button>
+        {!inWindow && <button type="button" className={`btn small${shown ? ' on' : ''}`} aria-pressed={shown} data-field="part-show-model" title="Draw the rest of the project round the part, or hide it"
+          onClick={() => useEditorView.setState({ showModel: !shown })}>{shown ? <Eye size={12} /> : <EyeOff size={12} />}Show model</button>}
         <button type="button" className="btn small" data-field="part-save-library" disabled={!tree.partTypeId} title="Keep the part on this computer: the Library offers it in every project"
-          onClick={() => tree.partTypeId && void saveToLibrary(tree.partTypeId, tree.name)}><HardDriveDownload size={12} />Save to library</button>
-        <button type="button" className="btn small primary" data-testid="part-bar-finish" title="Leave the Parts editor (Tab or Esc)" onClick={() => void finishPart()}><CircleCheckBig size={12} />Finish part</button>
+          onClick={() => { if (inWindow) void savePartToLibrary(); else if (tree.partTypeId) void saveToLibrary(tree.partTypeId, tree.name); }}><HardDriveDownload size={12} />Save to library</button>
+        {inWindow
+          ? <>
+            <span className="muted small" data-field="part-window-state">{changed ? 'Changes not loaded into the project' : 'No changes to load'}</span>
+            <button type="button" className="btn small primary" data-field="part-load" disabled={busy} title="Put the part into the project: its placed objects are updated, their ids kept (one undo step of the project)"
+              onClick={() => void loadIntoProject()}><PackageCheck size={12} />Load into project</button>
+            <button type="button" className="btn small" data-field="part-window-close" title="Close the Parts editor window" onClick={() => void closePartWindow()}><X size={12} />Close</button>
+          </>
+          : <button type="button" className="btn small primary" data-testid="part-bar-finish" title="Leave the Parts editor (Tab or Esc)" onClick={() => void finishPart()}><CircleCheckBig size={12} />Finish part</button>}
         </div>
         {tree.kind === 'formula' && !sketching && <PartTools tree={tree} />}
+        {inWindow && <PartConflict />}
       </div>
     </Docked>
   );

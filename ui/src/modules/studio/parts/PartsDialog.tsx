@@ -6,7 +6,7 @@
 
 import { backdropClose } from '../../../shell/Dialog';
 import { useEffect, useMemo, useState } from 'react';
-import { Component, FileDown, FileUp, HardDriveDownload, MapPin, PencilRuler, Plus, Trash2, X } from 'lucide-react';
+import { AppWindow, Component, FileDown, FileUp, HardDriveDownload, MapPin, PencilRuler, Plus, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../../app/store';
 import { useSession } from '../../../engine/session';
 import { pickFile, safeFileName, saveFile } from '../../../engine/files';
@@ -19,6 +19,7 @@ import { removePart } from './removePart';
 import { createPart, exportPart, partsDialog, updatePart, useFamilies, usePlaceFamily } from '../families/familyApi';
 import { IFC_CLASSES, blankFamily, className } from '../families/familyModel';
 import { editPartOfType } from './partEditing';
+import { editPartInWindow } from './partWindow';
 
 const close = () => useUi.setState({ dialog: null });
 const problem = () => { const e = useSession.getState().error; if (e) notify(e); return !!e; };
@@ -98,6 +99,7 @@ export function PartsDialog() {
   };
 
   const edit = async () => { if (current) { setBusy(true); try { await editPartOfType(current.id); } finally { setBusy(false); } } };
+  const editInWindow = async () => { if (current) { setBusy(true); try { await editPartInWindow(current.id); } finally { setBusy(false); } } };
 
   return (
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
@@ -133,7 +135,8 @@ export function PartsDialog() {
                   <input className="tpl-title-input" value={name} aria-label="Name" data-field="part-name" data-no-i18n onChange={(e) => setName(e.target.value)} onBlur={() => void rename()}
                     onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
                   <span className="grow" />
-                  <button type="button" className="btn primary" disabled={busy} onClick={() => void edit()} data-field="part-edit" title="Opens the part in the Parts editor"><PencilRuler size={13} />Open in Parts editor</button>
+                  <button type="button" className="btn" disabled={busy} onClick={() => void edit()} data-field="part-edit" title="Edit it here, in the project's view (Tab, or a double click on it in 3D)"><PencilRuler size={13} />Edit in place</button>
+                  <button type="button" className="btn primary" disabled={busy} onClick={() => void editInWindow()} data-field="part-edit-window" title="Opens the part in the Parts editor window"><AppWindow size={13} />Edit part</button>
                 </div>
                 <div className="row wrap">
                   <label className="row"><span className="muted small">IFC class</span>

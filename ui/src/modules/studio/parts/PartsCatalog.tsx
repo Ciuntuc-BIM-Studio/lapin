@@ -17,6 +17,7 @@ import { blankFamily, wireframe, type FamilyDto } from '../families/familyModel'
 import { startPlacingPart } from '../families/FamilyTools';
 import { saveToLibrary } from '../PartsEditorBar';
 import { editPartOfType } from './partEditing';
+import { editPartInWindow } from './partWindow';
 import { pictureKey } from './partPictureModel';
 import { purgeParts, removePart, unusedParts } from './removePart';
 
@@ -57,7 +58,7 @@ function PartCard({ f, all }: { f: FamilyDto; all: FamilyDto[] }) {
       </button>
       <span className="part-card-actions">
         <button type="button" className="icon mini" data-action="part-place" title="Place it" aria-label="Place" onClick={() => startPlacingPart(f.id)}><MapPin size={13} /></button>
-        <button type="button" className="icon mini" data-action="part-open" disabled={busy} title="Open in Parts editor" aria-label="Open in Parts editor" onClick={() => void run(() => editPartOfType(f.id))}><PencilRuler size={13} /></button>
+        <button type="button" className="icon mini" data-action="part-open" disabled={busy} title="Edit part: open it in the Parts editor window" aria-label="Edit part" onClick={() => void run(() => editPartInWindow(f.id))}><PencilRuler size={13} /></button>
         <button type="button" className="icon mini" data-action="part-duplicate" disabled={busy} title="Duplicate" aria-label="Duplicate"
           onClick={() => void run(async () => { await execute('studio.duplicatePart', { id: f.id }); problem(); })}><Copy size={13} /></button>
         <button type="button" className="icon mini" data-action="part-save-library" disabled={busy} title="Save to library: keep it on this computer" aria-label="Save to library" onClick={() => void run(() => saveToLibrary(f.id, f.name))}><HardDriveDownload size={13} /></button>
@@ -76,6 +77,7 @@ export function PartsCatalog() {
     try {
       const r = await createPart(freeName(tr('Part'), families.map((f) => f.name)), blankFamily());
       if (problem() || !r) return;
+      // A new part opens in place for now (stage P1); in its window with the rest of New part (P5, docs/plan-parts-editor-window.md §3).
       await editPartOfType(r.id);
     } finally { setBusy(false); }
   };

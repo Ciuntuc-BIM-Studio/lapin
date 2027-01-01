@@ -17,7 +17,9 @@ import {
   Boxes, PackagePlus, PackageCheck, SquareDashedMousePointer, PackageMinus, PencilRuler, ArrowUpDown, ArrowUpToLine, ArrowRightToLine, Eraser, Keyboard, Rainbow, Ruler, Spline, CopyPlus, CornerUpRight, Slash, Redo2, ScanEye, SquarePen, CircleCheckBig, Circle, Hexagon, RectangleHorizontal, Blocks, Box, BrickWall, CircleDot, Cone, Container, Cylinder, Eye, FlipHorizontal2, Frame, Grid3x3, Layers2, Move3d, Octagon, PackageOpen, PenTool, Pyramid,
   ClipboardList, MousePointer2, MousePointerClick, RefreshCcw, Rotate3d, ScanSearch, RotateCw, Scissors, Slice, SquareMinus, SquarePlus, SquareRoundCorner, SquareSplitHorizontal, SquareSquare, SquareStack, Torus, TriangleRight, Unlink, Waypoints,
   Lightbulb,
+  AppWindow,
 } from 'lucide-react';
+import { editSelectedPartInWindow, isPartWindow, startPartWindow } from './parts/partWindow';
 import type { Grip, LapinModule, PlaceEntry, RefLine, RibbonGroupDef, ToolDef, ToolInput } from '../../platform/module';
 import type { NodeDto } from '../../engine/protocol';
 import { activate, findTool, gripsOf } from '../../platform/modules';
@@ -972,9 +974,14 @@ registerSubDEditMode();
 registerEditMode();
 // Other modules open a part in the Parts editor through the platform (the shell's Edit body, decision 3752).
 setPartEditor(editPartOfType);
+// The Parts editor window (docs/plan-parts-editor-window.md): this window is one when it was started on a part document.
+if (isPartWindow()) startPartWindow();
 registerPartsCatalog();
 Object.assign(partPanels, { browser: PartTreePanel, properties: PartParamsPanel, head: PartsEditorBar });
-const editPartTool: ToolDef = { id: 'studio.editPart', label: 'Parts editor', icon: PencilRuler, run: () => { useUi.setState({ view: '3d' }); editPart(); } };
+// Edit in place (decision 5303): today's Parts editor in the project's view, on Tab and a double click too.
+const editPartTool: ToolDef = { id: 'studio.editPart', label: 'Edit in place', icon: PencilRuler, tooltip: 'Edit the selected part here, in the project\'s view (Tab, or a double click on it)', run: () => { useUi.setState({ view: '3d' }); editPart(); } };
+// Edit part (decision 5298): the part in the Parts editor window, a model of its own, back in the project by Load into project.
+const editPartWindowTool: ToolDef = { id: 'studio.editPartWindow', label: 'Edit part', icon: AppWindow, tooltip: 'Open the selected part in the Parts editor window: edited apart from the project, then loaded into it', run: () => void editSelectedPartInWindow() };
 const finishPartTool: ToolDef = { id: 'studio.finishPart', label: 'Finish part', icon: CircleCheckBig, run: () => void finishPart() };
 
 /** One Constraints group for the Draft and Studio tabs (decision 3804): constraints, dimensions, Make driving/driven, EQ, Record constraints. */
@@ -1037,7 +1044,7 @@ const studio: LapinModule = {
           // Domes and panelled shells (decision 1138): the configurator, its place tool, and the cells picked on a dome.
           pulldownTool('studio.more.domes', 'Domes', domeTool.icon, [domeTool, placeDome, pickDomeCells])],
       },
-      { label: 'Parts', tools: [placeFamilyTool, partsDialogTool, savePartSplit, editPartTool, finishPartTool], small: [explodePartTool, partListTool, rotateGrainTool,
+      { label: 'Parts', tools: [placeFamilyTool, partsDialogTool, savePartSplit, editPartWindowTool, editPartTool, finishPartTool], small: [explodePartTool, partListTool, rotateGrainTool,
         // Panels from the edited part's driving body (decisions 3182, 3183; forum topics 491, 493).
         pulldownTool('studio.more.panels', 'Panels', panelTools[0].icon, panelTools)] },
       // Free solids made BIM (decision 1193; in-app idea #232).

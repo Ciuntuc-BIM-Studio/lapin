@@ -23,6 +23,7 @@ import { problemOf, type EngineProblem } from './engineError';
 import { forgetViews, useUi } from '../app/store';
 import { DEFAULT_VIEW_SCALES, useStandards, type AreaStep, type AreaUnit, type Unit, type VolumeUnit } from './unitsStore';
 import { begin, callLabel, commandLabel, haveCommandLabels, setCommandLabels, SlowCalls, stillRunning } from './running';
+import { boundDocument } from './partDocument';
 
 export interface SessionState {
   connected: boolean;
@@ -362,7 +363,8 @@ export async function connect(): Promise<void> {
     if (connected) {
       useSession.setState({ engineProblem: null });
       // The main window says who works here: it is the host among a shared session's participants.
-      if (!guestOf && useUi.getState().windowRole === 'main') engine.notify('presence.hello', { name: savedName() });
+      // A Parts editor window (bound to a part document) is not a participant: the main window is.
+      if (!guestOf && useUi.getState().windowRole === 'main' && !boundDocument()) engine.notify('presence.hello', { name: savedName() });
       void resync();
     } else {
       lost = setTimeout(() => { if (!restarting && !useSession.getState().engineProblem) useSession.setState({ engineProblem: engine.retries ? LOST_NOTICE : STOPPED_NOTICE }); }, LOST_NOTICE_MS);
@@ -394,6 +396,13 @@ async function watchDesktopEngine(): Promise<void> {
  */
 async function resync(attempt = 0): Promise<void> {
   try {
+    // The Parts editor window's connection bound to its part document first (docs/plan-parts-editor-window.md §2.1): every call
+    // after it, and every diff it gets, is the part's. A document gone (the engine restarted) is said, and the window shows nothing of the project.
+    const document = boundDocument();
+    if (document) {
+      try { await engine.call('session.bind', { document }); }
+      catch (e) { useSession.setState({ engineProblem: e instanceof Error ? e.message : String(e) }); return; }
+    }
     const info = await engine.call<SessionInfo>('session.info');
     const snapshot = await engine.call<Diff>('doc.snapshot', {}, { timeoutMs: LONG_TIMEOUT_MS });
     useSession.setState({ info });
