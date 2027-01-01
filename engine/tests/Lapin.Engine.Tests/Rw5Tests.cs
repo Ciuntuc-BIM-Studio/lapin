@@ -618,4 +618,190 @@ public class Rw5Tests
         Assert.Equal([("PF/*", "ground"), ("PF/01", "ignore")], SurveyCodes.Learn([("PF/*", "ignore")], given));
         Assert.Equal([("PF/*", "ground"), ("PF/01", "ignore")], SurveyCodes.Learn([("PF/*", "ignore")], [.. given.Reverse()]));
     }
+
+    /// <summary>
+    /// A job with lines (made up): four corners of ground at 100 m, a retaining wall across it (foot 101, top 103, 0.4 m behind) and
+    /// a boundary wall beside it (foot 100.5, top 102.5), the two shot mixed with a tree.
+    /// </summary>
+    static readonly string Lined = LineJob(
+        ("1", 0, 0, 100, "spot height"), ("2", 40, 0, 100, "spot height"), ("3", 0, 40, 100, "spot height"), ("4", 40, 40, 100, "spot height"),
+        ("10", 5, 10, 101, "wall1 F"), ("11", 15, 10, 101, "wall1 F"), ("12", 20, 5, 100, "tree"), ("13", 25, 10, 101, "wall1 F"),
+        ("14", 25, 10.4, 103, "wall1 T"), ("15", 15, 10.4, 103, "wall1 T"), ("16", 5, 10.4, 103, "wall1 T"),
+        ("20", 5, 30, 100.5, "fence1 F"), ("21", 25, 30, 100.5, "fence1 F"), ("22", 5, 30.2, 102.5, "fence1 T"), ("23", 25, 30.2, 102.5, "fence1 T"));
+
+    static string LineJob(params (string Name, double E, double N, double Z, string Code)[] shots) =>
+        "JB,NMlines,DT10-14-2026,TM14:12:53\nMO,AD0,UN1.0,SF1.00000000,EC0,EO0.0,AU0\n" + string.Join("\n", shots.Select(s =>
+            FormattableString.Invariant($"--GS,PN{s.Name},N {5000 + s.N:0.0000},E {1000 + s.E:0.0000},EL{s.Z:0.0000},--{s.Code}")));
+
+    static readonly JsonObject WallAndFence = new() { ["wall"] = "both", ["fence"] = "foot" };
+
+    static JsonObject ImportLines(Fixture f, string text, JsonObject? more = null)
+    {
+        var a = more ?? new JsonObject();
+        a["text"] = text;
+        a["lineUses"] ??= WallAndFence.DeepClone();
+        return (JsonObject)f.Run("civil.importRw5", a)!;
+    }
+
+    static string[] Held(JsonObject r) => [.. (r["heldLines"] as JsonArray ?? []).Select(x => (string)x!)];
+
+    static double Ground(Fixture f, JsonObject r, double x, double y)
+    {
+        var t = f.Model.Get((string)r["id"]!)!;
+        var o = Terrains.Points(t)[0];
+        return Terrains.Base(t).ElevationAt(o.X + x, o.Y + y)!.Value + t.Num("datum");
+    }
+
+    [Fact]
+    public void A_retaining_walls_foot_and_top_hold_the_surface_and_of_a_boundary_wall_the_foot_alone()
+    {
+        var f = F();
+        var r = ImportLines(f, Lined);
+        Assert.Equal((3, 4), ((int)r["breaklines"]!, ((JsonArray)r["lines"]!).Count));
+        Assert.Empty(Held(r));
+        // Four corners, the tree and the three lines' points: none of the fence's top.
+        Assert.Equal(13, (int)r["points"]!);
+        Assert.Equal(101, Ground(f, r, 10, 10), 3);
+        Assert.Equal(103, Ground(f, r, 10, 10.4), 3);
+        Assert.Equal(100.5, Ground(f, r, 15, 30), 3);
+        Assert.True(Ground(f, r, 15, 30.2) < 101);
+        // Every line is drawn too, named by its code, with the points it was shot by.
+        var top = Assert.Single(f.Model.OfClass(SiteFeatures.Class), e => e.Name == "wall1 T");
+        Assert.Equal(("line", "14, 15, 16"), (SiteFeatures.Kind(top), (string)top.Attrs["properties"]!["Survey"]!["Points"]!));
+        Assert.All(SiteFeatures.Points(top), p => Assert.Equal(103, p.Z));
+        f.Session.Undo();
+        Assert.Empty(f.Model.OfClass(SiteFeatures.Class));
+    }
+
+    [Fact]
+    public void A_name_nobody_has_said_anything_of_makes_no_line()
+    {
+        var f = F();
+        var r = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = Lined })!;
+        Assert.False(r.ContainsKey("lines"));
+        Assert.Equal(15, (int)r["points"]!);
+        // Points: drawn one by one; ignore: left out.
+        var g = F();
+        r = ImportLines(g, Lined, new JsonObject { ["lineUses"] = new JsonObject { ["WALL"] = "points", ["fence"] = "ignore" } });
+        Assert.Equal((5, 6, 4), ((int)r["points"]!, ((JsonArray)r["features"]!).Count, (int)r["leftByCode"]!));
+    }
+
+    [Fact]
+    public void A_line_in_doubt_is_drawn_out_of_the_surface_until_it_is_corrected_or_vouched_for()
+    {
+        // Point 21 typed as the wall's foot, not the fence's: one point is left there, and the wall's foot runs into its top.
+        var text = Lined.Replace("EL100.5000,--fence1 F\n--GS,PN22", "EL100.5000,--wall1 F\n--GS,PN22");
+        Assert.NotEqual(Lined, text);
+        var f = F();
+        var q = (JsonObject)f.Session.Query("civil.rw5Lines", new JsonObject { ["text"] = text, ["lineUses"] = WallAndFence.DeepClone() })!;
+        var doubts = ((JsonArray)q["doubts"]!).Select(d => ((string)d!["kind"]!, (string)d["line"]!, (string)d["point"]!)).ToList();
+        Assert.Contains(("single", "fence1 F", "20"), doubts);
+        Assert.Equal(["wall1 T"], ((JsonArray)q["held"]!).Select(x => (string)x!));
+        // Its code corrected for the project: all is well, and the point's line says what was typed in the field.
+        var fix = new JsonObject { ["21"] = "fence1 F" };
+        q = (JsonObject)f.Session.Query("civil.rw5Lines", new JsonObject { ["text"] = text, ["lineUses"] = WallAndFence.DeepClone(), ["recode"] = fix.DeepClone() })!;
+        Assert.Empty((JsonArray)q["doubts"]!);
+        var r = ImportLines(f, text, new JsonObject { ["recode"] = fix });
+        Assert.Equal(3, (int)r["breaklines"]!);
+        var foot = Assert.Single(f.Model.OfClass(SiteFeatures.Class), e => e.Name == "fence1 F");
+        Assert.Equal("21: wall1 F", (string)foot.Attrs["properties"]!["Survey"]!["FieldCode"]!);
+        // A foot above its top holds both back; vouched for, both go in.
+        text = Lined.Replace("E 1015.0000,EL101.0000", "E 1015.0000,EL104.0000");
+        var g = F();
+        Assert.Equal(["wall1 F", "wall1 T"], Held(ImportLines(g, text)));
+        Assert.Empty(Held(ImportLines(F(), text, new JsonObject { ["trust"] = new JsonArray("WALL1 f", "wall1 T") })));
+    }
+
+    [Fact]
+    public void Lines_that_cross_at_two_heights_never_hold_the_surface_and_of_a_wall_shot_upright_the_foot_does()
+    {
+        // The top shot over the foot, to and fro across it.
+        var upright = Lined.Replace("N 5010.4000,E 1015", "N 5009.9000,E 1015");
+        var r = ImportLines(F(), upright);
+        Assert.Equal((2, "wall1 T"), ((int)r["breaklines"]!, string.Join(",", Held(r))));
+        // Said before the import, by the point, and not as something to vouch for.
+        static List<(string, string, string?)> Said(string text) => [.. ((JsonArray)((JsonObject)F().Session.Query("civil.rw5Lines", new JsonObject { ["text"] = text, ["lineUses"] = WallAndFence.DeepClone() })!)["doubts"]!)
+            .Select(d => ((string)d!["kind"]!, (string)d["line"]!, (string?)d["other"]))];
+        Assert.Equal([("clash", "wall1 T", "wall1 F")], Said(upright));
+        // A foot that comes back onto itself 5 m up; its label in other capitals is the same line to vouch for.
+        var back = LineJob(("1", 0, 0, 0, "g"), ("2", 40, 0, 0, "g"), ("3", 0, 40, 0, "g"), ("5", 10, 10, 0, "FENCE1 F"), ("6", 20, 10, 0, "FENCE1 F"), ("7", 20, 15, 0, "FENCE1 F"), ("8", 15, 10, 5, "FENCE1 F"));
+        Assert.Equal([("clash", "FENCE1 F", "FENCE1 F")], Said(back));
+        Assert.Equal(["FENCE1 F"], Held(ImportLines(F(), back, new JsonObject { ["trust"] = new JsonArray("fence1 f") })));
+        // A line in doubt for something else bars the one it crosses at another height all the same.
+        var kerb = LineJob(("1", 0, 0, 0, "g"), ("2", 200, 0, 0, "g"), ("3", 0, 40, 0, "g"), ("5", 10, 10, 0, "fence1 F"), ("6", 20, 10, 0, "fence1 F"),
+            ("7", 15, 9, 5, "fence2 F"), ("8", 15, 11, 5, "fence2 F"), ("9", 16, 11, 5, "fence2 F"), ("10", 116, 11, 5, "fence2 F"));
+        Assert.Contains(("long", "fence2 F", null), Said(kerb));
+        Assert.Equal(["fence1 F", "fence2 F"], Held(ImportLines(F(), kerb)));
+        // The same place at two heights.
+        r = ImportLines(F(), Lined.Replace("N 5010.4000", "N 5010.0000"));
+        Assert.Equal(["wall1 T"], Held(r));
+        // Another wall across it, even vouched for; nor one across a breakline the terrain has.
+        var across = LineJob(("1", 0, 0, 100, "g"), ("2", 40, 0, 100, "g"), ("3", 0, 40, 100, "g"), ("30", 10, 0, 100, "wall2 F"), ("31", 10, 20, 100, "wall2 F"));
+        r = ImportLines(F(), Lined + across[across.IndexOf("\n--GS,PN30")..], new JsonObject { ["trust"] = new JsonArray("wall2 F", "wall1 F", "wall1 T") });
+        Assert.Equal(["wall1 F", "wall1 T", "wall2 F"], Held(r).Order());
+        var f = F();
+        var first = ImportLines(f, Lined);
+        r = ImportLines(f, across, new JsonObject { ["terrainId"] = (string)first["id"]!, ["trust"] = new JsonArray("wall2 F") });
+        Assert.Equal(["wall2 F"], Held(r));
+        Assert.Equal(3, Terrains.Breaklines(f.Model.Get((string)first["id"]!)!).Count);
+        // Its points are out of the surface with it: the three of the ground alone were added.
+        Assert.Equal((3, 13 + 3), ((int)r["points"]!, Terrains.Points(f.Model.Get((string)first["id"]!)!).Count));
+        // Across the wall's foot at its own height, and said to be right: both hold the surface, with a point where they cross.
+        var level = LineJob(("30", 20, 7, 101, "kerb1 F"), ("31", 20, 10.2, 101, "kerb1 F"));
+        r = ImportLines(F(), Lined + level[level.IndexOf("\n--GS,PN30")..], new JsonObject { ["lineUses"] = new JsonObject { ["wall"] = "both", ["fence"] = "foot", ["kerb"] = "foot" }, ["trust"] = new JsonArray("kerb1 F", "wall1 F", "wall1 T") });
+        Assert.Equal((4, 0), ((int)r["breaklines"]!, Held(r).Length));
+    }
+
+    [Fact]
+    public void The_lines_are_kept_with_the_project_and_go_with_the_preset()
+    {
+        var f = F();
+        f.Run("civil.setSurveyCodes", new JsonObject { ["codes"] = Table(("tree", "ignore")) });
+        var it = Lined.Replace(" F\n", " P\n");
+        ImportLines(f, it, new JsonObject { ["letters"] = new JsonObject { ["top"] = "T", ["foot"] = "P" }, ["remember"] = true });
+        var kept = SurveyLines.Of(f.Model)!;
+        Assert.Equal(("T", "P"), (kept.Top, kept.Foot));
+        Assert.Equal([("wall", "both"), ("fence", "foot")], kept.Names);
+        Assert.Equal([("tree", "ignore")], SurveyCodes.Of(f.Model));
+        // The next job finds them.
+        Assert.Equal(3, (int)((JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = it })!)["breaklines"]!);
+        // A slip corrected away is not learned as a name of its own.
+        var h = F();
+        h.Run("civil.setSurveyCodes", new JsonObject { ["lines"] = new SurveyLines("T", "F", [("wall", "both"), ("fence", "foot")]).Json() });
+        ImportLines(h, Lined.Replace("--fence1 F\n--GS,PN21", "--fense1 F\n--GS,PN21"), new JsonObject { ["lineUses"] = new JsonObject { ["fense"] = "foot" }, ["recode"] = new JsonObject { ["20"] = "fence1 F" }, ["remember"] = true });
+        Assert.Equal(["wall", "fence"], SurveyLines.Of(h.Model)!.Names.Select(x => x.Name));
+        // Changing the codes leaves the lines, and the reverse; a preset carries both, an older one no lines.
+        f.Run("civil.setSurveyCodes", new JsonObject { ["codes"] = null });
+        var preset = (string)((JsonObject)f.Session.Query("civil.surveyCodes", new JsonObject())!)["preset"]!;
+        var g = F();
+        g.Run("civil.setSurveyCodes", new JsonObject { ["lines"] = new SurveyLines("T", "F", [("WALL", "foot"), ("steps", "both")]).Json() });
+        g.Run("civil.setSurveyCodes", new JsonObject { ["preset"] = preset, ["merge"] = true });
+        Assert.Equal([("WALL", "both"), ("steps", "both"), ("fence", "foot")], SurveyLines.Of(g.Model)!.Names);
+        g.Run("civil.setSurveyCodes", new JsonObject { ["preset"] = "{\"lapinSurveyCodes\":1,\"codes\":[]}", ["merge"] = true });
+        Assert.Equal("P", SurveyLines.Of(g.Model)!.Foot);
+        g.Run("civil.setSurveyCodes", new JsonObject { ["lines"] = null });
+        Assert.Null(SurveyLines.Of(g.Model));
+        // A name one slip from a known one is not kept, unless it is vouched for.
+        ImportLines(f, it.Replace("fence1", "fense1"), new JsonObject { ["lineUses"] = new JsonObject { ["wall"] = "both", ["fense"] = "foot" }, ["remember"] = true });
+        Assert.Equal(["wall", "fence"], SurveyLines.Of(f.Model)!.Names.Select(x => x.Name));
+        // Its top is only drawn and nobody is asked about it: the foot vouched for is enough.
+        ImportLines(f, it.Replace("fence1", "fense1"), new JsonObject { ["lineUses"] = new JsonObject { ["wall"] = "both", ["fense"] = "foot" }, ["trust"] = new JsonArray("fense1 P"), ["remember"] = true });
+        Assert.Equal(["wall", "fence", "fense"], SurveyLines.Of(f.Model)!.Names.Select(x => x.Name));
+        foreach (var bad in new JsonObject[]
+        {
+            new() { ["top"] = "T", ["foot"] = "t", ["names"] = new JsonArray() }, new() { ["top"] = "T", ["foot"] = "1", ["names"] = new JsonArray() },
+            new() { ["top"] = "T", ["foot"] = "F" }, new() { ["top"] = "T", ["foot"] = "F", ["names"] = new JsonArray(new JsonObject { ["name"] = "a", ["use"] = "x" }) },
+        })
+            Assert.Throws<CommandException>(() => f.Run("civil.setSurveyCodes", new JsonObject { ["lines"] = bad }));
+    }
+
+    [Fact]
+    public void A_code_almost_a_lines_is_said_and_a_bare_name_is_not()
+    {
+        var text = Lined.Replace("--tree", "--wall1T") + "\n--GS,PN40,N 5001.0000,E 1001.0000,EL100.0000,--wall";
+        var q = (JsonObject)F().Session.Query("civil.rw5Lines", new JsonObject { ["text"] = text, ["lineUses"] = WallAndFence.DeepClone() })!;
+        var d = Assert.Single((JsonArray)q["doubts"]!)!;
+        Assert.Equal(("form", "12", "wall1T", "wall1 T"), ((string)d["kind"]!, (string)d["point"]!, (string)d["code"]!, (string)d["other"]!));
+        Assert.Equal([("wall", 2, 6), ("fence", 2, 4)], ((JsonArray)q["names"]!).Select(n => ((string)n!["name"]!, (int)n["lines"]!, (int)n["points"]!)));
+    }
 }

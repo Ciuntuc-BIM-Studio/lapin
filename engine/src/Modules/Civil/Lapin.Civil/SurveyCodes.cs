@@ -69,11 +69,15 @@ public static class SurveyCodes
     public static JsonArray Rows(IEnumerable<(string Code, string Use)> table) => new([.. table.Select(x => (JsonNode)new JsonObject { ["code"] = x.Code, ["use"] = x.Use })]);
 
     /// <summary>The preset file's text for a table.</summary>
-    public static string Preset(IEnumerable<(string Code, string Use)> table) =>
-        new JsonObject { [Mark] = Version, ["codes"] = Rows(table) }.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+    public static string Preset(IEnumerable<(string Code, string Use)> table, SurveyLines? lines = null)
+    {
+        var o = new JsonObject { [Mark] = Version, ["codes"] = Rows(table) };
+        if (lines != null) o["lines"] = lines.Json();
+        return o.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+    }
 
-    /// <summary>The table a preset file holds.</summary>
-    public static List<(string Code, string Use)> ReadPreset(string text)
+    /// <summary>The table a preset file holds, and its lines (none in one written before Lapin had them).</summary>
+    public static (List<(string Code, string Use)> Codes, SurveyLines? Lines) ReadPreset(string text)
     {
         if (text.Length > MaxPresetChars) throw new CommandException("The survey codes preset is too large (over 1 MB).");
         JsonNode? root;
@@ -81,7 +85,7 @@ public static class SurveyCodes
         catch (JsonException) { root = null; }
         if (root is not JsonObject o || Json.Number(o[Mark]) is not { } version) throw new CommandException("The file is not a survey codes preset of Lapin's.");
         if (version > Version) throw new CommandException("The survey codes preset was written by a newer Lapin.");
-        return Read(o["codes"]);
+        return (Read(o["codes"]), o["lines"] is { } lines ? SurveyLines.Read(lines) : null);
     }
 
     /// <summary>The rows of <paramref name="over"/> put into <paramref name="table"/>: a code that is there takes the new use, the others are added at the end.</summary>
@@ -120,23 +124,28 @@ public static class SurveyCodes
 
     public static void Register(IModuleRegistry r)
     {
-        // The project's table ([{code, use}]) and the text of its preset file.
+        // The project's table ([{code, use}]), its lines ({top, foot, names: [{name, use}]}; null: none) and the text of its preset file.
         r.Query("surveyCodes", (q, _) =>
         {
             var table = Of(q.Model);
-            return new JsonObject { ["codes"] = Rows(table), ["preset"] = Preset(table) };
+            var lines = SurveyLines.Of(q.Model);
+            return new JsonObject { ["codes"] = Rows(table), ["lines"] = lines?.Json(), ["preset"] = Preset(table, lines) };
         });
 
-        // {codes: [{code, use}] | null} the whole table (null: none), or {preset: text} a preset file's; merge: into the table there is.
+        // {codes: [{code, use}] | null} the whole table (null: none), {lines: {top, foot, names: [{name, use}]} | null} its lines, either
+        // alone leaving the other as it is; or {preset: text} a preset file's, both. merge: into what there is.
         r.Command("setSurveyCodes", "Survey codes", (ctx, a) =>
         {
-            var given = Text(a["preset"]) is { } preset ? ReadPreset(preset)
-                : a.ContainsKey("codes") ? a["codes"] is null ? [] : Read(a["codes"]) : throw new CommandException("Which survey codes?");
+            var (codes, lines) = Text(a["preset"]) is { } preset ? ReadPreset(preset) : (a["codes"] is null ? [] : Read(a["codes"]), a["lines"] is null ? null : SurveyLines.Read(a["lines"]));
+            var fromPreset = Text(a["preset"]) != null;
+            if (!fromPreset && !a.ContainsKey("codes") && !a.ContainsKey("lines")) throw new CommandException("Which survey codes?");
             var merge = a["merge"] is JsonValue mv && mv.TryGetValue<bool>(out var b) && b;
-            var table = merge ? Merge(Of(ctx.Model), given) : given;
-            if (table.Count > MaxRows) throw new CommandException("Too many survey codes: a table holds at most 10000.");
+            var table = merge ? Merge(Of(ctx.Model), codes) : fromPreset || a.ContainsKey("codes") ? codes : Of(ctx.Model);
+            var names = merge ? lines?.Into(SurveyLines.Of(ctx.Model)) ?? SurveyLines.Of(ctx.Model) : fromPreset || a.ContainsKey("lines") ? lines : SurveyLines.Of(ctx.Model);
+            if (table.Count > MaxRows || names?.Names.Count > MaxRows) throw new CommandException("Too many survey codes: a table holds at most 10000.");
             Write(ctx, table);
-            return new JsonObject { ["codes"] = table.Count };
+            SurveyLines.Write(ctx, names);
+            return new JsonObject { ["codes"] = table.Count, ["lines"] = names?.Names.Count ?? 0 };
         });
     }
 }
