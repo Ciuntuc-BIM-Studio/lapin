@@ -81,6 +81,23 @@ export function takesFace(normal: Vec3, tool: DirectTool | null, owned: boolean)
   return owned || tool === 'offset' || Math.abs(normal.z) > 0.999;
 }
 
+/** The pixels round the cursor looked at when the face under it is one the tool does not take (takenNear), the nearest first. */
+export const NEAR_FACE_PX: readonly (readonly [number, number])[] = [[0, -3], [0, 3], [-3, 0], [3, 0], [0, -6], [0, 6], [-6, 0], [6, 0], [-5, -5], [5, -5], [-5, 5], [5, 5]];
+
+/**
+ * The cursor on an edge where a face the tool does not take (a box's side) meets one it takes (its top): the hit a few pixels off
+ * (`near`, in NEAR_FACE_PX's order) on a face it takes, at the same place (within `reach` of the first hit, so not a roof far
+ * behind); else null, and the line goes on the level. Before, a line begun on a box's top edge, where the pointer hits the side
+ * by a pixel, was drawn on the ground 3 m below and not on the top (a tutorial film's find, 01.01.2027).
+ */
+export function takenNear<T extends { point: Vec3; normal: Vec3 }>(first: { point: Vec3 }, near: readonly (T | null | undefined)[], takes: (normal: Vec3) => boolean, reach: number): T | null {
+  for (const h of near) {
+    if (!h || !takes(h.normal)) continue;
+    if (Math.hypot(h.point.x - first.point.x, h.point.y - first.point.y, h.point.z - first.point.z) <= reach) return h;
+  }
+  return null;
+}
+
 /** An arrow or Shift before the first click: the plane lock it makes (or lets go of: null); undefined when it is not one of those. */
 export function planeKey(key: string, current: 'face' | 'level' | null): 'face' | 'level' | null | undefined {
   const want = key === 'ArrowDown' || key === 'Shift' ? 'face' : key === 'ArrowUp' ? 'level' : undefined;

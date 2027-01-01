@@ -739,6 +739,7 @@ public sealed class CoreModule : ILapinModule
             ids = Driven.Rest(ids, driven);
             // What is pinned stays (decision 449).
             Pins.Refuse(ids.Concat(groups).Select(id => ctx.Model.Get(id)).OfType<Entity>());
+            Pins.RefuseParts(ctx.Model, ids);
             var groupsTouched = groups.Concat(ids.Select(id => Groups.Of(ctx.Model, id)?.Id).OfType<string>()).Distinct().ToList();
             // A storey goes with its plan's own: the views saved of it and what is drawn on them (lines, texts, dimensions), which
             // nothing could show, pick or delete once it is gone (audit 24.12.2026, E7). A site plan it hosted moves to the storey
@@ -996,7 +997,7 @@ public static class ElementTransform
         // A component's detail on one of its sides is kept in the component's own frame (docs/components.md): the view's edit taken there, else it stays.
         Placement2D Of(Entity e) => Components.IsSideDetail(e) ? Components.SideCarry(ctx.Model, e, t, frame) : inModel != null && !OnView(e) ? inModel : t;
         // What is pinned is not moved, turned or mirrored; it is copied, and its copies are not pinned (decision 449).
-        if (!copy) Pins.Refuse(all);
+        if (!copy) { Pins.Refuse(all); Pins.RefuseParts(ctx.Model, ids); }
         // A level dragged or moved up or down in a section or an elevation (in-app report #264): its storey rises or drops by
         // the move's height, its own height kept, and what stands on it goes with it (their heights are the level's). Along the
         // view or in plan a level has nowhere to go, and a copy of one is Duplicate storey's.

@@ -212,6 +212,8 @@ Cele două arce fac fiecare un singur lucru, cu schiță sau fără: **Arc din 2
 
 Alege o muchie, un colț sau o linie trasă de-a curmezișul unei fețe a unui solid Studio și mut-o: fețele din jur o urmează, ca în SketchUp. O cutie devine o casă cu fronton când ridici o linie trasă peste fața ei de sus; un bloc își schimbă forma când îi tragi un colț.
 
+**Trasarea liniei.** În vederea 3D, ia **Linie** (**Studio → Desenează**), dă clic pe o margine a feței de sus, apoi pe marginea opusă, și apasă <kbd>Esc</kbd>: linia rămâne pe fața de sus ca schiță, gata de ales. Un clic chiar pe margine ia fața pe care poate sta linia (cea de sus), chiar dacă indicatorul atinge latura cu un pixel, așa că linia nu cade niciodată pe terenul de dedesubt.
+
 ![O linie trasă peste fața de sus a unei cutii, ridicată 2 m: coama unei case cu două ape, fețele de capăt frontoane](shots/studio-move-line.webp)
 
 **Alegerea.** **Selectează fețe și muchii** (**Studio → Modifică**) deschide filtrul de selecție; pornește **Muchii** sau **Vârfuri** (sau amândouă). Peste un solid Studio, un colț aflat la câțiva pixeli de cursor se luminează ca un punct, altfel o muchie ca o linie groasă, altfel fața. O linie trasă de la o margine la alta a unei fețe se alege ca linie: împarte fața, deci se luminează ca o muchie. Un clic o alege; eticheta o numește (**Vârf**, **Muchie**, **Linie de-a curmezișul feței**) și are **Mută**. **Mută** e gri când ce ai ales nu se poate muta, iar indicația lui spune de ce.

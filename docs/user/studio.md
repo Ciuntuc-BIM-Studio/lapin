@@ -212,6 +212,8 @@ The two arcs each do one thing, sketch or no sketch: **2-point arc** (KA) is Ske
 
 Pick an edge, a corner or a line drawn across a face of a Studio solid and move it: the faces round it follow, as in SketchUp. A box becomes a gable house when you raise a line drawn across its top; a block changes shape when you drag one of its corners.
 
+**Drawing the line.** In the 3D view, take **Line** (**Studio → Draw**), click on one edge of the top and then on the opposite edge, and press <kbd>Esc</kbd>: the line lies on the top as a sketch, ready to be picked. A click right on the edge takes the face the line can lie on (the top), even where the pointer touches the side by a pixel, so the line never drops to the ground below.
+
 ![A line drawn across the top of a box, raised 2 m: the ridge of a gable house, its end faces gables](shots/studio-move-line.webp)
 
 **Picking.** **Select faces and edges** (**Studio → Modify**) opens the selection filter; switch **Edges** or **Vertices** on (or both). Over a Studio solid, a corner within a few pixels of the cursor lights as a dot, else an edge as a thick line, else the face. A line drawn across a face from edge to edge is picked as a line: it splits the face, so it lights as an edge would. Click to pick; the chip names it (**Vertex**, **Edge**, **Line across the face**) and has **Move**. **Move** is grey when what you picked cannot be moved, and its tip says why.

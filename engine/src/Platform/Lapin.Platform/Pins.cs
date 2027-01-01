@@ -59,10 +59,21 @@ public static class Pins
             }
     }
 
-    /// <summary>The elements (a group's members with the group) pinned or unpinned: how many changed.</summary>
+    /// <summary>
+    /// The ids as elements: a part selected on its own (a grid's axis grid#tag, a part drawn for an element owner:key) stands
+    /// for its element, so Pin with a grid's axes selected, as a plan selects them, pins the grid (a film's find, 01.01.2027).
+    /// </summary>
+    public static List<string> Owners(IModelView m, IEnumerable<string> ids) =>
+        ids.Select(id => m.Get(id) != null ? id : VisibilityGraphics.OwnerOf(m, id)?.Id ?? id).Distinct().ToList();
+
+    /// <summary>Refused when one of these parts (a grid's axis) belongs to a pinned element: a pinned grid's axes stay too.</summary>
+    public static void RefuseParts(IModelView m, IEnumerable<string> ids) =>
+        Refuse(ids.Where(id => m.Get(id) == null).Select(id => VisibilityGraphics.OwnerOf(m, id)).OfType<Entity>());
+
+    /// <summary>The elements (a group's members with the group; a part's element, <see cref="Owners"/>) pinned or unpinned: how many changed.</summary>
     public static int Set(ICommandContext ctx, IReadOnlyList<string> given, bool pinned)
     {
-        var (ids, groups) = Groups.Expand(ctx.Model, given);
+        var (ids, groups) = Groups.Expand(ctx.Model, Owners(ctx.Model, given));
         var changed = 0;
         foreach (var id in ids.Concat(groups).Distinct())
         {

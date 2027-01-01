@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { click, escapeAction, finishOpen, lockHints, preview, remapOutcome, typed, upKey, uprightFrame } from './direct';
+import { click, escapeAction, finishOpen, lockHints, preview, remapOutcome, takenNear, takesFace, typed, upKey, uprightFrame } from './direct';
 import { axesInPlane } from './inference';
 import { toPlane, toWorld } from '../workPlane';
 
@@ -110,5 +110,19 @@ describe('↑ or Z off a plane holding no blue', () => {
     expect(lockHints({ axes: ['red', 'green'], up: 'none' })).toEqual(['→ or X red', '← or Y green', '↓ along the edge', 'Shift holds']);
     expect(lockHints({ axes: ['red', 'blue'], up: 'lock' })).toEqual(['→ or X red', '↑ or Z blue', '↓ along the edge', 'Shift holds']);
     expect(lockHints({ axes: ['green', 'blue'], up: 'back' })).toEqual(['← or Y green', '↑ or Z lays it back down', '↓ along the edge', 'Shift holds']);
+  });
+});
+
+describe('a line begun on the edge of a face it takes (a tutorial film, 01.01.2027)', () => {
+  const takes = (n: { x: number; y: number; z: number }) => takesFace(n, 'line', false);
+  const side = { point: { x: 4, y: 0, z: 2.99 }, normal: { x: 0, y: -1, z: 0 } };
+  it('the top a few pixels off is taken when the pointer hits the side by a pixel', () => {
+    const top = { point: { x: 4, y: 0.02, z: 3 }, normal: { x: 0, y: 0, z: 1 } };
+    expect(takenNear(side, [side, null, top], takes, 0.3)).toBe(top);
+  });
+  it('a top far behind, or only sides round it, leave it to the level', () => {
+    const far = { point: { x: 4, y: 9, z: 3 }, normal: { x: 0, y: 0, z: 1 } };
+    expect(takenNear(side, [side, far], takes, 0.3)).toBeNull();
+    expect(takenNear(side, [side, side], takes, 0.3)).toBeNull();
   });
 });

@@ -137,4 +137,31 @@ public class PinTests
         Pin(f, false, w2);
         Assert.Null(f.Model.Get(w2)!.Attrs[Pins.LockedToKey]);
     }
+
+    [Fact]
+    public void A_grid_pinned_by_its_axes_as_a_plan_selects_them_is_pinned_whole_and_its_axes_stay()
+    {
+        // A plan selects a grid's axes (grid#tag), so Modify → Pin sends those: they pin the grid (a film's find, 01.01.2027).
+        var f = F();
+        f.Run("drafting.makeGrid", new JsonObject { ["x"] = new JsonArray(6, 6), ["y"] = new JsonArray(5) });
+        var g = f.Model.OfClass(IfcClass.Grid).Single().Id;
+        var axes = Grids.Axes(f.Model.Get(g)!).Select(a => Grids.AxisId(g, a.Tag)).ToArray();
+        Assert.True(axes.Length >= 3);
+        Assert.Equal(1, (int)f.Run("element.pin", new JsonObject { ["ids"] = Ids(axes), ["pinned"] = true })!["changed"]!);
+        Assert.True(Pins.Is(f.Model.Get(g)));
+
+        // Its axes are then not moved nor deleted on their own, as the grid is not.
+        var ex = Assert.Throws<CommandException>(() => f.Run("element.transform", new JsonObject { ["ids"] = Ids(axes[0]), ["op"] = "move", ["by"] = new JsonArray(1, 0) }));
+        Assert.Contains("pinned", ex.Message);
+        Assert.Throws<CommandException>(() => f.Run("element.delete", new JsonObject { ["ids"] = Ids(axes[0]) }));
+        Assert.Equal(axes.Length, Grids.Axes(f.Model.Get(g)!).Count);
+        // A copy of a pinned grid's axis is still made, as a pinned element's copies are.
+        f.Run("element.transform", new JsonObject { ["ids"] = Ids(axes[0]), ["op"] = "copy", ["by"] = new JsonArray(1, 0) });
+        Assert.Equal(axes.Length + 1, Grids.Axes(f.Model.Get(g)!).Count);
+
+        // Unpinned by one axis, the grid is free again.
+        Assert.Equal(1, (int)f.Run("element.pin", new JsonObject { ["ids"] = Ids(axes[1]), ["pinned"] = false })!["changed"]!);
+        Assert.False(Pins.Is(f.Model.Get(g)));
+        f.Run("element.transform", new JsonObject { ["ids"] = Ids(axes[0]), ["op"] = "move", ["by"] = new JsonArray(1, 0) });
+    }
 }

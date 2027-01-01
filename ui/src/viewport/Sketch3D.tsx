@@ -35,7 +35,7 @@ import { claimValue, valueOwner } from '../app/valueOwner';
 import { valueKey } from '../app/keys';
 import { activate, findTool } from '../platform/modules';
 import { arcThrough, toJson, type Shape } from './cad/shapes';
-import { arcPts, click, escapeAction, insideDistance, lockHints, planeKey, remapOutcome, takesFace, tapeOutcome, endDirect, finishOpen, offsetOutcome, preview, resetDirect, typed, upKey, uprightFrame, useDirect, type DirectPlane, type DirectState, type Outcome } from './sketch/direct';
+import { arcPts, click, escapeAction, insideDistance, NEAR_FACE_PX, takenNear, lockHints, planeKey, remapOutcome, takesFace, tapeOutcome, endDirect, finishOpen, offsetOutcome, preview, resetDirect, typed, upKey, uprightFrame, useDirect, type DirectPlane, type DirectState, type Outcome } from './sketch/direct';
 import { edgesInPlane, gridInPlane, guidesInPlane, guidesOf, nearPoint, sceneSegments } from './sketch/edges';
 import { gridAxes3d } from './scene3d';
 import { arrowLock, axesInPlane, holdLock, infer, segsOf, type PlaneAxis, type Seg2 } from './sketch/inference';
@@ -166,16 +166,28 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
      * The face under the cursor (its plane, lit once the engine gives its outline), else the level. A wall's or a sloping
      * face only when `any` (↓ or Shift lock it) or the tool takes any face (decision 1082).
      */
-    const planeUnder = (ray: THREE.Raycaster, any = false): DirectPlane => {
+    const planeUnder = (ray: THREE.Raycaster, any = false, cursor?: { clientX: number; clientY: number }): DirectPlane => {
       const s = scene.current;
       const meshes: THREE.Object3D[] = [];
       s?.traverse((o) => { if ((o as THREE.Mesh).isMesh && o.visible && o.userData.nodeId && !(o as THREE.InstancedMesh).isInstancedMesh) meshes.push(o); });
-      const hit = ray.intersectObjects(meshes, false)[0];
-      if (!hit?.face) return levelPlane();
-      const n3 = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
-      const normal = { x: n3.x, y: n3.y, z: n3.z }, at = { x: hit.point.x, y: hit.point.y, z: hit.point.z };
+      const faceHit = (r: THREE.Raycaster) => {
+        const h = r.intersectObjects(meshes, false)[0];
+        if (!h?.face) return null;
+        const n3 = h.face.normal.clone().transformDirection(h.object.matrixWorld);
+        return { object: h.object, distance: h.distance, normal: { x: n3.x, y: n3.y, z: n3.z }, point: { x: h.point.x, y: h.point.y, z: h.point.z } };
+      };
+      let hit = faceHit(ray);
+      if (!hit) return levelPlane();
       const d0 = useDirect.getState();
-      if (!any && !takesFace(normal, d0.tool, !!d0.owner)) return levelPlane();
+      const takes = (n: Vec3) => takesFace(n, d0.tool, !!d0.owner);
+      // On the edge of a face it takes (a box's top) where the pointer hits the side by a pixel: that face, not the level.
+      if (!any && !takes(hit.normal) && cursor) {
+        const first = hit;
+        const near = NEAR_FACE_PX.map(([dx, dy]) => { const r = rayAt({ clientX: cursor.clientX + dx, clientY: cursor.clientY + dy }); return r ? faceHit(r) : null; });
+        hit = takenNear(first, near, takes, 0.02 * first.distance) ?? first;
+      }
+      const normal = hit.normal, at = hit.point;
+      if (!any && !takes(normal)) return levelPlane();
       const id = String(hit.object.userData.nodeId);
       const pick: FacePick = { id, point: [at.x, at.y, at.z], normal: [normal.x, normal.y, normal.z] };
       const faceQuery = useDirect.getState().owner?.faceQuery ?? 'studio.faceAt';
@@ -241,7 +253,7 @@ export function Sketch3D({ camera, canvas, scene }: { camera: React.RefObject<TH
       const ray = rayAt(e);
       if (!ray) return;
       const s0 = useDirect.getState();
-      let plane = s0.locked && s0.plane ? s0.plane : planeUnder(ray);
+      let plane = s0.locked && s0.plane ? s0.plane : planeUnder(ray, false, e);
       // Locked before the engine gave the face's outline: lit (and snapped to) once it has.
       if (s0.locked && plane.key && !plane.outline && plane.pick) {
         const pp = plane.pick.point, nn = plane.pick.normal;

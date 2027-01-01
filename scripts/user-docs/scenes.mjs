@@ -15171,6 +15171,29 @@ export const scenes = [
       await t.shot('select-filter-menu', { clip: { x: left, y: top, width: Math.min(bar.width - left, m.width + 520), height: bar.y + bar.height - top + 6 } });
       await t.keys('Escape');
       await page.evaluate(async () => { const { resetSelectFilter } = await import('/src/app/selectFilter.ts'); resetSelectFilter(); });
+
+      // Modify → Pin with a grid's axes selected, as a plan selects them (grid#tag): the grid is pinned, and Pinned off in the
+      // menu leaves its axes alone; Unpin with one axis lets it go (a tutorial film's find, 01.01.2027: it pinned nothing).
+      await t.cmd('drafting.makeGrid', { x: [6, 6], y: [5], origin: [-2, -2] });
+      const grid = (await t.nodes()).find((n) => n.type === 'IfcGrid');
+      const axes = (grid?.props.axes ?? []).map((a) => `${grid.id}#${a.tag}`);
+      t.expect(axes.length >= 2, `the house has a grid with its axes (${axes.length})`);
+      await t.ui({ selection: axes[0], selected: axes });
+      await t.tool('modify.pin');
+      await t.until(async () => (await t.nodes()).find((n) => n.id === grid.id)?.props.pinned === true, 'Pin with the grid\'s axes selected pins the grid');
+      const taken = await page.evaluate(async (axes) => {
+        const { useSelectFilter, filterPicks } = await import('/src/app/selectFilter.ts');
+        const { useSession } = await import('/src/engine/session.ts');
+        useSelectFilter.setState({ pinned: false });
+        const n = filterPicks(axes, useSession.getState().nodes).length;
+        (await import('/src/app/selectFilter.ts')).resetSelectFilter();
+        return n;
+      }, axes);
+      t.expect(taken === 0, `Pinned off: the pinned grid's axes are left alone (${taken} taken)`);
+      await t.ui({ selection: axes[1], selected: [axes[1]] });
+      await t.tool('modify.unpin');
+      await t.until(async () => (await t.nodes()).find((n) => n.id === grid.id)?.props.pinned !== true, 'Unpin with one axis selected lets the grid go');
+      await t.ui({ selection: null, selected: [] });
     },
   },
   {
@@ -25548,12 +25571,34 @@ export const scenes = [
         return q;
       };
       const house = (await t.cmd('studio.extrude', { profileId: await draw(plan, rect(0, 0, 6, 4)), depth: 3 })).id;
-      const line = (await t.cmd('studio.onFace', { id: house, point: [3, 2, 3], normal: [0, 0, 1], open: true, outline: [[3, 0, 3], [3, 4, 3]] })).sketchId;
       const block = (await t.cmd('studio.extrude', { profileId: await draw(plan, rect(9, 0, 12, 3)), depth: 2 })).id;
       await t.ui({ view: '3d', selection: null, selected: [] });
       await page.waitForSelector('[data-testid=view3d] canvas', { timeout: 20_000 });
       await t.wait(1500);
       await look({ x: 3, y: 2, z: 2 }, -Math.PI / 2 + 0.6, -0.45, 16);
+
+      // The line across the top drawn with the Line tool from edge to edge: begun right on the near top edge, where the pointer
+      // hits the side by a pixel, it lies on the top as a sketch, not on the ground below (a tutorial film's find, 01.01.2027).
+      const drafted = new Set((await t.nodes()).map((n) => n.id));
+      await t.tool('studio.sketch.line');
+      await t.wait(500);
+      const l0 = await hover({ x: 3, y: 4, z: 3 });
+      await page.mouse.click(l0.x, l0.y);
+      await t.wait(400);
+      const l1 = await screen({ x: 3, y: 0, z: 3 });
+      await page.mouse.move(l1.x, l1.y, { steps: 10 });
+      await t.wait(500);
+      await page.mouse.click(l1.x, l1.y);
+      await t.wait(600);
+      await t.keys('Escape');
+      await t.wait(400);
+      await t.keys('Escape');
+      await t.wait(600);
+      const drawn = (await t.nodes()).filter((n) => !drafted.has(n.id) && n.type === 'IfcAnnotation');
+      t.expect(drawn.length === 1, `the Line tool draws one line (${drawn.length})`);
+      const onTop = drawn[0] && (await t.nodes()).find((n) => n.id === drawn[0].props.viewId);
+      t.expect(onTop?.type === 'LapinView' && onTop.props.kind === 'plane' && onTop.props.onFace === house && drawn[0].props.viewId !== plan, `the line lies on the box's face, not the level (${onTop?.name ?? drawn[0]?.props.viewId})`);
+      const line = drawn[0]?.id;
 
       // The filter: Edges and the new Vertices on.
       await t.tool('studio.selectFilter');
