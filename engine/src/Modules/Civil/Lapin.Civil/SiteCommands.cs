@@ -284,7 +284,7 @@ public static class SiteCommands
             ctx.Replace(t.With(attrs: keptAttrs));
             var second = PathEdits.AddLike(ctx, t, otherAttrs);
             ctx.Replace(second.With(name: $"{t.Name} 2"));
-            SurveyMerge.Follow(ctx, t.Id, second.Id, keep: true);
+            SurveyMerge.FollowSplit(ctx, t.Id, second.Id);
             // What the terrain relates (what voids it) goes to the half it lies in.
             foreach (var rel in ctx.Model.RelationsOf(t.Id).Where(x => x.Relating == t.Id).ToList())
             {
@@ -395,6 +395,7 @@ public static class SiteCommands
             if (list.Any(tr => tr.Attrs["existingPoints"] is JsonArray { Count: >= 3 })) attrs["existingPoints"] = Terrains.PointsJson(existing);
             else attrs.Remove("existingPoints");
             ctx.Replace(primary.With(attrs: attrs));
+            SurveyMerge.FollowMerge(ctx, list);
             foreach (var tr in list.Skip(1))
             {
                 foreach (var rel in ctx.Model.RelationsOf(tr.Id).Where(x => x.Relating == tr.Id).ToList())
@@ -406,7 +407,6 @@ public static class SiteCommands
                     fa[FeatureLines.TerrainKey] = primary.Id;
                     ctx.Replace(fl.With(attrs: fa));
                 }
-                SurveyMerge.Follow(ctx, tr.Id, primary.Id, keep: false);
                 ctx.Remove(tr.Id);
             }
             var result = new JsonObject { ["id"] = primary.Id, ["points"] = pts.Count };

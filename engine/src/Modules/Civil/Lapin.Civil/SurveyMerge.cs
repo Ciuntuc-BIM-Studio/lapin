@@ -100,13 +100,34 @@ public static class SurveyMerge
     public sealed class Seam
     {
         readonly List<(List<List<Vec2>> Rings, Vec2 Min, Vec2 Max)> _inside = [];
-        readonly List<(List<Vec3> Delta, double Band, Vec2 Min, Vec2 Max)> _shifts = [];
+        readonly List<Reach> _reaches = [];
 
         /// <summary>The surveys' edges where they lie on the older ground, at the surveys' heights.</summary>
         public List<List<Vec3>> Edges { get; } = [];
 
+        /// <summary>An edge with its band, in short pieces filed by the plan cells (a band wide) they reach: each end's place and height, and how much the ground rises there.</summary>
+        sealed class Reach
+        {
+            public readonly double Band;
+            public readonly Dictionary<(int, int), List<(Vec3 A, Vec3 B, double RiseA, double RiseB)>> Cells = [];
+
+            public Reach(List<(Vec3 P, double Rise)> line, double band)
+            {
+                Band = band;
+                for (var i = 0; i + 1 < line.Count; i++)
+                {
+                    var ((a, ra), (b, rb)) = (line[i], line[i + 1]);
+                    for (var x = Cell(Math.Min(a.X, b.X) - band); x <= Cell(Math.Max(a.X, b.X) + band); x++)
+                        for (var y = Cell(Math.Min(a.Y, b.Y) - band); y <= Cell(Math.Max(a.Y, b.Y) + band); y++)
+                            (Cells.TryGetValue((x, y), out var l) ? l : Cells[(x, y)] = []).Add((a, b, ra, rb));
+                }
+            }
+
+            public int Cell(double v) => (int)Math.Floor(v / Band);
+        }
+
         /// <param name="patches">The surveys over the terrain.</param>
-        /// <param name="ground">The older ground as it is without them, in model heights (z − <paramref name="datum"/>).</param>
+        /// <param name="ground">The older ground as it is without them, worked as the surface built, in model heights (z − <paramref name="datum"/>).</param>
         /// <param name="datum">The older terrain's.</param>
         public Seam(IEnumerable<Patch> patches, Terrain ground, double datum)
         {
@@ -120,15 +141,15 @@ public static class SurveyMerge
                     {
                         Edges.Add(piece);
                         // How much the ground must rise to meet the edge, all along it: the older ground is not straight between its corners.
-                        var step = Math.Clamp(patch.Band / 4, 0.25, 2);
-                        var delta = new List<Vec3>();
-                        foreach (var p in Dense(piece, step, _ => true))
-                            if (At(ground, p.Xy) is { } g) delta.Add(new Vec3(p.X, p.Y, p.Z - datum - g));
-                        if (delta.Count < 2) continue;
-                        _shifts.Add((delta, patch.Band, new Vec2(delta.Min(p => p.X) - patch.Band, delta.Min(p => p.Y) - patch.Band), new Vec2(delta.Max(p => p.X) + patch.Band, delta.Max(p => p.Y) + patch.Band)));
+                        var line = new List<(Vec3, double)>();
+                        foreach (var p in Dense(piece, Step(patch.Band), _ => true))
+                            if (At(ground, p.Xy) is { } g) line.Add((p, p.Z - datum - g));
+                        if (line.Count >= 2) _reaches.Add(new Reach(line, patch.Band));
                     }
             }
         }
+
+        static double Step(double band) => Math.Clamp(band / 4, 0.25, 2);
 
         /// <summary>The ground's height at a point, or a hair beside it: an end on the ground's own edge may fall just off it.</summary>
         static double? At(Terrain g, Vec2 p)
@@ -160,35 +181,44 @@ public static class SurveyMerge
         /// <summary>Whether a survey has ground at a point (a hole in it has none: the older ground stays there).</summary>
         public bool Inside(Vec2 p) => _inside.Any(s => In(p, s.Min, s.Max) && s.Rings.Count(r => Polygon2.Contains(r, p)) % 2 == 1);
 
-        /// <summary>The nearest edge within its band: how far, its band, and how much the ground rises there; null outside every band.</summary>
-        (double Distance, double Band, double Rise)? Nearest(Vec2 p)
+        /// <summary>The nearest edge within its band: how far, its band, the edge's height (surveyed) and how much the ground rises there; null outside every band.</summary>
+        (double Distance, double Band, double Edge, double Rise)? Nearest(Vec2 p)
         {
-            (double Distance, double Band, double Rise)? best = null;
-            foreach (var (delta, band, lo, hi) in _shifts)
+            (double Distance, double Band, double Edge, double Rise)? best = null;
+            foreach (var reach in _reaches)
             {
-                if (!In(p, lo, hi)) continue;
-                var (d, v) = FeatureLines.Nearest(delta, p);
-                if (d < band && (best == null || d < best.Value.Distance)) best = (d, band, v);
+                if (!reach.Cells.TryGetValue((reach.Cell(p.X), reach.Cell(p.Y)), out var near)) continue;
+                foreach (var (a, b, ra, rb) in near)
+                {
+                    var d = b.Xy - a.Xy;
+                    var len2 = Vec2.Dot(d, d);
+                    var t = len2 < 1e-18 ? 0 : Math.Clamp(Vec2.Dot(p - a.Xy, d) / len2, 0, 1);
+                    var dist = (p - (a.Xy + d * t)).Length;
+                    if (dist < reach.Band && (best == null || dist < best.Value.Distance)) best = (dist, reach.Band, a.Z + (b.Z - a.Z) * t, ra + (rb - ra) * t);
+                }
             }
             return best;
         }
 
-        /// <summary>How much the older ground rises at a point to meet the nearest survey: all of it at its edge, none at the band's end.</summary>
-        public double RiseAt(Vec2 p) => Nearest(p) is { } n ? n.Rise * FeatureLines.Shepard(n.Distance, n.Band) : 0;
+        /// <summary>A point of the older ground (model heights, as worked) bent to the nearest survey: at its edge the edge's height, from there on less and less, past the band as it was.</summary>
+        public Vec3 Bend(Vec3 p, double datum) => Nearest(p.Xy) is not { } n ? p
+            : n.Distance < 1e-6 ? p with { Z = n.Edge - datum } : p with { Z = p.Z + n.Rise * FeatureLines.Shepard(n.Distance, n.Band) };
 
-        /// <summary>Lines the older ground holds, ended at the surveys and bent with the ground beside them; the seam gets a corner where one meets it.</summary>
+        /// <summary>Lines the older ground holds, ended at the surveys, with corners enough in the bands to bend there; the seam gets a corner where one meets it. Their heights are their own still.</summary>
         public List<IReadOnlyList<Vec3>> Cut(List<IReadOnlyList<Vec3>> lines)
         {
             if (lines.Count == 0) return lines;
-            var step = _shifts.Count > 0 ? Math.Clamp(_shifts.Min(s => s.Band) / 4, 0.25, 2) : 1;
-            var bent = lines.Select(l => Dense(l, step, p => Nearest(p) != null).Select(p => p with { Z = p.Z + RiseAt(p.Xy) }).ToList());
+            var step = _reaches.Count > 0 ? Step(_reaches.Min(r => r.Band)) : 1;
+            var dense = lines.Select(l => Dense(l, step, p => Nearest(p) != null)).ToList();
             var n = Edges.Count;
-            var split = FeatureLines.Split([.. Edges, .. bent], out int _);
+            var split = FeatureLines.Split([.. Edges, .. dense], out int _);
             Edges.Clear();
             Edges.AddRange(split.Take(n));
             var o = new List<IReadOnlyList<Vec3>>();
-            foreach (var l in split.Skip(n))
+            for (var k = n; k < split.Count; k++)
             {
+                // A corner made at the edge has the edge's height: its own line's again, bent with the rest later.
+                var l = split[k].Select(p => p with { Z = FeatureLines.Nearest(dense[k - n], p.Xy).Value }).ToList();
                 List<Vec3>? run = null;
                 for (var i = 0; i + 1 < l.Count; i++)
                 {
@@ -203,33 +233,35 @@ public static class SurveyMerge
         /// <summary>Whether a piece of the older ground between two points is out of the surveys' reach, so it stays as it is.</summary>
         public bool Clear(Vec2 a, Vec2 b)
         {
-            foreach (var (delta, band, lo, hi) in _shifts)
-            {
-                if (Math.Max(a.X, b.X) < lo.X || Math.Min(a.X, b.X) > hi.X || Math.Max(a.Y, b.Y) < lo.Y || Math.Min(a.Y, b.Y) > hi.Y) continue;
-                if (FeatureLines.Nearest(delta, a).Distance < band || FeatureLines.Nearest(delta, b).Distance < band) return false;
-                for (var i = 0; i < delta.Count; i++) if (Polyline2.SegmentDistance(delta[i].Xy, a, b) < band) return false;
-            }
+            foreach (var reach in _reaches)
+                for (var x = reach.Cell(Math.Min(a.X, b.X)); x <= reach.Cell(Math.Max(a.X, b.X)); x++)
+                    for (var y = reach.Cell(Math.Min(a.Y, b.Y)); y <= reach.Cell(Math.Max(a.Y, b.Y)); y++)
+                        if (reach.Cells.TryGetValue((x, y), out var near) && near.Any(s => Polyline2.SegmentDistance(a, s.A.Xy, s.B.Xy) < reach.Band || Polyline2.SegmentDistance(b, s.A.Xy, s.B.Xy) < reach.Band
+                            || Polyline2.SegmentDistance(s.A.Xy, a, b) < reach.Band || Polyline2.SegmentDistance(s.B.Xy, a, b) < reach.Band)) return false;
             return !Inside(a) && !Inside(b);
         }
 
-        /// <summary>Points the older ground gets in the bands, so that it bends smoothly where it has few of its own (a sixth of the band apart).</summary>
-        public List<Vec3> Band(Terrain ground, double datum, IReadOnlyList<Vec3> kept)
+        /// <summary>Points the older ground gets in the bands (model heights), so that it bends smoothly where it has few of its own (a sixth of the band apart).</summary>
+        public List<Vec3> Band(Terrain ground, double datum, IEnumerable<Vec3> kept)
         {
             var o = new List<Vec3>();
-            foreach (var (delta, band, lo, hi) in _shifts)
+            var own = kept.ToList();
+            foreach (var reach in _reaches)
             {
-                var h = Math.Clamp(band / 6, 0.25, 2);
-                var near = kept.Where(p => In(p.Xy, lo, hi)).Concat(o).Select(p => ((long)Math.Floor(p.X / (h / 2)), (long)Math.Floor(p.Y / (h / 2)))).ToHashSet();
-                for (var x = Math.Floor(lo.X / h) * h; x <= hi.X; x += h)
-                    for (var y = Math.Floor(lo.Y / h) * h; y <= hi.Y; y += h)
-                    {
-                        if (o.Count > 40000) return o;
-                        var p = new Vec2(x, y);
-                        if (Nearest(p) is not { } n || n.Distance <= h / 4 || near.Contains(((long)Math.Floor(x / (h / 2)), (long)Math.Floor(y / (h / 2)))) || Inside(p)) continue;
-                        if (ground.ElevationAt(x, y) is not { } g) continue;
-                        o.Add(new Vec3(x, y, g + datum + RiseAt(p)));
-                        near.Add(((long)Math.Floor(x / (h / 2)), (long)Math.Floor(y / (h / 2))));
-                    }
+                var h = Math.Clamp(reach.Band / 6, 0.25, 2);
+                (long, long) Key(double x, double y) => ((long)Math.Floor(x / (h / 2)), (long)Math.Floor(y / (h / 2)));
+                var taken = own.Concat(o).Where(p => reach.Cells.ContainsKey((reach.Cell(p.X), reach.Cell(p.Y)))).Select(p => Key(p.X, p.Y)).ToHashSet();
+                // Only the cells the edge reaches, never the whole box round a large survey.
+                foreach (var (cx, cy) in reach.Cells.Keys.Order())
+                    for (var i = (long)Math.Ceiling(cx * reach.Band / h); i * h < (cx + 1) * reach.Band; i++)
+                        for (var j = (long)Math.Ceiling(cy * reach.Band / h); j * h < (cy + 1) * reach.Band; j++)
+                        {
+                            if (o.Count > 40000) return o;
+                            var p = new Vec2(i * h, j * h);
+                            if (taken.Contains(Key(p.X, p.Y)) || Nearest(p) is not { } n || n.Distance <= h / 4 || Inside(p) || ground.ElevationAt(p.X, p.Y) is not { } g) continue;
+                            o.Add(Bend(new Vec3(p.X, p.Y, g), datum));
+                            taken.Add(Key(p.X, p.Y));
+                        }
             }
             return o;
         }
@@ -288,7 +320,7 @@ public static class SurveyMerge
             {
                 var t = Terrains.Require(m, id);
                 if (t.Id == survey.Id) throw new CommandException("A terrain cannot win over itself.");
-                if (Below(m, t.Id).Contains(survey.Id)) throw new CommandException($"„{t.Name}” already wins over „{survey.Name}”: undo that first.");
+                if (Below(m, t.Id).Contains(survey.Id)) throw Already(t, survey);
                 if (!Lies(survey, t)) throw new CommandException($"„{survey.Name}” does not lie over „{t.Name}”.");
                 all.Add(t.Id);
                 // A survey put before this one over the same ground gives way to it where they meet.
@@ -302,6 +334,8 @@ public static class SurveyMerge
         return made;
     }
 
+    static CommandException Already(Entity over, Entity under) => new($"„{over.Name}” already wins over „{under.Name}”: undo that first.");
+
     /// <summary>The terrains a survey wins over, and those they win over in turn.</summary>
     static HashSet<string> Below(IModelView m, string id)
     {
@@ -312,16 +346,36 @@ public static class SurveyMerge
         return o;
     }
 
-    /// <summary>A terrain given another's place (its other half after a split, the one it was merged into): the surveys over it follow.</summary>
-    public static void Follow(ICommandContext ctx, string was, string now, bool keep)
+    /// <summary>A terrain split: the surveys over it are over its other half too.</summary>
+    public static void FollowSplit(ICommandContext ctx, string was, string other)
     {
-        foreach (var s in Surveys(ctx.Model, was).ToList())
-        {
-            var over = OverOf(s).SelectMany(x => x != was ? [x] : keep ? new[] { was, now } : [now]).Where(x => x != s.Id).Distinct().ToList();
-            var attrs = s.CloneAttrs();
-            if (over.Count > 0) attrs[OverKey] = new JsonArray([.. over.Select(x => (JsonNode)x)]); else { attrs.Remove(OverKey); attrs.Remove(BandKey); }
-            ctx.Replace(s.With(attrs: attrs));
-        }
+        foreach (var s in Surveys(ctx.Model, was).ToList()) Write(ctx, s, [.. OverOf(s), other], s.NumOrNull(BandKey));
+    }
+
+    /// <summary>
+    /// Terrains merged into the first: it wins over what any of them won over, and the surveys over any of them win over it. Refused
+    /// when a terrain left out of the merge lies between them, over one and under another: it would win over the merged one and give way to it.
+    /// </summary>
+    public static void FollowMerge(ICommandContext ctx, IReadOnlyList<Entity> merged)
+    {
+        var ids = merged.Select(t => t.Id).ToHashSet();
+        var first = merged[0].Id;
+        if (merged.All(t => OverOf(t).Count == 0) && !Terrains.All(ctx.Model).Any(t => OverOf(t).Any(ids.Contains))) return;
+        var over = Terrains.All(ctx.Model).Where(t => !ids.Contains(t.Id) && OverOf(t).Any(ids.Contains)).ToList();
+        foreach (var s in over)
+            Write(ctx, s, OverOf(s).Select(x => ids.Contains(x) ? first : x), s.NumOrNull(BandKey));
+        Write(ctx, ctx.Model.Get(first)!, merged.SelectMany(OverOf).Where(x => !ids.Contains(x)), merged.Select(t => t.NumOrNull(BandKey)).FirstOrDefault(w => w != null));
+        var below = Below(ctx.Model, first);
+        if (over.FirstOrDefault(t => below.Contains(t.Id)) is { } between) throw Already(between, merged.First(t => OverOf(between).Contains(t.Id)));
+    }
+
+    static void Write(ICommandContext ctx, Entity survey, IEnumerable<string> over, double? band)
+    {
+        var all = over.Distinct().ToList();
+        var attrs = survey.CloneAttrs();
+        if (all.Count > 0) { attrs[OverKey] = new JsonArray([.. all.Select(x => (JsonNode)x)]); attrs[BandKey] = band ?? DefaultBand; }
+        else { attrs.Remove(OverKey); attrs.Remove(BandKey); }
+        ctx.Replace(survey.With(attrs: attrs));
     }
 
     public static void Register(IModuleRegistry r)
@@ -354,11 +408,25 @@ public static class SurveyMerge
                 foreach (var x in new[] { ch.Before, ch.After }) if (x != null) next.AddRange(OverOf(x));
             }
             if (next == null) return result;
-            // A survey cut by a later one shows the ones under it a changed edge: on until nothing changes (no two win over each other).
-            var queue = new Queue<string>(next.Distinct());
-            for (var n = 0; n < 1000 && queue.TryDequeue(out var id); n++)
-                if (ctx.Model.Get(id) is { } t && Terrains.IsTerrain(t) && Refresh(ctx, t))
-                    foreach (var x in OverOf(t)) if (!queue.Contains(x)) queue.Enqueue(x);
+            // A survey cut by a later one shows the ones under it a changed edge: each terrain once, after those that win over it.
+            var changed = next.ToHashSet();
+            var all = Terrains.All(ctx.Model).ToDictionary(t => t.Id, t => OverOf(t));
+            var above = all.Keys.ToDictionary(x => x, x => all.Count(o => o.Value.Contains(x)));
+            var ready = new Queue<string>(above.Where(x => x.Value == 0).Select(x => x.Key));
+            var done = 0;
+            while (ready.TryDequeue(out var id))
+            {
+                done++;
+                var moved = changed.Contains(id) && Refresh(ctx, ctx.Model.Get(id)!);
+                foreach (var x in all[id].Distinct().Where(above.ContainsKey))
+                {
+                    if (moved) changed.Add(x);
+                    if (--above[x] == 0) ready.Enqueue(x);
+                }
+            }
+            // Two that win over each other come of no command here: refused, never left half done.
+            if (done < all.Count && above.First(x => x.Value > 0).Key is var stuck)
+                throw Already(ctx.Model.Get(all.First(o => above[o.Key] > 0 && o.Value.Contains(stuck)).Key)!, ctx.Model.Get(stuck)!);
             return result;
         }
     }
