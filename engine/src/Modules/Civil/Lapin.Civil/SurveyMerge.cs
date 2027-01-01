@@ -362,10 +362,13 @@ public static class SurveyMerge
         return o;
     }
 
-    /// <summary>A terrain split: the surveys over it are over its other half too.</summary>
+    /// <summary>A terrain split: the surveys over it are over the halves they lie on, and each half over what it lies on of what the whole one won over.</summary>
     public static void FollowSplit(ICommandContext ctx, string was, string other)
     {
-        foreach (var s in Surveys(ctx.Model, was).ToList()) Write(ctx, s, [.. OverOf(s), other], s.NumOrNull(BandKey));
+        foreach (var s in Surveys(ctx.Model, was).ToList())
+            Write(ctx, s, [.. OverOf(s).Append(other).Where(id => (id != was && id != other) || Lies(s, ctx.Model.Get(id)!))], s.NumOrNull(BandKey));
+        foreach (var half in new[] { was, other }.Select(id => ctx.Model.Get(id)!).Where(t => OverOf(t).Count > 0).ToList())
+            Write(ctx, half, [.. OverOf(half).Where(id => ctx.Model.Get(id) is { } t && Lies(half, t))], half.NumOrNull(BandKey));
     }
 
     /// <summary>

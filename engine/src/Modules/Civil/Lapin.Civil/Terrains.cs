@@ -292,7 +292,8 @@ public static class Terrains
             // By a survey the brush would read the survey's heights between sparse points: the worked ground is the one without it.
             if (seam != null)
             {
-                var uncut = Uncut(x);
+                // Without its feature lines when this is: they read that surface.
+                var uncut = features ? Uncut(x) : whole!;
                 for (var i = 0; i < pts.Count; i++)
                     if ((i < fromFeatures || i >= featureEnd) && SurveyMerge.Seam.At(uncut, pts[i].Xy) is { } z) pts[i] = pts[i] with { Z = z };
             }
@@ -307,7 +308,7 @@ public static class Terrains
         }
         // Where the survey is sparse within a reach, points of the change's own (after the brush: their heights are the worked ground's).
         if (shifts.Count > 0)
-            pts.AddRange(FeatureLines.Band(shifts, Base(x), keptPts, p => near?.Within(p) == true || FeatureLines.InAreas(areas, p)));
+            pts.AddRange(FeatureLines.Band(shifts, surveys ? Base(x) : Worked(x), keptPts, p => near?.Within(p) == true || FeatureLines.InAreas(areas, p)));
         var tin = Tin.Delaunay(pts, segments, boundary.Count >= 3 ? boundary : null);
         // A surface from a file with holes or a concave edge keeps to where its triangles were.
         if (footprint != null && tin.Triangles.Count > 0)
