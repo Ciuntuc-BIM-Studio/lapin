@@ -166,7 +166,7 @@ focuses the first window).
 - **A Studio solid saved as a part** (`partFromSelection`), as above.
 - **SolidCraft and other programs through their extensions**: contract 1.5's `IPartImports` already makes part types in the
   model of the command's context. An extension's import command run with `document: "part:n"` makes its type in the part
-  document; a new hook, `IPartDocuments.Open(typeKey)` (contract 1.6, a minor), lets an extension open the type it imported in the
+  document; a new hook, `IPartDocuments.Open(typeKey)` (contract 1.7, a minor: 1.6 went to `PartTypeImport.Definition` and `IPartImports.Evaluate`, decision 5309), lets an extension open the type it imported in the
   editor. Only the hook goes into the open repo; the SolidCraft bridge stays in `../lapin-solidcraft`, and the editor's
   SolidCraft parameters (a design's own parameters driving its geometry, `docs/plan-solidcraft-bridge.md`) are the extension's to
   show in the Parameters panel through the existing `addPanel` hooks.
@@ -364,7 +364,7 @@ Each stage ships on its own, behind nothing: the in-canvas editor keeps working 
 | **P5. One editor, no templates** (changed by the owner, §4.4) | New part… opens the window on an empty part; the category, IFC class and predefined type chosen in the editor's Properties (with nothing selected), every tool in the one ribbon whatever the class. No template files, no chooser, no Save as template. | S (a few days) | Little: the class and category are today's `def.ifcClass`; the ribbon shows the same tools for every class. |
 | **P5b. The host option** | For a class that needs a host (door, window, a wall-hung fixture): a test host in the same editor, the `void` body, hosted placing in a project. After `docs/plan-hosting.md`'s host system. | L (2–3 weeks) | Depends on the host plan; overlaps the native door and window tools (kept apart: those stay the configurators). |
 | **P6. A part with no project** | Open a `.lapinpart` from the start screen, File → Open and the system (file association); the web's own worker for it; Load into a project opened later. | M (1 week) | The web opener transport and what happens when the project tab closes; file association on Linux packages. |
-| **P7. Import into the editor** | STEP into the part document, Save as part → editor, the extension hook `IPartDocuments.Open` (contract 1.6), SolidCraft wired in its own repo. | S–M (1 week in the open repo) | The contract's minor bump; a STEP body of triangles is fixed, so the editor says which bodies take no parameters. |
+| **P7. Import into the editor** | STEP into the part document, Save as part → editor, the extension hook `IPartDocuments.Open` (contract 1.7), SolidCraft wired in its own repo. | S–M (1 week in the open repo) | The contract's minor bump; a STEP body of triangles is fixed, so the editor says which bodies take no parameters. |
 | **P8 (later). A tab inside the main window** | The part workspace as a document tab of the main window (per-document stores kept aside and restored), if the owner wants it after using the window. | XL | Every store that holds the model; a big project's scene dropped and rebuilt at each switch. |
 | **P9 (later). The project as a ghost** | *Show project* in the window: the project around the placed part, read-only merged batches. | M | Drawing another session's geometry in a window bound to one document. |
 
