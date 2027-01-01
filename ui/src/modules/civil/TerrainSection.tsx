@@ -8,7 +8,7 @@ import { SURVEY, downloadLandXml, pickText } from './survey';
 import { notify, useUi } from '../../app/store';
 import { redrawGrips, setPicked, useTerrainEdit } from './prefs';
 import { MAX_POINT_GRIPS, outlinePointIndices, terrainControls, type PointGripMode } from './pointGrips';
-import { formatLength, levelUnit, parseLength, parseLevel, unitLabel } from '../../engine/unitsStore';
+import { formatLength, levelUnit, parseLength, parseLevel, unitLabel, useStandards } from '../../engine/unitsStore';
 import { VIEW_LEVEL_MODES, spotDatumChoice, spotDatumPatch } from '../../shell/levelDatum';
 import { SetbacksSection } from './SetbacksSection';
 import { activate } from '../../platform/modules';
@@ -29,11 +29,14 @@ function SurveyOverRows({ node }: { node: NodeDto }) {
   const base = baseOf(node, others);
   const band = typeof node.props.surveyBand === 'number' ? node.props.surveyBand : BAND.usual;
   const [text, setText] = useState(formatLength(band));
-  useEffect(() => setText(formatLength(band)), [band, node.id]);
+  const units = useStandards((s) => s.units);
+  useEffect(() => setText(formatLength(band)), [band, node.id, units]);
   if (others.length === 0) return null;
   const over = surveysOver(node, others);
   const put = (args: { over?: string[]; band?: number }) => void execute('civil.surveyOver', { id: node.id, ...args });
   const setBand = () => {
+    // Left as written: its width kept, not read back from what the unit rounds it to.
+    if (text === formatLength(band)) return;
     const m = parseLength(text);
     if (m === null || m < BAND.min || m > BAND.max) { notify('The blend band is between 0.5 and 500 m wide.'); setText(formatLength(band)); return; }
     if (Math.abs(m - band) > 1e-9) put({ band: m });
