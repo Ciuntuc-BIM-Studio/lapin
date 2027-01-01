@@ -40,7 +40,8 @@ public static partial class AreaPlans
         if (services == null || Ground(m) is not { } ground) return [];
         return GroundCache.Get(ground, m, t =>
         {
-            if (RoomBounds.Of(t, services, ground.Id) is not { } free) return [];
+            // The building's walls: a fence or a garden wall on the ground storey is no building (decision 5308).
+            if (BuildingSpace(t, services, ground.Id).Space is not { } free) return [];
             var outer = free.Loops.Where(l => Polygon2.SignedArea(l) < 0).ToList();
             return outer.Where(l => !outer.Any(o => !ReferenceEquals(o, l) && Math.Abs(Polygon2.SignedArea(o)) > Math.Abs(Polygon2.SignedArea(l)) && Polygon2.Contains(o, l[0])))
                 .OrderBy(l => Math.Round(l.Min(p => p.X), 3)).ThenBy(l => l.Min(p => p.Y)).ToList();

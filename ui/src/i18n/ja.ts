@@ -21525,6 +21525,7 @@ export const JA: Record<string, string> = {
   "parts below ground": "地下部分",
   "outside steps and ramps": "屋外階段とスロープ",
   "open balconies": "開放バルコニー",
+  "walls enclosing no room (a fence, a garden wall)": "部屋を囲まない壁(フェンス、庭の塀)",
   "basements": "地下室",
   "attics": "屋根裏",
   "underground garages": "地下駐車場",

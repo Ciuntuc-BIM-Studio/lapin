@@ -14242,6 +14242,9 @@ export const scenes = [
       await orbit({ azimuth: 2.3, pitch: -0.5, distance: 26, target: { x: 6, y: 4, z: -0.5 } });
       await t.wait(2000);
       await t.shot('excavation-terrain', { of: 'canvas', pad: 0 });
+      // Its properties list every volume (decision 5308: before, only the cut in the bank showed).
+      await t.ui({ selection: dig.id, selected: [dig.id] });
+      await t.until(async () => (await t.page.locator('aside.props .qset').allInnerTexts()).some((x) => /Backfill/.test(x) && /Spoil to haul/.test(x)), 'the trench lists its backfill and its spoil in Quantities');
     },
   },
   {

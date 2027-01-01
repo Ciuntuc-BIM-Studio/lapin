@@ -21192,6 +21192,7 @@ export const TH: Record<string, string> = {
   "parts below ground": "ส่วนใต้พื้นดิน",
   "outside steps and ramps": "บันไดและทางลาดภายนอก",
   "open balconies": "ระเบียงเปิด",
+  "walls enclosing no room (a fence, a garden wall)": "ผนังที่ไม่ได้ล้อมห้องใด (รั้ว, กำแพงสวน)",
   "basements": "ชั้นใต้ดิน",
   "attics": "ใต้หลังคา",
   "underground garages": "โรงจอดรถใต้ดิน",

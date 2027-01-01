@@ -14977,6 +14977,7 @@ export const FR: Record<string, string> = {
   "parts below ground": "parties en sous-sol",
   "outside steps and ramps": "escaliers et rampes extérieurs",
   "open balconies": "balcons ouverts",
+  "walls enclosing no room (a fence, a garden wall)": "murs qui n'entourent aucune pièce (une clôture, un mur de jardin)",
   "basements": "sous-sols",
   "attics": "combles",
   "underground garages": "garages souterrains",

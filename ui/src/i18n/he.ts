@@ -21292,6 +21292,7 @@ export const HE: Record<string, string> = {
   "parts below ground": "חלקים מתחת לקרקע",
   "outside steps and ramps": "מדרגות ורמפות חיצוניות",
   "open balconies": "מרפסות פתוחות",
+  "walls enclosing no room (a fence, a garden wall)": "קירות שאינם סוגרים אף חדר (גדר, קיר גינה)",
   "basements": "מרתפים",
   "attics": "עליות גג",
   "underground garages": "חניונים תת-קרקעיים",

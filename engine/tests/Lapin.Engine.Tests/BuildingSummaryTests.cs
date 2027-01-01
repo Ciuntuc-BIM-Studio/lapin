@@ -222,6 +222,42 @@ public sealed class BuildingSummaryTests : IDisposable
     }
 
     [Fact]
+    public void A_fence_on_the_ground_storey_is_not_the_building()
+    {
+        // Decision 5308 (rehearsing the building summary film on garden-farm-test, whose fence is walls on the ground storey): a
+        // closed ring of 0.20 m walls, 1.50 m high, round the house (its lines 28 × 22 m), encloses no room. Before, it took the
+        // ground floor's outline (the ring's outer loop, over 600 m², the house inside it) into the footprint and the gross area.
+        var h = Make();
+        var f = h.F;
+        Set(f, new JsonObject { ["site"] = new JsonObject { ["area"] = 800 } });
+        var fence = new[] { (-9.0, -7.0, 19.0, -7.0), (19.0, -7.0, 19.0, 15.0), (19.0, 15.0, -9.0, 15.0), (-9.0, 15.0, -9.0, -7.0) }
+            .Select(w => (string)f.Run("architecture.addWall", new JsonObject { ["storeyId"] = h.Ground, ["x1"] = w.Item1, ["y1"] = w.Item2, ["x2"] = w.Item3, ["y2"] = w.Item4, ["thickness"] = 0.2, ["height"] = 1.5 })!["id"]!).ToList();
+        var s = Sum(f);
+        Assert.Equal(80, V(s, "footprintProjection"), 3);
+        Assert.Equal(80, V(s, "footprintScheme"), 3);
+        Assert.Equal(336, V(s, "grossArea"), 3);
+        Assert.Equal(0.1, V(s, "coverage"), 6);
+        // Each says so.
+        Assert.Contains(BuildingSummary.NotBuildingWalls, s["footprintProjection"].Out!);
+        Assert.Contains(BuildingSummary.NotBuildingWalls, s["grossArea"].Out!);
+        Assert.Equal(80, AreaPlans.FootprintOf(f.Model, f.Session.Catalog, null, "m2").Area, 3);
+
+        // The user says the fence is the building (its role external): it counts, the ring's outer outline (28.2 × 22.2 m and more).
+        f.Run("element.update", new JsonObject { ["ids"] = new JsonArray([.. fence.Select(x => (JsonNode)x)]), ["attrs"] = new JsonObject { [AreaPlans.RoleKey] = "external" } });
+        s = Sum(f);
+        Assert.True(V(s, "footprintProjection") > 28.2 * 22.2 - 1e-6);
+        Assert.DoesNotContain(BuildingSummary.NotBuildingWalls, s["footprintProjection"].Out!);
+        // Set to the site role, it is out again.
+        f.Run("element.update", new JsonObject { ["ids"] = new JsonArray([.. fence.Select(x => (JsonNode)x)]), ["attrs"] = new JsonObject { [AreaPlans.RoleKey] = "site" } });
+        Assert.Equal(80, V(Sum(f), "footprintProjection"), 3);
+
+        // A storey without rooms keeps all its walls (what else would say which is the building?), its site-role ones aside.
+        var shed = (string)f.Run("storey.create", new JsonObject { ["name"] = "Sheds", ["elevation"] = 20.0, ["height"] = 3.0 })!["id"]!;
+        Ring(f, shed, f.Model.OfClass(IfcClass.Wall).Select(w => Types.Of(f.Model, w)?.Id).First(x => x != null)!, 4, 3);
+        Assert.Equal(12, Sum(f).Storeys.Single(r => r.Storey.Id == shed).Gross, 3);
+    }
+
+    [Fact]
     public void A_rooms_usable_says_yes_or_no_over_its_function_and_the_functions_are_the_users()
     {
         var h = Make();

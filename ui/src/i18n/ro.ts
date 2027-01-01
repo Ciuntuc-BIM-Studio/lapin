@@ -14969,6 +14969,7 @@ export const RO: Record<string, string> = {
   "parts below ground": "părțile subterane",
   "outside steps and ramps": "scările și rampele exterioare",
   "open balconies": "balcoanele deschise",
+  "walls enclosing no room (a fence, a garden wall)": "pereții care nu închid nicio încăpere (un gard, un zid de grădină)",
   "basements": "subsoluri",
   "attics": "mansarde",
   "underground garages": "garaje subterane",

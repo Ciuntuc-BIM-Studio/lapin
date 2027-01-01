@@ -26,3 +26,17 @@ describe("a terrain's quantities (filming the terrain tutorial, 19.11.2026)", ()
     expect(translate('Net cut − fill', 'ro')).toBe('Săpătură netă − umplutură');
   });
 });
+
+describe("an excavation's quantities (rehearsing the foundations film, decision 5308)", () => {
+  // As the engine lists them (Excavations.Quantities): before, only the cut in the bank showed.
+  const dig = [q('CutVolume', 161.1, 'Cut (bank)'), q('LooseVolume', 201.4, 'Cut (loose)'), q('OccupiedVolume', 40.8, 'Taken by the foundations'), q('BackfillVolume', 120.3, 'Backfill'),
+    q('SpoilVolume', 40.8, 'Spoil (bank)'), q('SpoilLooseVolume', 51, 'Spoil to haul (loose)'), { ...q('Depth', 1.68, 'Depth'), kind: 'LENGTH', unit: 'm' }, { ...q('TopArea', 151.3, 'Area at the top'), kind: 'AREA', unit: 'm²' }];
+
+  it('shows every one of them', () => {
+    expect(dig.filter((x) => shown(x, dig, 'LapinExcavation')).map((x) => x.name)).toEqual(dig.map((x) => x.name));
+  });
+
+  it("keeps another element's to the usual few", () => {
+    expect(dig.filter((x) => shown(x, dig, 'IfcWall')).map((x) => x.name)).toEqual(['CutVolume']);
+  });
+});

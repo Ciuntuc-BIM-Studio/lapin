@@ -21192,6 +21192,7 @@ export const SV: Record<string, string> = {
   "parts below ground": "delar under mark",
   "outside steps and ramps": "utvändiga trappor och ramper",
   "open balconies": "öppna balkonger",
+  "walls enclosing no room (a fence, a garden wall)": "väggar som inte omsluter något rum (ett staket, en trädgårdsmur)",
   "basements": "källare",
   "attics": "vindar",
   "underground garages": "underjordiska garage",

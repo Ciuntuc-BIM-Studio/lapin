@@ -16,6 +16,9 @@ const SHOWN = new Set(['Length', 'Height', 'Width', 'NetSideArea', 'NetVolume', 
   // A terrain's earthworks: its cut and its fill beside the net, and each platform's (filming the terrain tutorial, 19.11.2026).
   'CutVolume', 'FillVolume']);
 
+/** The kinds of element whose every quantity is shown, not only the usual few: an excavation's cut loose, what the foundations take, the backfill, the spoil, its depth and areas (decision 5308). */
+const ALL_SHOWN = new Set(['LapinExcavation']);
+
 /** Earthwork rows, whose Cut and Fill are the ground's (dug, brought in), not a section's cut or a hatch's fill. */
 const EARTHWORK = new Set(['CutVolume', 'FillVolume']);
 
@@ -26,8 +29,8 @@ const EARTHWORK = new Set(['CutVolume', 'FillVolume']);
  */
 const WHEN_DIFFERENT: Record<string, string> = { GrossFloorArea: 'NetFloorArea', NetPerimeter: 'GrossPerimeter', FinishCeilingHeight: 'Height' };
 
-export const shown = (q: Quantity, all: Quantity[]) => {
-  if (SHOWN.has(q.name)) return true;
+export const shown = (q: Quantity, all: Quantity[], type?: string) => {
+  if (SHOWN.has(q.name) || (type != null && ALL_SHOWN.has(type))) return true;
   const other = WHEN_DIFFERENT[q.name] && all.find((x) => x.name === WHEN_DIFFERENT[q.name]);
   return !!other && Math.abs(other.value - q.value) > 1e-6;
 };
@@ -55,7 +58,7 @@ export function QuantitiesSection({ node }: { node: NodeDto }) {
     return () => { live = false; };
   }, [node.id, version]);
   // A set with nothing shown (a subregion's plan area alone) is left out, heading and all.
-  const visible = sets.map((s, i) => ({ s, i, rows: s.quantities.filter((q) => shown(q, s.quantities)) })).filter(({ rows }) => rows.length > 0);
+  const visible = sets.map((s, i) => ({ s, i, rows: s.quantities.filter((q) => shown(q, s.quantities, node.type)) })).filter(({ rows }) => rows.length > 0);
   if (visible.length === 0) return null;
   return (
     <section className="sect">

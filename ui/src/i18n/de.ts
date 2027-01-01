@@ -14973,6 +14973,7 @@ export const DE: Record<string, string> = {
   "parts below ground": "Teile unter Gelände",
   "outside steps and ramps": "Außentreppen und Rampen",
   "open balconies": "offene Balkone",
+  "walls enclosing no room (a fence, a garden wall)": "Wände, die keinen Raum umschließen (ein Zaun, eine Gartenmauer)",
   "basements": "Keller",
   "attics": "Dachgeschosse",
   "underground garages": "Tiefgaragen",

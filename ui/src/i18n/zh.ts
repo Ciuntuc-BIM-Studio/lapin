@@ -15008,6 +15008,7 @@ export const ZH: Record<string, string> = {
   "parts below ground": "地下部分",
   "outside steps and ramps": "室外台阶和坡道",
   "open balconies": "开敞阳台",
+  "walls enclosing no room (a fence, a garden wall)": "不围合任何房间的墙(围栏、花园墙)",
   "basements": "地下室",
   "attics": "阁楼",
   "underground garages": "地下车库",

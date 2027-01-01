@@ -79,7 +79,7 @@ Pe un teren, săpătura e scoasă din teren: unde o vedere o arată (o vedere pe
 
 În graficul de execuție, o săpătură trăiește după fundațiile ei: se sapă cu **Săpat, zile lucrătoare înainte de fundații** (2) înainte să înceapă sarcina lor și se umple la loc după **Umplut la loc, zile lucrătoare după** (1), după ce se termină ultima sarcină pe fundații și pe ce stă în ea (pereți de subsol, straturile de jos ale unei plăci, conducte). Simularea 4D arată tranșeea deschisă, apoi umplută. **Săpături** din **Generează graficul…** le leagă așa; debifat, săpătura intră în sarcina de terasamente ca orice element.
 
-Fiecare săpătură arată volumul săpat în banc și afânat, cât ocupă din el fundațiile și tot ce mai stă în ea, umplutura, pământul de transportat (afânat), adâncimea și ariile. **Extras de săpături** (sub săgeata extraselor) le pune într-un tabel cu totaluri. IFC le scrie ca IfcEarthworksCut (TRENCH, EXCAVATION sau TOPSOILREMOVAL, cum e corpul la export: tranșee devenite o groapă după ce s-au mutat fundațiile se scriu ca groapă; proxy în IFC4), cu volumele în `Lapin_EarthworkQuantities`.
+Fiecare săpătură arată în proprietăți (**Quantities**) volumul săpat în banc și afânat, cât ocupă din el fundațiile și tot ce mai stă în ea, umplutura, pământul de transportat (afânat), adâncimea și ariile. **Extras de săpături** (sub săgeata extraselor) le pune într-un tabel cu totaluri. IFC le scrie ca IfcEarthworksCut (TRENCH, EXCAVATION sau TOPSOILREMOVAL, cum e corpul la export: tranșee devenite o groapă după ce s-au mutat fundațiile se scriu ca groapă; proxy în IFC4), cu volumele în `Lapin_EarthworkQuantities`.
 
 ## Ce numără
 

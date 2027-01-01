@@ -21214,6 +21214,7 @@ export const VI: Record<string, string> = {
   "parts below ground": "phần dưới mặt đất",
   "outside steps and ramps": "cầu thang và dốc ngoài nhà",
   "open balconies": "ban công hở",
+  "walls enclosing no room (a fence, a garden wall)": "tường không bao quanh phòng nào (hàng rào, tường vườn)",
   "basements": "tầng hầm",
   "attics": "tầng áp mái",
   "underground garages": "hầm đỗ xe ngầm",

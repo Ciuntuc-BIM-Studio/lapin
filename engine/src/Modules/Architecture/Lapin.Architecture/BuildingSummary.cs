@@ -72,6 +72,9 @@ public static partial class BuildingSummary
     /// <summary>The outdoor kinds, in the order the summary lists them.</summary>
     public static readonly string[] OutdoorKinds = ["terrace", "balcony", "loggia", "porch"];
 
+    /// <summary>What the footprint and the gross area say they left out when a storey has walls that are not the building's (decision 5308).</summary>
+    public const string NotBuildingWalls = "walls enclosing no room (a fence, a garden wall)";
+
     /// <summary>The figures in order: key (what formulas read after <c>building.</c>), label, unit (m2, m3, m, count, ratio, deg), whether a value may be typed.</summary>
     public static readonly IReadOnlyList<(string Key, string Label, string Unit, bool Typed)> Figures =
     [
@@ -252,10 +255,19 @@ public static partial class BuildingSummary
     /// cached room bounds) that stand in no room, each the outline of one building's storey with what it closes inside. Cut where
     /// rooms are found (<see cref="RoomBounds.Height"/>), or at half a storey lower than twice that (an attic's knee walls, 1 m high).
     /// </summary>
-    public static List<IReadOnlyList<Vec2>> OuterLoops(IModelView m, IServices services, string storeyId, double? storeyHeight = null)
+    public static List<IReadOnlyList<Vec2>> OuterLoops(IModelView m, IServices services, string storeyId, double? storeyHeight = null) =>
+        OuterLoops(m, services, storeyId, storeyHeight, out _);
+
+    /// <summary>
+    /// The storey's outer outlines of the building's walls (<see cref="AreaPlans.BuildingSpace"/>: a fence or a garden wall left
+    /// out, decision 5308); <paramref name="leftOut"/>: the walls left out.
+    /// </summary>
+    public static List<IReadOnlyList<Vec2>> OuterLoops(IModelView m, IServices services, string storeyId, double? storeyHeight, out IReadOnlyList<string> leftOut)
     {
         var plane = storeyHeight is { } h && h > 0 && h / 2 < RoomBounds.Height ? RoomBounds.Plane(h / 2) : null;
-        if (RoomBounds.Of(m, services, storeyId, null, plane) is not { } free) return [];
+        var building = AreaPlans.BuildingSpace(m, services, storeyId, plane);
+        leftOut = building.LeftOut;
+        if (building.Space is not { } free) return [];
         var loops = free.Loops.Select(l => (Loop: l, Area: Polygon2.SignedArea(l))).ToList();
         var o = new List<IReadOnlyList<Vec2>>();
         foreach (var (loop, area) in loops.Where(x => x.Area < 0))
@@ -441,12 +453,15 @@ public static partial class BuildingSummary
 
         var rows = new List<StoreyRow>();
         var outer = new Dictionary<string, List<IReadOnlyList<Vec2>>>();
+        // Whether a storey's walls that enclose no room (a fence, a garden wall) were left out of its outline (decision 5308).
+        var notBuilding = false;
         foreach (var s in counting)
         {
             var elev = s.Num("elevation");
             var i = all.IndexOf(s);
             var height = i + 1 < all.Count ? all[i + 1].Num("elevation") - elev : WallTop.StoreyHeight(s);
-            var loops = outer[s.Id] = OuterLoops(m, services, s.Id, height);
+            var loops = outer[s.Id] = OuterLoops(m, services, s.Id, height, out var wallsLeft);
+            if (wallsLeft.Count > 0) notBuilding = true;
             var below = elev + height / 2 < zRef - 1e-6;
             var attic = DocumentFields.IsAttic(s);
             var its = roomsBy.GetValueOrDefault(s.Id) ?? [];
@@ -496,6 +511,7 @@ public static partial class BuildingSummary
         if (!settings["footprintBelowGround"]) left.Add("parts below ground");
         if (!settings["footprintStairs"]) left.Add("outside steps and ramps");
         if (!settings["footprintBalconies"]) left.Add("open balconies");
+        if (notBuilding) left.Add(NotBuildingWalls);
         var projection = A(UnionArea(prints));
         var (scheme, schemeSource) = AreaPlans.FootprintOf(m, services, step, unit);
         const string projectionHow = "The vertical projection of the storeys above ground, to the outside face of their walls (PN-ISO 9836)";
@@ -513,6 +529,7 @@ public static partial class BuildingSummary
         if (!settings["grossBasements"]) grossLeft.Add("basements");
         if (!settings["grossAttics"]) grossLeft.Add("attics");
         if (!settings["grossGarages"]) grossLeft.Add("underground garages");
+        if (notBuilding) grossLeft.Add(NotBuildingWalls);
         if (settings["grossTerraces"]) { gross += outdoor["terrace"]; grossIn.Add("terraces"); }
         if (settings["grossBalconies"]) { gross += outdoor["balcony"] + outdoor["loggia"]; grossIn.Add("balconies and loggias"); }
         Add("grossArea", gross, "Each storey to the outside face of its walls, summed", grossLeft, grossIn);

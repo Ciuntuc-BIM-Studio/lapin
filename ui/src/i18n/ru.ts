@@ -21170,6 +21170,7 @@ export const RU: Record<string, string> = {
   "parts below ground": "подземные части",
   "outside steps and ramps": "наружные лестницы и пандусы",
   "open balconies": "открытые балконы",
+  "walls enclosing no room (a fence, a garden wall)": "стены, не ограждающие ни одного помещения (забор, садовая стена)",
   "basements": "подвалы",
   "attics": "мансарды",
   "underground garages": "подземные гаражи",

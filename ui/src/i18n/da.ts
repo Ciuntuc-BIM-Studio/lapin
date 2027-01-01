@@ -15010,6 +15010,7 @@ export const DA: Record<string, string> = {
   "parts below ground": "dele under terræn",
   "outside steps and ramps": "udvendige trapper og ramper",
   "open balconies": "åbne altaner",
+  "walls enclosing no room (a fence, a garden wall)": "vægge der ikke omslutter noget rum (et hegn, en havemur)",
   "basements": "kældre",
   "attics": "tagetager",
   "underground garages": "underjordiske garager",

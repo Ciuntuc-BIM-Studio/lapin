@@ -21160,6 +21160,7 @@ export const LT: Record<string, string> = {
   "parts below ground": "požeminės dalys",
   "outside steps and ramps": "išorės laiptai ir pandusai",
   "open balconies": "atviri balkonai",
+  "walls enclosing no room (a fence, a garden wall)": "sienos, neapjuosiančios jokios patalpos (tvora, sodo siena)",
   "basements": "rūsiai",
   "attics": "mansardos",
   "underground garages": "požeminiai garažai",

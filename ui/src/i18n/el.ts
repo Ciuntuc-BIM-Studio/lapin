@@ -21135,6 +21135,7 @@ export const EL: Record<string, string> = {
   "parts below ground": "τμήματα κάτω από το έδαφος",
   "outside steps and ramps": "εξωτερικές σκάλες και ράμπες",
   "open balconies": "ανοιχτά μπαλκόνια",
+  "walls enclosing no room (a fence, a garden wall)": "τοίχοι που δεν περικλείουν χώρο (φράχτης, τοίχος κήπου)",
   "basements": "υπόγεια",
   "attics": "σοφίτες",
   "underground garages": "υπόγεια γκαράζ",

@@ -15137,6 +15137,7 @@ export const PT_PT: Record<string, string> = {
   "parts below ground": "partes abaixo do solo",
   "outside steps and ramps": "escadas e rampas exteriores",
   "open balconies": "varandas abertas",
+  "walls enclosing no room (a fence, a garden wall)": "paredes que não encerram nenhuma divisão (uma vedação, um muro de jardim)",
   "basements": "caves",
   "attics": "sótãos",
   "underground garages": "garagens subterrâneas",

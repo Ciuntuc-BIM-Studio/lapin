@@ -14976,6 +14976,7 @@ export const IT: Record<string, string> = {
   "parts below ground": "parti interrate",
   "outside steps and ramps": "scale e rampe esterne",
   "open balconies": "balconi aperti",
+  "walls enclosing no room (a fence, a garden wall)": "muri che non racchiudono alcun locale (una recinzione, un muro di giardino)",
   "basements": "cantine",
   "attics": "sottotetti",
   "underground garages": "autorimesse interrate",

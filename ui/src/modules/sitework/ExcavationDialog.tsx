@@ -26,7 +26,9 @@ export function ExcavationDialog() {
   const run = () => void execute('sitework.excavationFromFoundations', {
     ...(footingIds.length ? { footingIds } : {}), kind, workingSpace, slope, shoring, swell, ...(topsoil ? { topsoil } : {}),
   }).then((r) => {
-    const n = ((r as { ids?: string[] } | null)?.ids ?? []).length;
+    // The trenches or pits and the topsoil strips over them: every excavation the dig made (decision 5308).
+    const made = r as { ids?: string[]; topsoilIds?: string[] } | null;
+    const n = (made?.ids ?? []).length + (made?.topsoilIds ?? []).length;
     if (r) { notify(`${n} excavations dug in the execution phase: they show in views of that phase (Manage → Phases).`); close(); }
   });
   const num = (t: string, min: number) => { const v = Number(t.replace(',', '.')); return Number.isFinite(v) ? Math.max(min, v) : min; };

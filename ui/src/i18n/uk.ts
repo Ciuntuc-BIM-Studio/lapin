@@ -21170,6 +21170,7 @@ export const UK: Record<string, string> = {
   "parts below ground": "підземні частини",
   "outside steps and ramps": "зовнішні сходи та пандуси",
   "open balconies": "відкриті балкони",
+  "walls enclosing no room (a fence, a garden wall)": "стіни, що не огороджують жодного приміщення (паркан, садова стіна)",
   "basements": "підвали",
   "attics": "мансарди",
   "underground garages": "підземні гаражі",

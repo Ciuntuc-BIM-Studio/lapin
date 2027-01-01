@@ -15069,6 +15069,7 @@ export const LO: Record<string, string> = {
   "parts below ground": "ສ່ວນໃຕ້ພື້ນດິນ",
   "outside steps and ramps": "ຂັ້ນໄດ ແລະ ທາງຊັນພາຍນອກ",
   "open balconies": "ລະບຽງເປີດ",
+  "walls enclosing no room (a fence, a garden wall)": "ຝາທີ່ບໍ່ໄດ້ອ້ອມຫ້ອງໃດ (ຮົ້ວ, ກຳແພງສວນ)",
   "basements": "ຊັ້ນໃຕ້ດິນ",
   "attics": "ໃຕ້ຫຼັງຄາ",
   "underground garages": "ບ່ອນຈອດລົດໃຕ້ດິນ",
