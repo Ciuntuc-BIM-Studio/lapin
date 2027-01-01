@@ -365,6 +365,7 @@ export function commitEnd(h: Host, d: LineDim, value: number): { a: Vec2; b: Vec
 /** The line a length runs along on a side, metres left of the host's axis: its face, core face, centre of core or axis. */
 function lengthLine(h: Host, side: 1 | -1, mode: DimRef): number {
   if (mode === 'axis') return 0;
+  if (mode === 'reference') return h.ref; // the host's kept reference line, else its axis (GitHub #379)
   if (mode === 'coreCentre') return coreCentreOf(h);
   const p = mode === 'core' ? h.core ?? h.faces : h.faces;
   return side > 0 ? Math.max(...p) : Math.min(...p);
@@ -372,13 +373,14 @@ function lengthLine(h: Host, side: 1 | -1, mode: DimRef): number {
 
 /**
  * The host's length along each side (forum topic 240): from the face of the wall joined at each end that the side's line runs
- * to, else from the free end. One along the axis (or the centre of core) when the reference is that; two, left and right, else.
+ * to, else from the free end. One along the axis (or the centre of core) when the reference is that, one along the reference line
+ * between the reference lines (the other's axis when it keeps none) when it is the reference line (GitHub #379); two, left and right, else.
  */
 function lengthDims(h: Host, lines: DimLineInfo[], picks: Record<string, DimPick>, mode: DimRef, prefix: string): LineDim[] {
   const f = frameOf(h);
   const byId = new Map(lines.map((w) => [w.id, w]));
   const out: LineDim[] = [];
-  const sides: (1 | -1)[] = mode === 'axis' || mode === 'coreCentre' ? [1] : [1, -1];
+  const sides: (1 | -1)[] = mode === 'axis' || mode === 'coreCentre' || mode === 'reference' ? [1] : [1, -1];
   for (const side of sides) {
     const y = lengthLine(h, side, mode);
     const o = { x: f.o.x + f.n.x * y, y: f.o.y + f.n.y * y };
@@ -401,6 +403,8 @@ function lengthDims(h: Host, lines: DimLineInfo[], picks: Record<string, DimPick
       const cc = coreCentreOf(w);
       if (Math.abs(cc) > OFF_AXIS) opts.push({ what: 'core centre', at: at(cc) });
       opts.push({ what: 'axis', at: at(0) });
+      // The other's kept reference line, off its axis: where the reference line's length ends (GitHub #379).
+      if (w.reference != null && Math.abs(w.reference) > OFF_AXIS) opts.push({ what: 'reference', at: at(w.reference) });
       // A corner (the two walls end there): the side the other turns toward runs to its near face, the outer side to its far face.
       // A T (the host ends on its side): both to its near face.
       const corner = (w.joins?.start ?? []).includes(h.id ?? '\u0000') ? 1 : (w.joins?.end ?? []).includes(h.id ?? '\u0000') ? -1 : 0;
@@ -410,11 +414,12 @@ function lengthDims(h: Host, lines: DimLineInfo[], picks: Record<string, DimPick
       const find = (what: string) => opts.findIndex((x) => x.what === what);
       const face = (kind: 'face' | 'core face') => find(`${inner ? 'near' : 'far'} ${kind}`);
       const pick = mode === 'axis' ? find('axis')
+        : mode === 'reference' ? (find('reference') >= 0 ? find('reference') : find('axis'))
         : mode === 'coreCentre' ? (find('core centre') >= 0 ? find('core centre') : find('axis'))
           : mode === 'core' && face('core face') >= 0 ? face('core face') : face('face');
       return Object.assign(opts, { pick: Math.max(0, pick) });
     };
-    const key = `${prefix}l:${sides.length === 1 ? 'axis' : side > 0 ? 'left' : 'right'}`;
+    const key = `${prefix}l:${sides.length === 1 ? (mode === 'reference' ? 'ref' : 'axis') : side > 0 ? 'left' : 'right'}`;
     const options = endPlaces('start'), ownOptions = endPlaces('end');
     const opt = pickOf(options.length, picks[key]?.opt ?? options.pick ?? 0);
     const own = pickOf(ownOptions.length, picks[key]?.own ?? ownOptions.pick ?? 0);

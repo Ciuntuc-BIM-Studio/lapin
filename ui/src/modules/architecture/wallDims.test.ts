@@ -168,6 +168,30 @@ describe('a wall\'s length along its faces, and offsets from the corners (forum 
     expect(mb.b.x).toBeCloseTo(0);
   });
 
+  it('on the reference line: one length between the reference lines, the other\'s axis when it keeps none (GitHub #379)', () => {
+    const h = hostOf(host);
+    const one = wallDims(h, room, [], {}, { mode: 'reference', length: true }).filter((d) => d.kind === 'length');
+    expect(one.map((d) => [d.key, val(d)])).toEqual([['l:ref', 4]]); // the west wall's axis (x = 0) to the free end (x = 4)
+    expect(one[0].options[one[0].opt].what).toBe('axis');
+    // The other keeps a reference line 50 mm off its axis (x = −0.05): the length runs to it.
+    const westR = { ...west, reference: 0.05 };
+    const r = wallDims(h, [westR, south, host], [], {}, { mode: 'reference', length: true }).find((d) => d.kind === 'length')!;
+    expect(r.options[r.opt].what).toBe('reference');
+    expect(val(r)).toBe(4.05);
+    // The dot still cycles: opt 0 is the near face again.
+    expect(val(wallDims(h, [westR, south, host], [], { 'l:ref': { opt: 0 } }, { mode: 'reference', length: true }).find((d) => d.kind === 'length')!)).toBe(3.85);
+    // A value typed is the reference-line length: the free end moves so that it reads so.
+    const m = commitLength(h, r, 3.5)!;
+    expect(m.a.x).toBeCloseTo(0);
+    expect(m.b.x).toBeCloseTo(3.45);
+    expect(commitLength(h, r, 4.05)).toBeNull();
+    // A host with its own reference line 30 mm off its axis measures along that line: same length along a square corner.
+    const hostR = { ...host, reference: 0.03 };
+    const own = wallDims(hostOf(hostR), [westR, south, hostR], [], {}, { mode: 'reference', length: true }).find((d) => d.kind === 'length')!;
+    expect(own.y).toBeCloseTo(0.03);
+    expect(val(own)).toBe(4.05);
+  });
+
   it('without the option, no length dimension (columns, beams, a wall being drawn)', () => {
     expect(wallDims(hostOf(host), room, [], {}, { mode: 'faces' }).some((d) => d.kind === 'length')).toBe(false);
   });
