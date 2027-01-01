@@ -87,8 +87,8 @@ public static class AscGrid
 
     /// <summary>
     /// The system a <c>.prj</c> (the WKT GIS programs write beside a grid or a shapefile) names, when Lapin knows it: its EPSG
-    /// authority (the last AUTHORITY or ID of the text, the projected system's), else the ESRI names of a UTM zone on ETRS89
-    /// or WGS 84 (ETRS_1989_UTM_Zone_30N); null otherwise.
+    /// authority (the last AUTHORITY or ID of the text, the projected system's), else the ESRI names of a UTM zone on ETRS89,
+    /// RDN2008 or WGS 84 (ETRS_1989_UTM_Zone_30N, RDN2008_UTM_Zone_32N); null otherwise.
     /// </summary>
     public static string? CrsOfPrj(string? wkt)
     {
@@ -96,10 +96,11 @@ public static class AscGrid
         var ids = Regex.Matches(wkt, @"(?:AUTHORITY|ID)\[\s*""EPSG""\s*,\s*""?(\d{4,5})""?\s*\]", RegexOptions.IgnoreCase);
         // The outer system's code closes the text (WKT1) or opens it right after its name (WKT2 puts it last too).
         if (ids.Count > 0 && Lapin.Platform.GeoRef.Get($"EPSG:{ids[^1].Groups[1].Value}") is { } known) return known.Id;
-        var utm = Regex.Match(wkt, @"(ETRS[_ ]?(?:19)?89|WGS[_ ]?(?:19)?84)[_ /]+UTM[_ ]zone[_ ](\d{1,2})([NS])", RegexOptions.IgnoreCase);
+        var utm = Regex.Match(wkt, @"(ETRS[_ ]?(?:19)?89|RDN[_ ]?2008|WGS[_ ]?(?:19)?84)[_ /]+UTM[_ ]zone[_ ](\d{1,2})([NS])", RegexOptions.IgnoreCase);
         if (utm.Success && int.TryParse(utm.Groups[2].Value, out var zone))
         {
             var south = utm.Groups[3].Value.Equals("S", StringComparison.OrdinalIgnoreCase);
+            if (utm.Groups[1].Value.StartsWith("RDN", StringComparison.OrdinalIgnoreCase)) return south || zone is < 32 or > 34 ? null : $"EPSG:{7759 + zone}";
             var code = utm.Groups[1].Value.StartsWith("ETRS", StringComparison.OrdinalIgnoreCase) && !south ? 25800 + zone : (south ? 32700 : 32600) + zone;
             return Lapin.Platform.GeoRef.Get($"EPSG:{code}")?.Id;
         }
