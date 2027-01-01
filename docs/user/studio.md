@@ -241,7 +241,11 @@ Pick an edge, a corner or a line drawn across a face of a Studio solid and move 
 
 **A curved edge whole.** A cylinder's rim, or the edge an arc drawn across a face made, is picked whole: it lights along all of it and moves as one, all its points by the same vector, so its pieces stay those of the same curve. A cylinder's top circle moved sideways makes an oblique cylinder whose sides are still flat.
 
-**The gizmo.** On a picked edge or corner, unless **View → Gizmo** is off, the red, green and blue arrows stand at the middle of what is picked. Drag an arrow to move it along that axis, with the same preview, snaps and refusals as **Move**; let go, and the move is made. A click on an arrow without dragging starts the move held on that axis: type a distance and <kbd>Enter</kbd>.
+**The gizmo.** On a picked edge, corner, line across a face or face, unless **View → Gizmo** is off, the red, green and blue arrows stand at the middle of what is picked. Drag an arrow to move it along that axis only, with the same preview and refusals as **Move**, the distance shown beside the pointer; a distance typed while dragging sets how far; let go, and the move is made. A click on an arrow (a small wobble of the hand still counts as a click) starts the move held on that axis: type a distance and <kbd>Enter</kbd>, and it moves exactly that far the way the arrow points, or the other way for a negative distance. Each move is one undo step.
+
+**A face moved.** A face picked (**Faces** in the filter) moves whole by the gizmo's arrows, its neighbours following as they do for an edge: along its own direction it is pushed out or in (the blue arrow on a box's top raises the top), across it the face slides and the sides beside it lean, still flat. A face of a curved surface (one facet of a cylinder's side) is not moved alone. **Push/Pull** and **Move** on the chip work as before.
+
+![A block's top picked and moved 1 m along the red arrow: the top slid, the sides beside it leaning](shots/studio-move-face.webp)
 
 ![A corner of a block dragged up and out on its side with the In the plane of inference: that side lit and kept flat, the top and the side it leaves folded](shots/studio-move-vertex.webp)
 

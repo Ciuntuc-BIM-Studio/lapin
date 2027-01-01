@@ -542,6 +542,7 @@ export const DE: Record<string, string> = {
   "Slides the line on the face": "Verschiebt die Linie auf der Fläche",
   "Moves the vertex of": "Verschiebt den Scheitel von",
   "Moves the edge of": "Verschiebt die Kante von",
+  "Moves the face of": "Verschiebt die Fläche von",
   "Folds": "Faltungen",
   "the other diagonal": "die andere Diagonale",
   "Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc": "Klicken Sie, wohin es soll, oder geben Sie einen Abstand ein · ↑ → ← halten eine Achse · Alt faltet andersherum · Esc",

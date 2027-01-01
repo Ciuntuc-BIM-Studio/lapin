@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { lineMoves, moveArgs, planeSnap, planeUnderCursor, previewMove, subPivot, type Star, type V3 } from './subMove';
 import { dragTarget, redoneBy } from '../../viewport/subDrag';
+import { arrowMovable, movable } from '../../viewport/subPick';
+import { DRAG_PX, pastClick, picksOf } from './subMoveStore';
+import { typedOnArrow } from './SubMove3D';
 
 /**
  * The live preview of a solid's edges and vertices moved (docs/plan-studio-move-edges.md S3): its folds are the kernel's for the S1
@@ -171,5 +174,40 @@ describe('the gizmo on a sub-selection (S4)', () => {
   it('stands at the middle of what moves: two top edges, the middle of the top', () => {
     expect(subPivot([[0, 0, 1], [2, 0, 1], [0, 1, 1], [2, 1, 1]])).toEqual({ x: 1, y: 0.5, z: 1 });
     expect(subPivot([])).toBeNull();
+  });
+});
+
+describe('the gizmo\'s arrows on a line or a face (decision 5314)', () => {
+  const face = { kind: 'face' as const, id: 'box', name: 'Box', point: [1, 0.5, 1], normal: [0, 0, 1], outline: FACES.top!.outline, side: 'top' };
+  it('a face is moved by the arrows, a region drawn on a view is not, and Move on the chip stays for edges, corners and lines', () => {
+    expect(arrowMovable(face)).toBe(true);
+    expect(arrowMovable({ ...face, region: true })).toBe(false);
+    expect(movable(face)).toBe(false);
+  });
+  it('a face is sent as its point and normal, moved by its corners, the pivot at its middle', () => {
+    const o = picksOf(face);
+    expect(o.picks).toEqual([{ kind: 'face', point: [1, 0.5, 1], normal: [0, 0, 1] }]);
+    expect(o.kind).toBe('face');
+    expect(subPivot(o.corners)).toEqual({ x: 1, y: 0.5, z: 1 });
+  });
+  it('the top moved along its normal is pushed up, the four sides following flat', () => {
+    const out = previewMove(star('top', 'front', 'back', 'east', 'west'), FACES.top!.outline, [0, 0, 0.5]);
+    expect(out.refused).toBeNull();
+    expect(out.folded).toBe(0);
+    expect(out.faces).toHaveLength(5);
+  });
+  it('a click on the arrow (a wobble of a few pixels) is no drag', () => {
+    expect(pastClick({ x: 100, y: 100 }, 101, 102)).toBe(false);
+    expect(pastClick({ x: 100, y: 100 }, 100, 100 - DRAG_PX - 1)).toBe(true);
+  });
+  it('after a click on the blue arrow a distance typed goes up, a negative one down, wherever the pointer drifted', () => {
+    const base = { x: 1, y: 0, z: 1 };
+    // The pointer drifted below the base on the axis: a drag would go down.
+    const at = { point: { x: 1, y: 0, z: 0.98 }, kind: 'On blue axis' } as never;
+    const job = { arrow: { x: 0, y: 0, dragged: false }, lock: { axis: 'blue' as const }, text: '0.5', at, base };
+    expect(dragTarget(typedOnArrow(job), Number)).toEqual({ x: 1, y: 0, z: 1.5 });
+    expect(dragTarget(typedOnArrow({ ...job, text: '-0.5' }), Number)).toEqual({ x: 1, y: 0, z: 0.5 });
+    // Dragged: Move's rule, along the drag.
+    expect(dragTarget(typedOnArrow({ ...job, arrow: { x: 0, y: 0, dragged: true } }), Number)!.z).toBeCloseTo(0.5, 9);
   });
 });

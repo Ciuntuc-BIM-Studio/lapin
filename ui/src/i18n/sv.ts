@@ -542,6 +542,7 @@ export const SV: Record<string, string> = {
   "Slides the line on the face": "Glider linjen på ytan",
   "Moves the vertex of": "Flyttar hörnpunkten på",
   "Moves the edge of": "Flyttar kanten på",
+  "Moves the face of": "Flyttar ytan på",
   "Folds": "Veck",
   "the other diagonal": "den andra diagonalen",
   "Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc": "Klicka dit det ska, eller skriv ett avstånd · ↑ → ← håller en axel · Alt viker åt andra hållet · Esc",

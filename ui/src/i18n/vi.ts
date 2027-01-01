@@ -561,6 +561,7 @@ export const VI: Record<string, string> = {
   "Slides the line on the face": "Trượt đường trên mặt",
   "Moves the vertex of": "Di chuyển đỉnh của",
   "Moves the edge of": "Di chuyển cạnh của",
+  "Moves the face of": "Di chuyển mặt của",
   "Folds": "Nếp gấp",
   "the other diagonal": "đường chéo còn lại",
   "Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc": "Nhấp vào nơi nó đi tới, hoặc nhập một khoảng cách · ↑ → ← giữ một trục · Alt gấp theo hướng còn lại · Esc",

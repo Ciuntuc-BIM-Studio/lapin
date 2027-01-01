@@ -540,6 +540,7 @@ export const RO: Record<string, string> = {
   "Slides the line on the face": "Linia alunecă pe față",
   "Moves the vertex of": "Mută vârful din",
   "Moves the edge of": "Mută muchia din",
+  "Moves the face of": "Mută fața din",
   "Folds": "Fețe pliate",
   "the other diagonal": "cealaltă diagonală",
   "Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc": "Clic unde ajunge, sau tastează o distanță · ↑ → ← țin o axă · Alt pliază pe cealaltă diagonală · Esc",

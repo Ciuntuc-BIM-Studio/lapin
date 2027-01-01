@@ -61,7 +61,9 @@ public sealed partial class StudioModule
 
     /// <summary>
     /// A pick of the command: a corner, an edge by its ends, or a line drafted across a face; a corner with <c>Line</c> is a point
-    /// of a line drafted on a face (a ridge's end), the lines meeting there imprinted and only that point moved (S4).
+    /// of a line drafted on a face (a ridge's end), the lines meeting there imprinted and only that point moved (S4). A face is given by
+    /// a point on it (<c>A</c>) and its outward normal (<c>B</c>): its boundary moves whole, as its edges picked together (the gizmo's
+    /// arrows on a face, decision 5314).
     /// </summary>
     sealed record SubPickArg(string Kind, Vec3 A, Vec3 B, Entity? Line);
 
@@ -82,11 +84,41 @@ public sealed partial class StudioModule
                 case "line":
                     o.Add(new("line", default, default, Drafts.Require(m, (string?)x["draftId"])));
                     break;
-                default: throw new CommandException($"„{(string?)x["kind"]}” is not a pick: vertex, edge or line.");
+                case "face":
+                    if (Features.P(x["point"]) is not { } fp || Features.P(x["normal"]) is not { } fn || fn.Length < 1e-9) throw new CommandException("A face pick needs a point on it and its normal.");
+                    o.Add(new("face", fp, fn.Normalized(), null));
+                    break;
+                default: throw new CommandException($"„{(string?)x["kind"]}” is not a pick: vertex, edge, line or face.");
             }
         if (o.Count == 0) throw new CommandException("Pick an edge, a vertex or a line across a face to move.");
         return o;
     }
+
+    /// <summary>The flat face of a body a face pick names: facing its normal, the point on it within its outline; -1 for none.</summary>
+    internal static int FaceOfPick(Solid s, Vec3 point, Vec3 normal)
+    {
+        var best = -1;
+        var bestCos = 0.999;
+        for (var fi = 0; fi < s.Faces.Length; fi++)
+        {
+            var c = Vec3.Dot(s.Faces[fi].Normal.Normalized(), normal);
+            if (c > bestCos && OnFaceOf(s, fi, point)) { best = fi; bestCos = c; }
+        }
+        return best;
+    }
+
+    /// <summary>A face's edges, its outline's and its holes', each once as a pair of corners.</summary>
+    internal static List<(int A, int B)> FaceEdges(Solid s, int fi)
+    {
+        var o = new List<(int, int)>();
+        foreach (var loop in s.Faces[fi].Holes.Prepend(s.Faces[fi].Outer))
+            for (var k = 0; k < loop.Length; k++) o.Add((loop[k], loop[(k + 1) % loop.Length]));
+        return o;
+    }
+
+    /// <summary>Why a face cannot be moved by its boundary, or null (a facet of a curved face is the chord rule's, decision 4432).</summary>
+    static string? FaceRefused(SubAdjacency adj, int fi) =>
+        adj.Curved(fi) ? "That face is a facet of a curved face, whose facets are the chord rule's: it is not moved alone; move the curved face's edges instead." : null;
 
     /// <summary>
     /// A line drafted on a face's plane, in the model: its points (an arc's and a circle's in chords by the one rule), the plane, and
@@ -145,7 +177,7 @@ public sealed partial class StudioModule
     /// </summary>
     static JsonNode? MoveSub(ICommandContext ctx, JsonObject a)
     {
-        // catalogue picks: a list of {kind: "vertex", point: [x, y, z], draftId?} (with draftId: a point of lines drawn on a face, a ridge's end) | {kind: "edge", a: [x, y, z], b: [x, y, z]} (a chord of a curved edge moves the whole curve) | {kind: "line", draftId} (a line or arc drawn across a face; a closed loop inside it rises as a plateau), in the model; several move together
+        // catalogue picks: a list of {kind: "vertex", point: [x, y, z], draftId?} (with draftId: a point of lines drawn on a face, a ridge's end) | {kind: "edge", a: [x, y, z], b: [x, y, z]} (a chord of a curved edge moves the whole curve) | {kind: "line", draftId} (a line or arc drawn across a face; a closed loop inside it rises as a plateau) | {kind: "face", point, normal} (a flat face: its outline and holes move whole, its neighbours following), in the model; several move together
         // catalogue by: [dx, dy, dz] (m), the move
         // catalogue fold: "auto" (default) or "other": the other diagonal for a face that cannot stay flat
         // catalogue route: "auto" (default: a step on a solid with a history, the stored body of a plain body solid), "step" or "body"; "sketch" comes later
@@ -231,9 +263,45 @@ public sealed partial class StudioModule
         var record = new JsonArray();
         var points = new List<Vec3>();
         var linePoints = new List<(Vec3 Model, Vec3 Here, Entity Line)>();
+        // A face stands for its edges, outline and holes (decision 5314), each edge or curve taken once however many picks name it.
+        var edgesTaken = new HashSet<(int, int)>();
+        var inCurves = new HashSet<int>();
+        void TakeEdge(int va, int vb, bool ofFace)
+        {
+            if (!edgesTaken.Add(va < vb ? (va, vb) : (vb, va))) return;
+            if (adj.Seam(va, vb)) throw new CommandException("That edge lies inside a curved face, between two of its facets: it is not moved alone.");
+            if (adj.CurveChain(va, vb) is var (chain, closed))
+            {
+                if (chain.All(inCurves.Contains)) return;
+                inCurves.UnionWith(chain);
+                points.AddRange(chain.Select(i => body.Vertices[i]));
+                record.Add((JsonNode)new JsonObject
+                {
+                    ["kind"] = "curve", ["points"] = new JsonArray([.. chain.Select(i => (JsonNode)Features.J(body.Vertices[i]))]), ["closed"] = closed,
+                    ["faces"] = Normals(adj.FlatBeside(chain, closed)),
+                });
+                return;
+            }
+            // A straight edge from a curve's end bends the curve when moved alone; a face's edge moves with its curve, whole.
+            if (!ofFace && (adj.OnCurve(va) || adj.OnCurve(vb))) throw new CommandException("That edge runs from a curved edge's end: moved alone it would bend the curve; pick the curved edge itself.");
+            points.Add(body.Vertices[va]);
+            points.Add(body.Vertices[vb]);
+            record.Add((JsonNode)new JsonObject
+            {
+                ["kind"] = "edge", ["a"] = Features.J(body.Vertices[va]), ["b"] = Features.J(body.Vertices[vb]),
+                ["faces"] = Normals(adj.EdgeFaces(va, vb).Select(f => body.Faces[f].Normal.Normalized())),
+            });
+        }
         foreach (var p in picks.Where(p => p.Kind != "line"))
         {
-            if (p.Kind == "vertex")
+            if (p.Kind == "face")
+            {
+                var fi = FaceOfPick(body, Pt(p.A), Dir(p.B).Normalized());
+                if (fi < 0) throw new CommandException($"There is no flat face of „{e.Name}” at {Fmt(p.A)}.");
+                if (FaceRefused(adj, fi) is { } why) throw new CommandException(why);
+                foreach (var (va, vb) in FaceEdges(body, fi)) TakeEdge(va, vb, true);
+            }
+            else if (p.Kind == "vertex")
             {
                 var v = adj.VertexAt(Pt(p.A), SubReach);
                 if (v < 0 && p.Line != null) { linePoints.Add((p.A, Pt(p.A), p.Line)); continue; }
@@ -246,25 +314,7 @@ public sealed partial class StudioModule
             {
                 int va = adj.VertexAt(Pt(p.A), SubReach), vb = adj.VertexAt(Pt(p.B), SubReach);
                 if (va < 0 || vb < 0 || va == vb || adj.EdgeFaces(va, vb).Count == 0) throw new CommandException($"There is no edge of „{e.Name}” from {Fmt(p.A)} to {Fmt(p.B)}.");
-                if (adj.Seam(va, vb)) throw new CommandException("That edge lies inside a curved face, between two of its facets: it is not moved alone.");
-                if (adj.CurveChain(va, vb) is var (chain, closed))
-                {
-                    points.AddRange(chain.Select(i => body.Vertices[i]));
-                    record.Add((JsonNode)new JsonObject
-                    {
-                        ["kind"] = "curve", ["points"] = new JsonArray([.. chain.Select(i => (JsonNode)Features.J(body.Vertices[i]))]), ["closed"] = closed,
-                        ["faces"] = Normals(adj.FlatBeside(chain, closed)),
-                    });
-                    continue;
-                }
-                if (adj.OnCurve(va) || adj.OnCurve(vb)) throw new CommandException("That edge runs from a curved edge's end: moved alone it would bend the curve; pick the curved edge itself.");
-                points.Add(body.Vertices[va]);
-                points.Add(body.Vertices[vb]);
-                record.Add((JsonNode)new JsonObject
-                {
-                    ["kind"] = "edge", ["a"] = Features.J(body.Vertices[va]), ["b"] = Features.J(body.Vertices[vb]),
-                    ["faces"] = Normals(adj.EdgeFaces(va, vb).Select(f => body.Faces[f].Normal.Normalized())),
-                });
+                TakeEdge(va, vb, false);
             }
         }
         var imprint = new JsonArray();
@@ -355,6 +405,8 @@ public sealed partial class StudioModule
         else
         {
             step = new JsonObject { ["op"] = "moveSub", ["picks"] = record, ["by"] = Features.J(move) };
+            // Only faces picked: the step says so ("Move face"), its picks its faces' edges.
+            if (picks.All(p => p.Kind == "face")) step["of"] = picks.Count == 1 ? "face" : "faces";
             if (imprint.Count > 0) step["imprint"] = imprint;
             if (fold == SubMove.Fold.Other) step["fold"] = "other";
             before = body;
@@ -421,7 +473,7 @@ public sealed partial class StudioModule
     /// </summary>
     static JsonNode? SubStar(IQueryContext q, JsonObject a)
     {
-        // catalogue picks: a list of {kind: "vertex", point} | {kind: "edge", a, b} | {kind: "line", draftId}, in the model
+        // catalogue picks: a list of {kind: "vertex", point} | {kind: "edge", a, b} | {kind: "line", draftId} | {kind: "face", point, normal}, in the model
         // catalogue returns: {id, vertices: [[x, y, z]], faces: [{outline, holes, normal, curved, side}], planes: [{point, normal, side}], refused?}
         var m = q.Model;
         var e = m.Get((string?)a["id"] ?? "") ?? throw new CommandException("Which solid: give its id.");
@@ -432,12 +484,25 @@ public sealed partial class StudioModule
         foreach (var p in picks)
         {
             if (p.Kind == "line") points.AddRange(LineInModel(m, p.Line!).Points);
+            else if (p.Kind == "face") continue;
             else { points.Add(p.A); if (p.Kind == "edge") points.Add(p.B); }
         }
+        var near = points.Count > 0 ? points[0] : picks[0].A;
         // The solid the first pick lies on; its corners at the picks, the faces touching them (a line's: the face it lies on and
         // those its ends lie on the edges of).
-        var solid = solids.OrderBy(s => s.Vertices.Length == 0 ? double.MaxValue : s.Vertices.Min(v => Vec3.DistanceSquared(v, points[0]))).First();
+        var solid = picks[0].Kind == "face"
+            ? solids.FirstOrDefault(s => FaceOfPick(s, picks[0].A, picks[0].B) >= 0) ?? solids[0]
+            : solids.OrderBy(s => s.Vertices.Length == 0 ? double.MaxValue : s.Vertices.Min(v => Vec3.DistanceSquared(v, near))).First();
         var adj = SubAdjacency.Of(solid);
+        // A face stands for its boundary's corners (decision 5314); a facet of a curved face is refused in the kernel's words.
+        foreach (var p in picks.Where(p => p.Kind == "face"))
+        {
+            var fi = FaceOfPick(solid, p.A, p.B);
+            if (fi < 0) return new JsonObject { ["id"] = e.Id, ["vertices"] = new JsonArray(), ["faces"] = new JsonArray(), ["planes"] = new JsonArray(), ["refused"] = MoveSubRefused(e) ?? $"There is no flat face of „{e.Name}” at {Fmt(p.A)}." };
+            if (FaceRefused(adj, fi) is { } why) return new JsonObject { ["id"] = e.Id, ["vertices"] = new JsonArray(), ["faces"] = new JsonArray(), ["planes"] = new JsonArray(), ["refused"] = MoveSubRefused(e) ?? why };
+            foreach (var loop in solid.Faces[fi].Holes.Prepend(solid.Faces[fi].Outer))
+                points.AddRange(loop.Select(i => solid.Vertices[i]).Where(q => !points.Any(x => (x - q).Length < 1e-9)));
+        }
         // A chord of a curved edge stands for the whole curve (S4): its corners all move.
         foreach (var p in picks.Where(p => p.Kind == "edge"))
             if (adj.VertexAt(p.A, SubReach) is var va and >= 0 && adj.VertexAt(p.B, SubReach) is var vb and >= 0 && adj.CurveChain(va, vb) is var (chain, _))
@@ -694,7 +759,8 @@ internal static class SubSteps
         var lines = imprint.Count(l => l["move"] is not JsonArray);
         var kinds = new[] { vertices, edges, curves, lines }.Count(n => n > 0);
         var total = vertices + edges + curves + lines;
-        var what = kinds > 1 ? $"{total} picks"
+        var what = (string?)f["of"] is "face" ? "face" : (string?)f["of"] is "faces" ? "faces"
+            : kinds > 1 ? $"{total} picks"
             : vertices > 0 ? vertices == 1 ? "vertex" : $"{vertices} vertices"
             : edges > 0 ? edges == 1 ? "edge" : $"{edges} edges"
             : curves > 0 ? curves == 1 ? "curved edge" : $"{curves} curved edges"

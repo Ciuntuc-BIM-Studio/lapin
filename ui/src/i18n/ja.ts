@@ -553,6 +553,7 @@ export const JA: Record<string, string> = {
   "Slides the line on the face": "面上で線をスライドします",
   "Moves the vertex of": "頂点を移動します：",
   "Moves the edge of": "エッジを移動します：",
+  "Moves the face of": "面を移動します：",
   "Folds": "折れ",
   "the other diagonal": "もう一方の対角線",
   "Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc": "移動先をクリックするか、距離を入力 · ↑ → ← で軸を固定 · Alt で逆向きに折る · Esc",

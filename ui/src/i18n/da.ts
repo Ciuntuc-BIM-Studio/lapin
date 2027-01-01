@@ -542,6 +542,7 @@ export const DA: Record<string, string> = {
   "Slides the line on the face": "Glider linjen på fladen",
   "Moves the vertex of": "Flytter hjørnepunktet på",
   "Moves the edge of": "Flytter kanten på",
+  "Moves the face of": "Flytter fladen på",
   "Folds": "Knæk",
   "the other diagonal": "den anden diagonal",
   "Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc": "Klik, hvor det skal hen, eller skriv en afstand · ↑ → ← låser en akse · Alt knækker den anden vej · Esc",

@@ -1,9 +1,11 @@
 /**
- * The gizmo on a sub-selection (docs/plan-studio-move-edges.md S4): with View → Gizmo on and edges, corners or lines of a Studio
- * solid picked (one, or several with Shift-click), the red, green and blue arrows stand at their middle; a drag on an arrow moves
- * them along that axis, the faces round them following as with Move (the same preview, snaps, typed distance, Alt and refusals,
- * SubMove3D.tsx), and letting go makes the move, ONE `studio.moveSub`. A click on an arrow without dragging starts the same move
- * held on that axis: type a distance and Enter, or click where it goes.
+ * The gizmo on a sub-selection (docs/plan-studio-move-edges.md S4): with View → Gizmo on and edges, corners, lines or faces of a
+ * Studio solid picked (one, or several with Shift-click), the red, green and blue arrows stand at their middle; a drag on an arrow
+ * moves them along that axis only, the faces round them following as with Move (the same preview, typed distance, Alt and
+ * refusals, SubMove3D.tsx), and letting go makes the move, ONE `studio.moveSub`. A click on an arrow (the pointer wobbling less than
+ * DRAG_PX) starts the same move held on that axis: type a distance and Enter, and it goes that far the arrow's way (a negative value
+ * the other way), or click where it goes. A face moves whole, its neighbours following: along its normal it is pushed or pulled
+ * (decision 5314).
  */
 
 import { useRef } from 'react';
@@ -14,7 +16,7 @@ import { t } from '../../i18n';
 import { useCameraWhile, poseKey, type Vec3 } from '../../viewport/camera';
 import { projector, rayAt, type ViewRefs } from '../../viewport/scene3d';
 import { AXIS_COLOR, gizmoShown } from '../../viewport/gizmoModel';
-import { allPicked, movable, useSubPick } from '../../viewport/subPick';
+import { allPicked, arrowMovable, useSubPick } from '../../viewport/subPick';
 import type { Axis3 } from '../../viewport/snap3d';
 import { beginSubMove, picksOf, refusedOf, useSubMove } from './subMoveStore';
 import { subPivot } from './subMove';
@@ -48,7 +50,7 @@ export function SubGizmo3D({ camera, canvas, scene }: Overlay3DProps) {
   const { picked, also } = useSubPick();
   const moving = useSubMove((s) => !!s.job);
   const picks = allPicked({ picked, also });
-  const usable = picks.length > 0 && picks.every(movable);
+  const usable = picks.length > 0 && picks.every(arrowMovable);
   const shown = on && view === '3d' && !tool && !moving && usable;
   useCameraWhile(shown);
   const refs: ViewRefs = { camera, canvas, scene: scene ?? { current: null } };
@@ -74,7 +76,7 @@ export function SubGizmo3D({ camera, canvas, scene }: Overlay3DProps) {
     e.stopPropagation(); e.preventDefault();
     const ray = rayAt(refsRef.current, e.clientX, e.clientY);
     const base = onAxis(pivot, dir, ray ? { origin: ray.origin, dir: ray.dir } : null);
-    void beginSubMove(picks, { lock: { axis }, base, drag: true });
+    void beginSubMove(picks, { lock: { axis }, base, drag: true, press: { x: e.clientX, y: e.clientY } });
   };
 
   return (

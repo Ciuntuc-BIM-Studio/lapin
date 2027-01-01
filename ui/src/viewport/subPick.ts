@@ -122,6 +122,12 @@ export function wanted(f: SubFilter, ctrlHeld: boolean): { faces: boolean; edges
 /** Whether a pick is moved by Move (an edge, a corner, a line across a face), its faces following. */
 export const movable = (p: SubPick | null): p is Extract<SubPick, { kind: 'edge' | 'vertex' | 'line' }> => !!p && (p.kind === 'edge' || p.kind === 'vertex' || p.kind === 'line');
 
+/**
+ * Whether the gizmo's arrows move a pick (decision 5314): what Move moves, and a flat face of a solid too, its outline moved whole
+ * with its neighbours following (a region drawn on a view is not a solid's face).
+ */
+export const arrowMovable = (p: SubPick | null): p is Extract<SubPick, { kind: 'edge' | 'vertex' | 'line' | 'face' }> => movable(p) || (!!p && p.kind === 'face' && !p.region);
+
 /** How far (m) from the point an edge is taken: a few pixels on the screen, from how many pixels a metre is there. */
 export const edgeReach = (pxPerMetre: number, px = 8): number => (pxPerMetre > 1e-9 ? px / pxPerMetre : 0.05);
 

@@ -542,6 +542,7 @@ export const ZH: Record<string, string> = {
   "Slides the line on the face": "在面上滑动这条线",
   "Moves the vertex of": "移动顶点，所属实体：",
   "Moves the edge of": "移动边，所属实体：",
+  "Moves the face of": "移动面，所属实体：",
   "Folds": "折叠",
   "the other diagonal": "另一条对角线",
   "Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc": "点击目标位置，或输入距离 · ↑ → ← 锁定一个轴 · Alt 向另一侧折叠 · Esc",

@@ -23,7 +23,7 @@ import { insideView, projector, rayAt, snapAt, type ViewRefs } from '../../viewp
 import { arrowLock3, SNAP_REACH_PX, type Snapped3 } from '../../viewport/snap3d';
 import { dragBy, dragTarget, redoneBy } from '../../viewport/subDrag';
 import { keptFlat, lineMoves, planeSnap, planeUnderCursor, previewMove, type V3 } from './subMove';
-import { checkSubMove, commitSubMove, dropAfter, refusalShown, endSubMove, redoSubMoveAs, useSubMove } from './subMoveStore';
+import { checkSubMove, commitSubMove, dropAfter, pastClick, refusalShown, endSubMove, redoSubMoveAs, useSubMove, type SubMoveJob } from './subMoveStore';
 import { Docked } from '../../shell/OverlayDock';
 
 /** How long the pointer rests before the engine is asked whether the move would cross the body (§7). */
@@ -32,6 +32,15 @@ const DRY_RUN_MS = 150;
 const WEAK = new Set(['On face', 'On level']);
 
 const toV = (p: Vec3): V3 => [p.x, p.y, p.z];
+
+/**
+ * A move begun by a click on the gizmo's arrow (not a drag, decision 5314): a single distance typed goes along the arrow (its axis'
+ * positive way; a negative value the other way), not toward wherever the pointer drifted on the axis. A drag's typed distance keeps
+ * Move's rule, along the drag.
+ */
+export function typedOnArrow<J extends Pick<SubMoveJob, 'arrow' | 'lock' | 'text' | 'at' | 'base'>>(j: J): J {
+  return j.arrow && !j.arrow.dragged && j.lock && j.text.trim() && !/[,;]/.test(j.text) ? { ...j, at: null } : j;
+}
 const ofV = (p: V3): Vec3 => ({ x: p[0], y: p[1], z: p[2] });
 
 export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps) {
@@ -61,7 +70,7 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
 
   const targetOf = (): Vec3 | null => {
     const j = useSubMove.getState().job;
-    return j ? dragTarget(j, (x) => parseLength(x)) : null;
+    return j ? dragTarget(typedOnArrow(j), (x) => parseLength(x)) : null;
   };
   const byOf = (): V3 => { const j = useSubMove.getState().job, to = targetOf(); return j && to ? toV(dragBy(j.base, to)) : [0, 0, 0]; };
   const finishing = useRef(false);
@@ -152,7 +161,12 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
     };
     const queue = (e: { clientX: number; clientY: number }) => { last = { x: e.clientX, y: e.clientY }; if (!frame) frame = requestAnimationFrame(follow); };
     const onUi = (e: Event) => !!(e.target as Element | null)?.closest?.('.sketch-bar, .mode-chip, input, button, select, textarea');
-    const onMove = (e: PointerEvent) => { if (insideView(canvas.current, e.clientX, e.clientY)) queue(e); };
+    const onMove = (e: PointerEvent) => {
+      // The gizmo's arrow held down: a drag once the pointer leaves the click's wobble (decision 5314).
+      const j = useSubMove.getState().job;
+      if (j?.drag && j.arrow && !j.arrow.dragged && (e.buttons & 1) && pastClick(j.arrow, e.clientX, e.clientY)) useSubMove.setState({ job: { ...j, arrow: { ...j.arrow, dragged: true } } });
+      if (insideView(canvas.current, e.clientX, e.clientY)) queue(e);
+    };
     const onDown = (e: PointerEvent) => {
       if (e.button !== 0 || !insideView(canvas.current, e.clientX, e.clientY) || onUi(e)) return;
       e.stopPropagation(); e.preventDefault();
@@ -168,8 +182,11 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
       if (!j?.drag || e.button !== 0) return;
       e.stopPropagation();
       queue(e);
-      if (moves(ofV(byOf()))) void finishRef.current();
-      else useSubMove.setState({ job: { ...j, drag: false } });
+      // Let go within the click's wobble of where the arrow was pressed: a click, the move held on the axis for a typed distance
+      // (a pixel or two of the hand no longer makes a move of a few millimetres at once, decision 5314).
+      const dragged = j.arrow ? j.arrow.dragged || pastClick(j.arrow, e.clientX, e.clientY) : true;
+      if (dragged && moves(ofV(byOf()))) void finishRef.current();
+      else useSubMove.setState({ job: { ...j, drag: false, ...(j.arrow ? { arrow: { ...j.arrow, dragged: false } } : {}) } });
     };
     const onKey = (e: KeyboardEvent) => {
       const j = useSubMove.getState().job;
@@ -240,7 +257,7 @@ export function SubMove3D({ camera, canvas, scene, invalidate }: Overlay3DProps)
   const baseAt = project(job.base);
   const len = Math.hypot(...by);
   const what = slides ? <span>Slides the line on the face</span>
-    : <><span>{job.kind === 'vertex' ? 'Moves the vertex of' : job.kind === 'several' ? 'Moves what is picked of' : job.loops.length ? 'Raises the loop of' : 'Moves the edge of'}</span> <span data-no-i18n>{job.name}</span>{job.kind === 'several' ? <> · <span data-no-i18n>{t('{n} picks').replace('{n}', String(job.picks.length))}</span></> : null}</>;
+    : <><span>{job.kind === 'vertex' ? 'Moves the vertex of' : job.kind === 'face' ? 'Moves the face of' : job.kind === 'several' ? 'Moves what is picked of' : job.loops.length ? 'Raises the loop of' : 'Moves the edge of'}</span> <span data-no-i18n>{job.name}</span>{job.kind === 'several' ? <> · <span data-no-i18n>{t('{n} picks').replace('{n}', String(job.picks.length))}</span></> : null}</>;
   return (
     <>
       <svg className="grip-overlay submove-overlay" data-submove="preview" style={{ pointerEvents: 'none' }}>

@@ -552,6 +552,7 @@ export const LT: Record<string, string> = {
   "Slides the line on the face": "Slenka liniją paviršiumi",
   "Moves the vertex of": "Perkelia viršūnę kūno",
   "Moves the edge of": "Perkelia briauną kūno",
+  "Moves the face of": "Perkelia paviršių kūno",
   "Folds": "Lenkimai",
   "the other diagonal": "kita įstrižainė",
   "Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc": "Spustelėkite, kur jis eina, arba įveskite atstumą · ↑ → ← fiksuoja ašį · Alt lenkia kita kryptimi · Esc",

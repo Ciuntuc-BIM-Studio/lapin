@@ -540,6 +540,7 @@ export const EL: Record<string, string> = {
   "Slides the line on the face": "Σύρει τη γραμμή πάνω στην όψη",
   "Moves the vertex of": "Μετακινεί την κορυφή του",
   "Moves the edge of": "Μετακινεί την ακμή του",
+  "Moves the face of": "Μετακινεί την όψη του",
   "Folds": "Διπλώσεις",
   "the other diagonal": "η άλλη διαγώνιος",
   "Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc": "Κάντε κλικ εκεί που πηγαίνει, ή πληκτρολογήστε μια απόσταση · ↑ → ← κρατούν έναν άξονα · Alt διπλώνει προς την άλλη πλευρά · Esc",

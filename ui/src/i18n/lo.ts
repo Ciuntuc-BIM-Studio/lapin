@@ -542,6 +542,7 @@ export const LO: Record<string, string> = {
   "Slides the line on the face": "ເລື່ອນເສັ້ນເທິງໜ້າ",
   "Moves the vertex of": "ຍ້າຍຈຸດຍອດຂອງ",
   "Moves the edge of": "ຍ້າຍຂອບຂອງ",
+  "Moves the face of": "ຍ້າຍໜ້າຂອງ",
   "Folds": "ຮອຍພັບ",
   "the other diagonal": "ເສັ້ນຂວາງອີກເສັ້ນ",
   "Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc": "ກົດບ່ອນທີ່ມັນຈະໄປ, ຫຼືພິມໄລຍະ · ↑ → ← ລັອກແກນ · Alt ພັບອີກດ້ານ · Esc",

@@ -542,6 +542,7 @@ export const ES: Record<string, string> = {
   "Slides the line on the face": "Desliza la línea por la cara",
   "Moves the vertex of": "Mueve el vértice de",
   "Moves the edge of": "Mueve la arista de",
+  "Moves the face of": "Mueve la cara de",
   "Folds": "Pliegues",
   "the other diagonal": "la otra diagonal",
   "Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc": "Haga clic donde va, o escriba una distancia · ↑ → ← fijan un eje · Alt pliega al otro lado · Esc",

@@ -451,7 +451,9 @@ export function lineMoves(normal: number[], by: V3): 'slide' | 'edge' {
 }
 
 /** The picks `studio.moveSub` and `studio.subStar` take, from what the 3D view picked. */
-export type MovePick = { kind: 'vertex'; point: number[]; draftId?: string } | { kind: 'edge'; a: number[]; b: number[] } | { kind: 'line'; draftId: string };
+export type MovePick = { kind: 'vertex'; point: number[]; draftId?: string } | { kind: 'edge'; a: number[]; b: number[] } | { kind: 'line'; draftId: string }
+  /** A flat face by a point on it and its normal: its outline and holes move whole (decision 5314). */
+  | { kind: 'face'; point: number[]; normal: number[] };
 
 /** The engine's words for a fold: auto (default) or the other diagonal. */
 export const foldArg = (fold: Fold): Record<string, unknown> => (fold === 'other' ? { fold: 'other' } : {});

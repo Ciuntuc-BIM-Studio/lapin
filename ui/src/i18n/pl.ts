@@ -542,6 +542,7 @@ export const PL: Record<string, string> = {
   "Slides the line on the face": "Przesuwa linię po powierzchni",
   "Moves the vertex of": "Przesuwa wierzchołek bryły",
   "Moves the edge of": "Przesuwa krawędź bryły",
+  "Moves the face of": "Przesuwa ścianę bryły",
   "Folds": "Załamania",
   "the other diagonal": "druga przekątna",
   "Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc": "Kliknij, gdzie ma trafić, lub wpisz odległość · ↑ → ← blokują oś · Alt załamuje w drugą stronę · Esc",

@@ -558,6 +558,7 @@ export const HE: Record<string, string> = {
   "Slides the line on the face": "מחליק את הקו על הפאה",
   "Moves the vertex of": "מזיז את הקודקוד של",
   "Moves the edge of": "מזיז את הקצה של",
+  "Moves the face of": "מזיז את הפאה של",
   "Folds": "קיפולים",
   "the other diagonal": "האלכסון השני",
   "Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc": "לחץ היכן שהוא הולך, או הקלד מרחק · ↑ → ← נועלים ציר · Alt מקפל לצד השני · Esc",

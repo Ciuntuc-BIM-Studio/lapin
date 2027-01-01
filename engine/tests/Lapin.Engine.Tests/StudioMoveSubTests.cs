@@ -600,4 +600,87 @@ public class StudioMoveSubTests
         Assert.Null(f.Session.Geometry(cyl)!.Diagnostics);
         Assert.Equal(11.3, Body(f, cyl).Vertices.Where(v => v.Z > 1.2).Max(v => v.X), 6);
     }
+
+    static JsonObject Face(double px, double py, double pz, double nx, double ny, double nz) => new() { ["kind"] = "face", ["point"] = J3(px, py, pz), ["normal"] = J3(nx, ny, nz) };
+
+    /// <summary>
+    /// A face picked and moved by the gizmo's arrow (decision 5314): its outline moves whole, its neighbours following. Along its normal
+    /// the top is pushed up (a push/pull); along X the top slides, the ends lean and stay flat; one step ("Move face"), one undo step,
+    /// found again when the depth changes, and the star gives the face's four corners.
+    /// </summary>
+    [Fact]
+    public void A_face_moved_along_its_normal_is_pushed_and_across_it_slides_the_neighbours_leaning()
+    {
+        var (f, box, _) = Box();
+        var star = (JsonObject)f.Session.Query("studio.subStar", new JsonObject { ["id"] = box, ["picks"] = new JsonArray(Face(1, 0.5, 1, 0, 0, 1)) })!;
+        Assert.Null(star["refused"]);
+        Assert.Equal(4, star["vertices"]!.AsArray().Count);
+        Assert.All(star["vertices"]!.AsArray(), v => Assert.Equal(1, (double)v![2]!, 9));
+        // The top and its four sides.
+        Assert.Equal(5, star["faces"]!.AsArray().Count);
+
+        var r = f.Run("studio.moveSub", Move(box, Face(1, 0.5, 1, 0, 0, 1), 0, 0, 0.5))!;
+        Assert.Equal("step", (string)r["route"]!);
+        Assert.Equal(0, (int)r["folded"]!);
+        Assert.Equal(3, Vol(f, box), 9);
+        var s = Body(f, box);
+        Sound(s);
+        Assert.Equal(6, s.Faces.Length);
+        Assert.Equal(1.5, s.Vertices.Max(v => v.Z), 9);
+        var step = Assert.Single(Steps(f, box))!.AsObject();
+        Assert.Equal("Move face 0.50 m ↑", Features.Label(step));
+        f.Session.Undo();
+        Assert.Equal(2, Vol(f, box), 9);
+        Assert.Empty(Steps(f, box));
+
+        // Across its normal: the top slides 0.5 m along X, the ends lean, the volume unchanged (a parallelepiped).
+        f.Run("studio.moveSub", Move(box, Face(1, 0.5, 1, 0, 0, 1), 0.5, 0, 0));
+        s = Body(f, box);
+        Sound(s);
+        Assert.Equal(6, s.Faces.Length);
+        Assert.Equal(2, Vol(f, box), 9);
+        Assert.Equal(2.5, s.Vertices.Where(v => v.Z > 0.5).Max(v => v.X), 9);
+        Assert.Equal(2, s.Vertices.Where(v => v.Z < 0.5).Max(v => v.X), 9);
+        // Found again when the box is taller: the top still slid.
+        f.Run("element.update", new JsonObject { ["id"] = box, ["attrs"] = new JsonObject { ["depth"] = 1.5 } });
+        Assert.Null(f.Session.Geometry(box)!.Diagnostics);
+        Assert.Equal(2.5, Body(f, box).Vertices.Where(v => v.Z > 1.2).Max(v => v.X), 9);
+    }
+
+    [Fact]
+    public void A_side_face_moved_out_and_a_cylinders_top_moved_whole_and_a_curved_facet_refused()
+    {
+        var (f, box, _) = Box();
+        // The east end (x = 2) pushed 0.5 m east: the box 2.5 m long.
+        f.Run("studio.moveSub", Move(box, Face(2, 0.5, 0.5, 1, 0, 0), 0.5, 0, 0));
+        Assert.Equal(2.5, Vol(f, box), 9);
+        Sound(Body(f, box));
+
+        var plan = Id(f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey }));
+        var circle = (string)f.Run("drafting.draw", new JsonObject { ["viewId"] = plan, ["shape"] = new JsonObject { ["type"] = "circle", ["c"] = J(10, 0), ["r"] = 1 } })!["ids"]![0]!;
+        var cyl = Id(f.Run("studio.extrude", new JsonObject { ["profileId"] = circle, ["depth"] = 1 }));
+        var before = Body(f, cyl);
+        var rim = before.Vertices.Count(v => v.Z > 0.5);
+        // A facet of the side is the chord rule's: refused, in the kernel's words, by the star and by the command.
+        var facet = before.Faces.First(x => Math.Abs(x.Normal.Normalized().Z) < 0.1);
+        var c = facet.Outer.Aggregate(Vec3.Zero, (acc, i) => acc + before.Vertices[i]) * (1.0 / facet.Outer.Length);
+        var n = facet.Normal.Normalized();
+        var side = (JsonObject)f.Session.Query("studio.subStar", new JsonObject { ["id"] = cyl, ["picks"] = new JsonArray(Face(c.X, c.Y, c.Z, n.X, n.Y, n.Z)) })!;
+        Assert.Contains("curved face", (string)side["refused"]!);
+        var ex = Assert.ThrowsAny<Exception>(() => f.Run("studio.moveSub", Move(cyl, Face(c.X, c.Y, c.Z, n.X, n.Y, n.Z), n.X * 0.1, n.Y * 0.1, 0)));
+        Assert.Contains("curved face", ex.Message);
+
+        var star = (JsonObject)f.Session.Query("studio.subStar", new JsonObject { ["id"] = cyl, ["picks"] = new JsonArray(Face(10, 0, 1, 0, 0, 1)) })!;
+        Assert.Null(star["refused"]);
+        Assert.Equal(rim, star["vertices"]!.AsArray().Count);
+        // The top moved 0.3 m east: an oblique cylinder, its rim one curve in the step.
+        f.Run("studio.moveSub", Move(cyl, Face(10, 0, 1, 0, 0, 1), 0.3, 0, 0));
+        var s = Body(f, cyl);
+        Sound(s);
+        Assert.Equal(Measure.Volume(before), Vol(f, cyl), 9);
+        Assert.Equal(11.3, s.Vertices.Where(v => v.Z > 0.5).Max(v => v.X), 6);
+        var step = Assert.Single(Steps(f, cyl))!.AsObject();
+        Assert.Equal("curve", (string)Assert.Single(step["picks"]!.AsArray())!["kind"]!);
+        Assert.Equal("Move face 0.30 m", Features.Label(step));
+    }
 }

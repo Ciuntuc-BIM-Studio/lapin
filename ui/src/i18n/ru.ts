@@ -544,6 +544,7 @@ export const RU: Record<string, string> = {
   "Slides the line on the face": "Сдвигает линию по грани",
   "Moves the vertex of": "Перемещает вершину тела",
   "Moves the edge of": "Перемещает ребро тела",
+  "Moves the face of": "Перемещает грань тела",
   "Folds": "Сгибы",
   "the other diagonal": "другая диагональ",
   "Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc": "Щёлкните, куда он переместится, или введите расстояние · ↑ → ← фиксируют ось · Alt сгибает в другую сторону · Esc",

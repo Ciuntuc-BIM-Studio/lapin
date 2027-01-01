@@ -25886,9 +25886,49 @@ export const scenes = [
       t.expect(await page.locator('[data-subpick=shapes] [data-subpick-curve=whole]').count() === 1, 'a chord of the rim lights the whole curved edge');
       await page.mouse.move(5, 5);
       await page.locator('[data-subpick=close]').click();
+
+      // A face moved by the gizmo (decision 5314): a block's top picked with Faces on, a click on its red arrow (the hand wobbling a
+      // pixel or two), 1 m typed and Enter: the top slides 1 m east, the sides beside it leaning, still flat; one step of the block.
+      const slab = (await t.cmd('studio.extrude', { profileId: await draw(plan, rect(19, 0, 22, 3)), depth: 2 })).id;
+      await t.wait(800);
+      await look({ x: 20.5, y: 1.5, z: 1.2 }, -Math.PI / 2 + 0.6, -0.5, 12);
+      await t.tool('studio.selectFilter');
+      await t.wait(400);
+      for (const [mode, on] of [['faces', true], ['edges', false], ['vertices', false]]) {
+        const btn = page.locator(`[data-subpick=filter] [data-mode=${mode}]`);
+        if (((await btn.getAttribute('aria-pressed')) === 'true') !== on) await btn.click();
+      }
+      const top = await hover({ x: 20.2, y: 1.6, z: 2 });
+      await page.mouse.click(top.x, top.y);
+      await t.wait(600);
+      t.expect(await page.locator('[data-subpick=picked]').count() === 1, 'the block\'s top is picked');
+      await page.mouse.move(5, 5);
       await page.evaluate(async () => (await import('/src/app/display.ts')).setDisplay({ gizmoMode: 'studio' }));
+      await t.wait(600);
+      t.expect(await page.locator('[data-subgizmo=arrows]').count() === 1, 'the gizmo stands on the face');
+      const red = await page.locator('[data-subgizmo=move-x-tip]').boundingBox();
+      t.expect(!!red, 'the gizmo has its red arrow');
+      await page.mouse.move(red.x + red.width / 2, red.y + red.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(red.x + red.width / 2 + 1, red.y + red.height / 2 + 2);
+      await page.mouse.up();
+      await t.wait(600);
+      t.expect(await page.locator('[data-submove=chip]').count() === 1, 'a click on the arrow holds the move on its axis');
+      await page.keyboard.type(await length(1));
+      await t.wait(800);
+      t.expect(await page.locator('[data-submove=preview] .submove-face').count() >= 5, 'the top and the sides beside it follow live');
+      await t.shot('studio-move-face', { of: '[data-testid=view3d]', pad: 0 });
+      await t.keys('Enter');
+      await t.wait(1500);
+      const slid = (await t.nodes()).find((n) => n.id === slab);
+      const step = slid?.props.features?.[0];
+      t.expect(slid?.props.features?.length === 1 && step.op === 'moveSub' && step.of === 'face' && Math.abs(step.by[0] - 1) < 1e-6 && Math.abs(step.by[1]) < 1e-9 && Math.abs(step.by[2]) < 1e-9,
+        `the top slid exactly 1 m along red, one step (${JSON.stringify(step?.by)})`);
+      await page.mouse.move(5, 5);
+      await page.locator('[data-subpick=close]').click();
       void cyl;
     },
+
   },
   {
     // ↑ or Z off the level (in-app report #359): after a rectangle's first corner on the level, ↑ stands the plane up there, so the

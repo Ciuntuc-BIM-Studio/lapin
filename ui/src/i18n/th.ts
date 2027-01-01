@@ -542,6 +542,7 @@ export const TH: Record<string, string> = {
   "Slides the line on the face": "เลื่อนเส้นบนผิว",
   "Moves the vertex of": "ย้ายจุดยอดของ",
   "Moves the edge of": "ย้ายขอบของ",
+  "Moves the face of": "ย้ายหน้าของ",
   "Folds": "รอยพับ",
   "the other diagonal": "เส้นทแยงมุมอีกเส้น",
   "Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc": "คลิกที่ตำแหน่งที่จะไป หรือพิมพ์ระยะ · ↑ → ← ล็อกแกน · Alt พับอีกด้าน · Esc",

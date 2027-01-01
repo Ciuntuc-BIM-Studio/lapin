@@ -542,6 +542,7 @@ export const PT_PT: Record<string, string> = {
   "Slides the line on the face": "Desliza a linha pela face",
   "Moves the vertex of": "Move o vértice de",
   "Moves the edge of": "Move a aresta de",
+  "Moves the face of": "Move a face de",
   "Folds": "Dobras",
   "the other diagonal": "a outra diagonal",
   "Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc": "Clique onde ele vai, ou escreva uma distância · ↑ → ← fixam um eixo · Alt dobra para o outro lado · Esc",

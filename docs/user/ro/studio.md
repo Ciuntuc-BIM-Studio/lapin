@@ -241,7 +241,11 @@ Alege o muchie, un colț sau o linie trasă de-a curmezișul unei fețe a unui s
 
 **O muchie curbă întreagă.** Marginea unui cilindru, sau muchia lăsată de un arc tras de-a curmezișul unei fețe, se alege întreagă: se luminează pe toată lungimea și se mută dintr-o bucată, toate punctele ei cu același vector, așa că bucățile ei rămân ale aceleiași curbe. Cercul de sus al unui cilindru mutat lateral face un cilindru oblic, cu laturile tot plane.
 
-**Gizmo-ul.** Pe o muchie sau un colț ales, dacă **View → Gizmo** nu e oprit, săgețile roșie, verde și albastră stau la mijlocul a ce e ales. Trage o săgeată ca să muți de-a lungul acelei axe, cu aceeași previzualizare, aceleași agățări și aceleași refuzuri ca la **Mută**; când eliberezi butonul, mutarea se face. Un clic pe o săgeată fără tragere pornește mutarea ținută pe acea axă: tastează o distanță și <kbd>Enter</kbd>.
+**Gizmo-ul.** Pe o muchie, un colț, o linie peste o față sau o față aleasă, dacă **View → Gizmo** nu e oprit, săgețile roșie, verde și albastră stau la mijlocul a ce e ales. Trage o săgeată ca să muți doar de-a lungul acelei axe, cu aceeași previzualizare și aceleași refuzuri ca la **Mută**, distanța scrisă lângă cursor; o distanță tastată în timpul tragerii spune cât de departe; când eliberezi butonul, mutarea se face. Un clic pe o săgeată (o mică tremurătură a mâinii tot clic rămâne) pornește mutarea ținută pe acea axă: tastează o distanță și <kbd>Enter</kbd>, iar mutarea se face exact atât în sensul săgeții, sau în sens invers pentru o distanță negativă. Fiecare mutare e un singur pas de anulare.
+
+**O față mutată.** O față aleasă (**Fețe** în filtru) se mută întreagă cu săgețile gizmo-ului, vecinele urmând-o ca la o muchie: pe direcția ei e împinsă în afară sau înăuntru (săgeata albastră pe fața de sus a unei cutii ridică fața), de-a curmezișul ei fața alunecă, iar laturile de lângă ea se înclină, rămânând plane. O față a unei suprafețe curbe (o fațetă a laturii unui cilindru) nu se mută singură. **Împinge/Trage** și **Mută** de pe etichetă rămân ca înainte.
+
+![Fața de sus a unui bloc aleasă și mutată 1 m pe săgeata roșie: fața a alunecat, laturile de lângă ea s-au înclinat](shots/studio-move-face.webp)
 
 ![Un colț al unui bloc tras în sus și în afară pe fața lui laterală cu agățarea În planul: acea față luminată și păstrată plană, fața de sus și cea pe care o părăsește, pliate](shots/studio-move-vertex.webp)
 

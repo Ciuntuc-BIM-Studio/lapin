@@ -542,6 +542,7 @@ export const IT: Record<string, string> = {
   "Slides the line on the face": "Fa scorrere la linea sulla faccia",
   "Moves the vertex of": "Sposta il vertice di",
   "Moves the edge of": "Sposta lo spigolo di",
+  "Moves the face of": "Sposta la faccia di",
   "Folds": "Piegature",
   "the other diagonal": "l'altra diagonale",
   "Click where it goes, or type a distance · ↑ → ← hold an axis · Alt folds the other way · Esc": "Fate clic dove va, o digitate una distanza · ↑ → ← bloccano un asse · Alt piega nell'altro verso · Esc",

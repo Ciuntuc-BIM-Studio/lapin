@@ -11,7 +11,7 @@ import { execute, previewCommand, query, redo, undo, undoWorked, useSession } fr
 import { notify, useUi } from '../../app/store';
 import type { Vec3 } from '../../viewport/camera';
 import type { Lock3, Snapped3 } from '../../viewport/snap3d';
-import { allPicked, movable, subMoveHook, useSubPick, type SubPick } from '../../viewport/subPick';
+import { allPicked, arrowMovable, movable, subMoveHook, useSubPick, type SubPick } from '../../viewport/subPick';
 import { moveArgs, type Fold, type MovePick, type Star, type V3 } from './subMove';
 
 export interface SubMoveJob {
@@ -27,10 +27,16 @@ export interface SubMoveJob {
   /** S4: the lines met at a ridge's end picked (imprinted, only the corners picked move), and the closed loops raised as plateaus. */
   cuts: number[][][];
   loops: number[][][];
-  /** What is moved: one corner, edge or line, or several picks (S4). */
-  kind: 'vertex' | 'edge' | 'line' | 'several';
+  /** What is moved: one corner, edge, line or face, or several picks (S4). */
+  kind: 'vertex' | 'edge' | 'line' | 'face' | 'several';
   /** Begun from the gizmo's arrow (S4): the button let go ends it, as a drag. */
   drag?: boolean;
+  /**
+   * Begun from the gizmo's arrow (decision 5314): where on the screen it was pressed, and whether the pointer has since gone further
+   * than a click's wobble (DRAG_PX) with the button down. Let go before that, it is a click: the move stays held on the arrow's axis
+   * and a distance typed goes the arrow's way (a negative one the other way), wherever the pointer drifts.
+   */
+  arrow?: { x: number; y: number; dragged: boolean };
   star: Star | null;
   base: Vec3;
   at: Snapped3 | null;
@@ -73,7 +79,13 @@ useSubPick.subscribe((s, p) => { if ((s.picked !== p.picked && s.picked) || (s.a
 useUi.subscribe((s, p) => { if (s.tool !== p.tool || s.view !== p.view || s.selected.join('\n') !== p.selected.join('\n')) dropAfter(); });
 export const endSubMove = (): void => useSubMove.setState({ job: null });
 
-type Movable = Extract<SubPick, { kind: 'vertex' | 'edge' | 'line' }>;
+type Movable = Extract<SubPick, { kind: 'vertex' | 'edge' | 'line' | 'face' }>;
+
+/** How far (px) the pointer may wobble on the gizmo's arrow and still be a click, not a drag (decision 5314). */
+export const DRAG_PX = 5;
+
+/** Whether the pointer at (x, y) has left a press at `at` by more than a click's wobble. */
+export const pastClick = (at: { x: number; y: number }, x: number, y: number): boolean => Math.hypot(x - at.x, y - at.y) > DRAG_PX;
 
 /** The picks the engine takes for what the 3D view picked (one, or several Shift-clicked, S4); the corners and lines that move. */
 export function picksOf(given: Movable | readonly Movable[]): Pick<SubMoveJob, 'picks' | 'corners' | 'lines' | 'lineNormal' | 'kind' | 'cuts' | 'loops'> {
@@ -88,6 +100,10 @@ export function picksOf(given: Movable | readonly Movable[]): Pick<SubMoveJob, '
     } else if (p.kind === 'edge') {
       o.picks.push({ kind: 'edge', a: p.a, b: p.b });
       o.corners.push(...(p.chain ?? [p.a, p.b]));
+    } else if (p.kind === 'face') {
+      // Its outline until the engine gives the face's corners, holes' too (`studio.subStar`, beginSubMove).
+      o.picks.push({ kind: 'face', point: p.point, normal: p.normal });
+      o.corners.push(...p.outline);
     } else {
       o.picks.push({ kind: 'line', draftId: p.draftId });
       (p.closed ? o.loops : o.lines).push(p.points);
@@ -99,7 +115,7 @@ export function picksOf(given: Movable | readonly Movable[]): Pick<SubMoveJob, '
 
 /** Where the move starts from: a corner itself, the edge's or line's point nearest the pick. */
 function baseOf(p: Movable): Vec3 {
-  if (p.kind === 'vertex') return { x: p.point[0]!, y: p.point[1]!, z: p.point[2]! };
+  if (p.kind === 'vertex' || p.kind === 'face') return { x: p.point[0]!, y: p.point[1]!, z: p.point[2]! };
   const a = p.a, b = p.b, d = [b[0]! - a[0]!, b[1]! - a[1]!, b[2]! - a[2]!];
   const l2 = d[0]! ** 2 + d[1]! ** 2 + d[2]! ** 2;
   const t = l2 > 0 ? Math.max(0, Math.min(1, ((p.point[0]! - a[0]!) * d[0]! + (p.point[1]! - a[1]!) * d[1]! + (p.point[2]! - a[2]!) * d[2]!) / l2)) : 0;
@@ -108,13 +124,13 @@ function baseOf(p: Movable): Vec3 {
 
 /** Why a pick cannot be moved, in the words the chip shows; null when it can. */
 export function refusedOf(p: Movable): string | null {
-  if (p.moveRefused) return p.moveRefused;
+  if ('moveRefused' in p && p.moveRefused) return p.moveRefused;
   if (p.kind === 'line' && !p.across) return p.closed ? 'The loop does not lie inside a face of the solid: draw it within one, clear of its edges.' : 'The line does not reach the face\'s edges at both ends: draw it from edge to edge.';
   return null;
 }
 
 /** How a move begun from the gizmo starts (S4): the axis held, the point it starts from, the button let go ends it. */
-export interface BeginOpts { lock?: Lock3; base?: Vec3; drag?: boolean }
+export interface BeginOpts { lock?: Lock3; base?: Vec3; drag?: boolean; /** The screen point the arrow was pressed at (decision 5314). */ press?: { x: number; y: number } }
 
 /**
  * The move begun on what is picked (the chip's Move, M or MOVE with a sub-selection, MOVEEDGE / MOVEVERTEX, the gizmo): refused with
@@ -123,12 +139,13 @@ export interface BeginOpts { lock?: Lock3; base?: Vec3; drag?: boolean }
  */
 export async function beginSubMove(given: SubPick | readonly SubPick[] | null = allPicked(useSubPick.getState()), opts: BeginOpts = {}): Promise<boolean> {
   const list = (Array.isArray(given) ? given : given ? [given as SubPick] : []) as SubPick[];
-  if (!list.length || !list.every(movable)) { notify('Pick an edge, a vertex or a line across a face first: Select faces and edges, Edges or Vertices on.'); return false; }
+  // A face is moved by the gizmo's arrows only (decision 5314); Move on its chip stays Push/Pull's and DME's.
+  if (!list.length || !list.every((p) => movable(p) || (!!opts.drag && arrowMovable(p)))) { notify('Pick an edge, a vertex or a line across a face first: Select faces and edges, Edges or Vertices on.'); return false; }
   const ms = list as Movable[];
   for (const p of ms) { const why = refusedOf(p); if (why) { notify(why); return false; } }
   const p = ms[0]!;
   const what = picksOf(ms);
-  const job: SubMoveJob = { id: p.id, name: p.name, ...what, star: null, base: opts.base ?? baseOf(p), at: null, inPlane: null, lock: opts.lock ?? null, text: '', fold: 'auto', refused: null, checked: null, ...(opts.drag ? { drag: true } : {}) };
+  const job: SubMoveJob = { id: p.id, name: p.name, ...what, star: null, base: opts.base ?? baseOf(p), at: null, inPlane: null, lock: opts.lock ?? null, text: '', fold: 'auto', refused: null, checked: null, ...(opts.drag ? { drag: true } : {}), ...(opts.press ? { arrow: { ...opts.press, dragged: false } } : {}) };
   useUi.setState({ view: '3d', tool: null });
   useSubMove.setState({ job, after: null });
   const star = await query<Star>('studio.subStar', { id: p.id, picks: what.picks });
@@ -139,7 +156,9 @@ export async function beginSubMove(given: SubPick | readonly SubPick[] | null = 
     notify(star?.refused ?? useSession.getState().error ?? 'That cannot be moved.');
     return false;
   }
-  useSubMove.setState((s) => (s.job ? { job: { ...s.job, star } } : {}));
+  // A face moves by the corners the engine gives (its outline and holes, a curved rim's every point, the other picks' with them).
+  const faces = what.picks.some((k) => k.kind === 'face');
+  useSubMove.setState((s) => (s.job ? { job: { ...s.job, star, ...(faces ? { corners: star.vertices } : {}) } } : {}));
   return true;
 }
 

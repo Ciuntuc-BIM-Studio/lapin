@@ -37,7 +37,7 @@ import { objectSnapsOn } from './Grips3D';
 import { t } from '../i18n';
 import { frameOfView } from './workPlane';
 import { useWorkPlane } from './sketch/sketch3d';
-import { movable, useSubPick } from './subPick';
+import { arrowMovable, useSubPick } from './subPick';
 import {
   AXIS_COLOR, alongAxis, angleAbout, commandHandles, frameFor, gizmoShown, gizmoUsable, holdAxisOf, holdHandle, holdKeyTaken, inFrame, middle, moveRequest,
   nextHold, planeAxes, rayOnPlane, ringPoints, toStep, turnRequest, typedValue, upright, useGizmo, useGizmoHold, valueLabel, worthIt,
@@ -106,7 +106,7 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
   const chosen = useMemo(() => selected.map((id) => nodes.get(id)).filter((n): n is NonNullable<typeof n> => !!n), [selected, nodes]);
   const usable = gizmoUsable(chosen, selected.length);
   // Edges, corners or lines of a solid picked: their own gizmo stands there instead (modules/studio/SubGizmo3D.tsx).
-  const subPicked = useSubPick((s) => movable(s.picked));
+  const subPicked = useSubPick((s) => arrowMovable(s.picked));
   // Studio solids all (a module's free turns and scales: Studio's) are what the 'studio' mode looks for beside its tab.
   const opsAll = useMemo(() => (usable ? gizmoOpsFor(chosen) : null), [usable, chosen]);
   const passive = gizmoShown(mode, { studioTab: tab === 'studio', studioSelection: !!opsAll, subPick: false }) && !moving;
