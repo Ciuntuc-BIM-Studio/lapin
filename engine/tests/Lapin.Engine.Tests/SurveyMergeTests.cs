@@ -1,0 +1,199 @@
+using System.Text.Json.Nodes;
+using Lapin.Civil;
+using Lapin.Geometry;
+using Lapin.Platform;
+
+namespace Lapin.Engine.Tests;
+
+/// <summary>A survey over an older terrain (issue #293, step 4): it wins inside its outline, the older ground bends to meet it and stays whole under it.</summary>
+public class SurveyMergeTests
+{
+    static Fixture F() => new(new Lapin.Architecture.ArchitectureModule(), new CivilModule());
+
+    static string Grid(Fixture f, double x0, double y0, double x1, double y1, double step, Func<double, double, double> z, double datum = 100)
+    {
+        var lines = new List<string>();
+        for (var x = x0; x <= x1 + 1e-9; x += step) for (var y = y0; y <= y1 + 1e-9; y += step) lines.Add(FormattableString.Invariant($"{x} {y} {z(x, y)}"));
+        return (string)f.Run("civil.addTerrain", new JsonObject { ["text"] = string.Join("\n", lines), ["datum"] = datum })!["id"]!;
+    }
+
+    // Rolling ground, in surveyed heights, and a survey that finds it a metre higher with a slope of its own.
+    static double Old(double x, double y) => 100 + 0.05 * x + 0.4 * Math.Sin(x / 6) * Math.Cos(y / 7);
+    static double New(double x, double y) => 101.2 + 0.03 * y;
+
+    static double? Z(Fixture f, string id, double x, double y) => Terrains.Of(f.Model.Get(id)!).ElevationAt(x, y);
+
+    static JsonNode? Over(Fixture f, string survey, double band, params string[] over) =>
+        f.Run("civil.surveyOver", new JsonObject { ["id"] = survey, ["over"] = new JsonArray([.. over.Select(x => (JsonNode)x)]), ["band"] = band });
+
+    static double Area(Terrain t) => t.Tin.Triangles.Sum(x => Vec2.Cross(t.Tin.Points[x.B].Xy - t.Tin.Points[x.A].Xy, t.Tin.Points[x.C].Xy - t.Tin.Points[x.A].Xy) / 2);
+
+    /// <summary>The older ground meets the survey all along its edge: no step, no gap.</summary>
+    static void Meets(Fixture f, string old, string survey, double tolerance = 1e-4)
+    {
+        var (o, s) = (Terrains.Of(f.Model.Get(old)!), Terrains.Of(f.Model.Get(survey)!));
+        foreach (var (a, b) in s.Boundary())
+            for (var k = 0; k <= 10; k++)
+            {
+                var p = s.Tin.Points[a] + (s.Tin.Points[b] - s.Tin.Points[a]) * (k / 10.0);
+                var d = b == a ? default : (s.Tin.Points[b].Xy - s.Tin.Points[a].Xy);
+                var outward = new Vec2(d.Y, -d.X) * (1e-6 / d.Length);
+                if (o.ElevationAt(p.X + outward.X, p.Y + outward.Y) is { } z) Assert.Equal(p.Z, z, tolerance);
+            }
+    }
+
+    [Fact]
+    public void The_survey_wins_inside_the_older_ground_bends_to_meet_it_and_comes_back_whole()
+    {
+        var f = F();
+        var old = Grid(f, 0, 0, 60, 60, 3, Old);
+        var before = Terrains.Of(f.Model.Get(old)!);
+        var points = f.Model.Get(old)!.Attrs["points"]!.ToJsonString();
+        var s = Grid(f, 20.5, 20.5, 35.5, 32.5, 3, New);
+        Over(f, s, 6, old);
+        Assert.Null(Z(f, old, 28, 26));
+        Assert.Equal(New(28, 26) - 100, Z(f, s, 28, 26)!.Value, 6);
+        Assert.Equal(s, Terrains.Under(f.Model, new Vec2(28, 26))!.Id);
+        Meets(f, old, s);
+        // Together they cover what the older one did, once.
+        Assert.Equal(3600, Area(Terrains.Of(f.Model.Get(old)!)) + Area(Terrains.Of(f.Model.Get(s)!)), 4);
+        // Past the band the ground is as it was; within it, between the two.
+        foreach (var (x, y) in new[] { (5.0, 5.0), (50.0, 30.0), (28.0, 45.0), (10.0, 55.0) }) Assert.Equal(before.ElevationAt(x, y)!.Value, Z(f, old, x, y)!.Value, 2);
+        var (edge, mid) = (New(35.5, 26) - 100 - before.ElevationAt(35.5, 26)!.Value, Z(f, old, 38.5, 26)!.Value - before.ElevationAt(38.5, 26)!.Value);
+        Assert.InRange(mid, 0.05 * edge, 0.95 * edge);
+        // Its own points are untouched, and no earthwork comes of ground better measured.
+        Assert.Equal(points, f.Model.Get(old)!.Attrs["points"]!.ToJsonString());
+        Assert.Null(Terrains.Existing(f.Model.Get(old)!).ElevationAt(28, 26));
+        // The survey deleted: the old ground again, in the same step; undone, the survey over it again.
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(s) });
+        Assert.Null(f.Model.Get(old)!.Attrs[SurveyMerge.Derived]);
+        Assert.Equal(before.ElevationAt(28, 26), Z(f, old, 28, 26));
+        f.Session.Undo();
+        Assert.Null(Z(f, old, 28, 26));
+        // Its tie undone: two terrains as before.
+        Over(f, s, 6);
+        Assert.Equal(before.ElevationAt(28, 26), Z(f, old, 28, 26));
+    }
+
+    [Fact]
+    public void A_survey_past_the_older_grounds_edge_or_corner_leaves_the_rest_as_it_was()
+    {
+        var f = F();
+        var old = Grid(f, 0, 0, 60, 60, 3, Old);
+        var s = Grid(f, 50.5, 47.5, 71.5, 74.5, 3, New);
+        Over(f, s, 5, old);
+        Meets(f, old, s);
+        Assert.Equal(3600 - 9.5 * 12.5, Area(Terrains.Of(f.Model.Get(old)!)), 3);
+        // One that covers it all: nothing of it shows, and it says so.
+        var all = Grid(f, -5, -5, 65, 65, 5, New);
+        Over(f, all, 5, old);
+        Assert.Empty(Terrains.Of(f.Model.Get(old)!).Tin.Triangles);
+        Assert.Contains(f.Session.Geometry(old)!.Diagnostics!, d => d.Contains("cover the whole terrain"));
+    }
+
+    [Fact]
+    public void It_follows_the_survey_moved_edited_and_of_another_datum()
+    {
+        var f = F();
+        var old = Grid(f, 0, 0, 60, 60, 3, Old);
+        // ±0.00 at 101 there: the same place on the model is a metre less in its surveyed heights.
+        var s = Grid(f, 20.5, 20.5, 32.5, 32.5, 3, (x, y) => New(x, y) + 1, datum: 101);
+        Over(f, s, 6, old);
+        Meets(f, old, s);
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(s), ["op"] = "move", ["by"] = new JsonArray(10, 0) });
+        Assert.NotNull(Z(f, old, 24, 26));
+        Assert.Null(Z(f, old, 36, 26));
+        Meets(f, old, s);
+        f.Run("civil.moveTerrainPoint", new JsonObject { ["id"] = s, ["index"] = 0, ["dz"] = 0.7 });
+        Meets(f, old, s);
+    }
+
+    [Fact]
+    public void The_last_survey_wins_over_those_before_it_and_none_over_each_other()
+    {
+        var f = F();
+        var old = Grid(f, 0, 0, 60, 60, 3, Old);
+        var a = Grid(f, 15.5, 15.5, 30.5, 30.5, 3, New);
+        var b = Grid(f, 25.2, 20.2, 43.2, 38.2, 3, (x, y) => New(x, y) + 0.3);
+        Over(f, a, 5, old);
+        Over(f, b, 5, old);
+        Assert.Equal([old, a], SurveyMerge.OverOf(f.Model.Get(b)!));
+        Assert.Null(Z(f, a, 28, 25));
+        Assert.Null(Z(f, old, 28, 25));
+        Meets(f, a, b);
+        Meets(f, old, b);
+        Meets(f, old, a);
+        Assert.Equal(3600, new[] { old, a, b }.Sum(x => Area(Terrains.Of(f.Model.Get(x)!))), 3);
+        Assert.Contains("already wins", Assert.Throws<CommandException>(() => Over(f, a, 5, b)).Message);
+        Assert.Throws<CommandException>(() => Over(f, a, 5, a));
+        Assert.Throws<CommandException>(() => Over(f, a, 0, old));
+        var far = Grid(f, 200, 200, 220, 220, 5, New);
+        Assert.Contains("does not lie over", Assert.Throws<CommandException>(() => Over(f, far, 5, old)).Message);
+        // The second one gone, the first has its ground back, and the old one is cut by it alone.
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(b) });
+        Assert.Equal(New(28, 25) - 100, Z(f, a, 28, 25)!.Value, 6);
+        Assert.Equal(3600, Area(Terrains.Of(f.Model.Get(old)!)) + Area(Terrains.Of(f.Model.Get(a)!)), 3);
+    }
+
+    [Fact]
+    public void A_breakline_ends_at_the_survey_and_a_files_triangles_stay_past_its_reach()
+    {
+        var f = F();
+        var old = Grid(f, 0, 0, 60, 60, 6, (x, y) => 100);
+        f.Run("civil.setBreakline", new JsonObject { ["id"] = old, ["points"] = new JsonArray(new JsonArray(3, 27, 102), new JsonArray(57, 27, 102)) });
+        Assert.Equal(2, Z(f, old, 50, 27)!.Value, 6);
+        var s = Grid(f, 20.5, 20.5, 35.5, 35.5, 3, New);
+        Over(f, s, 5, old);
+        Meets(f, old, s);
+        Assert.Equal(2, Z(f, old, 50, 27)!.Value, 6);
+        Assert.Equal(2, Z(f, old, 8, 27)!.Value, 6);
+
+        // Triangles a file gave, not Delaunay's: a long fold kept out of the survey's reach.
+        var g = F();
+        var t = Grid(g, 0, 0, 1, 1, 1, (x, y) => 100);
+        var e = g.Model.Get(t)!;
+        var attrs = new JsonObject
+        {
+            ["points"] = new JsonArray([.. new[] { (0, 0, 100), (40, 0, 100), (40, 4, 104), (0, 4, 100), (40, 40, 104), (0, 40, 100) }.Select(p => (JsonNode)new JsonArray(p.Item1, p.Item2, p.Item3))]),
+            ["faces"] = new JsonArray(new JsonArray(0, 1, 2), new JsonArray(0, 2, 3), new JsonArray(3, 2, 4), new JsonArray(3, 4, 5)),
+        };
+        g.Session.Edit("t", x => { var n = e.CloneAttrs(); foreach (var (k, v) in attrs.ToList()) n[k] = v!.DeepClone(); x.Replace(e.With(attrs: n)); });
+        var was = Terrains.Of(g.Model.Get(t)!);
+        Over(g, Grid(g, 2, 30, 8, 36, 2, New), 2, t);
+        foreach (var (x, y) in new[] { (20.0, 1.0), (30.0, 3.5), (10.0, 2.0), (38.0, 1.0) }) Assert.Equal(was.ElevationAt(x, y)!.Value, Z(g, t, x, y)!.Value, 9);
+    }
+
+    [Fact]
+    public void A_gnss_job_comes_in_over_the_terrain_named_and_a_split_or_merge_keeps_the_tie()
+    {
+        var f = F();
+        var old = Grid(f, 980, 4980, 1060, 5060, 5, (x, y) => 99);
+        var text = "JB,NMover,DT10-14-2026,TM14:12:53\nMO,AD0,UN1.0,SF1.00000000,EC0,EO0.0,AU0\n" + string.Join("\n",
+            new[] { (0, 0), (20, 0), (20, 20), (0, 20), (10, 10) }.Select((p, i) => FormattableString.Invariant($"--GS,PN{i + 1},N {5000 + p.Item2}.0000,E {1000 + p.Item1}.0000,EL100.0000,--spot")));
+        var r = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = text, ["over"] = old, ["band"] = 4, ["confirm"] = true })!;
+        var s = (string)r["id"]!;
+        Assert.Equal(old, (string)r["over"]!);
+        // Over a terrain that lies elsewhere it comes in all the same, on its own.
+        var away = Grid(f, 3000, 0, 3020, 20, 10, (x, y) => 99);
+        var apart = (JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = text, ["over"] = away, ["confirm"] = true })!;
+        Assert.Equal(away, (string)apart["apart"]!);
+        Assert.Null(f.Model.Get((string)apart["id"]!)!.Attrs[SurveyMerge.OverKey]);
+        Assert.NotEqual(old, s);
+        var edge = Terrains.Of(f.Model.Get(s)!).Bounds;
+        var at = (edge.Min + edge.Max) * 0.5;
+        Assert.Null(Z(f, old, at.X, at.Y));
+        Meets(f, old, s);
+        // The older one split across the survey: both halves give way to it.
+        var halves = ((JsonObject)f.Run("civil.splitTerrain", new JsonObject { ["id"] = old, ["x1"] = at.X, ["y1"] = at.Y - 100, ["x2"] = at.X, ["y2"] = at.Y + 100 })!)["ids"]!.AsArray().Select(x => (string)x!).ToList();
+        Assert.Equal(halves, SurveyMerge.OverOf(f.Model.Get(s)!));
+        Assert.All(halves, h => { Assert.Null(Z(f, h, at.X - 3, at.Y)); Assert.Null(Z(f, h, at.X + 3, at.Y)); });
+        f.Run("civil.mergeTerrains", new JsonObject { ["ids"] = new JsonArray(halves[0], halves[1]) });
+        Assert.Equal([halves[0]], SurveyMerge.OverOf(f.Model.Get(s)!));
+        Assert.Null(Z(f, halves[0], at.X, at.Y));
+        // A snapshot of the ground keeps it whole for when the survey goes.
+        f.Run("civil.snapshotExisting", new JsonObject { ["id"] = halves[0] });
+        Meets(f, halves[0], s);
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(s) });
+        Assert.NotNull(Terrains.Existing(f.Model.Get(halves[0])!).ElevationAt(at.X, at.Y));
+    }
+}
