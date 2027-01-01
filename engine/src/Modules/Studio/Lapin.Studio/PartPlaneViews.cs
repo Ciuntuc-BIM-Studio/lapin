@@ -7,7 +7,7 @@ namespace Lapin.Studio;
 
 /// <summary>
 /// The part's reference planes as Lapin reference planes in its part document (docs/plan-parts-editor-window.md §2.2, §4.2; stage P2,
-/// decisions 5316–5318). A part document says which part it edits on its project entity (<see cref="DocKey"/>: the type and the placed
+/// decisions 5320–5322). A part document says which part it edits on its project entity (<see cref="DocKey"/>: the type and the placed
 /// part at the origin). There each of the part's planes (<c>def.planes</c>, <see cref="PartPlanes"/>), and its three origin planes
 /// (Ref. Level, Center (Front/Back), Center (Left/Right)), is a reference plane view bound to it (<see cref="PlaneKey"/>: the plane's
 /// id, or xy / xz / yz), so every part view draws them (dashed, named, picked, as any reference plane), the 3D view shows and drags

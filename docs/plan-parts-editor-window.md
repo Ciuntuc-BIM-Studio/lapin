@@ -8,7 +8,9 @@ It builds on the Parts editor as it is (decision 1068, `docs/plan-parts-editor.m
 `docs/plan-part-shapes.md`), furniture panels (`docs/plan-studio-furniture-panels.md`), the parametric parts and constraints
 (517, 520, `docs/plan-studio-parametric.md`) and the one modelling layer (3800–3808, `docs/plan-unified-modelling.md`). It changes
 **where** a part is edited, not **what** a part is. Approved on 01.01.2027 with the owner's answers (§ Owner's answers, after §9);
-the templates of §4.4 were replaced by the owner's own answer.
+the templates of §4.4 were replaced by the owner's own answer. **P1 built** (decisions 5310–5313); **P2 built** on 01.01.2027
+(decisions 5317–5323): the part's views on its own planes, `def.planes` with labelled dimensions, sketches and bodies on named planes;
+the `editor` block (view settings kept with the part) waits for P6.
 
 ## 1. What exists and what changes
 

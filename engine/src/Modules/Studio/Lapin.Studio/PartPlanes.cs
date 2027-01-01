@@ -7,7 +7,7 @@ using Lapin.Platform;
 namespace Lapin.Studio;
 
 /// <summary>
-/// A part's own reference planes (docs/plan-parts-editor-window.md §4.2, stage P2, decisions 5299 and 5315–5320): Revit's core of a
+/// A part's own reference planes (docs/plan-parts-editor-window.md §4.2, stage P2, decisions 5299 and 5320–5322): Revit's core of a
 /// family. <c>def.planes</c> (optional; absent in every part saved before, so no upgrade) is a list of
 /// <c>{name, plane: xy | xz | yz, offset: number | formula, from?: name, locked?: bool, role?}</c> in the part's frame: a plane parallel
 /// to one of the three origin planes, set off along that plane's normal (z for xy, y for xz, x for yz) by <c>offset</c>, measured from
