@@ -246,6 +246,75 @@ public class SurveyMergeTests
     }
 
     [Fact]
+    public void A_split_or_merge_under_a_survey_at_the_edge_keeps_the_whole_outline_for_when_it_goes()
+    {
+        var f = F();
+        var old = Grid(f, 0, 0, 60, 60, 5, Old);
+        var s = Grid(f, 40, -5, 70, 65, 5, New);
+        Over(f, s, 4, old);
+        Assert.Null(Z(f, old, 50, 20));
+        // Split across the survey's strip, then the survey deleted: the halves make the whole terrain again.
+        var halves = ((JsonObject)f.Run("civil.splitTerrain", new JsonObject { ["id"] = old, ["x1"] = -10, ["y1"] = 31, ["x2"] = 80, ["y2"] = 31 })!)["ids"]!.AsArray().Select(x => (string)x!).ToList();
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(s) });
+        Assert.Equal(3600, halves.Sum(h => Area(Terrains.Of(f.Model.Get(h)!))), 3);
+        f.Session.Undo();
+        f.Session.Undo();
+        // Merged with a bounded neighbour, the union takes the whole outline too.
+        var west = Grid(f, -20, 0, 0, 60, 5, Old);
+        f.Session.Edit("bound", x =>
+        {
+            var e = x.Model.Get(west)!;
+            var n = e.CloneAttrs();
+            n[Terrains.BoundaryKey] = new JsonArray(new JsonArray(-20, 0), new JsonArray(0, 0), new JsonArray(0, 60), new JsonArray(-20, 60));
+            x.Replace(e.With(attrs: n));
+        });
+        f.Run("civil.mergeTerrains", new JsonObject { ["ids"] = new JsonArray(old, west) });
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(s) });
+        Assert.Equal(4800, Area(Terrains.Of(f.Model.Get(old)!)), 3);
+    }
+
+    [Fact]
+    public void A_stroke_between_sparse_points_beside_a_survey_does_not_read_the_surveys_heights()
+    {
+        var f = F();
+        var old = Grid(f, 0, 0, 60, 60, 20, (x, y) => 100 + 0.1 * x);
+        f.Run("civil.sculpt", new JsonObject { ["id"] = old, ["kind"] = "raise", ["x"] = 41, ["y"] = 30, ["radius"] = 5, ["strength"] = 1 });
+        f.Run("civil.snapshotExisting", new JsonObject { ["id"] = old });
+        var s = Grid(f, 15, 20, 35, 40, 10, (x, y) => 106);
+        Over(f, s, 8, old);
+        Meets(f, old, s);
+        var e = f.Model.Get(old)!;
+        var (now, was, whole) = (Terrains.Of(e), Terrains.Existing(e), Terrains.Uncut(e));
+        for (var x = 35.6; x < 46; x += 0.6)
+            for (var y = 25.0; y < 35; y += 0.7)
+            {
+                Assert.Equal(was.ElevationAt(x, y)!.Value, now.ElevationAt(x, y)!.Value, 0.02);
+                // One bend: never more than the rise at the edge, and none past the band.
+                var rise = now.ElevationAt(x, y)!.Value - whole.ElevationAt(x, y)!.Value;
+                Assert.InRange(rise, -0.05, x > 43.2 ? 0.05 : 6 - 3.5 + 0.05);
+            }
+    }
+
+    [Fact]
+    public void A_files_long_edges_far_from_a_narrow_band_cost_nothing()
+    {
+        var f = F();
+        var t = Grid(f, 0, 0, 10000, 10000, 5000, (x, y) => 100);
+        f.Session.Edit("t", x =>
+        {
+            var e = x.Model.Get(t)!;
+            var n = e.CloneAttrs();
+            n["faces"] = new JsonArray(new JsonArray(0, 6, 8), new JsonArray(0, 8, 2), new JsonArray(0, 3, 6), new JsonArray(0, 2, 1));
+            x.Replace(e.With(attrs: n));
+        });
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Over(f, Grid(f, 100, 9000, 110, 9010, 5, (x, y) => 101), 0.5, t);
+        Assert.Null(Z(f, t, 105, 9005));
+        Assert.Equal(0, Z(f, t, 7000, 2000)!.Value, 6);
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(20), $"{clock.Elapsed}");
+    }
+
+    [Fact]
     public void A_large_survey_is_joined_in_the_band_alone_and_faces_go_by_their_own_points()
     {
         var f = F();
