@@ -141,7 +141,7 @@ public static class Cage
     /// <summary>The survey points on the terrain's outline (its triangulation's boundary, or the drawn boundary's corners' nearest points).</summary>
     public static List<int> Rim(Entity t, IReadOnlyList<Vec3> pts)
     {
-        var loop = Terrains.BoundaryOutline(t) is { Count: >= 3 } drawn ? drawn.ToList() : Terrains.BoundaryLoop(Terrains.Of(t));
+        var loop = Terrains.BoundaryOutline(t) is { Count: >= 3 } drawn ? drawn.ToList() : Terrains.BoundaryLoop(Terrains.Uncut(t));
         var found = new SortedSet<int>();
         foreach (var v in loop)
         {

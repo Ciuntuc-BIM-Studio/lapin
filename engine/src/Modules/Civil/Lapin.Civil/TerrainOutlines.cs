@@ -148,11 +148,11 @@ public static class TerrainOutlines
     /// <summary>The nearest point's height (as stored) to a place in plan.</summary>
     static double Nearest(IReadOnlyList<Vec3> pts, Vec2 p) => pts.MinBy(q => (q.Xy - p).Length)!.Z;
 
-    /// <summary>The ground of a terrain's survey and breaklines alone (no brush, no snapshot), clipped to its boundary, in model heights.</summary>
+    /// <summary>The ground of a terrain's survey and breaklines alone (no brush, no snapshot, no survey over it), clipped to its boundary, in model heights.</summary>
     static Terrain SurveyGround(Entity t)
     {
         var attrs = t.CloneAttrs();
-        attrs.Remove("sculpts"); attrs.Remove("existingPoints"); attrs.Remove("existingFaces");
+        attrs.Remove("sculpts"); attrs.Remove("existingPoints"); attrs.Remove("existingFaces"); attrs.Remove(SurveyMerge.Derived);
         return Terrains.Of(t.With(attrs: attrs));
     }
 
@@ -350,7 +350,7 @@ public static class TerrainOutlines
         var survey = SurveyGround(was);
         // Off the old boundary the survey ground has nothing: the ground its points make without it.
         var unclipped = was.CloneAttrs();
-        unclipped.Remove("sculpts"); unclipped.Remove("existingPoints"); unclipped.Remove("existingFaces");
+        unclipped.Remove("sculpts"); unclipped.Remove("existingPoints"); unclipped.Remove("existingFaces"); unclipped.Remove(SurveyMerge.Derived);
         unclipped.Remove(Terrains.BoundaryKey); unclipped.Remove(Terrains.BoundaryArcs);
         var open = Terrains.Of(was.With(attrs: unclipped));
         Follow(attrs, ArcOutline.CornersOf(was, Terrains.BoundaryKey), ArcOutline.RisesOf(was, Terrains.BoundaryKey, Terrains.BoundaryArcs),

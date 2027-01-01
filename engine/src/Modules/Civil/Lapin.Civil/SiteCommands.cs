@@ -244,7 +244,8 @@ public static class SiteCommands
             var t = (string?)a["id"] is { } tid ? Terrain(ctx.Model, tid) : TerrainAt(ctx.Model, a, (p + q) * 0.5);
             var corners = ArcOutline.CornersOf(t, Terrains.BoundaryKey);
             double[]? rises = corners.Count >= 3 ? ArcOutline.RisesOf(t, Terrains.BoundaryKey, Terrains.BoundaryArcs) : null;
-            if (corners.Count < 3) corners = Terrains.BoundaryLoop(Terrains.Of(t));
+            // Its whole outline, under a survey over it too: the halves are to be whole again when the survey goes.
+            if (corners.Count < 3) corners = Terrains.BoundaryLoop(Terrains.Uncut(t));
             if (corners.Count < 3) throw new CommandException("The terrain has no boundary to split.");
             var (left, right) = OutlineCuts.Split(corners, rises, p, q);
             var (lc, lr) = ArcOutline.Check(left.Corners, left.Rises, "A terrain boundary", simple: true);
@@ -367,7 +368,7 @@ public static class SiteCommands
             if (list.Any(TerrainOutlines.Holds) && attrs[Terrains.BoundaryKey] != null)
             {
                 attrs[TerrainOutlines.Flag] = true;
-                var grounds = list.Select(tr => Terrains.Of(tr)).ToList();
+                var grounds = list.Select(Terrains.Uncut).ToList();
                 TerrainOutlines.Follow(attrs, [], null, p => grounds.Select(g => g.ElevationAt(p.X, p.Y)).FirstOrDefault(z => z != null), prune: false);
             }
             if (faces is { Count: > 0 }) attrs["faces"] = Terrains.FacesJson(faces.Distinct()); else attrs.Remove("faces");
@@ -849,7 +850,7 @@ public static class SiteCommands
 
     /// <summary>
     /// The boundary of terrains merged: the union of their drawn boundaries (arcs kept), a terrain with none taking the outline
-    /// its triangles cover; null when that is not one outline with no gap.
+    /// its triangles cover (whole, under a survey over it too); null when that is not one outline with no gap.
     /// </summary>
     internal static OutlineUnion.Loop? MergedBoundary(IReadOnlyList<Entity> terrains)
     {
@@ -858,7 +859,7 @@ public static class SiteCommands
         {
             var corners = ArcOutline.CornersOf(tr, Terrains.BoundaryKey);
             if (corners.Count >= 3) loops.Add(new OutlineUnion.Loop(corners, ArcOutline.RisesOf(tr, Terrains.BoundaryKey, Terrains.BoundaryArcs)));
-            else if (Terrains.BoundaryLoop(Terrains.Of(tr)) is { Count: >= 3 } loop) loops.Add(new OutlineUnion.Loop(loop, null));
+            else if (Terrains.BoundaryLoop(Terrains.Uncut(tr)) is { Count: >= 3 } loop) loops.Add(new OutlineUnion.Loop(loop, null));
         }
         if (OutlineUnion.Of(loops)?.Single is not { } one) return null;
         try

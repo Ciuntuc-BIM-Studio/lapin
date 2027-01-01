@@ -289,6 +289,13 @@ public static class Terrains
             var held = pts.GetRange(fromFeatures, featureEnd - fromFeatures);
             pts = Sculpt.Apply(pts, segments, dabs);
             for (var i = 0; i < held.Count; i++) pts[fromFeatures + i] = held[i];
+            // By a survey the brush would read the survey's heights between sparse points: the worked ground is the one without it.
+            if (seam != null)
+            {
+                var uncut = Uncut(x);
+                for (var i = 0; i < pts.Count; i++)
+                    if ((i < fromFeatures || i >= featureEnd) && SurveyMerge.Seam.At(uncut, pts[i].Xy) is { } z) pts[i] = pts[i] with { Z = z };
+            }
             // What the brush added within a feature line's tolerance goes too.
             if (near != null) pts = [.. pts.Where((p, i) => i < featureEnd || (!near.Within(p.Xy) && !FeatureLines.InAreas(areas, p.Xy)))];
         }

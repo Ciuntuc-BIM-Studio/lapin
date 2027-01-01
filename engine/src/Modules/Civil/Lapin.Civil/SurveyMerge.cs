@@ -110,6 +110,7 @@ public static class SurveyMerge
         {
             public readonly double Band;
             public readonly Dictionary<(int, int), List<(Vec3 A, Vec3 B, double RiseA, double RiseB)>> Cells = [];
+            readonly (int X, int Y) _min, _max;
 
             public Reach(List<(Vec3 P, double Rise)> line, double band)
             {
@@ -121,9 +122,25 @@ public static class SurveyMerge
                         for (var y = Cell(Math.Min(a.Y, b.Y) - band); y <= Cell(Math.Max(a.Y, b.Y) + band); y++)
                             (Cells.TryGetValue((x, y), out var l) ? l : Cells[(x, y)] = []).Add((a, b, ra, rb));
                 }
+                _min = (Cells.Keys.Min(c => c.Item1), Cells.Keys.Min(c => c.Item2));
+                _max = (Cells.Keys.Max(c => c.Item1), Cells.Keys.Max(c => c.Item2));
             }
 
             public int Cell(double v) => (int)Math.Floor(v / Band);
+
+            /// <summary>The cells a line passes through, of those the edge reaches: a piece of the edge within a band of it is filed in one of them.</summary>
+            public IEnumerable<(int, int)> Along(Vec2 a, Vec2 b)
+            {
+                if (a.X > b.X) (a, b) = (b, a);
+                var slope = b.X - a.X < 1e-12 ? 0 : (b.Y - a.Y) / (b.X - a.X);
+                for (var x = Math.Max(Cell(a.X), _min.X); x <= Math.Min(Cell(b.X), _max.X); x++)
+                {
+                    // The part of the line in this column.
+                    var (y0, y1) = b.X - a.X < 1e-12 ? (a.Y, b.Y)
+                        : (a.Y + slope * (Math.Max(a.X, x * Band) - a.X), a.Y + slope * (Math.Min(b.X, (x + 1) * Band) - a.X));
+                    for (var y = Math.Max(Cell(Math.Min(y0, y1) - 1e-9), _min.Y); y <= Math.Min(Cell(Math.Max(y0, y1) + 1e-9), _max.Y); y++) yield return (x, y);
+                }
+            }
         }
 
         /// <param name="patches">The surveys over the terrain.</param>
@@ -152,7 +169,7 @@ public static class SurveyMerge
         static double Step(double band) => Math.Clamp(band / 4, 0.25, 2);
 
         /// <summary>The ground's height at a point, or a hair beside it: an end on the ground's own edge may fall just off it.</summary>
-        static double? At(Terrain g, Vec2 p)
+        internal static double? At(Terrain g, Vec2 p)
         {
             if (g.ElevationAt(p.X, p.Y) is { } z) return z;
             foreach (var (dx, dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1) })
@@ -234,10 +251,9 @@ public static class SurveyMerge
         public bool Clear(Vec2 a, Vec2 b)
         {
             foreach (var reach in _reaches)
-                for (var x = reach.Cell(Math.Min(a.X, b.X)); x <= reach.Cell(Math.Max(a.X, b.X)); x++)
-                    for (var y = reach.Cell(Math.Min(a.Y, b.Y)); y <= reach.Cell(Math.Max(a.Y, b.Y)); y++)
-                        if (reach.Cells.TryGetValue((x, y), out var near) && near.Any(s => Polyline2.SegmentDistance(a, s.A.Xy, s.B.Xy) < reach.Band || Polyline2.SegmentDistance(b, s.A.Xy, s.B.Xy) < reach.Band
-                            || Polyline2.SegmentDistance(s.A.Xy, a, b) < reach.Band || Polyline2.SegmentDistance(s.B.Xy, a, b) < reach.Band)) return false;
+                foreach (var cell in reach.Along(a, b))
+                    if (reach.Cells.TryGetValue(cell, out var near) && near.Any(s => Polyline2.SegmentDistance(a, s.A.Xy, s.B.Xy) < reach.Band || Polyline2.SegmentDistance(b, s.A.Xy, s.B.Xy) < reach.Band
+                        || Polyline2.SegmentDistance(s.A.Xy, a, b) < reach.Band || Polyline2.SegmentDistance(s.B.Xy, a, b) < reach.Band)) return false;
             return !Inside(a) && !Inside(b);
         }
 
