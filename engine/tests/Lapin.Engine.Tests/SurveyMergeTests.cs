@@ -296,6 +296,51 @@ public class SurveyMergeTests
     }
 
     [Fact]
+    public void A_split_keeps_the_survey_over_the_halves_it_lies_on_so_its_band_can_still_change()
+    {
+        var f = F();
+        var old = Grid(f, 0, 0, 60, 60, 5, Old);
+        var s = Grid(f, 5, 5, 15, 15, 5, New);
+        Over(f, s, 4, old);
+        var halves = ((JsonObject)f.Run("civil.splitTerrain", new JsonObject { ["id"] = old, ["x1"] = 31, ["y1"] = -10, ["x2"] = 31, ["y2"] = 70 })!)["ids"]!.AsArray().Select(x => (string)x!).ToList();
+        var under = Assert.Single(SurveyMerge.OverOf(f.Model.Get(s)!));
+        Assert.Contains(under, halves);
+        f.Run("civil.surveyOver", new JsonObject { ["id"] = s, ["band"] = 3 });
+        Assert.Equal(3, f.Model.Get(s)!.Num(SurveyMerge.BandKey));
+        Assert.Null(Z(f, under, 10, 10));
+        // A survey split itself: each part is over what it lies on.
+        f.Session.Undo();
+        f.Session.Undo();
+        var wide = Grid(f, 50, 20, 100, 40, 5, New);
+        Over(f, wide, 4, old);
+        var parts = ((JsonObject)f.Run("civil.splitTerrain", new JsonObject { ["id"] = wide, ["x1"] = 75, ["y1"] = 0, ["x2"] = 75, ["y2"] = 60 })!)["ids"]!.AsArray().Select(x => (string)x!).ToList();
+        Assert.Equal([old], parts.SelectMany(p => SurveyMerge.OverOf(f.Model.Get(p)!)));
+    }
+
+    [Fact]
+    public void A_terrain_with_strokes_and_section_line_changes_is_built_under_a_survey()
+    {
+        var f = F();
+        var old = Grid(f, 0, 0, 60, 60, 10, Old);
+        f.Run("civil.sculpt", new JsonObject { ["id"] = old, ["kind"] = "raise", ["x"] = 40, ["y"] = 30, ["radius"] = 6, ["strength"] = 1 });
+        var s = Grid(f, 15, 20, 35, 40, 10, New);
+        Over(f, s, 8, old);
+        // As a section line leaves it: the change along the line, faded across its reach.
+        var n = f.Model.Get(old)!.CloneAttrs();
+        n[FeatureLines.Derived] = new JsonArray(new JsonObject { [FeatureLines.ShiftKey] = new JsonArray(new JsonArray(38, 5, 0.5), new JsonArray(38, 55, 0.5)), ["reach"] = 8, ["tol"] = 0.01 });
+        var e = f.Model.Get(old)!.With(attrs: n);
+        var bare = e.CloneAttrs();
+        bare.Remove(SurveyMerge.Derived);
+        var alone = Terrains.Of(e.With(attrs: bare));
+        Assert.NotEmpty(Terrains.Base(e).Tin.Triangles);
+        var (now, whole) = (Terrains.Of(e), Terrains.Uncut(e));
+        Assert.Null(now.ElevationAt(25, 30));
+        for (var x = 35.5; x < 55; x += 1.3)
+            for (var y = 12.0; y < 50; y += 2.1) Assert.Equal(alone.ElevationAt(x, y)!.Value, whole.ElevationAt(x, y)!.Value, 6);
+        foreach (var (x, y) in new[] { (50.0, 30.0), (55.0, 10.0), (5.0, 55.0) }) Assert.Equal(alone.ElevationAt(x, y)!.Value, now.ElevationAt(x, y)!.Value, 0.02);
+    }
+
+    [Fact]
     public void A_files_long_edges_far_from_a_narrow_band_cost_nothing()
     {
         var f = F();
