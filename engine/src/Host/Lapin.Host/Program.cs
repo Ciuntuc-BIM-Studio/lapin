@@ -215,6 +215,9 @@ _ = Task.Run(async () =>
         if (parentPid <= 0) continue;
         try { if (Process.GetProcessById(parentPid).HasExited) break; }
         catch (ArgumentException) { break; }
+        // A window that cannot be asked (Windows refusing to open it) is taken as still there; asked again next time (forum topic 672).
+        catch (System.ComponentModel.Win32Exception) { }
+        catch (InvalidOperationException) { break; }
     }
     // The window is gone: stop cleanly, but not for longer than a few seconds.
     var stop = app.StopAsync();

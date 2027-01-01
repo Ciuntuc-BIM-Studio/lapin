@@ -161,14 +161,24 @@ public static class PackageBases
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
-    static bool Alive(int pid)
+    /// <summary>
+    /// The process <paramref name="pid"/> still runs. A process that cannot be asked is taken as running, so its copy is kept:
+    /// Windows refuses to open a protected process (an antivirus's, a system service's) with "Access is denied", and the id of a
+    /// Lapin that ended is often such a process's after a restart; that refusal stopped the engine at its start (forum topic 672).
+    /// <paramref name="hasExited"/> stands in for asking the process, for tests.
+    /// </summary>
+    public static bool Alive(int pid, Func<int, bool>? hasExited = null)
     {
         try
         {
+            if (hasExited != null) return !hasExited(pid);
             using var p = Process.GetProcessById(pid);
             return !p.HasExited;
         }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or PlatformNotSupportedException) { return false; }
+        catch (Exception ex) when (ex is ArgumentException or PlatformNotSupportedException) { return false; }
+        catch (InvalidOperationException) { return false; }
+        catch (System.ComponentModel.Win32Exception) { return true; }
+        catch (UnauthorizedAccessException) { return true; }
     }
 
     static void Touch(string file)
