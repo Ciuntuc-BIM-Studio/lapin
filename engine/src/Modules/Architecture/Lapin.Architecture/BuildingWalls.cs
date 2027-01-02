@@ -26,19 +26,37 @@ public static partial class AreaPlans
         if (free == null || m.Get(storeyId) is not { Class: IfcClass.BuildingStorey } storey) return new(free, []);
         var z = storey.Num("elevation") + (plane ?? RoomBounds.Height);
         var cutters = services.Get<ICutters>();
-        // The elements rooms are found among, where they cross the plane, each with its outline there.
+        // The elements rooms are found among, where they cross the plane, each with its outline there: the storey's own first,
+        // those of the other storeys crossing it (a wall of the storey below rising through this one) only once one is left out.
         var cut = new List<(Entity Element, IReadOnlyList<Vec2> Print)>();
-        foreach (var cls in RoomBounds.Bounding)
-            foreach (var e in m.OfClass(cls))
-            {
-                if (Spatial.StoreyOf(m, e.Id)?.Id != storeyId || cutters == null) continue;
-                if (DesignOptions.Any(m) && !DesignOptions.Seen(m, DesignOptions.OptionOf(m, e), null)) continue;
-                Solid? env;
-                try { env = cutters.EnvelopeOf(e, m); }
-                catch (Exception ex) when (ex is ModelException or InvalidOperationException or ArgumentException) { continue; }
-                if (env == null || Lapin.Geometry.Measure.Bounds(env) is not { } b || b.Min.Z >= z || b.Max.Z <= z) continue;
-                if (Footprint(e, m, services, z) is { Count: >= 3 } print) cut.Add((e, print));
-            }
+        void Cut(bool own)
+        {
+            if (cutters == null) return;
+            // In a build, the other storeys' elements are looked at past the view (NearReads.AtLevel), read through it once across the plane.
+            var inner = own ? null : NearReads.Past(m);
+            foreach (var cls in RoomBounds.Bounding)
+                foreach (var found in own ? m.OfClass(cls) : NearReads.AtLevel(m, cls, z))
+                {
+                    var e = found;
+                    if (inner != null)
+                    {
+                        if (Spatial.StoreyOf(inner, found.Id)?.Id == storeyId) continue;
+                        Solid? probe;
+                        try { probe = cutters.EnvelopeOf(found, inner); }
+                        catch (Exception ex) when (ex is ModelException or InvalidOperationException or ArgumentException) { continue; }
+                        if (probe == null || Lapin.Geometry.Measure.Bounds(probe) is not { } pb || pb.Min.Z >= z || pb.Max.Z <= z || m.Get(found.Id) is not { } read) continue;
+                        e = read;
+                    }
+                    if ((Spatial.StoreyOf(m, e.Id)?.Id == storeyId) != own) continue;
+                    if (DesignOptions.Any(m) && !DesignOptions.Seen(m, DesignOptions.OptionOf(m, e), null)) continue;
+                    Solid? env;
+                    try { env = cutters.EnvelopeOf(e, m); }
+                    catch (Exception ex) when (ex is ModelException or InvalidOperationException or ArgumentException) { continue; }
+                    if (env == null || Lapin.Geometry.Measure.Bounds(env) is not { } b || b.Min.Z >= z || b.Max.Z <= z) continue;
+                    if (Footprint(e, m, services, z) is { Count: >= 3 } print) cut.Add((e, print));
+                }
+        }
+        Cut(own: true);
         // The regions of the storey's rooms (indoor ones), their outlines along the faces of the walls round them.
         var regions = m.OfClass(Rooms.Class)
             .Where(r => Spatial.StoreyOf(m, r.Id)?.Id == storeyId && !BuildingSummary.Outdoor(r))
@@ -53,6 +71,9 @@ public static partial class AreaPlans
             if (own == "site" || (own == null && regions.Count > 0 && !regions.Any(loops => loops.Any(l => Borders(print, l))))) left.Add(e.Id);
         }
         if (left.Count == 0) return new(free, []);
+        // The free space made again without them: the storey's other walls and what the other storeys' walls take across the
+        // plane, as RoomBounds takes them (audit 02.01.2027: those went, and a storey under a two-storey wall measured nothing).
+        Cut(own: false);
         var kept = cut.Where(x => !left.Contains(x.Element.Id)).Select(x => (IReadOnlyList<IReadOnlyList<Vec2>>)[x.Print]).ToList();
         kept.AddRange(RoomDividers.Areas(m, storeyId));
         return new(FreeSpace.Of(kept), left);
