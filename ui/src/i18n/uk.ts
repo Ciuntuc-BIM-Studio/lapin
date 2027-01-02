@@ -6073,6 +6073,8 @@ export const UK: Record<string, string> = {
   "Rotate view…": "Повернути вид…",
   "Rotate view to align with an edge": "Повернути вид за ребром",
   "Follow the UCS": "Слідувати за UCS",
+  "Drag: turn the view by its north (Shift: any angle) · Double click: north up, or as drawn": "Перетягнути: повернути вигляд за північчю (Shift: будь-який кут) · Подвійне клацання: північ угору або як накреслено",
+  "Set true north": "Задати істинну північ", "View as drawn": "Вигляд як накреслено", "Correct true north: show it with two clicks": "Виправити істинну північ: показати двома клацаннями", "Correct true north: type the angle…": "Виправити істинну північ: ввести кут…", "True north, anticlockwise from the top of the drawing (°)": "Істинна північ, проти годинникової стрілки від верху креслення (°)", "Arrow size…": "Розмір стрілки…", "Size on paper (mm)": "Розмір на папері (мм)", "click its place, then towards true north": "клацніть її місце, потім у бік істинної півночі", "click a point, then another towards true north": "клацніть точку, потім іншу в бік істинної півночі", "True north comes from the survey or from the project's place on the map: changing it turns every map coordinate. Change it all the same?": "Істинну північ визначено зніманням або місцем проєкту на карті: її зміна поверне всі координати карти. Усе одно змінити?", "The project's true north is set already: correct it from the arrow's right-click menu or in Manage → Location.": "Істинну північ проєкту вже задано: виправте її в меню правої кнопки стрілки або в Керування → Розташування.",
   "True north up": "Істинна північ угорі",
   "Rotate view": "Повернути вид",
   "Direction shown horizontal (° from X)": "Напрямок, показаний горизонтально (° від X)",

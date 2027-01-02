@@ -6065,6 +6065,8 @@ export const VI: Record<string, string> = {
   "Rotate view…": "Xoay khung nhìn…",
   "Rotate view to align with an edge": "Xoay khung nhìn để căn theo một cạnh",
   "Follow the UCS": "Theo UCS",
+  "Drag: turn the view by its north (Shift: any angle) · Double click: north up, or as drawn": "Kéo: xoay khung nhìn theo hướng bắc (Shift: góc bất kỳ) · Nhấp đúp: bắc lên trên, hoặc như đã vẽ",
+  "Set true north": "Đặt hướng bắc thực", "View as drawn": "Khung nhìn như đã vẽ", "Correct true north: show it with two clicks": "Sửa hướng bắc thực: chỉ bằng hai lần nhấp", "Correct true north: type the angle…": "Sửa hướng bắc thực: nhập góc…", "True north, anticlockwise from the top of the drawing (°)": "Hướng bắc thực, ngược chiều kim đồng hồ từ phía trên bản vẽ (°)", "Arrow size…": "Kích thước mũi tên…", "Size on paper (mm)": "Kích thước trên giấy (mm)", "click its place, then towards true north": "nhấp vị trí của nó, rồi về phía bắc thực", "click a point, then another towards true north": "nhấp một điểm, rồi một điểm khác về phía bắc thực", "True north comes from the survey or from the project's place on the map: changing it turns every map coordinate. Change it all the same?": "Hướng bắc thực lấy từ khảo sát hoặc vị trí của dự án trên bản đồ: thay đổi nó sẽ xoay mọi tọa độ bản đồ. Vẫn thay đổi?", "The project's true north is set already: correct it from the arrow's right-click menu or in Manage → Location.": "Hướng bắc thực của dự án đã được đặt: sửa nó từ menu chuột phải của mũi tên hoặc trong Quản lý → Vị trí.",
   "True north up": "Bắc thật hướng lên",
   "Rotate view": "Xoay khung nhìn",
   "Direction shown horizontal (° from X)": "Hướng hiển thị nằm ngang (° so với X)",

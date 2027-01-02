@@ -6088,6 +6088,8 @@ export const SV: Record<string, string> = {
   "Rotate view…": "Vrid vy…",
   "Rotate view to align with an edge": "Vrid vyn så att den följer en kant",
   "Follow the UCS": "Följ UKS",
+  "Drag: turn the view by its north (Shift: any angle) · Double click: north up, or as drawn": "Dra: vrid vyn efter norr (Skift: valfri vinkel) · Dubbelklicka: norr uppåt, eller som ritad",
+  "Set true north": "Ange geografisk norr", "View as drawn": "Vyn som ritad", "Correct true north: show it with two clicks": "Rätta geografisk norr: visa den med två klick", "Correct true north: type the angle…": "Rätta geografisk norr: skriv vinkeln…", "True north, anticlockwise from the top of the drawing (°)": "Geografisk norr, moturs från ritningens topp (°)", "Arrow size…": "Pilens storlek…", "Size on paper (mm)": "Storlek på papper (mm)", "click its place, then towards true north": "klicka på dess plats och sedan mot geografisk norr", "click a point, then another towards true north": "klicka på en punkt och sedan på en annan mot geografisk norr", "True north comes from the survey or from the project's place on the map: changing it turns every map coordinate. Change it all the same?": "Geografisk norr kommer från inmätningen eller projektets plats på kartan: att ändra den vrider alla kartkoordinater. Ändra ändå?", "The project's true north is set already: correct it from the arrow's right-click menu or in Manage → Location.": "Projektets geografiska norr är redan angiven: rätta den i pilens högerklicksmeny eller i Hantera → Plats.",
   "True north up": "Sann nord uppåt",
   "Rotate view": "Vrid vy",
   "Direction shown horizontal (° from X)": "Riktning som visas horisontell (° från X)",
