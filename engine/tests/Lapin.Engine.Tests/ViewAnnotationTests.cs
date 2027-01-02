@@ -156,6 +156,16 @@ public class ViewAnnotationTests
         Assert.Equal((20, 33, 0), (Turn(north), Turn(edge), Turn(drawn)));
         f.Run("project.location", new JsonObject { ["base"] = new JsonObject { ["elevation"] = 3 } });
         Assert.Equal(20, Turn(north));
+        // Corrected to none and again: still followed by the one shown north up, until it is set as drawn.
+        void North(double angle) => f.Run("project.location", new JsonObject { ["base"] = new JsonObject { ["northAngle"] = angle } });
+        North(0);
+        Assert.Equal((0, 33, 0), (Turn(north), Turn(edge), Turn(drawn)));
+        North(30);
+        Assert.Equal((30, 33, 0), (Turn(north), Turn(edge), Turn(drawn)));
+        North(0);
+        f.Run("view.setOrientation", new JsonObject { ["id"] = north, ["angle"] = null });
+        North(30);
+        Assert.Equal((0, 33, 0), (Turn(north), Turn(edge), Turn(drawn)));
         // North up the drawing said as such (0) is known too.
         var g = F();
         g.Run("sheet.addNorthArrow", new JsonObject { ["viewId"] = "plan:" + g.Storey, ["at"] = J(5, 5), ["northAngle"] = 0 });
