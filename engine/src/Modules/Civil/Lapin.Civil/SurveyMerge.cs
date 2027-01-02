@@ -56,10 +56,10 @@ public static class SurveyMerge
         foreach (var patch in Of(terrain))
         {
             var rings = patch.Rings.Select(r => r.Select(p => p.Xy).ToList()).ToList();
-            int Depth(int i) => rings.Where((r, j) => j != i && Polygon2.Contains(r, rings[i][0])).Count();
-            var outer = Enumerable.Range(0, rings.Count).Where(i => Depth(i) % 2 == 0).ToList();
-            foreach (var i in outer)
-                o.Add((rings[i], [.. Enumerable.Range(0, rings.Count).Where(j => Depth(j) == Depth(i) + 1 && Polygon2.Contains(rings[i], rings[j][0])).Select(j => (IReadOnlyList<Vec2>)rings[j])]));
+            var depth = rings.Select((q, i) => rings.Where((r, j) => j != i && Polygon2.Contains(r, q[0])).Count()).ToArray();
+            for (var i = 0; i < rings.Count; i++)
+                if (depth[i] % 2 == 0)
+                    o.Add((rings[i], [.. Enumerable.Range(0, rings.Count).Where(j => depth[j] == depth[i] + 1 && Polygon2.Contains(rings[i], rings[j][0])).Select(j => (IReadOnlyList<Vec2>)rings[j])]));
         }
         return o;
     }
