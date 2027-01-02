@@ -21392,6 +21392,8 @@ export const TH: Record<string, string> = {
   "Name of the new workspace": "ชื่อของพื้นที่ทำงานใหม่",
   "Name of the workspace": "ชื่อของพื้นที่ทำงาน",
   "Delete the workspace {name}? Its quick tools and floating toolbar go with it.": "ลบพื้นที่ทำงาน {name} หรือไม่ เครื่องมือด่วนและแถบลอยของมันจะหายไปด้วย.",
+  "Delete the level": "ลบระดับ",
+  "Delete the level „{name}”? Its plan views go with it; a level with elements on it stays.": "ลบระดับ „{name}” หรือไม่? มุมมองแปลนของระดับจะถูกลบไปด้วย ระดับที่มีองค์ประกอบอยู่จะไม่ถูกลบ.",
   "There are as many workspaces as there can be.": "มีพื้นที่ทำงานครบจำนวนสูงสุดแล้ว.",
   "The file is not a workspace file.": "ไฟล์นี้ไม่ใช่ไฟล์พื้นที่ทำงาน.",
   "Some custom tabs were left out: there are as many as there can be.": "แท็บของคุณเองบางส่วนถูกข้ามไป: มีครบจำนวนสูงสุดแล้ว.",

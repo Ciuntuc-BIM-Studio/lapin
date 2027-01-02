@@ -15215,6 +15215,8 @@ export const PL: Record<string, string> = {
   "Name of the new workspace": "Nazwa nowego obszaru roboczego",
   "Name of the workspace": "Nazwa obszaru roboczego",
   "Delete the workspace {name}? Its quick tools and floating toolbar go with it.": "Usunąć obszar roboczy {name}? Jego szybkie narzędzia i pływający pasek znikną razem z nim.",
+  "Delete the level": "Usuń kondygnację",
+  "Delete the level „{name}”? Its plan views go with it; a level with elements on it stays.": "Usunąć kondygnację „{name}”? Jej widoki rzutów zostaną usunięte razem z nią; kondygnacja z elementami pozostaje.",
   "There are as many workspaces as there can be.": "Jest już tyle obszarów roboczych, ile może być.",
   "The file is not a workspace file.": "Ten plik nie jest plikiem obszaru roboczego.",
   "Some custom tabs were left out: there are as many as there can be.": "Niektóre własne karty pominięto: jest już ich tyle, ile może być.",

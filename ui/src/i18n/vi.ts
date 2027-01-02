@@ -21414,6 +21414,8 @@ export const VI: Record<string, string> = {
   "Name of the new workspace": "Tên của không gian làm việc mới",
   "Name of the workspace": "Tên của không gian làm việc",
   "Delete the workspace {name}? Its quick tools and floating toolbar go with it.": "Xóa không gian làm việc {name}? Các công cụ nhanh và thanh nổi của nó sẽ mất theo.",
+  "Delete the level": "Xóa cao độ",
+  "Delete the level „{name}”? Its plan views go with it; a level with elements on it stays.": "Xóa cao độ „{name}”? Các hình chiếu mặt bằng của nó bị xóa theo; cao độ đang có phần tử sẽ được giữ lại.",
   "There are as many workspaces as there can be.": "Đã có số không gian làm việc tối đa.",
   "The file is not a workspace file.": "Tệp này không phải tệp không gian làm việc.",
   "Some custom tabs were left out: there are as many as there can be.": "Một số tab riêng đã bị bỏ qua: đã có số tối đa.",

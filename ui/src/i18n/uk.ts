@@ -21370,6 +21370,8 @@ export const UK: Record<string, string> = {
   "Name of the new workspace": "Назва нового робочого простору",
   "Name of the workspace": "Назва робочого простору",
   "Delete the workspace {name}? Its quick tools and floating toolbar go with it.": "Видалити робочий простір {name}? Його швидкі інструменти й плаваюча панель зникнуть разом із ним.",
+  "Delete the level": "Видалити рівень",
+  "Delete the level „{name}”? Its plan views go with it; a level with elements on it stays.": "Видалити рівень „{name}”? Його види планів видаляються разом з ним; рівень з елементами залишається.",
   "There are as many workspaces as there can be.": "Робочих просторів уже стільки, скільки може бути.",
   "The file is not a workspace file.": "Цей файл не є файлом робочого простору.",
   "Some custom tabs were left out: there are as many as there can be.": "Деякі власні вкладки пропущено: їх уже стільки, скільки може бути.",

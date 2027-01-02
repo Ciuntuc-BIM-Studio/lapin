@@ -15210,6 +15210,8 @@ export const DA: Record<string, string> = {
   "Name of the new workspace": "Navn på det nye arbejdsområde",
   "Name of the workspace": "Navn på arbejdsområdet",
   "Delete the workspace {name}? Its quick tools and floating toolbar go with it.": "Slet arbejdsområdet {name}? Dets hurtige værktøjer og flydende værktøjslinje forsvinder med det.",
+  "Delete the level": "Slet etagen",
+  "Delete the level „{name}”? Its plan views go with it; a level with elements on it stays.": "Slet etagen „{name}”? Dens plantegninger følger med; en etage med elementer på bliver.",
   "There are as many workspaces as there can be.": "Der er allerede så mange arbejdsområder, som der kan være.",
   "The file is not a workspace file.": "Filen er ikke en arbejdsområdefil.",
   "Some custom tabs were left out: there are as many as there can be.": "Nogle egne faner blev udeladt: der er allerede så mange, som der kan være.",

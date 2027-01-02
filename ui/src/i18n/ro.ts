@@ -15169,6 +15169,8 @@ export const RO: Record<string, string> = {
   "Name of the new workspace": "Numele noului spațiu de lucru",
   "Name of the workspace": "Numele spațiului de lucru",
   "Delete the workspace {name}? Its quick tools and floating toolbar go with it.": "Ștergi spațiul de lucru {name}? Uneltele rapide și bara plutitoare ale lui dispar odată cu el.",
+  "Delete the level": "Șterge nivelul",
+  "Delete the level „{name}”? Its plan views go with it; a level with elements on it stays.": "Ștergi nivelul „{name}”? Vederile lui în plan se șterg odată cu el; un nivel cu elemente pe el rămâne.",
   "There are as many workspaces as there can be.": "Există deja cât de multe spații de lucru se pot.",
   "The file is not a workspace file.": "Fișierul nu este un fișier de spațiu de lucru.",
   "Some custom tabs were left out: there are as many as there can be.": "Unele file proprii au fost lăsate deoparte: există deja cât de multe se pot.",

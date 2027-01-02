@@ -15213,6 +15213,8 @@ export const PT: Record<string, string> = {
   "Name of the new workspace": "Nome do novo espaço de trabalho",
   "Name of the workspace": "Nome do espaço de trabalho",
   "Delete the workspace {name}? Its quick tools and floating toolbar go with it.": "Excluir o espaço de trabalho {name}? As ferramentas rápidas e a barra flutuante dele vão com ele.",
+  "Delete the level": "Excluir o pavimento",
+  "Delete the level „{name}”? Its plan views go with it; a level with elements on it stays.": "Excluir o pavimento „{name}”? Suas vistas em planta vão com ele; um pavimento com elementos fica.",
   "There are as many workspaces as there can be.": "Já existem tantos espaços de trabalho quanto é possível.",
   "The file is not a workspace file.": "O arquivo não é um arquivo de espaço de trabalho.",
   "Some custom tabs were left out: there are as many as there can be.": "Algumas abas próprias ficaram de fora: já existem tantas quanto é possível.",

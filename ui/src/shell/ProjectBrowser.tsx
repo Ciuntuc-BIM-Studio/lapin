@@ -39,6 +39,8 @@ import { otherScales, placeAgainLabel, sheetOfView } from '../viewport/placeAtSc
 import { createScheduleOf } from './fieldSchedule';
 import { surfacesForStyle } from '../viewport/view3dSurfaces';
 import { canPlace, foldsFor, newSheetPaper, onSheetTitle, placedOn, placeOnSheet, sheetLabel, unfold, useBrowserFind, viewsOnSheet } from './browserFind';
+import { deleteElements } from '../engine/dependents';
+import { confirmAction } from './prompts';
 import { NameEdit, commitRename, useRenameReadOnly } from './NameEdit';
 import { canRenameItem, renameTargetId } from './viewRename';
 import { LEVELS_FOLD, levelsShown } from './levelList';
@@ -206,6 +208,14 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   const duplicateSheet = (id: string) => void execute('sheet.duplicate', { id }).then((r) => { const n = made(r); if (n) showSheet(n); });
   // A schedule's copy (forum topic 121): its whole setup under „… copy”, opened.
   const duplicateSchedule = (id: string) => void execute('architecture.duplicateSchedule', { id }).then((r) => { const n = made(r); if (n) showSchedule(n); });
+  // A level deleted from its row or its right-click menu (forum topic 678), asked first; the engine keeps its rule: a level with
+  // elements on it stays, and says so. The level's plan views go with it; one undo step.
+  const deleteLevel = async (id: string) => {
+    const name = levels.find((l) => l.id === id)?.name ?? '';
+    if (!(await confirmAction('Delete the level „{name}”? Its plan views go with it; a level with elements on it stays.', { name }))) return;
+    await deleteElements([id]);
+    if (!useSession.getState().nodes.has(id) && useUi.getState().selection === id) useUi.setState({ selection: null, selected: [] });
+  };
   const duplicateLevel = (id: string, withContents: boolean) => void execute('storey.duplicate', { id, withContents }).then((r) => { const n = made(r); if (n) useUi.setState({ storeyId: n, selection: n }); });
   const save3d = (fromId: string, thenRename = false) => void execute('view.duplicate', { id: fromId }).then(async (r) => {
     const id = made(r);
@@ -283,6 +293,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
     e.preventDefault();
     openContextMenu(e.clientX, e.clientY, [
       ...(readOnly ? [] : [{ label: 'Rename', icon: <Pencil size={13} />, onSelect: () => setRenaming(id) }]),
+      ...(readOnly ? [] : [{ label: 'Delete the level', icon: <Trash2 size={13} />, onSelect: () => void deleteLevel(id) }]),
       { label: 'Show only this level in 3D', icon: <Layers size={13} />, onSelect: () => void showLevelIn3d(id, 'active') },
       { label: 'Show this level and below in 3D', icon: <Layers size={13} />, onSelect: () => void showLevelIn3d(id, 'below') },
     ]);
@@ -492,10 +503,14 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
             {renaming === s.id
               ? <NameEdit value={s.name} label="Name" onDone={(typed) => { setRenaming(null); commitRename(s.id, s.name, typed); }} />
               : <button type="button" className={`tree-item${active?.id === s.id ? ' on' : ''}`} onClick={() => useUi.setState({ storeyId: s.id, selection: s.id })} onContextMenu={levelMenu(s.id)}
-                  onKeyDown={(e) => { if (e.key === 'F2' && !readOnly) { e.preventDefault(); setRenaming(s.id); } }}>
+                  onKeyDown={(e) => {
+                    if (e.key === 'F2' && !readOnly) { e.preventDefault(); setRenaming(s.id); }
+                    else if (e.key === 'Delete' && !readOnly) { e.preventDefault(); void deleteLevel(s.id); }
+                  }}>
                 {s.name} · {level(num(s, 'elevation'))}
               </button>}
             <button type="button" className="icon mini" title="Duplicate the level with everything on it (Alt: an empty level)" aria-label="Duplicate the level with everything on it (Alt: an empty level)" onClick={(e) => duplicateLevel(s.id, !e.altKey)}><Copy size={13} /></button>
+            {!readOnly && <button type="button" className="icon mini" title="Delete the level" aria-label="Delete the level" data-level-delete={s.id} onClick={() => void deleteLevel(s.id)}><Trash2 size={13} /></button>}
           </span>
         ))}</div>}
       </div>}

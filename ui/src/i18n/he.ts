@@ -21492,6 +21492,8 @@ export const HE: Record<string, string> = {
   "Name of the new workspace": "שם סביבת העבודה החדשה",
   "Name of the workspace": "שם סביבת העבודה",
   "Delete the workspace {name}? Its quick tools and floating toolbar go with it.": "למחוק את סביבת העבודה {name}? הכלים המהירים ופס הכלים הצף שלה נעלמים איתה.",
+  "Delete the level": "מחיקת המפלס",
+  "Delete the level „{name}”? Its plan views go with it; a level with elements on it stays.": "למחוק את המפלס „{name}”? תצוגות התוכנית שלו נמחקות איתו; מפלס שיש עליו אלמנטים נשאר.",
   "There are as many workspaces as there can be.": "יש כבר כמה סביבות עבודה שאפשר שיהיו.",
   "The file is not a workspace file.": "הקובץ אינו קובץ סביבת עבודה.",
   "Some custom tabs were left out: there are as many as there can be.": "כמה לשוניות אישיות הושמטו: יש כבר כמה שאפשר שיהיו.",

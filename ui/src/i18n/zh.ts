@@ -15208,6 +15208,8 @@ export const ZH: Record<string, string> = {
   "Name of the new workspace": "新工作区的名称",
   "Name of the workspace": "工作区名称",
   "Delete the workspace {name}? Its quick tools and floating toolbar go with it.": "删除工作区 {name}？它的快捷工具和浮动工具栏会一并删除。",
+  "Delete the level": "删除标高",
+  "Delete the level „{name}”? Its plan views go with it; a level with elements on it stays.": "删除标高“{name}”？它的平面视图会一并删除；上面有构件的标高会保留。",
   "There are as many workspaces as there can be.": "工作区数量已达上限。",
   "The file is not a workspace file.": "该文件不是工作区文件。",
   "Some custom tabs were left out: there are as many as there can be.": "部分自定义选项卡被略过：数量已达上限。",

@@ -21360,6 +21360,8 @@ export const LT: Record<string, string> = {
   "Name of the new workspace": "Naujos darbo srities pavadinimas",
   "Name of the workspace": "Darbo srities pavadinimas",
   "Delete the workspace {name}? Its quick tools and floating toolbar go with it.": "Ištrinti darbo sritį {name}? Jos greitieji įrankiai ir plaukiojanti juosta dings kartu.",
+  "Delete the level": "Ištrinti aukštą",
+  "Delete the level „{name}”? Its plan views go with it; a level with elements on it stays.": "Ištrinti aukštą „{name}”? Jo planų vaizdai bus ištrinti kartu; aukštas su elementais lieka.",
   "There are as many workspaces as there can be.": "Darbo sričių jau tiek, kiek gali būti.",
   "The file is not a workspace file.": "Failas nėra darbo srities failas.",
   "Some custom tabs were left out: there are as many as there can be.": "Kai kurie savi skirtukai praleisti: jų jau tiek, kiek gali būti.",

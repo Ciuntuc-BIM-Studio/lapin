@@ -15269,6 +15269,8 @@ export const LO: Record<string, string> = {
   "Name of the new workspace": "ຊື່ຂອງພື້ນທີ່ເຮັດວຽກໃໝ່",
   "Name of the workspace": "ຊື່ຂອງພື້ນທີ່ເຮັດວຽກ",
   "Delete the workspace {name}? Its quick tools and floating toolbar go with it.": "ລຶບພື້ນທີ່ເຮັດວຽກ {name} ບໍ? ເຄື່ອງມືດ່ວນ ແລະ ແຖບລອຍຂອງມັນຈະຫາຍໄປນຳ.",
+  "Delete the level": "ລຶບລະດັບ",
+  "Delete the level „{name}”? Its plan views go with it; a level with elements on it stays.": "ລຶບລະດັບ „{name}” ບໍ? ມຸມມອງແປນຂອງມັນຈະຖືກລຶບພ້ອມ; ລະດັບທີ່ມີອົງປະກອບຢູ່ຈະຍັງຢູ່.",
   "There are as many workspaces as there can be.": "ມີພື້ນທີ່ເຮັດວຽກຄົບຈຳນວນສູງສຸດແລ້ວ.",
   "The file is not a workspace file.": "ໄຟລ໌ນີ້ບໍ່ແມ່ນໄຟລ໌ພື້ນທີ່ເຮັດວຽກ.",
   "Some custom tabs were left out: there are as many as there can be.": "ແຖບຂອງທ່ານເອງບາງສ່ວນຖືກຂ້າມໄປ: ມີຄົບຈຳນວນສູງສຸດແລ້ວ.",

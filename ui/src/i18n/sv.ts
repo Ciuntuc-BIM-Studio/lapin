@@ -21392,6 +21392,8 @@ export const SV: Record<string, string> = {
   "Name of the new workspace": "Namn på den nya arbetsytan",
   "Name of the workspace": "Arbetsytans namn",
   "Delete the workspace {name}? Its quick tools and floating toolbar go with it.": "Ta bort arbetsytan {name}? Dess snabbverktyg och flytande verktygsfält försvinner med den.",
+  "Delete the level": "Ta bort planet",
+  "Delete the level „{name}”? Its plan views go with it; a level with elements on it stays.": "Ta bort planet „{name}”? Dess planvyer tas bort med det; ett plan med element på sig blir kvar.",
   "There are as many workspaces as there can be.": "Det finns redan så många arbetsytor som det kan finnas.",
   "The file is not a workspace file.": "Filen är inte en arbetsytefil.",
   "Some custom tabs were left out: there are as many as there can be.": "Några egna flikar utelämnades: det finns redan så många som det kan finnas.",

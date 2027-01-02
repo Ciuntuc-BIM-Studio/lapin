@@ -21335,6 +21335,8 @@ export const EL: Record<string, string> = {
   "Name of the new workspace": "Όνομα του νέου χώρου εργασίας",
   "Name of the workspace": "Όνομα του χώρου εργασίας",
   "Delete the workspace {name}? Its quick tools and floating toolbar go with it.": "Διαγραφή του χώρου εργασίας {name}; Τα γρήγορα εργαλεία και η αιωρούμενη γραμμή του φεύγουν μαζί του.",
+  "Delete the level": "Διαγραφή του επιπέδου",
+  "Delete the level „{name}”? Its plan views go with it; a level with elements on it stays.": "Διαγραφή του επιπέδου „{name}”; Οι όψεις κάτοψής του διαγράφονται μαζί του· ένα επίπεδο με στοιχεία πάνω του παραμένει.",
   "There are as many workspaces as there can be.": "Υπάρχουν ήδη όσοι χώροι εργασίας μπορούν να υπάρξουν.",
   "The file is not a workspace file.": "Το αρχείο δεν είναι αρχείο χώρου εργασίας.",
   "Some custom tabs were left out: there are as many as there can be.": "Μερικές δικές σου καρτέλες παραλείφθηκαν: υπάρχουν ήδη όσες μπορούν να υπάρξουν.",

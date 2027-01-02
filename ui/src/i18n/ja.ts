@@ -21725,6 +21725,8 @@ export const JA: Record<string, string> = {
   "Name of the new workspace": "新しいワークスペースの名前",
   "Name of the workspace": "ワークスペースの名前",
   "Delete the workspace {name}? Its quick tools and floating toolbar go with it.": "ワークスペース {name} を削除しますか？ そのクイックツールとフローティングツールバーも一緒に消えます。",
+  "Delete the level": "レベルを削除",
+  "Delete the level „{name}”? Its plan views go with it; a level with elements on it stays.": "レベル「{name}」を削除しますか？ その平面図ビューも一緒に削除されます。要素が載っているレベルは削除されません。",
   "There are as many workspaces as there can be.": "ワークスペースはこれ以上作れません。",
   "The file is not a workspace file.": "このファイルはワークスペースのファイルではありません。",
   "Some custom tabs were left out: there are as many as there can be.": "一部の独自タブは省かれました。これ以上は作れません。",
