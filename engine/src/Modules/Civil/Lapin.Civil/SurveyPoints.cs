@@ -20,7 +20,7 @@ public static class SurveyPoints
     /// <summary>Two points at one place (m).</summary>
     const double Same = 1e-3;
 
-    /// <summary>A surveyed point; <see cref="Line"/>: the line of codes it was shot on, which held the surface at the import (<see cref="Holders"/>: still does); <see cref="Now"/>: the height it had been given in the surface when a point beside it was last turned off, so that the two are still told apart.</summary>
+    /// <summary>A surveyed point; <see cref="Line"/>: the line of codes it was shot on, which held the surface at the import (<see cref="Holders"/>: still does); <see cref="Now"/>: the height it stands at in the surface when that is another than the surveyed one (<see cref="Follow"/>), so that two at one place are still told apart.</summary>
     public sealed record Row(string Name, Vec3 At, string Code, double? SigmaH, double? SigmaZ, bool Float, string? Line, double? Now = null)
     {
         public JsonObject ToJson()
@@ -82,17 +82,18 @@ public static class SurveyPoints
         var places = new Places(pts);
         var o = rows.Select(_ => new List<int>()).ToList();
         var taken = new HashSet<int>();
-        // At its own height: every copy the surface has there, so that a point turned off is gone with all of them.
+        // At the height it was last given: every copy the surface has there, so that a point turned off is gone with all of them.
         for (var k = 0; k < rows.Count; k++)
-        {
-            o[k].AddRange(places.Near(rows[k].At).Where(i => Math.Abs(pts[i].Z - rows[k].At.Z) <= Same));
-            taken.UnionWith(o[k]);
-        }
-        // Else at the height it was last known by.
-        for (var k = 0; k < rows.Count; k++)
-            if (o[k].Count == 0 && rows[k].Now is { } now)
+            if (rows[k].Now is { } now)
             {
                 o[k].AddRange(places.Near(rows[k].At).Where(i => !taken.Contains(i) && Math.Abs(pts[i].Z - now) <= Same));
+                taken.UnionWith(o[k]);
+            }
+        // Else at its own, as surveyed.
+        for (var k = 0; k < rows.Count; k++)
+            if (o[k].Count == 0)
+            {
+                o[k].AddRange(places.Near(rows[k].At).Where(i => !taken.Contains(i) && Math.Abs(pts[i].Z - rows[k].At.Z) <= Same));
                 taken.UnionWith(o[k]);
             }
         // The others by what is left at their place, each height of it one shot's.
@@ -114,6 +115,17 @@ public static class SurveyPoints
                     if (o[k].Count == 0 && Of(k, h).All(i => !taken.Contains(i))) Give(k, h);
         }
         return o;
+    }
+
+    /// <summary>The height a row stands at, kept only when it is another than the surveyed one.</summary>
+    static Row Stands(Row w, Vec3? at) => w with { Now = at is { } p && Here(p, w.At) && Math.Abs(p.Z - w.At.Z) > Same ? p.Z : null };
+
+    /// <summary>The heights of a terrain's points edited in place (<paramref name="next"/>, point for point as they were): its survey knows each by the new one.</summary>
+    public static void Follow(JsonObject attrs, Entity terrain, IReadOnlyList<Vec3> next)
+    {
+        if (Of(terrain) is not { Count: > 0 } rows) return;
+        var at = On(rows, Terrains.Points(terrain));
+        Write(attrs, [.. rows.Select((w, i) => Stands(w, at[i].Count > 0 ? next[at[i][0]] : null))]);
     }
 
     /// <summary>
@@ -191,7 +203,7 @@ public static class SurveyPoints
             attrs["points"] = Terrains.PointsJson(next);
             Cage.Prune(attrs, next);
             // What the points that stay stand at, for those whose height was changed: with one of two at a place gone, the other is still it.
-            Write(attrs, [.. rows.Select((w, i) => w with { Now = !go.Contains(i) && at[i].Count > 0 && Math.Abs(pts[at[i][0]].Z - w.At.Z) > Same ? pts[at[i][0]].Z : null })]);
+            Write(attrs, [.. rows.Select((w, i) => Stands(w, !go.Contains(i) && at[i].Count > 0 ? pts[at[i][0]] : null))]);
             ctx.Replace(t.With(attrs: attrs));
         }
         return new JsonObject { ["off"] = go.Count(i => at[i].Count > 0), ["on"] = back.Count, ["held"] = kept, ["points"] = next.Count };

@@ -338,7 +338,7 @@ public static class GeoImportCommands
             }
             else if (check.Status == "inconsistent" && !GeoImport.Confirmed(a)) throw GeoChecks.Refusal(check);
             var place = crs != null ? GeoImport.Placer(ctx, crs, where, confirm: true) : GeoImport.PlacerAsIs(ctx, where);
-            var onPoints = (string?)a["terrainId"] is { } onto2 && ctx.Model.Get(onto2) is { } t3 && Terrains.IsTerrain(t3) && Terrains.Points(t3).Count > 0;
+            var before = (string?)a["terrainId"] is { } onto2 && ctx.Model.Get(onto2) is { } t3 && Terrains.IsTerrain(t3) && Terrains.Points(t3).Count > 0 ? t3 : null;
             // The lines, placed. A breakline the terrain has already holds its ground: one that meets it is drawn only, its points out too.
             var next = taken.Count + split.Features.Count;
             var placed = split.Lines.Lines.Select(l => (l.Line, l.Surface, l.Held, At: l.Line.Shots.Select(s => { var (x, y) = all[next++]; var q = place(x, y); return new Vec3(q.X, q.Y, s.At.Z); }).ToList())).ToList();
@@ -361,7 +361,7 @@ public static class GeoImportCommands
                 SurveyPoints.Write(attrs, [.. SurveyPoints.Of(t), .. taken.Select((p, i) => (P: p, At: all[i])).Where(x => !outside.Contains(x.P.Name)).Select(x => RowOf(x.P, x.At)),
                     .. off.Select((p, i) => (P: p, At: all[all.Count - off.Count + i])).Where(x => !ofLines.Contains(x.P.Name) || holding.Contains(lineOf[x.P.Name])).Select(x => RowOf(x.P, x.At))]);
                 // Said on the terrain only while it is one for every point of it: of one that had points already, when it was theirs too.
-                if ((!onPoints || t.NumOrNull(SurveyPoints.Undulation) == undulation ? undulation : null) is { } u) attrs[SurveyPoints.Undulation] = u;
+                if ((before == null || before.NumOrNull(SurveyPoints.Undulation) == undulation ? undulation : null) is { } u) attrs[SurveyPoints.Undulation] = u;
                 else attrs.Remove(SurveyPoints.Undulation);
                 ctx.Replace(t.With(attrs: attrs));
             }
@@ -767,6 +767,8 @@ public static class GeoImportCommands
             }
             var all = existing.Concat(pts).ToList();
             attrs["points"] = Terrains.PointsJson(all);
+            // The heights of these never had it taken off: it is not every point's any more (a job that had says it again).
+            if (pts.Count > 0) attrs.Remove(SurveyPoints.Undulation);
             Cage.Prune(attrs, all);
             ctx.Replace(t0.With(attrs: attrs));
             return new JsonObject { ["id"] = t0.Id, ["points"] = pts.Count, ["totalPoints"] = all.Count };

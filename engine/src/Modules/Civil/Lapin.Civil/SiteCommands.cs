@@ -393,9 +393,9 @@ public static class SiteCommands
                 if (all.Count > 0) attrs[key] = all; else attrs.Remove(key);
             }
             // Every one's survey, its heights read from the merged datum as the points' are; the undulation said only when it is one.
-            // A point of two of them once: the halves of a terrain split each keep all its points, and its table with them. On a line in either, it is on it here.
+            // A point of two of them once: the halves of a terrain split each keep all its points, and its table with them. On a line in either, it is on it here; given another height in either, known by it.
             SurveyPoints.Write(attrs, [.. list.SelectMany(tr => SurveyPoints.Of(tr).Select(w => w with { At = w.At with { Z = w.At.Z - tr.Num("datum") + datum }, Now = w.Now - tr.Num("datum") + datum }))
-                .GroupBy(w => (w.Name, Key(w.At), Math.Round(w.At.Z * 1e3))).Select(g => g.First() with { Line = g.Select(w => w.Line).FirstOrDefault(l => l != null) })]);
+                .GroupBy(w => (w.Name, Key(w.At), Math.Round(w.At.Z * 1e3))).Select(g => g.First() with { Line = g.Select(w => w.Line).FirstOrDefault(l => l != null), Now = g.Select(w => w.Now).FirstOrDefault(z => z != null) })]);
             if (list.Select(tr => tr.NumOrNull(SurveyPoints.Undulation)).Distinct().ToList() is not [{ } one]) attrs.Remove(SurveyPoints.Undulation);
             else attrs[SurveyPoints.Undulation] = one;
             // A snapshot on any of them: the merged one's existing surface is every one's, side by side.
@@ -500,6 +500,7 @@ public static class SiteCommands
             pts[idx] = new Vec3(x, y, z);
             var attrs = t.CloneAttrs();
             attrs["points"] = Terrains.PointsJson(pts);
+            SurveyPoints.Follow(attrs, t, pts);
             if (wasControl && (x != p.X || y != p.Y))
                 Cage.Write(attrs, pts, Cage.Indices(t).Where(i => i != idx).Append(idx));
             // A terrain whose outline is its points: the arcs' vertices follow their corners (T1, TerrainOutlines.Settle).
@@ -529,6 +530,7 @@ public static class SiteCommands
             Cage.Follow(t, pts, moves, indices.ToHashSet());
             var attrs = t.CloneAttrs();
             attrs["points"] = Terrains.PointsJson(pts);
+            SurveyPoints.Follow(attrs, t, pts);
             TerrainOutlines.Settle(attrs, indices);
             ctx.Replace(t.With(attrs: attrs));
             return new JsonObject { ["count"] = indices.Count };
