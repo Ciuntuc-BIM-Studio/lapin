@@ -15550,6 +15550,17 @@ export const ES: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "Una versión vive en el archivo del proyecto; guardar, renombrar o eliminar una escribe el archivo, como Guardar. Restaurar cambia el proyecto en un solo paso de deshacer.",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Los acabados son las capas cuyo material tiene la categoría Acabado (Gestionar → Materiales); sin categoría, el yeso, el revoco, la pintura, las baldosas, los tableros y los revestimientos de suelo cuentan como acabados.",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Capas 1 a n desde la cara R (a la derecha del sentido de dibujo) hasta la cara L. Muro dibujado en sentido antihorario: R es el exterior, L el interior. El núcleo lleva el eje del muro.",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "Abrir pieza…",
+  "Lapin part": "Pieza de Lapin",
+  "Lapin project or part": "Proyecto o pieza de Lapin",
+  "Save the part to its file": "Guardar la pieza en su archivo",
+  "Save the part as a .lapinpart file": "Guardar la pieza como archivo .lapinpart",
+  "No project open: open one in the main window to load the part into it": "Ningún proyecto abierto: abre uno en la ventana principal para cargar la pieza en él",
+  "The part has changes that are not saved.": "La pieza tiene cambios sin guardar.",
+  "Saved {name}.": "{name} guardado.",
+  "This edition of Lapin has no Parts editor.": "Esta edición de Lapin no tiene Editor de piezas.",
+  "No project is open: open or start one, then load the part into it.": "No hay ningún proyecto abierto: abre o empieza uno y luego carga la pieza en él.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

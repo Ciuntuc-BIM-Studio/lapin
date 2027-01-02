@@ -6,6 +6,8 @@
  * from the shortcuts' registry.
  */
 
+import { tabsForWindow } from './partWindowTabs';
+import { thisPartWindow } from '../engine/partDocument';
 import { quickToggleTheme, setPrefs, usePrefs } from '../app/prefs';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown, FolderOpen, Moon, Pin, PinOff, Printer, Redo2, Save, Search, Settings, Sun, Undo2 } from 'lucide-react';
@@ -334,7 +336,8 @@ export function useRibbonTabs(): { tabs: RibbonTabDef[]; own: RibbonTabDef[]; ta
   const workspaces = useInterface((s) => s.workspaces);
   const mineTabs = useMyTools((s) => s.tabs);
   const all = ribbonTabs();
-  const own = visibleTabIds({ workspace, workspaces }, all).map((id) => all.find((t) => t.id === id)!);
+  // A Parts editor window shows the part's tabs only (§4.1), whatever the workspace: the project's are absent there.
+  const own = thisPartWindow != null ? tabsForWindow(all, true) : visibleTabIds({ workspace, workspaces }, all).map((id) => all.find((t) => t.id === id)!);
   // My tools (decision 479) stands first in every workspace; the tab the app opens on stays the first of the workspace.
   // The user's other tabs (decision 2780) follow the workspace's, in every workspace they are shown in (forum topic 539: all, until chosen).
   const [first, ...more] = tabList(mineTabs).filter((t) => tabInWorkspace(t, workspace));

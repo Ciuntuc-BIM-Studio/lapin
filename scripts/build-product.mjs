@@ -207,7 +207,10 @@ if (mac && identity)
 // the .lapin MIME type, StartupWMClass), and the .lapin MIME type itself (linux/lapin-project.xml) for the MIME
 // database. The AppImage's entry comes from the same template (Tauri builds its AppDir from the .deb's data). The .rpm
 // (Fedora, RHEL, openSUSE) uses the system's WebKitGTK like the .deb, not the older one the AppImage carries.
-// Only here: on macOS and Windows a file association would register .lapin before the app handles a file opened so.
+// On macOS and Windows .lapin is not registered (the app would be the projects' program before it handles every way a project is
+// opened so); a Lapin part (.lapinpart) is, on all three (docs/plan-parts-editor-window.md, P6): it opens in the Parts editor window
+// with no project (macOS hands it as RunEvent::Opened, Windows and Linux as the first argument). The MIME file holds both types.
+const partAssociation = { ext: ['lapinpart'], name: 'Lapin part', description: 'Lapin part', mimeType: 'application/x-lapin-part', role: 'Editor' };
 const mimeXml = { [`/usr/share/mime/packages/${id}.xml`]: 'linux/lapin-project.xml' };
 // LAPIN_LINUX_BUNDLES=deb,rpm leaves a package out (23.11.2026 to 25.11.2026 the AppImage failed on OIDN's libtbbbind, above);
 // empty or unset, all three.
@@ -215,7 +218,7 @@ const linuxTargets = (process.env.LAPIN_LINUX_BUNDLES ?? '').split(',').map((s) 
 const linuxBundle = {
   targets: linuxTargets.length ? linuxTargets : ['deb', 'rpm', 'appimage'],
   shortDescription: product.description ?? 'BIM modeller on the IFC schema',
-  fileAssociations: [{ ext: ['lapin'], name: 'Lapin project', description: 'Lapin project', mimeType: 'application/x-lapin-project', role: 'Editor' }],
+  fileAssociations: [{ ext: ['lapin'], name: 'Lapin project', description: 'Lapin project', mimeType: 'application/x-lapin-project', role: 'Editor' }, partAssociation],
   linux: { deb: { desktopTemplate: 'linux/app.desktop.hbs', files: mimeXml }, rpm: { desktopTemplate: 'linux/app.desktop.hbs', files: mimeXml }, appimage: { files: mimeXml } },
 };
 writeFileSync(join(tauriDir, 'tauri.product.json'), JSON.stringify({
@@ -235,8 +238,8 @@ writeFileSync(join(tauriDir, 'tauri.product.json'), JSON.stringify({
     ...(product.brand?.icons ? { icon: ['32x32.png', '128x128.png', '128x128@2x.png', 'icon.icns', 'icon.ico'].map((f) => relative(join(root, 'desktop/src-tauri'), join(root, product.brand.icons, f))) } : {}),
     ...(!cross && process.platform === 'linux' ? linuxBundle : {}),
     // Windows: an NSIS installer for the current user (no admin rights), which fetches WebView2 when it is missing.
-    ...(targetWin ? { targets: ['nsis'], windows: { nsis: { installMode: 'currentUser' } } } : {}),
-    ...(mac ? { targets: ['app'], macOS: { minimumSystemVersion: '13.0', hardenedRuntime: true, entitlements: 'entitlements.plist', ...(identity ? { signingIdentity: identity } : {}) } } : {}),
+    ...(targetWin ? { targets: ['nsis'], windows: { nsis: { installMode: 'currentUser' } }, fileAssociations: [partAssociation] } : {}),
+    ...(mac ? { targets: ['app'], fileAssociations: [partAssociation], macOS: { minimumSystemVersion: '13.0', hardenedRuntime: true, entitlements: 'entitlements.plist', ...(identity ? { signingIdentity: identity } : {}) } } : {}),
   },
 }, null, 2));
 const releaseDir = join(tauriDir, cross ? `target/${triple}/release` : 'target/release');

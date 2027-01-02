@@ -109,6 +109,16 @@ public sealed partial class EngineHub
         foreach (var c in Clients().Where(c => c.Document == null && c.Web == null && !c.Caller.Remote)) c.Post(text);
     }
 
+    /// <summary>
+    /// The project the part windows load into, told to them when it changed (made, opened or saved: stage P6, a part opened with no
+    /// project offers Load into project once one is open).
+    /// </summary>
+    void TellPartWindowsProject()
+    {
+        var text = new JsonObject { ["event"] = "part.project", ["data"] = PartDocs.ProjectState() }.ToJsonString();
+        foreach (var c in Clients().Where(c => c.Document != null)) c.Post(text);
+    }
+
     /// <summary>A part document's module results delivered between calls, as the project's are (<see cref="Deliveries"/>).</summary>
     async Task PartDeliveries(PartDocument d)
     {
@@ -151,7 +161,7 @@ public sealed partial class EngineHub
                 case "part.save":
                 {
                     var d = PartDocs.Require((string?)p["document"] ?? client?.Document);
-                    var o = PartDocs.Save(d.Id);
+                    var o = PartDocs.Save(d.Id, (string?)p["path"]);
                     TellPart(d.Id, "part.state", d.ToJson());
                     TellProjectWindows();
                     return o;

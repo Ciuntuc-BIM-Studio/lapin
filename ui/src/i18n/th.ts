@@ -21727,6 +21727,17 @@ export const TH: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "เวอร์ชันอยู่ในไฟล์ของโครงการ; การบันทึก เปลี่ยนชื่อ หรือลบเวอร์ชันจะเขียนไฟล์ เช่นเดียวกับ บันทึก การคืนค่าเปลี่ยนโครงการในขั้นตอนเลิกทำเดียว.",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "งานผิวคือชั้นที่หมวดหมู่วัสดุเป็น งานผิว (จัดการ → วัสดุ); หากไม่มีหมวดหมู่ ปูนฉาบ ปูนเรนเดอร์ สี กระเบื้อง แผ่นบอร์ด และวัสดุปูพื้นจะนับเป็นงานผิว.",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "ชั้น 1 ถึง n จากด้าน R (ขวาของทิศทางที่วาด) ไปยังด้าน L ผนังที่วาดทวนเข็มนาฬิกา: R คือด้านนอก L คือด้านใน แกนกลางรับเส้นแกนของผนัง.",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "เปิดชิ้นส่วน…",
+  "Lapin part": "ชิ้นส่วน Lapin",
+  "Lapin project or part": "โครงการหรือชิ้นส่วน Lapin",
+  "Save the part to its file": "บันทึกชิ้นส่วนลงในไฟล์ของมัน",
+  "Save the part as a .lapinpart file": "บันทึกชิ้นส่วนเป็นไฟล์ .lapinpart",
+  "No project open: open one in the main window to load the part into it": "ไม่มีโครงการที่เปิดอยู่: เปิดโครงการในหน้าต่างหลักเพื่อโหลดชิ้นส่วนเข้าไป",
+  "The part has changes that are not saved.": "ชิ้นส่วนมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก.",
+  "Saved {name}.": "บันทึก {name} แล้ว.",
+  "This edition of Lapin has no Parts editor.": "Lapin รุ่นนี้ไม่มีตัวแก้ไขชิ้นส่วน.",
+  "No project is open: open or start one, then load the part into it.": "ไม่มีโครงการที่เปิดอยู่: เปิดหรือเริ่มโครงการหนึ่ง แล้วโหลดชิ้นส่วนเข้าไป.",
 };
 
 /** Phrases with a number or a name in them. */

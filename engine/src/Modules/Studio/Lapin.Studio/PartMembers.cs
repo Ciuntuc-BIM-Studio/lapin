@@ -630,6 +630,8 @@ public static class PartMembers
         {
             var e = c.After ?? c.Before!;
             if (Parts.IsInstance(e)) continue;
+            // A part (the type) carries its own identity under the same attribute (Parts.KeyAttr): never a member's key.
+            if (e.Class == Parts.TypeClass && Parts.DefOf(e) != null) continue;
             if (c.After == null) { Touch(c.Id, gone: true); continue; }
             // A copy of a member (copied on its own) is a plain element: its key goes.
             if (c.After.Str(KeyAttr) != null && OwnerById(c.Id) == null)

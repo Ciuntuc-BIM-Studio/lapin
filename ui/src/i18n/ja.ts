@@ -22060,6 +22060,17 @@ export const JA: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "バージョンはプロジェクトのファイル内にある。保存・名前変更・削除は、保存と同じようにファイルに書き込む。復元は1回の取り消しでプロジェクトを変更する。",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "仕上げとは、材料のカテゴリが「仕上げ」である層のこと(管理 → 材料)。カテゴリがない場合は、しっくい、モルタル塗り、塗装、タイル、ボード、床材が仕上げとみなされる。",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "層1〜nをR面(作図方向の右側)からL面へ。壁を反時計回りに作図した場合、Rが外側、Lが内側。コアが壁の軸を担う。",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "部品を開く…",
+  "Lapin part": "Lapin 部品",
+  "Lapin project or part": "Lapin のプロジェクトまたは部品",
+  "Save the part to its file": "部品をそのファイルに保存",
+  "Save the part as a .lapinpart file": "部品を .lapinpart ファイルとして保存",
+  "No project open: open one in the main window to load the part into it": "開いているプロジェクトがありません：メインウィンドウでプロジェクトを開くと、部品を読み込めます",
+  "The part has changes that are not saved.": "部品に保存されていない変更があります。",
+  "Saved {name}.": "{name} を保存しました。",
+  "This edition of Lapin has no Parts editor.": "この Lapin エディションにはパーツエディタがありません。",
+  "No project is open: open or start one, then load the part into it.": "開いているプロジェクトがありません：プロジェクトを開くか新規作成してから、部品を読み込んでください。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

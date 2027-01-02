@@ -182,5 +182,8 @@ describe('themes: classic and high contrast', () => {
     expect(resolveViewTheme('graphite', 'paper')).toBe('paper');
     expect(resolveViewTheme('paper', 'graphite')).toBe('graphite');
     expect(resolveViewTheme('contrast', 'paper')).toBe('paper');
+    // A name that is no theme (a script's "dark") falls back to paper instead of reaching the tables indexed by theme (3D grid, clear colour).
+    expect(resolveViewTheme('dark' as never, 'same')).toBe('paper');
+    expect(resolveViewTheme('paper', 'light' as never)).toBe('paper');
   });
 });

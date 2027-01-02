@@ -191,6 +191,22 @@ O ușă sau o fereastră stă într-un perete, iar un lavoar sau o lampă atârn
 
 În ediția web și pentru un invitat al unei sesiuni partajate, **Piesă nouă…** face piesa în proiect și o deschide pe loc.
 
+#### O piesă fără proiect
+
+O piesă nu are nevoie de un proiect. Pe ecranul de start, **Deschide o piesă…** deschide un fișier `.lapinpart` (sau un `.lapinfamily` mai vechi) în fereastra Editorului de piese, iar **Piesă nouă** face una nouă acolo; și **Fișier → Deschide…** primește un fișier de piesă, iar pe desktop un dublu clic pe un `.lapinpart` în managerul de fișiere îl deschide în Lapin la fel. Ecranul de start, sau proiectul deschis în fereastra principală, rămâne cum e: o piesă nu înlocuiește niciodată proiectul.
+
+![Ecranul de start: Deschide o piesă… și Piesă nouă, lângă butoanele proiectelor](shots/parts-start.webp)
+
+În fereastră piesa se editează ca oricare alta, cu anularea și recuperarea ei. Bara are **Salvează**: scrie piesa înapoi în fișierul din care a venit (prima dată, pentru o piesă care nu are încă fișier, e **Salvează ca…** și întreabă unde; într-un browser fișierul se descarcă). **Ctrl+S** (Cmd+S) salvează și el fișierul, pentru o piesă care are unul; pentru o piesă deschisă dintr-un proiect rămâne **Salvează în bibliotecă**. **Salvează în bibliotecă** păstrează o copie în Bibliotecă, ca înainte.
+
+![O piesă deschisă din fișierul ei, fără niciun proiect în spate: doar filele piesei, planurile ei de referință cu numele lor](shots/parts-window-file.webp)
+
+Cât timp nu e deschis niciun proiect, **Încarcă în proiect** așteaptă: bara spune *Niciun proiect deschis*. Deschide sau începe un proiect în fereastra principală (butoanele ecranului de start, **Fișier → Deschide…**) și butonul se aprinde: încarcă piesa în acel proiect, unde e găsită după identitatea ei (o piesă redenumită între timp își actualizează tot obiectele plasate), altfel după nume, altfel ca piesă nouă, cu același raport și aceleași alegeri ca mai sus. O piesă deschisă dintr-un proiect și încărcată după ce s-a deschis altul merge la fel în cel nou. La închidere, o piesă cu schimbări nesalvate întreabă **Salvează** (sau **Salvează în bibliotecă**), **Renunță la el** sau **Renunță**, și **Încarcă în proiect** cât timp e deschis un proiect.
+
+Panglica ferestrei are doar filele piesei: **Desen** și **Studio**, filele ale căror unelte fac membrii unei piese (**Arhitectură**, **Interior**, **Structură**), **Adnotări**, **Vedere** și **Gestionare**. Filele proiectului (**Teren**, **Instalații**, **Construcție**, **Randează**, oțel, lemn și armături) nu sunt acolo. Numele planurilor de referință din vederea 3D au aceeași mărime pe ecran la orice zoom.
+
+În ediția web, un fișier de piesă deschis așa intră în proiect (unul nou, când nu e deschis niciunul) și se deschide pe loc, cum face acolo **Editează piesa**.
+
 #### Vederi și planuri de referință
 
 Fereastra piesei se deschide cu vederile unui editor de familii, listate în capul navigatorului: **Ref. Level** (planul nivelului piesei), **Front**, **Right**, **Back**, **Left** (fațade pe originea proprie a piesei) și **{3D}**. Fiecare arată **planurile de referință** ale piesei ca linii întrerupte cu numele lor: cele trei planuri ale originii (**Ref. Level**, **Center (Front/Back)**, **Center (Left/Right)**), care rămân pe loc, și planurile pe care le adaugi.

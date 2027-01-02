@@ -45,6 +45,7 @@ public sealed partial class EngineHub
         {
             Made = d => d.Session.DeliveryWaiting += () => _ = PartDeliveries(d),
         };
+        PartDocs.ProjectChanged = TellPartWindowsProject;
         // Python in Lapin (docs/plan-python-scripting.md): where the edition has the scripting module.
         Scripts = new ScriptHost(session.Product.Modules.Contains("scripting"), userDir, o => TellLocal("script.output", o));
         // A notebook cell run again (docs/plan-python-notebook-2.md §1.3): what it made that was changed since, asked of the model in the queue of calls.

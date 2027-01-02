@@ -15511,6 +15511,17 @@ export const IT: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "Una versione vive nel file del progetto; salvare, rinominare o eliminarne una scrive il file, come Salva. Il ripristino modifica il progetto in un solo passo di annullamento.",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Le finiture sono gli strati il cui materiale ha categoria Finitura (Gestisci → Materiali); senza categoria, intonaco, rasatura, pittura, piastrelle, pannelli e rivestimenti per pavimenti contano come finiture.",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Strati da 1 a n dalla faccia R (a destra del verso di disegno) alla faccia L. Muro disegnato in senso antiorario: R è l'esterno, L l'interno. Il nucleo porta l'asse del muro.",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "Apri componente…",
+  "Lapin part": "Componente Lapin",
+  "Lapin project or part": "Progetto o componente Lapin",
+  "Save the part to its file": "Salva il componente nel suo file",
+  "Save the part as a .lapinpart file": "Salva il componente come file .lapinpart",
+  "No project open: open one in the main window to load the part into it": "Nessun progetto aperto: aprine uno nella finestra principale per caricarvi il componente",
+  "The part has changes that are not saved.": "Il componente ha modifiche non salvate.",
+  "Saved {name}.": "{name} salvato.",
+  "This edition of Lapin has no Parts editor.": "Questa edizione di Lapin non ha l’Editor dei componenti.",
+  "No project is open: open or start one, then load the part into it.": "Nessun progetto è aperto: aprine o iniziane uno, poi caricavi il componente.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

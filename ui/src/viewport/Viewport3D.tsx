@@ -1116,16 +1116,19 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
     const lightProfiles = new Map<string, LightProfileDto>();
     let lightsAsked = 0;
     let lightTimer = 0;
+    let torn = false; // set by the cleanup: a timer or a reply arriving after it does nothing
     const fetchLights = () => {
+      if (torn) return;
       clearTimeout(lightTimer);
       lightTimer = window.setTimeout(async () => {
+        if (torn) return;
         const n = ++lightsAsked;
         if (useRenderProfile.getState().profile === 'drawing' || useRenderProfile.getState().profile === 'diagram') { glowFixtures(false); lightSources = []; rig.setProfile('drawing', []); useLightBudget.setState({ total: 0, drawn: 0, shadowed: 0 }); invalidate.current(); return; }
         const list = await query<LightSourceDto[]>('light.sources', {}).catch(() => null);
-        if (n !== lightsAsked || !list) return;
+        if (torn || n !== lightsAsked || !list) return;
         for (const key of new Set(list.map((x) => x.profile).filter((k): k is string => !!k)))
           if (!lightProfiles.has(key)) { const p = await query<LightProfileDto | null>('light.profile', { key }).catch(() => null); if (p) lightProfiles.set(key, p); }
-        if (n !== lightsAsked) return;
+        if (torn || n !== lightsAsked) return;
         glowFixtures(false);
         lightSources = list;
         rig.setProfile(useRenderProfile.getState().profile, liveSources(list), lightProfiles);
@@ -1703,7 +1706,9 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
      * lights3d.ts fixtureGlow), so it shines at night and blooms (glow.ts); kept apart from a material's own glow
      * (userData.lampGlow, not emissive): the path tracer takes the lamp's light, not the body's, and a bake leaves both out.
      */
-    const glowFixtures = (on: boolean) => {
+    // A function declaration, hoisted: the light timer (fetchLights, set up far above) calls it, and a setup that threw before this line
+    // must not leave that timer hitting an uninitialised binding ("Cannot access 'glowFixtures' before initialization", decision 5393).
+    function glowFixtures(on: boolean) {
       for (const x of lightSources) {
         const object = items.current.get(x.id)?.object;
         if (!object || x.material) continue;
@@ -1724,7 +1729,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
           }
         });
       }
-    };
+    }
     const placeLights = () => {
       glowFixtures(rig.active);
       if (!rig.active) return;
@@ -3228,6 +3233,7 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       if (useRenderApi.getState().api === renderApi) useRenderApi.setState({ api: null });
       traceDirty.current = () => undefined;
       repaintTrace.current = () => undefined;
+      torn = true;
       clearTimeout(lightTimer);
       rig.dispose();
       clearTimeout(probeTimer);

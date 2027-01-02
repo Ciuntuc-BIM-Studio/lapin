@@ -21727,6 +21727,17 @@ export const SV: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "En version finns i projektets fil; att spara, byta namn på eller ta bort en skriver filen, precis som Spara. Återställning ändrar projektet i ett ångra-steg.",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Ytskikt är de lager vars materialkategori är Ytskikt (Hantera → Material); utan kategori räknas puts, rappning, färg, kakel, skivor och golvbeläggningar som ytskikt.",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Lager 1 till n från R-sidan (till höger om ritriktningen) till L-sidan. Vägg ritad moturs: R är utsidan, L insidan. Kärnan bär väggens axel.",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "Öppna del…",
+  "Lapin part": "Lapin-del",
+  "Lapin project or part": "Lapin-projekt eller -del",
+  "Save the part to its file": "Spara delen i sin fil",
+  "Save the part as a .lapinpart file": "Spara delen som en .lapinpart-fil",
+  "No project open: open one in the main window to load the part into it": "Inget projekt öppet: öppna ett i huvudfönstret för att läsa in delen i det",
+  "The part has changes that are not saved.": "Delen har ändringar som inte är sparade.",
+  "Saved {name}.": "{name} sparad.",
+  "This edition of Lapin has no Parts editor.": "Den här Lapin-utgåvan har ingen deleditor.",
+  "No project is open: open or start one, then load the part into it.": "Inget projekt är öppet: öppna eller starta ett och läs sedan in delen i det.",
 };
 
 /** Phrases with a number or a name in them. */

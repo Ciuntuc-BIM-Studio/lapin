@@ -13,8 +13,8 @@
 
 import { create } from 'zustand';
 import { notify, useUi } from '../../../app/store';
-import { engine, engineInBrowser, useSession } from '../../../engine/session';
-import { isDesktop } from '../../../engine/files';
+import { engine, engineInBrowser, execute, useSession } from '../../../engine/session';
+import { chooseTarget, enter, isDesktop, pickFile, pickPath, writeTarget } from '../../../engine/files';
 import { isGuest } from '../../../engine/share';
 import { brand } from '../../../platform/brand';
 import { partWindowActions, refreshOpenParts, showPartWindow, type PartDocInfo } from '../../../app/partWindows';
@@ -91,6 +91,72 @@ export async function newPart(inPlace: (id: string) => unknown, here = false): P
   return showPartWindow(info);
 }
 
+// ------------------------------------------------------------ a part with no project (stage P6)
+
+/** The kinds of part file the Parts editor opens: a part, or an older family (read as a part). */
+export const PART_FILE_EXTENSIONS = ['lapinpart', 'lapinfamily'];
+
+/** Whether a file's name is a part file's. */
+export const isPartFile = (name: string): boolean => /\.(lapinpart|lapinfamily)$/i.test(name);
+
+/** What `part.open` is asked for a part file: by its path on the desktop (Save writes it again), else by its text. */
+export const partFileRequest = (file: { path?: string | null; name?: string; text?: string }): Record<string, unknown> =>
+  (file.path ? { path: file.path } : { text: file.text ?? '', name: file.name ?? 'Part.lapinpart' });
+
+/**
+ * A part file opened (docs/plan-parts-editor-window.md §3, stage P6: File → Open, the start screen's Open part…, a double click in the
+ * system): the Parts editor window on it, with no project needed; Load into project goes into the project open in the main window,
+ * once there is one. Where no window can open (the web edition, a guest) the part comes into the project and opens in place there,
+ * as Edit part does (a new project is started first when none is open). Resolves whether it opened.
+ */
+export async function openPartFile(file: { path?: string | null; name?: string; text?: string }): Promise<boolean> {
+  if (!partWindowsHere()) return openPartFileInPlace(file);
+  let info: PartDocInfo;
+  try { info = await engine.call<PartDocInfo>('part.open', partFileRequest(file)); }
+  catch (e) { notify(e instanceof Error ? e.message : String(e)); return false; }
+  void refreshOpenParts();
+  return showPartWindow(info);
+}
+
+/** The web edition's way: the file imported into the project (a new one when none is open) and opened with Edit in place. */
+async function openPartFileInPlace(file: { path?: string | null; name?: string; text?: string }): Promise<boolean> {
+  notify(IN_PLACE_NOTICE);
+  const doc = useSession.getState().doc;
+  if (!(doc && (doc.path || doc.canUndo))) {
+    try { await engine.call('project.new', {}); } catch (e) { notify(e instanceof Error ? e.message : String(e)); return false; }
+  }
+  enter();
+  const r = await execute('library.import', file.path ? { path: file.path } : { text: file.text ?? '', ext: 'lapinpart' }) as { id?: string } | null;
+  const e = useSession.getState().error;
+  if (e || !r?.id) { notify(e ?? 'The part could not be opened.'); return false; }
+  return (await editPartOfType(r.id)) != null;
+}
+
+/**
+ * New part on the start screen (stage P6): the Parts editor window on a new part, no project needed. Where no window can open, a new
+ * project is started first (none is open there) and the part made and opened in place in it, as New part does there.
+ */
+export async function newPartFromStart(): Promise<boolean> {
+  if (partWindowsHere()) return newPart(() => undefined);
+  const doc = useSession.getState().doc;
+  if (!(doc && (doc.path || doc.canUndo))) {
+    try { await engine.call('project.new', {}); } catch (e) { notify(e instanceof Error ? e.message : String(e)); return false; }
+  }
+  enter();
+  return newPart((id) => editPartOfType(id));
+}
+
+/** Open part…: a part file chosen and opened (the start screen, Studio → Parts). */
+export async function pickPartFile(): Promise<boolean> {
+  if (isDesktop()) {
+    const path = await pickPath('open', undefined, [{ name: 'Lapin part', extensions: PART_FILE_EXTENSIONS }]);
+    return path ? openPartFile({ path }) : false;
+  }
+  const picked = await pickFile('Lapin part', PART_FILE_EXTENSIONS);
+  if (!picked) return false;
+  return openPartFile({ name: picked.name, text: new TextDecoder().decode(picked.bytes) });
+}
+
 /** The part (type) a placed part is of, from the relations the window holds; null for anything else. */
 export function partTypeOf(id: string): string | null {
   const st = useSession.getState();
@@ -117,7 +183,15 @@ export async function editSelectedPartInWindow(): Promise<boolean> {
 export const usePartWindow = create<{
   info: PartDocInfo | null; conflict: 'changed' | 'deleted' | null; review: LoadReport | null; choices: Record<string, ResourceChoice>;
   closeAfter: boolean; closing: boolean; closed: boolean; busy: boolean;
-}>(() => ({ info: null, conflict: null, review: null, choices: {}, closeAfter: false, closing: false, closed: false, busy: false }));
+  /** The project Load goes into, as the engine last said (stage P6: none while the engine holds no project; null: not asked yet). */
+  project: PartProject | null;
+}>(() => ({ info: null, conflict: null, review: null, choices: {}, closeAfter: false, closing: false, closed: false, busy: false, project: null }));
+
+/** The project a part window loads into: whether one is open, and its file's name (null while it has none). */
+export interface PartProject { open: boolean; name: string | null }
+
+/** Whether Load into project can go anywhere: a project is open (unknown counts as open: the engine says why if not). */
+export const canLoad = (project: PartProject | null): boolean => project?.open !== false;
 
 /** The answer of part.load: its report, or the conflict it asks about with the preview. */
 type LoadAnswer = Partial<LoadReport> & { loaded: boolean; conflict?: 'changed' | 'deleted'; cancelled?: boolean; preview?: LoadReport };
@@ -161,6 +235,36 @@ export async function loadIntoProject(choice?: 'overwrite' | 'new' | 'cancel' | 
 /** Load and close: Load into project, then the window closes (unless Load was cancelled or asks first). */
 export const loadAndClose = (): Promise<boolean> => loadIntoProject(undefined, true);
 
+/**
+ * Save (stage P6, §2.4): the part written to its `.lapinpart`: the file it came from or was last saved to, else (or with `as`) one
+ * chosen. On the desktop the engine writes it; in a browser it is a download (or the file picked, where the browser lets a page write
+ * one). Its changes count as saved.
+ */
+export async function savePartFile(as = false): Promise<boolean> {
+  const info = usePartWindow.getState().info;
+  const name = `${info?.name ?? tr('Part')}.lapinpart`;
+  try {
+    if (isDesktop()) {
+      const path = !as && info?.path ? info.path : await pickPath('save', info?.path ?? name, [{ name: 'Lapin part', extensions: ['lapinpart'] }]);
+      if (!path) return false;
+      const r = await engine.call<{ path: string }>('part.save', { path: /\.lapinpart$/i.test(path) ? path : `${path}.lapinpart` });
+      notify(phrase('Saved {name}.', { name: r.path.split(/[\\/]/).pop() ?? r.path }));
+      void refreshPartInfo();
+      return true;
+    }
+    const target = await chooseTarget(name, 'application/json');
+    if (!target) return false;
+    const r = await engine.call<{ text: string }>('part.save');
+    await writeTarget(target, new TextEncoder().encode(r.text), 'application/json');
+    notify(phrase('Saved {name}.', { name: target.name }));
+    void refreshPartInfo();
+    return true;
+  } catch (e) { notify(e instanceof Error ? e.message : String(e)); return false; }
+}
+
+/** What Save (Ctrl+S) does in the part window: the part's own file when it has one, else (opened from a project, a new part) the library, as before. */
+export const saveHere = (): Promise<boolean> => (usePartWindow.getState().info?.path ? savePartFile() : savePartToLibrary());
+
 /** Save to library from the part window: the part's file kept on this computer (the Library offers it in every project); its changes count as saved. */
 export async function savePartToLibrary(): Promise<boolean> {
   try {
@@ -191,7 +295,7 @@ export async function answerClose(answer: 'load' | 'save' | 'discard' | 'cancel'
   usePartWindow.setState({ closing: false });
   if (answer === 'cancel') return;
   if (answer === 'load') { await loadAndClose(); return; }
-  if (answer === 'save' && !(await savePartToLibrary())) return;
+  if (answer === 'save' && !(await saveHere())) return;
   await closePartWindow(false);
 }
 
@@ -208,9 +312,12 @@ async function closeThisWindow(): Promise<void> {
  */
 export function startPartWindow(): void {
   if (!mine) return;
-  partWindowActions.save = savePartToLibrary;
+  partWindowActions.save = saveHere;
   useUi.setState({ screen: 'workspace', view: '3d', ...(mine.storeyId ? { storeyId: mine.storeyId } : {}) });
   engine.onEvent('part.state', (d) => { const info = d as PartDocInfo; if (info.document === mine.document) { usePartWindow.setState({ info }); document.title = `${brand.name} · ${tr('Parts editor')} · ${info.name}`; } });
+  // The project the part loads into (stage P6): told when one is made, opened or saved in the main window.
+  engine.onEvent('part.project', (d) => usePartWindow.setState({ project: d as PartProject }));
+  window.addEventListener('focus', () => void refreshPartInfo());
   engine.onEvent('part.closed', (d) => { if ((d as { document?: string }).document === mine.document) { usePartWindow.setState({ closed: true }); void closeThisWindow(); } });
   // Each model change may change whether the part is settled: asked again, a moment after the last.
   let again: ReturnType<typeof setTimeout> | undefined;
@@ -231,9 +338,10 @@ export function startPartWindow(): void {
 export async function refreshPartInfo(): Promise<void> {
   if (!mine) return;
   try {
-    const r = await engine.call<{ documents: PartDocInfo[] }>('part.list');
+    const r = await engine.call<{ documents: PartDocInfo[]; project?: PartProject }>('part.list');
     const info = r.documents.find((x) => x.document === mine.document);
     if (info) usePartWindow.setState({ info });
+    if (r.project) usePartWindow.setState({ project: r.project });
   } catch { /* the engine restarting */ }
 }
 

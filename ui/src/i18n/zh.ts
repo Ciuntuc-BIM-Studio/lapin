@@ -15543,6 +15543,17 @@ export const ZH: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "版本存放在项目文件中;保存、重命名或删除版本会写入文件,与保存相同。恢复以一个撤销步骤更改项目。",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "饰面是材料类别为饰面的层(管理 → 材料);没有类别时,抹灰、粉刷、油漆、瓷砖、板材和地面覆层都算作饰面。",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "第 1 层到第 n 层,从 R 面(绘制方向的右侧)到 L 面。逆时针绘制的墙:R 为外侧,L 为内侧。核心承载墙的轴线。",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "打开零件…",
+  "Lapin part": "Lapin 零件",
+  "Lapin project or part": "Lapin 项目或零件",
+  "Save the part to its file": "将零件保存到其文件",
+  "Save the part as a .lapinpart file": "将零件另存为 .lapinpart 文件",
+  "No project open: open one in the main window to load the part into it": "未打开项目：在主窗口中打开一个项目即可将零件载入其中",
+  "The part has changes that are not saved.": "零件有未保存的更改。",
+  "Saved {name}.": "已保存 {name}。",
+  "This edition of Lapin has no Parts editor.": "此 Lapin 版本没有零件编辑器。",
+  "No project is open: open or start one, then load the part into it.": "没有打开的项目：打开或新建一个项目，然后将零件载入其中。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

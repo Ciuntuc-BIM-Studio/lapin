@@ -38,6 +38,12 @@ public sealed class PartDocument
     public string StoreyId { get; internal set; } = "";
 
     /// <summary>
+    /// The <c>.lapinpart</c> on this computer the document is (stage P6: opened from it, or saved to it), which Save writes again; null:
+    /// none yet (opened from a project, a new part, or from a file's text as the browser gives it).
+    /// </summary>
+    public string? Path { get; internal set; }
+
+    /// <summary>
     /// The project's entities the part's members name by id (their types, layer sets, materials…), copied in under new ids: the project's
     /// id → this document's. Load into project and Save write the project's ids back into the definition, so the members name the
     /// project's own types again.
@@ -52,6 +58,8 @@ public sealed class PartDocument
 
     /// <summary>The identity the part now has in the project when it differs from the one it came with (it was loaded as a new part): its file's <c>key</c>.</summary>
     public string? Key { get; internal set; }
+    /// <summary>The part's hash as the document was opened (from its project or its file): the base again when another project is opened.</summary>
+    public string? Opened { get; internal set; }
 
     /// <summary>The hash of the part's definition when it was opened, loaded or saved (null: never, a recovered document).</summary>
     internal string? Settled { get; set; }
@@ -76,7 +84,7 @@ public sealed class PartDocument
     public JsonObject ToJson() => new()
     {
         ["document"] = Id, ["name"] = Name, ["typeId"] = TypeId, ["instanceId"] = InstanceId, ["storeyId"] = StoreyId,
-        ["sourceTypeId"] = SourceTypeId, ["changed"] = Changed,
+        ["sourceTypeId"] = SourceTypeId, ["changed"] = Changed, ["path"] = Path,
     };
 }
 
@@ -87,10 +95,54 @@ public sealed class PartDocument
 /// <param name="project">The project's session: the catalogue and product each part document is made with, and what Load changes.</param>
 /// <param name="files">A fresh <see cref="ProjectFiles"/> for each document's dispatcher: never the project's, whose versions, issued files and base copy are the open project's.</param>
 /// <param name="journals">Where the part documents' recovery journals go (the user folder's <c>recovery/parts</c>); null: none (tests, the browser).</param>
-public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJournalStore? journals = null)
+public sealed class PartDocuments
 {
+    readonly Session project;
+    readonly Func<ProjectFiles> files;
+    readonly IJournalStore? journals;
     readonly Dictionary<string, PartDocument> _open = [];
     int _next;
+
+    public PartDocuments(Session project, Func<ProjectFiles> files, IJournalStore? journals = null)
+    {
+        this.project = project;
+        this.files = files;
+        this.journals = journals;
+        // A project made or opened (stage P6): the engine's session as it starts is not one; every one after it is. What a part document
+        // knew of the project before (the part it came from, what it had loaded) was another project's: forgotten, its base the part as opened, so Load
+        // finds the part in the new project by its key, then its name, as for a part opened from a file (§5.2).
+        project.HistoryChanged += e =>
+        {
+            // Saved: its name may have changed (the part windows name the project they load into).
+            if (e.Kind == "saved") { ProjectChanged?.Invoke(); return; }
+            if (e.Kind != "start") return;
+            _started = true;
+            // Another project: nothing of the last one is known in it; the part as it was opened is the base its part of the same key is compared with.
+            foreach (var d in _open.Values) { d.SourceTypeId = null; d.Base = d.Opened; d.Loaded = []; }
+            ProjectChanged?.Invoke();
+        };
+    }
+
+    bool _started;
+
+    /// <summary>
+    /// Whether a project is open to load into (stage P6): one made or opened since the engine started, one with a file, or one with
+    /// anything done in it. The session an engine starts with, before the start screen's choice, is none.
+    /// </summary>
+    public bool ProjectOpen => _started || project.Path != null || project.History.CanUndo;
+
+    /// <summary>The project Load goes into, as the part windows show it: <c>{open, name}</c> (its file's name; null while it has none).</summary>
+    public JsonObject ProjectState() => new()
+    {
+        ["open"] = ProjectOpen,
+        ["name"] = project.Path is { } p ? System.IO.Path.GetFileNameWithoutExtension(p) : null,
+    };
+
+    /// <summary>Called when the project was replaced (made or opened): the host tells the part windows.</summary>
+    public Action? ProjectChanged { get; set; }
+
+    /// <summary>What a Load with no project open is told.</summary>
+    public const string NoProject = "No project is open: open or start one, then load the part into it.";
 
     /// <summary>The storey a part document's part stands on: Revit's family templates' reference level.</summary>
     public const string RefLevel = "Ref. Level";
@@ -107,6 +159,9 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
 
     /// <summary>The open document of a project's part, if one is (a second Edit part focuses it).</summary>
     public PartDocument? Of(string typeId) => _open.Values.FirstOrDefault(d => d.SourceTypeId == typeId);
+
+    /// <summary>The open document of a file, if one is (opening the file again focuses it).</summary>
+    public PartDocument? OfFile(string path) => _open.Values.FirstOrDefault(d => d.Path != null && string.Equals(System.IO.Path.GetFullPath(d.Path), System.IO.Path.GetFullPath(path), OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Called when a document is made: the host wires its deliveries. The document's session is made with the project's catalogue
@@ -131,12 +186,16 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
     /// <c>part.open {typeId, instanceId?}</c>: the project's part copied into a new part document (or the one already open on it, with
     /// <c>existing: true</c>), its placed part taking <c>instanceId</c>'s values and size as its test values.
     /// <c>part.open {recover: file}</c>: a part document's journal left by a crash brought back.
+    /// <c>part.open {path}</c> or <c>{text, name?}</c> (stage P6): a <c>.lapinpart</c> (or an older <c>.lapinfamily</c>) opened with no
+    /// project behind it: the file on this computer (it stays the document's, Save writes it), or its text as the browser reads it.
     /// </summary>
     public JsonObject OpenPart(JsonObject p)
     {
         if ((string?)p["recover"] is { Length: > 0 } journal) return Recover(journal);
         if (p["new"] is JsonObject fresh) return OpenNew(fresh);
-        var typeId = (string?)p["typeId"] ?? throw new CommandException("Which part: {typeId}, or {new: {name, def}}.");
+        if ((string?)p["path"] is { Length: > 0 } path) return OpenFile(path, null);
+        if ((string?)p["text"] is { Length: > 0 } given) return OpenFile(null, given);
+        var typeId = (string?)p["typeId"] ?? throw new CommandException("Which part: {typeId}, {path}, {text} or {new: {name, def}}.");
         if (Of(typeId) is { } already) { var o = already.ToJson(); o["existing"] = true; return o; }
         var file = Obj(project.Query("studio.exportPart", new JsonObject { ["id"] = typeId }), "The part's export");
         var text = (string?)file["text"] ?? throw new CommandException("The part could not be written out.");
@@ -155,7 +214,7 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
             d.Ids = ids;
             Seed(d, PartIds.Mapped(text, ids), MaterialsNamed(file), values, size, resources, relations);
             d.SourceTypeId = typeId;
-            d.Base = (string?)state["hash"];
+            d.Base = d.Opened = (string?)state["hash"];
             d.Settle();
             StartJournal(d);
         }
@@ -178,6 +237,36 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
         {
             var create = new JsonObject { ["name"] = ((string?)fresh["name"])?.Trim() is { Length: > 0 } n ? n : "Part", ["def"] = fresh["def"]!.DeepClone(), ["constrain"] = true };
             Seed(d, null, [], null, null, create: create);
+            d.Settle();
+            StartJournal(d);
+        }
+        catch { _open.Remove(d.Id); throw; }
+        var r = d.ToJson();
+        r["existing"] = false;
+        return r;
+    }
+
+    /// <summary>
+    /// A part file opened in a document of its own (stage P6, §3: File → Open, the start screen, a double click in the system): read as
+    /// <c>library.import</c> reads it, the resources it carries (types, layer sets, materials) merged into the document, the project left
+    /// as it is. Its <c>key</c> stays its identity, so Load into a project opened later finds the project's part by it (then by name).
+    /// </summary>
+    JsonObject OpenFile(string? path, string? text)
+    {
+        if (path != null)
+        {
+            path = HostFiles.Check(path);
+            if (OfFile(path) is { } already) { var o = already.ToJson(); o["existing"] = true; return o; }
+            if (!File.Exists(path)) throw new CommandException($"There is no file at {path}.");
+            text = File.ReadAllText(path);
+        }
+        var d = NewDocument();
+        try
+        {
+            Seed(d, text, [], null, null);
+            d.Path = path;
+            // The file as it came is the base: a project's part of its key still that definition loads without asking, one changed since asks.
+            d.Base = d.Opened;
             d.Settle();
             StartJournal(d);
         }
@@ -277,6 +366,8 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
         if (create != null) s.Execute("studio.createPart", create, out imported);
         else s.Execute("library.import", new JsonObject { ["text"] = text, ["ext"] = "lapinpart" }, out imported);
         var typeId = (string?)imported?["id"] ?? throw new CommandException("The part did not come into its document.");
+        // The definition as a project holds it once imported (before the document binds its planes to it): what a project's copy is compared with.
+        d.Opened = (string?)s.Query("studio.partState", new JsonObject { ["id"] = typeId })?["hash"];
         var place = new JsonObject { ["typeId"] = typeId, ["storeyId"] = storey.Id, ["at"] = new JsonArray(0, 0) };
         if (values is { Count: > 0 }) place["values"] = values.DeepClone();
         if (size != null) place["size"] = size;
@@ -312,7 +403,7 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
     {
         ["name"] = d.Name, ["typeId"] = d.TypeId, ["instanceId"] = d.InstanceId, ["storeyId"] = d.StoreyId, ["sourceTypeId"] = d.SourceTypeId, ["base"] = d.Base,
         ["ids"] = new JsonObject([.. d.Ids.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value))]),
-        ["loaded"] = new JsonArray([.. d.Loaded.Select(x => (JsonNode)x.DeepClone())]), ["key"] = d.Key,
+        ["loaded"] = new JsonArray([.. d.Loaded.Select(x => (JsonNode)x.DeepClone())]), ["key"] = d.Key, ["path"] = d.Path, ["opened"] = d.Opened,
     };
 
     JsonObject Recover(string file)
@@ -334,6 +425,8 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
             d.Ids = (tag["ids"] as JsonObject ?? []).Where(kv => kv.Value is JsonValue).ToDictionary(kv => kv.Key, kv => (string)kv.Value!);
             d.Loaded = [.. (tag["loaded"] as JsonArray ?? []).OfType<JsonObject>().Select(x => (JsonObject)x.DeepClone())];
             d.Key = (string?)tag["key"];
+            d.Path = (string?)tag["path"];
+            d.Opened = (string?)tag["opened"];
             if (d.Session.Model.Get(d.TypeId) is null) throw new CommandException("The journal does not hold its part.");
         }
         catch
@@ -359,7 +452,7 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
             var mine = _open.Values.Select(d => d.Recovery?.CurrentFile).OfType<string>().ToHashSet();
             foreach (var w in Recovery.ListIn(journals).Where(w => !mine.Contains(w.File)))
                 if (Recovery.TagOf(journals, w.File) is { } tag)
-                    list.Add((JsonNode)new JsonObject { ["file"] = w.File, ["name"] = (string?)tag["name"], ["at"] = w.At, ["edits"] = w.Edits, ["lastEdit"] = w.LastEdit, ["sourceTypeId"] = (string?)tag["sourceTypeId"] });
+                    list.Add((JsonNode)new JsonObject { ["file"] = w.File, ["name"] = (string?)tag["name"], ["at"] = w.At, ["edits"] = w.Edits, ["lastEdit"] = w.LastEdit, ["sourceTypeId"] = (string?)tag["sourceTypeId"], ["path"] = (string?)tag["path"] });
         }
         return new JsonObject { ["journals"] = list };
     }
@@ -373,8 +466,8 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
         return new JsonObject { ["discarded"] = true };
     }
 
-    /// <summary><c>part.list</c>: the open part documents.</summary>
-    public JsonObject List() => new() { ["documents"] = new JsonArray([.. _open.Values.Select(d => (JsonNode)d.ToJson())]) };
+    /// <summary><c>part.list</c>: the open part documents, and the project Load would go into (<see cref="ProjectState"/>).</summary>
+    public JsonObject List() => new() { ["documents"] = new JsonArray([.. _open.Values.Select(d => (JsonNode)d.ToJson())]), ["project"] = ProjectState() };
 
     public PartDocument Require(string? id) => Get(id) ?? throw new CommandException(Closed);
 
@@ -428,8 +521,8 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
         if (preview["target"] is not JsonObject target) return null;
         var hash = (string?)target["hash"];
         if (hash == d.Base) return null;
-        // Opened from a file (no base): the project's part of its identity differs only when it is not this very definition.
-        return d.Base == null && hash == d.Hash() ? null : "changed";
+        // The project's part is this very definition already (another project's copy of it, a file's): nothing to ask.
+        return hash == d.Hash() ? null : "changed";
     }
 
     /// <summary>
@@ -439,6 +532,7 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
     public JsonObject LoadPreview(string? id, string? choice, JsonObject? resources)
     {
         var d = Require(id);
+        if (!ProjectOpen) throw new CommandException(NoProject);
         var asNew = choice == "new";
         var preview = Obj(project.Query("studio.loadPartPreview", LoadArgs(d, asNew, resources)), "Load's preview");
         if (!asNew && choice != "overwrite" && ConflictOf(d, preview) is { } conflict) preview["conflict"] = conflict;
@@ -446,11 +540,24 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
         return preview;
     }
 
-    /// <summary><c>part.save {document}</c>: the part's file text (the window keeps it in the library or writes it); its changes count as saved.</summary>
-    public JsonObject Save(string? id)
+    /// <summary>
+    /// <c>part.save {document, path?}</c>: the part's file text (the window keeps it in the library, or a browser downloads it); its changes
+    /// count as saved. With <paramref name="path"/> (stage P6, the desktop's Save and Save as…), the <c>.lapinpart</c> is written there and
+    /// becomes the document's file.
+    /// </summary>
+    public JsonObject Save(string? id, string? path = null)
     {
         var d = Require(id);
         var o = FileOf(d);
+        if (path is { Length: > 0 })
+        {
+            path = HostFiles.Check(path);
+            if (OfFile(path) is { } other && other != d) throw new CommandException($"{System.IO.Path.GetFileName(path)} is open in another Parts editor window: save it there, or choose another name.");
+            if (System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(path)) is { Length: > 0 } dir) Directory.CreateDirectory(dir);
+            File.WriteAllText(path, (string?)o["text"] ?? throw new CommandException("The part could not be written out."));
+            d.Path = path;
+            o["path"] = path;
+        }
         d.Settle();
         RestartJournal(d);
         return o;
@@ -476,6 +583,7 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
     public (JsonObject Result, Diff? Diff) Load(string? id, string? choice, JsonObject? resources = null)
     {
         var d = Require(id);
+        if (!ProjectOpen && choice != "cancel") throw new CommandException(NoProject);
         if (choice is not (null or "overwrite" or "new" or "cancel")) throw new CommandException($"„{choice}” is not a choice (overwrite, new or cancel).");
         if (choice == "cancel") return (new JsonObject { ["loaded"] = false, ["cancelled"] = true }, null);
         var asNew = choice == "new";

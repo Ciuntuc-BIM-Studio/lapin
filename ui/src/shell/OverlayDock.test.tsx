@@ -1,11 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { DOCK_SLOTS, Docked, OverlayDocks, MEDIUM_MAX, SQUEEZE_AT, footRoom, isMedium, pickHost, squeezes } from './OverlayDock';
+import { DOCK_SLOTS, attachDocks, registeredDocks, Docked, OverlayDocks, MEDIUM_MAX, SQUEEZE_AT, footRoom, isMedium, pickHost, squeezes } from './OverlayDock';
 
 const css = readFileSync(new URL('../theme.css', import.meta.url), 'utf8');
 
 describe('the overlay docks (audit P25)', () => {
+  it('registers every dock again when the layout effect is set up again (StrictMode in dev keeps the refs, so empty docks stood until the first view switch)', () => {
+    const els = DOCK_SLOTS.map((at) => ({ at, getAttribute: (n: string) => (n === 'data-dock' ? at : null) }));
+    const root = { querySelectorAll: () => els } as unknown as HTMLElement;
+    let off = attachDocks(7, root);
+    expect(registeredDocks(7).sort()).toEqual([...DOCK_SLOTS].sort());
+    off(); // StrictMode's simulated unmount
+    expect(registeredDocks(7)).toEqual([]);
+    off = attachDocks(7, root); // and its second setup: the refs are not called again
+    expect(registeredDocks(7).sort()).toEqual([...DOCK_SLOTS].sort());
+    off();
+  });
+
   it('shares out what a tall command line leaves of a short view, so the foot squeezes before it passes the view (the Missions pill left a 527 px view)', () => {
     expect(footRoom(527, 0)).toBe(527);
     expect(footRoom(527, 191)).toBe(336);

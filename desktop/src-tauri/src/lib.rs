@@ -176,6 +176,16 @@ async fn engine_url(engine: State<'_, Arc<Engine>>) -> Result<String, String> {
 /// project, an IFC, a DXF or a DWG, as the interface's startup file takes them.
 const PROJECT_FILES: &[&str] = &["lapin", "ifc", "ifczip", "ifcxml", "dxf", "dwg"];
 
+/// The kinds of file an instance may be started for, or handed by the system while it runs (a double click, Open With): the
+/// projects above and a Lapin part (`.lapinpart`, which opens in the Parts editor window with no project: docs/plan-parts-editor-window.md, P6).
+const STARTUP_FILES: &[&str] = &["lapin", "ifc", "ifczip", "ifcxml", "dxf", "dwg", "lapinpart"];
+
+/// The files the system asked this instance to open (macOS hands them as an event, `RunEvent::Opened`, not as arguments), not yet
+/// taken by the interface: `startup_file` takes the first at start, `opened_files` the rest; one opened while the app runs goes to the
+/// main window as the `open-files` event too.
+#[derive(Default)]
+struct OpenedFiles(Mutex<Vec<String>>);
+
 /// The documents the system may open with their own program (`open_path`): drawings, models,
 /// sheets, tables, pictures, text and archives; never a program, a script or an app bundle.
 const DOCUMENT_FILES: &[&str] = &[
@@ -388,12 +398,34 @@ fn remote_secret_set(app: AppHandle, file: State<'_, Arc<SecretsFile>>, key: Str
 }
 
 /// The file this instance was started for (LAPIN_OPEN, else the first argument: a file opened from the file manager
-/// through the Linux desktop entry's `Exec=… %f`), if any: a project, an IFC or a DXF that exists.
+/// through the Linux desktop entry's `Exec=… %f` or Windows' file association), else the first the system handed it (macOS),
+/// if any: a project, an IFC, a DXF or a Lapin part that exists.
 #[tauri::command]
-fn startup_file() -> Option<String> {
+fn startup_file(opened: State<'_, Arc<OpenedFiles>>) -> Option<String> {
     std::env::var("LAPIN_OPEN").ok().filter(|p| !p.is_empty())
         .or_else(|| std::env::args().nth(1))
-        .filter(|p| file_of_kind(p, PROJECT_FILES, "projects").is_ok())
+        .filter(|p| file_of_kind(p, STARTUP_FILES, "projects").is_ok())
+        .or_else(|| {
+            let mut q = opened.0.lock().unwrap();
+            if q.is_empty() { None } else { Some(q.remove(0)) }
+        })
+}
+
+/// The files the system handed this instance since it started that the interface has not taken yet (macOS: a double click on a
+/// `.lapinpart` while Lapin starts): each once.
+#[tauri::command]
+fn opened_files(opened: State<'_, Arc<OpenedFiles>>) -> Vec<String> {
+    std::mem::take(&mut *opened.0.lock().unwrap())
+}
+
+/// The paths of the URLs the system opened the app with that are files Lapin takes (`STARTUP_FILES`).
+#[allow(dead_code)]
+fn opened_paths(urls: &[tauri::Url]) -> Vec<String> {
+    urls.iter()
+        .filter_map(|u| u.to_file_path().ok())
+        .filter_map(|p| p.to_str().map(str::to_string))
+        .filter(|p| file_of_kind(p, STARTUP_FILES, "projects").is_ok())
+        .collect()
 }
 
 /// A folder shown in the system's file manager (the project folder an issue went into: Manage → Project folder), or a
@@ -1357,7 +1389,8 @@ pub fn run() {
         .manage(Arc::new(OllamaCalls::default()))
         .manage(Arc::new(SettingsFile::default()))
         .manage(Arc::new(SecretsFile::default()))
-        .invoke_handler(tauri::generate_handler![engine_url, safe_mode, mcp_script_path, node_version, open_separately, startup_file, open_path, stop_engine, ollama_request, ollama_cancel, system_info, user_settings_read, user_settings_write, secret_read, secret_write, secret_delete, remote_secret_get, remote_secret_set, native_menu::set_native_menu])
+        .manage(Arc::new(OpenedFiles::default()))
+        .invoke_handler(tauri::generate_handler![engine_url, safe_mode, mcp_script_path, node_version, open_separately, startup_file, opened_files, open_path, stop_engine, ollama_request, ollama_cancel, system_info, user_settings_read, user_settings_write, secret_read, secret_write, secret_delete, remote_secret_get, remote_secret_set, native_menu::set_native_menu])
         .setup({
             let engine = engine.clone();
             move |app| {
@@ -1391,6 +1424,15 @@ pub fn run() {
 
     app.run(move |app, event| match event {
         RunEvent::Exit => engine.stop(),
+        // A file the system hands the app (macOS: a double click on a .lapinpart, Open With, a file dropped on the Dock icon): kept for
+        // the interface, which takes it at start (startup_file, opened_files), and told to the main window when it is already up.
+        #[cfg(any(target_os = "macos", target_os = "ios"))]
+        RunEvent::Opened { urls } => {
+            let paths = opened_paths(&urls);
+            if paths.is_empty() { return; }
+            app.state::<Arc<OpenedFiles>>().0.lock().unwrap().extend(paths.iter().cloned());
+            let _ = app.emit_to(KEPT_WINDOW, "open-files", paths);
+        }
         // The main window gone: its detached view windows go with it.
         RunEvent::WindowEvent { label, event: WindowEvent::Destroyed, .. } if label == "main" => {
             for (_, w) in app.webview_windows() {

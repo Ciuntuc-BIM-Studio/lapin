@@ -16,10 +16,12 @@ import { summaryLine, type LoadReport } from './partLoadReport';
 import { thisPartWindow } from '../engine/partDocument';
 
 /** What `part.open`, `part.list` and the document's events say of a part document. */
-export interface PartDocInfo { document: string; name: string; typeId: string; instanceId: string; storeyId: string; sourceTypeId?: string | null; changed?: boolean; existing?: boolean; recovered?: boolean }
+export interface PartDocInfo { document: string; name: string; typeId: string; instanceId: string; storeyId: string; sourceTypeId?: string | null; changed?: boolean; existing?: boolean; recovered?: boolean;
+  /** The .lapinpart on this computer the document is (opened from it or saved to it; stage P6), else null. */
+  path?: string | null }
 
 /** A part document's journal left by an engine that stopped (`part.recoverable`). */
-export interface RecoverablePart { file: string; name: string | null; at: string; edits: number; lastEdit: string | null; sourceTypeId?: string | null }
+export interface RecoverablePart { file: string; name: string | null; at: string; edits: number; lastEdit: string | null; sourceTypeId?: string | null; path?: string | null }
 
 /** The URL search of a part document's window. */
 export function partWindowSearch(info: Pick<PartDocInfo, 'document' | 'instanceId' | 'typeId' | 'storeyId'>): string {

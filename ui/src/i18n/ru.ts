@@ -21705,6 +21705,17 @@ export const RU: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "Версия хранится в файле проекта; сохранение, переименование или удаление версии записывает файл, как и Сохранить. Восстановление изменяет проект одним шагом отмены.",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Отделка — это слои, у материала которых категория «Отделка» (Управление → Материалы); без категории отделкой считаются штукатурка, обмазка, краска, плитка, плиты и напольные покрытия.",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Слои с 1 по n от грани R (справа от направления рисования) до грани L. Стена, нарисованная против часовой стрелки: R — снаружи, L — внутри. Ядро несёт ось стены.",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "Открыть деталь…",
+  "Lapin part": "Деталь Lapin",
+  "Lapin project or part": "Проект или деталь Lapin",
+  "Save the part to its file": "Сохранить деталь в её файл",
+  "Save the part as a .lapinpart file": "Сохранить деталь как файл .lapinpart",
+  "No project open: open one in the main window to load the part into it": "Нет открытого проекта: откройте его в главном окне, чтобы загрузить в него деталь",
+  "The part has changes that are not saved.": "В детали есть несохранённые изменения.",
+  "Saved {name}.": "{name} сохранён.",
+  "This edition of Lapin has no Parts editor.": "В этой редакции Lapin нет редактора деталей.",
+  "No project is open: open or start one, then load the part into it.": "Ни один проект не открыт: откройте или начните проект, затем загрузите в него деталь.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

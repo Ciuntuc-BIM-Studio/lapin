@@ -9,7 +9,7 @@
 import { useRenderLinks } from '../shell/renderLinks';
 import { confirmAction, phrase, promptText } from '../shell/prompts';
 import { forget3d } from '../viewport/viewState3d';
-import { brand } from '../platform/brand';
+import { brand, hasModule } from '../platform/brand';
 import { dismissAbsentExtensions, tellAbsentExtensions } from '../platform/extensions/absent';
 import { activeStorey, engine, engineInBrowser, execute, query, restartEngine, useSession } from './session';
 import { isSvgName, rasteriseSvg, svgRasterSize } from './svgRaster';
@@ -30,6 +30,24 @@ import { t } from '../i18n';
 const FILTERS = [{ name: 'Lapin project', extensions: ['lapin'] }];
 /** What File → Open takes: a project, or a page Lapin exported for the browser with its project inside (decision 482). */
 const OPEN_FILTERS = [{ name: 'Lapin project', extensions: ['lapin', 'html', 'htm'] }, { name: 'Lapin for the browser', extensions: ['html', 'htm'] }];
+
+/**
+ * File → Open's kinds on the desktop: a project, a page, or a Lapin part (stage P6: it opens in the Parts editor window, the project
+ * left as it is); where the Parts editor is, all of them first.
+ */
+export const openFilters = (parts: boolean) => (parts
+  ? [{ name: 'Lapin project or part', extensions: ['lapin', 'lapinpart', 'html', 'htm'] }, ...OPEN_FILTERS, { name: 'Lapin part', extensions: ['lapinpart', 'lapinfamily'] }]
+  : OPEN_FILTERS);
+
+/** Whether a file File → Open was given is a part (it goes to the Parts editor, never replacing the project). */
+export const isPartFileName = (name: string): boolean => /\.(lapinpart|lapinfamily)$/i.test(name);
+
+/** A part file opened in the Parts editor (the Studio module's; nothing in an edition without it). */
+async function openPart(file: { path?: string; name?: string; text?: string }): Promise<boolean> {
+  if (!hasModule('studio')) { notify('This edition of Lapin has no Parts editor.'); return false; }
+  const { openPartFile } = await import('../modules/studio/parts/partWindow');
+  return openPartFile(file);
+}
 
 /** The name the first save of a project opened from a page suggests: House.lapin for House.html (never the page itself). */
 let pageName: string | null = null;
@@ -346,14 +364,22 @@ async function openHereToo(path: string): Promise<boolean> {
 
 /** Opens a project (File → Open; `path`: that file, else the user chooses). True when one was opened, false when the user kept the open project, chose nothing or it could not be opened (said as a notice). */
 export async function openProject(path?: string): Promise<boolean> {
-  if (!(await confirmDiscard('The project has unsaved changes. Open another anyway?'))) return false;
+  const parts = hasModule('studio');
+  // A part (stage P6) opens in the Parts editor beside the project, which stays open: nothing to discard, so the question comes
+  // once the file is known to be a project. A path given (a recent project, a file handed by the system) is asked first, as before.
+  if (path && isPartFileName(path)) return openPart({ path });
+  if (path && !(await confirmDiscard('The project has unsaved changes. Open another anyway?'))) return false;
   if (engineInBrowser) {
-    const picked = await pickFile('Lapin project', ['lapin', 'html', 'htm']);
+    const picked = await pickFile(parts ? 'Lapin project or part' : 'Lapin project', parts ? ['lapin', 'html', 'htm', 'lapinpart'] : ['lapin', 'html', 'htm']);
     if (!picked) return false;
+    if (isPartFileName(picked.name)) return openPart({ name: picked.name, text: new TextDecoder().decode(picked.bytes) });
+    if (!(await confirmDiscard('The project has unsaved changes. Open another anyway?'))) return false;
     return openBytes(picked.name, picked.bytes, picked.handle);
   }
-  const target = path ?? (await pickPath('open', undefined, OPEN_FILTERS));
+  const target = path ?? (await pickPath('open', undefined, openFilters(parts)));
   if (!target) return false;
+  if (isPartFileName(target)) return openPart({ path: target });
+  if (!path && !(await confirmDiscard('The project has unsaved changes. Open another anyway?'))) return false;
   if (!(await openHereToo(target))) return false;
   try {
     const r = await engine.call<{ notes?: string[]; page?: string | null; absent?: string[]; absentExtensions?: unknown } | null>('project.open', { path: target }, { timeoutMs: LONG_TIMEOUT_MS });
@@ -599,8 +625,12 @@ export async function openStartupFile(): Promise<void> {
   try {
     const { invoke } = await import('@tauri-apps/api/core');
     const path = await invoke<string | null>('startup_file');
+    // The rest the system handed while Lapin started (macOS: several files at once), and any it hands later: each opened so.
+    void followOpenedFiles();
     if (!path) return;
     const name = path.split(/[\\/]/).pop() ?? path;
+    // A Lapin part (a double click on a .lapinpart, stage P6): the Parts editor window on it, the start screen left as it is.
+    if (isPartFileName(name)) { await openPart({ path }); return; }
     // A Lapin project (a linked one opened on its own, to edit there): opened as it is.
     if (/\.lapin$/i.test(name)) {
       if (!(await openHereToo(path))) return;
@@ -620,6 +650,25 @@ export async function openStartupFile(): Promise<void> {
   } catch (e) {
     notify(e instanceof Error ? e.message : String(e));
   }
+}
+
+let followingOpened = false;
+
+/**
+ * The files the system hands the running app (macOS: a double click on a .lapinpart, Open With, the Dock icon; the shell's `open-files`
+ * event), each taken once from the shell's list (`opened_files`): a part opens in the Parts editor, a project as File → Open opens it.
+ */
+async function followOpenedFiles(): Promise<void> {
+  if (followingOpened || !isDesktop()) return;
+  followingOpened = true;
+  const { invoke } = await import('@tauri-apps/api/core');
+  const { listen } = await import('@tauri-apps/api/event');
+  const take = async () => {
+    const paths = await invoke<string[]>('opened_files').catch(() => [] as string[]);
+    for (const p of paths) await (isPartFileName(p) ? openPart({ path: p }) : openProject(p));
+  };
+  await listen('open-files', () => void take());
+  await take();
 }
 
 /** The DXF the user picked, waiting for the import dialog: by path (the desktop), or its bytes (the browser). */

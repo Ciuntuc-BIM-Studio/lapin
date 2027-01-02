@@ -140,6 +140,9 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .recent:hover { border-color: var(--accent); }
 .thumb { flex: none; display: flex; align-items: center; justify-content: center; width: 120px; height: 66px; border-radius: 2px; overflow: hidden; background: linear-gradient(135deg, var(--wash), var(--rule-strong)); color: var(--ink-muted); }
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* A part with no project (the Parts editor window, stage P6): Open part… and New part side by side. */
+.start-parts { display: flex; gap: 10px; }
+.start-parts > .btn.big { flex: 1; min-width: 0; }
 /* The start screen's one-line choices: the workspace, and the language by the footer. */
 .start-workspace { display: flex; align-items: center; gap: 10px; margin-top: 22px; }
 .start-workspace > span { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
