@@ -42,6 +42,17 @@ O piesă de mobilier are o **gazdă**, cum are ușa peretele ei, ca să rămân�
 
 Selectează o piesă ca să vezi **Gazda** în Proprietăți: peretele sau încăperea (un clic o selectează), cum stă (pe fața peretelui, în încăpere) și butoanele **Schimbă fața** (pe cealaltă față a peretelui), **Desprinde** (liberă acolo unde stă) și **Alege gazda** (peretele pe care stă sau încăperea în care stă, păstrându-i locul).
 
+O piesă pe perete are și valorile secțiunii Gazdă, ca ancorele din AutoCAD Architecture:
+
+- **De-a lungul**: distanța ei de-a lungul peretelui, **măsurată de la** începutul, sfârșitul sau mijlocul peretelui, ori de la începutul sau sfârșitul deschiderii libere în care se află (între pereții care îl întâlnesc), **până la** începutul, mijlocul sau sfârșitul ei. Alegerea se păstrează pe piesă: măsurată de la capătul peretelui, își păstrează distanța față de acel capăt când peretele e lungit sau scurtat acolo. Scrie o valoare ca s-o muți.
+- **În grosime**: cât stă depărtată de fața peretelui.
+- **Pe verticală**: baza, mijlocul sau partea ei de sus deasupra pardoselii de la care se măsoară.
+- **fx** lângă De-a lungul sau Pe verticală primește o formulă: `= host.length / 2`, `= (host.clearSpan - self.width) / 2`, `= host.spanStart + 0.3`, și parametrii piesei (`self.width`, `self.height`). Enter o calculează o dată; cu **Păstrează formula** bifat e păstrată (fx apare aprins) și calculată din nou de fiecare dată când se schimbă peretele, așa că o oglindă rămâne la mijlocul unui perete care crește. Cât timp formula e păstrată, piesa revine la ea dacă o muți de mână; scoate bifa (o formulă goală) ca s-o muți liber. O formulă păstrată care nu se mai poate calcula lasă piesa unde era, iar rândul De ce spune de ce.
+
+![Secțiunea Gazdă a oglinzii: De-a lungul cu formula păstrată (fx aprins), În grosime și Pe verticală](shots/furniture-host-formula.webp)
+
+Aparatele (prize, întrerupătoare, corpuri de iluminat pe perete) au aceleași valori sub **Montat pe**, iar ușile, ferestrele și golurile păstrează aceleași repere când sunt date prin `host.setRef` (câmpul lor **De-a lungul peretelui** rămâne cum era).
+
 Dacă gazda e ștearsă, sau încăperea e redesenată încât nu mai cuprinde piesa, piesa rămâne exact unde era, liberă, iar rândul „De ce” din Proprietăți spune **Fără gazdă: era pe W12**, cu **Alege gazda** alături. **Anulează** aduce gazda înapoi cu piesa pe ea.
 
 În IFC, o piesă de pe perete se scrie cu un `IfcRelConnectsElements` numit „Mounted on”; o piesă dintr-o încăpere rămâne în nivelul ei și e referită în `IfcSpace`-ul încăperii (`IfcRelReferencedInSpatialStructure`). Amândouă sunt citite înapoi când fișierul e deschis în Lapin.

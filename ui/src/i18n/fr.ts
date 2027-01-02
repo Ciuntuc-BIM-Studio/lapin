@@ -3,6 +3,28 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // The Host section's rows (docs/plan-hosting.md H3)
+  "host|Along": "Le long",
+  "host|Within": "Dans l'épaisseur",
+  "host|Vertical": "Verticalement",
+  // The Host section (docs/plan-hosting.md H3)
+  "Wall centre": "Milieu du mur",
+  "Clear span start": "Début de la portée libre",
+  "Clear span end": "Fin de la portée libre",
+  "Its start": "Son début",
+  "Its centre": "Son milieu",
+  "Its end": "Sa fin",
+  "Its bottom": "Son bas",
+  "Its top": "Son haut",
+  "Off the wall's face": "Écart à la face du mur",
+  "Kept formula": "Formule gardée",
+  "Keep formula": "Garder la formule",
+  "A formula: worked out once, or kept and worked out again when the host changes": "Une formule : calculée une fois, ou gardée et recalculée quand l'hôte change",
+  "Its host formula does not work out: {error}": "Sa formule d'hôte ne se calcule pas : {error}",
+  "Move along host": "Déplacer le long de l'hôte",
+  "Host reference": "Référence de l'hôte",
+  "Place on host": "Placer sur l'hôte",
+  "Host formula": "Formule de l'hôte",
   // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
   "EQ: the dimensions either side made equal": "EQ : les cotes de part et d'autre rendues égales",
   "Space evenly": "Espacer uniformément",

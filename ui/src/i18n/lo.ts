@@ -3,6 +3,28 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The Host section's rows (docs/plan-hosting.md H3)
+  "host|Along": "ຕາມແນວ",
+  "host|Within": "ໃນຄວາມໜາ",
+  "host|Vertical": "ແນວຕັ້ງ",
+  // The Host section (docs/plan-hosting.md H3)
+  "Wall centre": "ກາງຝາ",
+  "Clear span start": "ຈຸດເລີ່ມຊ່ວງວ່າງ",
+  "Clear span end": "ຈຸດສິ້ນສຸດຊ່ວງວ່າງ",
+  "Its start": "ຈຸດເລີ່ມຂອງມັນ",
+  "Its centre": "ຈຸດກາງຂອງມັນ",
+  "Its end": "ຈຸດສິ້ນສຸດຂອງມັນ",
+  "Its bottom": "ຂອບລຸ່ມຂອງມັນ",
+  "Its top": "ຂອບເທິງຂອງມັນ",
+  "Off the wall's face": "ຫ່າງຈາກໜ້າຝາ",
+  "Kept formula": "ສູດທີ່ເກັບໄວ້",
+  "Keep formula": "ເກັບສູດໄວ້",
+  "A formula: worked out once, or kept and worked out again when the host changes": "ສູດ: ຄິດໄລ່ເທື່ອດຽວ ຫຼື ເກັບໄວ້ແລະຄິດໄລ່ໃໝ່ເມື່ອໂຮສປ່ຽນ",
+  "Its host formula does not work out: {error}": "ສູດໂຮສຂອງມັນຄິດໄລ່ບໍ່ໄດ້: {error}",
+  "Move along host": "ຍ້າຍຕາມໂຮສ",
+  "Host reference": "ອ້າງອີງໂຮສ",
+  "Place on host": "ວາງເທິງໂຮສ",
+  "Host formula": "ສູດໂຮສ",
   // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
   "EQ: the dimensions either side made equal": "EQ: ເຮັດໃຫ້ຂະໜາດທັງສອງຂ້າງເທົ່າກັນ",
   "Space evenly": "ຈັດໄລຍະເທົ່າກັນ",

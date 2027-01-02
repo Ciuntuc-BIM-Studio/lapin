@@ -1,6 +1,28 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The Host section's rows (docs/plan-hosting.md H3)
+  "host|Along": "De-a lungul",
+  "host|Within": "În grosime",
+  "host|Vertical": "Pe verticală",
+  // The Host section (docs/plan-hosting.md H3)
+  "Wall centre": "Mijlocul peretelui",
+  "Clear span start": "Începutul deschiderii libere",
+  "Clear span end": "Sfârșitul deschiderii libere",
+  "Its start": "Începutul lui",
+  "Its centre": "Mijlocul lui",
+  "Its end": "Sfârșitul lui",
+  "Its bottom": "Baza lui",
+  "Its top": "Partea lui de sus",
+  "Off the wall's face": "Distanța față de fața peretelui",
+  "Kept formula": "Formulă păstrată",
+  "Keep formula": "Păstrează formula",
+  "A formula: worked out once, or kept and worked out again when the host changes": "O formulă: calculată o dată, sau păstrată și calculată din nou când se schimbă gazda",
+  "Its host formula does not work out: {error}": "Formula lui de gazdă nu se poate calcula: {error}",
+  "Move along host": "Mută de-a lungul gazdei",
+  "Host reference": "Reper pe gazdă",
+  "Place on host": "Așază pe gazdă",
+  "Host formula": "Formulă de gazdă",
   // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
   "EQ: the dimensions either side made equal": "EQ: cotele de o parte și de alta devin egale",
   "Space evenly": "Spațiază egal",

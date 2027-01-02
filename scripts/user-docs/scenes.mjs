@@ -20137,7 +20137,7 @@ export const scenes = [
       await t.cmd('architecture.addRoom', { storeyId: s, x: 1.6, y: 1.3 });
       const wc = await t.cmd('furniture.place', { storeyId: s, kind: 'toilet', x: 0.8, y: 0.5 });
       const mirror = (await t.cmd('furniture.createType', { kind: 'bathAccessory', spec: { item: 'mirror' } })).id;
-      await t.cmd('furniture.place', { storeyId: s, typeId: mirror, x: 1.8, y: 0.3 });
+      const mirrorPiece = await t.cmd('furniture.place', { storeyId: s, typeId: mirror, x: 1.8, y: 0.3 });
       const table = await t.cmd('furniture.place', { storeyId: s, kind: 'table', x: 1.9, y: 1.6, against: false });
       t.expect(wc.host === walls[0], 'the wall-hung WC is on the wall it backs onto');
       t.expect(typeof table.host === 'string' && table.host !== walls[0], 'the table is in the room it stands in');
@@ -20154,6 +20154,22 @@ export const scenes = [
       await t.wait(800);
       t.expect(await t.page.locator('[data-host-row][data-host-mode=at]').count() === 1, 'the WC shows its host in Properties');
       await t.shot('furniture-host-properties', { of: '[data-testid=furniture-section]', pad: 8 });
+      // The Host section's values (H3): Along measured from the wall's end (kept on the WC), the mirror kept in the wall's middle by a formula.
+      t.expect(await t.page.locator('[data-field=host-along]').count() === 1 && await t.page.locator('[data-field=host-vertical]').count() === 1, 'the WC shows Along and Vertical');
+      await t.page.locator('[data-field=host-along-from]').selectOption('end');
+      await t.wait(600);
+      const hostOf = async (id) => (await t.call('doc.query', { name: 'host.of', args: { ids: [id] } })).items[0];
+      t.expect((await hostOf(wc.id)).ref?.along?.from === 'end', 'Along measured from the wall\'s end, stored on the WC');
+      await select(t, mirrorPiece.id);
+      await t.wait(800);
+      await t.page.locator('[data-action=host-fx-along]').click();
+      const formula = t.page.locator('[data-field=host-formula-along] input[type=text]');
+      await formula.fill('= host.length / 2');
+      await formula.press('Enter');
+      await t.until(async () => (await hostOf(mirrorPiece.id)).formulas?.along === 'host.length / 2', 'the formula kept on the mirror');
+      t.expect(Math.abs((await hostOf(mirrorPiece.id)).along - 1.6) < 1e-6, `the mirror in the middle of its 3.2 m wall (${(await hostOf(mirrorPiece.id)).along})`);
+      await t.wait(500);
+      await t.shot('furniture-host-formula', { of: '[data-testid=furniture-section]', pad: 8 });
     },
   },
   {

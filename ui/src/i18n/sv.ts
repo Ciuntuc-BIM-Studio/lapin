@@ -1,6 +1,28 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The Host section's rows (docs/plan-hosting.md H3)
+  "host|Along": "Längs",
+  "host|Within": "I tjockleken",
+  "host|Vertical": "Lodrätt",
+  // The Host section (docs/plan-hosting.md H3)
+  "Wall centre": "Väggens mitt",
+  "Clear span start": "Fria spännviddens början",
+  "Clear span end": "Fria spännviddens slut",
+  "Its start": "Dess början",
+  "Its centre": "Dess mitt",
+  "Its end": "Dess slut",
+  "Its bottom": "Dess underkant",
+  "Its top": "Dess överkant",
+  "Off the wall's face": "Avstånd från väggytan",
+  "Kept formula": "Behållen formel",
+  "Keep formula": "Behåll formel",
+  "A formula: worked out once, or kept and worked out again when the host changes": "En formel: räknas ut en gång, eller behålls och räknas om när värden ändras",
+  "Its host formula does not work out: {error}": "Dess värdformel går inte att räkna ut: {error}",
+  "Move along host": "Flytta längs värden",
+  "Host reference": "Värdreferens",
+  "Place on host": "Placera på värd",
+  "Host formula": "Värdformel",
   // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
   "EQ: the dimensions either side made equal": "EQ: måtten på båda sidor görs lika",
   "Space evenly": "Fördela jämnt",

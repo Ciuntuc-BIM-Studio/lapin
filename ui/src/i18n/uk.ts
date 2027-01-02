@@ -3,6 +3,28 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // The Host section's rows (docs/plan-hosting.md H3)
+  "host|Along": "Уздовж",
+  "host|Within": "По товщині",
+  "host|Vertical": "По вертикалі",
+  // The Host section (docs/plan-hosting.md H3)
+  "Wall centre": "Середина стіни",
+  "Clear span start": "Початок прольоту у світлі",
+  "Clear span end": "Кінець прольоту у світлі",
+  "Its start": "Його початок",
+  "Its centre": "Його середина",
+  "Its end": "Його кінець",
+  "Its bottom": "Його низ",
+  "Its top": "Його верх",
+  "Off the wall's face": "Відступ від грані стіни",
+  "Kept formula": "Збережена формула",
+  "Keep formula": "Зберегти формулу",
+  "A formula: worked out once, or kept and worked out again when the host changes": "Формула: обчислюється один раз або зберігається й перераховується при зміні основи",
+  "Its host formula does not work out: {error}": "Його формула основи не обчислюється: {error}",
+  "Move along host": "Зсунути вздовж основи",
+  "Host reference": "Прив'язка до основи",
+  "Place on host": "Розмістити на основі",
+  "Host formula": "Формула основи",
   // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
   "EQ: the dimensions either side made equal": "EQ: розміри з обох боків стають рівними",
   "Space evenly": "Рівні проміжки",

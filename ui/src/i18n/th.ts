@@ -1,6 +1,28 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The Host section's rows (docs/plan-hosting.md H3)
+  "host|Along": "ตามแนว",
+  "host|Within": "ในความหนา",
+  "host|Vertical": "แนวตั้ง",
+  // The Host section (docs/plan-hosting.md H3)
+  "Wall centre": "กึ่งกลางผนัง",
+  "Clear span start": "จุดเริ่มช่วงว่าง",
+  "Clear span end": "จุดสิ้นสุดช่วงว่าง",
+  "Its start": "จุดเริ่มของชิ้น",
+  "Its centre": "กึ่งกลางของชิ้น",
+  "Its end": "จุดสิ้นสุดของชิ้น",
+  "Its bottom": "ขอบล่างของชิ้น",
+  "Its top": "ขอบบนของชิ้น",
+  "Off the wall's face": "ระยะห่างจากผิวผนัง",
+  "Kept formula": "สูตรที่เก็บไว้",
+  "Keep formula": "เก็บสูตรไว้",
+  "A formula: worked out once, or kept and worked out again when the host changes": "สูตร: คำนวณครั้งเดียว หรือเก็บไว้และคำนวณใหม่เมื่อโฮสต์เปลี่ยน",
+  "Its host formula does not work out: {error}": "สูตรโฮสต์ของชิ้นนี้คำนวณไม่ได้: {error}",
+  "Move along host": "ย้ายตามโฮสต์",
+  "Host reference": "ค่าอ้างอิงโฮสต์",
+  "Place on host": "วางบนโฮสต์",
+  "Host formula": "สูตรโฮสต์",
   // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
   "EQ: the dimensions either side made equal": "EQ: ทำให้ระยะทั้งสองข้างเท่ากัน",
   "Space evenly": "เว้นระยะเท่ากัน",

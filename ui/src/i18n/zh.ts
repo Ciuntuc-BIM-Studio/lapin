@@ -3,6 +3,28 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The Host section's rows (docs/plan-hosting.md H3)
+  "host|Along": "沿向",
+  "host|Within": "厚度方向",
+  "host|Vertical": "竖向",
+  // The Host section (docs/plan-hosting.md H3)
+  "Wall centre": "墙中点",
+  "Clear span start": "净跨起点",
+  "Clear span end": "净跨终点",
+  "Its start": "其起点",
+  "Its centre": "其中心",
+  "Its end": "其终点",
+  "Its bottom": "其底部",
+  "Its top": "其顶部",
+  "Off the wall's face": "距墙面距离",
+  "Kept formula": "保留的公式",
+  "Keep formula": "保留公式",
+  "A formula: worked out once, or kept and worked out again when the host changes": "公式：计算一次，或保留并在宿主改变时重新计算",
+  "Its host formula does not work out: {error}": "其宿主公式无法计算：{error}",
+  "Move along host": "沿宿主移动",
+  "Host reference": "宿主参照",
+  "Place on host": "放置到宿主",
+  "Host formula": "宿主公式",
   // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
   "EQ: the dimensions either side made equal": "EQ：使两侧尺寸相等",
   "Space evenly": "均匀间隔",

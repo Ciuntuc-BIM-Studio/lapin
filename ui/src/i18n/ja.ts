@@ -12,6 +12,28 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // The Host section's rows (docs/plan-hosting.md H3)
+  "host|Along": "沿って",
+  "host|Within": "厚さ方向",
+  "host|Vertical": "垂直方向",
+  // The Host section (docs/plan-hosting.md H3)
+  "Wall centre": "壁の中央",
+  "Clear span start": "内法スパンの始点",
+  "Clear span end": "内法スパンの終点",
+  "Its start": "要素の始点",
+  "Its centre": "要素の中心",
+  "Its end": "要素の終点",
+  "Its bottom": "要素の下端",
+  "Its top": "要素の上端",
+  "Off the wall's face": "壁面からの離れ",
+  "Kept formula": "保持された数式",
+  "Keep formula": "数式を保持",
+  "A formula: worked out once, or kept and worked out again when the host changes": "数式: 一度だけ計算するか、保持してホストが変わるたびに再計算する",
+  "Its host formula does not work out: {error}": "ホストの数式が計算できません: {error}",
+  "Move along host": "ホストに沿って移動",
+  "Host reference": "ホスト基準",
+  "Place on host": "ホスト上に配置",
+  "Host formula": "ホスト数式",
   // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
   "EQ: the dimensions either side made equal": "EQ: 両側の寸法を等しくする",
   "Space evenly": "均等に配置",

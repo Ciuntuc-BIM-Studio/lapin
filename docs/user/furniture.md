@@ -44,6 +44,17 @@ A piece of furniture has a **host**, as a door has its wall, so it stays where i
 
 Select a piece to see its **Host** in Properties: the wall or room (click it to select it), how it sits (on the wall's face, in the room), and the buttons **Change side** (to the wall's other face), **Detach** (free where it stands) and **Pick host** (the wall it is on, or the room it stands in, keeping its place).
 
+A piece on a wall also has the Host section's values, as AutoCAD Architecture's anchors:
+
+- **Along**: its distance along the wall, **measured from** the wall's start, end or centre, or the start or end of the clear span it is in (between the walls meeting it), **to** its own start, centre or end. The choice is kept on the piece: measured from the wall's end, it keeps its distance from that end when the wall is lengthened or shortened there. Type a value to move it.
+- **Within**: how far it stands off the wall's face.
+- **Vertical**: its bottom, centre or top over the floor it is measured from.
+- **fx** beside Along or Vertical takes a formula: `= host.length / 2`, `= (host.clearSpan - self.width) / 2`, `= host.spanStart + 0.3`, with the piece's own parameters too (`self.width`, `self.height`). Enter works it out once; with **Keep formula** ticked it is kept (fx is shown lit) and worked out again whenever the wall changes, so a mirror stays in the middle of a wall that grows. While a formula is kept, the piece goes back to it if moved by hand; take the tick off (an empty formula) to move it freely. A kept formula that no longer works out leaves the piece where it last was, and the Why line says why.
+
+![The mirror's Host section: Along with its formula kept (fx lit), Within and Vertical](shots/furniture-host-formula.webp)
+
+Devices (outlets, switches, lights on a wall) have the same values under **Mounted on**, and doors, windows and openings keep the same references when set through `host.setRef` (their **Along the wall** field stays as it was).
+
 If a host is deleted, or a room is redrawn so that it no longer holds the piece, the piece stays exactly where it was, free, and its Why line in Properties says **Unhosted: was on W12** with **Pick host** beside it. **Undo** brings the host back with the piece on it.
 
 In IFC a piece on a wall is written with an `IfcRelConnectsElements` named "Mounted on"; a piece in a room stays in its storey and is referenced in the room's `IfcSpace` (`IfcRelReferencedInSpatialStructure`). Both are read back when the file is opened in Lapin.

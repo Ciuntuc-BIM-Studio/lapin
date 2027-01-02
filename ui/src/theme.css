@@ -739,6 +739,9 @@ table.layer-edit:not(.zones):not(.material-params) > tbody > tr:not(.layer-parts
 .temp-dim-eq rect { fill: var(--bg, #fff); stroke: var(--accent); stroke-width: 1px; }
 .temp-dim-eq.on { opacity: 0.45; }
 .temp-dim-eq:hover text { text-decoration: underline; }
+/* A Host field's formula button (docs/plan-hosting.md H3): lit while a formula is kept. */
+button.icon.fx { font: italic 600 11px var(--font); min-width: 22px; }
+button.icon.fx.on { background: var(--accent); color: var(--bg, #fff); }
 .temp-dim-end { fill: var(--panel); stroke: var(--accent); stroke-width: 1.2; }
 .temp-dim-end.own { fill: var(--accent); }
 .temp-dim-target { stroke: var(--accent); stroke-width: 3; stroke-opacity: 0.55; fill: none; pointer-events: none; }

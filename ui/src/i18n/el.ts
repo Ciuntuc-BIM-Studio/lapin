@@ -1,6 +1,28 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The Host section's rows (docs/plan-hosting.md H3)
+  "host|Along": "Κατά μήκος",
+  "host|Within": "Στο πάχος",
+  "host|Vertical": "Κατακόρυφα",
+  // The Host section (docs/plan-hosting.md H3)
+  "Wall centre": "Κέντρο τοίχου",
+  "Clear span start": "Αρχή ελεύθερου ανοίγματος",
+  "Clear span end": "Τέλος ελεύθερου ανοίγματος",
+  "Its start": "Η αρχή του",
+  "Its centre": "Το κέντρο του",
+  "Its end": "Το τέλος του",
+  "Its bottom": "Η βάση του",
+  "Its top": "Η κορυφή του",
+  "Off the wall's face": "Απόσταση από την όψη του τοίχου",
+  "Kept formula": "Διατηρημένος τύπος",
+  "Keep formula": "Διατήρηση τύπου",
+  "A formula: worked out once, or kept and worked out again when the host changes": "Ένας τύπος: υπολογίζεται μία φορά, ή διατηρείται και υπολογίζεται ξανά όταν αλλάζει ο φορέας",
+  "Its host formula does not work out: {error}": "Ο τύπος φορέα του δεν υπολογίζεται: {error}",
+  "Move along host": "Μετακίνηση κατά μήκος του φορέα",
+  "Host reference": "Αναφορά φορέα",
+  "Place on host": "Τοποθέτηση στον φορέα",
+  "Host formula": "Τύπος φορέα",
   // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
   "EQ: the dimensions either side made equal": "EQ: οι διαστάσεις εκατέρωθεν γίνονται ίσες",
   "Space evenly": "Ομοιόμορφη κατανομή",

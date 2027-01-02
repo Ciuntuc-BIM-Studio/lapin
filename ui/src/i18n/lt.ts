@@ -11,6 +11,28 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The Host section's rows (docs/plan-hosting.md H3)
+  "host|Along": "Išilgai",
+  "host|Within": "Storyje",
+  "host|Vertical": "Vertikaliai",
+  // The Host section (docs/plan-hosting.md H3)
+  "Wall centre": "Sienos vidurys",
+  "Clear span start": "Laisvo tarpatramio pradžia",
+  "Clear span end": "Laisvo tarpatramio pabaiga",
+  "Its start": "Jo pradžia",
+  "Its centre": "Jo vidurys",
+  "Its end": "Jo pabaiga",
+  "Its bottom": "Jo apačia",
+  "Its top": "Jo viršus",
+  "Off the wall's face": "Atstumas nuo sienos paviršiaus",
+  "Kept formula": "Išsaugota formulė",
+  "Keep formula": "Išlaikyti formulę",
+  "A formula: worked out once, or kept and worked out again when the host changes": "Formulė: apskaičiuojama vieną kartą arba išlaikoma ir perskaičiuojama pasikeitus pagrindui",
+  "Its host formula does not work out: {error}": "Jo pagrindo formulės nepavyksta apskaičiuoti: {error}",
+  "Move along host": "Perkelti palei pagrindą",
+  "Host reference": "Pagrindo atskaita",
+  "Place on host": "Padėti ant pagrindo",
+  "Host formula": "Pagrindo formulė",
   // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
   "EQ: the dimensions either side made equal": "EQ: matmenys abiejose pusėse suvienodinami",
   "Space evenly": "Tolygiai išdėstyti",

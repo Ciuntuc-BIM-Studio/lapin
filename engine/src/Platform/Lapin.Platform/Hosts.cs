@@ -488,6 +488,8 @@ public static class Hosts
         r.Service<IDeletionFollowers>(followers);
         r.Service<ISplitFollower>(followers);
         r.Service<ITransformFollowers>(followers);
+        // The Host section's stored references and kept formulas (H3), kept after these followers.
+        HostRefs.Register(r);
     }
 
     /// <summary>An element hosted along a wall (Inside by its module, or At/Inside by the one host relation): its host, its middle along it, its width, its face.</summary>
@@ -546,6 +548,7 @@ public static class Hosts
                 o["height"] = Math.Round(sill, 6); o["tall"] = Math.Round(tall, 6); o["mountAt"] = "bottom";
             }
         }
+        HostRefs.Describe(m, s, e, o);
         return o;
     }
 }

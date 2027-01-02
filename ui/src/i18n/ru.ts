@@ -3,6 +3,28 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // The Host section's rows (docs/plan-hosting.md H3)
+  "host|Along": "Вдоль",
+  "host|Within": "По толщине",
+  "host|Vertical": "По вертикали",
+  // The Host section (docs/plan-hosting.md H3)
+  "Wall centre": "Середина стены",
+  "Clear span start": "Начало пролёта в свету",
+  "Clear span end": "Конец пролёта в свету",
+  "Its start": "Его начало",
+  "Its centre": "Его середина",
+  "Its end": "Его конец",
+  "Its bottom": "Его низ",
+  "Its top": "Его верх",
+  "Off the wall's face": "Отступ от грани стены",
+  "Kept formula": "Сохранённая формула",
+  "Keep formula": "Сохранить формулу",
+  "A formula: worked out once, or kept and worked out again when the host changes": "Формула: вычисляется один раз или сохраняется и пересчитывается при изменении основы",
+  "Its host formula does not work out: {error}": "Его формула основы не вычисляется: {error}",
+  "Move along host": "Сдвинуть вдоль основы",
+  "Host reference": "Привязка к основе",
+  "Place on host": "Разместить на основе",
+  "Host formula": "Формула основы",
   // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
   "EQ: the dimensions either side made equal": "EQ: размеры с обеих сторон становятся равными",
   "Space evenly": "Равные промежутки",

@@ -20,6 +20,28 @@ import type { Language } from './index';
 /** The interface in Vietnamese: each English phrase as the interface shows it, and its Vietnamese. */
 
 export const VI: Record<string, string> = {
+  // The Host section's rows (docs/plan-hosting.md H3)
+  "host|Along": "Dọc theo",
+  "host|Within": "Theo bề dày",
+  "host|Vertical": "Theo phương đứng",
+  // The Host section (docs/plan-hosting.md H3)
+  "Wall centre": "Giữa tường",
+  "Clear span start": "Đầu nhịp thông thủy",
+  "Clear span end": "Cuối nhịp thông thủy",
+  "Its start": "Đầu của nó",
+  "Its centre": "Tâm của nó",
+  "Its end": "Cuối của nó",
+  "Its bottom": "Đáy của nó",
+  "Its top": "Đỉnh của nó",
+  "Off the wall's face": "Cách mặt tường",
+  "Kept formula": "Công thức được giữ",
+  "Keep formula": "Giữ công thức",
+  "A formula: worked out once, or kept and worked out again when the host changes": "Công thức: tính một lần, hoặc giữ lại và tính lại khi vật chủ thay đổi",
+  "Its host formula does not work out: {error}": "Công thức vật chủ của nó không tính được: {error}",
+  "Move along host": "Di chuyển dọc vật chủ",
+  "Host reference": "Tham chiếu vật chủ",
+  "Place on host": "Đặt trên vật chủ",
+  "Host formula": "Công thức vật chủ",
   // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
   "EQ: the dimensions either side made equal": "EQ: làm cho hai kích thước hai bên bằng nhau",
   "Space evenly": "Giãn đều",

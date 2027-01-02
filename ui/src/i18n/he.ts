@@ -17,6 +17,28 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // The Host section's rows (docs/plan-hosting.md H3)
+  "host|Along": "לאורך",
+  "host|Within": "בעובי",
+  "host|Vertical": "אנכית",
+  // The Host section (docs/plan-hosting.md H3)
+  "Wall centre": "מרכז הקיר",
+  "Clear span start": "תחילת המפתח החופשי",
+  "Clear span end": "סוף המפתח החופשי",
+  "Its start": "ההתחלה שלו",
+  "Its centre": "המרכז שלו",
+  "Its end": "הסוף שלו",
+  "Its bottom": "התחתית שלו",
+  "Its top": "החלק העליון שלו",
+  "Off the wall's face": "מרחק מפני הקיר",
+  "Kept formula": "נוסחה שמורה",
+  "Keep formula": "שמור נוסחה",
+  "A formula: worked out once, or kept and worked out again when the host changes": "נוסחה: מחושבת פעם אחת, או נשמרת ומחושבת מחדש כשהמארח משתנה",
+  "Its host formula does not work out: {error}": "נוסחת המארח שלו לא מחושבת: {error}",
+  "Move along host": "הזז לאורך המארח",
+  "Host reference": "ייחוס מארח",
+  "Place on host": "מקם על המארח",
+  "Host formula": "נוסחת מארח",
   // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
   "EQ: the dimensions either side made equal": "EQ: המידות משני הצדדים משתוות",
   "Space evenly": "רווח שווה",

@@ -3,6 +3,28 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // The Host section's rows (docs/plan-hosting.md H3)
+  "host|Along": "Langs",
+  "host|Within": "I tykkelsen",
+  "host|Vertical": "Lodret",
+  // The Host section (docs/plan-hosting.md H3)
+  "Wall centre": "Vægmidte",
+  "Clear span start": "Start af frit spænd",
+  "Clear span end": "Slut på frit spænd",
+  "Its start": "Dens start",
+  "Its centre": "Dens midte",
+  "Its end": "Dens slutning",
+  "Its bottom": "Dens underkant",
+  "Its top": "Dens overkant",
+  "Off the wall's face": "Fra vægfladen",
+  "Kept formula": "Gemt formel",
+  "Keep formula": "Behold formel",
+  "A formula: worked out once, or kept and worked out again when the host changes": "En formel: udregnet én gang, eller gemt og udregnet igen når værten ændres",
+  "Its host formula does not work out: {error}": "Dens værtsformel kan ikke udregnes: {error}",
+  "Move along host": "Flyt langs vært",
+  "Host reference": "Værtsreference",
+  "Place on host": "Placér på vært",
+  "Host formula": "Værtsformel",
   // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
   "EQ: the dimensions either side made equal": "EQ: målene på hver side gøres lige store",
   "Space evenly": "Fordel jævnt",

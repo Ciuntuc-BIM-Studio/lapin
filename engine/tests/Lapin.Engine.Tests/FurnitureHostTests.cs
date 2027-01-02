@@ -240,5 +240,70 @@ public sealed class FurnitureHostTests
         Assert.Equal(6, (double)Hosts.AlongOnHost(f.Model, f.Session.Catalog, E(f, door))!.Value.Along, 6);
     }
 
+    static JsonObject HostOf(Fixture f, string id) => (JsonObject)((JsonArray)f.Session.Query("host.of", new JsonObject { ["ids"] = new JsonArray(id) })!["items"]!)[0]!;
+    static double Along(Fixture f, string id) => Hosts.AlongOnHost(f.Model, f.Session.Catalog, E(f, id))!.Value.Along;
 
+    [Fact]
+    public void A_stored_reference_survives_the_hosts_trim_and_a_kept_formula_follows_a_lengthened_wall()
+    {
+        var f = F();
+        var wall = f.Wall(0, 0, 6, 0);
+        var door = (string)f.Run("architecture.addDoor", new JsonObject { ["wallId"] = wall, ["along"] = 4 })!["id"]!;
+        var width = Hosts.AlongOnHost(f.Model, f.Session.Catalog, E(f, door))!.Value.Width;
+        // Measured from the wall's end to the door's end (its edge nearer that end): stored with the distance it has.
+        f.Run("host.setRef", new JsonObject { ["ids"] = new JsonArray(door), ["along"] = new JsonObject { ["from"] = "end", ["to"] = "start" } });
+        var d = 6 - (4 + width / 2);
+        Assert.Equal(d, (double)HostOf(f, door)["ref"]!["along"]!["distance"]!, 6);
+        // The wall trimmed at its end: the door keeps its distance from that end; without the reference it would stay at 4.
+        f.Run("architecture.updateWall", new JsonObject { ["id"] = wall, ["x1"] = 0, ["y1"] = 0, ["x2"] = 5.5, ["y2"] = 0 });
+        Assert.Equal(5.5 - d - width / 2, Along(f, door), 6);
+        var r = HostOf(f, door)["ref"]!;
+        Assert.True((bool)r["stored"]!);
+        Assert.Equal("end", (string)r["along"]!["from"]!);
+        Assert.Equal(d, (double)r["along"]!["distance"]!, 6);
+        // Moved by hand: its distance is measured again (and kept from then on).
+        f.Run("architecture.moveOpening", new JsonObject { ["id"] = door, ["along"] = 2 });
+        Assert.Equal(5.5 - (2 + width / 2), (double)HostOf(f, door)["ref"]!["along"]!["distance"]!, 6);
+
+        // A kept formula: the wall's middle (measured from the start to the door's centre, the default), worked out again as the wall grows.
+        var wall2 = f.Wall(0, 5, 6, 5);
+        var win = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall2, ["along"] = 1.5 })!["id"]!;
+        f.Run("host.setFormula", new JsonObject { ["id"] = win, ["field"] = "along", ["formula"] = "= host.length / 2", ["keep"] = true });
+        Assert.Equal(3, Along(f, win), 6);
+        f.Run("architecture.updateWall", new JsonObject { ["id"] = wall2, ["x1"] = 0, ["y1"] = 5, ["x2"] = 8, ["y2"] = 5 });
+        Assert.Equal(4, Along(f, win), 6);
+        Assert.Equal("host.length / 2", (string)HostOf(f, win)["formulas"]!["along"]!);
+        // Once, without keep: worked out and not stored.
+        var win2 = (string)f.Run("architecture.addWindow", new JsonObject { ["wallId"] = wall2, ["along"] = 7 })!["id"]!;
+        f.Run("host.setFormula", new JsonObject { ["id"] = win2, ["field"] = "along", ["formula"] = "host.length - 1", ["keep"] = false });
+        Assert.Equal(7, Along(f, win2), 6);
+        Assert.Null(HostOf(f, win2)["formulas"]);
+        // A formula that does not read is refused, the window left where it was.
+        Assert.ThrowsAny<Exception>(() => f.Run("host.setFormula", new JsonObject { ["id"] = win, ["field"] = "along", ["formula"] = "host.length / " }));
+        Assert.Equal(4, Along(f, win), 6);
+        // Taken off: the formula forgotten, the window where it is.
+        f.Run("host.setFormula", new JsonObject { ["id"] = win, ["field"] = "along", ["formula"] = "" });
+        Assert.Null(HostOf(f, win)["formulas"]);
+        f.Session.Undo();
+        Assert.Equal("host.length / 2", (string)HostOf(f, win)["formulas"]!["along"]!);
+    }
+
+    [Fact]
+    public void The_host_sections_vertical_and_within_values_place_a_wall_hung_piece()
+    {
+        var f = F();
+        f.Wall(0, 0, 6, 0);
+        var wc = Wc(f, 2);
+        var tall = Hosts.KindOf(f.Session.Catalog, f.Model, E(f, wc))!.Size(f.Model, E(f, wc)).Z;
+        // Its top measured: 0.8 over the floor puts its bottom at 0.8 − its height.
+        f.Run("host.setRef", new JsonObject { ["ids"] = new JsonArray(wc), ["vertical"] = new JsonObject { ["to"] = "top" } });
+        f.Run("host.place", new JsonObject { ["id"] = wc, ["height"] = 0.8 });
+        Assert.Equal(0.8 - tall, E(f, wc).Num("offset"), 6);
+        Assert.Equal(0.8, (double)HostOf(f, wc)["ref"]!["vertical"]!["distance"]!, 6);
+        // Along from the wall's centre to its start; off its face by 20 mm.
+        f.Run("host.setRef", new JsonObject { ["ids"] = new JsonArray(wc), ["along"] = new JsonObject { ["from"] = "centre", ["to"] = "centre" } });
+        f.Run("host.place", new JsonObject { ["id"] = wc, ["along"] = -1, ["offset"] = 0.02 });
+        Assert.Equal(2, At(f, wc).X, 6);
+        Assert.Equal(0.02, E(f, wc).Num("faceOffset"), 6);
+    }
 }
