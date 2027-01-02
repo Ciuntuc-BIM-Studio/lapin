@@ -46,7 +46,7 @@ export function ReferenceSettings({ tree, types, guest, onDone }: { tree: Folder
 
   const rows = (nodes: FolderDraft[], depth: number): React.ReactNode => nodes.map((n, i) => (
     <div key={n.id}>
-      <div className="refs-edit-row" style={{ paddingLeft: depth * 14 }}>
+      <div className="refs-edit-row" style={{ paddingInlineStart: depth * 14 }}>
         {n.derived
           ? <span className="muted small grow" title="Shows what this project issued">{n.name[lang] ?? n.name.en} <span>(derived: holds no documents)</span></span>
           : <input className="grow" aria-label="Folder name" key={`${n.id}:${n.name[lang] ?? ''}`} defaultValue={n.name[lang] ?? n.name.en ?? ''} disabled={guest}

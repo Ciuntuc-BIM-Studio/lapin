@@ -152,9 +152,9 @@ export function CoordinationPanel() {
                   <div className="row coordination-tools">
                     <button type="button" className="btn small" data-testid="clash-prev" disabled={groups.length === 0} onClick={() => go(step(groups, current, -1))} title="Previous clash" aria-label="Previous clash"><ChevronLeft size={13} /></button>
                     <button type="button" className="btn small" data-testid="clash-next" disabled={groups.length === 0} onClick={() => go(step(groups, current, 1))} title="Next clash" aria-label="Next clash"><ChevronRight size={13} /></button>
-                    <label className="check-line"><input type="checkbox" data-testid="clash-alone" style={{ width: 'auto', marginRight: 6 }} checked={alone} onChange={(e) => { setAlone(e.target.checked); if (!e.target.checked) resetTemporary(); }} /> <span>alone in 3D</span></label>
-                    <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={show.fixed} onChange={(e) => setShow({ ...show, fixed: e.target.checked })} /> <span>show resolved</span></label>
-                    <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={show.ignored} onChange={(e) => setShow({ ...show, ignored: e.target.checked })} /> <span>show ignored</span></label>
+                    <label className="check-line"><input type="checkbox" data-testid="clash-alone" style={{ width: 'auto', marginInlineEnd: 6 }} checked={alone} onChange={(e) => { setAlone(e.target.checked); if (!e.target.checked) resetTemporary(); }} /> <span>alone in 3D</span></label>
+                    <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginInlineEnd: 6 }} checked={show.fixed} onChange={(e) => setShow({ ...show, fixed: e.target.checked })} /> <span>show resolved</span></label>
+                    <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginInlineEnd: 6 }} checked={show.ignored} onChange={(e) => setShow({ ...show, ignored: e.target.checked })} /> <span>show ignored</span></label>
                     <span className="grow" />
                     <button type="button" className="btn small" data-testid="clash-fix-picked" disabled={busy || pickedList.length === 0} onClick={() => void fix(pickedList)} title="An opening made or enlarged round each selected clash, with the clearance (one step)"><Hammer size={12} /> Fix selected</button>
                     <button type="button" className="btn small" data-testid="clash-ignore-picked" disabled={busy || pickedList.length === 0} onClick={() => ignore(pickedList, 'ignored')}>Ignore</button>
@@ -234,7 +234,7 @@ export function CoordinationPanel() {
               <dt>Voids for</dt>
               <dd className="coordination-kinds">
                 {VOID_KINDS.map((k) => (
-                  <label key={k} className="check-line"><input type="checkbox" data-void-kind={k} style={{ width: 'auto', marginRight: 6 }} checked={settings.kinds.includes(k)} onChange={() => setSettings({ ...settings, kinds: toggleKind(settings.kinds, k) })} /> <span>{KIND_LABELS[k]}</span></label>
+                  <label key={k} className="check-line"><input type="checkbox" data-void-kind={k} style={{ width: 'auto', marginInlineEnd: 6 }} checked={settings.kinds.includes(k)} onChange={() => setSettings({ ...settings, kinds: toggleKind(settings.kinds, k) })} /> <span>{KIND_LABELS[k]}</span></label>
                 ))}
               </dd>
               <dt title="Each void's sides moved out by this much (negative: in), in the 3D view and the exports">Void offset (mm)</dt>
@@ -242,9 +242,9 @@ export function CoordinationPanel() {
               <dt title="How far an MEP element must stay from a void's sides">Clearance (mm)</dt>
               <dd><input data-testid="void-clearance" inputMode="decimal" value={clearance} onChange={(e) => setClearance(e.target.value)} onBlur={() => void keep()} /></dd>
               <dt>Empty voids</dt>
-              <dd><label><input type="checkbox" data-testid="void-empty" style={{ width: 'auto', marginRight: 6 }} checked={settings.empty} onChange={(e) => setSettings({ ...settings, empty: e.target.checked })} /> report wall and floor openings nothing goes through</label></dd>
+              <dd><label><input type="checkbox" data-testid="void-empty" style={{ width: 'auto', marginInlineEnd: 6 }} checked={settings.empty} onChange={(e) => setSettings({ ...settings, empty: e.target.checked })} /> report wall and floor openings nothing goes through</label></dd>
               <dt>3D view</dt>
-              <dd><label><input type="checkbox" data-testid="void-show" style={{ width: 'auto', marginRight: 6 }} checked={voidsOn} onChange={(e) => { void keep(); useUi.setState({ openingVoids: e.target.checked }); }} /> show the voids (View → Opening voids)</label></dd>
+              <dd><label><input type="checkbox" data-testid="void-show" style={{ width: 'auto', marginInlineEnd: 6 }} checked={voidsOn} onChange={(e) => { void keep(); useUi.setState({ openingVoids: e.target.checked }); }} /> show the voids (View → Opening voids)</label></dd>
               <dt>Cut order</dt>
               <dd><button type="button" className="link" data-testid="clash-cut-order" onClick={() => useUi.setState({ dialog: 'cutOrder' })}>Runs that cut walls, floors and roofs (Manage → Cut order)…</button></dd>
             </dl>

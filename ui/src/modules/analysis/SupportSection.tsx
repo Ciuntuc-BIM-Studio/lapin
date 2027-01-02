@@ -77,7 +77,7 @@ export function SupportSection({ node }: { node: NodeDto }) {
           {mine && mine.typical.length > 0 && (
             <div data-testid="support-typical">
               <p className="muted small">Typical ks, indicative: the ground&apos;s value is the geotechnical engineer&apos;s</p>
-              <ul className="muted small" style={{ margin: 0, paddingLeft: 16 }}>
+              <ul className="muted small" style={{ margin: 0, paddingInlineStart: 16 }}>
                 {mine.typical.map((t) => <li key={t.soil}>{t.soil}: <span data-no-i18n>{formatSoilRange(t.min, t.max)}</span></li>)}
               </ul>
             </div>

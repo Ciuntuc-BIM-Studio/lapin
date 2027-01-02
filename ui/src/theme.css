@@ -267,6 +267,9 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .panel-head.browser-head { flex-direction: row; align-items: flex-end; gap: 4px; padding-block: 6px 0; padding-inline: 10px 34px; }
 .panel-head.browser-head .browser-tabs { flex: 1; min-width: 0; margin-top: 0; border-bottom: 0; overflow-x: auto; scrollbar-width: none; }
 .panel-head.browser-head .browser-tabs::-webkit-scrollbar { display: none; }
+/* Close set, so the four English tabs and the Organize button fit the default 250 px panel (longer languages scroll the row). */
+.panel-head.browser-head .browser-tabs { gap: 0; }
+.panel-head.browser-head .browser-tab { padding-inline: 5px; }
 .panel-head.browser-head .icon.mini { margin: 0 0 4px; flex: none; }
 .browser-tab { flex: none; white-space: nowrap; padding: 4px 10px 5px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; color: var(--ink-muted); font-weight: 500; font-size: 12px; }
 .browser-tab.on { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }

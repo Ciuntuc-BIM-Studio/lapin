@@ -72,13 +72,13 @@ export function CutOrderDialog() {
             </tbody>
           </table>
           <p>
-            <label><input type="checkbox" data-testid="cut-placed-parts" style={{ width: 'auto', marginRight: 6 }} checked={partsCut} onChange={(e) => setCutParts(e.target.checked)} /> Cut placed parts</label>
+            <label><input type="checkbox" data-testid="cut-placed-parts" style={{ width: 'auto', marginInlineEnd: 6 }} checked={partsCut} onChange={(e) => setCutParts(e.target.checked)} /> Cut placed parts</label>
           </p>
           <p className="muted small">A placed part is drawn as copies of one body: by default the elements ranked over it leave it whole. With this on, they cut each copy where they meet it, and a cut copy is a body of its own. A part type or a single copy can say otherwise in its properties.</p>
           <p className="eyebrow">By material</p>
           <p className="muted small">A material given a priority ranks the elements made mainly of it (a wall's or a floor's core, a beam's or a column's material) over their class: concrete over masonry, whatever the class.</p>
           <p>
-            <label><input type="checkbox" data-testid="cut-by-layers" style={{ width: 'auto', marginRight: 6 }} checked={layers} onChange={(e) => setCutLayers(e.target.checked)} /> Cut by layers</label>
+            <label><input type="checkbox" data-testid="cut-by-layers" style={{ width: 'auto', marginInlineEnd: 6 }} checked={layers} onChange={(e) => setCutLayers(e.target.checked)} /> Cut by layers</label>
           </p>
           <p className="muted small">Where two elements meet, each part (a wall's skin, a floor's layer) is cut only by the other element's layers whose material ranks higher in this table; with none, the element's rank decides.</p>
           <table className="layer-table cut-order">
@@ -116,7 +116,7 @@ export function CutOrderDialog() {
                 <dt>Smallest opening</dt>
                 <dd><LengthField metres={mep.minSize} min={0} max={1} onCommit={(v) => { if (v != null) setRule({ minSize: v }); }} /></dd>
                 <dt>Load-bearing walls, floors and roofs</dt>
-                <dd><label><input type="checkbox" data-testid="mep-cut-structural" style={{ width: 'auto', marginRight: 6 }} checked={mep.structural} onChange={(e) => setRule({ structural: e.target.checked })} /> cut them too (else reported, not cut)</label></dd>
+                <dd><label><input type="checkbox" data-testid="mep-cut-structural" style={{ width: 'auto', marginInlineEnd: 6 }} checked={mep.structural} onChange={(e) => setRule({ structural: e.target.checked })} /> cut them too (else reported, not cut)</label></dd>
               </dl>
               <p className="muted small">A system may say otherwise: MEP → Systems….</p>
             </div>

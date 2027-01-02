@@ -113,7 +113,7 @@ export function SendToRendererDialog() {
               {choices.map((c) => (
                 <div key={c.id}>
                   <label className={c.enabled ? undefined : 'muted'} title={c.reason ?? undefined}>
-                    <input type="radio" name="render-target" data-render-target={c.id} style={{ width: 'auto', marginRight: 6 }} checked={target === c.id} disabled={!c.enabled} onChange={() => pickTarget(c.id)} />
+                    <input type="radio" name="render-target" data-render-target={c.id} style={{ width: 'auto', marginInlineEnd: 6 }} checked={target === c.id} disabled={!c.enabled} onChange={() => pickTarget(c.id)} />
                     {c.label}
                   </label>
                   {!c.enabled && <div className="render-needs"><span className="small muted">{c.reason}</span> <button type="button" className="btn mini" data-action="install-fbx" onClick={openStore}><Store size={12} /> Install from store</button></div>}
@@ -143,21 +143,21 @@ export function SendToRendererDialog() {
             <dd><select value={options.origin} onChange={(e) => set({ origin: e.target.value })}>{ORIGINS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></dd>
             <dt>Include</dt>
             <dd className="render-carry">
-              <label title={can('lights') ? 'The model\'s lights; panel lights as spots' : 'This format does not carry lights'}><input type="checkbox" data-field="render-lights" style={{ width: 'auto', marginRight: 6 }} checked={options.lights && can('lights')} disabled={!can('lights')} onChange={(e) => set({ lights: e.target.checked })} />model lights</label>
-              <label title={can('cameras') ? 'A camera for each saved 3D view, named after it' : 'This format does not carry cameras'}><input type="checkbox" data-field="render-cameras" style={{ width: 'auto', marginRight: 6 }} checked={options.cameras && can('cameras')} disabled={!can('cameras')} onChange={(e) => set({ cameras: e.target.checked })} />view cameras</label>
-              <label title={can('sun') ? 'The sun at the Sun panel\'s day and hour (View → Sun and shadows)' : 'This format does not carry the sun'}><input type="checkbox" data-field="render-sun" style={{ width: 'auto', marginRight: 6 }} checked={options.sun && can('sun')} disabled={!can('sun')} onChange={(e) => set({ sun: e.target.checked })} />the sun</label>
+              <label title={can('lights') ? 'The model\'s lights; panel lights as spots' : 'This format does not carry lights'}><input type="checkbox" data-field="render-lights" style={{ width: 'auto', marginInlineEnd: 6 }} checked={options.lights && can('lights')} disabled={!can('lights')} onChange={(e) => set({ lights: e.target.checked })} />model lights</label>
+              <label title={can('cameras') ? 'A camera for each saved 3D view, named after it' : 'This format does not carry cameras'}><input type="checkbox" data-field="render-cameras" style={{ width: 'auto', marginInlineEnd: 6 }} checked={options.cameras && can('cameras')} disabled={!can('cameras')} onChange={(e) => set({ cameras: e.target.checked })} />view cameras</label>
+              <label title={can('sun') ? 'The sun at the Sun panel\'s day and hour (View → Sun and shadows)' : 'This format does not carry the sun'}><input type="checkbox" data-field="render-sun" style={{ width: 'auto', marginInlineEnd: 6 }} checked={options.sun && can('sun')} disabled={!can('sun')} onChange={(e) => set({ sun: e.target.checked })} />the sun</label>
               {options.sun && can('sun') && <span className="small muted" data-no-i18n> {sun.date} {String(Math.floor(sun.hour)).padStart(2, '0')}:{String(Math.round((sun.hour % 1) * 60)).padStart(2, '0')}</span>}
             </dd>
             <dt>Plants</dt>
             <dd className="render-plants">
-              <div><label title={carriesPlants(format) ? 'Trees, shrubs and crops as the realistic 3D view draws them' : 'This format carries the plantings as their simple bodies'}><input type="radio" name="render-plants" data-field="render-plants-realistic" style={{ width: 'auto', marginRight: 6 }} checked={options.plants === 'realistic' && carriesPlants(format)} disabled={!carriesPlants(format)} onChange={() => set({ plants: 'realistic' })} />Lapin's realistic plants</label></div>
-              <div><label><input type="radio" name="render-plants" data-field="render-plants-simple" style={{ width: 'auto', marginRight: 6 }} checked={options.plants === 'simple' || !carriesPlants(format)} disabled={!carriesPlants(format)} onChange={() => set({ plants: 'simple' })} />Simple bodies (to replace in the renderer)</label></div>
+              <div><label title={carriesPlants(format) ? 'Trees, shrubs and crops as the realistic 3D view draws them' : 'This format carries the plantings as their simple bodies'}><input type="radio" name="render-plants" data-field="render-plants-realistic" style={{ width: 'auto', marginInlineEnd: 6 }} checked={options.plants === 'realistic' && carriesPlants(format)} disabled={!carriesPlants(format)} onChange={() => set({ plants: 'realistic' })} />Lapin's realistic plants</label></div>
+              <div><label><input type="radio" name="render-plants" data-field="render-plants-simple" style={{ width: 'auto', marginInlineEnd: 6 }} checked={options.plants === 'simple' || !carriesPlants(format)} disabled={!carriesPlants(format)} onChange={() => set({ plants: 'simple' })} />Simple bodies (to replace in the renderer)</label></div>
             </dd>
             <dt>Hierarchy</dt>
-            <dd><label><input type="checkbox" data-field="render-flat" style={{ width: 'auto', marginRight: 6 }} checked={options.flat} onChange={(e) => set({ flat: e.target.checked })} />Flat (no storeys)</label>
+            <dd><label><input type="checkbox" data-field="render-flat" style={{ width: 'auto', marginInlineEnd: 6 }} checked={options.flat} onChange={(e) => set({ flat: e.target.checked })} />Flat (no storeys)</label>
               <div className="small muted">Every element straight under the building: moving one to another storey keeps what the renderer set on it.</div></dd>
             <dt>Updates</dt>
-            <dd><label><input type="checkbox" data-field="render-live" style={{ width: 'auto', marginRight: 6 }} checked={options.live} onChange={(e) => set({ live: e.target.checked })} />Keep up to date (rewrite on save)</label></dd>
+            <dd><label><input type="checkbox" data-field="render-live" style={{ width: 'auto', marginInlineEnd: 6 }} checked={options.live} onChange={(e) => set({ live: e.target.checked })} />Keep up to date (rewrite on save)</label></dd>
           </dl>
           {target === 'godot'
             ? <p className="muted small">Lapin writes its viewer for Godot beside the file: open its project.godot in Godot 4.4 or newer and press Run. The model reloads by itself after each save.</p>

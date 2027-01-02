@@ -31,7 +31,7 @@ function Fold({ ctx, id, label, count, on, onPick, onMenu, depth, children, forc
   const isOpen = force || ctx.open.has(id);
   return (
     <div className="ifc-node">
-      <div className={`ifc-row${on ? ' on' : ''}`} style={{ paddingLeft: 8 + depth * 14 }} onContextMenu={onMenu} data-ifc-element={element}>
+      <div className={`ifc-row${on ? ' on' : ''}`} style={{ paddingInlineStart: 8 + depth * 14 }} onContextMenu={onMenu} data-ifc-element={element}>
         <button type="button" className="icon mini fold" title={isOpen ? 'Collapse' : 'Expand'} aria-label={isOpen ? 'Collapse' : 'Expand'} onClick={() => ctx.toggle(id)}>{isOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}</button>
         <button type="button" className="ifc-label" onClick={onPick ?? (() => ctx.toggle(id))}>{label}</button>
         {count != null && <span className="count">{count}</span>}
@@ -43,7 +43,7 @@ function Fold({ ctx, id, label, count, on, onPick, onMenu, depth, children, forc
 
 function Leaf({ label, depth, on, onPick, muted }: { label: React.ReactNode; depth: number; on?: boolean; onPick?: () => void; muted?: boolean }) {
   return (
-    <div className={`ifc-row leaf${on ? ' on' : ''}${muted ? ' muted' : ''}`} style={{ paddingLeft: 8 + depth * 14 + 18 }}>
+    <div className={`ifc-row leaf${on ? ' on' : ''}${muted ? ' muted' : ''}`} style={{ paddingInlineStart: 8 + depth * 14 + 18 }}>
       <button type="button" className="ifc-label" onClick={onPick} disabled={!onPick}>{label}</button>
     </div>
   );

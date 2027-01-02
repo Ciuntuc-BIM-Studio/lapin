@@ -154,7 +154,7 @@ function SymbolPanel({ board }: { board: Board }) {
           const removeLayer = () => set({ layers: (def.layers ?? []).filter((x) => x.id !== l.id).map((x) => (x.parent === l.id ? { ...x, parent: l.parent } : x)), ...(of.layer === l.id ? { layer: '' } : {}) });
           const folders = (def.layers ?? []).filter((x) => x.folder && x.id !== l.id && !holds(def.layers ?? [], l.id, x.id));
           return (
-            <li key={l.id} className={of.layer === l.id ? 'on' : ''} style={{ paddingLeft: depth * 12 }} data-layer-folder={l.folder ? 'yes' : undefined}>
+            <li key={l.id} className={of.layer === l.id ? 'on' : ''} style={{ paddingInlineStart: depth * 12 }} data-layer-folder={l.folder ? 'yes' : undefined}>
               <div className="row between">
                 <button type="button" className="link" onClick={() => set({ layer: l.id })} data-no-i18n>{l.folder ? <Folder size={12} /> : null}{l.name}</button>
                 <span className="row">

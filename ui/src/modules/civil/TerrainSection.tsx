@@ -141,7 +141,7 @@ export function TerrainSection({ node }: { node: NodeDto }) {
         <dt title="Lines the terrain's triangles keep, a kerb or a ditch bottom: Site → Terrain → Breakline draws one">Breaklines</dt>
         <dd data-testid="terrain-breaklines">{breaklines.length}
           {node.editable && <> <button type="button" className="link small" data-testid="terrain-breakline-draw" onClick={() => activate(breakline)}>draw</button></>}
-          {breaklines.length > 0 && node.editable && <ul className="small" style={{ margin: '2px 0 0', paddingLeft: 14 }}>
+          {breaklines.length > 0 && node.editable && <ul className="small" style={{ margin: '2px 0 0', paddingInlineStart: 14 }}>
             {breaklines.map((n, i) => (
               <li key={i}><span data-no-i18n>{i + 1}</span> · <span data-no-i18n>{n}</span> <span>points</span> <button type="button" className="link small" data-testid="terrain-breakline-remove"
                 onClick={() => void execute('civil.setBreakline', { id: node.id, remove: i })}>remove</button></li>
@@ -153,7 +153,7 @@ export function TerrainSection({ node }: { node: NodeDto }) {
         <dt>Subregions</dt>
         <dd>{subregions}{subregions > 0 && <> <button type="button" className="link small" onClick={() => void execute('civil.removeSubregion', { id: node.id, all: true })}>clear</button></>}
           {/* Each one made a hardscape (T4): its outline, its top on the ground at its corners, cut into this terrain. */}
-          {subregions > 0 && node.editable && <ul className="small" data-testid="terrain-subregions" style={{ margin: '2px 0 0', paddingLeft: 14 }}>
+          {subregions > 0 && node.editable && <ul className="small" data-testid="terrain-subregions" style={{ margin: '2px 0 0', paddingInlineStart: 14 }}>
             {(node.props.subregions as { id?: string; name?: string }[]).map((sr, i) => (
               <li key={sr.id ?? i}><span>{sr.name ?? `Subregion ${i + 1}`}</span> <button type="button" className="link small" data-testid="subregion-to-hardscape" title="Make it a hardscape: its outline, a type of its material, its top on the ground at its corners, cut into the terrain"
                 onClick={() => void execute('civil.subregionToHardscape', { terrainId: node.id, subregionId: sr.id }).then((r) => { const id = (r as { id?: string } | null)?.id; if (id) useUi.setState({ selected: [id] }); })}>to hardscape</button></li>

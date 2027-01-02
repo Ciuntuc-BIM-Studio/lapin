@@ -126,7 +126,7 @@ export function PanelsSection({ node }: { node: NodeDto }) {
                 <tbody>
                   {ITEM_GROUPS.flatMap((g) => itemRows(layout.takeoff, g.id)).map((i) => (
                     <tr key={i.code} title={i.note || undefined} data-item={i.code}>
-                      <td>{i.name}</td><td className="num" data-no-i18n>{i.quantity}</td><td className="muted" style={{ paddingLeft: 6, whiteSpace: 'nowrap' }}>{i.unit}</td>
+                      <td>{i.name}</td><td className="num" data-no-i18n>{i.quantity}</td><td className="muted" style={{ paddingInlineStart: 6, whiteSpace: 'nowrap' }}>{i.unit}</td>
                     </tr>
                   ))}
                 </tbody>

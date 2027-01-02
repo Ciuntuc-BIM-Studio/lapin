@@ -288,7 +288,7 @@ function FolderRows({ nodes, depth, selected, over, closed, onSelect, onToggle, 
         const derived = !!n.derived;
         return (
           <div key={n.id}>
-            <div className={`refs-folder${selected === n.id ? ' on' : ''}${derived ? ' derived' : ''}${over === n.id ? ' over' : ''}`} style={{ paddingLeft: 6 + depth * 12 }} data-folder={n.id}
+            <div className={`refs-folder${selected === n.id ? ' on' : ''}${derived ? ' derived' : ''}${over === n.id ? ' over' : ''}`} style={{ paddingInlineStart: 6 + depth * 12 }} data-folder={n.id}
               title={derived ? 'Shows what this project issued: it holds no reference documents, and nothing is dropped here' : undefined}
               onDragOver={(e) => { if (!derived && !guest) { e.preventDefault(); e.stopPropagation(); onOver(n.id); } }}
               onDragLeave={() => onOver(null)}

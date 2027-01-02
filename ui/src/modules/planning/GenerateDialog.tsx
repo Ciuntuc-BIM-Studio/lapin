@@ -323,7 +323,7 @@ export function GenerateDialog() {
                 <div className="gen-bars" data-field="gen-preview">
                   {(preview?.tasks ?? []).map((x, i) => (
                     <div key={x.id} className={`gen-bar-row${x.summary ? ' summary' : ''}${x.kept ? ' kept' : ''}`} title={`${showDate(x.start)} – ${showDate(x.finish)} · ${x.duration} d`}>
-                      <span className="gen-bar-name" style={{ paddingLeft: x.level * 10 }} data-no-i18n>{x.name}</span>
+                      <span className="gen-bar-name" style={{ paddingInlineStart: x.level * 10 }} data-no-i18n>{x.name}</span>
                       <span className="gen-bar-track">
                         <span className={`gen-bar${x.critical ? ' critical' : ''}${x.source === 'default' ? ' default' : ''}`} style={{ left: `${plot.rows[i].left * 100}%`, width: `${plot.rows[i].width * 100}%` }} />
                       </span>

@@ -43,7 +43,7 @@ export function SignInFields({ form }: { form: SignInForm }) {
         <dd><input className="speckle-token" style={WIDE} type="password" autoComplete="off" value={form.token} onChange={(e) => form.setToken(e.target.value)} placeholder="Personal access token" /></dd>
         {canRemember() && <>
           <dt title="In the system's secure store (Keychain, Credential Manager, Secret Service), never in a file">Remember</dt>
-          <dd><label><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={form.remember} onChange={(e) => form.setRemember(e.target.checked)} />on this computer, in its secure store</label></dd>
+          <dd><label><input type="checkbox" style={{ width: 'auto', marginInlineEnd: 6 }} checked={form.remember} onChange={(e) => form.setRemember(e.target.checked)} />on this computer, in its secure store</label></dd>
         </>}
       </dl>
       <p className="muted small">Make a token in Speckle under your profile: Developer settings → Access tokens, ticking these scopes. Lapin never writes it into the project, its settings or a report.</p>

@@ -101,7 +101,7 @@ export async function commitIfcOptions(o: IfcOptions): Promise<void> {
 /** The options' fields (a `dl.fields`' rows); `selection` leaves out what only the whole project's file has. */
 export function IfcOptionFields({ value: o, onChange, selection = false }: { value: IfcOptions; onChange: (o: IfcOptions) => void; selection?: boolean }) {
   const set = (patch: Partial<IfcOptions>) => onChange({ ...o, ...patch });
-  const check = { width: 'auto', marginRight: 6 } as const;
+  const check = { width: 'auto', marginInlineEnd: 6 } as const;
   return (
     <>
       <dt>Schema</dt>

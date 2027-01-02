@@ -159,7 +159,7 @@ export function ModeAction() {
   if (!o?.given || !modal?.ok || modal.modes.length === 0) return null;
   const mode = Math.min(n, modal.modes.length);
   return (
-    <span className="row" style={{ marginLeft: 'auto' }}>
+    <span className="row" style={{ marginInlineStart: 'auto' }}>
       <select aria-label="Mode" data-testid="results-mode" value={mode} onChange={(e) => setN(Number(e.target.value))}>
         {modal.modes.map((m) => <option key={m.n} value={m.n} data-no-i18n>{m.n} · T = {formatPeriod(m.T)} s</option>)}
       </select>

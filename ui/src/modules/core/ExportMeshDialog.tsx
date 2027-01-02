@@ -105,7 +105,7 @@ export function ExportMeshDialog() {
             {what === 'view' && planes.length > 0 && (
               <>
                 <dt title="The cut above the storeys shown, a section shown in 3D, the section box: the model cut there and closed in its materials, as on the screen">Cut</dt>
-                <dd><label><input type="checkbox" className="export-cuts" style={{ width: 'auto', marginRight: 6 }} checked={cuts} onChange={(e) => setCuts(e.target.checked)} /> cut as the view is cut, closed in the materials</label></dd>
+                <dd><label><input type="checkbox" className="export-cuts" style={{ width: 'auto', marginInlineEnd: 6 }} checked={cuts} onChange={(e) => setCuts(e.target.checked)} /> cut as the view is cut, closed in the materials</label></dd>
               </>
             )}
             {phases.length > 0 && (
@@ -124,7 +124,7 @@ export function ExportMeshDialog() {
             <dd><input type="checkbox" data-testid="export-mesh-instances" checked={instances && sharesShapes} disabled={!sharesShapes} title={sharesShapes ? undefined : 'GLB, glTF, USD and COLLADA only'} onChange={(e) => setInstances(e.target.checked)} /></dd>
             {hasClouds && <>
               <dt title="A sample of each point cloud shown (at most 5 million points in all), as points with their colours; GLB and glTF only">Point clouds</dt>
-              <dd><label><input type="checkbox" data-testid="export-mesh-clouds" style={{ width: 'auto', marginRight: 6 }} checked={clouds} disabled={!takesClouds} onChange={(e) => setClouds(e.target.checked)} />{takesClouds ? 'a sample, as points' : builtIn ? 'GLB and glTF only' : 'not in this format'}</label></dd>
+              <dd><label><input type="checkbox" data-testid="export-mesh-clouds" style={{ width: 'auto', marginInlineEnd: 6 }} checked={clouds} disabled={!takesClouds} onChange={(e) => setClouds(e.target.checked)} />{takesClouds ? 'a sample, as points' : builtIn ? 'GLB and glTF only' : 'not in this format'}</label></dd>
             </>}
           </dl>
           <p className="muted small">Surfaces for rendering, visualisation and AR: each element a node with its GlobalId, IFC class and type, a mesh per material. To exchange the model itself, use Export IFC.</p>

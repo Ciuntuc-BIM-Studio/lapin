@@ -115,7 +115,7 @@ export function WallFromSolidsDialog() {
                         <input type="text" defaultValue={l.material} className={l.named ? '' : 'warn'} title={l.named ? 'From the solid' : 'The solid names no material: rename it'}
                           onBlur={(e) => { if (e.target.value.trim() && e.target.value.trim() !== l.material) { const ms = [...(choices[w.index]?.materials ?? w.layers.map(() => null))]; ms[i] = e.target.value.trim(); choose(w.index, { materials: ms }); } }} />
                       </td>
-                      <td className="num" style={{ paddingRight: 16 }}>{mm(l.thickness)} mm</td>
+                      <td className="num" style={{ paddingInlineEnd: 16 }}>{mm(l.thickness)} mm</td>
                       <td className="muted">
                         {l.kind === 'air' ? <span>Gap between solids</span>
                           : l.kind === 'framing' ? <span>Pieces with air between</span>

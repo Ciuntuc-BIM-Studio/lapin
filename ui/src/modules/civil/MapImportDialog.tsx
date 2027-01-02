@@ -222,7 +222,7 @@ export function MapImportDialog() {
     <div className="dialog-backdrop" onMouseDown={backdropClose(close)}>
       <div data-enter="own" className="dialog" style={{ width: 620, maxWidth: '95vw' }} role="dialog" aria-label="Import from map" onClick={(e) => e.stopPropagation()}>
         <header className="dialog-head">
-          <span className="panel-title"><Globe size={14} style={{ verticalAlign: -2, marginRight: 6 }} />Import terrain &amp; orthophoto from map</span>
+          <span className="panel-title"><Globe size={14} style={{ verticalAlign: -2, marginInlineEnd: 6 }} />Import terrain &amp; orthophoto from map</span>
           <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

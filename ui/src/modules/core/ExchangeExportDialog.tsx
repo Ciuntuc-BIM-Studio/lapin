@@ -146,25 +146,25 @@ export function ExchangeExportDialog() {
             {hidden.length > 0 && (
               <>
                 <dt title="What the 3D view does not draw now (the storeys it does not show, what is hidden for now) left out">3D view</dt>
-                <dd><label><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={onlyShown} onChange={(e) => setOnlyShown(e.target.checked)} /> only what it shows</label></dd>
+                <dd><label><input type="checkbox" style={{ width: 'auto', marginInlineEnd: 6 }} checked={onlyShown} onChange={(e) => setOnlyShown(e.target.checked)} /> only what it shows</label></dd>
               </>
             )}
             {box && format !== 'sdnf' && (
               <>
                 <dt title="The elements any of whose body is inside the 3D view's section box, whole and as they are; the rest left out. File → Export 3D cuts the model at the box instead">Section box</dt>
-                <dd><label><input type="checkbox" data-testid="export-in-box" style={{ width: 'auto', marginRight: 6 }} checked={inBox} onChange={(e) => setInBox(e.target.checked)} /> only what is inside the section box</label></dd>
+                <dd><label><input type="checkbox" data-testid="export-in-box" style={{ width: 'auto', marginInlineEnd: 6 }} checked={inBox} onChange={(e) => setInBox(e.target.checked)} /> only what is inside the section box</label></dd>
               </>
             )}
             {format !== 'sdnf' && format !== 'step' && (
               <>
                 <dt title="Each opening in a wall, floor or roof also as a solid of its own (IfcBuildingElementProxy PROVISIONFORVOID with Pset_ProvisionForVoid), for clash tools; the kinds and offset of Manage → Openings vs MEP">Opening voids</dt>
-                <dd><label><input type="checkbox" data-testid="export-voids" style={{ width: 'auto', marginRight: 6 }} checked={voids} onChange={(e) => setVoids(e.target.checked)} /> as solids, for clash tools</label></dd>
+                <dd><label><input type="checkbox" data-testid="export-voids" style={{ width: 'auto', marginInlineEnd: 6 }} checked={voids} onChange={(e) => setVoids(e.target.checked)} /> as solids, for clash tools</label></dd>
               </>
             )}
             {format === 'step' && (
               <>
                 <dt title={tr('Each board (a body of a placed part, the part list\'s rows) a part of its own in the file, instead of each element one part with all its bodies')}>Boards</dt>
-                <dd><label><input type="checkbox" data-testid="step-boards" style={{ width: 'auto', marginRight: 6 }} checked={stepChoice.boards || stepChoice.flat} disabled={stepChoice.flat} onChange={(e) => setStep({ boards: e.target.checked })} /> each board a part of its own</label></dd>
+                <dd><label><input type="checkbox" data-testid="step-boards" style={{ width: 'auto', marginInlineEnd: 6 }} checked={stepChoice.boards || stepChoice.flat} disabled={stepChoice.flat} onChange={(e) => setStep({ boards: e.target.checked })} /> each board a part of its own</label></dd>
                 <dt title={tr('Where the boards stand in the file: as in the model (on their exact surfaces), or each laid flat with its grain along X and its thickness up, side by side, as a nesting program wants them')}>Placed</dt>
                 <dd><select data-testid="step-layout" value={stepChoice.flat ? 'flat' : 'model'} onChange={(e) => setStep({ flat: e.target.value === 'flat' })}>
                   <option value="model">as in the model</option>
@@ -195,7 +195,7 @@ export function ExchangeExportDialog() {
                 <dt title={tr('A file for each value of these fields (Oak 18, MDF 8…), named after them: into a folder on the desktop, one zip in a browser')}>One file per</dt>
                 <dd data-testid="step-group">
                   {GROUP_FIELDS.map((g) => (
-                    <label key={g} style={{ marginRight: 10 }}><input type="checkbox" style={{ width: 'auto', marginRight: 4 }} checked={stepChoice.groupBy.includes(g)}
+                    <label key={g} style={{ marginInlineEnd: 10 }}><input type="checkbox" style={{ width: 'auto', marginInlineEnd: 4 }} checked={stepChoice.groupBy.includes(g)}
                       onChange={(e) => setStep({ groupBy: e.target.checked ? [...stepChoice.groupBy, g] : stepChoice.groupBy.filter((x) => x !== g) })} /> {g}</label>
                   ))}
                   <input aria-label={tr('Another field')} placeholder={tr('Another field')} style={{ width: 120 }} value={stepChoice.otherGroup} data-no-i18n onKeyDown={(e) => e.stopPropagation()} onChange={(e) => setStep({ otherGroup: e.target.value })} />

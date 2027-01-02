@@ -134,10 +134,10 @@ export function ProjectMap() {
       <div key={n.key} role="treeitem" aria-expanded={kids ? !closed : undefined} aria-selected={on}>
         <span className="tree-row map-row" data-map-row={n.key} data-current={on ? 'true' : undefined}
           {...(sheetable ? { draggable: true, onDragStart: (e: DragEvent) => { e.dataTransfer.setData(VIEW_DRAG, item!.id); e.dataTransfer.effectAllowed = 'copy'; }, title: 'Drag onto an open sheet to place it there' } : {})}>
-          {kids ? <button type="button" className="icon mini fold" style={{ marginLeft: pad - 14 }} aria-label={closed ? 'Expand' : 'Collapse'} title={closed ? 'Expand' : 'Collapse'} onClick={() => toggleMapFold(n.key)}>{closed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button> : <span style={{ width: 14, marginLeft: pad - 14 }} />}
+          {kids ? <button type="button" className="icon mini fold" style={{ marginInlineStart: pad - 14 }} aria-label={closed ? 'Expand' : 'Collapse'} title={closed ? 'Expand' : 'Collapse'} onClick={() => toggleMapFold(n.key)}>{closed ? <ChevronRight size={12} /> : <ChevronDown size={12} />}</button> : <span style={{ width: 14, marginInlineStart: pad - 14 }} />}
           {renaming === n.key || (item && renaming === item.id)
             ? <NameEdit value={level?.name ?? item?.node?.name ?? n.label} label="Name" onDone={rename} />
-            : <button type="button" className={`tree-item map-item${on ? ' on' : ''}`} style={{ paddingLeft: 4 }} title={title}
+            : <button type="button" className={`tree-item map-item${on ? ' on' : ''}`} style={{ paddingInlineStart: 4 }} title={title}
                 onClick={() => { if (level) useUi.setState({ storeyId: level.id, selection: level.id }); else if (item?.node) useUi.setState({ selection: item.id, selected: [item.id] }); }}
                 onDoubleClick={() => { if (level) { useUi.setState({ view: 'plan', storeyId: level.id, planViewId: null, selection: level.id }); } else if (item) openItem(item, active?.id ?? null); }}
                 onKeyDown={(e) => { if (e.key === 'F2' && canRename) { e.preventDefault(); setRenaming(item ? (n.placed ? item.id : n.key) : n.key); } if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); } }}>
