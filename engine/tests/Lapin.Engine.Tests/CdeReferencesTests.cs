@@ -151,7 +151,7 @@ public sealed class CdeReferencesTests : IDisposable
     public void Update_move_supersede_withdraw_and_delete_are_each_one_undo_step()
     {
         var f = F();
-        var old = Add(f, new JsonObject { ["files"] = new JsonArray(File("aviz apa 2024.pdf", [1])), ["type"] = "aviz", ["number"] = "77", ["validUntil"] = "2027-01-01" });
+        var old = Add(f, new JsonObject { ["files"] = new JsonArray(File("aviz apa 2024.pdf", [1])), ["type"] = "aviz", ["number"] = "77", ["validUntil"] = "2099-01-01" });
         var renewed = Add(f, new JsonObject { ["files"] = new JsonArray(File("aviz apa 2026.pdf", [2])), ["type"] = "aviz", ["number"] = "912" });
         var cu = Add(f, new JsonObject { ["title"] = "CU", ["type"] = "cu", ["requires"] = new JsonArray(new JsonObject { ["key"] = "water", ["document"] = old }), ["relatesTo"] = new JsonArray(old) });
 
