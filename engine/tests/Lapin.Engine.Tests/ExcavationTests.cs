@@ -278,6 +278,24 @@ public class ExcavationTests
     }
 
     [Fact]
+    public void A_kind_changed_on_an_excavation_renames_it_and_sets_its_ifc_type()
+    {
+        // Audit 02.01.2027: Change excavation's kind left the name and the predefined type the first dig gave it: a trench set to
+        // a pit stayed "Foundation trench 1", TRENCH, beside a schedule saying pit.
+        var f = Site();
+        var strip = Strip(f, 0, 0, 6, 0);
+        var id = Ids(f.Run("sitework.excavationFromFoundations", new JsonObject { ["footingIds"] = new JsonArray(strip) }))[0];
+        Assert.Equal(("Foundation trench 1", "TRENCH"), (f.Model.Get(id)!.Name, f.Model.Get(id)!.PredefinedType));
+        f.Run("sitework.updateExcavation", new JsonObject { ["id"] = id, ["kind"] = "pit" });
+        Assert.Equal(("Foundation pit 1", "EXCAVATION"), (f.Model.Get(id)!.Name, f.Model.Get(id)!.PredefinedType));
+        Assert.Equal("pit", Excavations.DigOf(f.Session.Geometry(id))!.Kind);
+        // A name of the user's own stays.
+        f.Run("element.rename", new JsonObject { ["id"] = id, ["name"] = "Dig A" });
+        f.Run("sitework.updateExcavation", new JsonObject { ["id"] = id, ["kind"] = "trench" });
+        Assert.Equal(("Dig A", "TRENCH"), (f.Model.Get(id)!.Name, f.Model.Get(id)!.PredefinedType));
+    }
+
+    [Fact]
     public void The_volume_below_a_level_is_exact_for_a_box()
     {
         var box = Prism.ExtrudeFootprint([new(0, 0), new(2, 0), new(2, 3), new(0, 3)], -1, 4)!;
