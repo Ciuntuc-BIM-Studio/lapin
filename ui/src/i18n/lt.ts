@@ -16,6 +16,20 @@ export const LT: Record<string, string> = {
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "Spalvinti vaizdo strypus, plokštes ir sienas pagal jų juostą: raudona nepakankamai dimensionuota, oranžinė ribinė, žalia ekonomiška, mėlyna pertekliškai dimensionuota",
   "Colour the model by band": "Spalvinti modelį pagal juostą",
   "Indicative: the bands are an office's practice, and the resizing is the engineer's. Proposals of sections come in a later stage.": "Orientacinis: juostos yra biuro praktika, o pakeitimas matmenų yra inžinieriaus darbas. Pjūvių pasiūlymai bus vėlesniame etape.",
+  "Indicative: the bands are an office's practice, and the resizing is the engineer's. A proposal is an estimate until it is rechecked, and nothing changes until you apply it.": "Orientacinė informacija: juostos yra biuro praktika, o matmenų keitimas yra inžinieriaus reikalas. Pasiūlymas yra įvertis, kol jis nepatikrintas iš naujo, ir niekas nesikeičia, kol jo netaikote.",
+  "Now": "Dabar",
+  "Selected": "Pasirinkta",
+  "Apply selected": "Taikyti pasirinktus",
+  "Apply all undersized": "Taikyti visus per mažus",
+  "Applying…": "Taikoma…",
+  "Apply proposal": "Taikyti pasiūlymą",
+  "Apply this proposal": "Taikyti šį pasiūlymą",
+  "Ticked rows are applied by Apply selected": "Pažymėtas eilutes taiko mygtukas Taikyti pasirinktus",
+  "Every undersized element with a proposal, ticked or not": "Kiekvienas per mažas elementas su pasiūlymu, pažymėtas ar ne",
+  "The proposed section and grade: change any of them and the engine checks the row again": "Siūlomas pjūvis ir klasė: pakeiskite bet kurį, ir variklis eilutę patikrins iš naujo",
+  "What the engine would change to bring the element into its economic band; nothing changes until you apply it": "Ką variklis pakeistų, kad elementas patektų į savo ekonominę juostą; niekas nesikeičia, kol netaikote",
+  "The engine could not recheck this row.": "Variklis negalėjo iš naujo patikrinti šios eilutės.",
+  "The proposals could not be applied.": "Pasiūlymų pritaikyti nepavyko.",
   "The model has changed since this run: the bands are out of date.": "Modelis pasikeitė nuo šio paleidimo: juostos pasenusios.",
   "Oversized under": "Pertekliškas žemiau",
   "tight over": "ribinis virš",
@@ -21608,7 +21622,21 @@ const LT5D_TAILS: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': 'virš 0.3, neleidžiama: padidinkite konstrukcijos standumą.',
 };
 
+// The engine's optimisation proposals: the sentences of its notes.
+Object.assign(LT, {
+  "The proposals are the cheapest section (the libraries' profiles, the family's unless the project allows others; timber's market sizes) and grade that pass every check inside the band, ordered by an estimate on this run's forces and rechecked on the analysis run again with the changes applied (stiffness, self-weight): the utilisation shown is the rechecked one. Cost decides when the project's estimate prices the bar, else mass. Concrete, slabs and walls come in a later stage.": "Pasiūlymai yra pigiausias pjūvis (bibliotekų profiliai, šeimos profiliai, nebent projektas leidžia kitus; medienos rinkos matmenys) ir klasė, kurie išlaiko visus patikrinimus juostoje, išdėstyti pagal šio skaičiavimo jėgų įvertį ir pakartotinai patikrinti nauju analizės skaičiavimu su pritaikytais pakeitimais (standumas, savasis svoris): rodomas panaudojimas yra pakartotinai patikrintas. Kaina lemia, kai projekto sąmata įkainoja strypą, kitu atveju masė. Betonas, perdangos ir sienos bus vėlesniame etape.",
+  "Locked against resizing: checked, never proposed.": "Užrakinta nuo matmenų keitimo: tikrinama, niekada nesiūloma.",
+  "Its section is not a type's Lapin can change here (a roof's framing, a tapered member, a reference).": "Jo pjūvis nėra tokio tipo, kurį Lapin čia gali keisti (stogo santvara, kintamo pjūvio strypas, nuoroda).",
+  "A tapered member keeps its taper: not resized.": "Kintamo pjūvio strypas išlaiko savo kitimą: matmenys nekeičiami.",
+  "Its checks could not be made on another section (no fy, a shape without rules).": "Jo patikrinimų nepavyko atlikti kitam pjūviui (nėra fy, forma be taisyklių).",
+  "The proposals are the estimate's: there is no model to recheck them on.": "Pasiūlymai yra sąmatos: nėra modelio, kuriuo juos galima patikrinti pakartotinai.",
+  "Nothing in the libraries can be checked for it.": "Bibliotekose nėra nieko, ką būtų galima jam patikrinti.",
+});
 export const LT_PATTERNS: Language['patterns'] = [
+  [/^No lighter section passes within the band: (.+) is the lightest of its (.+) that does\.$/, (m) => `Jokio lengvesnio pjūvio juostoje neišlaiko: ${m[1]} yra lengviausias savo šeimoje ${m[2]}, kuris išlaiko.`],
+  [/^The largest (.+) in the libraries fails: ([^,\s]+), (.+) \((.+) (\S+)\)\.$/, (m) => `Didžiausias ${m[1]} bibliotekose neišlaiko: ${m[2]}, ${m[3]} (${m[4]} ${m[5]}).`],
+  [/^No lighter or cheaper section passes within the band: (.+) (\S+) stays\.$/, (m) => `Jokio lengvesnio ar pigesnio pjūvio juostoje neišlaiko: lieka ${m[1]} ${m[2]}.`],
+  [/^(.+) (\S+) stays the best there is\.$/, (m) => `${m[1]} ${m[2]} lieka geriausias pasirinkimas.`],
   [/^Both ends of this segment hold on „(.+)”: it cannot move against itself\.$/, (m) => `Abu šio segmento galai laikosi „${m[1]}”: jis negali judėti savęs atžvilgiu.`],
   [/^„(.+)” is at neither end of this segment: select what one of its ends holds on, or nothing to drive it as before\.$/, (m) => `„${m[1]}” nėra nė viename šio segmento gale: pasirinkite tai, ko laikosi vienas jo galų, arba nieko, kad keistumėte kaip anksčiau.`],
   [/^„(.+)” belongs to a link: it is not moved from this project\.$/, (m) => `„${m[1]}” priklauso nuorodai: jis nekeliamas iš šio projekto.`],

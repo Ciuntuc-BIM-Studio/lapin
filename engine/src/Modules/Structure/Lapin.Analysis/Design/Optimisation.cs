@@ -63,7 +63,7 @@ public sealed class OptimisationSettings
     {
         ["beam"] = new(0.8, 1.5), ["column"] = new(1.0, 2.5), ["slab"] = new(0.3, 0.6),
     };
-    static readonly Regex Scope = new("^[a-zA-Z]+(\\.[a-zA-Z]+)?$");
+    static readonly Regex KeyPattern = new("^[a-zA-Z]+(\\.[a-zA-Z]+)?$");
 
     readonly JsonObject _own;
     OptimisationSettings(JsonObject own) => _own = own;
@@ -92,13 +92,63 @@ public sealed class OptimisationSettings
 
     public string Criterion => (string?)_own["criterion"] is { } c && Criteria.Contains(c) ? c : Criteria[0];
 
+    // ── What the proposals may change (O2): docs/plan-fem-optimization.md §4, §10 answers 4–7, 9 ──
+
+    /// <summary>The keys that are not a scope's band limits.</summary>
+    static readonly string[] NotLimits = ["low", "high", "reinforcement", "criterion", "scope", "parameters", "families", "grades", "sizes"];
+    public static readonly string[] Scopes = ["element", "type"];
+    /// <summary>The parameters a proposal may change on a steel or timber bar: its section (profile, b × h) and its material's grade.</summary>
+    public static readonly string[] BarParameters = ["section", "material"];
+    /// <summary>The grade lists: steel (EN 10025), solid timber (EN 338) and glued laminated (EN 14080).</summary>
+    public static readonly string[] GradeSets = ["steel", "timber", "glulam"];
+    public static readonly IReadOnlyDictionary<string, string[]> DefaultGrades = new Dictionary<string, string[]>
+    {
+        ["steel"] = ["S235", "S275", "S355", "S460"],
+        ["timber"] = ["C16", "C18", "C20", "C22", "C24", "C27", "C30"],
+        ["glulam"] = ["GL24h", "GL28h", "GL30h", "GL32h"],
+    };
+    /// <summary>The market sizes of timber (metres): solid in 20 mm steps, glued laminated in 40 mm lamellae (indicative, the project's list wins).</summary>
+    public static readonly string[] SizeSets = ["timber", "glulam"];
+    static double[] Steps(double from, double to, double step) => Enumerable.Range(0, (int)Math.Round((to - from) / step) + 1).Select(i => Math.Round(from + i * step, 4)).ToArray();
+    public static readonly IReadOnlyDictionary<string, (double[] Widths, double[] Depths)> DefaultSizes = new Dictionary<string, (double[], double[])>
+    {
+        ["timber"] = (Steps(0.06, 0.24, 0.02), Steps(0.08, 0.32, 0.02)),
+        ["glulam"] = (Steps(0.08, 0.24, 0.02), Steps(0.12, 1.2, 0.04)),
+    };
+
+    static JsonArray Strings(IEnumerable<string> xs) => new(xs.Select(x => (JsonNode)x).ToArray());
+    static JsonArray Nums(IEnumerable<double> xs) => new(xs.Select(x => (JsonNode)x).ToArray());
+    static string[]? StringList(JsonNode? n) => n is JsonArray a ? a.Select(x => (string?)x).OfType<string>().Where(x => x.Trim().Length > 0).Select(x => x.Trim()).ToArray() : null;
+
+    /// <summary>Whether a proposal is made per element (the default, answer 5) or per type, its most loaded element governing.</summary>
+    public string Scope => (string?)_own["scope"] is { } c && Scopes.Contains(c) ? c : Scopes[0];
+
+    /// <summary>What a proposal may change on a material's bars: the project's list (by material, or for all), else the section and the grade.</summary>
+    public string[] Parameters(string material) =>
+        StringList(_own["parameters"] is JsonObject o ? o[material] : _own["parameters"]) ?? BarParameters;
+
+    /// <summary>The profile families a kind's bars may take (column: HEA, HEB); null: their own family only (answer 7).</summary>
+    public string[]? Families(string kind) => StringList((_own["families"] as JsonObject)?[kind]) is { Length: > 0 } f ? f : null;
+
+    /// <summary>The grades a proposal may choose among, by list (steel, timber, glulam).</summary>
+    public string[] Grades(string set) => StringList((_own["grades"] as JsonObject)?[set]) is { Length: > 0 } g ? g : DefaultGrades[set];
+
+    /// <summary>The market sizes of timber, by list (timber: solid, glulam), metres.</summary>
+    public (double[] Widths, double[] Depths) Sizes(string set)
+    {
+        var d = DefaultSizes[set];
+        var own = (_own["sizes"] as JsonObject)?[set] as JsonObject;
+        double[]? L(string k) => own?[k] is JsonArray a ? a.Select(Json.Number).OfType<double>().Where(v => v > 0).OrderBy(v => v).ToArray() is { Length: > 0 } x ? x : null : null;
+        return (L("widths") ?? d.Widths, L("depths") ?? d.Depths);
+    }
+
     /// <summary>The thresholds in use: the project's, each entry it gives, the reinforcement bands and the defaults.</summary>
     public JsonObject ToJson()
     {
         var p = Limits("", "");
         var entries = new JsonObject();
         foreach (var (k, v) in _own)
-            if (k is not ("low" or "high" or "reinforcement" or "criterion") && v is JsonObject)
+            if (!NotLimits.Contains(k) && v is JsonObject)
             {
                 var parts = k.Split('.');
                 var l = parts.Length == 2 ? Limits(parts[0], parts[1]) : Kinds.Contains(k) ? Limits("", k) : Limits(k, "");
@@ -110,6 +160,10 @@ public sealed class OptimisationSettings
         return new JsonObject
         {
             ["undersized"] = 1.0, ["low"] = p.Low, ["high"] = p.High, ["limits"] = entries, ["reinforcement"] = ratios, ["criterion"] = Criterion,
+            ["scope"] = Scope, ["parameters"] = new JsonObject(new[] { "steel", "timber" }.Select(x => KeyValuePair.Create(x, (JsonNode?)Strings(Parameters(x))))),
+            ["families"] = new JsonObject(Kinds.Where(k => Families(k) != null).Select(k => KeyValuePair.Create(k, (JsonNode?)Strings(Families(k)!)))),
+            ["grades"] = new JsonObject(GradeSets.Select(g => KeyValuePair.Create(g, (JsonNode?)Strings(Grades(g))))),
+            ["sizes"] = new JsonObject(SizeSets.Select(g => KeyValuePair.Create(g, (JsonNode?)new JsonObject { ["widths"] = Nums(Sizes(g).Widths), ["depths"] = Nums(Sizes(g).Depths) }))),
             ["own"] = _own.DeepClone(),
             ["defaults"] = new JsonObject
             {
@@ -153,6 +207,70 @@ public sealed class OptimisationSettings
                     else if (x is JsonValue jv && jv.TryGetValue<string>(out var s) && Criteria.Contains(s)) own[k] = s;
                     else throw new CommandException("The criterion is cost or mass.");
                     break;
+                case "scope":
+                    if (x is null) own.Remove(k);
+                    else if (x is JsonValue sv && sv.TryGetValue<string>(out var sc) && Scopes.Contains(sc)) own[k] = sc;
+                    else throw new CommandException("The scope is element or type.");
+                    break;
+                case "parameters":
+                {
+                    if (x is null) { own.Remove(k); break; }
+                    static JsonArray Params(JsonNode? n, string what)
+                    {
+                        var l = StringList(n) ?? throw new CommandException($"{what} is a list of the parameters a proposal may change: {string.Join(", ", BarParameters)}.");
+                        if (l.FirstOrDefault(p => !BarParameters.Contains(p)) is { } bad) throw new CommandException($"„{bad}” is not a parameter a proposal changes on a bar: {string.Join(", ", BarParameters)}.");
+                        return Strings(l.Distinct());
+                    }
+                    if (x is JsonObject po)
+                    {
+                        var r = own[k] as JsonObject ?? new JsonObject();
+                        foreach (var (mat, l) in po)
+                        {
+                            if (mat is not ("steel" or "timber")) throw new CommandException($"The parameters are set for steel or timber, not „{mat}”.");
+                            if (l is null) r.Remove(mat); else r[mat] = Params(l, $"parameters.{mat}");
+                        }
+                        if (r.Count > 0) own[k] = r; else own.Remove(k);
+                    }
+                    else own[k] = Params(x, "parameters");
+                    break;
+                }
+                case "families" or "grades":
+                {
+                    if (x is null) { own.Remove(k); break; }
+                    var r = own[k] as JsonObject ?? new JsonObject();
+                    var keys = k == "families" ? Kinds : GradeSets;
+                    foreach (var (key, l) in x as JsonObject ?? throw new CommandException($"{k} takes {{{string.Join(" | ", keys)}: [names]}}."))
+                    {
+                        if (!keys.Contains(key)) throw new CommandException($"{k} are given for {string.Join(", ", keys)}, not „{key}”.");
+                        if (l is null) { r.Remove(key); continue; }
+                        var names = StringList(l) ?? throw new CommandException($"{k}.{key} is a list of names.");
+                        if (names.Length == 0) r.Remove(key); else r[key] = Strings(names.Distinct(StringComparer.OrdinalIgnoreCase));
+                    }
+                    if (r.Count > 0) own[k] = r; else own.Remove(k);
+                    break;
+                }
+                case "sizes":
+                {
+                    if (x is null) { own.Remove(k); break; }
+                    var r = own[k] as JsonObject ?? new JsonObject();
+                    foreach (var (set, v2) in x as JsonObject ?? throw new CommandException("sizes takes {timber | glulam: {widths, depths}} in metres."))
+                    {
+                        if (!SizeSets.Contains(set)) throw new CommandException($"The sizes are timber's or glulam's, not „{set}”.");
+                        if (v2 is null) { r.Remove(set); continue; }
+                        var b = r[set] as JsonObject ?? new JsonObject();
+                        foreach (var (dim, l) in v2 as JsonObject ?? throw new CommandException($"sizes.{set} takes {{widths, depths}} in metres."))
+                        {
+                            if (dim is not ("widths" or "depths")) throw new CommandException($"sizes.{set} takes widths and depths, not „{dim}”.");
+                            if (l is null) { b.Remove(dim); continue; }
+                            var vals = (l as JsonArray ?? throw new CommandException($"sizes.{set}.{dim} is a list of sizes in metres.")).Select(Json.Number).ToList();
+                            if (vals.Count == 0 || vals.Any(v => v is not (> 0 and < 5))) throw new CommandException($"sizes.{set}.{dim} are sizes in metres, over 0 and under 5.");
+                            b[dim] = Nums(vals.Select(v => v!.Value).Distinct().OrderBy(v => v));
+                        }
+                        if (b.Count > 0) r[set] = b; else r.Remove(set);
+                    }
+                    if (r.Count > 0) own[k] = r; else own.Remove(k);
+                    break;
+                }
                 case "reinforcement":
                 {
                     if (x is null) { own.Remove(k); break; }
@@ -176,7 +294,7 @@ public sealed class OptimisationSettings
                 }
                 default:
                 {
-                    if (!Scope.IsMatch(k) || (k.Contains('.') && !Kinds.Contains(k.Split('.')[1])))
+                    if (!KeyPattern.IsMatch(k) || (k.Contains('.') && !Kinds.Contains(k.Split('.')[1])))
                         throw new CommandException($"„{k}” is not an optimisation setting: low, high, criterion, reinforcement, a material (steel), a kind ({string.Join(", ", Kinds)}) or a material's kind (concrete.beam).");
                     if (x is null) { own.Remove(k); break; }
                     var e = own[k] as JsonObject ?? new JsonObject();
@@ -190,7 +308,7 @@ public sealed class OptimisationSettings
         var check = new OptimisationSettings(own);
         foreach (var (k, _) in own)
         {
-            if (k is "reinforcement" or "criterion") continue;
+            if (NotLimits.Contains(k) && k is not ("low" or "high")) continue;
             var parts = k.Split('.');
             var l = k is "low" or "high" ? check.Limits("", "") : parts.Length == 2 ? check.Limits(parts[0], parts[1]) : Kinds.Contains(k) ? check.Limits("", k) : check.Limits(k, "");
             if (l.Low >= l.High) throw new CommandException($"The oversized limit ({l.Low.ToString(CultureInfo.InvariantCulture)}) must be under the tight one ({l.High.ToString(CultureInfo.InvariantCulture)}){(k is "low" or "high" ? "" : $" for „{k}”")}.");
@@ -331,14 +449,28 @@ public static class Optimisation
     /// <c>analysis.optimisation {storeyId?, material?}</c>: {bands (the thresholds used), members: [{id, sourceId, name, typeId,
     /// typeName, material, grade, kind, storeyId, pieces, band, utilisation, governing, ratio?: {value, min, max, minimum} (per cent),
     /// limits: {low, high}, reason, why, locked, drivers (what a proposal may change: section, material, reinforcement,
-    /// reinforcement.stirrups)}], totals: {count, undersized, tight, economic, oversized, unverified}, notes, indicative}. O2 adds
-    /// each member's <c>current</c> ({section, material, reinforcement, …}) and <c>proposal</c> ({changes: [{parameter, from, to}],
-    /// …}) beside these, without changing them.
+    /// reinforcement.stirrups)}], totals: {count, undersized, tight, economic, oversized, unverified}, notes, indicative}. Each steel or
+    /// timber member carries its <c>current</c> {section, material, grade, family, set, mass}; with proposals asked (O2, <see cref="Proposals"/>)
+    /// also its <c>proposal</c> {changes: [{parameter, from, to}], …} or <c>noProposal</c>, beside these, without changing them.
     /// </summary>
-    public static JsonObject Json(DesignRun run, IModelView m, string? material, string? storeyId)
+    public static JsonObject Json(DesignRun run, IModelView m, string? material, string? storeyId) => Json(run, null, m, material, storeyId, false, null);
+
+    /// <summary>
+    /// The report with O2's proposals when <paramref name="proposals"/> is asked (and a query context given): each row's <c>current</c>
+    /// ({section, material, grade, mass, cost}) always, and for a steel or timber bar out of the economic band its <c>proposal</c>
+    /// ({changes: [{parameter, from, to}], utilisation (rechecked), estimate, governing, band, mass, cost, reason, why, scope, section, grade,
+    /// family}) or <c>noProposal</c> ({reason, why}); the pickers' <c>choices</c>, the totals before and after, the currency and the time.
+    /// Without it the classing alone, as O1 (the fast path: no what-if runs).
+    /// </summary>
+    public static JsonObject Json(DesignRun run, IQueryContext? q, IModelView m, string? material, string? storeyId, bool proposals, string? scope)
     {
         var settings = OptimisationSettings.Of(DesignSettings.Project(m));
         var rows = run.OptimisationRows(m).Where(r => (material == null || r.Material == material) && (storeyId == null || r.StoreyId == storeyId)).ToList();
+        var theScope = scope is { } sc0 && OptimisationSettings.Scopes.Contains(sc0) ? sc0 : settings.Scope;
+        var made = proposals && q != null && run.Ok ? run.ProposalsFor(q, theScope) : null;
+        var masses = Design.Proposals.Masses(run.Run, m);
+        var frames = new Dictionary<string, Lapin.Platform.Analysis.AFrame>();
+        foreach (var f in run.Run.Problem.Frames) frames.TryAdd(f.Source.SourceId, f);
         var totals = new JsonObject { ["count"] = rows.Count };
         foreach (var b in Bands.All) totals[b] = rows.Count(r => r.Classed.Band == b);
         var notes = new List<string>
@@ -347,7 +479,7 @@ public static class Optimisation
         };
         if (rows.Any(r => r.Locked)) notes.Add("Locked elements are classed but never proposed for resizing.");
         if (run.Footings.Count > 0) notes.Add("Footings are not classed: their base follows the soil, not the checks alone.");
-        return new JsonObject
+        var o = new JsonObject
         {
             ["indicative"] = true, ["ok"] = run.Ok, ["bands"] = settings.ToJson(),
             ["members"] = new JsonArray(rows.Select(r => (JsonNode)new JsonObject
@@ -366,9 +498,45 @@ public static class Optimisation
                 ["limits"] = new JsonObject { ["low"] = r.Limits.Low, ["high"] = r.Limits.High },
                 ["reason"] = r.Classed.Reason, ["why"] = r.Classed.Why, ["locked"] = r.Locked,
                 ["drivers"] = new JsonArray(Drivers(r.Classed.Band, r.Classed.Reason, r.Material, r.Governing?.Key).Select(d => (JsonNode)d).ToArray()),
+                ["current"] = Design.Proposals.CurrentJson(run.Run, m, r, masses, made?.CurrentCosts.TryGetValue(r.SourceId, out var cc) == true ? cc : null, frames),
             }).ToArray()),
             ["totals"] = totals,
             ["notes"] = new JsonArray(notes.Select(n => (JsonNode)n).ToArray()),
         };
+        if (made == null) return o;
+        var members = o["members"]!.AsArray();
+        double before = 0, after = 0, costBefore = 0, costAfter = 0;
+        var priced = true;
+        foreach (var row in members.OfType<JsonObject>())
+        {
+            var id = (string)row["sourceId"]!;
+            Design.Proposals.AddJson(row, made, id, theScope);
+            if (row["current"] is not JsonObject cur) continue;
+            var mass = Lapin.Model.Json.Number(cur["mass"]) ?? 0;
+            before += mass;
+            after += row["proposal"] is JsonObject p0 ? Lapin.Model.Json.Number(p0["mass"]) ?? mass : mass;
+            if (Lapin.Model.Json.Number(cur["cost"]) is { } c0)
+            {
+                costBefore += c0;
+                costAfter += row["proposal"] is JsonObject p1 ? Lapin.Model.Json.Number(p1["cost"]) ?? c0 : c0;
+            }
+            else if (row["proposal"] != null) priced = false;
+        }
+        o["proposals"] = true;
+        o["scope"] = theScope;
+        o["currency"] = made.Currency;
+        o["proposalTotals"] = new JsonObject
+        {
+            ["count"] = members.Count(x => x?["proposal"] != null),
+            ["before"] = new JsonObject { ["mass"] = R(before, 1), ["cost"] = made.Currency != null ? R(costBefore, 2) : null },
+            ["after"] = new JsonObject { ["mass"] = R(after, 1), ["cost"] = made.Currency != null && priced ? R(costAfter, 2) : null },
+        };
+        o["choices"] = Design.Proposals.ChoicesJson(m, settings);
+        o["proposalMs"] = R(made.Ms, 1);
+        o["whatIfs"] = made.WhatIfs;
+        var pn = o["notes"]!.AsArray();
+        pn.Add((JsonNode)"The proposals are the cheapest section (the libraries' profiles, the family's unless the project allows others; timber's market sizes) and grade that pass every check inside the band, ordered by an estimate on this run's forces and rechecked on the analysis run again with the changes applied (stiffness, self-weight): the utilisation shown is the rechecked one. Cost decides when the project's estimate prices the bar, else mass. Concrete, slabs and walls come in a later stage.");
+        foreach (var n in made.Notes) pn.Add((JsonNode)n);
+        return o;
     }
 }

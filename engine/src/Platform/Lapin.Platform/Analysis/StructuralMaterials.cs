@@ -58,10 +58,10 @@ public static partial class StructuralMaterials
     {
         ["C14"] = (7.0, 350, "EN 338:2016"), ["C16"] = (8.0, 370, "EN 338:2016"), ["C18"] = (9.0, 380, "EN 338:2016"), ["C20"] = (9.5, 400, "EN 338:2016"),
         ["C22"] = (10.0, 410, "EN 338:2016"), ["C24"] = (11.0, 420, "EN 338:2016"), ["C27"] = (11.5, 430, "EN 338:2016"), ["C30"] = (12.0, 460, "EN 338:2016"),
-        ["GL24h"] = (11.5, 420, "EN 14080:2013"), ["GL28h"] = (12.6, 460, "EN 14080:2013"), ["GL30c"] = (13.0, 430, "EN 14080:2013"),
+        ["GL24h"] = (11.5, 420, "EN 14080:2013"), ["GL28h"] = (12.6, 460, "EN 14080:2013"), ["GL30h"] = (13.6, 480, "EN 14080:2013"), ["GL32h"] = (14.2, 490, "EN 14080:2013"), ["GL30c"] = (13.0, 430, "EN 14080:2013"),
     };
 
-    [GeneratedRegex(@"\b(C(?:14|16|18|20|22|24|27|30)|GL(?:24h|28h|30c))\b(?!\s?/)", RegexOptions.IgnoreCase)] private static partial Regex TimberClass();
+    [GeneratedRegex(@"\b(C(?:14|16|18|20|22|24|27|30)|GL(?:24h|28h|30h|32h|30c))\b(?!\s?/)", RegexOptions.IgnoreCase)] private static partial Regex TimberClass();
     [GeneratedRegex(@"\bC\s?(\d{2})\s?/\s?(\d{2,3})\b", RegexOptions.IgnoreCase)] private static partial Regex ConcreteClass();
     [GeneratedRegex(@"\bS\s?(235|275|355|420|450|460)", RegexOptions.IgnoreCase)] private static partial Regex SteelGrade();
     /// <summary>A Spanish designation (EHE-08 art. 39.2, Código Estructural): HA reinforced, HM plain, HP prestressed, then fck in MPa (HA-25/B/20/IIa).</summary>

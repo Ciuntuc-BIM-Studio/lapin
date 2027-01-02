@@ -843,24 +843,27 @@ public sealed partial class Session
     }
 
     /// <summary>What an entity measures: its quantity sets and its parts' (none when its class has no measures).</summary>
-    public IReadOnlyList<QuantitySet> Quantities(string id)
+    public IReadOnlyList<QuantitySet> Quantities(string id) => QuantitiesIn(_store, id, Geometry);
+
+    /// <summary>What an entity of <paramref name="store"/> measures, its geometry (and its members') from <paramref name="geometry"/>: the session's model, or a what-if's copy.</summary>
+    IReadOnlyList<QuantitySet> QuantitiesIn(IModelView store, string id, Func<string, ElementGeometry?> geometry)
     {
-        if (_store.Get(id) is not { } e) return [];
+        if (store.Get(id) is not { } e) return [];
         // A group given a class (decision 1203): measured as one piece, its members its body.
-        if (e.Class == Groups.Class) return ClassedGroups.Quantities(_store, e, x => Geometry(x));
+        if (e.Class == Groups.Class) return ClassedGroups.Quantities(store, e, geometry);
         // Solids kept hidden behind the layered wall made of them (forum topic 101): the wall measures them, once.
-        if (!Superseded.Counts(_store, e)) return [];
+        if (!Superseded.Counts(store, e)) return [];
         // A body an external program made measures as a body, whatever class it was given (docs/plan-external-geometry.md).
-        if (ExternalBodies.IsOwned(e)) return ExternalBodies.Quantities(e, Geometry(id), _store);
+        if (ExternalBodies.IsOwned(e)) return ExternalBodies.Quantities(e, geometry(id), store);
         // A reference (its body from a file) measures by its file's quantities and its body, not by its class's native rules (ReferenceQuantities).
-        if (ReferenceQuantities.Applies(e)) return ReferenceQuantities.Quantities(e, Geometry(id), _store);
+        if (ReferenceQuantities.Applies(e)) return ReferenceQuantities.Quantities(e, geometry(id), store);
         if (_catalog.QuantitiesOf(e.Class) is not { } producer) return [];
-        var geometry = Geometry(id);
-        var sets = producer(e, geometry, _store).ToList();
+        var g = geometry(id);
+        var sets = producer(e, g, store).ToList();
         // Cuts it should have had were not made (an opening left uncut, forum topic 612): no net values, rather than its gross ones as net.
-        if (geometry is { CutsMissing: true }) sets = QuantitySets.WithoutNet(sets);
+        if (g is { CutsMissing: true }) sets = QuantitySets.WithoutNet(sets);
         // What other modules measure on it (a roof's panels and their accessories, IQuantityFilter).
-        foreach (var f in _catalog.All<IQuantityFilter>()) sets.AddRange(f.Add(e, _store));
+        foreach (var f in _catalog.All<IQuantityFilter>()) sets.AddRange(f.Add(e, store));
         return sets;
     }
 
@@ -2203,6 +2206,7 @@ public sealed partial class Session
         public Action<string, int, int>? Progress => s.Progress;
         public CancellationToken Cancellation => s.Cancellation;
         public void Warn(string message) => s.Warn(message);
+        public T? WhatIf<T>(string command, JsonObject args, Func<IQueryContext, T> read) where T : class => s.WhatIf(command, args, read);
     }
 }
 

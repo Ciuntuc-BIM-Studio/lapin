@@ -57,6 +57,8 @@ public sealed class SteelModule : ILapinModule, IGeometryFilter, IIfcSweptBodies
         r.Service<IStickAxes>(this);
         // A member's own frame for its drawings (decision 579): along its axis from where its holes are measured, the web up.
         r.Service<IElementFrames>(new SteelFrames());
+        // The optimisation loop's Apply on members (docs/plan-fem-optimization.md O2).
+        r.Service<Lapin.Platform.Analysis.IMemberResizing>(new SteelResizing());
         // A member moved, turned or copied in plan keeps its roll about its axis (its rotation is not a plan angle).
         r.Service<IElementPlacement>(new MemberPlacement());
         // Its part in shop drawings: features, rules, holes in a run (decision 582).
@@ -175,14 +177,7 @@ public sealed class SteelModule : ILapinModule, IGeometryFilter, IIfcSweptBodies
         r.Command("setType", "Change type", (ctx, a) =>
         {
             var type = ctx.Model.Get((string?)a["typeId"] ?? "") is { Class: MemberType } t ? t : throw new CommandException("There is no such member type.");
-            foreach (var id in Args.Ids(a))
-            {
-                var e = ctx.Model.Get(id) is { Class: Member } x ? x : throw new CommandException("Only a member takes a member type.");
-                // A member named as its type was is named as its new one.
-                var named = e.Name == ctx.Model.RelatingOf(e.Id, IfcClass.RelDefinesByType)?.Name;
-                ctx.Relate(IfcClass.RelDefinesByType, type.Id, e.Id);
-                if (named) ctx.Replace(ctx.Model.Get(e.Id)!.With(name: type.Name));
-            }
+            foreach (var id in Args.Ids(a)) SetType(ctx, ctx.Model.Get(id) is { Class: Member } x ? x : throw new CommandException("Only a member takes a member type."), type);
             return null;
         });
 
@@ -255,6 +250,14 @@ public sealed class SteelModule : ILapinModule, IGeometryFilter, IIfcSweptBodies
     }
 
     static JsonArray P3(Vec3 p) => new(Math.Round(p.X, 9), Math.Round(p.Y, 9), Math.Round(p.Z, 9));
+
+    /// <summary>A member put on a member type (steel.setType, and the optimisation's Apply): one named as its type was is named as its new one.</summary>
+    public static void SetType(ICommandContext ctx, Entity e, Entity type)
+    {
+        var named = e.Name == ctx.Model.RelatingOf(e.Id, IfcClass.RelDefinesByType)?.Name;
+        ctx.Relate(IfcClass.RelDefinesByType, type.Id, e.Id);
+        if (named) ctx.Replace(ctx.Model.Get(e.Id)!.With(name: type.Name));
+    }
 
     public static Entity CreateType(IEdit edit, string? name, Section section, string? material = null)
     {

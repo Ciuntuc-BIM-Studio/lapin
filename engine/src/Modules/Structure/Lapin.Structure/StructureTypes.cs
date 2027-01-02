@@ -37,6 +37,23 @@ public static class StructureTypes
     /// <summary>The material named in the arguments, or <paramref name="fallback"/> when none (or an empty one) is.</summary>
     public static string MaterialOr(string? material, string fallback) => !string.IsNullOrWhiteSpace(material) ? material.Trim() : fallback;
 
+    /// <summary>An element put on a type (structure.setType, and the optimisation's Apply): a column, beam, pile or footing on a type of its kind.</summary>
+    public static void SetType(ICommandContext ctx, Entity e, Entity type)
+    {
+        var fits = (e.Class, type.Class) switch
+        {
+            (IfcClass.Column, IfcClass.ColumnType) or (IfcClass.Beam, IfcClass.BeamType) or (IfcClass.Pile, IfcClass.PileType) => true,
+            // A pad (or a pile cap, decision 1018) stands at a point, a strip along an axis.
+            (IfcClass.Footing, IfcClass.FootingType) => (e.Attrs["at"] != null) == PadFootings.IsPad(type),
+            _ => false,
+        };
+        if (!fits) throw new CommandException($"„{type.Name}” is not a type for „{e.Name}”.");
+        if (e.Class == IfcClass.Footing && StripFootings.IsStrip(type)) StripFootings.SetType(ctx, e, type);
+        else ctx.Relate(IfcClass.RelDefinesByType, type.Id, e.Id);
+        // A pile is of its type's kind (BORED, DRIVEN…).
+        if (e.Class == IfcClass.Pile && type.PredefinedType is { } kind && ctx.Model.Get(e.Id) is { } p && p.PredefinedType != kind) ctx.Replace(p.With(predefinedType: kind));
+    }
+
     public static void Update(ICommandContext edit, Entity type, JsonObject a)
     {
         var oldName = type.Name;

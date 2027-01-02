@@ -189,6 +189,8 @@ public sealed class CostModule : ILapinModule
         foreach (var (id, label) in CostForms.All) r.Service<IScheduleSource>(new CostSchedule(id, label));
         // Cost over time (stage 7): the tasks' costs for the Gantt, the S-curve on sheets, the estimates of two versions compared.
         r.Service<IScheduleCosts>(new ScheduleCostsOf());
+        // The optimisation loop's prices of elements (docs/plan-fem-optimization.md O2).
+        r.Service<Lapin.Platform.Analysis.IElementCosts>(new ElementCostsOf());
         r.Service<ISheetContent>(new CostCurveSheet());
         r.Service<IVersionCompare>(new CostCompare());
         r.Service<IElementsEstimate>(new ElementsEstimate());

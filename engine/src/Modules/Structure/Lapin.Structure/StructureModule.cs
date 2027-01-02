@@ -60,6 +60,8 @@ public sealed class StructureModule : ILapinModule
         // Through element.transform exactly, a mirror and a copy too (decision 1034).
         r.Service<ITransformFollowers>(new PilesWithFootings());
         r.Service<ITypePreview>(new ColumnTypePreview());
+        // The optimisation loop's Apply on columns and beams (docs/plan-fem-optimization.md O2).
+        r.Service<Lapin.Platform.Analysis.IMemberResizing>(new StructureResizing());
         // A column's top and bottom attached to bodies (docs/plan-attach-to.md, stage A2).
         r.Service<IAttachable>(new ColumnAttach());
         r.Service<IProjectUpgrade>(new CatalogueSectionUpgrade());
@@ -554,21 +556,7 @@ public sealed class StructureModule : ILapinModule
         {
             var type = ctx.Model.Get((string?)a["typeId"] ?? "") ?? throw new CommandException("There is no such type.");
             foreach (var id in a["ids"] is JsonArray ids ? ids.Select(n => (string?)n).OfType<string>() : [(string?)a["id"] ?? ""])
-            {
-                var e = ctx.Model.Get(id) ?? throw Refusal.Gone(id);
-                var fits = (e.Class, type.Class) switch
-                {
-                    (IfcClass.Column, IfcClass.ColumnType) or (IfcClass.Beam, IfcClass.BeamType) or (IfcClass.Pile, IfcClass.PileType) => true,
-                    // A pad (or a pile cap, decision 1018) stands at a point, a strip along an axis.
-                    (IfcClass.Footing, IfcClass.FootingType) => (e.Attrs["at"] != null) == PadFootings.IsPad(type),
-                    _ => false,
-                };
-                if (!fits) throw new CommandException($"„{type.Name}” is not a type for „{e.Name}”.");
-                if (e.Class == IfcClass.Footing && StripFootings.IsStrip(type)) StripFootings.SetType(ctx, e, type);
-                else ctx.Relate(IfcClass.RelDefinesByType, type.Id, e.Id);
-                // A pile is of its type's kind (BORED, DRIVEN…).
-                if (e.Class == IfcClass.Pile && type.PredefinedType is { } kind && ctx.Model.Get(e.Id) is { } p && p.PredefinedType != kind) ctx.Replace(p.With(predefinedType: kind));
-            }
+                StructureTypes.SetType(ctx, ctx.Model.Get(id) ?? throw Refusal.Gone(id), type);
             return null;
         });
 

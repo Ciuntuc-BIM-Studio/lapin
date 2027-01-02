@@ -267,7 +267,17 @@ The rows are grouped by band, undersized first, with the totals on top; **Materi
 
 The element's band and the reason are also in its properties, under **Design checks**. The padlock in a row's **Lock** column (or **Locked against resizing** in the properties) marks an element, or its type, as fixed by the design: it is still classed, but the proposals of the next stages never resize it. The bands are the project's: `analysis.setDesign {optimisation: {low, high}}` changes the limits (0.60 and 0.95 by default), the same for a material, a kind or a material's kind (`steel: {low: 0.7}`, `column: {...}`, `concrete.beam: {...}`, the most specific winning), `reinforcement: {beam: {min, max}}` the ratios in per cent, and null any of them back to its default; each change is one undo step.
 
-> The bands are indicative, an office's practice; the resizing is the engineer's. Proposals of a section for each element come in a later stage.
+### Proposals
+
+For each steel or timber bar outside its economic band (an undersized one always), the section proposes the cheapest change that passes every check inside the band: another profile from the libraries the project uses (of the same family, by default), another grade (S235 to S460; C16 to C30, GL24h to GL32h), or both; timber in its market sizes (20 mm steps, glulam depths by 40 mm lamellae). Each row shows the element's section, grade and mass **Now** and the **Proposed** ones, with the utilisation they reach. Candidates are ordered by an estimate from this run's forces, and the one chosen is checked again on the structure with the change applied (its stiffness and self-weight too), on a copy: the model is untouched until you apply. An element that cannot be helped says why ("The largest HEB in the libraries fails: 1.12, buckling"); a locked one is checked and never proposed.
+
+![Proposals in the Optimisation section](shots/analysis-proposals.webp)
+
+The tick box of a row says whether it is applied: undersized rows and rows with a proposal are ticked, and a row you untick stays as it is. Any proposed value can be changed on its row (a profile of any family, a grade, a timber width and depth): the row is checked again at once and shows its new utilisation and band. The totals give the mass before and after, and the cost when the project's estimate prices the elements (the cost decides then; otherwise the mass). **Apply selected** applies the ticked rows, **Apply all undersized** every undersized row with a proposal; either is one undo step, and the analysis runs again. Elements given the same section and material share a type: an existing one of the same class and family, or a new type named after the section ("IPE 220", "GL24h 120×240"); their GlobalIds are kept. A selected element's proposal is also in its properties, under **Design checks**, with **Apply proposal**.
+
+The search is the project's: `analysis.setDesign {optimisation: {parameters: ["section", "material"], families: {column: ["HEA", "HEB"]}, grades: {steel: ["S235", "S355"]}, sizes: {timber: {widths: [...], depths: [...]}}, criterion: "cost" | "mass", scope: "element" | "type"}}`; with `scope: "type"` the most loaded element of a type decides for all of them. From a script, `analysis.optimisation {proposals: true}` reads the proposals, `analysis.optimisationCheck {items: [{id, changes}]}` checks edited ones and `analysis.applyOptimisation {items: [{id, changes: [{parameter, to}]}]}` applies them.
+
+> The bands and the proposals are indicative, an office's practice; the resizing is the engineer's. Concrete sections and reinforcement come in a later stage.
 
 ## Second order and buckling
 

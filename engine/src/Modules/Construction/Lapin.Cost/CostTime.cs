@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Lapin.Model;
 using Lapin.Platform;
 
+
 namespace Lapin.Cost;
 
 /// <summary>
@@ -318,5 +319,25 @@ public sealed class ScheduleCostsOf : IScheduleCosts
         var o = CostOverTime.Of(Costing.Compute(query, e, times), times);
         return new ScheduleCosts(o.Currency, o.Cost.ToDictionary(kv => kv.Key, kv => new TaskCost(Money.Round(kv.Value), Money.Round(o.Done.GetValueOrDefault(kv.Key)))),
             o.Budget, Money.Round(o.Scheduled), Money.Round(o.ToDate));
+    }
+}
+
+/// <summary>
+/// The cost module's prices of elements for the optimisation loop (docs/plan-fem-optimization.md O2, through the platform): the
+/// estimate worked out on those elements only (their types' articles and the article rules on their materials, the quantities as
+/// the takeoff's), each element's direct cost its share of every line that prices it, at the line's unit price.
+/// </summary>
+public sealed class ElementCostsOf : Lapin.Platform.Analysis.IElementCosts
+{
+    public Lapin.Platform.Analysis.ElementCosts? Of(IQueryContext query, IReadOnlyCollection<string> ids)
+    {
+        if (Costing.EstimateOf(query.Model) is not { } e) return null;
+        var set = ids as IReadOnlySet<string> ?? ids.ToHashSet();
+        var r = Costing.Compute(query, e, takes: x => set.Contains(x.Id), only: ids);
+        var costs = new Dictionary<string, double>();
+        foreach (var line in r.Lines.Where(l => l.Priced && l.UnitPrice > 0))
+            foreach (var share in line.Shares.Where(s => set.Contains(s.Element)))
+                costs[share.Element] = costs.GetValueOrDefault(share.Element) + share.Quantity * line.UnitPrice;
+        return new Lapin.Platform.Analysis.ElementCosts(r.Settings.Currency, costs.ToDictionary(kv => kv.Key, kv => Money.Round(kv.Value)));
     }
 }

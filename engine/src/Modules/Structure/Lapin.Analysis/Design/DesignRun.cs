@@ -35,6 +35,12 @@ public sealed record MemberDesign(int Index, string Id, string SourceId, string 
         }
     }
     public double Utilisation => Governing?.Utilisation ?? 0;
+    /// <summary>
+    /// The optimisation's fast estimate (docs/plan-fem-optimization.md O2): the piece's checks again under this run's forces with another
+    /// section or material (its class, buckling and lateral torsional buckling worked out on it; timber's deflection scaled by EI), for
+    /// steel and timber; null where there is none, or the candidate cannot be checked.
+    /// </summary>
+    public Func<OptimisationCandidate, List<Check>?>? Estimate { get; init; }
 }
 
 /// <summary>
@@ -144,6 +150,14 @@ public sealed class DesignRun
     List<Optimisation.Row>? _optimisation;
     /// <summary>The optimisation bands of every checked element (docs/plan-fem-optimization.md O1), worked out once for the run.</summary>
     public List<Optimisation.Row> OptimisationRows(IModelView m) => _optimisation ??= Optimisation.Rows(this, m);
+    readonly Dictionary<string, Proposals.Result> _proposals = [];
+    readonly Lock _proposalsLock = new();
+    /// <summary>The optimisation's proposals (O2) by scope, worked out once for the run (so per model revision).</summary>
+    public Proposals.Result ProposalsFor(IQueryContext q, string scope)
+    {
+        lock (_proposalsLock)
+            return _proposals.TryGetValue(scope, out var had) ? had : _proposals[scope] = Design.Proposals.Compute(this, q, scope);
+    }
     readonly List<BestPracticeRuleSection.Measure> _bestPracticeMeasures = [];
     (StructuralMaterial Mat, Entity Entity)? MaterialOf(IModelView m, string? id)
     {
@@ -394,6 +408,7 @@ public sealed class DesignRun
             List<Check> checks;
             Required? need = null;
             ConcreteReading? reading = null;
+            Func<OptimisationCandidate, List<Check>?>? estimate = null;
             switch (kind)
             {
                 case "steel":
@@ -410,6 +425,8 @@ public sealed class DesignRun
                             Fu = AiscDesign.FuOfGrade(mm.Mat.Grade), Cb = DesignSettings.Num(own, "cb"), LengthsSource = lengths,
                         };
                         checks = AiscDesign.Check(am, sets);
+                        estimate = c => SectionProperties.Of(c.Shape) is { } cp && c.Material.Fy is { } cfy
+                            ? AiscDesign.Check(am with { Shape = c.Shape, P = cp, Fy = cfy.Value, Fu = AiscDesign.FuOfGrade(c.Material.Grade) }, sets) : null;
                         break;
                     }
                     var member = new SteelMember(shape, props, fy.Value, es.Value, l, lcrY, lcrZ, llt)
@@ -420,6 +437,8 @@ public sealed class DesignRun
                         LambdaLt0 = _steelNdp.LambdaLt0, BetaLt = _steelNdp.BetaLt, LtbModification = _steelNdp.LtbModification,
                     };
                     checks = SteelDesign.Check(member, sets);
+                    estimate = c => SectionProperties.Of(c.Shape) is { } cp && c.Material.Fy is { } cfy && c.Material.E is { } ce
+                        ? SteelDesign.Check(member with { Shape = c.Shape, P = cp, Fy = cfy.Value, E = ce.Value, G = StructuralMaterials.ShearModulus(c.Material, ce.Value, out _) }, sets) : null;
                     break;
                 }
                 case "concrete":
@@ -512,13 +531,27 @@ public sealed class DesignRun
                         GammaM = _timberNdp.GammaM(tc), Kcr = _timberNdp.Kcr,
                     };
                     checks = TimberDesign.Check(tm, sets);
+                    var keepLtb = !(restrained && lef == null);
                     var snow = Run.SnowDuration;
                     checks = checks.Select(c => c.Note != null && c.Note.Contains("kmod") ? c with { Note = c.Note + $" Snow taken as a {snow}-term action (EN 1995-1-1 Table 2.2; the project's choice, analysis.setDesign snowDuration)." } : c).ToList();
                     if (restrained && lef == null) checks.RemoveAll(x => x.Key == "timber.ltb");
                     if (acrossCut)
                         checks = checks.Select(c => c.Key == "timber.ltb" ? c with { Note = c.Note + $" lef is the {Checks.F(spanZ.Length, "0.##")} m the support holds nothing sideways across, not Table 6.1's fraction of it." } : c).ToList();
                     bool Tip((int First, int Last, double Length, double Offset) span) => EndOf(members[span.First].I, false) == End.Free || EndOf(members[span.Last].J, false) == End.Free;
-                    checks.Add(TimberDesign.Deflection(tm, TimberDeflections(k, TimberDesign.Kdef(sc), (spanY.Length, Tip(spanY)), (spanZ.Length, Tip(spanZ)))));
+                    var deflections = TimberDeflections(k, TimberDesign.Kdef(sc), (spanY.Length, Tip(spanY)), (spanZ.Length, Tip(spanZ)));
+                    checks.Add(TimberDesign.Deflection(tm, deflections));
+                    // The estimate on another size or class: its deflections scaled by its stiffness over this one's (E0,mean · b h³).
+                    var ei = tc.E0mean * shape.Width * Math.Pow(shape.Depth, 3);
+                    estimate = c =>
+                    {
+                        if (c.Shape.Kind != "rectangle" || c.Timber is not { } ct) return null;
+                        var ctm = tm with { B = c.Shape.Width, H = c.Shape.Depth, T = ct, GammaM = _timberNdp.GammaM(ct) };
+                        var cc = TimberDesign.Check(ctm, sets);
+                        if (!keepLtb) cc.RemoveAll(x => x.Key == "timber.ltb");
+                        var f = ei / (ct.E0mean * c.Shape.Width * Math.Pow(c.Shape.Depth, 3));
+                        cc.Add(TimberDesign.Deflection(ctm, deflections.Select(d => (d.Key, d.Name, d.Inst.Select(v => v * f).ToArray(), d.Fin.Select(v => v * f).ToArray(), d.InstSpans, d.FinSpans)).ToList()));
+                        return cc;
+                    };
                     break;
                 }
             }
@@ -531,7 +564,7 @@ public sealed class DesignRun
             Members.Add(new MemberDesign(k, e.Id, src.SourceId, src.Name, kind, mm.Mat.Grade, src.Kind, storey, checks, need, notes)
             {
                 Standard = kind switch { "steel" => steelStd.Label, "concrete" => concreteStd.Label, _ => "SR EN 1995-1-1" },
-                Concrete = reading,
+                Concrete = reading, Estimate = estimate,
                 Lengths = new LengthsInfo(DesignSettings.Num(own, "lcrY") ?? ky * spanY.Length, DesignSettings.Num(own, "lcrZ") ?? kz * spanZ.Length,
                     DesignSettings.Num(own, "lcrY") != null ? "given" : hy, DesignSettings.Num(own, "lcrZ") != null ? "given" : hz, bySet != null, informative && bySet != null,
                     informative ? (shown == null ? null : new SetLengths(Informed(shown.Y, lcrY, restraintY), Informed(shown.Z, lcrZ, restraintZ), shown.Text)) : shown,

@@ -394,7 +394,11 @@ public sealed class AnalysisModule : ILapinModule, IElementUpdate, IDeletion, IV
         // {id?}: the reinforcement the concrete bars and surfaces need, with what their types provide.
         r.Query("reinforcement", (q, a) => Design.DesignRun.Of(q).ReinforcementJson((string?)a["id"]));
         // {storeyId?, material?}: every checked bar, slab and wall in the project's utilisation bands, with why (docs/plan-fem-optimization.md O1; indicative).
-        r.Query("optimisation", (q, a) => Design.Optimisation.Json(Design.DesignRun.Of(q), q.Model, (string?)a["material"], (string?)a["storeyId"]));
+        r.Query("optimisation", (q, a) => Design.Optimisation.Json(Design.DesignRun.Of(q), q, q.Model, (string?)a["material"], (string?)a["storeyId"],
+            a["proposals"] is JsonValue pv && pv.TryGetValue<bool>(out var pb) && pb, (string?)a["scope"]));
+        // O2 (docs/plan-fem-optimization.md): rows edited by hand rechecked on a what-if, and the proposals applied, one undo step.
+        r.Query("optimisationCheck", (q, a) => Design.Proposals.CheckJson(q, a));
+        r.Command("applyOptimisation", "Apply optimisation", (ctx, a) => Design.Proposals.Apply(ctx, a));
         r.Query("designOptions", (q, _) => Design.DesignSettings.ToJson(q.Model));
         // {fck | material, thickness, nodes, struts, ties}: a plane strut-and-tie model the caller gives, checked (6.5).
         // catalogue description: A plane strut-and-tie model you give, checked to EN 1992-1-1 6.5: each member's force by equilibrium, and every strut, tie, node, anchorage and bearing.

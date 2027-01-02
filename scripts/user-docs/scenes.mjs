@@ -11836,7 +11836,7 @@ export const scenes = [
   },
   {
     // The optimisation bands (docs/plan-fem-optimization.md O1, decision 5335): a floor on four concrete columns with two concrete beams,
-    // a light IPE 160 and a heavy IPE 450 under 20 kN/m², so the bands differ; the Optimisation section, the model coloured by band, a beam's band and lock.
+    // a light IPE 120 and a heavy IPE 450 under 20 kN/m², so the bands differ; the Optimisation section, the proposals (O2: one unticked, one edited by hand, Apply selected), the model coloured by band, a beam's band and lock.
     id: 'analysis-optimisation',
     touches: ['core', 'architecture', 'structure', 'analysis'],
     async run(t) {
@@ -11846,7 +11846,7 @@ export const scenes = [
       const concrete = 'Concrete C25/30';
       const col = (await t.cmd('structure.createColumnType', { name: 'C30x30', section: { kind: 'rectangle', width: 0.3, depth: 0.3 }, material: concrete })).id;
       const beam = (await t.cmd('structure.createBeamType', { name: 'B30x50', section: { kind: 'rectangle', width: 0.3, depth: 0.5 }, material: concrete })).id;
-      const light = (await t.cmd('structure.createBeamType', { name: 'IPE 160', section: 'IPE 160', material: 'S235' })).id;
+      const light = (await t.cmd('structure.createBeamType', { name: 'IPE 120', section: 'IPE 120', material: 'S235' })).id;
       const heavy = (await t.cmd('structure.createBeamType', { name: 'IPE 450', section: 'IPE 450', material: 'S355' })).id;
       const slab = (await t.cmd('architecture.createSlabType', { name: 'Floor 20', layers: [{ material: concrete, thickness: 0.2, core: true }] })).id;
       const corners = [[0, 0], [6, 0], [6, 4], [0, 4]];
@@ -11874,6 +11874,31 @@ export const scenes = [
       const bands = ['undersized', 'tight', 'economic', 'oversized', 'unverified'];
       t.expect(order.every((b, i) => i === 0 || bands.indexOf(b) > bands.indexOf(order[i - 1])), `the rows are grouped by band, undersized first (${order.join(', ')})`);
       await tallShot(t, 'analysis-optimisation', '[data-testid=analysis-optimisation]');
+      // The proposals (O2): the light IPE 120 undersized gets a heavier section, the IPE 450 a lighter one, each rechecked on a copy.
+      const proposed = await t.call('doc.query', { name: 'analysis.optimisation', args: { proposals: true } });
+      const lightRow = proposed.members.find((m) => m.sourceId === beams[0]);
+      const heavyRow = proposed.members.find((m) => m.sourceId === beams[2]);
+      t.expect(lightRow?.band === 'undersized' && lightRow?.proposal?.utilisation <= 1, `the undersized IPE 120 is given a section that passes (${JSON.stringify(proposed.members.map((m) => [m.name, m.band, m.utilisation, m.proposal?.why ?? m.noProposal?.why]))})`);
+      t.expect(heavyRow?.band === 'oversized' && heavyRow?.proposal?.mass < heavyRow?.current?.mass && heavyRow?.proposal?.band !== 'oversized', `the oversized IPE 450 is given a lighter one, rechecked inside the band (${JSON.stringify(heavyRow?.proposal ?? heavyRow?.noProposal)})`);
+      t.expect(proposed.proposalTotals?.count >= 2 && proposed.choices?.profiles?.some((p) => p.family === 'HEA'), `the totals and the pickers come with them (${JSON.stringify(proposed.proposalTotals)})`);
+      await t.until(async () => (await section.locator(`[data-testid="optimisation-tick-${heavyRow.id}"]`).count()) === 1, 'the rows show their proposals');
+      // Unticked, the heavy beam stays as it is; the light beam's section changed by hand to an HEA, rechecked at once.
+      await section.locator(`[data-testid="optimisation-tick-${heavyRow.id}"]`).uncheck();
+      const hea = proposed.choices.profiles.find((p) => p.name === 'HEA 200') ?? proposed.choices.profiles.find((p) => p.family === 'HEA');
+      await section.locator(`[data-testid="optimisation-section-${lightRow.id}"]`).selectOption(hea.name);
+      await t.until(async () => (await section.locator(`[data-testid="optimisation-outcome-${lightRow.id}"][data-band]`).count()) === 1
+        && (await section.locator(`[data-testid="optimisation-outcome-${lightRow.id}"]`).innerText()).includes('η'), 'the edited row is rechecked');
+      // The steel rows alone (the Material filter) for the picture; concrete's proposals are a later stage's.
+      await section.locator('[data-testid=optimisation-material]').selectOption('steel');
+      await t.wait(900);
+      await tallShot(t, 'analysis-proposals', '[data-testid=analysis-optimisation]');
+      await section.locator('[data-testid=optimisation-material]').selectOption('');
+      // Apply selected: one undo step, then the analysis again; the heavy beam keeps its type.
+      await section.locator('[data-testid=optimisation-apply-selected]').click();
+      const typeOf = async (id) => { try { return (await t.call('doc.query', { name: 'analysis.optimisation', args: {} })).members?.find((m) => m.sourceId === id); } catch { return null; } };
+      await t.until(async () => (await typeOf(beams[0]))?.typeName === hea.name, `the light beam takes a type named ${hea.name}`);
+      t.expect((await typeOf(beams[2]))?.typeId === heavy, 'the unticked beam keeps its type');
+      await t.until(async () => (await dialog.locator('[data-testid=analysis-optimisation]').count()) === 1, 'the analysis runs again');
       // The model coloured by band, in 3D.
       await section.locator('[data-testid=optimisation-colour]').check();
       await t.ui({ dialog: null });

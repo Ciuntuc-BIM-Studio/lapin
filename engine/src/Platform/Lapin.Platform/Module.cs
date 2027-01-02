@@ -471,6 +471,13 @@ public interface IQueryContext
     IRenderLinkWriter? RenderLinks => null;
     /// <summary>Something that went wrong beside a call that still went through (a module that could not draw on a sheet), for the reply to tell (<see cref="Session.TakeWarnings"/>).</summary>
     void Warn(string message) { }
+    /// <summary>
+    /// A what-if (docs/plan-fem-optimization.md O2): <paramref name="command"/> run by its own handler on a copy of the model, and
+    /// <paramref name="read"/> handed the copy's queries (the elements it changed built and measured afresh) before the copy is given
+    /// back. The model is left as it is: no undo step, no diff. A refusal of the command is thrown; null where there is no session
+    /// (or inside a what-if already).
+    /// </summary>
+    T? WhatIf<T>(string command, JsonObject args, Func<IQueryContext, T> read) where T : class => null;
 }
 
 /// <summary>

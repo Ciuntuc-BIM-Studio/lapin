@@ -6,6 +6,20 @@ export const EL: Record<string, string> = {
   'Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized': 'Χρωματισμός των ράβδων, των πλακών και των τοίχων στην προβολή ανά ζώνη: κόκκινο υποδιαστασιολογημένο, πορτοκαλί οριακό, πράσινο οικονομικό, μπλε υπερδιαστασιολογημένο',
   'Colour the model by band': 'Χρωματισμός του μοντέλου ανά ζώνη',
   'Indicative: the bands are an office\'s practice, and the resizing is the engineer\'s. Proposals of sections come in a later stage.': 'Ενδεικτικό: οι ζώνες είναι πρακτική ενός γραφείου και η αναδιαστασιολόγηση ανήκει στον μηχανικό. Προτάσεις διατομών έρχονται σε επόμενο στάδιο.',
+  "Indicative: the bands are an office's practice, and the resizing is the engineer's. A proposal is an estimate until it is rechecked, and nothing changes until you apply it.": "Ενδεικτικά: οι ζώνες είναι πρακτική ενός γραφείου και η αλλαγή διαστάσεων ανήκει στον μηχανικό. Μια πρόταση είναι εκτίμηση μέχρι να ελεγχθεί ξανά και τίποτα δεν αλλάζει μέχρι να την εφαρμόσετε.",
+  "Now": "Τώρα",
+  "Selected": "Επιλεγμένα",
+  "Apply selected": "Εφαρμογή επιλεγμένων",
+  "Apply all undersized": "Εφαρμογή όλων των υποδιαστασιολογημένων",
+  "Applying…": "Εφαρμογή…",
+  "Apply proposal": "Εφαρμογή πρότασης",
+  "Apply this proposal": "Εφαρμογή αυτής της πρότασης",
+  "Ticked rows are applied by Apply selected": "Οι σημειωμένες γραμμές εφαρμόζονται με το Εφαρμογή επιλεγμένων",
+  "Every undersized element with a proposal, ticked or not": "Κάθε υποδιαστασιολογημένο στοιχείο με πρόταση, σημειωμένο ή όχι",
+  "The proposed section and grade: change any of them and the engine checks the row again": "Η προτεινόμενη διατομή και ποιότητα: αλλάξτε οποιοδήποτε και η μηχανή ελέγχει ξανά τη γραμμή",
+  "What the engine would change to bring the element into its economic band; nothing changes until you apply it": "Τι θα άλλαζε η μηχανή για να φέρει το στοιχείο στην οικονομική του ζώνη· τίποτα δεν αλλάζει μέχρι να εφαρμόσετε",
+  "The engine could not recheck this row.": "Η μηχανή δεν μπόρεσε να ελέγξει ξανά αυτή τη γραμμή.",
+  "The proposals could not be applied.": "Οι προτάσεις δεν μπόρεσαν να εφαρμοστούν.",
   'The model has changed since this run: the bands are out of date.': 'Το μοντέλο άλλαξε από αυτή την εκτέλεση: οι ζώνες είναι παλιές.',
   'Oversized under': 'Υπερδιαστασιολογημένο κάτω από',
   'tight over': 'οριακό πάνω από',
@@ -21589,7 +21603,21 @@ const S5D_TAILS_EL: Record<string, string> = {
   'above 0.3, not allowed: stiffen the structure.': "πάνω από 0.3, δεν επιτρέπεται: ενίσχυσε τον φορέα.",
 };
 
+// The engine's optimisation proposals: the sentences of its notes.
+Object.assign(EL, {
+  "The proposals are the cheapest section (the libraries' profiles, the family's unless the project allows others; timber's market sizes) and grade that pass every check inside the band, ordered by an estimate on this run's forces and rechecked on the analysis run again with the changes applied (stiffness, self-weight): the utilisation shown is the rechecked one. Cost decides when the project's estimate prices the bar, else mass. Concrete, slabs and walls come in a later stage.": "Οι προτάσεις είναι η φθηνότερη διατομή (τα προφίλ των βιβλιοθηκών, της οικογένειας εκτός αν το έργο επιτρέπει άλλα· τα εμπορικά μεγέθη της ξυλείας) και η ποιότητα που περνούν όλους τους ελέγχους εντός της ζώνης, ταξινομημένες με εκτίμηση στα εντατικά μεγέθη αυτής της εκτέλεσης και επανελεγμένες σε νέα εκτέλεση της ανάλυσης με τις αλλαγές εφαρμοσμένες (ακαμψία, ιδιοβάρος): ο βαθμός αξιοποίησης που εμφανίζεται είναι ο επανελεγμένος. Το κόστος αποφασίζει όταν ο προϋπολογισμός του έργου τιμολογεί τη ράβδο, αλλιώς η μάζα. Το σκυρόδεμα, οι πλάκες και οι τοίχοι έρχονται σε επόμενο στάδιο.",
+  "Locked against resizing: checked, never proposed.": "Κλειδωμένο ως προς την αλλαγή διαστάσεων: ελέγχεται, δεν προτείνεται ποτέ.",
+  "Its section is not a type's Lapin can change here (a roof's framing, a tapered member, a reference).": "Η διατομή του δεν είναι τύπου που το Lapin μπορεί να αλλάξει εδώ (ξυλοκατασκευή στέγης, ράβδος μεταβλητής διατομής, αναφορά).",
+  "A tapered member keeps its taper: not resized.": "Μια ράβδος μεταβλητής διατομής κρατά τη μεταβολή της: δεν αλλάζουν οι διαστάσεις της.",
+  "Its checks could not be made on another section (no fy, a shape without rules).": "Οι έλεγχοί του δεν μπόρεσαν να γίνουν σε άλλη διατομή (χωρίς fy, σχήμα χωρίς κανόνες).",
+  "The proposals are the estimate's: there is no model to recheck them on.": "Οι προτάσεις είναι της εκτίμησης: δεν υπάρχει μοντέλο για να ελεγχθούν ξανά.",
+  "Nothing in the libraries can be checked for it.": "Τίποτα στις βιβλιοθήκες δεν μπορεί να ελεγχθεί γι' αυτό.",
+});
 export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^No lighter section passes within the band: (.+) is the lightest of its (.+) that does\.$/, (m) => `Καμία ελαφρύτερη διατομή δεν περνά εντός της ζώνης: η ${m[1]} είναι η ελαφρύτερη της οικογένειάς της ${m[2]} που περνά.`],
+  [/^The largest (.+) in the libraries fails: ([^,\s]+), (.+) \((.+) (\S+)\)\.$/, (m) => `Η μεγαλύτερη ${m[1]} στις βιβλιοθήκες αποτυγχάνει: ${m[2]}, ${m[3]} (${m[4]} ${m[5]}).`],
+  [/^No lighter or cheaper section passes within the band: (.+) (\S+) stays\.$/, (m) => `Καμία ελαφρύτερη ή φθηνότερη διατομή δεν περνά εντός της ζώνης: μένει η ${m[1]} ${m[2]}.`],
+  [/^(.+) (\S+) stays the best there is\.$/, (m) => `Η ${m[1]} ${m[2]} παραμένει η καλύτερη επιλογή.`],
   [/^Both ends of this segment hold on „(.+)”: it cannot move against itself\.$/, (m) => `Και τα δύο άκρα αυτού του τμήματος κρατιούνται από το „${m[1]}”: δεν μπορεί να κινηθεί ως προς τον εαυτό του.`],
   [/^„(.+)” is at neither end of this segment: select what one of its ends holds on, or nothing to drive it as before\.$/, (m) => `Το „${m[1]}” δεν βρίσκεται σε κανένα άκρο αυτού του τμήματος: επιλέξτε αυτό από το οποίο κρατιέται ένα από τα άκρα του, ή τίποτα για να το αλλάξετε όπως πριν.`],
   [/^„(.+)” belongs to a link: it is not moved from this project\.$/, (m) => `Το „${m[1]}” ανήκει σε σύνδεσμο: δεν μετακινείται από αυτό το έργο.`],

@@ -42,7 +42,7 @@ export async function ensureChecks(): Promise<void> {
     query<ChecksDto>('analysis.checks'),
     query<WallsDto>('analysis.walls'),
     run.shells ? query<ContoursDto>('analysis.contours', { envelope: 'uls', quantity: 'w' }) : Promise.resolve(null),
-    query<OptimisationDto>('analysis.optimisation').catch(() => null),
+    query<OptimisationDto>('analysis.optimisation', { proposals: true }).catch(() => null),
   ]);
   if (mine !== ticket) return;
   useChecks.setState({ loading: false, checks, walls, surfaces, optimisation: optimisation ?? null, error: checks ? null : 'The checks could not be made: run the analysis first.' });

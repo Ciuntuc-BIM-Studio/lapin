@@ -14,7 +14,8 @@ import {
 import { BAR_CLASSES } from './results';
 import { VirtualFrames } from './VirtualFrames';
 import { ensureChecks, useChecks } from './useChecks';
-import { BandBadge, toggleLock, Why } from './OptimisationSection';
+import { applyProposals, BandBadge, ChangeText, toggleLock, Why } from './OptimisationSection';
+import { costText, effectiveChanges, massText } from './optimisation';
 
 const SURFACE_CLASSES = ['IfcSlab', 'IfcWall', 'IfcWallStandardCase'] as const;
 
@@ -69,13 +70,41 @@ function ElementBand({ id }: { id: string }) {
   const run = useResults((s) => s.run);
   useEffect(() => { void ensureChecks(); }, [run]);
   const m = optimisation?.members.find((x) => x.sourceId === id);
+  const [applying, setApplying] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
   if (!m) return null;
+  const p = m.proposal;
+  const changes = p ? effectiveChanges(m) : [];
+  const apply = async () => {
+    setApplying(true); setProblem(null);
+    const failed = await applyProposals([{ id: m.sourceId, changes }]);
+    setApplying(false);
+    if (failed) setProblem(failed);
+  };
   return (
     <dl className="fields wrap-labels" data-testid="element-band" data-band={m.band}>
       <dt title="The element's optimisation band: undersized over 1, tight, economic, oversized under the project's limit; concrete by its reinforcement ratio too">Optimisation band</dt>
       <dd><BandBadge band={m.band} /></dd>
       <dt>Why</dt>
       <dd className="small"><Why m={m} /></dd>
+      {p && changes.length > 0 && (
+        <>
+          <dt title="What the engine would change to bring the element into its economic band; nothing changes until you apply it">Proposal</dt>
+          <dd className="small" data-testid="element-proposal">
+            {p.changes.map((c) => <div key={c.parameter}><ChangeText parameter={c.parameter} from={c.from} to={c.to} /></div>)}
+            <div className="row wrap"><BandBadge band={p.band} /><b data-no-i18n>{p.rechecked ? '' : '≈ '}η {(p.rechecked ? p.utilisation : p.estimate).toFixed(2)}</b>
+              <span data-no-i18n>{m.current ? `${massText(m.current.mass)} → ` : ''}{massText(p.mass)}{p.cost != null && optimisation?.currency ? ` · ${costText(m.current?.cost, optimisation.currency)} → ${costText(p.cost, optimisation.currency)}` : ''}</span></div>
+            <div className="row"><button type="button" className="btn mini" data-testid="element-proposal-apply" disabled={applying || m.locked} onClick={() => void apply()}>Apply proposal</button></div>
+            {problem && <div className="warn-text" role="alert">{problem}</div>}
+          </dd>
+        </>
+      )}
+      {!p && m.noProposal && (
+        <>
+          <dt>Proposal</dt>
+          <dd className="small muted" data-testid="element-no-proposal" title={m.noProposal.reason}>{m.noProposal.why}</dd>
+        </>
+      )}
       <dt title="A locked element is classed but never proposed for resizing">Lock</dt>
       <dd>
         <label className="row small">

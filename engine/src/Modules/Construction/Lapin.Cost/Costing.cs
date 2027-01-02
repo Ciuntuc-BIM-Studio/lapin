@@ -285,9 +285,9 @@ public static class Costing
     }
 
     /// <summary>The elements an estimate measures: what the model measures, built (its class an element's), rooms and voids left out.</summary>
-    public static IEnumerable<(Entity Element, IReadOnlyList<QuantitySet> Sets)> Measured(IQueryContext q)
+    public static IEnumerable<(Entity Element, IReadOnlyList<QuantitySet> Sets)> Measured(IQueryContext q, IReadOnlyCollection<string>? only = null)
     {
-        foreach (var e in q.Model.Entities)
+        foreach (var e in only != null ? only.Select(q.Model.Get).OfType<Entity>() : q.Model.Entities)
         {
             if (!IsBuilt(q, e)) continue;
             var sets = q.Quantities(e.Id);
@@ -303,7 +303,8 @@ public static class Costing
     /// The estimate worked out. <paramref name="times"/>: the work schedule when the caller has it (cost over time, the
     /// Gantt), else asked of the Planning module only when an article is priced by a duration.
     /// </summary>
-    public static EstimateResult Compute(IQueryContext q, Entity estimate, ScheduleTimes? times = null, Func<Entity, bool>? takes = null)
+    /// <param name="only">The elements measured, when only their lines are asked for (an optimisation's prices): the others are not measured at all.</param>
+    public static EstimateResult Compute(IQueryContext q, Entity estimate, ScheduleTimes? times = null, Func<Entity, bool>? takes = null, IReadOnlyCollection<string>? only = null)
     {
         var m = q.Model;
         // The elements it prices: those asked for (one design option's, its own lines left out), else the design as it stands, the
@@ -460,7 +461,7 @@ public static class Costing
 
         var kinds = PhaseKinds(m);
         if (s.Derive)
-            foreach (var (e, sets) in Measured(q))
+            foreach (var (e, sets) in Measured(q, only))
             {
                 if (!Takes(e)) continue;
                 var type = TypeOf(m, e);
