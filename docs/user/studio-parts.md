@@ -381,7 +381,7 @@ A part's sketch opens on the **same sketch canvas as every other sketch in Lapin
 
 - the 3D camera turns to look straight at the sketch's plane, and goes back when you leave;
 - the rest of the part stays faded, and the sketch is drawn on its plane: its shapes coloured by how free they are (blue free, dark fully held, red in conflict), its constraint glyphs and its dimensions;
-- the bar at the bottom names the sketch, tells how many **degrees of freedom** it still has, and holds the Draft tools, the constraint tools, **Finish sketch** and **Cancel**;
+- the bar at the foot of the view, one row over the tool's prompt, tells how many **degrees of freedom** the sketch still has and holds the Draft tools, **Finish sketch** and **Cancel**; what does not fit in the row (the constraint tools, the sketch's name, **Open in 2D**) is under its **⋯** button;
 - the sketch is the **part's**, so every object of it follows when you finish. It is shown with the part's **default** values: when this object has values of its own, a note says *Editing the part: values shown are its defaults*.
 
 ![A part's sketch on the sketch canvas: the camera square to its plane, the shapes, the glyphs and the bar](shots/studio-part-sketch.webp)

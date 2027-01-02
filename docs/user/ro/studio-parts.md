@@ -377,7 +377,7 @@ Apasă o schiță a piesei în navigator. Schița se deschide pe **aceeași plan
 
 - camera 3D se întoarce lin să privească drept spre planul schiței și revine unde era când ieși;
 - restul piesei rămâne estompat în spate, iar schița e desenată pe planul ei: formele colorate după cât de libere sunt (albastru libere, închis complet fixate, roșu în conflict), glifele constrângerilor și cotele;
-- bara de jos numește schița, spune câte **grade de libertate** mai are și ține uneltele: uneltele din Desen, uneltele de constrângere, **Termină schița** și **Renunță**;
+- bara de la baza vederii, pe un singur rând peste promptul uneltei, spune câte **grade de libertate** mai are schița și ține uneltele din Desen, **Termină schița** și **Renunță**; ce nu încape în rând (uneltele de constrângere, numele schiței, **Deschide în 2D**) e sub butonul ei **⋯**;
 - schița e a **piesei**, așa că toate obiectele ei urmează când termini. E arătată cum o păstrează piesa, cu valorile **implicite**: când obiectul are valori proprii (o lățime de 1600 unde implicit e 1200), o notă spune *Editezi piesa: valorile arătate sunt cele implicite*, iar conturul propriu al obiectului e desenat estompat în spate.
 
 ![Schița unei piese pe planșeta de schiță: camera drept spre plan, formele, glifele și bara](shots/studio-part-sketch.webp)

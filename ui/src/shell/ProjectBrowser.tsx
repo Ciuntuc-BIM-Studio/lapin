@@ -12,7 +12,7 @@ import { hasModule } from '../platform/brand';
 import { browserSections } from '../platform/modules';
 import { openProfile } from '../modules/civil/profileStore';
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { Box, Camera, Pencil, PencilRuler, ChartSpline, ChevronDown, ChevronRight, Copy, CopyPlus, FileText, ListOrdered, ListPlus, Frame, Layers, Map as MapIcon, Plus, Printer, ScanSearch, Send, Scissors, Settings2, Square, SquareStack, Table2, Trash2 } from 'lucide-react';
+import { Box, Camera, FolderTree, Group, Library, Pencil, PencilRuler, ChartSpline, ChevronDown, ChevronRight, Copy, CopyPlus, FileText, ListOrdered, ListPlus, Frame, Layers, Map as MapIcon, Plus, Printer, ScanSearch, Send, Scissors, Settings2, Square, SquareStack, Table2, Trash2 } from 'lucide-react';
 import { notify, useUi } from '../app/store';
 import { execute, activeStorey, query, useSession } from '../engine/session';
 import { browserScheduleKinds, newSchedule, useScheduleKinds } from '../modules/cost/schedules';
@@ -37,6 +37,8 @@ import { formatLevel, useStandards } from '../engine/unitsStore';
 import { openDocuments, useDocumentsDialog } from '../modules/core/documents/documents';
 import { otherScales, placeAgainLabel, sheetOfView } from '../viewport/placeAtScale';
 import { createScheduleOf } from './fieldSchedule';
+import { useCompactTabs } from './compactTabs';
+import { useLang } from '../i18n';
 import { surfacesForStyle } from '../viewport/view3dSurfaces';
 import { canPlace, foldsFor, newSheetPaper, onSheetTitle, placedOn, placeOnSheet, sheetLabel, unfold, useBrowserFind, viewsOnSheet } from './browserFind';
 import { deleteElements } from '../engine/dependents';
@@ -143,6 +145,9 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   // Find in project browser (forum topic 207): the project tab, every level of the tree that holds the row unfolded, the row
   // scrolled into the middle and lit a moment. The request is taken once, by the browser that is on the screen.
   const navRef = useRef<HTMLElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const lang = useLang((s) => s.lang);
+  const compactTabs = useCompactTabs(tabsRef, lang);
   const find = useBrowserFind((s) => s.n);
   const [found, setFound] = useState<string | null>(null);
   useEffect(() => {
@@ -477,11 +482,18 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
       {/* The tab row and the segments stay on top while the tree scrolls (in-app idea #292). */}
       <div className="browser-pinned" data-testid="browser-pinned">
       <div className="panel-head browser-head">
-        <div className="browser-tabs" role="tablist">
-          <button type="button" role="tab" className={`browser-tab${tab === 'project' ? ' on' : ''}`} aria-selected={tab === 'project'} onClick={() => pickTab('project')}>Project</button>
-          <button type="button" role="tab" className={`browser-tab${tab === 'ifc' ? ' on' : ''}`} aria-selected={tab === 'ifc'} onClick={() => pickTab('ifc')}>IFC</button>
-          <button type="button" role="tab" className={`browser-tab${tab === 'catalog' ? ' on' : ''}`} aria-selected={tab === 'catalog'} data-tab="catalog" onClick={() => pickTab('catalog')}>Library</button>
-          <button type="button" role="tab" className={`browser-tab${tab === 'groups' ? ' on' : ''}`} aria-selected={tab === 'groups'} data-tab="groups" title="Group Manager: the groups and linked files, shown, grey or invisible" onClick={() => pickTab('groups')}>Groups</button>
+        <div className={`browser-tabs${compactTabs ? ' compact' : ''}`} role="tablist" ref={tabsRef}>
+          {([
+            ['project', 'Project', <FolderTree key="i" size={14} />, 'Project'],
+            ['ifc', 'IFC', <Box key="i" size={14} />, 'IFC'],
+            ['catalog', 'Library', <Library key="i" size={14} />, 'Library'],
+            ['groups', 'Groups', <Group key="i" size={14} />, 'Group Manager: the groups and linked files, shown, grey or invisible'],
+          ] as const).map(([id, label, icon, tip]) => (
+            <button key={id} type="button" role="tab" className={`browser-tab${tab === id ? ' on' : ''}`} aria-selected={tab === id} data-tab={id === 'catalog' || id === 'groups' ? id : undefined}
+              title={compactTabs || id === 'groups' ? tip : undefined} aria-label={compactTabs ? label : undefined} onClick={() => pickTab(id)}>
+              {compactTabs ? icon : label}
+            </button>
+          ))}
         </div>
         <button type="button" className="icon mini" title="Organize the browser (sets)" aria-label="Organize the browser (sets)" onClick={() => useUi.setState({ dialog: 'browserSets' })}><Settings2 size={14} /></button>
       </div>

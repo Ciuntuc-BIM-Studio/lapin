@@ -271,6 +271,8 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .panel-head.browser-head .browser-tabs { gap: 0; }
 .panel-head.browser-head .browser-tab { padding-inline: 5px; }
 .panel-head.browser-head .icon.mini { margin: 0 0 4px; flex: none; }
+/* Too narrow for the words (measured in compactTabs.ts): the four tabs are icons, the word in the tooltip. */
+.panel-head.browser-head .browser-tabs.compact .browser-tab { display: inline-flex; align-items: center; justify-content: center; padding-inline: 10px; }
 .browser-tab { flex: none; white-space: nowrap; padding: 4px 10px 5px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; color: var(--ink-muted); font-weight: 500; font-size: 12px; }
 .browser-tab.on { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
 /* The Project tab's segments (T6 part 3): six equal cells that shrink with the panel; a label too long for its cell is cut and the tooltip says it. */
@@ -492,7 +494,11 @@ select, input { padding: 4px 6px; border: 1px solid var(--rule); border-radius: 
 .view-toolbar { position: absolute; top: 8px; right: 12px; z-index: 2; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; max-width: calc(100% - 24px); }
 /* A button with a word beside its icon is as wide as both (report #65: a fixed 28 px let the words run under the next button). */
 .view-toolbar .icon { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; width: auto; min-width: 28px; padding: 0 6px; flex: none; }
-.view-toolbar > select, .view-toolbar > .chip { flex: none; max-width: 100%; }
+.view-toolbar > select, .view-toolbar > .chip, .view-toolbar-more > select, .view-toolbar-more > .chip { flex: none; max-width: 100%; }
+/* A bar that fits its row (audit P5): one line, the least used items in a More menu (OverflowRow). */
+.view-toolbar.overflow-row { flex-wrap: nowrap; }
+.overflow-more { position: relative; display: inline-flex; flex: none; }
+.overflow-panel { position: absolute; top: calc(100% + 4px); inset-inline-end: 0; z-index: 8; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; width: max-content; max-width: min(360px, 80vw); padding: 8px; background: var(--hud); border: 1px solid var(--rule); border-radius: 4px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2); }
 .view-toolbar .view-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
 .view-title { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
 .plan-svg { flex: 1; width: 100%; height: 100%; background: var(--bg); touch-action: none; user-select: none; }
@@ -1465,12 +1471,12 @@ button.link { background: none; border: none; padding: 0; color: inherit; text-d
 .count.remarks { color: var(--remark); font-weight: 600; }
 .view-toolbar .icon.on { color: var(--remark); }
 /* The bar floats over the drawing: its controls have a solid background, so hatching and lines never show through them (forum topic 510). */
-.view-toolbar > select, .view-toolbar > .chip, .view-toolbar > input, .view-toolbar .icon { background: var(--raised); }
+.view-toolbar > select, .view-toolbar > .chip, .view-toolbar > input, .view-toolbar .icon, .view-toolbar-more > select, .view-toolbar-more > .chip, .view-toolbar-more > input { background: var(--raised); }
 .view-toolbar .icon:hover:not(:disabled) { background: var(--wash); }
 /* The bar's dropdowns (underlay, scale, partial structure) and chips: the height and padding of the buttons beside them, as wide as what they show. */
-.view-toolbar > select.chip, .view-toolbar > .chip.scale, .view-toolbar .icon { height: 28px; box-sizing: border-box; margin: 0; }
-.view-toolbar > select.chip { width: auto; field-sizing: content; padding: 0 4px 0 8px; font-size: 12px; text-transform: none; letter-spacing: 0; }
-.view-toolbar > .chip.scale { display: inline-flex; align-items: center; padding: 0 8px; font-size: 12px; }
+.view-toolbar > select.chip, .view-toolbar > .chip.scale, .view-toolbar-more > select.chip, .view-toolbar-more > .chip.scale, .view-toolbar .icon { height: 28px; box-sizing: border-box; margin: 0; }
+.view-toolbar > select.chip, .view-toolbar-more > select.chip { width: auto; field-sizing: content; padding: 0 4px 0 8px; font-size: 12px; text-transform: none; letter-spacing: 0; }
+.view-toolbar > .chip.scale, .view-toolbar-more > .chip.scale { display: inline-flex; align-items: center; padding: 0 8px; font-size: 12px; }
 /* The key plan's close: a hit area to aim at. */
 .hud-map .row .icon.mini { width: 28px; height: 28px; margin: -6px -8px -6px 0; }
 input.invalid { outline: 1px solid var(--err); }
@@ -1978,6 +1984,7 @@ button.mode-chip:hover { color: var(--accent); }
 .axis-drag-value { position: absolute; z-index: 4; display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px; background: var(--hud); border: 1px solid var(--accent); border-radius: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18); backdrop-filter: blur(4px); }
 .axis-drag-value input { width: 86px; border: 0; background: transparent; color: var(--ink); font: 600 13px/1.4 ui-monospace, Menlo, monospace; outline: none; padding: 1px 2px; }
 .axis-drag-value input::placeholder { color: var(--ink); opacity: 1; }
+.axis-drag-value .unit-mark { color: var(--ink-dim, var(--ink)); opacity: 0.7; font: 600 12px/1.4 ui-monospace, Menlo, monospace; }
 .axis-drag-value input.bad { color: #d33f2f; }
 /* The 3D view's gizmo (in-app idea #322): its way (World, Local, Plane) under it. */
 .gizmo3d-space { position: absolute; z-index: 6; display: inline-flex; gap: 2px; padding: 2px; background: var(--hud); border: 1px solid var(--rule); border-radius: 4px; font-size: 11px; }
@@ -3711,7 +3718,12 @@ path.part-flex-ghost { fill: none; stroke: var(--accent); stroke-width: 1.6; str
 .board-panel .tb-preview { min-height: 80px; max-height: 180px; overflow: hidden; display: flex; justify-content: center; }
 .board-panel .tb-preview svg { max-width: 100%; max-height: 176px; width: auto; height: auto; }
 .sketch-bar.in3d { top: auto; bottom: 64px; max-width: calc(100% - 120px); }
-.sketch-bar.in3d[data-sketch-bar=part] { left: 0; right: 0; top: 38px; bottom: auto; transform: none; width: auto; max-width: none; justify-content: flex-start; border-width: 0 0 1px; border-color: var(--rule); border-radius: 0; box-shadow: none; background: var(--panel, var(--hud)); padding: 6px 10px; }
+/* One row, wrapping never (OverflowRow: what does not fit is in its More menu); the Parts editor's stands at the view's foot (audit P11). */
+.sketch-bar.overflow-row { flex-wrap: nowrap; justify-content: flex-start; }
+.sketch-bar.overflow-row > * { flex: none; white-space: nowrap; }
+.odock-slot > .sketch-bar.foot, .odock-slot > .sketch-bar.foot.in3d { max-width: 100%; }
+.sketch-bar .overflow-panel { top: auto; bottom: calc(100% + 6px); }
+.overflow-panel .sketch-bar-group { flex-wrap: wrap; border-inline-start: 0; padding-inline-start: 0; }
 .sketch-bar-title { font-weight: 600; white-space: nowrap; }
 .sketch-bar .sketch-chip.inline { position: static; transform: none; padding: 3px 10px; box-shadow: none; }
 .sketch-bar-group { display: inline-flex; align-items: center; gap: 1px; padding-inline-start: 8px; border-inline-start: 1px solid var(--rule); }

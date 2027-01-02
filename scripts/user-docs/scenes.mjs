@@ -224,6 +224,19 @@ const cutOff = (t, row, box) => t.page.evaluate(([row, box]) => {
 }, [row, box]);
 
 /**
+ * A tool of the Parts editor's sketch bar, which keeps to one row: what does not fit is under its More button (audit P11). Opens it when
+ * the tool is not on the bar, and closes it again after the click so no picture shows the menu open.
+ */
+async function barTool(bar, selector, { click = true } = {}) {
+  const more = bar.locator('[data-testid=overflow-more] > button');
+  const onBar = (await bar.locator(selector).count()) > 0;
+  if (!onBar) await more.click();
+  const tool = bar.locator(selector);
+  if (click) { await tool.click(); if (!onBar) { await more.click().catch(() => {}); await more.evaluate((e) => e.blur()).catch(() => {}); } }
+  return tool;
+}
+
+/**
  * A picture of one section of Properties (its group, e.g. `mep`), scrolled to the top of the panel: the rows a page speaks of,
  * which lie below the element's dimensions and would be cut from a picture of the panel's top.
  */
@@ -29491,7 +29504,8 @@ export const scenes = [
       await t.until(async () => !!(await board()), 'the sketch is opened on a board of its own');
       await t.until(async () => (await page.locator('[data-testid=sketch-chip-text]').count()) === 1, 'the sketch shows how free it is');
       await t.until(async () => (await page.locator('[data-testid=part-sketch-defaults]').count()) === 1, 'the note says the values shown are the part\'s defaults');
-      t.expect((await bar.locator('[data-sketch-tool=TRIM]').count()) === 1 && (await bar.locator('[data-sketch-constraint=dimension]').count()) === 1, 'the bar has Draft\'s tools and the constraint tools');
+      t.expect((await bar.locator('[data-sketch-tool=TRIM]').count()) === 1 && (await (await barTool(bar, '[data-sketch-constraint=dimension]', { click: false })).count()) === 1, 'the bar has Draft\'s tools and the constraint tools (one row, the constraint tools under More when the view is narrow)');
+      if (await bar.locator('[data-testid=overflow-panel]').count()) await bar.locator('[data-testid=overflow-more] > button').click();
       await t.wait(1500);
       await t.shot('studio-part-sketch', { of: '[data-testid=view3d]', pad: 0 });
       // Draft's Line: two clicks draw a line on the sketch's plane; Esc ends the command, Esc again finishes the sketch, written into
@@ -29715,7 +29729,7 @@ export const scenes = [
       await click(0.54, 0.48);
       await t.wait(500);
       // The dimension: `Slot = 400` makes the parameter Slot and binds the dimension to it.
-      await bar.locator('[data-sketch-constraint=dimension]').click();
+      await barTool(bar, '[data-sketch-constraint=dimension]');
       const boxes = [];
       for (const el of await page.locator('.sk-shape').all()) { const b = await el.boundingBox(); if (b) boxes.push(b); }
       const rect = boxes.sort((a, b) => b.width * b.height - a.width * a.height)[0];
@@ -30427,10 +30441,10 @@ export const scenes = [
       // Snap and Polar off: the points land where they are clicked.
       for (const sel of ['[data-testid=snap-toggle]', '.cad-toggle:text-is("POLAR")']) { const b = page.locator(sel); if (/\bon\b/.test(await b.getAttribute('class') ?? '')) await b.click(); }
       await bar.locator('[data-sketch-tool=SPLINE]').click();
-      // Below the sketch bar's three rows (tools, constraints, actions: the bar covers the view down to 0.34 of its height): a point under it is a click on the bar.
-      const P = [[0.34, 0.56], [0.4, 0.45], [0.52, 0.42], [0.58, 0.5], [0.68, 0.43], [0.78, 0.53], [0.72, 0.66], [0.55, 0.7], [0.4, 0.66]];
+      // Well above the sketch bar, which is one row at the view's foot (from about 0.7 of its height, higher when the command line is tall): a point under it is a click on the bar.
+      const P = [[0.34, 0.44], [0.4, 0.34], [0.52, 0.31], [0.58, 0.38], [0.68, 0.32], [0.78, 0.41], [0.72, 0.52], [0.55, 0.56], [0.4, 0.52]];
       await click(...P[0]);
-      await click(0.5, 0.8);
+      await click(0.5, 0.5);
       await typed('U');
       for (const p of P.slice(1)) await click(...p);
       await typed('C');
@@ -30438,7 +30452,7 @@ export const scenes = [
       const sp = (await drafted()).find((s) => s.type === 'spline');
       t.expect(sp && sp.closed && sp.pts.length === P.length, 'C closes the spline, and U took back the last point: ' + JSON.stringify(sp));
       // The dimension: two of its points, a parameter named on the way.
-      await bar.locator('[data-sketch-constraint=dimension]').click();
+      await barTool(bar, '[data-sketch-constraint=dimension]');
       const misses = async () => ((await page.locator('[data-testid=command-line]').innerText()).match(/Nothing drafted/g) ?? []).length;
       const pick = async (fx, fy) => {
         const b = await box();

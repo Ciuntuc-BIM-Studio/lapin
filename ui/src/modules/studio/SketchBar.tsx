@@ -5,7 +5,7 @@
  * bar for an outline's sketch (on its plan), a part's own sketch and Studio's sketch on a face (over the 3D view, on their plane).
  */
 
-import type { ComponentType } from 'react';
+import type { ComponentType, HTMLAttributes } from 'react';
 import { ArrowRightToLine, Check, Circle, Copy, CopyPlus, CornerUpRight, Eraser, FlipHorizontal2, Grid3x3, Move, MoveDiagonal2, Redo2, RectangleHorizontal, RotateCw, Scaling, Scissors, Slash, Spline, Waypoints, Scan, Type, X, Box, Magnet } from 'lucide-react';
 import { EllipseIcon } from '../../icons';
 import { useUi } from '../../app/store';
@@ -18,6 +18,7 @@ import { setWorkPlane, useWorkPlane } from '../../viewport/sketch/sketch3d';
 import { flatView } from '../../viewport/sketch/sketchMode';
 import { DIMENSIONS, GEOMETRIC } from './constraintTools';
 import { usePrefs } from '../../app/prefs';
+import { OverflowRow, Rank } from '../../app/OverflowRow';
 import { recordsConstraints, switchRecordConstraints } from '../../viewport/cad/recordSwitch';
 import { Docked } from '../../shell/OverlayDock';
 
@@ -44,6 +45,11 @@ const run = (command: string) => {
   void startCommand(command);
 };
 
+/** The Parts editor's bar: one row, what does not fit under its More menu. */
+function PartBar({ children, ...props }: HTMLAttributes<HTMLDivElement>) { return <OverflowRow inset={24} {...props}>{children}</OverflowRow>; }
+/** The other boards' bars: as they were, wrapping over the view. */
+function PlainBar(props: HTMLAttributes<HTMLDivElement>) { return <div {...props} />; }
+
 export function SketchBar({ board, in3d, onLook }: { board: Board; in3d: boolean; onLook?: () => void }) {
   const command = useCad((s) => s.command);
   const status = useSketch((s) => s.views[board.viewId]?.status ?? null);
@@ -62,42 +68,46 @@ export function SketchBar({ board, in3d, onLook }: { board: Board; in3d: boolean
       {Icon ? <Icon size={14} /> : <span>{label.slice(0, 2)}</span>}
     </button>
   );
+  // The Parts editor's bar stands at the view's foot, over the tool's prompt (audit P11, decision 5286's docks): never over the
+  // upper part of the drawing; every bar is one row, what does not fit goes into its More menu.
+  const foot = board.kind === 'part';
+  const Bar = foot ? PartBar : PlainBar;
   return (
-    <Docked at="tc" order={5}>
-    <div className={`sketch-bar${in3d ? ' in3d' : ''}`} role="toolbar" aria-label="Sketch tools" data-testid={`${board.kind}-sketch-bar`} data-sketch-bar={board.kind}
+    <Docked at={foot ? 'bc' : 'tc'} order={foot ? 6 : 5}>
+    <Bar className={`sketch-bar${in3d ? ' in3d' : ''}${foot ? ' foot' : ''}`} role="toolbar" aria-label="Sketch tools" data-testid={`${board.kind}-sketch-bar`} data-sketch-bar={board.kind}
       {...(board.kind === 'face' ? { 'data-draft3d': 'sketch' } : {})}>
-      <span className="sketch-bar-title"><span>{board.kind === 'face' ? 'Sketching on' : 'Sketch of'}</span> <span data-no-i18n>{board.title}</span></span>
+      <Rank n={3}><span className="sketch-bar-title"><span>{board.kind === 'face' ? 'Sketching on' : 'Sketch of'}</span> <span data-no-i18n>{board.title}</span></span></Rank>
       {board.constraints && (count > 0 || status) && (
-        <span className={`sketch-chip inline ${chip.tone}`} role="status" data-testid="sketch-chip" data-tone={chip.tone}>
+        <Rank n={6}><span className={`sketch-chip inline ${chip.tone}`} role="status" data-testid="sketch-chip" data-tone={chip.tone}>
           <span className="sketch-chip-dot" /><span data-testid="sketch-chip-text">{chip.text}</span>
-        </span>
+        </span></Rank>
       )}
-      <span className="sketch-bar-group" data-group="draw">{draw.map((c) => button(c, DRAFT_TOOLS[c].label, DRAFT_TOOLS[c].icon, { 'data-sketch-tool': c }))}</span>
-      <span className="sketch-bar-group" data-group="edit">{edit.map((c) => button(c, DRAFT_TOOLS[c].label, DRAFT_TOOLS[c].icon, { 'data-sketch-tool': c }))}</span>
+      <Rank n={8}><span className="sketch-bar-group" data-group="draw">{draw.map((c) => button(c, DRAFT_TOOLS[c].label, DRAFT_TOOLS[c].icon, { 'data-sketch-tool': c }))}</span></Rank>
+      <Rank n={7}><span className="sketch-bar-group" data-group="edit">{edit.map((c) => button(c, DRAFT_TOOLS[c].label, DRAFT_TOOLS[c].icon, { 'data-sketch-tool': c }))}</span></Rank>
       {board.constraints && (
-        <span className="sketch-bar-group" data-group="constrain">
+        <Rank n={5}><span className="sketch-bar-group" data-group="constrain">
           {[...GEOMETRIC, ...DIMENSIONS].map((t) => button(t.command, t.label, t.icon as Icon | undefined, { 'data-sketch-constraint': t.kind }))}
           {/* Record constraints for this board (decision 3804): the CNSTR switch's, read for the sketch. */}
           <button type="button" className={`icon mini${record ? ' on' : ''}`} title="Record constraints" aria-label="Record constraints" aria-pressed={record} data-sketch-record={record ? 'on' : 'off'}
             onClick={() => switchRecordConstraints(board.viewId)}><Magnet size={14} /></button>
-        </span>
+        </span></Rank>
       )}
-      {board.hint && !command && !in3d && <span className="muted sketch-bar-hint">{board.hint}</span>}
-      <span className="sketch-bar-end">
-        {in3d && onLook && <button type="button" className="btn small" data-action="look-at-plane" title="Look at plane: the view square to it" onClick={onLook}><Scan size={12} />Look at plane</button>}
-        {in3d && (isPlane || onLevel) && <button type="button" className="btn small" data-action="board-flat" title="Open the sketch's plane as a 2D view: the same sketch, the same tools" onClick={() => useUi.setState(flatView(board.viewId, useSession.getState().nodes))}>Open in 2D</button>}
-        {!in3d && to3d && (
-          <button type="button" className="btn small" data-action="board-3d"
-            title={board.kind === 'wall-profile' ? 'The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there'
-              : onLevel ? 'The 3D view, the sketch on its level: the same sketch, the same tools, its points gripped there' : 'Back to the 3D view, the sketch on its plane'} onClick={() => {
-            if (useWorkPlane.getState().plane?.planeId !== board.viewId) setWorkPlane({ planeId: board.viewId, name: useSession.getState().nodes.get(board.viewId)?.name ?? '' });
-            useUi.setState({ view: '3d' });
-          }}><Box size={12} />{board.kind === 'wall-profile' || onLevel ? 'Show in 3D' : 'Back to 3D'}</button>
-        )}
+      {board.hint && !command && !in3d && <Rank n={1}><span className="muted sketch-bar-hint">{board.hint}</span></Rank>}
+      {in3d && onLook && <Rank n={6}><button type="button" className="btn small" data-action="look-at-plane" title="Look at plane: the view square to it" onClick={onLook}><Scan size={12} />Look at plane</button></Rank>}
+      {in3d && (isPlane || onLevel) && <Rank n={4}><button type="button" className="btn small" data-action="board-flat" title="Open the sketch's plane as a 2D view: the same sketch, the same tools" onClick={() => useUi.setState(flatView(board.viewId, useSession.getState().nodes))}>Open in 2D</button></Rank>}
+      {!in3d && to3d && (
+        <Rank n={6}><button type="button" className="btn small" data-action="board-3d"
+          title={board.kind === 'wall-profile' ? 'The 3D view, the profile on its plane over the wall: the same sketch, the same tools, its points gripped there'
+            : onLevel ? 'The 3D view, the sketch on its level: the same sketch, the same tools, its points gripped there' : 'Back to the 3D view, the sketch on its plane'} onClick={() => {
+          if (useWorkPlane.getState().plane?.planeId !== board.viewId) setWorkPlane({ planeId: board.viewId, name: useSession.getState().nodes.get(board.viewId)?.name ?? '' });
+          useUi.setState({ view: '3d' });
+        }}><Box size={12} />{board.kind === 'wall-profile' || onLevel ? 'Show in 3D' : 'Back to 3D'}</button></Rank>
+      )}
+      <Rank n={9}><span className="sketch-bar-end">
         <button type="button" className="btn primary small" data-action={`finish-${board.kind}`} title="Finish sketch: what is drawn is kept (one undo step)" onClick={() => { if (useCad.getState().command) cancelCommand(true); void board.finish(); }}><Check size={12} />Finish sketch</button>
         <button type="button" className="btn small" data-action={`cancel-${board.kind}`} title="Cancel: what this sketch drew is dropped" onClick={() => { if (useCad.getState().command) cancelCommand(true); void board.cancel(); }}><X size={12} />Cancel</button>
-      </span>
-    </div>
+      </span></Rank>
+    </Bar>
     </Docked>
   );
 }

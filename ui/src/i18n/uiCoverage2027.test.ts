@@ -28,3 +28,9 @@ describe('phrases once left in English', () => {
     expect(translate('Red brick: 2.4 × 1.2 m a tile, 219 KB in the project (ambientCG Bricks085, CC0)', 'de')).toContain('Bricks085');
   });
 });
+
+describe('the More menu of the bars that fit their row (audit P5, P11)', () => {
+  it('is translated in every language', () => {
+    for (const l of LANGS) expect(translate('More', l), l).not.toBeNull();
+  });
+});
