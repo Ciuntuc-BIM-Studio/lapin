@@ -1,6 +1,6 @@
 # Corner windows
 
-Forum topic 677 (Goe: "two normal windows on a corner"). The user approved the proposal on 02.01.2027. Built in one stage. The decisions are in `docs/decisions-pending.md`, the history in `docs/history.md`.
+Forum topic 677 (Goe: "two normal windows on a corner"). The user approved the proposal on 02.01.2027. Built in one stage. The decisions are 5401–5403 in `docs/decisions-pending.md`, the history in `docs/history.md`.
 
 ## What it is
 
