@@ -663,6 +663,10 @@ A wall type carries its performance data as free text: **Wall types → Assembly
 
 A sweep runs the face's whole length and stops at the doors and windows it would cross. Where two walls meet in a corner and both carry a sweep of the same profile at the same height on the faces that meet, the two are mitred into one another, one moulding round the corner. Select a sweep to change it in Properties: its profile, its material, its face (**Flip side**), its height, its offset from the face, where it starts and ends along the wall, and whether it stops at openings. With several sweeps selected, every change there goes to all of them. A wall's properties list the sweeps and reveals it carries.
 
+A reveal's profile from the catalogue (a V-groove, a rectangular or a round groove) shows its sizes under the profile in Properties: type a size there and the reveal takes the project's profile of those sizes (made when there is none yet, named by its sizes, such as *Rectangular groove 300×1200*), in one step; other reveals keep the profile they had. So a **niche** in a thick wall (for a fireplace, a cupboard, shelves) is a reveal: pick **Wall reveal** with **Rectangular groove**, click the face, then in Properties type the groove's **Depth** (how far into the wall) and **Width** (how high the niche is), **Height** (its bottom over the wall's base), and **Starts at** and **Ends at** along the wall. It is taken out of the wall's layers from that face, in plans, sections, 3D and the quantities. A niche that does not run along the wall in a straight band (an arched one, a splayed one) is a Studio solid made a cutter of the wall ([Cutter bodies](cutter-bodies.md)).
+
+![A niche: a rectangular groove 150 deep and 1200 high, from 1.5 to 3.0 m along the wall](shots/wall-niche-3d.webp)
+
 Sweeps and reveals go with their wall when it is copied, moved to another level or deleted. They are measured by length and volume (for a reveal, the volume taken out). In IFC a sweep is an IfcCovering MOLDING and a reveal an IfcOpeningElement RECESS in its wall; both come back as they were.
 
 ![Cornices, bands and a reveal on a house's outer walls](shots/wall-sweeps-3d.webp)

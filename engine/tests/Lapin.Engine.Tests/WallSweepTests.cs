@@ -265,4 +265,40 @@ public class WallSweepTests : IDisposable
         Assert.InRange(half.Area / (Math.PI * 0.05 * 0.05 / 2), 0.98, 1.0);
         Assert.Equal(0.05, half.Bounds.U1, 9);
     }
+
+    [Fact]
+    public void A_fireplace_niche_is_a_reveal_of_its_depth_and_height_between_a_start_and_an_end()
+    {
+        // Forum topic 667: a recess 300 deep, 1200 high, 1500 long, 400 over the floor, in a wall 490 thick of three layers.
+        var f = new Fixture();
+        var wall = f.Wall(0, 0, 5, 0, f.Type("Thick", ("Plaster", 0.02, false), ("Brick", 0.45, true), ("Plaster", 0.02, false)));
+        double WallVolume() => Volume(f, wall);
+        var whole = WallVolume();
+        var id = Sweep(f, wall, new JsonObject { ["mode"] = "cut", ["side"] = "left", ["height"] = 0.4 });
+        var other = Sweep(f, wall, new JsonObject { ["mode"] = "cut", ["side"] = "right", ["height"] = 2.0 });
+        var groove = f.Model.Get(id)!.Str("profileId");
+        Assert.Equal(groove, f.Model.Get(other)!.Str("profileId"));
+        // Its sizes typed in its Properties: the project's profile of those sizes, made for it; the other reveal keeps the small groove.
+        f.Run("architecture.updateWallSweep", new JsonObject { ["ids"] = new JsonArray(id), ["catalog"] = "groove", ["params"] = new JsonObject { ["depth"] = 0.3, ["width"] = 1.2 } });
+        var niche = f.Model.Get(id)!;
+        Assert.NotEqual(groove, niche.Str("profileId"));
+        Assert.Equal("Rectangular groove 300×1200", f.Model.Get(niche.Str("profileId")!)!.Name);
+        Assert.Equal(groove, f.Model.Get(other)!.Str("profileId"));
+        Assert.Equal(whole - 5 * 0.3 * 1.2 - 5 * 0.02 * 0.03, WallVolume(), 6);
+        // From 1.0 to 2.5 along the wall: only that stretch is taken out, and the quantities say so.
+        f.Run("element.update", new JsonObject { ["id"] = id, ["attrs"] = new JsonObject { ["start"] = 1.0, ["end"] = 2.5 } });
+        Assert.Equal(whole - 1.5 * 0.3 * 1.2 - 5 * 0.02 * 0.03, WallVolume(), 6);
+        Assert.Equal(1.5 * 0.3 * 1.2, Qs(f, id)["RemovedVolume"], 9);
+        // Nothing of the wall inside the niche: 400 to 1600 high, 1.0 to 2.5 along, the left face (y 0.245) to 300 in.
+        Assert.DoesNotContain(f.Session.Geometry(wall)!.Parts.SelectMany(p => p.Solid.Vertices),
+            v => v.X > 1.0001 && v.X < 2.4999 && v.Z > 0.4001 && v.Z < 1.5999 && v.Y > -0.0549 && v.Y < 0.2449);
+        // Raised to 800: the wall follows.
+        f.Run("element.update", new JsonObject { ["id"] = id, ["attrs"] = new JsonObject { ["height"] = 0.8 } });
+        Assert.DoesNotContain(f.Session.Geometry(wall)!.Parts.SelectMany(p => p.Solid.Vertices),
+            v => v.X > 1.0001 && v.X < 2.4999 && v.Z > 0.8001 && v.Z < 1.9999 && v.Y > -0.0549 && v.Y < 0.2449);
+        Assert.Equal(whole - 1.5 * 0.3 * 1.2 - 5 * 0.02 * 0.03, WallVolume(), 6);
+        // The same sizes typed on another reveal take the same profile, not a second one.
+        f.Run("architecture.updateWallSweep", new JsonObject { ["ids"] = new JsonArray(other), ["catalog"] = "groove", ["params"] = new JsonObject { ["depth"] = 0.3, ["width"] = 1.2 } });
+        Assert.Equal(niche.Str("profileId"), f.Model.Get(other)!.Str("profileId"));
+    }
 }

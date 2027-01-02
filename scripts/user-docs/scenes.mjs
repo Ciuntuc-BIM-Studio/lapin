@@ -8603,6 +8603,36 @@ export const scenes = [
     },
   },
   {
+    // Forum topic 667: a fireplace niche is a reveal; its groove's sizes typed in its Properties give it a profile of its own.
+    id: 'wall-niche',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const { walls } = await house(t, { roof: false });
+      const id = (await t.cmd('architecture.addWallSweep', { wallId: walls[1], side: 'right', mode: 'cut', catalog: 'groove', height: 0.4 })).id;
+      await select(t, id);
+      await t.wait(600);
+      t.expect(await t.page.locator('[data-field=sweep-profile-depth]').count() === 1, 'the reveal shows its groove\'s sizes');
+      for (const [field, mm] of [['depth', '150'], ['width', '1200']]) {
+        const input = t.page.locator(`[data-field=sweep-profile-${field}]`);
+        await input.fill(mm);
+        await input.press('Enter');
+        await t.wait(500);
+      }
+      await t.cmd('element.update', { id, attrs: { start: 1.5, end: 3.0 } });
+      await t.wait(800);
+      const nodes = await t.nodes();
+      const reveal = nodes.find((n) => n.id === id);
+      t.expect(nodes.find((n) => n.id === reveal.props.profileId)?.name === 'Rectangular groove 150×1200', 'the niche has the groove of its sizes');
+      await t.ui({ selection: null, selected: [] });
+      await open3d(t);
+      // From the east, a little to the south: the niche in the east wall's outer face, the window beside it.
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 2.75, pitch: -0.15, distance: 8, target: { x: 12, y: 3, z: 1.2 } }, false));
+      await t.wait(1200);
+      await t.shot('wall-niche-3d', { of: '[data-testid=view3d]', pad: 0 });
+    },
+  },
+  {
     id: 'footing-profile',
     async run(t) {
       await t.fresh();
