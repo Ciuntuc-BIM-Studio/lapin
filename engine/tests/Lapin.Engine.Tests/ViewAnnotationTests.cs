@@ -142,10 +142,10 @@ public class ViewAnnotationTests
         Assert.Empty(DrawingKeys.On(f.Model, north, DrawingKeys.NorthArrow));
         f.Session.Redo();
         Assert.Throws<CommandException>(() => f.Run("sheet.addNorthArrow", new JsonObject { ["viewId"] = edge, ["at"] = J(5, 5), ["northAngle"] = 30 }));
-        var g = F();
-        var e = Assert.Throws<CommandException>(() => g.Run("sheet.addNorthArrow", new JsonObject { ["viewId"] = "plan:" + g.Storey, ["at"] = J(5, 5), ["northAngle"] = "up" }));
-        Assert.Contains("angle", e.Message);
-        Assert.False(Location.NorthKnown(g.Model));
+        var fresh = F();
+        var refused = Assert.Throws<CommandException>(() => fresh.Run("sheet.addNorthArrow", new JsonObject { ["viewId"] = "plan:" + fresh.Storey, ["at"] = J(5, 5), ["northAngle"] = "up" }));
+        Assert.Contains("angle", refused.Message);
+        Assert.False(Location.NorthKnown(fresh.Model));
         // Corrected, a plan shown north up is still north up; one along a wall, or as drawn, is as it was.
         f.Run("view.setOrientation", new JsonObject { ["id"] = north, ["angle"] = 20 });
         f.Run("view.setOrientation", new JsonObject { ["id"] = edge, ["angle"] = 33 });
