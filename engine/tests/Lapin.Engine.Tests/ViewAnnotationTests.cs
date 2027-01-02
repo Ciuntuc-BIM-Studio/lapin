@@ -117,6 +117,11 @@ public class ViewAnnotationTests
         f.Run("view.setOrientation", new JsonObject { ["id"] = plan, ["angle"] = null });
         Assert.False(Views.TrueNorthUp(f.Model.Get(plan)!));
         Assert.Equal(0, Views.Orientation(f.Model, f.Model.Get(plan)!));
+        // One that never said whether it is north up says no then: what a browser remembered of it does not count any more.
+        var other = (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey, ["name"] = "Older" })!["id"]!;
+        f.Run("view.setOrientation", new JsonObject { ["id"] = other, ["angle"] = 35 });
+        f.Run("view.setOrientation", new JsonObject { ["id"] = other, ["angle"] = null });
+        Assert.False((bool)f.Model.Get(other)!.Attrs["trueNorth"]!);
         // The project's north is as it was.
         Assert.Equal(20, Location.Base(f.Model).NorthAngle);
     }
@@ -137,7 +142,10 @@ public class ViewAnnotationTests
         Assert.Empty(DrawingKeys.On(f.Model, north, DrawingKeys.NorthArrow));
         f.Session.Redo();
         Assert.Throws<CommandException>(() => f.Run("sheet.addNorthArrow", new JsonObject { ["viewId"] = edge, ["at"] = J(5, 5), ["northAngle"] = 30 }));
-        Assert.Throws<CommandException>(() => F().Run("sheet.addNorthArrow", new JsonObject { ["viewId"] = "plan:" + F().Storey, ["at"] = J(5, 5), ["northAngle"] = "up" }));
+        var g = F();
+        var e = Assert.Throws<CommandException>(() => g.Run("sheet.addNorthArrow", new JsonObject { ["viewId"] = "plan:" + g.Storey, ["at"] = J(5, 5), ["northAngle"] = "up" }));
+        Assert.Contains("angle", e.Message);
+        Assert.False(Location.NorthKnown(g.Model));
         // Corrected, a plan shown north up is still north up; one along a wall, or as drawn, is as it was.
         f.Run("view.setOrientation", new JsonObject { ["id"] = north, ["angle"] = 20 });
         f.Run("view.setOrientation", new JsonObject { ["id"] = edge, ["angle"] = 33 });
