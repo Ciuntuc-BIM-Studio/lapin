@@ -1201,6 +1201,7 @@ public static class Parts
         PartEditor.Register(r);
         // The Parts editor window's Load into project (docs/plan-parts-editor-window.md §5, stage P1).
         PartLoad.Register(r);
+        PartFlex.Register(r);
         PartPlanes.Register(r);
         PartPlaneViews.Register(r);
         PartSubD.Register(r);

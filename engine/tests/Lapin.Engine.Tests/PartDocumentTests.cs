@@ -350,4 +350,37 @@ public sealed class PartDocumentTests
         Assert.Contains("\"Large\"", (string)saved["text"]!);
         Assert.False(d.Changed);
     }
+    [Fact]
+    public async Task Sizes_go_through_the_window_the_test_size_stays_the_documents_and_placed_parts_keep_theirs()
+    {
+        var f = F();
+        var (part, a, b) = Project(f);
+        f.Run("studio.addPartSize", O(("partId", part), ("name", "Large"), ("values", O(("W", 3)))));
+        f.Run("studio.setPartSize", O(("ids", J(b)), ("size", "Large")));
+        // Opened on b: its size is the document's test size.
+        var (hub, _, window, d) = await Open(f, part, b);
+        Assert.Equal("Large", d.Session.Model.Get(d.InstanceId)!.Str("size"));
+        // Family Types in the window: a size added, one changed, the test size switched and reset (none of it the project's).
+        Result(await hub.Handle(X("studio.addPartSize", O(("partId", d.InstanceId), ("name", "Small"), ("values", O(("W", 0.5))))), window));
+        Result(await hub.Handle(X("studio.updatePartSize", O(("partId", d.InstanceId), ("name", "Large"), ("values", O(("W", 2.5))))), window));
+        Result(await hub.Handle(X("studio.setPartSize", O(("ids", J(d.InstanceId)), ("size", "Small"))), window));
+        Assert.Equal(0.5 * 0.5 * 0.8, Volume(d.Session, d.InstanceId), 6);
+        var flex = Result(await hub.Handle(Call("doc.query", O(("name", "studio.flexSizes"), ("args", O(("partId", d.InstanceId))))), window));
+        Assert.Equal(3, flex["sizes"]!.AsArray().Count);
+        Assert.All(flex["sizes"]!.AsArray(), s => Assert.True((bool)s!["ok"]!));
+        Result(await hub.Handle(X("studio.resetPartValues", O(("ids", J(d.InstanceId)))), window));
+        Assert.Null(d.Session.Model.Get(d.InstanceId)!.Str("size"));
+        Assert.Single(Def(f.Model, part)["sizes"]!.AsArray());
+        // Save to library keeps the sizes; Load into project carries them.
+        var saved = Result(await hub.Handle(Call("part.save"), window));
+        Assert.Contains("\"Small\"", (string)saved["text"]!);
+        Assert.True((bool)Result(await hub.Handle(Call("part.load"), window))["loaded"]!);
+        var sizes = Def(f.Model, part)["sizes"]!.AsArray().Select(z => (string)z!["name"]!).ToList();
+        Assert.Equal(["Large", "Small"], sizes);
+        // b still names Large, now 2.5 wide; a has no size; the window's reset test values never reached them.
+        Assert.Equal("Large", f.Model.Get(b)!.Str("size"));
+        Assert.Equal(2.5 * 0.5 * 0.8, Volume(f.Session, b), 6);
+        Assert.Null(f.Model.Get(a)!.Str("size"));
+        Assert.Equal(1 * 0.5 * 0.8, Volume(f.Session, a), 6);
+    }
 }

@@ -379,19 +379,34 @@ public static partial class PartSketches
     {
         PartBodies.Use(ctx.Services);
         var done = Parts.Check(def);
+        // What did not build before this change does not hold it up (a size a file brought that Flex all sizes tells of, fixed one at a
+        // time: stage P3, decision 5330); what the change breaks is refused.
+        var was = Parts.DefOf(type);
+        bool BuiltBefore(JsonObject? own)
+        {
+            if (was == null) return false;
+            try { Parts.Bodies(was, Parts.Values(was, own)); return true; }
+            catch (CommandException) { return false; }
+        }
         foreach (var e in ctx.Model.RelatedOf(type.Id, IfcClass.RelDefinesByType).Where(Parts.IsInstance))
         {
             if (Parts.OwnOf(done, e) is not { Count: > 0 } own) continue;
             try { Parts.Bodies(done, Parts.Values(done, own)); }
             catch (CommandException ex)
             {
+                if (!BuiltBefore(Parts.OwnOf(was, e))) continue;
                 var vals = string.Join(", ", own.Select(kv => $"{kv.Key} = {kv.Value}"));
                 throw new CommandException($"„{e.Name}” ({vals}) would not build: {ex.Message} Nothing was changed.");
             }
         }
         foreach (var z in (done["sizes"] as JsonArray ?? []).OfType<JsonObject>())
             try { Parts.Bodies(done, Parts.Values(done, z["values"] as JsonObject)); }
-            catch (CommandException ex) { throw new CommandException($"The size „{(string?)z["name"]}” would not build: {ex.Message} Nothing was changed."); }
+            catch (CommandException ex)
+            {
+                var name = (string?)z["name"];
+                if (Parts.SizeOf(was, name) is { } before && !BuiltBefore(before)) continue;
+                throw new CommandException($"The size „{name}” would not build: {ex.Message} Nothing was changed.");
+            }
         var attrs = type.CloneAttrs();
         attrs["def"] = done;
         ctx.Replace(type.With(attrs: attrs));

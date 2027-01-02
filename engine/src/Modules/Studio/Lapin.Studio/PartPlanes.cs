@@ -125,6 +125,48 @@ public static class PartPlanes
         return o;
     }
 
+    // ------------------------------------------------------------ flexed (stage P3, decision 5329)
+
+    /// <summary>
+    /// What is wrong with the part's planes for some values, or null: two parallel planes (an origin plane among them) that stand
+    /// apart with the part's defaults and meet or change sides with these values (Revit's Flex: a reference plane driven past another).
+    /// The defaults give the order the part was drawn in; a plane whose distance does not read is told as such. The first pair found
+    /// is told, with where each stands.
+    /// </summary>
+    public static string? Crossing(JsonObject def, IReadOnlyDictionary<string, double> values)
+    {
+        var planes = PlanesOf(def).OfType<JsonObject>().ToList();
+        if (planes.Count == 0) return null;
+        var defaults = PartParams.Resolve(def, null).Numbers;
+        foreach (var kind in Parts.Planes)
+        {
+            var row = new List<(string Name, double Was, double Now)> { (OriginName(kind), 0, 0) };
+            foreach (var p in planes.Where(p => (string?)p["plane"] == kind))
+            {
+                var name = (string)p["name"]!;
+                double was, now;
+                try { was = Distance(def, name, defaults); }
+                catch (CommandException) { continue; }
+                try { now = Distance(def, name, values); }
+                catch (CommandException ex) { return ex.Message; }
+                row.Add((name, was, now));
+            }
+            for (var i = 0; i < row.Count; i++)
+                for (var j = i + 1; j < row.Count; j++)
+                {
+                    var (a, b) = (row[i], row[j]);
+                    var was = a.Was - b.Was;
+                    if (Math.Abs(was) < 1e-9) continue;
+                    var now = a.Now - b.Now;
+                    if (Math.Abs(now) < 1e-9) return $"With these values the plane „{b.Name}” meets „{a.Name}” (both at {Show(a.Now)} m).";
+                    if (Math.Sign(now) != Math.Sign(was)) return $"With these values the plane „{b.Name}” crosses „{a.Name}”: „{b.Name}” at {Show(b.Now)} m, „{a.Name}” at {Show(a.Now)} m.";
+                }
+        }
+        return null;
+    }
+
+    static string Show(double v) => Math.Round(v, 6).ToString("0.######", CultureInfo.InvariantCulture);
+
     // ------------------------------------------------------------ checked
 
     /// <summary>A definition's planes checked: names given once (not an origin plane's), kinds, offsets that read with the defaults, <c>from</c> parallel planes, no ring.</summary>
