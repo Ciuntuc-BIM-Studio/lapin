@@ -2891,8 +2891,9 @@ public static class Views
                 else if (value is null)
                 {
                     attrs.Remove("orientation");
-                    // As drawn means as drawn: the turn to true north, on screen only, would show again once the view's own went.
-                    if (TrueNorthUp(v)) attrs["trueNorth"] = false;
+                    // As drawn means as drawn: the turn to true north, on screen only, would show again once the view's own went. Said
+                    // also where the view says nothing of it: what a browser remembered of the plan before would count there.
+                    attrs["trueNorth"] = false;
                 }
                 else attrs["orientation"] = value;
                 ctx.Replace(v.With(attrs: attrs));
