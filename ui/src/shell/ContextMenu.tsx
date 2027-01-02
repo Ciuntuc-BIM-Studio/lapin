@@ -51,11 +51,18 @@ export function placeMenu(at: { x: number; y: number }, size: { w: number; h: nu
   return { x: fit(at.x, size.w, win.w), y: fit(at.y, size.h, win.h) };
 }
 
+/** Where a submenu `h` tall starts, from its row's top (`row`, window px): level with it, or up as far as it takes to end inside the window. */
+export function submenuTop(row: number, h: number, win: number, margin = 4): number {
+  return Math.max(margin, Math.min(row - 4, win - margin - h)) - row;
+}
+
 export function ContextMenuHost() {
   const { at, items } = useContextMenu();
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const [sub, setSub] = useState<number | null>(null);
+  const subRef = useRef<HTMLDivElement>(null);
+  const [subTop, setSubTop] = useState(-4);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -63,6 +70,13 @@ export function ContextMenuHost() {
     if (!at || !el) { setPos(null); return; }
     setPos(placeMenu(at, { w: el.offsetWidth, h: el.offsetHeight }, { w: window.innerWidth, h: window.innerHeight }));
   }, [at, items]);
+
+  // A submenu opened from a row low in the window (More, the last one) goes up, so all of it can be reached; taller than the window, it scrolls.
+  useLayoutEffect(() => {
+    const el = subRef.current;
+    const row = el?.parentElement;
+    if (el && row) setSubTop(submenuTop(row.getBoundingClientRect().top, el.offsetHeight, window.innerHeight));
+  }, [sub, pos]);
 
   useEffect(() => {
     if (!at) return;
@@ -99,7 +113,7 @@ export function ContextMenuHost() {
             {it.submenu && <span className="context-keys">▸</span>}
           </button>
           {it.submenu && sub === i && (
-            <div className={`context-menu context-sub${(pos ?? at).x + 420 > window.innerWidth ? ' left' : ''}`} role="menu">
+            <div ref={subRef} className={`context-menu context-sub${(pos ?? at).x + 420 > window.innerWidth ? ' left' : ''}`} role="menu" style={{ top: subTop }}>
               {it.submenu.map((x, j) => (
                 <button key={j} type="button" role="menuitem" className="context-item" disabled={x.disabled} onClick={() => { closeContextMenu(); x.onSelect(); }}>
                   <span className="context-icon">{x.checked ? '✓' : x.icon}</span>
