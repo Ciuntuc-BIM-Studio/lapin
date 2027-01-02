@@ -20,6 +20,8 @@ import type { Language } from './index';
 /** The interface in Vietnamese: each English phrase as the interface shows it, and its Vietnamese. */
 
 export const VI: Record<string, string> = {
+  // The ribbon's Dimension button (in-app report #258)
+  "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Kích thước. Mũi tên bên cạnh chọn loại: Song song, Thẳng, Góc, Bán kính, Đường kính, Chiều dài cung, Tung độ, Độ dốc, Cao độ, Ghi tọa độ điểm",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).
   "Save 3D view": "Lưu khung nhìn 3D",
   "Cameras": "Camera",

@@ -9,7 +9,7 @@ import { openTempDimProperties } from '../../viewport/tempDimProps';
 import { AngleIcon, ArcLengthIcon, DiameterIcon, DimensionIcon, EllipseIcon, GridAxisIcon, LevelIcon, OrdinateIcon, RadiusIcon, SlopeIcon } from '../../icons';
 import { openPlaceCatalog } from '../../shell/placeCatalogStore';
 import type { Grip, GripStep, GripView, LapinModule, RefLine, ToolDef, Vec2 } from '../../platform/module';
-import { pulldownTool, splitTool } from '../../shell/pulldown';
+import { pressShown, pulldownTool, splitTool } from '../../shell/pulldown';
 import { alongOf, alongOfChain, axisGrips, axisRef, keepLine, outlineGrips, pt } from '../../viewport/gripKit';
 import type { NodeDto } from '../../engine/protocol';
 import { notify, select, useUi } from '../../app/store';
@@ -82,7 +82,6 @@ const draftsFields = (node: NodeDto) => DRAFTED.has(String(node.props.predefined
  * The one Dimension tool (S9): smart (the kind from what is clicked), with every kind, a string's mode and the generated
  * dimensions in its bar. It was Aligned; DIMALIGNED stays a typed command.
  */
-const dimension: ToolDef = { id: 'drafting.dimension', label: 'Dimension', icon: DimensionIcon, shortcut: 'DI', run: () => startDimension('smart') };
 /** Create similar on a text (decision 1196): the style the Text tools place in until another tool is taken. */
 let similarTextStyle: string | null = null;
 useUi.subscribe((st, prev) => { if (st.tool !== prev.tool && st.tool !== 'drafting.text' && st.tool !== 'drafting.textBox') similarTextStyle = null; });
@@ -1206,6 +1205,19 @@ const kindTool = (kind: DimKind): ToolDef => {
   const k = DIM_KINDS.find((x) => x.kind === kind)!;
   return { id: k.tool!, label: k.label, icon: KIND_ICONS[kind] ?? DimensionIcon, ...(kind === 'level' ? { shortcut: 'LL' } : {}), run: () => startDimension(kind) };
 };
+/** The short typed command of each kind, shown beside it in the Dimension button's list (the long ones work too). */
+const KIND_COMMANDS: Record<string, string> = { aligned: 'DAL', linear: 'DLI', angular: 'DAN', radial: 'DRA', diameter: 'DDI', arc: 'DAR', ordinate: 'DOR', slope: 'DSL', level: 'DLV', coordinate: 'DCO' };
+/**
+ * The ribbon's Dimension button (in-app report #258): a split button. The main part starts the tool as before (smart, or the kind
+ * picked last: the button then shows it); its arrow lists every kind with its typed command, each starting the same tool at it.
+ */
+const dimensionSmart: ToolDef = {
+  id: 'drafting.dimensionSmart', label: 'Dimension', menuLabel: 'Smart', icon: DimensionIcon, command: 'DIM',
+  tooltip: 'Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate',
+  run: () => startDimension('smart'),
+};
+const dimensionKindItems: ToolDef[] = DIM_KINDS.filter((k) => k.kind !== 'smart').map((k) => ({ ...kindTool(k.kind), command: KIND_COMMANDS[k.kind] }));
+const dimension: ToolDef = { ...dimensionSmart, id: 'drafting.dimension', menuLabel: undefined, command: undefined, shortcut: 'DI', items: [dimensionSmart, ...dimensionKindItems], split: true, run: () => pressShown(dimension) };
 /** A level mark (Datum → Level): the Dimension tool at its Level kind. */
 const levelTool = kindTool('level');
 const dimensionAliases: ToolDef[] = DIM_KINDS.filter((k) => k.tool && k.kind !== 'level').map((k) => kindTool(k.kind));

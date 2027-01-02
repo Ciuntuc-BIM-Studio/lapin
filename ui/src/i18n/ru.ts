@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // The ribbon's Dimension button (in-app report #258)
+  "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Размер. Стрелка рядом выбирает вид: Параллельный, Линейный, Угол, Радиус, Диаметр, Длина дуги, Ордината, Уклон, Уровень, Отметка координат",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).
   "Save 3D view": "Сохранить 3D-вид",
   "Cameras": "Камеры",

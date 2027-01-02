@@ -155,6 +155,10 @@ export interface ToolDef {
    * or the one picked or on last), and a small arrow beside it opens the list. Without it a pulldown's button opens the list.
    */
   split?: boolean;
+  /** In a pulldown's list: what the entry says when it is not the button's own label (the smart Dimension: Smart). */
+  menuLabel?: string;
+  /** In a pulldown's list: the typed command shown at the entry's right (Angle: DAN). */
+  command?: string;
   /** A button that stays lit while it is true (a choice among buttons: the shell's Built model); asked again with `refreshRibbon`. */
   lit?: () => boolean;
   /** A button that works only for some selections (Create similar): false greys it out; asked as the selection changes. */

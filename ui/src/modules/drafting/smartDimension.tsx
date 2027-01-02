@@ -19,7 +19,7 @@ export type RoundAs = 'radial' | 'diameter' | 'arc';
 /** The kinds, in the bar's order, with the old tool each was (its id stays an alias) and its typed command. */
 export const DIM_KINDS: readonly { kind: DimKind; label: string; tool?: string; command?: string }[] = [
   { kind: 'smart', label: 'Smart' },
-  { kind: 'aligned', label: 'Aligned', command: 'DIMALIGNED' },
+  { kind: 'aligned', label: 'Aligned', tool: 'drafting.dimAligned', command: 'DIMALIGNED' },
   { kind: 'linear', label: 'Linear', tool: 'cad.dimLinear', command: 'DIMLINEAR' },
   { kind: 'angular', label: 'Angle', tool: 'cad.dimAngular', command: 'DIMANGULAR' },
   { kind: 'radial', label: 'Radius', tool: 'cad.dimRadius', command: 'DIMRADIUS' },

@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // The ribbon's Dimension button (in-app report #258)
+  "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Cote. La flèche à côté choisit le type: Alignée, Linéaire, Angle, Rayon, Diamètre, Longueur d’arc, Ordonnée, Pente, Niveau, Cote de coordonnées",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).
   "Save 3D view": "Enregistrer la vue 3D",
   "Cameras": "Caméras",

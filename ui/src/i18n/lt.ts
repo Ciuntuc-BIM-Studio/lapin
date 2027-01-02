@@ -11,6 +11,8 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // The ribbon's Dimension button (in-app report #258)
+  "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Matmenys. Rodyklė šalia pasirenka rūšį: Lygiagretusis, Linijinis, Kampas, Spindulys, Skersmuo, Lanko ilgis, Ordinatė, Nuolydis, Lygis, Koordinačių žymė",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).
   "Save 3D view": "Išsaugoti 3D vaizdą",
   "Cameras": "Kameros",

@@ -1,6 +1,8 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // The ribbon's Dimension button (in-app report #258)
+  "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "ขนาด. ลูกศรข้างๆ ใช้เลือกชนิด: ตามแนว, เชิงเส้น, มุม, รัศมี, เส้นผ่านศูนย์กลาง, ความยาวส่วนโค้ง, พิกัดตั้ง, ความลาดเอียง, ระดับ, พิกัดจุด",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).
   "Save 3D view": "บันทึกมุมมอง 3D",
   "Cameras": "กล้อง",

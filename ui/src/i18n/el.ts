@@ -1,6 +1,8 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // The ribbon's Dimension button (in-app report #258)
+  "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Διάσταση. Το βέλος δίπλα επιλέγει το είδος: Στοιχισμένη, Γραμμική, Γωνία, Ακτίνα, Διάμετρος, Μήκος τόξου, Τεταγμένη, Κλίση, Στάθμη, Σημείο συντεταγμένων",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).
   "Save 3D view": "Αποθήκευση προβολής 3D",
   "Cameras": "Κάμερες",

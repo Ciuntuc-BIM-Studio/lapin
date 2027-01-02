@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // The ribbon's Dimension button (in-app report #258)
+  "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "尺寸标注. 旁边的箭头用于选择类型: 对齐, 线性, 角度, 半径, 直径, 弧长, 纵坐标, 坡度, 标高, 坐标标注",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).
   "Save 3D view": "保存三维视图",
   "Cameras": "相机",

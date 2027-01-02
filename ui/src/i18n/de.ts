@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // The ribbon's Dimension button (in-app report #258)
+  "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Bemaßung. Der Pfeil daneben wählt die Art: Ausgerichtet, Linear, Winkel, Radius, Durchmesser, Bogenlänge, Ordinate, Neigung, Ebene, Koordinatenkote",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).
   "Save 3D view": "3D-Ansicht speichern",
   "Cameras": "Kameras",

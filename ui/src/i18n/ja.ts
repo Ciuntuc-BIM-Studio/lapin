@@ -12,6 +12,8 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // The ribbon's Dimension button (in-app report #258)
+  "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "寸法. 隣の矢印で種類を選びます: 平行, 直線, 角度, 半径, 直径, 弧長, 縦距, 勾配, レベル, スポット座標",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).
   "Save 3D view": "3Dビューを保存",
   "Cameras": "カメラ",

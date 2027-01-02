@@ -34,8 +34,9 @@ export function pressShown(tl: ToolDef): void {
 /** A pulldown's list opened at a point of the window (by default where the pointer last went down). */
 export function openPulldown(tl: ToolDef, at = pointer): void {
   openContextMenu(at.x, at.y, (tl.items ?? []).map((t) => ({
-    label: t.label,
+    label: t.menuLabel ?? t.label,
     icon: createElement(t.icon, { size: 14, strokeWidth: 1.6 }),
+    ...(t.command ? { shortcut: t.command } : {}),
     onSelect: () => {
       usePulldownActive.setState({ [tl.id]: t.id });
       activate(t);

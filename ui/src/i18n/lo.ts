@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // The ribbon's Dimension button (in-app report #258)
+  "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "ເສັ້ນບອກຂະໜາດ. ລູກສອນຂ້າງໆເລືອກຊະນິດ: ຕາມແນວເສັ້ນ, ຕາມແກນກົງ, ມຸມ, ລັດສະໝີ, ເສັ້ນຜ່າສູນກາງ, ຄວາມຍາວເສັ້ນໂຄ້ງ, ຄ່າແກນຕັ້ງ (Ordinate), ຄວາມຄ້ອຍ, ລະດັບ, ຄ່າພິກັດຈຸດ",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).
   "Save 3D view": "ບັນທຶກມຸມມອງ 3D",
   "Cameras": "ກ້ອງ",

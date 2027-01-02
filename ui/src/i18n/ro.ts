@@ -1,6 +1,8 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // The ribbon's Dimension button (in-app report #258)
+  "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Cote. Săgeata de alături alege felul: Aliniată, Liniară, Unghi, Rază, Diametru, Lungime de arc, Ordonată, Pantă, Nivel, Cotă de coordonate",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).
   "Save 3D view": "Salvează vederea 3D",
   "Cameras": "Camere",

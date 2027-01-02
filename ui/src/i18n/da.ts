@@ -3,6 +3,8 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // The ribbon's Dimension button (in-app report #258)
+  "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Mål. Pilen ved siden af vælger slags: Justeret, Lineær, Vinkel, Radius, Diameter, Buelængde, Ordinat, Hældning, Niveau, Koordinatkote",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).
   "Save 3D view": "Gem 3D-visning",
   "Cameras": "Kameraer",

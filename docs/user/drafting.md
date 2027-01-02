@@ -394,7 +394,7 @@ A **Leader note** (Annotate → Text) is a text with an arrow: click where the a
 
 ### The Dimension tool
 
-**Annotate → Dimension** (<kbd>DI</kbd>, or type **DIM**) is one tool for every kind of dimension. It starts *smart* and takes the kind from what you click:
+**Annotate → Dimension** (<kbd>DI</kbd>, or type **DIM**) is one tool for every kind of dimension. It starts *smart* and takes the kind from what you click. The arrow beside the button opens the kinds, each with its typed command (**Angle** <kbd>DAN</kbd>, **Radius** <kbd>DRA</kbd>, **Diameter** <kbd>DDI</kbd>, **Arc length** <kbd>DAR</kbd>…): pick one and the tool starts set to it, and the button then shows it, so a click repeats it.
 
 - **Two points** make an aligned dimension (or a linear one, horizontal or vertical, when the bar's second list says **Linear**), then the click for where its line goes.
 - **A drafted line** clicked away from its ends and middle is measured end to end (a polyline's side too). Click **a second line** instead of the dimension line's place and you get **the angle** between them; the next click places its arc.
@@ -423,7 +423,7 @@ The bar under the view (the command line's) holds the rest. Its first list choos
 
 ![What the smart tool made: a line measured end to end, the angle between two lines, a circle's radius, two points](shots/dimension-smart.webp)
 
-The old buttons are gone from the ribbon but still work: a quick slot, My tools, a shortcut or the letters of Linear, Angle, Radius, Diameter, Arc length, Slope, Ordinate and Spot coordinate start the Dimension tool at that kind, and **Datum → Level** (<kbd>LL</kbd>) starts it at Level. The typed commands (**DIMALIGNED**, **DIMLINEAR**, **DIMANGULAR**, **DIMRADIUS**…) are unchanged.
+The old buttons are gone from the ribbon (their kinds are on the button's arrow) but still work: a quick slot, My tools, a shortcut or the letters of Linear, Angle, Radius, Diameter, Arc length, Slope, Ordinate and Spot coordinate start the Dimension tool at that kind, and **Datum → Level** (<kbd>LL</kbd>) starts it at Level. The typed commands (**DIMALIGNED**, **DIMLINEAR**, **DIMANGULAR**, **DIMRADIUS**…) are unchanged.
 
 **How a value reads.** A dimension's value reads from the bottom or from the right of the drawing (ISO 129-1): left to right on a level dimension, bottom to top on a vertical one, whichever way you drew it, and a slanted one never upside down. Sheets, the PDF and the DXF print it so, and the temporary dimensions read the same way.
 

@@ -17,6 +17,8 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // The ribbon's Dimension button (in-app report #258)
+  "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "מידה. החץ לידו בוחר את הסוג: מיושר, קווי, זווית, רדיוס, קוטר, אורך קשת, אורדינטה, שיפוע, מפלס, קואורדינטת נקודה",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).
   "Save 3D view": "שמור תצוגת 3D",
   "Cameras": "מצלמות",

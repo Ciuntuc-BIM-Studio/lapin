@@ -1,6 +1,8 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // The ribbon's Dimension button (in-app report #258)
+  "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Mått. Pilen bredvid väljer sort: Justerad, Linjär, Vinkel, Radie, Diameter, Båglängd, Ordinata, Lutning, Nivå, Höjdpunkt med koordinater",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).
   "Save 3D view": "Spara 3D-vy",
   "Cameras": "Kameror",

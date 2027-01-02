@@ -394,7 +394,7 @@ O **Notă cu indicator** (Adnotări → Text) e un text cu săgeată: dă clic u
 
 ### Unealta Cote
 
-**Adnotări → Cote** (<kbd>DI</kbd>, sau scrie **DIM**) e o singură unealtă pentru toate felurile de cote. Pornește *inteligentă* și ia felul cotei după ce dai clic:
+**Adnotări → Cote** (<kbd>DI</kbd>, sau scrie **DIM**) e o singură unealtă pentru toate felurile de cote. Pornește *inteligentă* și ia felul cotei după ce dai clic. Săgeata de lângă buton deschide felurile, fiecare cu comanda ei scrisă (**Unghi** <kbd>DAN</kbd>, **Rază** <kbd>DRA</kbd>, **Diametru** <kbd>DDI</kbd>, **Lungime de arc** <kbd>DAR</kbd>…): alegi unul și unealta pornește setată pe el, iar butonul îl arată apoi, așa că un clic îl repetă.
 
 - **Două puncte** fac o cotă aliniată (sau una liniară, orizontală ori verticală, când a doua listă din bară spune **Liniară**), apoi clicul pentru locul liniei ei.
 - **O linie desenată**, cu clic departe de capete și de mijloc, e cotată de la un capăt la altul (și latura unei polilinii). Dă clic pe **a doua linie** în loc de locul liniei de cotă și primești **unghiul** dintre ele; clicul următor îi pune arcul.
@@ -423,7 +423,7 @@ Bara de sub vedere (a liniei de comandă) le ține pe celelalte. Prima listă al
 
 ![Ce a făcut unealta inteligentă: o linie cotată cap la cap, unghiul dintre două linii, raza unui cerc, două puncte](shots/dimension-smart.webp)
 
-Vechile butoane au plecat de pe panglică, dar merg în continuare: un loc rapid, Uneltele mele, o scurtătură sau literele lui Liniară, Unghi, Rază, Diametru, Lungime de arc, Pantă, Ordonată și Cotă de coordonate pornesc unealta Cote la acel fel, iar **Repere → Nivel** (<kbd>LL</kbd>) o pornește la Nivel. Comenzile scrise (**DIMALIGNED**, **DIMLINEAR**, **DIMANGULAR**, **DIMRADIUS**…) rămân la fel.
+Vechile butoane au plecat de pe panglică (felurile lor sunt pe săgeata butonului), dar merg în continuare: un loc rapid, Uneltele mele, o scurtătură sau literele lui Liniară, Unghi, Rază, Diametru, Lungime de arc, Pantă, Ordonată și Cotă de coordonate pornesc unealta Cote la acel fel, iar **Repere → Nivel** (<kbd>LL</kbd>) o pornește la Nivel. Comenzile scrise (**DIMALIGNED**, **DIMLINEAR**, **DIMANGULAR**, **DIMRADIUS**…) rămân la fel.
 
 **Cum se citește o cotă.** Valoarea unei cote se citește de jos sau din dreapta desenului (ISO 129-1): de la stânga la dreapta pe o cotă orizontală, de jos în sus pe una verticală, oricum ai desenat-o, iar una înclinată niciodată cu capul în jos. Planșele, PDF-ul și DXF-ul o tipăresc la fel, iar cotele temporare se citesc la fel.
 

@@ -24,7 +24,9 @@ describe('one Dimension tool and one Tag tool (S9)', () => {
     for (const id of ['drafting.dimension', 'cad.tag', 'drafting.roomDimensions', 'drafting.exteriorDimensions', 'level', 'tagOpenings']) expect(shown.has(id), id).toBe(true);
     for (const [id] of OLD) {
       expect(findTool(id), id).not.toBeNull();
-      expect(shown.has(id), id).toBe(false);
+      // Not a button of their own: items of the Dimension button's list (in-app report #258).
+      expect(ribbonTabs().some((t) => t.groups.some((g) => [...g.tools, ...(g.small ?? [])].some((x) => x.id === id))), id).toBe(false);
+      expect(findTool('drafting.dimension')!.items!.some((x) => x.id === id), id).toBe(true);
     }
     expect(shown.has('drafting.tagParameter')).toBe(false);
     expect(findTool('drafting.tagParameter')).not.toBeNull();
@@ -45,6 +47,25 @@ describe('one Dimension tool and one Tag tool (S9)', () => {
     activate(findTool('drafting.dimension')!);
     await new Promise((r) => setTimeout(r, 0));
     expect(useSmartDim.getState().kind).toBe('smart');
+  }, 120_000);
+
+  it('the Dimension button is a split button: its arrow lists the kinds with their typed commands; picking Angle starts the tool at it', async () => {
+    const { findTool } = await import('./modules');
+    const { useSmartDim } = await import('../modules/drafting/smartDimension');
+    const { openPulldown } = await import('../shell/pulldown');
+    const { useContextMenu, closeContextMenu } = await import('../shell/ContextMenu');
+    useCad.setState({ host: { viewId: 'v', pickDraft: () => null, pickAny: () => null, shapeOf: () => null } });
+    const dim = findTool('drafting.dimension')!;
+    expect(dim.split).toBe(true);
+    openPulldown(dim, { x: 10, y: 10 });
+    const list = useContextMenu.getState().items;
+    expect(list.map((i) => i.label)).toEqual(['Smart', 'Aligned', 'Linear', 'Angle', 'Radius', 'Diameter', 'Arc length', 'Ordinate', 'Slope', 'Level', 'Spot coordinate']);
+    expect(list.find((i) => i.label === 'Angle')?.shortcut).toBe('DAN');
+    list.find((i) => i.label === 'Angle')!.onSelect!();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(useCad.getState().command).toBe('DIMENSION');
+    expect(useSmartDim.getState().kind).toBe('angular');
+    closeContextMenu();
   }, 120_000);
 
   it('Tag a parameter starts the Tag tool at the parameter source', async () => {
