@@ -20,7 +20,7 @@ public static class SurveyPoints
     /// <summary>Two points at one place (m).</summary>
     const double Same = 1e-3;
 
-    /// <summary>A surveyed point; <see cref="Line"/>: the line of codes it belongs to, whose points the surface holds as a breakline.</summary>
+    /// <summary>A surveyed point; <see cref="Line"/>: the line of codes it was shot on, which held the surface at the import (<see cref="Holding"/>: still does).</summary>
     public sealed record Row(string Name, Vec3 At, string Code, double? SigmaH, double? SigmaZ, bool Float, string? Line)
     {
         public JsonObject ToJson()
@@ -70,21 +70,45 @@ public static class SurveyPoints
     }
 
     /// <summary>
-    /// The surface's points each row stands for (none: it is off). Of two shot at one place each has its own, told by its height; one
-    /// whose height was changed since has the point there all the same.
+    /// The surface's points each row stands for (none: it is off). Of several shot at one place each has its own, told by its height;
+    /// one whose height was changed since has the point there all the same, and several raised together keep their order.
     /// </summary>
     static List<List<int>> On(List<Row> rows, IReadOnlyList<Vec3> pts)
     {
         var places = new Places(pts);
-        var o = rows.Select(r => places.Near(r.At).Where(i => Math.Abs(pts[i].Z - r.At.Z) <= Same).ToList()).ToList();
-        var taken = o.SelectMany(x => x).ToHashSet();
+        var o = rows.Select(_ => new List<int>()).ToList();
+        var taken = new HashSet<int>();
+        // At its own height: one each while there are enough; where the surface holds one for several, it is all theirs.
+        List<int> Exact(int k) => [.. places.Near(rows[k].At).Where(i => Math.Abs(pts[i].Z - rows[k].At.Z) <= Same)];
         for (var k = 0; k < rows.Count; k++)
-            if (o[k].Count == 0)
-            {
-                o[k] = [.. places.Near(rows[k].At).Where(i => !taken.Contains(i))];
-                taken.UnionWith(o[k]);
-            }
+            if (Exact(k) is { Count: > 0 } there) o[k].Add(there.Where(i => taken.Add(i)).Cast<int?>().FirstOrDefault() ?? there[0]);
+        // The others by the points left at their place.
+        var left = Enumerable.Range(0, rows.Count).Where(k => o[k].Count == 0).ToList();
+        foreach (var at in left.GroupBy(k => places.Near(rows[k].At).Where(i => !taken.Contains(i)).Order().Cast<int?>().FirstOrDefault()).Where(g => g.Key != null).ToList())
+        {
+            var mine = at.OrderBy(k => rows[k].At.Z).ToList();
+            var free = places.Near(rows[mine[0]].At).Where(i => !taken.Contains(i)).OrderBy(i => pts[i].Z).ToList();
+            if (free.Count >= mine.Count)
+                for (var n = 0; n < mine.Count; n++) { o[mine[n]].Add(free[n]); taken.Add(free[n]); }
+            else
+                foreach (var i in free)
+                {
+                    var k = mine.Where(k => o[k].Count == 0).MinBy(k => Math.Abs(rows[k].At.Z - pts[i].Z));
+                    o[k].Add(i);
+                    taken.Add(i);
+                }
+        }
         return o;
+    }
+
+    /// <summary>
+    /// The lines of codes that hold the surface now: one whose breakline was removed since no longer does, and its points are free.
+    /// </summary>
+    static HashSet<string> Holding(Entity terrain, List<Row> rows)
+    {
+        if (rows.All(r => r.Line == null)) return [];
+        var corners = new Places([.. Terrains.Breaklines(terrain).SelectMany(l => l)]);
+        return [.. rows.Where(r => r.Line != null && corners.Near(r.At).Any()).Select(r => r.Line!)];
     }
 
     /// <summary>The rows of a terrain for the table: each with its place on the map (or in the project, when it has none) and whether the surface has it.</summary>
@@ -93,6 +117,7 @@ public static class SurveyPoints
         var rows = Of(terrain);
         var pts = Terrains.Points(terrain);
         var on = On(rows, pts);
+        var holding = Holding(terrain, rows);
         var mapped = GeoRef.Georeferenced(m);
         var list = new JsonArray();
         for (var i = 0; i < rows.Count; i++)
@@ -101,6 +126,7 @@ public static class SurveyPoints
             var (e, n) = mapped ? GeoRef.ToMap(m, r.At.Xy) : (r.At.X, r.At.Y);
             var o = r.ToJson();
             o.Remove("at");
+            if (r.Line != null && !holding.Contains(r.Line)) o.Remove("line");
             o["index"] = i;
             (o["e"], o["n"], o["z"]) = (Math.Round(e, 4), Math.Round(n, 4), Math.Round(r.At.Z, 4));
             o["on"] = on[i].Count > 0;
@@ -123,11 +149,13 @@ public static class SurveyPoints
         var rows = Of(t);
         if (off.Concat(on).FirstOrDefault(i => i < 0 || i >= rows.Count, -1) is var bad && off.Concat(on).Any(i => i < 0 || i >= rows.Count)) throw new CommandException($"The survey has no point {bad}.");
         if (off.Intersect(on).Any()) throw new CommandException("A point is turned on or off, not both.");
-        if (off.Concat(on).Select(i => rows[i]).FirstOrDefault(r => r.Line != null) is { } held)
+        var holding = Holding(t, rows);
+        bool Held(int i) => rows[i].Line is { } l && holding.Contains(l);
+        if (off.Concat(on).Where(Held).Select(i => rows[i]).FirstOrDefault() is { } held)
             throw new CommandException($"Point {held.Name} is on the line {held.Line}, which holds the surface: change the line instead.");
         var byLimit = maxSigmaZ is { } lim ? Enumerable.Range(0, rows.Count).Where(i => rows[i].SigmaZ > lim).ToList() : [];
-        var kept = byLimit.Count(i => rows[i].Line != null);
-        var go = off.Concat(byLimit.Where(i => rows[i].Line == null)).Except(on).ToHashSet();
+        var kept = byLimit.Count(Held);
+        var go = off.Concat(byLimit.Where(i => !Held(i))).Except(on).ToHashSet();
         var pts = Terrains.Points(t);
         var at = On(rows, pts);
         var drop = go.SelectMany(i => at[i]).ToHashSet();

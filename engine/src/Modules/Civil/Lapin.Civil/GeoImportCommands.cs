@@ -309,9 +309,13 @@ public static class GeoImportCommands
             var split = Rw5Points(ctx.Model, job, a);
             var taken = split.Taken;
             if (taken.Count < 3) throw new CommandException($"{taken.Count} point(s) of the job are left for the surface: a terrain needs three.");
-            // The shots the precision limit leaves out are kept in the survey's table, turned off.
+            // The shots the precision limit leaves out are kept in the survey's table, turned off; one of a line with its line, and only
+            // when that line holds the surface (a top only drawn, or a line in doubt, is no ground).
             var poor = split.BySigma.Select(x => (string)x!).ToHashSet(StringComparer.Ordinal);
-            var off = split.Lines.Points.Where(p => poor.Contains(p.Name)).ToList();
+            var holding = split.Lines.Lines.Where(l => l.Surface).Select(l => l.Line.Label).ToHashSet(StringComparer.Ordinal);
+            var lineOf = split.Lines.All.SelectMany(l => l.Shots.Select(s => (s.Point, l.Label))).GroupBy(x => x.Point, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Label, StringComparer.Ordinal);
+            var ofLines = split.Lines.BySigma.ToHashSet(StringComparer.Ordinal);
+            var off = split.Lines.Points.Where(p => poor.Contains(p.Name) && (!ofLines.Contains(p.Name) || holding.Contains(lineOf[p.Name]))).ToList();
             // The surface's points first: the first of them anchors a project with no place, and they alone are checked against it.
             var (grid, crs, fromGps, all) = Rw5Where(job, [.. taken, .. split.Features, .. split.Lines.Drawn, .. off], a);
             var where = all.Take(taken.Count).ToList();
@@ -344,16 +348,17 @@ public static class GeoImportCommands
             var pts = taken.Select((p, i) => { var q = place(where[i].X, where[i].Y); return (p.Name, At: new Vec3(q.X, q.Y, p.Z)); }).Where(p => !outside.Contains(p.Name)).Select(p => p.At).ToList();
             var result = Terrain(ctx, a, pts, (string?)a["name"] is { Length: > 0 } nm ? nm : job.Name is { Length: > 0 } jn ? jn : "Terrain from GNSS");
             // The survey's table on the terrain: what went in, and what the limit left out.
-            var lineOf = split.Lines.Lines.SelectMany(l => l.Line.Shots.Select(s => (s.Point, l.Line.Label))).GroupBy(x => x.Point, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Label, StringComparer.Ordinal);
+            holding.ExceptWith(barred);
             SurveyPoints.Row RowOf(Rw5.Point p, (double X, double Y) at)
             {
                 var q = place(at.X, at.Y);
-                return new(p.Name, new Vec3(q.X, q.Y, p.Z), p.Code, p.SigmaH, p.SigmaZ, p.Float, lineOf.GetValueOrDefault(p.Name));
+                return new(p.Name, new Vec3(q.X, q.Y, p.Z), p.Code, p.SigmaH, p.SigmaZ, p.Float, lineOf.GetValueOrDefault(p.Name) is { } label && holding.Contains(label) ? label : null);
             }
             {
                 var t = ctx.Model.Get((string)result["id"]!)!;
                 var attrs = t.CloneAttrs();
-                SurveyPoints.Write(attrs, [.. SurveyPoints.Of(t), .. taken.Select((p, i) => RowOf(p, all[i])), .. off.Select((p, i) => RowOf(p, all[all.Count - off.Count + i]))]);
+                SurveyPoints.Write(attrs, [.. SurveyPoints.Of(t), .. taken.Select((p, i) => (P: p, At: all[i])).Where(x => !outside.Contains(x.P.Name)).Select(x => RowOf(x.P, x.At)),
+                    .. off.Select((p, i) => (P: p, At: all[all.Count - off.Count + i])).Where(x => !ofLines.Contains(x.P.Name) || holding.Contains(lineOf[x.P.Name])).Select(x => RowOf(x.P, x.At))]);
                 // Said on the terrain only while it is one for every point of it.
                 if ((SurveyPoints.Of(t).Count == 0 ? undulation : t.NumOrNull(SurveyPoints.Undulation) == undulation ? undulation : null) is { } u) attrs[SurveyPoints.Undulation] = u;
                 else attrs.Remove(SurveyPoints.Undulation);
