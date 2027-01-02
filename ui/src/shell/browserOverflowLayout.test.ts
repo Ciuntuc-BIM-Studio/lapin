@@ -29,4 +29,9 @@ describe('the project browser and the key plan keep to their panels', () => {
   it('scrolls a parcel\'s setbacks inside Properties\' value column instead of cutting them at the panel\'s edge', () => {
     expect(rule('.setbacks')).toMatch(/max-width: 100%; overflow-x: auto/);
   });
+  it('lets a dialog\'s foot and the shortcuts\' toolbar wrap in a long language (German ran them out of the window)', () => {
+    expect(rule('.dialog-foot')).toContain('flex-wrap: wrap');
+    expect(rule('.dialog-foot > .muted.small')).toMatch(/flex: 1 1 16em/);
+    expect(rule('.shortcuts-bar')).toContain('flex-wrap: wrap');
+  });
 });
