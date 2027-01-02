@@ -69,6 +69,9 @@ public static class SurveyPoints
         }
     }
 
+    /// <summary>At one place in plan.</summary>
+    static bool Here(Vec3 a, Vec3 b) => Math.Abs(a.X - b.X) <= Same && Math.Abs(a.Y - b.Y) <= Same;
+
     /// <summary>
     /// The surface's points each row stands for (none: it is off). Of several shot at one place each has its own, told by its height;
     /// one whose height was changed since has the point there all the same, and several raised together keep their order.
@@ -78,25 +81,29 @@ public static class SurveyPoints
         var places = new Places(pts);
         var o = rows.Select(_ => new List<int>()).ToList();
         var taken = new HashSet<int>();
-        // At its own height: one each while there are enough; where the surface holds one for several, it is all theirs.
-        List<int> Exact(int k) => [.. places.Near(rows[k].At).Where(i => Math.Abs(pts[i].Z - rows[k].At.Z) <= Same)];
+        // At its own height: every copy the surface has there, so that a point turned off is gone with all of them.
         for (var k = 0; k < rows.Count; k++)
-            if (Exact(k) is { Count: > 0 } there) o[k].Add(there.Where(i => taken.Add(i)).Cast<int?>().FirstOrDefault() ?? there[0]);
-        // The others by the points left at their place.
-        var left = Enumerable.Range(0, rows.Count).Where(k => o[k].Count == 0).ToList();
-        foreach (var at in left.GroupBy(k => places.Near(rows[k].At).Where(i => !taken.Contains(i)).Order().Cast<int?>().FirstOrDefault()).Where(g => g.Key != null).ToList())
         {
-            var mine = at.OrderBy(k => rows[k].At.Z).ToList();
-            var free = places.Near(rows[mine[0]].At).Where(i => !taken.Contains(i)).OrderBy(i => pts[i].Z).ToList();
-            if (free.Count >= mine.Count)
-                for (var n = 0; n < mine.Count; n++) { o[mine[n]].Add(free[n]); taken.Add(free[n]); }
+            o[k].AddRange(places.Near(rows[k].At).Where(i => Math.Abs(pts[i].Z - rows[k].At.Z) <= Same));
+            taken.UnionWith(o[k]);
+        }
+        // The others by what is left at their place, each height of it one shot's.
+        var left = Enumerable.Range(0, rows.Count).Where(k => o[k].Count == 0 && places.Near(rows[k].At).Any(i => !taken.Contains(i))).ToList();
+        while (left.Count > 0)
+        {
+            var mine = left.Where(k => Here(rows[k].At, rows[left[0]].At)).OrderBy(k => rows[k].At.Z).ToList();
+            left = [.. left.Except(mine)];
+            var heights = new List<List<int>>();
+            foreach (var i in mine.SelectMany(k => places.Near(rows[k].At)).Where(i => !taken.Contains(i)).Distinct().OrderBy(i => pts[i].Z))
+                if (heights.Count > 0 && Math.Abs(pts[heights[^1][0]].Z - pts[i].Z) <= Same) heights[^1].Add(i); else heights.Add([i]);
+            // Never one out of the row's own reach, whatever the order says.
+            List<int> Of(int k, List<int> h) => [.. h.Where(i => Here(pts[i], rows[k].At))];
+            void Give(int k, List<int> h) { o[k].AddRange(Of(k, h)); taken.UnionWith(o[k]); }
+            if (heights.Count >= mine.Count && mine.Select((k, n) => Of(k, heights[n]).Count > 0).All(x => x))
+                for (var n = 0; n < mine.Count; n++) Give(mine[n], heights[n]);
             else
-                foreach (var i in free)
-                {
-                    var k = mine.Where(k => o[k].Count == 0).MinBy(k => Math.Abs(rows[k].At.Z - pts[i].Z));
-                    o[k].Add(i);
-                    taken.Add(i);
-                }
+                foreach (var (k, h) in mine.SelectMany(k => heights.Where(h => Of(k, h).Count > 0).Select(h => (k, h))).OrderBy(x => Math.Abs(rows[x.k].At.Z - pts[x.h[0]].Z)))
+                    if (o[k].Count == 0 && h.All(i => !taken.Contains(i))) Give(k, h);
         }
         return o;
     }
@@ -154,10 +161,11 @@ public static class SurveyPoints
         if (off.Concat(on).Where(Held).Select(i => rows[i]).FirstOrDefault() is { } held)
             throw new CommandException($"Point {held.Name} is on the line {held.Line}, which holds the surface: change the line instead.");
         var byLimit = maxSigmaZ is { } lim ? Enumerable.Range(0, rows.Count).Where(i => rows[i].SigmaZ > lim).ToList() : [];
-        var kept = byLimit.Count(Held);
         var go = off.Concat(byLimit.Where(i => !Held(i))).Except(on).ToHashSet();
         var pts = Terrains.Points(t);
         var at = On(rows, pts);
+        // Those past the limit that stay in the surface with their line; one that is out of it already is not left in.
+        var kept = byLimit.Count(i => Held(i) && at[i].Count > 0);
         var drop = go.SelectMany(i => at[i]).ToHashSet();
         var back = on.Distinct().Where(i => at[i].Count == 0).ToList();
         var next = pts.Where((_, i) => !drop.Contains(i)).Concat(back.Select(i => rows[i].At)).ToList();
@@ -172,12 +180,14 @@ public static class SurveyPoints
         return new JsonObject { ["off"] = go.Count(i => at[i].Count > 0), ["on"] = back.Count, ["held"] = kept, ["points"] = next.Count };
     }
 
-    static List<int> Indices(JsonNode? n, string what) => n switch
+    static List<int> Indices(JsonNode? n) => n switch
     {
         null => [],
-        JsonArray a => [.. a.Select(x => Json.Number(x) is { } v && v == Math.Floor(v) ? (int)v : throw new CommandException($"The points to turn {what} are their numbers in the table."))],
-        _ => throw new CommandException($"The points to turn {what} are a list of their numbers in the table."),
+        JsonArray a => [.. a.Select(x => Json.Number(x) is { } v && v == Math.Floor(v) ? (int)v : throw new CommandException(NotNumbers))],
+        _ => throw new CommandException(NotNumbers),
     };
+
+    const string NotNumbers = "The points to turn off or on are a list of their numbers in the table.";
 
     public static void Register(IModuleRegistry r)
     {
@@ -190,7 +200,7 @@ public static class SurveyPoints
             var t = Terrains.Require(ctx.Model, (string?)a["id"]);
             var limit = a["maxSigmaZ"] is null ? (double?)null
                 : Json.Number(a["maxSigmaZ"]) is { } ms && ms > 0 ? ms : throw new CommandException("The precision limit (maxSigmaZ) is a length above 0 m.");
-            return Set(ctx, t, Indices(a["off"], "off"), Indices(a["on"], "on"), limit);
+            return Set(ctx, t, Indices(a["off"]), Indices(a["on"]), limit);
         });
     }
 }
