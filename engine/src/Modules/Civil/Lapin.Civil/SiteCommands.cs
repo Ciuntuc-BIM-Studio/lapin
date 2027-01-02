@@ -394,9 +394,9 @@ public static class SiteCommands
             }
             // Every one's survey, its heights read from the merged datum as the points' are; the undulation said only when it is one.
             // A point of two of them once: the halves of a terrain split each keep all its points, and its table with them. On a line in either, it is on it here.
-            SurveyPoints.Write(attrs, [.. list.SelectMany(tr => SurveyPoints.Of(tr).Select(w => w with { At = w.At with { Z = w.At.Z - tr.Num("datum") + datum } }))
+            SurveyPoints.Write(attrs, [.. list.SelectMany(tr => SurveyPoints.Of(tr).Select(w => w with { At = w.At with { Z = w.At.Z - tr.Num("datum") + datum }, Now = w.Now - tr.Num("datum") + datum }))
                 .GroupBy(w => (w.Name, Key(w.At), Math.Round(w.At.Z * 1e3))).Select(g => g.First() with { Line = g.Select(w => w.Line).FirstOrDefault(l => l != null) })]);
-            if (list.Where(tr => tr.Attrs[SurveyPoints.Key] != null).Select(tr => tr.NumOrNull(SurveyPoints.Undulation)).Distinct().ToList() is not [{ } one]) attrs.Remove(SurveyPoints.Undulation);
+            if (list.Select(tr => tr.NumOrNull(SurveyPoints.Undulation)).Distinct().ToList() is not [{ } one]) attrs.Remove(SurveyPoints.Undulation);
             else attrs[SurveyPoints.Undulation] = one;
             // A snapshot on any of them: the merged one's existing surface is every one's, side by side.
             if (list.Any(tr => tr.Attrs["existingPoints"] is JsonArray { Count: >= 3 })) attrs["existingPoints"] = Terrains.PointsJson(existing);
