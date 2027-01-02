@@ -21503,6 +21503,24 @@ export const RU: Record<string, string> = {
   "Only a part document is set up so.": "Так настраивается только документ детали.",
   "A plane of a part needs a name.": "Плоскости детали нужно имя.",
   "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Каждая плоскость детали — это {name, plane: xy | xz | yz, offset}.",
+  // The Parts editor window, stage P3: Family Types and Flex.
+  "Family Types": "Типы семейств",
+  "Family Types…": "Типы семейств…",
+  "Family Types: the part's sizes side by side, the test values, Flex all sizes": "Типы семейств: размеры детали рядом, проверочные значения, Flex всех размеров",
+  "Duplicate the size": "Дублировать размер",
+  "The engine could not flex the part.": "Движок не смог изменить деталь (Flex).",
+  "The values the part is shown with in this window (Flex): a size, and values of its own": "Значения, с которыми деталь показана в этом окне (Flex): размер и собственные значения",
+  "Test with the size": "Проверить с размером",
+  "A type parameter: one value for every size": "Параметр типа: одно значение для каждого размера",
+  "The part has no parameters yet: add them in Parameters.": "У детали пока нет параметров: добавьте их в Параметрах.",
+  "The part does not build with the test values:": "Деталь не строится с проверочными значениями:",
+  "Every size builds.": "Каждый размер строится.",
+  "Add size": "Добавить размер",
+  "Put the test values back to the part's defaults": "Вернуть проверочные значения к значениям детали по умолчанию",
+  "Build the part with every size, and tell which do not build and why (nothing is changed)": "Построить деталь с каждым размером и сказать, какие не строятся и почему (ничего не меняется)",
+  "Flex all sizes": "Flex всех размеров",
+  "It makes no body with these values.": "С этими значениями тело не получается.",
+  "Does not build": "Не строится",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -22335,4 +22353,6 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is used by „(.+)”: delete it first, or choose a part to take its place\.$/, (m) => `«${m[1]}» используется в «${m[2]}»: сначала удалите её или выберите деталь, которая займёт её место.`],
   [/^(\d+) objects? (?:is|are) of „(.+)”: delete them first, or choose a part to take its place\.$/, (m) => `Объектов из «${m[2]}»: ${m[1]}. Сначала удалите их или выберите деталь, которая займёт её место.`],
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `«${m[1]}» — тип другой роли: его устройства получают тип своей роли.`],
+  [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `С этими значениями плоскость «${m[1]}» встречает «${m[2]}» (обе на ${m[3]} м).`],
+  [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `С этими значениями плоскость «${m[1]}» пересекает «${m[2]}»: «${m[3]}» на ${m[4]} м, «${m[5]}» на ${m[6]} м.`],
 ];

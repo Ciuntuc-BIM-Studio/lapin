@@ -21525,6 +21525,24 @@ export const TH: Record<string, string> = {
   "Only a part document is set up so.": "มีเพียงเอกสารชิ้นส่วนเท่านั้นที่ตั้งค่าแบบนี้.",
   "A plane of a part needs a name.": "ระนาบของชิ้นส่วนต้องมีชื่อ.",
   "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "แต่ละระนาบของชิ้นส่วนคือ {name, plane: xy | xz | yz, offset}.",
+  // The Parts editor window, stage P3: Family Types and Flex.
+  "Family Types": "ชนิดแฟมิลี",
+  "Family Types…": "ชนิดแฟมิลี…",
+  "Family Types: the part's sizes side by side, the test values, Flex all sizes": "ชนิดแฟมิลี: ขนาดของชิ้นส่วนเรียงข้างกัน ค่าทดสอบ Flex ทุกขนาด",
+  "Duplicate the size": "ทำสำเนาขนาด",
+  "The engine could not flex the part.": "เอนจินไม่สามารถ Flex ชิ้นส่วนได้.",
+  "The values the part is shown with in this window (Flex): a size, and values of its own": "ค่าที่ใช้แสดงชิ้นส่วนในหน้าต่างนี้ (Flex): ขนาดและค่าของตัวเอง",
+  "Test with the size": "ทดสอบด้วยขนาด",
+  "A type parameter: one value for every size": "พารามิเตอร์ชนิด: ค่าเดียวสำหรับทุกขนาด",
+  "The part has no parameters yet: add them in Parameters.": "ชิ้นส่วนยังไม่มีพารามิเตอร์: เพิ่มได้ในพารามิเตอร์.",
+  "The part does not build with the test values:": "ชิ้นส่วนสร้างไม่ได้ด้วยค่าทดสอบ:",
+  "Every size builds.": "ทุกขนาดสร้างได้.",
+  "Add size": "เพิ่มขนาด",
+  "Put the test values back to the part's defaults": "คืนค่าทดสอบเป็นค่าเริ่มต้นของชิ้นส่วน",
+  "Build the part with every size, and tell which do not build and why (nothing is changed)": "สร้างชิ้นส่วนด้วยทุกขนาด และบอกว่าขนาดใดสร้างไม่ได้และเพราะอะไร (ไม่มีอะไรเปลี่ยน)",
+  "Flex all sizes": "Flex ทุกขนาด",
+  "It makes no body with these values.": "ด้วยค่าเหล่านี้ไม่เกิดตัวเนื้อ.",
+  "Does not build": "สร้างไม่ได้",
 };
 
 /** Phrases with a number or a name in them. */
@@ -22352,4 +22370,6 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” is used by „(.+)”: delete it first, or choose a part to take its place\.$/, (m) => `„${m[1]}” ถูกใช้โดย „${m[2]}”: ลบก่อน หรือเลือกชิ้นส่วนย่อยมาแทนที่.`],
   [/^(\d+) objects? (?:is|are) of „(.+)”: delete them first, or choose a part to take its place\.$/, (m) => `วัตถุ ${m[1]} ชิ้นเป็นของ „${m[2]}”: ลบก่อน หรือเลือกชิ้นส่วนย่อยมาแทนที่.`],
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `„${m[1]}” เป็นชนิดของบทบาทอื่น: อุปกรณ์ของมันจะใช้ชนิดของบทบาทตัวเอง.`],
+  [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `ด้วยค่าเหล่านี้ ระนาบ „${m[1]}” พบกับ „${m[2]}” (ทั้งคู่ที่ ${m[3]} ม.)`],
+  [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `ด้วยค่าเหล่านี้ ระนาบ „${m[1]}” ตัดผ่าน „${m[2]}”: „${m[3]}” ที่ ${m[4]} ม., „${m[5]}” ที่ ${m[6]} ม.`],
 ];

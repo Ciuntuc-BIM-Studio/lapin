@@ -21493,6 +21493,24 @@ export const LT: Record<string, string> = {
   "Only a part document is set up so.": "Taip nustatytas tik detalės dokumentas.",
   "A plane of a part needs a name.": "Detalės plokštumai reikia pavadinimo.",
   "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Kiekviena detalės plokštuma yra {name, plane: xy | xz | yz, offset}.",
+  // The Parts editor window, stage P3: Family Types and Flex.
+  "Family Types": "Šeimų tipai",
+  "Family Types…": "Šeimų tipai…",
+  "Family Types: the part's sizes side by side, the test values, Flex all sizes": "Šeimų tipai: detalės dydžiai greta, bandymo reikšmės, Flex visiems dydžiams",
+  "Duplicate the size": "Dubliuoti dydį",
+  "The engine could not flex the part.": "Variklis nepajėgė deformuoti detalės.",
+  "The values the part is shown with in this window (Flex): a size, and values of its own": "Reikšmės, su kuriomis detalė rodoma šiame lange (Flex): dydis ir savos reikšmės",
+  "Test with the size": "Išbandyti su dydžiu",
+  "A type parameter: one value for every size": "Tipo parametras: viena reikšmė kiekvienam dydžiui",
+  "The part has no parameters yet: add them in Parameters.": "Detalė dar neturi parametrų: pridėkite juos skiltyje Parametrai.",
+  "The part does not build with the test values:": "Detalė nesukuriama su bandymo reikšmėmis:",
+  "Every size builds.": "Kiekvienas dydis sukuriamas.",
+  "Add size": "Pridėti dydį",
+  "Put the test values back to the part's defaults": "Grąžinti bandymo reikšmes į detalės numatytąsias reikšmes",
+  "Build the part with every size, and tell which do not build and why (nothing is changed)": "Sukurti detalę su kiekvienu dydžiu ir pasakyti, kurie nesukuriami ir kodėl (niekas nekeičiama)",
+  "Flex all sizes": "Flex visiems dydžiams",
+  "It makes no body with these values.": "Su šiomis reikšmėmis kūnas nesukuriamas.",
+  "Does not build": "Nesukuriama",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
@@ -22268,4 +22286,6 @@ export const LT_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is used by „(.+)”: delete it first, or choose a part to take its place\.$/, (m) => `„${m[1]}” naudoja „${m[2]}”: pirmiausia ją ištrinkite arba pasirinkite detalę, kuri užimtų jos vietą.`],
   [/^(\d+) objects? (?:is|are) of „(.+)”: delete them first, or choose a part to take its place\.$/, (m) => `Objektų iš „${m[2]}”: ${m[1]}. Pirmiausia juos ištrinkite arba pasirinkite detalę, kuri užimtų jos vietą.`],
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `„${m[1]}” yra kitos paskirties tipas: jo įrenginiai gauna savo paskirties tipą.`],
+  [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `Su šiomis reikšmėmis plokštuma „${m[1]}” susitinka su „${m[2]}” (abi ties ${m[3]} m).`],
+  [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `Su šiomis reikšmėmis plokštuma „${m[1]}” kerta „${m[2]}”: „${m[3]}” ties ${m[4]} m, „${m[5]}” ties ${m[6]} m.`],
 ];

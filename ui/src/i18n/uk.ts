@@ -21503,6 +21503,24 @@ export const UK: Record<string, string> = {
   "Only a part document is set up so.": "Так налаштовується лише документ деталі.",
   "A plane of a part needs a name.": "Площині деталі потрібне ім'я.",
   "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Кожна площина деталі — це {name, plane: xy | xz | yz, offset}.",
+  // The Parts editor window, stage P3: Family Types and Flex.
+  "Family Types": "Типи сімейств",
+  "Family Types…": "Типи сімейств…",
+  "Family Types: the part's sizes side by side, the test values, Flex all sizes": "Типи сімейств: розміри деталі поруч, перевірочні значення, Flex усіх розмірів",
+  "Duplicate the size": "Дублювати розмір",
+  "The engine could not flex the part.": "Рушій не зміг змінити деталь (Flex).",
+  "The values the part is shown with in this window (Flex): a size, and values of its own": "Значення, з якими деталь показано в цьому вікні (Flex): розмір і власні значення",
+  "Test with the size": "Перевірити з розміром",
+  "A type parameter: one value for every size": "Параметр типу: одне значення для кожного розміру",
+  "The part has no parameters yet: add them in Parameters.": "Деталь ще не має параметрів: додайте їх у Параметрах.",
+  "The part does not build with the test values:": "Деталь не будується з перевірочними значеннями:",
+  "Every size builds.": "Кожен розмір будується.",
+  "Add size": "Додати розмір",
+  "Put the test values back to the part's defaults": "Повернути перевірочні значення до значень деталі за замовчуванням",
+  "Build the part with every size, and tell which do not build and why (nothing is changed)": "Побудувати деталь з кожним розміром і сказати, які не будуються і чому (нічого не змінюється)",
+  "Flex all sizes": "Flex усіх розмірів",
+  "It makes no body with these values.": "З цими значеннями тіло не утворюється.",
+  "Does not build": "Не будується",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -22337,4 +22355,6 @@ export const UK_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is used by „(.+)”: delete it first, or choose a part to take its place\.$/, (m) => `«${m[1]}» використовується в «${m[2]}»: спершу видаліть її або виберіть деталь, яка посяде її місце.`],
   [/^(\d+) objects? (?:is|are) of „(.+)”: delete them first, or choose a part to take its place\.$/, (m) => `Об'єктів із «${m[2]}»: ${m[1]}. Спершу видаліть їх або виберіть деталь, яка посяде її місце.`],
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `«${m[1]}» — тип іншої ролі: його пристрої отримують тип своєї ролі.`],
+  [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `З цими значеннями площина «${m[1]}» зустрічає «${m[2]}» (обидві на ${m[3]} м).`],
+  [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `З цими значеннями площина «${m[1]}» перетинає «${m[2]}»: «${m[3]}» на ${m[4]} м, «${m[5]}» на ${m[6]} м.`],
 ];

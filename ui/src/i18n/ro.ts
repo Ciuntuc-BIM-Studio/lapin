@@ -15302,6 +15302,24 @@ export const RO: Record<string, string> = {
   "Only a part document is set up so.": "Doar un document de piesă este configurat astfel.",
   "A plane of a part needs a name.": "Un plan al unei piese are nevoie de un nume.",
   "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Fiecare plan al unei piese este {name, plane: xy | xz | yz, offset}.",
+  // The Parts editor window, stage P3: Family Types and Flex.
+  "Family Types": "Tipuri de familie",
+  "Family Types…": "Tipuri de familie…",
+  "Family Types: the part's sizes side by side, the test values, Flex all sizes": "Tipuri de familie: mărimile piesei una lângă alta, valorile de probă, Flex pe toate mărimile",
+  "Duplicate the size": "Duplică mărimea",
+  "The engine could not flex the part.": "Motorul nu a putut flexa piesa.",
+  "The values the part is shown with in this window (Flex): a size, and values of its own": "Valorile cu care piesa este afișată în această fereastră (Flex): o mărime și valori proprii",
+  "Test with the size": "Probează cu mărimea",
+  "A type parameter: one value for every size": "Un parametru de tip: o singură valoare pentru fiecare mărime",
+  "The part has no parameters yet: add them in Parameters.": "Piesa nu are încă parametri: adaugă-i în Parametri.",
+  "The part does not build with the test values:": "Piesa nu se construiește cu valorile de probă:",
+  "Every size builds.": "Fiecare mărime se construiește.",
+  "Add size": "Adaugă mărime",
+  "Put the test values back to the part's defaults": "Pune valorile de probă înapoi la valorile implicite ale piesei",
+  "Build the part with every size, and tell which do not build and why (nothing is changed)": "Construiește piesa cu fiecare mărime și spune care nu se construiesc și de ce (nimic nu se schimbă)",
+  "Flex all sizes": "Flex pe toate mărimile",
+  "It makes no body with these values.": "Nu produce niciun corp cu aceste valori.",
+  "Does not build": "Nu se construiește",
 };
 
 /** Phrases with a number or a name in them. */
@@ -16130,4 +16148,6 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” is used by „(.+)”: delete it first, or choose a part to take its place\.$/, (m) => `„${m[1]}” este folosită de „${m[2]}”: șterge-o mai întâi sau alege o piesă care să o înlocuiască.`],
   [/^(\d+) objects? (?:is|are) of „(.+)”: delete them first, or choose a part to take its place\.$/, (m) => `${m[1]} obiecte sunt din „${m[2]}”: șterge-le mai întâi sau alege o piesă care să o înlocuiască.`],
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `„${m[1]}” este un tip cu alt rol: aparatele lui primesc un tip cu rolul lor.`],
+  [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `Cu aceste valori planul „${m[1]}” întâlnește „${m[2]}” (ambele la ${m[3]} m).`],
+  [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `Cu aceste valori planul „${m[1]}” intersectează „${m[2]}”: „${m[3]}” la ${m[4]} m, „${m[5]}” la ${m[6]} m.`],
 ];

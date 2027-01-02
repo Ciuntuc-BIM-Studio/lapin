@@ -3545,6 +3545,28 @@ polygon.part-plane { fill: var(--accent); fill-opacity: 0.14; stroke: var(--acce
 .part-param-error { margin: 2px 0; color: var(--err); font-size: 12px; white-space: pre-wrap; }
 .part-param-add { gap: 6px; }
 .part-flex { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--rule); padding-top: 6px; }
+/* Family Types in the Parts editor window (stage P3): sizes as columns, the test values, Flex all sizes. */
+.dialog.family-types { width: min(1100px, 94vw); max-height: 86vh; display: flex; flex-direction: column; }
+.dialog.family-types .dialog-body { overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.family-table-wrap { overflow-x: auto; }
+.family-table { border-collapse: collapse; font-size: 12px; min-width: 100%; }
+.family-table th { text-align: start; font-weight: 500; padding: 3px 8px 3px 0; white-space: nowrap; vertical-align: bottom; border-bottom: 1px solid var(--rule); }
+.family-table td { padding: 2px 8px 2px 0; vertical-align: middle; white-space: nowrap; }
+.family-table tr.derived td:first-child { font-style: italic; }
+.family-table .family-test-head { background: var(--wash); padding-inline: 6px; }
+.family-table tbody td:nth-child(3) { background: var(--wash); padding-inline: 6px; }
+.family-table .family-test-head select { display: block; margin-top: 2px; }
+.family-table .family-size-name { font-weight: 600; cursor: text; }
+.family-table .family-size-tools { display: inline-flex; gap: 1px; margin-inline-start: 4px; opacity: 0.6; }
+.family-table th:hover .family-size-tools { opacity: 1; }
+.family-table .family-cell.inherited, .family-table .family-cell.inherited input::placeholder { color: var(--ink-muted); }
+.family-table .family-cell.bad, .family-table .family-cell.bad input { color: var(--err); }
+.family-table .badge.small { font-size: 10px; padding: 0 5px; margin-inline-start: 4px; border: 1px solid var(--rule-strong); border-radius: 8px; color: var(--ink-muted); }
+.family-status { font-size: 10px; font-weight: 600; padding: 0 5px; border-radius: 8px; border: 1px solid currentColor; }
+.family-status.ok { color: var(--ok, #2e7d32); }
+.family-status.bad { color: var(--err); }
+.family-report { border-top: 1px solid var(--rule); padding-top: 6px; }
+.family-report ul { margin: 0; padding-inline-start: 18px; color: var(--err); }
 path.part-flex-ghost { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 5 3; stroke-linecap: round; }
 .fields .badge.small { font-size: 10px; padding: 0 5px; border: 1px solid var(--rule-strong); border-radius: 8px; color: var(--ink-muted); }
 .graphs-empty .graphs-example-list { left: 50%; transform: translateX(-50%); text-align: start; }

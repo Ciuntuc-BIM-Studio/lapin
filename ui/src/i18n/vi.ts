@@ -21547,6 +21547,24 @@ export const VI: Record<string, string> = {
   "Only a part document is set up so.": "Chỉ tài liệu bộ phận mới được thiết lập như vậy.",
   "A plane of a part needs a name.": "Mặt phẳng của bộ phận cần có tên.",
   "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Mỗi mặt phẳng của bộ phận là {name, plane: xy | xz | yz, offset}.",
+  // The Parts editor window, stage P3: Family Types and Flex.
+  "Family Types": "Kiểu họ",
+  "Family Types…": "Kiểu họ…",
+  "Family Types: the part's sizes side by side, the test values, Flex all sizes": "Kiểu họ: các kích thước của chi tiết cạnh nhau, các giá trị thử, Flex mọi kích thước",
+  "Duplicate the size": "Nhân đôi kích thước",
+  "The engine could not flex the part.": "Công cụ không thể Flex chi tiết.",
+  "The values the part is shown with in this window (Flex): a size, and values of its own": "Các giá trị dùng để hiển thị chi tiết trong cửa sổ này (Flex): một kích thước và các giá trị riêng",
+  "Test with the size": "Thử với kích thước",
+  "A type parameter: one value for every size": "Tham số kiểu: một giá trị cho mọi kích thước",
+  "The part has no parameters yet: add them in Parameters.": "Chi tiết chưa có tham số: hãy thêm trong Tham số.",
+  "The part does not build with the test values:": "Chi tiết không dựng được với các giá trị thử:",
+  "Every size builds.": "Mọi kích thước đều dựng được.",
+  "Add size": "Thêm kích thước",
+  "Put the test values back to the part's defaults": "Đặt các giá trị thử về giá trị mặc định của chi tiết",
+  "Build the part with every size, and tell which do not build and why (nothing is changed)": "Dựng chi tiết với từng kích thước và cho biết kích thước nào không dựng được và vì sao (không thay đổi gì)",
+  "Flex all sizes": "Flex mọi kích thước",
+  "It makes no body with these values.": "Với các giá trị này không tạo ra khối nào.",
+  "Does not build": "Không dựng được",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;
@@ -22378,4 +22396,6 @@ export const VI_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is used by „(.+)”: delete it first, or choose a part to take its place\.$/, (m) => `„${m[1]}” được dùng bởi „${m[2]}”: hãy xóa nó trước, hoặc chọn một bộ phận để thế chỗ.`],
   [/^(\d+) objects? (?:is|are) of „(.+)”: delete them first, or choose a part to take its place\.$/, (m) => `${m[1]} đối tượng thuộc „${m[2]}”: hãy xóa chúng trước, hoặc chọn một bộ phận để thế chỗ.`],
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `„${m[1]}” là loại của một vai trò khác: các thiết bị của nó nhận một loại thuộc vai trò của chính chúng.`],
+  [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `Với các giá trị này, mặt phẳng „${m[1]}” gặp „${m[2]}” (cả hai tại ${m[3]} m).`],
+  [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `Với các giá trị này, mặt phẳng „${m[1]}” cắt „${m[2]}”: „${m[3]}” tại ${m[4]} m, „${m[5]}” tại ${m[6]} m.`],
 ];

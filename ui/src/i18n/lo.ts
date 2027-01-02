@@ -15402,6 +15402,24 @@ export const LO: Record<string, string> = {
   "Only a part document is set up so.": "ມີພຽງເອກະສານຊິ້ນສ່ວນເທົ່ານັ້ນທີ່ຕັ້ງແບບນີ້.",
   "A plane of a part needs a name.": "ລະນາບຂອງຊິ້ນສ່ວນຕ້ອງມີຊື່.",
   "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "ແຕ່ລະລະນາບຂອງຊິ້ນສ່ວນແມ່ນ {name, plane: xy | xz | yz, offset}.",
+  // The Parts editor window, stage P3: Family Types and Flex.
+  "Family Types": "ປະເພດຄອບຄົວ",
+  "Family Types…": "ປະເພດຄອບຄົວ…",
+  "Family Types: the part's sizes side by side, the test values, Flex all sizes": "ປະເພດຄອບຄົວ: ຂະໜາດຂອງຊິ້ນສ່ວນຢູ່ຄຽງກັນ, ຄ່າທົດສອບ, Flex ທຸກຂະໜາດ",
+  "Duplicate the size": "ສຳເນົາຂະໜາດ",
+  "The engine could not flex the part.": "ເອັນຈິນບໍ່ສາມາດ Flex ຊິ້ນສ່ວນໄດ້.",
+  "The values the part is shown with in this window (Flex): a size, and values of its own": "ຄ່າທີ່ໃຊ້ສະແດງຊິ້ນສ່ວນໃນໜ້າຕ່າງນີ້ (Flex): ຂະໜາດ ແລະ ຄ່າຂອງມັນເອງ",
+  "Test with the size": "ທົດສອບດ້ວຍຂະໜາດ",
+  "A type parameter: one value for every size": "ພາຣາມິເຕີປະເພດ: ຄ່າດຽວສຳລັບທຸກຂະໜາດ",
+  "The part has no parameters yet: add them in Parameters.": "ຊິ້ນສ່ວນຍັງບໍ່ມີພາຣາມິເຕີ: ເພີ່ມໄດ້ໃນພາຣາມິເຕີ.",
+  "The part does not build with the test values:": "ຊິ້ນສ່ວນສ້າງບໍ່ໄດ້ດ້ວຍຄ່າທົດສອບ:",
+  "Every size builds.": "ທຸກຂະໜາດສ້າງໄດ້.",
+  "Add size": "ເພີ່ມຂະໜາດ",
+  "Put the test values back to the part's defaults": "ຄືນຄ່າທົດສອບເປັນຄ່າເລີ່ມຕົ້ນຂອງຊິ້ນສ່ວນ",
+  "Build the part with every size, and tell which do not build and why (nothing is changed)": "ສ້າງຊິ້ນສ່ວນດ້ວຍທຸກຂະໜາດ ແລະ ບອກວ່າຂະໜາດໃດສ້າງບໍ່ໄດ້ ແລະ ເປັນຫຍັງ (ບໍ່ມີຫຍັງປ່ຽນ)",
+  "Flex all sizes": "Flex ທຸກຂະໜາດ",
+  "It makes no body with these values.": "ດ້ວຍຄ່າເຫຼົ່ານີ້ບໍ່ເກີດເປັນຮູບຮ່າງ.",
+  "Does not build": "ສ້າງບໍ່ໄດ້",
 };
 
 /** Phrases with a number or a name in them. */
@@ -16230,4 +16248,6 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is used by „(.+)”: delete it first, or choose a part to take its place\.$/, (m) => `„${m[1]}” ຖືກໃຊ້ໂດຍ „${m[2]}”: ລຶບມັນກ່ອນ ຫຼື ເລືອກຊິ້ນສ່ວນມາແທນທີ່.`],
   [/^(\d+) objects? (?:is|are) of „(.+)”: delete them first, or choose a part to take its place\.$/, (m) => `ວັດຖຸ ${m[1]} ອັນເປັນຂອງ „${m[2]}”: ລຶບພວກມັນກ່ອນ ຫຼື ເລືອກຊິ້ນສ່ວນມາແທນທີ່.`],
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `„${m[1]}” ເປັນປະເພດຂອງໜ້າທີ່ອື່ນ: ອຸປະກອນຂອງມັນຈະໃຊ້ປະເພດຂອງໜ້າທີ່ຂອງຕົນເອງ.`],
+  [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `ດ້ວຍຄ່າເຫຼົ່ານີ້ ຣະນາບ „${m[1]}” ພົບກັບ „${m[2]}” (ທັງສອງທີ່ ${m[3]} m).`],
+  [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `ດ້ວຍຄ່າເຫຼົ່ານີ້ ຣະນາບ „${m[1]}” ຕັດ „${m[2]}”: „${m[3]}” ທີ່ ${m[4]} m, „${m[5]}” ທີ່ ${m[6]} m.`],
 ];

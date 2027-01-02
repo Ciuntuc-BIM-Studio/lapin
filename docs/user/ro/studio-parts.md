@@ -173,6 +173,20 @@ La **Planuri de referință** în navigator, **+ Plan** adaugă unul, paralel cu
 
 O schiță nouă (**+ Schiță**) poate fi pusă pe unul dintre aceste planuri în loc de un plan al originii: e desenată pe plan și se mută odată cu el. Planurile unei piese merg cu ea în proiect și în fișierul ei `.lapinpart`; o piesă făcută înainte nu are niciunul și rămâne cum era.
 
+#### Tipuri de familie și Flex
+
+**Tipuri de familie…** din bara ferestrei deschide mărimile piesei una lângă alta, ca dialogul Family Types din Revit: un rând pentru fiecare parametru, o coloană pentru **Valori implicite** ale piesei și câte una pentru fiecare mărime. Celula unei mărimi ține valoarea pe care o dă ea; una goală ia valoarea implicită, arătată estompat. Rândul unei formule arată formula și, în fiecare coloană, valoarea la care ajunge pentru acea mărime: se citește, nu se scrie. Un parametru de tip (o singură valoare pentru toată piesa) se dă doar în coloana valorilor implicite. În capul unei mărimi, creionul o redenumește (sau un dublu clic pe nume), butonul de copiere o duplică (**Large 2**, cu aceleași valori), coșul o șterge; **Adaugă mărime** adaugă una goală. Fiecare schimbare e un pas de anulare al piesei, anulat cu Ctrl+Z în fereastră.
+
+![Tipuri de familie: mărimile piesei pe coloane, coloana Test în stânga, rândul unei formule calculat pentru fiecare mărime](shots/parts-window-types.webp)
+
+Coloana **Test** este **Flex** în fereastră: valorile cu care piesa e arătată acolo. Lista ei alege mărimea pe care o ia (sau valorile implicite), iar celulele ei primesc valori proprii; piesa se reconstruiește imediat în toate vederile. O valoare care nu dă o piesă e refuzată și spusă sub tabel, cu motivul motorului: o valoare în afara minimului sau maximului unui parametru, un corp care nu se mai construiește sau un plan de referință etichetat împins peste altul (*Cu aceste valori planul „Right” trece de „Left”…*). **Resetează** pune valorile de probă înapoi la valorile implicite ale piesei. Valorile de probă rămân în fereastră: nu sunt piesa, iar Încarcă în proiect nu le ia.
+
+**Flex pe toate mărimile** construiește piesa o dată cu fiecare mărime, pe o copie, și marchează fiecare coloană **OK** sau **Nu se construiește**, listând-o pe fiecare care eșuează cu motivul ei; nimic nu se schimbă. O modificare a piesei care ar strica o mărime sau o piesă plasată e refuzată ca înainte, numind-o; o mărime care deja nu se construia (cum poate aduce un fișier) nu mai oprește celelalte modificări, așa că mărimile listate de Flex pe toate mărimile pot fi îndreptate pe rând.
+
+![Flex pe toate mărimile: fiecare mărime marcată OK sau Nu se construiește, cea care eșuează listată cu motivul ei](shots/parts-window-flex-all.webp)
+
+Mărimile merg cu piesa: **Salvează în bibliotecă** le păstrează în fișierul ei `.lapinpart`, iar **Încarcă în proiect** le pune în piesa din proiect, unde fiecare obiect plasat își păstrează mărimea pe care o numește.
+
 ### Uneltele
 
 | Unealtă | Ce face |

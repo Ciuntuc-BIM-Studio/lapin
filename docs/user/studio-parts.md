@@ -173,6 +173,20 @@ Under **Reference planes** in the browser, **+ Plane** adds one, parallel to the
 
 A new sketch (**+ Sketch**) may be put on one of these planes instead of an origin plane: it is drawn on the plane and moves with it. A part's planes go with it into the project and into its `.lapinpart` file; a part made before has none and stays as it was.
 
+#### Family Types and Flex
+
+**Family Types…** in the window's bar opens the part's sizes side by side, as Revit's Family Types dialog: a row for each parameter, a column for the part's **Defaults** and one for each size. A size's cell holds the value it sets; an empty one takes the Defaults' value, shown faint. A formula's row shows its formula and, in every column, the value it works out to for that size: it is read, not typed. A type parameter (one value for the whole part) is set in the Defaults column only. In a size's head, the pencil renames it (or a double click on its name), the copy button duplicates it (**Large 2**, with the same values), the bin deletes it; **Add size** adds an empty one. Each change is one undo step of the part, undone with Ctrl+Z in the window.
+
+![Family Types: the part's sizes as columns, the Test column on the left, a formula's row worked out for each size](shots/parts-window-types.webp)
+
+The **Test** column is **Flex** in the window: the values the part is shown with there. Its select chooses the size it takes (or the Defaults), and its cells take values of its own; the part is rebuilt at once in every view. A value that does not give a part is refused and said under the table, with the engine's reason: a value outside a parameter's minimum or maximum, a body that no longer builds, or a labelled reference plane driven onto or past another (*With these values the plane „Right” crosses „Left”…*). **Reset** puts the test values back to the part's defaults. The test values stay in the window: they are not the part, and Load into project does not take them.
+
+**Flex all sizes** builds the part once with each size, on a copy, and marks each column **OK** or **Does not build**, listing each that fails with its reason; nothing is changed. An edit of the part that would break a size or a placed part is refused as before, naming it; a size that already did not build (as a file may bring one) no longer holds up other edits, so the sizes Flex all sizes lists can be put right one at a time.
+
+![Flex all sizes: each size marked OK or Does not build, the one that fails listed with its reason](shots/parts-window-flex-all.webp)
+
+The sizes go with the part: **Save to library** keeps them in its `.lapinpart`, and **Load into project** puts them into the project's part, where every placed object keeps the size it names.
+
 ### The tools
 
 | Tool | What it does |

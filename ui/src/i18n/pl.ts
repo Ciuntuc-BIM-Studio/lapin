@@ -15348,6 +15348,24 @@ export const PL: Record<string, string> = {
   "Only a part document is set up so.": "Tylko dokument części jest tak skonfigurowany.",
   "A plane of a part needs a name.": "Płaszczyzna części wymaga nazwy.",
   "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Każda płaszczyzna części to {name, plane: xy | xz | yz, offset}.",
+  // The Parts editor window, stage P3: Family Types and Flex.
+  "Family Types": "Typy rodzin",
+  "Family Types…": "Typy rodzin…",
+  "Family Types: the part's sizes side by side, the test values, Flex all sizes": "Typy rodzin: rozmiary części obok siebie, wartości testowe, Flex wszystkich rozmiarów",
+  "Duplicate the size": "Duplikuj rozmiar",
+  "The engine could not flex the part.": "Silnik nie mógł odkształcić części.",
+  "The values the part is shown with in this window (Flex): a size, and values of its own": "Wartości, z którymi część jest pokazana w tym oknie (Flex): rozmiar i własne wartości",
+  "Test with the size": "Testuj z rozmiarem",
+  "A type parameter: one value for every size": "Parametr typu: jedna wartość dla każdego rozmiaru",
+  "The part has no parameters yet: add them in Parameters.": "Część nie ma jeszcze parametrów: dodaj je w Parametrach.",
+  "The part does not build with the test values:": "Część nie buduje się z wartościami testowymi:",
+  "Every size builds.": "Każdy rozmiar się buduje.",
+  "Add size": "Dodaj rozmiar",
+  "Put the test values back to the part's defaults": "Przywróć wartości testowe do wartości domyślnych części",
+  "Build the part with every size, and tell which do not build and why (nothing is changed)": "Zbuduj część z każdym rozmiarem i powiedz, które się nie budują i dlaczego (nic nie jest zmieniane)",
+  "Flex all sizes": "Flex wszystkich rozmiarów",
+  "It makes no body with these values.": "Przy tych wartościach nie powstaje żadna bryła.",
+  "Does not build": "Nie buduje się",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -16183,4 +16201,6 @@ export const PL_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is used by „(.+)”: delete it first, or choose a part to take its place\.$/, (m) => `„${m[1]}” jest używana przez „${m[2]}”: najpierw ją usuń lub wybierz część, która zajmie jej miejsce.`],
   [/^(\d+) objects? (?:is|are) of „(.+)”: delete them first, or choose a part to take its place\.$/, (m) => `Obiektów z „${m[2]}”: ${m[1]}. Najpierw je usuń lub wybierz część, która zajmie jej miejsce.`],
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `„${m[1]}” jest typem innej roli: jego urządzenia przejmują typ własnej roli.`],
+  [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `Przy tych wartościach płaszczyzna „${m[1]}” spotyka „${m[2]}” (obie na ${m[3]} m).`],
+  [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `Przy tych wartościach płaszczyzna „${m[1]}” przecina „${m[2]}”: „${m[3]}” na ${m[4]} m, „${m[5]}” na ${m[6]} m.`],
 ];

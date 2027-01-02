@@ -21525,6 +21525,24 @@ export const SV: Record<string, string> = {
   "Only a part document is set up so.": "Bara ett deldokument är uppsatt så.",
   "A plane of a part needs a name.": "Ett plan i en del behöver ett namn.",
   "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Varje plan i en del är {name, plane: xy | xz | yz, offset}.",
+  // The Parts editor window, stage P3: Family Types and Flex.
+  "Family Types": "Familjetyper",
+  "Family Types…": "Familjetyper…",
+  "Family Types: the part's sizes side by side, the test values, Flex all sizes": "Familjetyper: delens storlekar sida vid sida, testvärdena, flexa alla storlekar",
+  "Duplicate the size": "Duplicera storleken",
+  "The engine could not flex the part.": "Motorn kunde inte flexa delen.",
+  "The values the part is shown with in this window (Flex): a size, and values of its own": "Värdena som delen visas med i det här fönstret (Flex): en storlek och egna värden",
+  "Test with the size": "Testa med storleken",
+  "A type parameter: one value for every size": "En typparameter: ett värde för varje storlek",
+  "The part has no parameters yet: add them in Parameters.": "Delen har inga parametrar än: lägg till dem under Parametrar.",
+  "The part does not build with the test values:": "Delen kan inte byggas med testvärdena:",
+  "Every size builds.": "Varje storlek kan byggas.",
+  "Add size": "Lägg till storlek",
+  "Put the test values back to the part's defaults": "Sätt tillbaka testvärdena till delens standardvärden",
+  "Build the part with every size, and tell which do not build and why (nothing is changed)": "Bygg delen med varje storlek och säg vilka som inte kan byggas och varför (inget ändras)",
+  "Flex all sizes": "Flexa alla storlekar",
+  "It makes no body with these values.": "Det ger ingen kropp med de här värdena.",
+  "Does not build": "Byggs inte",
 };
 
 /** Phrases with a number or a name in them. */
@@ -22352,4 +22370,6 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” is used by „(.+)”: delete it first, or choose a part to take its place\.$/, (m) => `”${m[1]}” används av ”${m[2]}”: ta bort den först, eller välj en del som tar dess plats.`],
   [/^(\d+) objects? (?:is|are) of „(.+)”: delete them first, or choose a part to take its place\.$/, (m) => `${m[1]} objekt är av ”${m[2]}”: ta bort dem först, eller välj en del som tar dess plats.`],
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `”${m[1]}” är en typ med en annan roll: dess enheter får en typ med sin egen roll.`],
+  [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `Med de här värdena möter planet „${m[1]}” „${m[2]}” (båda vid ${m[3]} m).`],
+  [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `Med de här värdena skär planet „${m[1]}” „${m[2]}”: „${m[3]}” vid ${m[4]} m, „${m[5]}” vid ${m[6]} m.`],
 ];

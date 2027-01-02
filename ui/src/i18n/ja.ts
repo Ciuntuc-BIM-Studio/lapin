@@ -21858,6 +21858,24 @@ export const JA: Record<string, string> = {
   "Only a part document is set up so.": "このように設定されるのは部品のドキュメントだけです。",
   "A plane of a part needs a name.": "部品の平面には名前が必要です。",
   "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "部品の各平面は {name, plane: xy | xz | yz, offset} です。",
+  // The Parts editor window, stage P3: Family Types and Flex.
+  "Family Types": "ファミリタイプ",
+  "Family Types…": "ファミリタイプ…",
+  "Family Types: the part's sizes side by side, the test values, Flex all sizes": "ファミリタイプ: パーツのサイズを並べて表示、テスト値、全サイズをフレックス",
+  "Duplicate the size": "サイズを複製",
+  "The engine could not flex the part.": "エンジンがパーツをフレックスできませんでした。",
+  "The values the part is shown with in this window (Flex): a size, and values of its own": "このウィンドウでパーツを表示する値 (フレックス): サイズと独自の値",
+  "Test with the size": "このサイズでテスト",
+  "A type parameter: one value for every size": "タイプパラメータ: すべてのサイズで共通の1つの値",
+  "The part has no parameters yet: add them in Parameters.": "パーツにはまだパラメータがありません。パラメータで追加してください。",
+  "The part does not build with the test values:": "テスト値ではパーツを作成できません:",
+  "Every size builds.": "すべてのサイズを作成できます。",
+  "Add size": "サイズを追加",
+  "Put the test values back to the part's defaults": "テスト値をパーツの既定値に戻す",
+  "Build the part with every size, and tell which do not build and why (nothing is changed)": "すべてのサイズでパーツを作成し、作成できないものとその理由を伝えます (何も変更されません)",
+  "Flex all sizes": "全サイズをフレックス",
+  "It makes no body with these values.": "この値ではボディができません。",
+  "Does not build": "構築できません",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -22683,4 +22701,6 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” is used by „(.+)”: delete it first, or choose a part to take its place\.$/, (m) => `「${m[1]}」は「${m[2]}」で使用中：先に削除するか、代わりになる部品を選んでください。`],
   [/^(\d+) objects? (?:is|are) of „(.+)”: delete them first, or choose a part to take its place\.$/, (m) => `${m[1]}個のオブジェクトが「${m[2]}」のものです：先に削除するか、代わりになる部品を選んでください。`],
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `「${m[1]}」は別の役割のタイプです：その器具には、それぞれの役割のタイプが割り当てられます。`],
+  [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `この値では、平面「${m[1]}」が「${m[2]}」と接します (どちらも ${m[3]} m)。`],
+  [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `この値では、平面「${m[1]}」が「${m[2]}」と交差します: 「${m[3]}」は ${m[4]} m、「${m[5]}」は ${m[6]} m。`],
 ];

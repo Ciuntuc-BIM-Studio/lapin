@@ -21,6 +21,7 @@ import { PartTools } from './PartTools';
 import { usePartSketch } from './partSketchStore';
 import { Docked } from '../../shell/OverlayDock';
 import { closePartWindow, isPartWindow, loadIntoProject, savePartToLibrary, usePartWindow } from './parts/partWindow';
+import { FamilyTypesButton, FamilyTypesDialog } from './parts/FamilyTypes';
 
 /**
  * The question Load into project asks when the project's copy changed while the window was open, or was deleted (decision 5302):
@@ -107,6 +108,7 @@ export function PartsEditorBar() {
           onClick={() => { if (inWindow) void savePartToLibrary(); else if (tree.partTypeId) void saveToLibrary(tree.partTypeId, tree.name); }}><HardDriveDownload size={12} />Save to library</button>
         {inWindow
           ? <>
+            <FamilyTypesButton />
             <span className="muted small" data-field="part-window-state">{changed ? 'Changes not loaded into the project' : 'No changes to load'}</span>
             <button type="button" className="btn small primary" data-field="part-load" disabled={busy} title="Put the part into the project: its placed objects are updated, their ids kept (one undo step of the project)"
               onClick={() => void loadIntoProject()}><PackageCheck size={12} />Load into project</button>
@@ -116,6 +118,7 @@ export function PartsEditorBar() {
         </div>
         {tree.kind === 'formula' && !sketching && <PartTools tree={tree} />}
         {inWindow && <PartConflict />}
+        {inWindow && <FamilyTypesDialog />}
       </div>
     </Docked>
   );

@@ -29847,6 +29847,81 @@ export const scenes = [
     },
   },
   {
+    // Family Types and Flex in the Parts editor window (docs/plan-parts-editor-window.md §4.3, stage P3): a desk with sizes Small, Large
+    // and Narrow (Narrow under the width's minimum, as a file may bring it) and a formula's row. Family Types shows the sizes as columns;
+    // the Test column takes Large and the part rebuilds; Flex all sizes marks Narrow as not building with its reason; a test width under
+    // the minimum is refused and said; Reset goes back to the defaults. The project's desk never changes.
+    id: 'parts-window-types',
+    touches: ['studio', 'core'],
+    async run(t) {
+      const { page, lang } = t;
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const def = {
+        ifcClass: 'IfcFurniture', description: 'A desk',
+        params: [
+          { key: 'W', label: 'Width', kind: 'length', default: 1.2, min: 0.8 }, { key: 'D', label: 'Depth', kind: 'length', default: 0.6 },
+          { key: 'H', label: 'Height', kind: 'length', default: 0.75 }, { key: 'Area', label: 'Top area', kind: 'number', formula: 'W * D', unit: 'm²' },
+        ],
+        bodies: [
+          { name: 'Top', plane: 'xy', points: [[0, 0], ['W', 0], ['W', 'D'], [0, 'D']], depth: 0.04, offset: [0, 0, 'H - 0.04'] },
+          { name: 'Drawers', plane: 'xy', points: [[0.05, 0.05], [0.45, 0.05], [0.45, 'D - 0.05'], [0.05, 'D - 0.05']], depth: 'H - 0.04' },
+          { name: 'Leg', plane: 'xy', points: [['W - 0.1', 0.05], ['W - 0.05', 0.05], ['W - 0.05', 'D - 0.05'], ['W - 0.1', 'D - 0.05']], depth: 'H - 0.04' },
+        ],
+        sizes: [{ name: 'Small', values: { W: 1.0, D: 0.5 } }, { name: 'Large', values: { W: 1.8, D: 0.8 } }, { name: 'Narrow', values: { W: 0.5 } }],
+      };
+      const part = (await t.cmd('studio.createPart', { name: 'Desk', def })).id;
+      const a = (await t.cmd('studio.placePart', { typeId: part, storeyId: storey, at: [1.5, 5.8] })).id;
+      await t.ui({ view: '3d', selection: a, selected: [a], keyPlan: false });
+      await t.wait(1500);
+      const edit = page.locator('[data-field=edit-part-window]').first();
+      await edit.waitFor({ timeout: 15_000 });
+      const [win] = await Promise.all([page.context().waitForEvent('page', { timeout: 30_000 }), edit.click()]);
+      await win.setViewportSize(page.viewportSize());
+      await win.waitForLoadState();
+      if (lang !== 'en') await win.evaluate(async (l) => (await import('/src/i18n/index.ts')).setLang(l), lang);
+      await win.locator('[data-testid=part-tree]').waitFor({ timeout: 90_000 });
+      await win.evaluate(async () => (await import('/src/app/store.ts')).useUi.setState({ selection: null, selected: [] }));
+      const volume = () => win.evaluate(async () => {
+        const s = (await import('/src/engine/session.ts'));
+        const doc = (await s.engine.call('part.list')).documents[0];
+        return (await s.query('studio.flexSizes', { partId: doc.instanceId, build: false }))?.test?.name ?? null;
+      });
+      // Family Types: the sizes as columns, the formula's row worked out for each.
+      await win.locator('[data-field=part-family-types]').click();
+      const dialog = win.locator('[data-dialog=family-types]');
+      await dialog.waitFor({ timeout: 15_000 });
+      for (const name of ['Small', 'Large', 'Narrow']) await dialog.locator(`[data-family-size="${name}"]`).waitFor({ timeout: 15_000 });
+      t.expect(await dialog.locator('[data-family-row=Area].derived').count() === 1, 'the formula\'s row is read-only');
+      // The Test column takes Large: the part rebuilds in the window.
+      await dialog.locator('[data-field=family-test-size]').selectOption('Large');
+      await t.until(async () => (await volume()) === 'Large', 'the test takes the size Large');
+      await win.waitForTimeout(1200);
+      await t.shot('parts-window-types', { page: win, of: '[data-dialog=family-types]', pad: 12 });
+      // Flex all sizes: Narrow does not build, and says why.
+      await dialog.locator('[data-field=family-flex-all]').click();
+      await dialog.locator('[data-testid=family-flex-report]').waitFor({ timeout: 30_000 });
+      t.expect(await dialog.locator('[data-family-failed=Narrow]').count() === 1, 'Flex all sizes lists Narrow as not building');
+      t.expect(await dialog.locator('[data-family-status=ok]').count() >= 3, 'the defaults, Small and Large build');
+      await win.waitForTimeout(600);
+      await t.shot('parts-window-flex-all', { page: win, of: '[data-dialog=family-types]', pad: 12 });
+      // A test width under the minimum: refused, said under the table.
+      const w = dialog.locator('[data-family-row=W] [data-field=family-test-value]');
+      await w.fill('0.5');
+      await w.press('Enter');
+      await dialog.locator('[data-testid=family-error]').waitFor({ timeout: 15_000 });
+      // Reset: the defaults again.
+      await dialog.locator('[data-field=family-reset]').click();
+      await t.until(async () => (await volume()) === null, 'Reset goes back to the defaults');
+      t.expect((await t.call('doc.query', { name: 'studio.partValues', args: { id: a } })).values.find((v) => v.key === 'W')?.value === 1.2, 'the project\'s desk is unchanged');
+      await dialog.locator('button.primary').last().click();
+      await win.locator('[data-field=part-window-close]').click();
+      const ok = win.locator('.ask-box button.primary').first();
+      if (await ok.waitFor({ timeout: 3000 }).then(() => true, () => false)) await ok.click().catch(() => {});
+      await t.until(async () => win.isClosed(), 'Close closes the Parts editor window');
+    },
+  },
+  {
     // Cutter bodies (decision 1233, docs/plan-cutter-bodies.md): Library → From the libraries → Lapin's cabinet parts; the kit Cabinet with
     // adjustable shelf placed with a click in plan (the carcass with its shelf inserted, one step); the pin holes drilled into both sides in 3D;
     // the carcass made taller with thicker panels, the holes following; the shelf's Cutter section in Properties.

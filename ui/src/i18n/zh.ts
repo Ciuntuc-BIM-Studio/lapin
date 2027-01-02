@@ -15341,6 +15341,24 @@ export const ZH: Record<string, string> = {
   "Only a part document is set up so.": "只有零件文档才这样设置。",
   "A plane of a part needs a name.": "零件的平面需要名称。",
   "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "零件的每个平面为 {name, plane: xy | xz | yz, offset}。",
+  // The Parts editor window, stage P3: Family Types and Flex.
+  "Family Types": "族类型",
+  "Family Types…": "族类型…",
+  "Family Types: the part's sizes side by side, the test values, Flex all sizes": "族类型：并排显示零件的各个尺寸、测试值、对所有尺寸进行变形",
+  "Duplicate the size": "复制该尺寸",
+  "The engine could not flex the part.": "引擎无法使零件变形。",
+  "The values the part is shown with in this window (Flex): a size, and values of its own": "本窗口中显示零件所用的值（变形）：一个尺寸及其自有的值",
+  "Test with the size": "用该尺寸测试",
+  "A type parameter: one value for every size": "类型参数：所有尺寸共用一个值",
+  "The part has no parameters yet: add them in Parameters.": "零件还没有参数：请在“参数”中添加。",
+  "The part does not build with the test values:": "零件无法用测试值构建：",
+  "Every size builds.": "每个尺寸都能构建。",
+  "Add size": "添加尺寸",
+  "Put the test values back to the part's defaults": "将测试值恢复为零件的默认值",
+  "Build the part with every size, and tell which do not build and why (nothing is changed)": "用每个尺寸构建零件，并说明哪些无法构建及原因（不会更改任何内容）",
+  "Flex all sizes": "变形所有尺寸",
+  "It makes no body with these values.": "用这些值不会生成实体。",
+  "Does not build": "无法生成",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -16168,4 +16186,6 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is used by „(.+)”: delete it first, or choose a part to take its place\.$/, (m) => `“${m[1]}”被“${m[2]}”使用：请先删除它，或选择一个零件来接替。`],
   [/^(\d+) objects? (?:is|are) of „(.+)”: delete them first, or choose a part to take its place\.$/, (m) => `有 ${m[1]} 个对象属于“${m[2]}”：请先删除它们，或选择一个零件来接替。`],
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `“${m[1]}”是另一个角色的类型：其设备将改用各自角色的类型。`],
+  [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `用这些值时，平面“${m[1]}”与“${m[2]}”相交于一处（两者均在 ${m[3]} m）。`],
+  [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `用这些值时，平面“${m[1]}”穿过“${m[2]}”：“${m[3]}”在 ${m[4]} m，“${m[5]}”在 ${m[6]} m。`],
 ];

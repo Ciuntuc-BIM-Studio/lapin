@@ -15310,6 +15310,24 @@ export const FR: Record<string, string> = {
   "Only a part document is set up so.": "Seul un document de pièce est configuré ainsi.",
   "A plane of a part needs a name.": "Un plan d'une pièce a besoin d'un nom.",
   "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Chaque plan d'une pièce est {name, plane: xy | xz | yz, offset}.",
+  // The Parts editor window, stage P3: Family Types and Flex.
+  "Family Types": "Types de familles",
+  "Family Types…": "Types de familles…",
+  "Family Types: the part's sizes side by side, the test values, Flex all sizes": "Types de familles : les tailles de la pièce côte à côte, les valeurs d'essai, déformer toutes les tailles",
+  "Duplicate the size": "Dupliquer la taille",
+  "The engine could not flex the part.": "Le moteur n'a pas pu déformer la pièce.",
+  "The values the part is shown with in this window (Flex): a size, and values of its own": "Les valeurs avec lesquelles la pièce est affichée dans cette fenêtre (Flex) : une taille et des valeurs propres",
+  "Test with the size": "Essayer avec la taille",
+  "A type parameter: one value for every size": "Un paramètre de type : une valeur pour toutes les tailles",
+  "The part has no parameters yet: add them in Parameters.": "La pièce n'a pas encore de paramètres : ajoutez-les dans Paramètres.",
+  "The part does not build with the test values:": "La pièce ne se construit pas avec les valeurs d'essai :",
+  "Every size builds.": "Toutes les tailles se construisent.",
+  "Add size": "Ajouter une taille",
+  "Put the test values back to the part's defaults": "Remettre les valeurs d'essai aux valeurs par défaut de la pièce",
+  "Build the part with every size, and tell which do not build and why (nothing is changed)": "Construire la pièce avec chaque taille et dire lesquelles ne se construisent pas et pourquoi (rien n'est modifié)",
+  "Flex all sizes": "Déformer toutes les tailles",
+  "It makes no body with these values.": "Aucun corps n'est produit avec ces valeurs.",
+  "Does not build": "Ne se construit pas",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;
@@ -16140,4 +16158,6 @@ export const FR_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is used by „(.+)”: delete it first, or choose a part to take its place\.$/, (m) => `« ${m[1]} » est utilisée par « ${m[2]} » : supprimez-la d'abord, ou choisissez une pièce qui prenne sa place.`],
   [/^(\d+) objects? (?:is|are) of „(.+)”: delete them first, or choose a part to take its place\.$/, (m) => `${m[1]} objets sont de « ${m[2]} » : supprimez-les d'abord, ou choisissez une pièce qui prenne sa place.`],
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `« ${m[1]} » est un type d'un autre rôle : ses appareils prennent un type de leur propre rôle.`],
+  [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `Avec ces valeurs, le plan „${m[1]}” rencontre „${m[2]}” (tous deux à ${m[3]} m).`],
+  [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `Avec ces valeurs, le plan „${m[1]}” croise „${m[2]}” : „${m[3]}” à ${m[4]} m, „${m[5]}” à ${m[6]} m.`],
 ];

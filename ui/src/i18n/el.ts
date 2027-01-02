@@ -21468,6 +21468,24 @@ export const EL: Record<string, string> = {
   "Only a part document is set up so.": "Μόνο ένα έγγραφο εξαρτήματος ρυθμίζεται έτσι.",
   "A plane of a part needs a name.": "Ένα επίπεδο εξαρτήματος χρειάζεται όνομα.",
   "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Κάθε επίπεδο ενός εξαρτήματος είναι {name, plane: xy | xz | yz, offset}.",
+  // The Parts editor window, stage P3: Family Types and Flex.
+  "Family Types": "Τύποι οικογένειας",
+  "Family Types…": "Τύποι οικογένειας…",
+  "Family Types: the part's sizes side by side, the test values, Flex all sizes": "Τύποι οικογένειας: τα μεγέθη του εξαρτήματος δίπλα-δίπλα, οι δοκιμαστικές τιμές, Flex όλων των μεγεθών",
+  "Duplicate the size": "Διπλασιασμός του μεγέθους",
+  "The engine could not flex the part.": "Η μηχανή δεν μπόρεσε να κάνει Flex στο εξάρτημα.",
+  "The values the part is shown with in this window (Flex): a size, and values of its own": "Οι τιμές με τις οποίες εμφανίζεται το εξάρτημα σε αυτό το παράθυρο (Flex): ένα μέγεθος και δικές του τιμές",
+  "Test with the size": "Δοκιμή με το μέγεθος",
+  "A type parameter: one value for every size": "Παράμετρος τύπου: μία τιμή για κάθε μέγεθος",
+  "The part has no parameters yet: add them in Parameters.": "Το εξάρτημα δεν έχει ακόμη παραμέτρους: προσθέστε τις στις Παραμέτρους.",
+  "The part does not build with the test values:": "Το εξάρτημα δεν κατασκευάζεται με τις δοκιμαστικές τιμές:",
+  "Every size builds.": "Κάθε μέγεθος κατασκευάζεται.",
+  "Add size": "Προσθήκη μεγέθους",
+  "Put the test values back to the part's defaults": "Επαναφορά των δοκιμαστικών τιμών στις προεπιλεγμένες τιμές του εξαρτήματος",
+  "Build the part with every size, and tell which do not build and why (nothing is changed)": "Κατασκευή του εξαρτήματος με κάθε μέγεθος και αναφορά ποια δεν κατασκευάζονται και γιατί (τίποτα δεν αλλάζει)",
+  "Flex all sizes": "Flex όλων των μεγεθών",
+  "It makes no body with these values.": "Δεν δημιουργεί κανένα σώμα με αυτές τις τιμές.",
+  "Does not build": "Δεν κατασκευάζεται",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -22263,4 +22281,6 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” is used by „(.+)”: delete it first, or choose a part to take its place\.$/, (m) => `Το τεμάχιο „${m[1]}” χρησιμοποιείται από „${m[2]}”: διέγραψέ το πρώτα ή διάλεξε τεμάχιο που θα πάρει τη θέση του.`],
   [/^(\d+) objects? (?:is|are) of „(.+)”: delete them first, or choose a part to take its place\.$/, (m) => `${m[1]} αντικείμενα είναι από το τεμάχιο „${m[2]}”: διέγραψέ τα πρώτα ή διάλεξε τεμάχιο που θα πάρει τη θέση του.`],
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `Ο τύπος „${m[1]}” είναι τύπος άλλου ρόλου: οι συσκευές του παίρνουν τύπο του δικού τους ρόλου.`],
+  [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `Με αυτές τις τιμές το επίπεδο «${m[1]}» συναντά το «${m[2]}» (και τα δύο στα ${m[3]} m).`],
+  [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `Με αυτές τις τιμές το επίπεδο «${m[1]}» τέμνει το «${m[2]}»: «${m[3]}» στα ${m[4]} m, «${m[5]}» στα ${m[6]} m.`],
 ];

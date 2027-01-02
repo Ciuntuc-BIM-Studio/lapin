@@ -21625,6 +21625,24 @@ export const HE: Record<string, string> = {
   "Only a part document is set up so.": "רק מסמך של חלק מוגדר כך.",
   "A plane of a part needs a name.": "למישור של חלק דרוש שם.",
   "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "כל מישור של חלק הוא {name, plane: xy | xz | yz, offset}.",
+  // The Parts editor window, stage P3: Family Types and Flex.
+  "Family Types": "סוגי משפחה",
+  "Family Types…": "סוגי משפחה…",
+  "Family Types: the part's sizes side by side, the test values, Flex all sizes": "סוגי משפחה: גדלי הרכיב זה לצד זה, ערכי הבדיקה, Flex לכל הגדלים",
+  "Duplicate the size": "שכפל את הגודל",
+  "The engine could not flex the part.": "המנוע לא הצליח לבצע Flex לרכיב.",
+  "The values the part is shown with in this window (Flex): a size, and values of its own": "הערכים שבהם הרכיב מוצג בחלון זה (Flex): גודל וערכים משלו",
+  "Test with the size": "בדוק עם הגודל",
+  "A type parameter: one value for every size": "פרמטר סוג: ערך אחד לכל הגדלים",
+  "The part has no parameters yet: add them in Parameters.": "לרכיב אין עדיין פרמטרים: הוסף אותם ב\"פרמטרים\".",
+  "The part does not build with the test values:": "הרכיב אינו נבנה עם ערכי הבדיקה:",
+  "Every size builds.": "כל גודל נבנה.",
+  "Add size": "הוסף גודל",
+  "Put the test values back to the part's defaults": "החזר את ערכי הבדיקה לברירות המחדל של הרכיב",
+  "Build the part with every size, and tell which do not build and why (nothing is changed)": "בנה את הרכיב עם כל גודל, ואמור אילו אינם נבנים ומדוע (דבר אינו משתנה)",
+  "Flex all sizes": "Flex לכל הגדלים",
+  "It makes no body with these values.": "עם ערכים אלה לא נוצר גוף.",
+  "Does not build": "לא נבנה",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -22450,4 +22468,6 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” is used by „(.+)”: delete it first, or choose a part to take its place\.$/, (m) => `„${m[1]}” בשימוש של „${m[2]}”: מחק אותו קודם, או בחר חלק שיתפוס את מקומו.`],
   [/^(\d+) objects? (?:is|are) of „(.+)”: delete them first, or choose a part to take its place\.$/, (m) => `${m[1]} אובייקטים הם מ-„${m[2]}”: מחק אותם קודם, או בחר חלק שיתפוס את מקומו.`],
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `„${m[1]}” הוא סוג של תפקיד אחר: ההתקנים שלו מקבלים סוג מתפקידם.`],
+  [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `עם ערכים אלה המישור „${m[1]}” פוגש את „${m[2]}” (שניהם ב-${m[3]} מ').`],
+  [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `עם ערכים אלה המישור „${m[1]}” חוצה את „${m[2]}”: „${m[3]}” ב-${m[4]} מ', „${m[5]}” ב-${m[6]} מ'.`],
 ];

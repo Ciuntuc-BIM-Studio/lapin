@@ -15309,6 +15309,24 @@ export const IT: Record<string, string> = {
   "Only a part document is set up so.": "Solo un documento di componente è impostato così.",
   "A plane of a part needs a name.": "Un piano di un componente ha bisogno di un nome.",
   "Each plane of a part is {name, plane: xy | xz | yz, offset}.": "Ogni piano di un componente è {name, plane: xy | xz | yz, offset}.",
+  // The Parts editor window, stage P3: Family Types and Flex.
+  "Family Types": "Tipi di famiglia",
+  "Family Types…": "Tipi di famiglia…",
+  "Family Types: the part's sizes side by side, the test values, Flex all sizes": "Tipi di famiglia: le misure del componente affiancate, i valori di prova, flettere tutte le misure",
+  "Duplicate the size": "Duplica la misura",
+  "The engine could not flex the part.": "Il motore non è riuscito a flettere il componente.",
+  "The values the part is shown with in this window (Flex): a size, and values of its own": "I valori con cui il componente è mostrato in questa finestra (Flex): una misura e valori propri",
+  "Test with the size": "Prova con la misura",
+  "A type parameter: one value for every size": "Un parametro di tipo: un valore per ogni misura",
+  "The part has no parameters yet: add them in Parameters.": "Il componente non ha ancora parametri: aggiungili in Parametri.",
+  "The part does not build with the test values:": "Il componente non si costruisce con i valori di prova:",
+  "Every size builds.": "Ogni misura si costruisce.",
+  "Add size": "Aggiungi misura",
+  "Put the test values back to the part's defaults": "Riporta i valori di prova ai valori predefiniti del componente",
+  "Build the part with every size, and tell which do not build and why (nothing is changed)": "Costruisci il componente con ogni misura e indica quali non si costruiscono e perché (nulla viene modificato)",
+  "Flex all sizes": "Flettere tutte le misure",
+  "It makes no body with these values.": "Con questi valori non produce alcun corpo.",
+  "Does not build": "Non si costruisce",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -16138,4 +16156,6 @@ export const IT_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is used by „(.+)”: delete it first, or choose a part to take its place\.$/, (m) => `„${m[1]}” è usato da „${m[2]}”: eliminalo prima, oppure scegli un pezzo che prenda il suo posto.`],
   [/^(\d+) objects? (?:is|are) of „(.+)”: delete them first, or choose a part to take its place\.$/, (m) => `${m[1]} oggetti sono di „${m[2]}”: eliminali prima, oppure scegli un pezzo che prenda il suo posto.`],
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `„${m[1]}” è un tipo di un altro ruolo: i suoi dispositivi prendono un tipo del proprio ruolo.`],
+  [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `Con questi valori il piano „${m[1]}” incontra „${m[2]}” (entrambi a ${m[3]} m).`],
+  [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `Con questi valori il piano „${m[1]}” interseca „${m[2]}”: „${m[3]}” a ${m[4]} m, „${m[5]}” a ${m[6]} m.`],
 ];
