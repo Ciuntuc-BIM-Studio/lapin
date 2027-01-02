@@ -1004,6 +1004,14 @@ public class Rw5Tests
         Put([a.At with { Z = 101 }, a.At with { Z = 101.01 }], [a, b]);
         f.Run("civil.setSurveyPoints", new JsonObject { ["id"] = id, ["off"] = new JsonArray(1) });
         Assert.Equal([true, false], First());
+        // The one left given another height, the one that is off still is; lowered onto the height the other was shot at, too.
+        foreach (var z in new[] { 105.0, 100.01, 101.0 })
+        {
+            f.Run("civil.setTerrainPoints", new JsonObject { ["id"] = id, ["indices"] = new JsonArray(0), ["z"] = z - f.Model.Get(id)!.Num("datum") });
+            Assert.Equal([true, false], First());
+        }
+        f.Run("civil.moveTerrainPoint", new JsonObject { ["id"] = id, ["index"] = 0, ["dz"] = 3 });
+        Assert.Equal([true, false], First());
         // Two beside each other, each with its own point at one height: neither stands in the other's way.
         Put([a.At with { X = a.At.X - 0.0009, Z = 101 }, a.At with { X = a.At.X + 0.0018, Z = 101 }], [a, b with { At = b.At with { X = b.At.X + 0.0009 } }]);
         Assert.Equal([true, true], First());
@@ -1031,5 +1039,14 @@ public class Rw5Tests
         // Nor does one merged with it.
         f.Run("civil.mergeTerrains", new JsonObject { ["ids"] = new JsonArray(own, old) });
         Assert.Null(Table(f, own)["undulation"]);
+        // The same job twice, or a second with the same one: still every point's. Heights from elsewhere brought onto it: no more.
+        var g = F();
+        own = (string)((JsonObject)g.Run("civil.importRw5", Job())!)["id"]!;
+        var again = Job();
+        again["terrainId"] = own;
+        g.Run("civil.importRw5", again);
+        Assert.Equal(45.4, (double)Table(g, own)["undulation"]!);
+        g.Run("civil.importDem", new JsonObject { ["terrainId"] = own, ["width"] = 2, ["height"] = 2, ["heights"] = new JsonArray(50, 51, 52, 53), ["corners"] = new JsonArray(new JsonArray(200, 200), new JsonArray(210, 200), new JsonArray(210, 210), new JsonArray(200, 210)), ["confirm"] = true });
+        Assert.Null(Table(g, own)["undulation"]);
     }
 }
