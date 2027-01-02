@@ -384,6 +384,20 @@ public class ExtensionPartsTests
         Assert.Contains("no body has its edge", Assert.ThrowsAny<CommandException>(() => imports.Evaluate(f.Session.Catalog, BoardDefinition(edgeAt: "high"))).Message);
     }
 
+    /// <summary>
+    /// A value for a parameter the definition lacks is refused, as a placed part's values are (studio.setPartValues): before, a key
+    /// mistyped was passed over and the part measured at its defaults, as if measured with the value (audit 02.01.2027).
+    /// </summary>
+    [Fact]
+    public void A_definition_measured_with_a_value_for_no_parameter_is_refused()
+    {
+        var (f, _) = Setup();
+        var imports = f.Session.Catalog.Get<IPartImports>()!;
+        var refused = Assert.ThrowsAny<CommandException>(() => imports.Evaluate(f.Session.Catalog, BoardDefinition(), new Dictionary<string, double> { ["Width"] = 1.2 }));
+        Assert.Contains("„Width”", refused.Message);
+        Assert.Equal(BoardVolume(1.2), Assert.Single(imports.Evaluate(f.Session.Catalog, BoardDefinition(), new Dictionary<string, double> { ["w"] = 1.2 }).Bodies).Volume, 9);
+    }
+
     [Fact]
     public void A_type_given_a_definition_comes_in_parametric_and_its_placed_parts_follow_its_parameters()
     {
@@ -444,5 +458,47 @@ public class ExtensionPartsTests
         Assert.Equal("W", (string?)Parts.DefOf(type)!["params"]![0]!["key"]);
         Assert.True(PartMesh.Is(Parts.DefOf(type)!["bodies"]![0]!.AsObject()));
         Assert.Equal(0.564 * 0.3 * 0.018, Volume(f, r.Instances[0].Id), 9);
+    }
+
+    /// <summary>
+    /// A type brought in parametric, then again as fixed bodies (the extension could not translate it this time), is the fixed
+    /// bodies alone: the first import's parameters, steps and sizes go with its bodies, as a definition without them gives none.
+    /// Before, the chamfer, the sketch-less parameters W, D, T and L and their steps stayed in the type's definition beside the fixed
+    /// board (audit 02.01.2027).
+    /// </summary>
+    [Fact]
+    public void A_parametric_type_brought_in_again_as_fixed_bodies_keeps_nothing_of_its_definition()
+    {
+        var (f, x) = Setup();
+        x.Next = () => new PartImport("fakeext",
+            [new PartTypeImport("design/board", "Board", []) { Definition = BoardDefinition() }],
+            [new PartInstanceImport("occ/1", "design/board", Move(0, 0, 0))]);
+        f.Run("fakeext.import", []);
+        var id = x.Last!.Instances[0].Id;
+        Assert.Equal(BoardVolume(0.6), Volume(f, id), 9);
+        x.Next = () => new PartImport("fakeext",
+            [new PartTypeImport("design/board", "Board", [Body("Board", new Vec3(0.018, 0, 0), new Vec3(0.582, 0.3, 0.018))])],
+            [new PartInstanceImport("occ/1", "design/board", Move(0, 0, 0))]);
+        f.Run("fakeext.import", []);
+        Assert.Empty(x.Last!.Problems);
+        var def = Parts.DefOf(f.Model.Get(x.Last.Types[0].Id)!)!;
+        Assert.True(PartMesh.Is(def["bodies"]![0]!.AsObject()));
+        Assert.Null(def["features"]);
+        Assert.Empty(def["params"]!.AsArray());
+        Assert.Equal(0.564 * 0.3 * 0.018, Volume(f, id), 9);
+    }
+
+    /// <summary>
+    /// A definition that does not build makes nothing: its type stays out with why, and so do the materials its bodies name. Before,
+    /// „Bench oak” was made before the chamfer was found on no body, and stayed in the project with nothing using it (audit 02.01.2027).
+    /// </summary>
+    [Fact]
+    public void A_definition_that_does_not_build_makes_none_of_its_materials()
+    {
+        var (f, x) = Setup();
+        x.Next = () => new PartImport("fakeext", [new PartTypeImport("design/bad", "Bad board", []) { Definition = BoardDefinition(edgeAt: "high") }], []);
+        f.Run("fakeext.import", []);
+        Assert.Contains(x.Last!.Problems, p => p.Key == "design/bad");
+        Assert.DoesNotContain(f.Model.OfClass(IfcClass.Material), m => m.Name == "Bench oak");
     }
 }

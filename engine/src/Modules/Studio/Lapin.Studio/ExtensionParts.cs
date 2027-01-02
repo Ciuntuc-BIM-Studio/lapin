@@ -148,6 +148,9 @@ public sealed class ExtensionParts : IPartImports
         var def = Prepared(definition, (string?)definition["ifcClass"] ?? Proxy, (_, _, _) => null);
         if (values is { Count: > 0 })
         {
+            // A value for a parameter the part lacks is refused, as studio.setPartValues refuses it: a key mistyped would measure the defaults.
+            var keys = (def["params"] as JsonArray ?? []).OfType<JsonObject>().Select(p => (string?)p["key"]).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (values.Keys.FirstOrDefault(k => !keys.Contains(k)) is { } unknown) throw new CommandException($"The part has no parameter „{unknown}”.");
             // The values given as the part's defaults (a type parameter takes no instance's own), checked again so they hold.
             foreach (var p in (def["params"] as JsonArray ?? []).OfType<JsonObject>())
                 if (values.FirstOrDefault(kv => kv.Key.Equals((string?)p["key"], StringComparison.OrdinalIgnoreCase)) is { Key: not null } hit)
@@ -218,6 +221,9 @@ public sealed class ExtensionParts : IPartImports
         return def;
     }
 
+    /// <summary>What a body's material is while its definition is checked, before the material is made (never kept).</summary>
+    const string PendingMaterial = "\u0001material:";
+
     static bool Unanchored(JsonObject f) => (string?)f["op"] is "chamfer" or "fillet" or "pushPull" && f["anchors"] == null;
 
     // ------------------------------------------------------------ types
@@ -238,13 +244,22 @@ public sealed class ExtensionParts : IPartImports
             try
             {
                 PartBodies.Use(ctx.Services);
+                // Its materials made only once it checks and builds: a definition kept out leaves none behind.
+                var wanted = new List<(string Body, string Name, string? Colour)>();
                 var def = Prepared(definition, cls, (bodyName, material, colour) =>
                 {
                     if (material == null && colour is not { Length: 7 }) { givenMaterials[bodyName] = null; return null; }
-                    var mat = Materials.Ensure(ctx, material ?? $"Colour {colour}", colour);
-                    givenMaterials[bodyName] = mat.Id;
-                    return mat.Id;
+                    wanted.Add((bodyName, material ?? $"Colour {colour}", colour));
+                    return PendingMaterial + (wanted.Count - 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
                 });
+                foreach (var b in (def["bodies"] as JsonArray ?? []).OfType<JsonObject>())
+                    if (Str(b["material"]) is { } pending && pending.StartsWith(PendingMaterial, StringComparison.Ordinal)
+                        && int.TryParse(pending.AsSpan(PendingMaterial.Length), System.Globalization.CultureInfo.InvariantCulture, out var w))
+                    {
+                        var mat = Materials.Ensure(ctx, wanted[w].Name, wanted[w].Colour);
+                        b["material"] = mat.Id;
+                        givenMaterials[wanted[w].Body] = mat.Id;
+                    }
                 parametric = def;
                 foreach (var b in (def["bodies"] as JsonArray ?? []).OfType<JsonObject>()) bodies.Add((JsonNode)b.DeepClone());
             }
@@ -276,11 +291,16 @@ public sealed class ExtensionParts : IPartImports
         given["materials"] = givenMaterials;
         var kept = new List<string>();
 
-        // A definition's parameters, sketches, steps and sizes go with its bodies (with fixed bodies, its parameters alone).
+        // A definition's parameters, sketches, steps and sizes go with its bodies (with fixed bodies, its parameters alone, and
+        // nothing of a definition an earlier import gave: its steps would be cut again on the fixed bodies).
         JsonObject Defined(JsonObject def)
         {
             if (parametric != null) foreach (var key in DefinitionKeys) { if (parametric[key] is { } v) def[key] = v.DeepClone(); else if (key != "bodies") def.Remove(key); }
-            else if (t.Definition?["params"] is JsonArray ps) def["params"] = ps.DeepClone();
+            else
+            {
+                foreach (var key in DefinitionKeys) if (key is not ("bodies" or "params")) def.Remove(key);
+                def["params"] = t.Definition?["params"] is JsonArray ps ? ps.DeepClone() : new JsonArray();
+            }
             return def;
         }
         if (old == null)
@@ -321,8 +341,7 @@ public sealed class ExtensionParts : IPartImports
         var newDef = oldDef.DeepClone().AsObject();
         newDef["ifcClass"] = nowCls;
         newDef["bodies"] = bodies;
-        if (parametric != null || t.Definition != null) Defined(newDef);
-        newDef["params"] ??= new JsonArray();
+        Defined(newDef);
         if (t.Description is { Length: > 0 } dd) newDef["description"] = dd;
         // The part updated as studio.updatePart does it: its placed parts follow, the class they are written as with it.
         Parts.Update(ctx, new JsonObject { ["def"] = newDef, ["name"] = nowName }, old);
