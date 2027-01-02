@@ -771,11 +771,32 @@ public static class Parts
         return new JsonObject { ["id"] = part.Id, ["def"] = def.DeepClone() };
     }
 
-    /// <summary>A part as a file's text: <c>{format, version, lapin, name, def}</c> (<see cref="LibraryFile"/>), as a .lapinpart, or as a .lapinfamily for the families' export.</summary>
-    public static JsonObject FileText(Entity e, string format, int version, string extension, string? source = null)
+    /// <summary>
+    /// On a part type: its identity when it is not its own id (docs/plan-parts-editor-window.md §2.6, decision 5297): the GlobalId of the
+    /// project part it was made from, carried by its file's <c>key</c>. Never changed by a rename; a copy (Duplicate, Keep both) has its own.
+    /// </summary>
+    public const string KeyAttr = "partKey";
+
+    /// <summary>A part's identity: the key it came with, else its own GlobalId.</summary>
+    public static string KeyOf(Entity type) => type.Str(KeyAttr) is { Length: > 0 } k ? k : type.Id;
+
+    /// <summary>The project's part of a key (its identity), when one has it.</summary>
+    public static Entity? OfKey(IModelView m, string? key) =>
+        key is { Length: > 0 } ? m.OfClass(TypeClass).FirstOrDefault(e => DefOf(e) != null && KeyOf(e) == key) : null;
+
+    /// <summary>
+    /// A part as a file's text: <c>{format, version, lapin, name, key?, def, resources?}</c> (<see cref="LibraryFile"/>), as a .lapinpart,
+    /// or as a .lapinfamily for the families' export. With <paramref name="q"/> (the .lapinpart), its <c>key</c> and the resources its
+    /// definition names (<see cref="TypePacks.ResourcesOf"/>), read only by the builds that know them.
+    /// </summary>
+    public static JsonObject FileText(Entity e, string format, int version, string extension, string? source = null, IQueryContext? q = null)
     {
         var def = DefOf(e) ?? throw new CommandException($"„{e.Name}” is a solid drawn from a sketch: only a part of formula bodies goes to a file yet.");
-        var o = LibraryFile.Write(LibraryFile.Of(format), new JsonObject { ["name"] = e.Name, ["def"] = def.DeepClone() }, source);
+        var payload = new JsonObject { ["name"] = e.Name };
+        if (q != null) payload["key"] = KeyOf(e);
+        payload["def"] = def.DeepClone();
+        if (q != null && TypePacks.ResourcesOf(q, def, x => x.Class == TypeClass) is { } resources) payload["resources"] = resources;
+        var o = LibraryFile.Write(LibraryFile.Of(format), payload, source);
         return new JsonObject { ["text"] = o.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), ["file"] = e.Name + extension };
     }
 
@@ -789,9 +810,28 @@ public static class Parts
         var name = NameIn(file);
         // As the one import brings it in: its corners drawn from sketches (audit S6), so a file brought twice is the same part.
         var def = Sketched(Check(file["def"]));
-        var mine = m.OfClass(TypeClass).FirstOrDefault(e => DefOf(e) != null && string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase));
-        var match = mine is null ? LibraryMerge.Match.New : JsonNode.DeepEquals(DefOf(mine), def) ? LibraryMerge.Match.Same : LibraryMerge.Match.Name;
-        return new LibraryMerge.Row(name, "part", name, match, match == LibraryMerge.Match.Name ? LibraryMerge.Differs(DefOf(mine!)!, def) : null);
+        var (mine, byKey) = Mine(m, file);
+        var match = mine is null ? LibraryMerge.Match.New
+            : JsonNode.DeepEquals(DefOf(mine), def) && (!byKey || string.Equals(mine.Name, name, StringComparison.OrdinalIgnoreCase)) ? LibraryMerge.Match.Same
+            : byKey ? LibraryMerge.Match.Id : LibraryMerge.Match.Name;
+        List<string>? differs = null;
+        if (match is LibraryMerge.Match.Name or LibraryMerge.Match.Id)
+        {
+            differs = LibraryMerge.Differs(DefOf(mine!)!, def);
+            if (byKey && !string.Equals(mine!.Name, name, StringComparison.OrdinalIgnoreCase)) differs.Insert(0, "name");
+        }
+        return new LibraryMerge.Row(name, "part", name, match, differs);
+    }
+
+    /// <summary>
+    /// The project's part a file's part is (decision 5297): the one of its key first, so a part renamed elsewhere is still itself, else
+    /// the one of its name. Whether it was found by its key.
+    /// </summary>
+    static (Entity? Part, bool ByKey) Mine(IModelView m, JsonObject file)
+    {
+        if (OfKey(m, (string?)file["key"]) is { } k) return (k, true);
+        var name = NameIn(file);
+        return (m.OfClass(TypeClass).FirstOrDefault(e => DefOf(e) != null && string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase)), false);
     }
 
     /// <summary>
@@ -805,7 +845,7 @@ public static class Parts
         try { file = ReadFile(text); }
         catch (CommandException e) when (!e.Message.Contains("newer", StringComparison.Ordinal)) { throw new CommandException("That is not a part file (.lapinpart or .lapinfamily)."); }
         var row = Row(ctx.Model, file);
-        var mine = ctx.Model.OfClass(TypeClass).FirstOrDefault(e => DefOf(e) != null && string.Equals(e.Name, row.Name, StringComparison.OrdinalIgnoreCase));
+        var (mine, byKey) = Mine(ctx.Model, file);
         var taken = ctx.Model.OfClass(TypeClass).Select(e => e.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var choice = LibraryMerge.Decide(row, choices, all);
         var tally = new LibraryMerge.Tally();
@@ -814,11 +854,20 @@ public static class Parts
         {
             case LibraryMerge.Same: tally.Kept++; id = mine!.Id; break;
             case LibraryMerge.Skip: tally.Skipped++; id = mine!.Id; break;
-            case LibraryMerge.Update: Update(ctx, new JsonObject { ["def"] = Sketched(Check(file["def"])) }, mine!); tally.Updated++; id = mine!.Id; break;
+            case LibraryMerge.Update:
+            {
+                // Found by its key under another name: renamed too, when no other part has the name.
+                var rename = byKey && !ctx.Model.OfClass(TypeClass).Any(e => e.Id != mine!.Id && string.Equals(e.Name, row.Name, StringComparison.OrdinalIgnoreCase));
+                Update(ctx, new JsonObject { ["def"] = Sketched(Check(file["def"])), ["name"] = rename ? row.Name : null }, mine!);
+                tally.Updated++; id = mine!.Id; break;
+            }
             default:
             {
                 var name = taken.Contains(row.Name) ? LibraryMerge.FreeName(taken.Contains, row.Name) : row.Name;
-                var e = new Entity(ctx.NewId(), TypeClass, name, new JsonObject { ["def"] = Sketched(Check(file["def"])) });
+                var attrs = new JsonObject { ["def"] = Sketched(Check(file["def"])) };
+                // Its identity comes with it, unless a part here is that part already (then this one, kept beside it, is another).
+                if ((string?)file["key"] is { Length: > 0 } key && OfKey(ctx.Model, key) is null && ctx.Model.Get(key) is null) attrs[KeyAttr] = key;
+                var e = new Entity(ctx.NewId(), TypeClass, name, attrs);
                 ctx.Add(e);
                 tally.Added++;
                 if (name != row.Name) tally.Renamed.Add(name);
@@ -1192,7 +1241,7 @@ public static class Parts
         r.Command("setPartValues", "Part values", SetValues);
         r.Service<IDrivenElements>(new OwnValues());
         r.Command("partFromSketch", "Part from sketch", (ctx, a) => FromSketch(ctx, a, "Part"));
-        r.Query("exportPart", (q, a) => FileText(Require(q.Model, (string?)a["id"], withDef: false), FileFormat, FileVersion, FileExtension, LibraryFile.SourceOf(q.Model)));
+        r.Query("exportPart", (q, a) => FileText(Require(q.Model, (string?)a["id"], withDef: false), FileFormat, FileVersion, FileExtension, LibraryFile.SourceOf(q.Model), q));
         RegisterFormats(r);
         // Its old name, kept for one release (the command triage of 24.12.2026): library.import reads every library file.
         r.Alias("importPart", "library.import");

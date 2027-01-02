@@ -55,7 +55,7 @@ public static class PartFlex
     }
 
     /// <summary>One size (or the defaults) worked out and, with <paramref name="build"/>, built.</summary>
-    static JsonObject One(JsonObject def, string? name, JsonObject? own, bool build, JsonObject? follow = null)
+    internal static JsonObject One(JsonObject def, string? name, JsonObject? own, bool build, JsonObject? follow = null)
     {
         var r = PartParams.Resolve(def, own, null, follow);
         var o = new JsonObject

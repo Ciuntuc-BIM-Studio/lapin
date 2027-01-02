@@ -308,6 +308,13 @@ public static class TypePacks
     static (List<Outcome> Types, LibraryMerge.MaterialTally Materials, Dictionary<string, string> Map) Bring(ICommandContext ctx, Pack pack, List<PackItem> types,
         IReadOnlyList<PackItem> roots, Choices choices, bool keepIds)
     {
+        var (outcomes, tally, map, _) = Bring(ctx, pack, types, roots, choices, keepIds, null);
+        return (outcomes, tally, map);
+    }
+
+    static (List<Outcome> Types, LibraryMerge.MaterialTally Materials, Dictionary<string, string> Map, Dictionary<string, string> Names) Bring(ICommandContext ctx, Pack pack, List<PackItem> types,
+        IReadOnlyList<PackItem> roots, Choices choices, bool keepIds, object? _)
+    {
         var byRef = pack.Types.Concat(pack.Resources).ToDictionary(i => i.Ref);
         var owned = types.Where(t => t.Material != null && byRef[t.Material].Class != IfcClass.Material).Select(t => t.Material!).ToHashSet();
 
@@ -375,7 +382,7 @@ public static class TypePacks
                 else PlaceResource(ctx, i, map, names);
             }
         }
-        return (outcomes, tally, map);
+        return (outcomes, tally, map, names);
     }
 
     static IEnumerable<string> Refs(PackItem i, Dictionary<string, PackItem> byRef)
@@ -516,6 +523,66 @@ public static class TypePacks
         for (var i = 0; i < assigners.Count; i++) assigners[i].Updated(ctx, ctx.Services, now, states[i]);
         return new Outcome(t.Ref, t.Class, existing.Name, existing.Id, "updated");
     }
+
+    // ------------------------------------------------------------ a part's resources (docs/plan-parts-editor-window.md §2.6, §5.2)
+
+    /// <summary>
+    /// The resources a JSON tree names (a part's definition: its members' types, the layer sets and materials they stand on, the
+    /// materials its bodies name by name), as a pack writes them: <c>{types: [item], resources: [item]}</c>, everything they need
+    /// in turn included; null when it names none. <paramref name="skip"/>: what never comes along (another part).
+    /// </summary>
+    public static JsonObject? ResourcesOf(IQueryContext q, JsonNode? tree, Func<Entity, bool>? skip = null)
+    {
+        var m = q.Model;
+        var types = new JsonArray();
+        var resources = new JsonArray();
+        var taken = new HashSet<string>();
+        var queue = new Queue<string>();
+        void Need(string id) { if (m.Get(id) is { } e && skip?.Invoke(e) != true && taken.Add(id)) queue.Enqueue(id); }
+        foreach (var r in References(m, tree)) Need(r);
+        if (queue.Count == 0) return null;
+        while (queue.Count > 0)
+        {
+            var e = m.Get(queue.Dequeue())!;
+            var item = Item(e);
+            if (IsType(q.Describe(e.Class), e))
+            {
+                if (m.RelatingOf(e.Id, IfcClass.RelAssociatesMaterial) is { } assoc && Carried(m, assoc)) { item["material"] = assoc.Id; Need(assoc.Id); }
+                types.Add((JsonNode)item);
+            }
+            else resources.Add((JsonNode)item);
+            foreach (var r in References(m, e.Attrs)) Need(r);
+        }
+        return new JsonObject { ["types"] = types, ["resources"] = resources };
+    }
+
+    /// <summary>A part file's <c>resources</c> read back as a pack (nothing checked against the edition: a type the edition lacks stays a resource); null when none.</summary>
+    public static Pack? PackOf(JsonNode? resources)
+    {
+        if (resources is not JsonObject o) return null;
+        var refs = new HashSet<string>();
+        List<PackItem> Items(JsonNode? n, bool type) =>
+            [.. (n as JsonArray ?? []).OfType<JsonObject>().Where(i => (string?)i["ref"] is { Length: > 0 } r && (string?)i["class"] is { Length: > 0 }
+                    && ((string?)i["name"])?.Trim() is { Length: > 0 } && i["attrs"] is JsonObject && refs.Add(r))
+                .Select(i => new PackItem((string)i["ref"]!, (string)i["class"]!, ((string)i["name"]!).Trim(), (string?)i["predefinedType"], (JsonObject)i["attrs"]!.DeepClone(), type ? (string?)i["material"] : null))];
+        var types = Items(o["types"], true);
+        var rest = Items(o["resources"], false);
+        // A type whose material is not carried stands on nothing the pack knows.
+        types = [.. types.Select(t => t.Material != null && !rest.Any(x => x.Ref == t.Material) ? t with { Material = null } : t)];
+        return types.Count + rest.Count == 0 ? null : new Pack(null, types, rest);
+    }
+
+    /// <summary>
+    /// A part's resources brought into the project by the rules of a project's types (<c>keepIds</c>): a type the project has under its very
+    /// GlobalId is that type (reused when the same; when it differs, <paramref name="choices"/> say: kept as the project has it, the
+    /// default, or the part's made beside as „Name (2)”), one of the same name likewise, a material of the same name the project's
+    /// unless made beside. Every ref's id in the project, and the materials renamed (<c>names</c>: the pack's name → the one made).
+    /// </summary>
+    public static (List<Outcome> Types, LibraryMerge.MaterialTally Materials, Dictionary<string, string> Map, Dictionary<string, string> Names) Merge(ICommandContext ctx, Pack pack, Choices choices) =>
+        Bring(ctx, pack, [.. pack.Types], [.. pack.Resources], choices, true, null);
+
+    /// <summary>A tree with the pack's refs written as the project's ids (<paramref name="map"/>) and the materials made beside named by their new names.</summary>
+    public static JsonNode? MapRefs(JsonNode? n, Dictionary<string, string> map, Dictionary<string, string>? names) => MapNode(n, map, names, false);
 
     // ------------------------------------------------------------ the one import (LibraryMerge)
 

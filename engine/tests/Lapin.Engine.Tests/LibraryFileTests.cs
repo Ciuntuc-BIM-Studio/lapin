@@ -147,9 +147,11 @@ public sealed class LibraryFileTests
         // The same project takes it back as the same: nothing new, nothing to choose.
         var p = Preview(f, text);
         Assert.Equal((0, 0), ((int)p["new"]!, (int)p["conflicts"]!));
-        // The payload is the old file's, but for the header (and the version a format writes now).
+        // The payload is the old file's, but for the header (and the version a format writes now), and the optional keys a part's file
+        // has gained since (its identity and its resources, decision 5337; older builds ignore them).
         var old = (JsonObject)JsonNode.Parse(Old(file))!;
-        Assert.Equal(old.Where(kv => kv.Key != "version").Select(kv => kv.Key).Order(), root.Where(kv => kv.Key is not ("version" or LibraryFile.HeaderKey)).Select(kv => kv.Key).Order());
+        Assert.Equal(old.Where(kv => kv.Key != "version").Select(kv => kv.Key).Order(),
+            root.Where(kv => kv.Key is not ("version" or LibraryFile.HeaderKey) && !(file.EndsWith(".lapinpart", StringComparison.Ordinal) && kv.Key is "key" or "resources")).Select(kv => kv.Key).Order());
     }
 
     [Theory]

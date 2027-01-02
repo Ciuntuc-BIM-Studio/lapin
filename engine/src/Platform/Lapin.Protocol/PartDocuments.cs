@@ -44,6 +44,15 @@ public sealed class PartDocument
     /// </summary>
     public IReadOnlyDictionary<string, string> Ids { get; internal set; } = new Dictionary<string, string>();
 
+    /// <summary>
+    /// The entries of the part's rename log (<c>partLog</c>, Lapin.Studio's <c>PartLoad.Note</c>) the project has had, at the last Load:
+    /// the next Load sends only those after them, and undoes those undone since (decision 5338).
+    /// </summary>
+    public IReadOnlyList<JsonObject> Loaded { get; internal set; } = [];
+
+    /// <summary>The identity the part now has in the project when it differs from the one it came with (it was loaded as a new part): its file's <c>key</c>.</summary>
+    public string? Key { get; internal set; }
+
     /// <summary>The hash of the part's definition when it was opened, loaded or saved (null: never, a recovered document).</summary>
     internal string? Settled { get; set; }
 
@@ -277,6 +286,7 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
     {
         ["name"] = d.Name, ["typeId"] = d.TypeId, ["instanceId"] = d.InstanceId, ["storeyId"] = d.StoreyId, ["sourceTypeId"] = d.SourceTypeId, ["base"] = d.Base,
         ["ids"] = new JsonObject([.. d.Ids.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)kv.Value))]),
+        ["loaded"] = new JsonArray([.. d.Loaded.Select(x => (JsonNode)x.DeepClone())]), ["key"] = d.Key,
     };
 
     JsonObject Recover(string file)
@@ -296,6 +306,8 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
             d.SourceTypeId = (string?)tag["sourceTypeId"];
             d.Base = (string?)tag["base"];
             d.Ids = (tag["ids"] as JsonObject ?? []).Where(kv => kv.Value is JsonValue).ToDictionary(kv => kv.Key, kv => (string)kv.Value!);
+            d.Loaded = [.. (tag["loaded"] as JsonArray ?? []).OfType<JsonObject>().Select(x => (JsonObject)x.DeepClone())];
+            d.Key = (string?)tag["key"];
             if (d.Session.Model.Get(d.TypeId) is null) throw new CommandException("The journal does not hold its part.");
         }
         catch
@@ -347,7 +359,65 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
         // The members name the project's types and layer sets again, as the project's own export of the part would.
         var text = (string?)f["text"];
         if (text != null && d.Ids.Count > 0) text = PartIds.Mapped(text, d.Ids.ToDictionary(kv => kv.Value, kv => kv.Key));
+        // Loaded as a new part since: its identity in the project is that part's.
+        if (text != null && d.Key != null && JsonNode.Parse(text) is JsonObject root)
+        {
+            root["key"] = d.Key;
+            text = root.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+        }
         return new JsonObject { ["text"] = text, ["file"] = (string?)f["file"], ["name"] = d.Name };
+    }
+
+    /// <summary>The part's rename log in the document as it stands (Lapin.Studio's <c>PartLoad.LogAttr</c> on its part type).</summary>
+    static List<JsonObject> LogOf(PartDocument d) => [.. (d.Session.Model.Get(d.TypeId)?.Attrs["partLog"] as JsonArray ?? []).OfType<JsonObject>()];
+
+    /// <summary>
+    /// The renames Load sends (§5.3): those undone since the last Load taken back (newest first: a parameter renamed back to its old key),
+    /// then those made since, in order. A removal undone is not sent back: the project's values it dropped are gone with that Load.
+    /// </summary>
+    static JsonArray Renames(PartDocument d)
+    {
+        var log = LogOf(d);
+        var now = log.Select(x => (string?)x["id"]).ToHashSet();
+        var had = d.Loaded.Select(x => (string?)x["id"]).ToHashSet();
+        var o = new JsonArray();
+        foreach (var x in d.Loaded.Reverse().Where(x => !now.Contains((string?)x["id"]) && (string?)x["to"] != null))
+            o.Add((JsonNode)new JsonObject { ["what"] = (string?)x["what"], ["from"] = (string?)x["to"], ["to"] = (string?)x["from"] });
+        foreach (var x in log.Where(x => !had.Contains((string?)x["id"])))
+            o.Add((JsonNode)new JsonObject { ["what"] = (string?)x["what"], ["from"] = (string?)x["from"], ["to"] = (string?)x["to"] });
+        return o;
+    }
+
+    /// <summary>What Load sends to the project: the file's text, the part it goes into, the renames and the resources' choices.</summary>
+    JsonObject LoadArgs(PartDocument d, bool asNew, JsonObject? resources) => new()
+    {
+        ["text"] = (string?)FileOf(d)["text"], ["typeId"] = asNew ? null : d.SourceTypeId, ["asNew"] = asNew,
+        ["renames"] = asNew ? new JsonArray() : Renames(d), ["resources"] = resources?.DeepClone(),
+    };
+
+    /// <summary>The conflict Load asks about (§5.5), from the preview: the project's part gone, or changed since it was opened or last loaded; null: none.</summary>
+    static string? ConflictOf(PartDocument d, JsonObject preview)
+    {
+        if (preview["missing"] is JsonValue mv && mv.TryGetValue<bool>(out var missing) && missing) return "deleted";
+        if (preview["target"] is not JsonObject target) return null;
+        var hash = (string?)target["hash"];
+        if (hash == d.Base) return null;
+        // Opened from a file (no base): the project's part of its identity differs only when it is not this very definition.
+        return d.Base == null && hash == d.Hash() ? null : "changed";
+    }
+
+    /// <summary>
+    /// <c>part.loadPreview {document, choice?, resources?}</c> (§5.4): what Load would do, the project left as it is, with the conflict
+    /// Load would ask about (<c>conflict: changed | deleted</c>, none when there is nothing to ask).
+    /// </summary>
+    public JsonObject LoadPreview(string? id, string? choice, JsonObject? resources)
+    {
+        var d = Require(id);
+        var asNew = choice == "new";
+        var preview = Obj(project.Query("studio.loadPartPreview", LoadArgs(d, asNew, resources)), "Load's preview");
+        if (!asNew && choice != "overwrite" && ConflictOf(d, preview) is { } conflict) preview["conflict"] = conflict;
+        preview["projectName"] = (preview["target"] as JsonObject)?["name"]?.DeepClone();
+        return preview;
     }
 
     /// <summary><c>part.save {document}</c>: the part's file text (the window keeps it in the library or writes it); its changes count as saved.</summary>
@@ -370,32 +440,34 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
     }
 
     /// <summary>
-    /// <c>part.load {document, choice?}</c> (docs/plan-parts-editor-window.md §5, decisions 5301–5302): the part put into the project,
-    /// one undo step of the project, its placed parts updated in place (ids and GlobalIds kept). When the project's copy changed since
-    /// the document was opened or last loaded (its hash is not the document's base), or is gone, nothing is done without a
-    /// <paramref name="choice"/>: the answer is <c>{conflict: "changed" | "deleted"}</c>, and the window asks Overwrite, Load as a new
-    /// part or Cancel. Returns the answer and the project's diff (null: nothing changed).
+    /// <c>part.load {document, choice?, resources?}</c> (docs/plan-parts-editor-window.md §5, decisions 5301–5302, 5337–5343): the part
+    /// put into the project, one undo step of the project, its placed parts updated in place (ids and GlobalIds kept), their values
+    /// following the part's rename log, the resources it carries merged (<c>resources</c>: the conflicts' choices, rename or keep). When
+    /// the project's copy changed since the document was opened or last loaded (its hash is not the document's base), or is gone,
+    /// nothing is done without a <paramref name="choice"/>: the answer is <c>{conflict: "changed" | "deleted", preview}</c>, and the
+    /// window asks Overwrite, Load as a new part or Cancel. Returns the report and the project's diff (null: nothing changed).
     /// </summary>
-    public (JsonObject Result, Diff? Diff) Load(string? id, string? choice)
+    public (JsonObject Result, Diff? Diff) Load(string? id, string? choice, JsonObject? resources = null)
     {
         var d = Require(id);
         if (choice is not (null or "overwrite" or "new" or "cancel")) throw new CommandException($"„{choice}” is not a choice (overwrite, new or cancel).");
         if (choice == "cancel") return (new JsonObject { ["loaded"] = false, ["cancelled"] = true }, null);
         var asNew = choice == "new";
-        if (d.SourceTypeId != null && !asNew)
+        var args = LoadArgs(d, asNew, resources);
+        if (!asNew && choice != "overwrite")
         {
-            var now = Obj(project.Query("studio.partState", new JsonObject { ["id"] = d.SourceTypeId }), "The part's state");
-            var exists = now["exists"] is JsonValue ev && ev.TryGetValue<bool>(out var x) && x;
-            if (!exists) return (new JsonObject { ["loaded"] = false, ["conflict"] = "deleted", ["name"] = d.Name }, null);
-            if ((string?)now["hash"] != d.Base && choice != "overwrite")
-                return (new JsonObject { ["loaded"] = false, ["conflict"] = "changed", ["name"] = d.Name, ["projectName"] = (string?)now["name"] }, null);
+            var preview = Obj(project.Query("studio.loadPartPreview", args.DeepClone().AsObject()), "Load's preview");
+            if (ConflictOf(d, preview) is { } conflict)
+                return (new JsonObject { ["loaded"] = false, ["conflict"] = conflict, ["name"] = d.Name, ["projectName"] = (preview["target"] as JsonObject)?["name"]?.DeepClone(), ["preview"] = preview }, null);
         }
-        var text = (string?)FileOf(d)["text"]!;
-        var args = new JsonObject { ["text"] = text, ["typeId"] = asNew ? null : d.SourceTypeId, ["asNew"] = asNew || d.SourceTypeId == null };
+        // Overwrite of a part gone: nothing to overwrite, a new part then.
+        if (choice == "overwrite" && d.SourceTypeId != null && project.Model.Get(d.SourceTypeId) is null) { args["typeId"] = null; args["asNew"] = true; asNew = true; }
         var diff = project.Execute("studio.loadPart", args, History.Me, out var result);
         var r = Obj(result, "Load into project");
         d.SourceTypeId = (string?)r["id"];
         d.Base = (string?)r["hash"];
+        if (asNew) d.Key = (string?)r["key"];
+        d.Loaded = [.. LogOf(d).Select(x => (JsonObject)x.DeepClone())];
         d.Settle();
         RestartJournal(d);
         r["loaded"] = true;
@@ -470,9 +542,11 @@ internal static class PartIds
         if (root is not JsonObject o || o["def"] is not JsonObject def) return text;
         var any = false;
         Strings(def, x => any |= map.ContainsKey(x));
+        // The resources the part carries (their refs and what they name) are the project's ids too.
+        Strings(o["resources"], x => any |= map.ContainsKey(x));
         if (!any) return text;
-        var detached = def.DeepClone();
-        o["def"] = Map(detached, map);
+        o["def"] = Map(def.DeepClone(), map);
+        if (o["resources"] is JsonObject res) o["resources"] = Map(res.DeepClone(), map);
         return o.ToJsonString();
     }
 }

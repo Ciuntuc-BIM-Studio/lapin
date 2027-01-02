@@ -62,11 +62,16 @@ public static class TypeOrder
     static bool OwnSet(Entity e) => e.Class.StartsWith("IfcMaterial", StringComparison.Ordinal) && e.Class.EndsWith("Set", StringComparison.Ordinal);
 
     /// <summary>A type copied whole, listed just after it (see the class's summary).</summary>
+    /// <summary>Attributes that say which type a type is (a part's <c>partKey</c>): not copied by Duplicate.</summary>
+    static readonly string[] IdentityAttrs = ["partKey"];
+
     public static Entity Duplicate(ICommandContext ctx, Entity type, string? name)
     {
         var m = ctx.Model;
         var copyName = name?.Trim() is { Length: > 0 } n ? n : CopyName(m, type.Class, type.Name);
         var copyAttrs = type.CloneAttrs();
+        // A copy is another type: it never takes the identity the original came with (a part's key, decision 5297).
+        foreach (var k in IdentityAttrs) copyAttrs.Remove(k);
         // A type whose spec carries its name (a room finish, a ceiling type: issue #143) has the copy's name there too, so its dialog shows it.
         if (copyAttrs["spec"] is JsonObject spec && (string?)spec["name"] == type.Name) spec["name"] = copyName;
         var copy = new Entity(ctx.NewId(), type.Class, copyName, copyAttrs, type.PredefinedType);
