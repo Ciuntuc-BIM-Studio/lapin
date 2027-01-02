@@ -302,13 +302,13 @@ public static class Terrains
         }
         // Bent to the surveys over it once worked, so that a stroke counts once; the lines that hold stay, the seam among them.
         if (seam != null)
-        {
             for (var i = 0; i < pts.Count; i++) if (i < fromFeatures || i >= featureEnd) pts[i] = seam.Bend(pts[i], datum);
-            pts.AddRange(seam.Band(whole!, datum, pts.Skip(featureEnd)).Where(p => near?.Within(p.Xy) != true && !FeatureLines.InAreas(areas, p.Xy)));
-        }
-        // Where the survey is sparse within a reach, points of the change's own (after the brush: their heights are the worked ground's).
+        // Where the survey is sparse within a reach, points of the change's own (after the brush: their heights are the worked ground's,
+        // bent to the surveys already). Before the seam's band points: where the two grids share a place the change's height is kept.
         if (shifts.Count > 0)
             pts.AddRange(FeatureLines.Band(shifts, surveys ? Base(x) : Worked(x), keptPts, p => near?.Within(p) == true || FeatureLines.InAreas(areas, p)));
+        if (seam != null)
+            pts.AddRange(seam.Band(whole!, datum, pts.Skip(featureEnd)).Where(p => near?.Within(p.Xy) != true && !FeatureLines.InAreas(areas, p.Xy)));
         var tin = Tin.Delaunay(pts, segments, boundary.Count >= 3 ? boundary : null);
         // A surface from a file with holes or a concave edge keeps to where its triangles were.
         if (footprint != null && tin.Triangles.Count > 0)
@@ -728,6 +728,8 @@ public static class Terrains
         {
             if (services?.Get<ISolidBooleans>() is { } booleans)
             {
+                // The ground the surveys over it took (#293): a platform's fill stops at their edge, neither built nor counted on it.
+                var taken = SurveyMerge.Footprints(e);
                 foreach (var pad in pads)
                 {
                     // A batter that would cross itself: said, not levelled with a wrong volume (audit G6).
@@ -741,6 +743,11 @@ public static class Terrains
                         var fill = z > pad.Bottom
                             ? (pad.FillRing != null ? SlopedPrism(pad.FillRing, pad.Bottom, outline, z, "fill") : Prism.ExtrudeFootprint(outline, holes, pad.Bottom, z - pad.Bottom, "fill"))
                             : null;
+                        if (fill != null && taken.Count > 0)
+                        {
+                            var under = taken.Select(a => Prism.ExtrudeFootprint(a.Outline, a.Holes, pad.Bottom - 1, z - pad.Bottom + 2, "survey")).OfType<Solid>().ToList();
+                            if (under.Count > 0) fill = booleans.Difference(fill, under, "fill");
+                        }
                         var cutVol = cut != null && booleans.Intersection(body, cut) is { } ci ? Measure.Volume(ci) : 0;
                         var fillVol = 0.0;
                         if (fill != null)

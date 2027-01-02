@@ -46,6 +46,24 @@ public static class SurveyMerge
         return o;
     }
 
+    /// <summary>
+    /// The ground the surveys over a terrain took, in plan: each outline with the holes in it (a ring inside an odd number of the
+    /// others is a hole). A platform of the older terrain brings no fill there: the survey's ground is not its to raise.
+    /// </summary>
+    public static List<(List<Vec2> Outline, List<IReadOnlyList<Vec2>> Holes)> Footprints(Entity terrain)
+    {
+        var o = new List<(List<Vec2>, List<IReadOnlyList<Vec2>>)>();
+        foreach (var patch in Of(terrain))
+        {
+            var rings = patch.Rings.Select(r => r.Select(p => p.Xy).ToList()).ToList();
+            int Depth(int i) => rings.Where((r, j) => j != i && Polygon2.Contains(r, rings[i][0])).Count();
+            var outer = Enumerable.Range(0, rings.Count).Where(i => Depth(i) % 2 == 0).ToList();
+            foreach (var i in outer)
+                o.Add((rings[i], [.. Enumerable.Range(0, rings.Count).Where(j => Depth(j) == Depth(i) + 1 && Polygon2.Contains(rings[i], rings[j][0])).Select(j => (IReadOnlyList<Vec2>)rings[j])]));
+        }
+        return o;
+    }
+
     static double R(double v) => Math.Round(v, 6);
 
     /// <summary>The edge of a surface as closed rings (its outline, and round each of its holes).</summary>
@@ -362,7 +380,11 @@ public static class SurveyMerge
         return o;
     }
 
-    /// <summary>A terrain split: the surveys over it are over the halves they lie on, and each half over what it lies on of what the whole one won over.</summary>
+    /// <summary>
+    /// A terrain split: the surveys over it are over the halves they lie on, and each half over what it lies on of what the whole one won over.
+    /// A half the survey does not lie on is bent by it no more: a split inside the blend band but past the survey's outline leaves that half
+    /// as it was, a small step along the split line where the band had bent it (the halves are whole again when merged).
+    /// </summary>
     public static void FollowSplit(ICommandContext ctx, string was, string other)
     {
         foreach (var s in Surveys(ctx.Model, was).ToList())

@@ -384,4 +384,42 @@ public class SurveyMergeTests
         Assert.NotEmpty(Terrains.Existing(f.Model.Get(t)!).Tin.Triangles);
         Assert.NotNull(Z(f, t, 2030, 35));
     }
+    static double Fill(Fixture f, string terrain, string pad) =>
+        f.Session.Quantities(terrain).Where(q => q.Name == "Lapin_EarthworkQuantities" && q.Part == "pad:" + pad).Select(q => q.Quantities.Single(x => x.Name == "FillVolume").Value).Single();
+
+    [Fact]
+    public void A_platform_of_the_older_terrain_across_the_surveys_edge_brings_no_fill_onto_the_survey()
+    {
+        var f = F();
+        var old = Grid(f, 0, 0, 60, 60, 2, (_, _) => 100);
+        // Two metres above flat ground, half of it where the survey will be.
+        var pad = (string)f.Run("civil.addPlatform", new JsonObject { ["terrainId"] = old, ["x1"] = 30, ["y1"] = 24, ["x2"] = 40, ["y2"] = 30, ["elevation"] = 2.0 })!["id"]!;
+        var alone = Fill(f, old, pad);
+        Assert.True(alone > 120 - 1e-6, $"{alone}");
+        var s = Grid(f, 20, 20, 35, 40, 2.5, (_, _) => 100);
+        Over(f, s, 2, old);
+        // Only the half still on the older ground is filled, and nothing of the older body stands on the survey's.
+        var over = Fill(f, old, pad);
+        Assert.InRange(over, 60 - 1e-3, alone - 60 + 1e-3);
+        foreach (var part in f.Session.Geometry(old)!.Parts)
+            Assert.DoesNotContain(part.Solid.Vertices, v => v.X > 20.01 && v.X < 34.99 && v.Y > 20.01 && v.Y < 39.99);
+    }
+
+    [Fact]
+    public void A_section_line_change_in_the_band_keeps_its_height_where_the_seams_points_fall_on_its_own()
+    {
+        var f = F();
+        var old = Grid(f, 0, 0, 60, 60, 10, (_, _) => 100);
+        var s = Grid(f, 15, 20, 35, 40, 5, (_, _) => 100);
+        Over(f, s, 6, old);
+        var n = f.Model.Get(old)!.CloneAttrs();
+        n[FeatureLines.Derived] = new JsonArray(new JsonObject { [FeatureLines.ShiftKey] = new JsonArray(new JsonArray(38, 5, 0.5), new JsonArray(38, 55, 0.5)), ["reach"] = 6, ["tol"] = 0.01 });
+        var e = f.Model.Get(old)!.With(attrs: n);
+        // The survey is as high as the ground: the seam bends nothing, and the change is all there is beside it.
+        var bare = e.CloneAttrs();
+        bare.Remove(SurveyMerge.Derived);
+        var (alone, now) = (Terrains.Of(e.With(attrs: bare)), Terrains.Of(e));
+        foreach (var (x, y) in new[] { (40.0, 28.0), (39.0, 30.0), (37.0, 25.0), (40.0, 36.0) })
+            Assert.Equal(alone.ElevationAt(x, y)!.Value, now.ElevationAt(x, y)!.Value, 3);
+    }
 }
