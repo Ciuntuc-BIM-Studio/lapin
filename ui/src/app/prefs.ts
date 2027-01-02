@@ -533,7 +533,9 @@ export function resolveTheme(choice: ThemeChoice): ThemeName {
 
 /** The look the drawing areas wear: the panels' theme, or the viewport's own choice over it. */
 export function resolveViewTheme(panel: ThemeName, choice: ViewportTheme): ThemeName {
-  return choice === 'same' ? panel : choice;
+  const theme = choice === 'same' ? panel : choice;
+  // A name that is no theme (a stale state, a script's "dark") must not reach the tables indexed by theme: the 3D view's grid threw on it (decision 5393).
+  return THEME_NAMES.includes(theme) ? theme : 'paper';
 }
 
 /** The theme the app starts in: the one kept (before decision 445 nothing was kept and every start was light). */

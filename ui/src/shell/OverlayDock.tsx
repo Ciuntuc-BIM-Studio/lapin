@@ -46,6 +46,23 @@ function setHost(pane: number, at: DockSlot, el: HTMLElement | null) {
   });
 }
 
+/**
+ * Registers the stacks found under `root` as the pane's docks and returns what undoes it. Done in the layout effect, not only by the
+ * stacks' `ref`s: React 18's StrictMode (dev) runs a mounted effect's cleanup and setup again without calling the refs again, so the
+ * cleanup alone left every dock unregistered, and the overlays stayed empty until the view was switched (an empty Zoom, toolbar and key
+ * plan after a fresh `pnpm dev`; decision 5392).
+ */
+export function attachDocks(pane: number, root: Pick<HTMLElement, 'querySelectorAll'>): () => void {
+  for (const el of Array.from(root.querySelectorAll<HTMLElement>('[data-dock]'))) {
+    const at = el.getAttribute('data-dock') as DockSlot | null;
+    if (at && DOCK_SLOTS.includes(at)) setHost(pane, at, el);
+  }
+  return () => { for (const at of DOCK_SLOTS) setHost(pane, at, null); setMedium(pane, false); };
+}
+
+/** The docks registered for a pane (for tests). */
+export const registeredDocks = (pane: number): DockSlot[] => Object.keys(useDocks.getState().hosts[pane] ?? {}) as DockSlot[];
+
 /** How much of the view's height a stack may take before what is marked `low` gives way. */
 export const SQUEEZE_AT = 0.4;
 
@@ -65,7 +82,7 @@ export function OverlayDocks() {
   const pane = useContext(PaneContext);
   const root = useRef<HTMLDivElement>(null);
   const ref = (at: DockSlot) => (el: HTMLElement | null) => setHost(pane, at, el);
-  useLayoutEffect(() => () => { for (const at of DOCK_SLOTS) setHost(pane, at, null); setMedium(pane, false); }, [pane]);
+  useLayoutEffect(() => (root.current ? attachDocks(pane, root.current) : undefined), [pane]);
   // A stack that would pass its share of the view's height is squeezed: its `low` slots hide (and what is marked `whenSqueezed` shows in
   // their place) until it fits again. Measured with the squeeze off, in one frame, so nothing flickers.
   useEffect(() => {
