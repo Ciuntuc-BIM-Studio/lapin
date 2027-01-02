@@ -30427,7 +30427,8 @@ export const scenes = [
       // Snap and Polar off: the points land where they are clicked.
       for (const sel of ['[data-testid=snap-toggle]', '.cad-toggle:text-is("POLAR")']) { const b = page.locator(sel); if (/\bon\b/.test(await b.getAttribute('class') ?? '')) await b.click(); }
       await bar.locator('[data-sketch-tool=SPLINE]').click();
-      const P = [[0.34, 0.5], [0.4, 0.36], [0.52, 0.32], [0.58, 0.43], [0.68, 0.33], [0.78, 0.46], [0.72, 0.62], [0.55, 0.67], [0.4, 0.62]];
+      // Below the sketch bar's three rows (tools, constraints, actions: the bar covers the view down to 0.34 of its height): a point under it is a click on the bar.
+      const P = [[0.34, 0.56], [0.4, 0.45], [0.52, 0.42], [0.58, 0.5], [0.68, 0.43], [0.78, 0.53], [0.72, 0.66], [0.55, 0.7], [0.4, 0.66]];
       await click(...P[0]);
       await click(0.5, 0.8);
       await typed('U');
