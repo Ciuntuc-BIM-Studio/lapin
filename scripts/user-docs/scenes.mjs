@@ -3263,6 +3263,52 @@ export const scenes = [
     },
   },
   {
+    // Align image (forum topic 676): a picture of the house's plan laid at the wrong size and turned, aligned by two points on it
+    // (its bottom corners) and where each goes (the house's front corners): moved, turned and scaled in one step.
+    id: 'trace-align',
+    touches: ['drafting'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const view = `plan:${storey}`;
+      // A picture of the plan, 600 × 400 px: its outline, the inner wall at 7 m of 12.
+      const data = await t.page.evaluate(() => {
+        const c = document.createElement('canvas');
+        c.width = 600; c.height = 400;
+        const g = c.getContext('2d');
+        g.fillStyle = '#f3ead8'; g.fillRect(0, 0, 600, 400);
+        g.strokeStyle = '#3a3a3a'; g.lineWidth = 12; g.strokeRect(6, 6, 588, 388);
+        g.beginPath(); g.moveTo(350, 6); g.lineTo(350, 394); g.stroke();
+        g.fillStyle = '#3a3a3a'; g.font = '28px sans-serif'; g.fillText('Living', 120, 210); g.fillText('Bedroom', 410, 210);
+        return c.toDataURL('image/png').split(',')[1];
+      });
+      const at = [15, 3], width = 9, turn = 20;
+      const img = await t.cmd('drafting.placeImage', { viewId: view, name: 'survey.png', data, width, at, rotation: turn, opacity: 0.6 });
+      await t.ui({ view: 'plan', storeyId: storey, keyPlan: false, selected: [img.id], selection: img.id });
+      await t.wait(1500);
+      await t.fit();
+      await t.wait(600);
+      // Draft → Align image, on the image selected.
+      await t.page.evaluate(async (id) => (await import('/src/modules/drafting/alignImage.ts')).startAlignImage(id), img.id);
+      await t.wait(400);
+      const r = (turn * Math.PI) / 180;
+      const click = async (x, y) => { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 6 }); await t.wait(250); await t.page.mouse.click(px, py); await t.wait(300); };
+      await click(at[0], at[1]);
+      await click(0, 0);
+      await click(at[0] + width * Math.cos(r), at[1] + width * Math.sin(r));
+      const [tx, ty] = await t.planPoint(11.5, 1.2);
+      await t.page.mouse.move(tx, ty, { steps: 8 });
+      await t.wait(500);
+      await t.shot('trace-align', { of: '[data-testid=plan]', pad: 0 });
+      await click(12, 0);
+      const props = async () => (await t.nodes()).find((n) => n.id === img.id)?.props ?? {};
+      await t.until(async () => { const p = await props(); return Math.abs(Number(p.width) - 12) < 0.4 && Math.abs(Number(p.rotation)) < 2; }, 'the image is turned and scaled onto the house');
+      await t.ui({ selected: [], selection: null });
+      await t.wait(800);
+      await t.shot('trace-align-done', { of: '[data-testid=plan]', pad: 0 });
+    },
+  },
+  {
     // A closed shape with its own fill (in-app report #216, decision 1054) and a hatch's origin (report #221, decision 1053): a
     // polyline with an arc side hatched as one object, its pattern started at a picked origin, its Fill fields and origin grip.
     id: 'draft-filled-shape',

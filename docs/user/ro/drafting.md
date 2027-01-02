@@ -321,6 +321,12 @@ Aceeași unealtă e la îndemână și mai târziu: **Desen → Scalează imagin
 
 ![Scalarea unei imagini importate: distanța dintre cele două puncte arătată la cursor, cea reală scrisă alături](shots/trace-scale.webp)
 
+**Alinierea după puncte.** Când imaginea trebuie și mutată, și rotită pe desen (un releveu pus pe axe, o scanare pe pereți), selecteaz-o și folosește **Desen → Aliniază imaginea**, **Aliniază după puncte…** din meniul de clic dreapta sau butonul cu același nume din proprietățile ei. Fă clic pe un punct de pe imagine, apoi unde trebuie să ajungă; apoi pe un al doilea punct de pe imagine, apoi unde trebuie să ajungă acela. Imaginea e mutată, rotită și scalată la fel pe ambele direcții, încât ambele puncte ajung la locul lor; cât alegi, imaginea urmează cursorul: mutată după prima pereche, rotită și scalată cât alegi al doilea loc. Punctele se prind: pe imagine de colțurile ei, iar pentru locuri de colțurile pereților, intersecțiile axelor și capetele liniilor desenate. Grupul unui PDF merge întreg. **Esc** o lasă cum era; două puncte identice pe imagine sau două locuri identice sunt refuzate. E un singur pas de anulare. Nu întinde niciodată imaginea mai mult într-o direcție decât în cealaltă. Ca doar s-o rotești, **Rotește** merge și pe o imagine: pivotul, un punct care dă direcția pe care o are acum, apoi un punct care dă direcția nouă.
+
+![Aliniază imaginea: imaginea rotită și scalată odată cu cursorul cât se alege al doilea loc](shots/trace-align.webp)
+
+![Aceeași imagine aliniată: colțurile ei de jos pe colțurile din față ale casei](shots/trace-align-done.webp)
+
 O imagine e transparentă (**Opacitate**, 0,5 implicit, în proprietățile ei) și nu face niciodată parte din model: nu se tipărește pe planșe decât dacă o lași în vedere.
 
 ![Un plan tipărit în PDF, adus pe alt nivel ca să fie calchiat](shots/trace-pdf.webp)

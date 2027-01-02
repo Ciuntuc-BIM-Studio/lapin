@@ -31,6 +31,7 @@ import { createElement } from 'react';
 import { Pin, PinOff, Trash2 } from 'lucide-react';
 import { offsetMenuItems } from '../viewport/outlineOffset';
 import { SCALE_IMAGE_TOOL, scalableTrace, startScaleImage } from '../modules/drafting/scaleImage';
+import { ALIGN_IMAGE_TOOL, startAlignImage } from '../modules/drafting/alignImage';
 import { shapeOpItems } from '../modules/drafting/shapeBooleans';
 import { explodeOffered, savePartOffered } from '../modules/studio/savePartModel';
 import { optionable, ownOptions, useOptionSets } from '../modules/options/model';
@@ -208,12 +209,17 @@ export function finishEdgesItems(): MenuItem[] {
   return tool?.run ? [{ label: 'Finish edges…', onSelect: () => tool.run!() }] : [];
 }
 
-/** Scale to a known distance… on a selected image or an imported PDF's group (forum 143), when the product has the tool. */
+/** Scale to a known distance… and Align to points… on a selected image or an imported PDF's group (forum 143), when the product has the tool. */
 export function scaleImageItems(): MenuItem[] {
   const { selected } = useUi.getState();
   const { nodes, relations } = useSession.getState();
   if (selected.length !== 1 || !nodes.get(selected[0])?.editable || !scalableTrace(selected[0], nodes, relations)) return [];
-  return allTools().some((t) => t.id === SCALE_IMAGE_TOOL) ? [{ label: 'Scale to a known distance…', onSelect: () => startScaleImage(selected[0]) }] : [];
+  const tools = allTools();
+  return [
+    ...(tools.some((t) => t.id === SCALE_IMAGE_TOOL) ? [{ label: 'Scale to a known distance…', onSelect: () => startScaleImage(selected[0]) }] : []),
+    // Align image (forum topic 676): two points on it and where each goes.
+    ...(tools.some((t) => t.id === ALIGN_IMAGE_TOOL) ? [{ label: 'Align to points…', onSelect: () => startAlignImage(selected[0]) }] : []),
+  ];
 }
 
 /**

@@ -489,6 +489,7 @@
     {"name":"drafting.addTag","module":"drafting","label":"Tag","args":[]},
     {"name":"drafting.addText","module":"drafting","label":"Text","args":[{"name":"viewId","type":"str"},{"name":"at"},{"name":"angle","type":"float"},{"name":"text","type":"str"},{"name":"rich"},{"name":"width","type":"float"},{"name":"textStyle","type":"str"},{"name":"textHeight","type":"float"},{"name":"to","type":"list"},{"name":"between","type":"str"},{"name":"anchor","type":"str"},{"name":"align","type":"str"},{"name":"leader","type":"list"},{"name":"leaderEnd","type":"str"}]},
     {"name":"drafting.alignAxes","module":"drafting","label":"Line up grid axes","args":[{"name":"gridId","type":"str"},{"name":"tags","type":"list"},{"name":"to","type":"str"}]},
+    {"name":"drafting.alignImage","module":"drafting","label":"Align image","args":[{"name":"id","type":"str"},{"name":"from"},{"name":"to"}]},
     {"name":"drafting.applyLayerCombo","module":"drafting","label":"Layer combination","args":[{"name":"name","type":"str"}]},
     {"name":"drafting.calibrateImage","module":"drafting","label":"Scale image","args":[{"name":"id","type":"str"},{"name":"a"},{"name":"b"},{"name":"length","type":"float"}]},
     {"name":"drafting.cancelSymbol","module":"drafting","label":"Cancel symbol","args":[{"name":"viewId","type":"str"}]},

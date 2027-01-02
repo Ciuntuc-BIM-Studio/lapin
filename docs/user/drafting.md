@@ -321,6 +321,12 @@ The same tool is there later, whenever you need it: **Draft → Scale image**, *
 
 ![Scaling an imported image: the distance between the two points shown at the cursor, the true one typed beside it](shots/trace-scale.webp)
 
+**Aligning to points.** When the picture must also move and turn onto the drawing (a survey laid onto the grid, a scan onto the walls), select it and use **Draft → Align image**, **Align to points…** on its right-click menu, or the button of the same name in its properties. Click a point on the image, then where it must go; then a second point on the image, then where that must go. The image is moved, turned and scaled alike both ways so that both points land on their places; the picture follows the cursor while you pick, moved after the first pair, turned and scaled while you pick the second place. Points snap: on the image to its corners, and for the places to wall corners, grid intersections and the ends of drafted lines. A PDF's group goes whole. **Esc** leaves it as it was; two equal points on the image, or two equal places, are refused. It is one undo step. It never stretches the picture one way more than the other. To turn it only, **Rotate** works on an image too: its hinge, a point giving the direction it has now, then a point giving the new one.
+
+![Align image: the picture turned and scaled with the cursor while the second place is picked](shots/trace-align.webp)
+
+![The same picture aligned: its bottom corners on the house's front corners](shots/trace-align-done.webp)
+
 An image is see-through (its **Opacity**, 0.5 by default, in its properties) and is never part of the model: it does not print on sheets unless you leave it in the view.
 
 ![A plan printed to PDF, brought into another level to trace over](shots/trace-pdf.webp)

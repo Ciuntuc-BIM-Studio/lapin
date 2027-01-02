@@ -148,6 +148,79 @@ public class PdfTraceTests
         Assert.ThrowsAny<Exception>(() => f.Run("drafting.calibrateImage", new JsonObject { ["id"] = line, ["a"] = new JsonArray(0, 0), ["b"] = new JsonArray(1, 0), ["length"] = 2 }));
     }
 
+    static JsonArray Pts(params double[] v) => new(new JsonArray(v[0], v[1]), new JsonArray(v[2], v[3]));
+
+    [Fact]
+    public void An_image_is_aligned_by_two_pairs_of_points_moved_turned_and_scaled_in_one_undo_step()
+    {
+        // Forum topic 676: a point on the picture and where it goes, a second and where that goes.
+        var f = F();
+        var plan = Plan(f);
+        var id = (string)f.Run("drafting.placeImage", new JsonObject { ["viewId"] = plan, ["name"] = "p.png", ["data"] = Convert.ToBase64String(Png()), ["width"] = 4, ["at"] = new JsonArray(0, 0) })!["id"]!;
+        var before = f.Model.Get(id)!;
+        // (0, 0) → (10, 5) and (4, 0) → (10, 13): twice as big, a quarter turn left, its corner on (10, 5).
+        var r = (JsonObject)f.Run("drafting.alignImage", new JsonObject { ["id"] = id, ["from"] = Pts(0, 0, 4, 0), ["to"] = Pts(10, 5, 10, 13) })!;
+        Assert.Equal(2, (double)r["factor"]!, 9);
+        Assert.Equal(90, (double)r["angle"]!, 9);
+        var e = f.Model.Get(id)!;
+        Assert.Equal(id, e.Id);
+        Assert.Equal(before.Str("image"), e.Str("image"));
+        Assert.Equal(8, e.Num("width"), 9);
+        Assert.Equal(8, e.Num("height"), 9);
+        Assert.Equal(90, e.Num("rotation"), 9);
+        var c = ViewImages.Corners(e);
+        Assert.Equal(10, c[0].X, 9); Assert.Equal(5, c[0].Y, 9);
+        Assert.Equal(10, c[1].X, 9); Assert.Equal(13, c[1].Y, 9);
+        // The view draws it where it went.
+        var drawn = Views.Render(f.Session.Reader, Views.Find(f.Model, plan)!).Marks.Single(m => m.Owner == id && m.Images.Count == 1);
+        Assert.Contains(drawn.Images[0].Corners, p => Math.Abs(p.X - 10) < 1e-6 && Math.Abs(p.Y - 13) < 1e-6);
+        // Points inside it land as they should: its middle (2, 2) goes to (10 − 4, 5 + 4).
+        var t = ViewImages.Aligning(new Vec2(0, 0), new Vec2(10, 5), 2, Math.PI / 2);
+        var mid = t.Point(new Vec2(2, 2));
+        Assert.Equal(6, mid.X, 9); Assert.Equal(9, mid.Y, 9);
+        // One undo step puts it back.
+        f.Session.Undo();
+        e = f.Model.Get(id)!;
+        Assert.Equal(4, e.Num("width"), 9);
+        Assert.Equal(0, e.Num("rotation"), 9);
+        Assert.Equal(0, e.Num("x"), 9);
+    }
+
+    [Fact]
+    public void Aligning_refuses_two_equal_points_and_aligns_a_pdf_group_whole()
+    {
+        var f = F();
+        var plan = Plan(f);
+        var id = (string)f.Run("drafting.placeImage", new JsonObject { ["viewId"] = plan, ["name"] = "p.png", ["data"] = Convert.ToBase64String(Png()), ["width"] = 4, ["at"] = new JsonArray(0, 0) })!["id"]!;
+        var ex = Assert.ThrowsAny<Exception>(() => f.Run("drafting.alignImage", new JsonObject { ["id"] = id, ["from"] = Pts(1, 1, 1, 1), ["to"] = Pts(0, 0, 5, 0) }));
+        Assert.Contains("same point", ex.Message);
+        ex = Assert.ThrowsAny<Exception>(() => f.Run("drafting.alignImage", new JsonObject { ["id"] = id, ["from"] = Pts(0, 0, 4, 0), ["to"] = Pts(3, 3, 3, 3) }));
+        Assert.Contains("same point", ex.Message);
+        Assert.Equal(0, f.Model.Get(id)!.Num("x"), 9);
+
+        // A PDF's group: the rectangle's bottom edge (7, 7)–(17, 7) laid onto (0, 0)–(0, 20): doubled and turned a quarter left.
+        var g = (JsonObject)f.Run("drafting.importPdf", new JsonObject
+        {
+            ["viewId"] = plan, ["name"] = "survey.pdf", ["data"] = Convert.ToBase64String(Pdf()), ["scale"] = 100, ["at"] = new JsonArray(5, 5),
+        })!;
+        var groupId = (string)g["groupId"]!;
+        var members = Groups.MembersOf(f.Model, groupId).ToHashSet();
+        f.Run("drafting.alignImage", new JsonObject { ["id"] = groupId, ["from"] = Pts(7, 7, 17, 7), ["to"] = Pts(0, 0, 0, 20) });
+        var pts = DraftPoints(f, plan);
+        Assert.Contains(pts, p => Math.Abs(p.X) < 0.05 && Math.Abs(p.Y) < 0.05);
+        Assert.Contains(pts, p => Math.Abs(p.X) < 0.05 && Math.Abs(p.Y - 20) < 0.05);
+        // The rectangle's top-left corner (7, 12) is 5 m up from the first point: 10 m to the left of it now.
+        Assert.Contains(pts, p => Math.Abs(p.X + 10) < 0.05 && Math.Abs(p.Y) < 0.05);
+        Assert.Equal(members, Groups.MembersOf(f.Model, groupId).ToHashSet());
+        var image = ViewImages.On(f.Model, plan).Single(x => x.Id != id);
+        Assert.Equal(90, image.Num("rotation"), 6);
+        Assert.Equal(12, image.Num("width"), 2);
+        // One undo step.
+        f.Session.Undo();
+        Assert.Contains(DraftPoints(f, plan), p => Math.Abs(p.X - 17) < 0.05 && Math.Abs(p.Y - 7) < 0.05);
+        Assert.Equal(0, ViewImages.On(f.Model, plan).Single(x => x.Id != id).Num("rotation"), 6);
+    }
+
     /// <summary>The picture's top-left corner must be upper-left of its bottom-left one, and its right edge to the right (a PenImage's order: top left, top right, bottom right, bottom left).</summary>
     static void AssertUpright(PenImage img, double turnDeg = 0)
     {
