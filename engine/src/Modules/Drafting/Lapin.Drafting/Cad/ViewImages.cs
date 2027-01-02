@@ -114,6 +114,36 @@ public static class ViewImages
         return (images, drafted);
     }
 
+    /// <summary>What scaling or aligning an image takes: the image itself, or an imported PDF's group's images and drafting.</summary>
+    static (List<Entity> Images, List<string> Drafted) Targets(IModelView m, string id, string verb) => m.Get(id) switch
+    {
+        { Class: Class } x => ([x], []),
+        { Class: Groups.Class } g => Members(m, g),
+        _ => throw new CommandException($"Pick an image, or an imported PDF's group, to {verb}."),
+    };
+
+    static (Vec2, Vec2) Pair(JsonNode? n, string what) =>
+        n is JsonArray { Count: 2 } two ? (P(two[0]), P(two[1])) : throw new CommandException($"„{what}” is two points.");
+
+    /// <summary>The similarity taking <paramref name="s"/> to <paramref name="t"/>, scaled by <paramref name="k"/> and turned by <paramref name="turn"/> (radians) about it.</summary>
+    public static Placement2D Aligning(Vec2 s, Vec2 t, double k, double turn)
+    {
+        var (c, sn) = (Math.Cos(turn), Math.Sin(turn));
+        return new(p => { var v = (p - s) * k; return new Vec2(t.X + v.X * c - v.Y * sn, t.Y + v.X * sn + v.Y * c); }, turn, false);
+    }
+
+    /// <summary>An image carried by a similarity <paramref name="t"/> of scale <paramref name="k"/>: its corner and turn follow, its size scales.</summary>
+    public static Entity Aligned(Entity e, Placement2D t, double k)
+    {
+        var attrs = e.CloneAttrs();
+        var c = Corners(e);
+        var (o, u) = (t.Point(c[0]), t.Point(c[1]) - t.Point(c[0]));
+        attrs["x"] = o.X; attrs["y"] = o.Y;
+        attrs["rotation"] = Math.Atan2(u.Y, u.X) * 180 / Math.PI;
+        attrs["width"] = e.Num("width") * k; attrs["height"] = e.Num("height") * k;
+        return e.With(attrs: attrs);
+    }
+
     public static void Register(IModuleRegistry r)
     {
         r.Class(new(Class, "Image to trace",
@@ -147,13 +177,7 @@ public static class ViewImages
         // A PDF's import (a group of drafted lines and images, forum 143) scales whole by the same rule, one undo step.
         r.Command("calibrateImage", "Scale image", (ctx, a) =>
         {
-            var target = ctx.Model.Get((string?)a["id"] ?? "");
-            var (images, drafted) = target switch
-            {
-                { Class: Class } x => ([x], []),
-                { Class: Groups.Class } g => Members(ctx.Model, g),
-                _ => throw new CommandException("Pick an image, or an imported PDF's group, to scale."),
-            };
+            var (images, drafted) = Targets(ctx.Model, (string?)a["id"] ?? "", "scale");
             var (p, q) = (P(a["a"]), P(a["b"]));
             var length = Json.Number(a["length"]) ?? 0;
             var d = (q - p).Length;
@@ -168,6 +192,35 @@ public static class ViewImages
                     ["ids"] = new JsonArray([.. drafted.Select(x => (JsonNode)x)]),
                 });
             return new JsonObject { ["factor"] = k };
+        });
+
+        // An image aligned by two pairs of points (forum topic 676): a point on it and where it goes, then a second and where that
+        // goes; it is moved, turned and scaled alike both ways so that both land on their places (no stretch). A PDF's group goes
+        // whole by the same rule, one undo step, its ids kept.
+        r.Command("alignImage", "Align image", (ctx, a) =>
+        {
+            var (images, drafted) = Targets(ctx.Model, (string?)a["id"] ?? "", "align");
+            var (s1, s2) = Pair(a["from"], "from");
+            var (t1, t2) = Pair(a["to"], "to");
+            var (ds, dt) = (s2 - s1, t2 - t1);
+            if (ds.Length < 1e-6) throw new CommandException("The two points on the image are the same point: pick two points apart.");
+            if (dt.Length < 1e-6) throw new CommandException("The two places they go to are the same point: pick two places apart.");
+            var k = dt.Length / ds.Length;
+            var turn = Math.Atan2(dt.Y, dt.X) - Math.Atan2(ds.Y, ds.X);
+            var deg = turn * 180 / Math.PI;
+            Pins.Refuse(images);
+            var t = Aligning(s1, t1, k, turn);
+            foreach (var e in images) ctx.Replace(Aligned(e, t, k));
+            if (drafted.Count > 0)
+            {
+                JsonArray Ids() => new([.. drafted.Select(x => (JsonNode)x)]);
+                // Scaled and turned about the first point, then carried to where it goes.
+                if (Math.Abs(k - 1) > 1e-12) DraftCommands.Transform(ctx, new JsonObject { ["op"] = "scale", ["center"] = new JsonArray(s1.X, s1.Y), ["factor"] = k, ["ids"] = Ids() });
+                if (Math.Abs(turn) > 1e-12) DraftCommands.Transform(ctx, new JsonObject { ["op"] = "rotate", ["center"] = new JsonArray(s1.X, s1.Y), ["angle"] = deg, ["ids"] = Ids() });
+                var by = t1 - s1;
+                if (by.Length > 1e-12) DraftCommands.Transform(ctx, new JsonObject { ["op"] = "move", ["by"] = new JsonArray(by.X, by.Y), ["ids"] = Ids() });
+            }
+            return new JsonObject { ["factor"] = k, ["angle"] = deg };
         });
 
         // An SVG picked to import (forum topic 562, decision 3875): its text made safe and its own size (CSS pixels),

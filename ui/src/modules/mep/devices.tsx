@@ -4,6 +4,7 @@
  * moves, turns, thickens or is split; switch legs from a switch to the lights it switches; their rows in Properties.
  */
 
+import { HostFields } from '../../shell/HostRows';
 import { create } from 'zustand';
 import { ArrowLeftRight, Cable, Link, Lightbulb, RotateCcw, Unlink } from 'lucide-react';
 import type { Grip3D, ToolDef } from '../../platform/module';
@@ -213,6 +214,7 @@ export function DeviceRows({ node }: { node: NodeDto }) {
             : <button type="button" className="icon" title="Pick host" aria-label="Pick host" disabled={!node.editable} onClick={() => void execute('mep.setHost', { ids: [node.id], host: 'auto' })}><Link size={13} /></button>}
         </span>
       </dd>
+      <HostFields node={node} />
       {isSwitch(node) && lights.length > 0 && (
         <>
           <dt>Switch leg</dt>

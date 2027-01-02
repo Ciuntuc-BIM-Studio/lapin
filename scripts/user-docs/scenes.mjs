@@ -2842,6 +2842,65 @@ export const scenes = [
     },
   },
   {
+    // Host snaps, EQ and Center on host (docs/plan-hosting.md H1, H2): a window on a wall split by a T-junction into two clear
+    // spans; EQ makes its two temporary dimensions equal (one click, nothing stored); moved, it takes the Host snap's places
+    // along its wall, the marker saying why; Center on host puts the other window in the middle of its own span.
+    id: 'host-snaps',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const walls = [];
+      for (const [a, b] of [[[0, 0], [8, 0]], [[8, 0], [8, 4]], [[8, 4], [0, 4]], [[0, 4], [0, 0]], [[3, 0], [3, 4]]]) walls.push((await t.cmd('architecture.addWall', { storeyId: s, x1: a[0], y1: a[1], x2: b[0], y2: b[1] })).id);
+      const w1 = (await t.cmd('architecture.addWindow', { wallId: walls[0], x: 5.2, y: 0 })).id;
+      const w2 = (await t.cmd('architecture.addWindow', { wallId: walls[0], x: 1.1, y: 0 })).id;
+      await t.ui({ keyPlan: false });
+      await t.wait(600);
+      await t.fit();
+      const box = async () => { const [a, b] = [await t.planPoint(-0.6, -1.1), await t.planPoint(8.6, 1.7)]; return { x: a[0], y: b[1], width: b[0] - a[0], height: a[1] - b[1] }; };
+      const hostOf = async (id) => (await t.call('doc.query', { name: 'host.of', args: { ids: [id] } })).items[0];
+      // EQ: the window between the T-wall's face and the corner, its two dimensions made equal.
+      await select(t, w1);
+      await t.wait(800);
+      const eq = t.page.locator('[data-action=temp-dim-eq]');
+      t.expect(await eq.count() === 1 && await eq.getAttribute('data-equal') === 'false', 'EQ stands between the window\'s two dimensions, not yet equal');
+      await t.shot('host-eq', { clip: await box() });
+      await eq.click();
+      await t.until(async () => (await t.page.locator('[data-action=temp-dim-eq]').getAttribute('data-equal')) === 'true', 'after a click the two dimensions read the same');
+      const span = t.page.locator('[data-testid=temp-dims] [data-dim]');
+      t.expect(await span.count() >= 2, 'the dimensions either side are still shown');
+      // The Host snap: MOVE from the window's middle, the pointer near the wall's middle.
+      const me = await hostOf(w1);
+      t.expect(me.mode === 'inside' && me.host === walls[0], `the window is hosted inside its wall (${me.mode})`);
+      const cad = async (f, ...a) => t.page.evaluate(async ([f, a]) => (await import('/src/viewport/cad/session.ts'))[f](...a), [f, a]);
+      await cad('startCommand', 'MOVE');
+      await t.wait(300);
+      const [bx, by] = await t.planPoint(me.along, 0);
+      await t.page.mouse.move(bx + 20, by + 20);
+      await t.page.mouse.move(bx, by, { steps: 3 });
+      await t.page.mouse.click(bx, by);
+      await t.wait(300);
+      const [mx, my] = await t.planPoint(4.03, 0.06);
+      await t.page.mouse.move(mx + 15, my + 10, { steps: 3 });
+      await t.page.mouse.move(mx, my, { steps: 4 });
+      const marker = t.page.locator('.cad-snap text');
+      await t.until(async () => ['host: midpoint', 'gazdă: mijloc'].includes(((await marker.first().textContent()) ?? '').trim()), 'near the wall\'s middle the marker says host: midpoint');
+      await t.shot('host-snaps', { clip: await box() });
+      await t.page.mouse.click(mx, my);
+      await t.wait(700);
+      t.expect(Math.abs((await hostOf(w1)).along - 4) < 1e-6, `moved onto the wall's middle (${(await hostOf(w1)).along})`);
+      await t.keys('Escape');
+      // Center on host: the other window in the middle of the span between the corner and the T-wall.
+      await select(t, w2);
+      await t.wait(300);
+      await t.tool('modify.centerOnHost');
+      await t.wait(700);
+      const w2now = await hostOf(w2);
+      t.expect(w2now.along > 1.35 && w2now.along < 1.65, `Center on host: the window in the middle of its clear span (${w2now.along})`);
+      await t.ui({ selection: null, selected: [] });
+    },
+  },
+  {
     id: 'openings',
     async run(t) {
       await t.fresh();
@@ -3260,6 +3319,52 @@ export const scenes = [
       await t.page.keyboard.press('Enter');
       await t.until(async () => (await shapeOf()) !== before, 'Enter scales the whole PDF');
       await t.until(async () => (await t.page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().tool)) == null, 'the tool ends once it is scaled');
+    },
+  },
+  {
+    // Align image (forum topic 676): a picture of the house's plan laid at the wrong size and turned, aligned by two points on it
+    // (its bottom corners) and where each goes (the house's front corners): moved, turned and scaled in one step.
+    id: 'trace-align',
+    touches: ['drafting'],
+    async run(t) {
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const view = `plan:${storey}`;
+      // A picture of the plan, 600 × 400 px: its outline, the inner wall at 7 m of 12.
+      const data = await t.page.evaluate(() => {
+        const c = document.createElement('canvas');
+        c.width = 600; c.height = 400;
+        const g = c.getContext('2d');
+        g.fillStyle = '#f3ead8'; g.fillRect(0, 0, 600, 400);
+        g.strokeStyle = '#3a3a3a'; g.lineWidth = 12; g.strokeRect(6, 6, 588, 388);
+        g.beginPath(); g.moveTo(350, 6); g.lineTo(350, 394); g.stroke();
+        g.fillStyle = '#3a3a3a'; g.font = '28px sans-serif'; g.fillText('Living', 120, 210); g.fillText('Bedroom', 410, 210);
+        return c.toDataURL('image/png').split(',')[1];
+      });
+      const at = [15, 3], width = 9, turn = 20;
+      const img = await t.cmd('drafting.placeImage', { viewId: view, name: 'survey.png', data, width, at, rotation: turn, opacity: 0.6 });
+      await t.ui({ view: 'plan', storeyId: storey, keyPlan: false, selected: [img.id], selection: img.id });
+      await t.wait(1500);
+      await t.fit();
+      await t.wait(600);
+      // Draft → Align image, on the image selected.
+      await t.page.evaluate(async (id) => (await import('/src/modules/drafting/alignImage.ts')).startAlignImage(id), img.id);
+      await t.wait(400);
+      const r = (turn * Math.PI) / 180;
+      const click = async (x, y) => { const [px, py] = await t.planPoint(x, y); await t.page.mouse.move(px, py, { steps: 6 }); await t.wait(250); await t.page.mouse.click(px, py); await t.wait(300); };
+      await click(at[0], at[1]);
+      await click(0, 0);
+      await click(at[0] + width * Math.cos(r), at[1] + width * Math.sin(r));
+      const [tx, ty] = await t.planPoint(11.5, 1.2);
+      await t.page.mouse.move(tx, ty, { steps: 8 });
+      await t.wait(500);
+      await t.shot('trace-align', { of: '[data-testid=plan]', pad: 0 });
+      await click(12, 0);
+      const props = async () => (await t.nodes()).find((n) => n.id === img.id)?.props ?? {};
+      await t.until(async () => { const p = await props(); return Math.abs(Number(p.width) - 12) < 0.4 && Math.abs(Number(p.rotation)) < 2; }, 'the image is turned and scaled onto the house');
+      await t.ui({ selected: [], selection: null });
+      await t.wait(800);
+      await t.shot('trace-align-done', { of: '[data-testid=plan]', pad: 0 });
     },
   },
   {
@@ -20041,6 +20146,55 @@ export const scenes = [
       await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 2.6, pitch: -1.2, distance: 7.5, target: { x: 2.2, y: 1.2, z: 0.4 } }, false));
       await t.wait(1500);
       await t.shot('furniture-sanitary-3d', { of: 'canvas', pad: 0 });
+    },
+  },
+  {
+    // Hosted furniture (docs/plan-hosting.md H4, decision 1662): a wall-hung WC and a mirror placed by their wall are on its face,
+    // a table in the room it stands in; the wall moved carries the WC and the mirror, the table stays; the WC's Host in Properties.
+    id: 'furniture-hosted',
+    touches: ['furniture', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const room = [[0, 0], [3.2, 0], [3.2, 2.6], [0, 2.6]];
+      const walls = [];
+      for (let i = 0; i < 4; i++) walls.push((await t.cmd('architecture.addWall', { storeyId: s, x1: room[i][0], y1: room[i][1], x2: room[(i + 1) % 4][0], y2: room[(i + 1) % 4][1] })).id);
+      await t.cmd('architecture.addRoom', { storeyId: s, x: 1.6, y: 1.3 });
+      const wc = await t.cmd('furniture.place', { storeyId: s, kind: 'toilet', x: 0.8, y: 0.5 });
+      const mirror = (await t.cmd('furniture.createType', { kind: 'bathAccessory', spec: { item: 'mirror' } })).id;
+      const mirrorPiece = await t.cmd('furniture.place', { storeyId: s, typeId: mirror, x: 1.8, y: 0.3 });
+      const table = await t.cmd('furniture.place', { storeyId: s, kind: 'table', x: 1.9, y: 1.6, against: false });
+      t.expect(wc.host === walls[0], 'the wall-hung WC is on the wall it backs onto');
+      t.expect(typeof table.host === 'string' && table.host !== walls[0], 'the table is in the room it stands in');
+      // The wall across the room's end moved 0.4 m out: the WC and the mirror stay on the wall they are on, the table where it is.
+      await t.cmd('element.transform', { ids: [walls[0]], op: 'move', by: [0, -0.4] });
+      const at = async (id) => (await t.nodes()).find((n) => n.id === id)?.props.at;
+      t.expect(((await at(wc.id))?.[1] ?? 9) < 0.2, 'the WC moved with its wall');
+      t.expect(Math.abs(((await at(table.id))?.[1] ?? 0) - 1.6) < 1e-6, 'the table stayed in its room where it was');
+      await t.ui({ selection: null, selected: [], keyPlan: false });
+      await t.fit();
+      await t.wait(1200);
+      await t.shot('furniture-hosted', { of: '[data-testid=plan]', pad: 0 });
+      await select(t, wc.id);
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-host-row][data-host-mode=at]').count() === 1, 'the WC shows its host in Properties');
+      await t.shot('furniture-host-properties', { of: '[data-testid=furniture-section]', pad: 8 });
+      // The Host section's values (H3): Along measured from the wall's end (kept on the WC), the mirror kept in the wall's middle by a formula.
+      t.expect(await t.page.locator('[data-field=host-along]').count() === 1 && await t.page.locator('[data-field=host-vertical]').count() === 1, 'the WC shows Along and Vertical');
+      await t.page.locator('[data-field=host-along-from]').selectOption('end');
+      await t.wait(600);
+      const hostOf = async (id) => (await t.call('doc.query', { name: 'host.of', args: { ids: [id] } })).items[0];
+      t.expect((await hostOf(wc.id)).ref?.along?.from === 'end', 'Along measured from the wall\'s end, stored on the WC');
+      await select(t, mirrorPiece.id);
+      await t.wait(800);
+      await t.page.locator('[data-action=host-fx-along]').click();
+      const formula = t.page.locator('[data-field=host-formula-along] input[type=text]');
+      await formula.fill('= host.length / 2');
+      await formula.press('Enter');
+      await t.until(async () => (await hostOf(mirrorPiece.id)).formulas?.along === 'host.length / 2', 'the formula kept on the mirror');
+      t.expect(Math.abs((await hostOf(mirrorPiece.id)).along - 1.6) < 1e-6, `the mirror in the middle of its 3.2 m wall (${(await hostOf(mirrorPiece.id)).along})`);
+      await t.wait(500);
+      await t.shot('furniture-host-formula', { of: '[data-testid=furniture-section]', pad: 8 });
     },
   },
   {

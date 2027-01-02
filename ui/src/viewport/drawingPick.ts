@@ -14,7 +14,7 @@
 
 import type { NodeDto } from '../engine/protocol';
 import type { MarkDto, Vec2 } from '../platform/module';
-import { insideHit, markOwner } from './planPick';
+import { insideHit, markHit, markOwner } from './planPick';
 import { distToSegment, pairs, pointInPolygon } from './snap';
 
 const area = (poly: Vec2[]): number => {
@@ -27,8 +27,9 @@ const area = (poly: Vec2[]): number => {
 function hatchesAt(p: Vec2, marks: MarkDto[] | undefined, nodes: Map<string, NodeDto>, front: boolean, accept?: (owner: NodeDto) => boolean): { pick: string; area: number }[] {
   const o: { pick: string; area: number }[] = [];
   for (const m of marks ?? []) {
-    if (!m.hit || m.pick || (m.hit.solid && !m.behind) !== front) continue;
-    const a = insideHit(p, m.hit);
+    const mh = markHit(m, nodes);
+    if (!mh || m.pick || (mh.solid && !m.behind) !== front) continue;
+    const a = insideHit(p, mh);
     if (a == null) continue;
     const hit = markOwner(m.id, nodes);
     if (hit && (!accept || accept(hit.owner))) o.push({ pick: hit.pick, area: a });

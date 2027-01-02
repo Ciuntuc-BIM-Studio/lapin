@@ -11,6 +11,7 @@ import { relatingOf } from '../../engine/model';
 import { CLASS, TYPE_CLASS, kindOf, sizeOf } from './furniture';
 import { editType, useKinds } from './FurnitureTypesDialog';
 import { sameKind } from '../../shell/params';
+import { HostFields, HostRows } from '../../shell/HostRows';
 
 /** Each piece turned by `by` degrees from its own turn; pieces that stand alike go in one command (one undo step each). */
 function turnQuarter(ids: string[], nodes: ReadonlyMap<string, NodeDto>, by: number): void {
@@ -49,6 +50,7 @@ export function FurnitureSection({ node }: { node: NodeDto }) {
         <dt>Rotation</dt><dd><NumberField value={Number(node.props.rotation ?? 0)} suffix="°" onCommit={(v) => { if (v != null) update({ rotation: ((v % 360) + 360) % 360 }); }} /></dd>
         <dt title="Raised above its storey's floor (on a podium, a wall unit hung higher)">Above the floor</dt>
         <dd><LengthField metres={Number(node.props.offset ?? 0)} onCommit={(v) => update({ offset: v ?? 0 })} /></dd>
+        {kind !== 'kitchen' && <><HostRows node={node} /><HostFields node={node} /></>}
         {kind === 'kitchen' && <><dt>Length</dt><dd><LengthField testId="kitchen-length" metres={Number(node.props.length ?? 3)} min={0.6} max={12} onCommit={(v) => { if (v != null) update({ length: v }); }} /></dd></>}
       </dl>
       <div className="row pad" style={{ gap: 6 }}>

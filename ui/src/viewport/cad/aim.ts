@@ -20,17 +20,20 @@ import { parallelHold, relatables, tangentHold, type CurveRef, type SideRef } fr
 import type { Ref } from './constraints';
 import { useCad, type CadHost } from './session';
 import { useSession } from '../../engine/session';
+import { useUi } from '../../app/store';
 import type { RegionTest } from '../selectBox';
 import { viewFrameAt } from '../viewFrame';
 import { insetUnder } from '../insetMap';
 import { usePaneIndex } from '../../app/pane';
 import { registerCadHost } from './hosts';
 import { holdCompound } from './snapCompound';
+import { hostPointsFor } from './hostSnaps';
+import { useSelectedHostSnaps } from './hostSnapSources';
 
 /** What holds an aimed point that no object snap took: the ortho line from the base (on, or Shift held), a polar angle from the base, or a tracking guide through an acquired point. */
 export type AimLock = 'ortho' | 'polar' | 'tracking' | 'parallel' | 'tangent' | 'own';
 
-export interface Aimed { /** The pointer's own point, before any snap: what a pick step's click takes (decision 1791). */ raw?: Vec2; point: Vec2; kind: 'point' | 'grid' | 'free'; mode?: SnapMode; guides: Guide[]; lock?: AimLock; /** The drafted shape the object snap took the point from (its id), when it is one. */ shapeId?: string; /** With a parallel or tangent lock: the drafted side or curve that holds it. */ to?: Ref; /** An object snap at a point of its own (an end, a middle, a crossing), not slid along a line: what is placed along a wall goes there exactly (forum topic 226). */ exact?: boolean; /** A tool's own point taken before every other snap (an MEP port, forum topic 451): its name, which its marker shows. */ named?: string }
+export interface Aimed { /** The pointer's own point, before any snap: what a pick step's click takes (decision 1791). */ raw?: Vec2; point: Vec2; kind: 'point' | 'grid' | 'free'; mode?: SnapMode; guides: Guide[]; lock?: AimLock; /** The drafted shape the object snap took the point from (its id), when it is one. */ shapeId?: string; /** With a parallel or tangent lock: the drafted side or curve that holds it. */ to?: Ref; /** An object snap at a point of its own (an end, a middle, a crossing), not slid along a line: what is placed along a wall goes there exactly (forum topic 226). */ exact?: boolean; /** A tool's own point taken before every other snap (an MEP port, forum topic 451): its name, which its marker shows. */ named?: string; /** The Host snap's why (docs/plan-hosting.md H1), which its marker says. */ reason?: string }
 
 /**
  * The aim's rule, with the snap already found: an object snap (other than
@@ -286,6 +289,8 @@ export function useCadCanvas(o: {
   // A plan drafts in the UCS; a section or an elevation in its own frame.
   const planRef = useRef(o.drawing?.kind === 'plan');
   planRef.current = o.drawing?.kind === 'plan';
+  // The selected hosted element's places along its host, for the Host snap while it is moved (docs/plan-hosting.md H1).
+  useSelectedHostSnaps();
   const { shapes: indexed, drafts, owners } = useMemo(() => snapShapes(o.drawing, o.extra), [o.drawing, o.extra]);
   const related = useMemo(() => relatables(drafts), [drafts]);
   const indexedIndex = useMemo(() => new SnapIndex(indexed), [indexed]);
@@ -378,7 +383,7 @@ export function useCadCanvas(o: {
     const near = snapping ? nearRef.current?.(raw, tol) ?? [] : [];
     const shapes = near.length ? indexed.concat(near) : indexed;
     const index = near.length ? { query: (lo: Vec2, hi: Vec2) => [...indexedIndex.query(lo, hi), ...near.map((_, i) => indexed.length + i)] } : indexedIndex;
-    const s = snapping ? findSnap(raw, shapes, index, { tolerance: tol, modes: modesFor(cad.snapOverride, prefs.snapModes, cad.gridOnly), from: base, wallAxes: wallAxesRef.current, gridAxes: gridAxesRef.current, curves: curvesRef.current, divisions: prefs.snapDivisions, distance: prefs.snapDistance, origins: planRef.current ? projectPoints(useLocation.getState().loc) : undefined }) : null;
+    const s = snapping ? findSnap(raw, shapes, index, { tolerance: tol, modes: modesFor(cad.snapOverride, prefs.snapModes, cad.gridOnly), from: base, wallAxes: wallAxesRef.current, gridAxes: gridAxesRef.current, curves: curvesRef.current, divisions: prefs.snapDivisions, distance: prefs.snapDistance, origins: planRef.current ? projectPoints(useLocation.getState().loc) : undefined, hostPoints: planRef.current ? hostPointsFor(base, !useUi.getState().tool && (!cad.command || /^(MOVE|COPY)$/i.test(cad.command))) : undefined }) : null;
     const modes = modesFor(cad.snapOverride, prefs.snapModes, cad.gridOnly);
     if (s && !isLineSnap(s)) {
       // Resting on a snap acquires it for the guide lines, and an end of a line or an arc for the Extension snap (issue #189).
@@ -401,7 +406,8 @@ export function useCadCanvas(o: {
       hv: cad.step?.raw || cad.step?.want === 'pick' || cad.snapOverride || gridOnlyNow ? undefined : { tol, anchors: o2.square ?? (o2.along && !o2.along.round ? [o2.along.from] : undefined) } });
     // A compound snap waiting for its last point (.X, .Y, Mid between 2 points) holds the cursor, with its guide.
     const held = cad.snapCompound ? holdCompound(cad.snapCompound, aimed0.point) : null;
-    const aimed = held ? { ...aimed0, point: held.point, guides: [...aimed0.guides, ...held.guides], ...(held.moved ? { mode: undefined } : {}) } : aimed0;
+    const aimed1 = held ? { ...aimed0, point: held.point, guides: [...aimed0.guides, ...held.guides], ...(held.moved ? { mode: undefined } : {}) } : aimed0;
+    const aimed = s?.reason && aimed1.mode === 'host' ? { ...aimed1, reason: s.reason } : aimed1;
     // The drafted shape the point lies on: the snap's own, else the first drafted shape through the point (the model's lines may be found first where they coincide).
     const owner = aimed.mode ? (s && aimed.mode === s.mode && s.shape >= 0 ? owners[s.shape] : null) ?? draftThrough(drafts, aimed.point, aimed.mode) : null;
     return owner ? { ...aimed, raw, shapeId: owner } : { ...aimed, raw };

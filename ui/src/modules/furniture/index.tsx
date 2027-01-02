@@ -26,6 +26,7 @@ import { refreshLibrary, takeEntry, useFurnitureLibrary } from './library';
 import { addTemplateAddition } from '../../engine/templates';
 import { useEffect } from 'react';
 import { ghostLines, outlineOf } from './ghost';
+import { placingHostSnaps } from '../../viewport/cad/hostSnapSources';
 import { activate, findTool, useToolTick } from '../../platform/modules';
 import { pulldownTool, splitTool } from '../../shell/pulldown';
 import { toolForKind, usePlaceKind } from './placeKind';
@@ -60,6 +61,8 @@ function kindOptions(kind: string, placing = true) {
           </span>
           <button type="button" className={`cad-toggle${prefs.against ? ' on' : ''}`} data-testid="furniture-against" title="Backed onto the nearest wall's face, its front to the room"
             onClick={() => useFurniturePrefs.setState({ against: !prefs.against })}>AGAINST WALLS</button>
+          <button type="button" className={`cad-toggle${prefs.hosted ? ' on' : ''}`} data-testid="furniture-hosted" title="Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in"
+            onClick={() => useFurniturePrefs.setState({ hosted: !prefs.hosted })}>HOSTED</button>
         </>}
       </>
     );
@@ -163,7 +166,7 @@ function useGhostFeed() {
     return () => { live = false; clearTimeout(timer); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind, key]);
-  useEffect(() => () => { ghostPreview = null; }, []);
+  useEffect(() => () => { ghostPreview = null; placingHostSnaps(null, null); }, []);
 }
 function PlaceOptions() { useGhostFeed(); const Kind = forKind(optionsOf, usePlaceKind((s) => s.kind), kindOptions); return <><KindPicker where="bar" /><Kind /></>; }
 function PlaceProperties() {
@@ -174,12 +177,20 @@ function PlaceProperties() {
 /** One tool places every piece of furniture (S8, audit 2026-11-15): the kind is chosen in the bar, one piece at a click. */
 const place: ToolDef = {
   id: 'furniture.place', label: 'Place furniture', icon: Sofa,
-  gesture: { kind: 'point', ghost: (at) => (ghostPreview ? ghostLines(outlineOf(ghostPreview), at, useFurniturePrefs.getState().rotation) : []) },
+  gesture: {
+    kind: 'point',
+    ghost: (at) => {
+      // The Host snap's places along the wall nearest the cursor (docs/plan-hosting.md H1) while a piece goes against walls.
+      const { against, hosted } = useFurniturePrefs.getState();
+      placingHostSnaps(against && hosted && ghostPreview ? at : null, ghostPreview ? { width: Number(ghostPreview.width) || 0, depth: Number(ghostPreview.depth) || 0 } : null);
+      return ghostPreview ? ghostLines(outlineOf(ghostPreview), at, useFurniturePrefs.getState().rotation) : [];
+    },
+  },
   options: PlaceOptions,
   properties: PlaceProperties,
   complete: async ({ points: [p] }, ctx) => {
-    const { rotation, against } = useFurniturePrefs.getState();
-    await ctx.execute('furniture.place', { storeyId: ctx.storeyId, ...typeArg(usePlaceKind.getState().kind), x: p.x, y: p.y, rotation, against });
+    const { rotation, against, hosted } = useFurniturePrefs.getState();
+    await ctx.execute('furniture.place', { storeyId: ctx.storeyId, ...typeArg(usePlaceKind.getState().kind), x: p.x, y: p.y, rotation, against, host: hosted ? 'auto' : 'none' });
   },
 };
 

@@ -464,6 +464,8 @@ In a plan, a selected straight wall shows a round grip on each free end's cut li
 
 The letters work too: **L**, **R**, **T**, **B**, **CX**, **CY**, **DX**, **DY**, **GX**, **GY**. Everything moves in one undo step, and each element moves as Move moves it (a wall keeps its joins). In a section or an elevation, up and down are the model's heights.
 
+**On their host.** When everything selected is hosted along walls (doors, windows, openings, devices, wall-hung furniture), the bar has the host modes first, which work by their places on the walls rather than by their boxes: **Space evenly** (<kbd>SE</kbd>: equal gaps between their edges along one wall, the outer two staying), **Distribute centres** (<kbd>DC</kbd>: equal spacing between their middles), **Align sills** (<kbd>AS</kbd>), **Align heads** (<kbd>AH</kbd>) and **Align centres** (<kbd>AC</kbd>: to the first one selected's height, in a plan as well as in an elevation), **Match offset** (<kbd>MO</kbd>: the first one's distance from the start of the clear span it is in, and its height, for each of the others in its own span, on other walls too) and **Center on host** (<kbd>CH</kbd>). One undo step each.
+
 ![Three columns lined up to the left and spread evenly with Align and distribute](shots/arrange-distribute.webp)
 
 ### Stretching with a crossing window

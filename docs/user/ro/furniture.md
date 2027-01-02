@@ -31,6 +31,36 @@ Fațadele și secțiunile desenează corpurile, cu hașurile materialelor lor. �
 
 ![Casa mobilată în 3D](shots/furniture-3d.webp)
 
+## Mobilier cu gazdă
+
+O piesă de mobilier are o **gazdă**, cum are ușa peretele ei, ca să rămână unde îi e locul când clădirea se schimbă:
+
+- ce **se prinde pe perete** — un WC, un bideu sau un lavoar suspendat, un mobilier de baie suspendat, corpuri „floating”, un port-prosop, o bară de sprijin, o oglindă, un model montat deasupra pardoselii — stă **pe fața peretelui** de care se sprijină. Muți, rotești sau îngroși peretele și piesa merge cu el; lungești sau scurtezi peretele și piesa rămâne pe loc; împarți peretele și ea rămâne pe partea ei. Trasă singură, alunecă de-a lungul peretelui sau trece pe fața altui perete dacă o lași mai aproape de acela;
+- ce **stă pe pardoseală** — mese, paturi, canapele, dulapuri, echipamente — este **în încăperea** în care stă. O muți în altă încăpere și e în aceea. Înălțimea ei se măsoară de la pardoseala finită a încăperii.
+
+**CU GAZDĂ** din bara liniei de comandă (pornit implicit) așază piesele așa; oprește-l ca să așezi o piesă liberă. O bucătărie nu are gazdă: se desenează de-a lungul peretelui și se potrivește cu el prin comenzile ei.
+
+Selectează o piesă ca să vezi **Gazda** în Proprietăți: peretele sau încăperea (un clic o selectează), cum stă (pe fața peretelui, în încăpere) și butoanele **Schimbă fața** (pe cealaltă față a peretelui), **Desprinde** (liberă acolo unde stă) și **Alege gazda** (peretele pe care stă sau încăperea în care stă, păstrându-i locul).
+
+O piesă pe perete are și valorile secțiunii Gazdă, ca ancorele din AutoCAD Architecture:
+
+- **De-a lungul**: distanța ei de-a lungul peretelui, **măsurată de la** începutul, sfârșitul sau mijlocul peretelui, ori de la începutul sau sfârșitul deschiderii libere în care se află (între pereții care îl întâlnesc), **până la** începutul, mijlocul sau sfârșitul ei. Alegerea se păstrează pe piesă: măsurată de la capătul peretelui, își păstrează distanța față de acel capăt când peretele e lungit sau scurtat acolo. Scrie o valoare ca s-o muți.
+- **În grosime**: cât stă depărtată de fața peretelui.
+- **Pe verticală**: baza, mijlocul sau partea ei de sus deasupra pardoselii de la care se măsoară.
+- **fx** lângă De-a lungul sau Pe verticală primește o formulă: `= host.length / 2`, `= (host.clearSpan - self.width) / 2`, `= host.spanStart + 0.3`, și parametrii piesei (`self.width`, `self.height`). Enter o calculează o dată; cu **Păstrează formula** bifat e păstrată (fx apare aprins) și calculată din nou de fiecare dată când se schimbă peretele, așa că o oglindă rămâne la mijlocul unui perete care crește. Cât timp formula e păstrată, piesa revine la ea dacă o muți de mână; scoate bifa (o formulă goală) ca s-o muți liber. O formulă păstrată care nu se mai poate calcula lasă piesa unde era, iar rândul De ce spune de ce.
+
+![Secțiunea Gazdă a oglinzii: De-a lungul cu formula păstrată (fx aprins), În grosime și Pe verticală](shots/furniture-host-formula.webp)
+
+Aparatele (prize, întrerupătoare, corpuri de iluminat pe perete) au aceleași valori sub **Montat pe**, iar ușile, ferestrele și golurile păstrează aceleași repere când sunt date prin `host.setRef` (câmpul lor **De-a lungul peretelui** rămâne cum era).
+
+Dacă gazda e ștearsă, sau încăperea e redesenată încât nu mai cuprinde piesa, piesa rămâne exact unde era, liberă, iar rândul „De ce” din Proprietăți spune **Fără gazdă: era pe W12**, cu **Alege gazda** alături. **Anulează** aduce gazda înapoi cu piesa pe ea.
+
+În IFC, o piesă de pe perete se scrie cu un `IfcRelConnectsElements` numit „Mounted on”; o piesă dintr-o încăpere rămâne în nivelul ei și e referită în `IfcSpace`-ul încăperii (`IfcRelReferencedInSpatialStructure`). Amândouă sunt citite înapoi când fișierul e deschis în Lapin.
+
+![Un WC suspendat și o oglindă pe peretele lor, mutate odată cu el; masa rămâne în încăperea ei](shots/furniture-hosted.webp)
+
+![Gazda WC-ului în Proprietăți](shots/furniture-host-properties.webp)
+
 ## Scaune în jurul mesei și bucătăria
 
 **Chairs round a table** (scaune în jurul mesei): dai clic pe o masă sau pe un birou. Scaunele se pun pe laturile lungi, cam câte unul la 600 mm, și câte unul la fiecare capăt, dacă e destul de lat; masa rotundă le primește pe un cerc. Fiecare scaun privește spre masă. Biroul primește scaune doar în față. Scaunele sunt de tipul ales pentru unealta **Chair**.
@@ -266,7 +296,8 @@ Când selectezi o piesă, vezi:
 
 - **Type** (tipul), felul și dimensiunile ei;
 - **Rotation** (rotația);
-- **Above the floor** (deasupra pardoselii), pentru o piesă ridicată pe un podest;
+- **Above the floor** (deasupra pardoselii), pentru o piesă ridicată pe un podest (la o piesă cu gazdă, înălțimea peste pardoseala finită);
+- **Gazda**, peretele sau încăperea căreia îi aparține (vezi [Mobilier cu gazdă](#mobilier-cu-gazda));
 - **Length** (lungimea), la bucătărie.
 
 **Flip** (întoarce) dă piesei cealaltă mână, pe loc: șezlongul pe partea cealaltă, frigiderul la celălalt capăt, colțul canapelei pe partea cealaltă. Fața ei rămâne unde era. **Modify → Mirror** face același lucru.

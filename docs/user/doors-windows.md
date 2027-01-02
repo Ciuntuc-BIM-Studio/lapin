@@ -74,6 +74,18 @@ In a **section or an elevation** that sees the opening's wall face-on (the wall 
 
 ![A window selected in the south elevation: along the wall, and its sill and head heights](shots/temp-dims-elevation.webp)
 
+### Along the wall: host snaps, EQ, Center on host
+
+A door, a window or an opening **has its wall as its host**, so moving one takes its places from the wall (the same as for an outlet, a wall cabinet or a wall-hung WC on a wall's face). Select it and move it (**Move**, or drag it), or place one with **Door** or **Window**: the **Host** snap offers, along the wall, the wall's middle, the middle of the **clear span** it is in (between the faces of the walls meeting it, a T-junction splitting the wall into two spans), its edge against the span's ends, the span's divisions, a distance from the ends (the **Divisions** and **Distance from an end** you set for the snaps), its edge against a neighbouring opening's, and the place that makes the gaps either side **equal**. The marker says why: *host: midpoint*, *host: clear span*, *host: end*, *host: division*, *host: distance*, *host: neighbour*, *host: equal gaps*. The Host snap goes before the others; untick **Host** in the SNAP menu to turn it off, or type <kbd>HOS</kbd> for one point.
+
+- **EQ**: with one door, window or opening selected, a small **EQ** sits between its two temporary dimensions; a click moves it so that the two read the same (the references staying where they are). One undo step; nothing is stored, so moving a wall later does not keep them equal. Once they are equal the EQ is dimmed.
+- **Center on host** (right-click menu, or **Modify → Element**): each selected door, window, opening, device or wall-hung piece goes to the middle of the clear span it is in. One undo step.
+- **Align and distribute** on several of them along walls has host modes: **Space evenly**, **Distribute centres**, **Align sills**, **Align heads**, **Align centres**, **Match offset** and **Center on host** (see [Align and distribute](walls.md#lining-up-and-spreading-the-selection)).
+
+![A window moved along its wall: the Host snap's marker says host: clear span](shots/host-snaps.webp)
+
+![EQ between a window's two temporary dimensions](shots/host-eq.webp)
+
 ## Openings without a door or window
 
 **Architecture → Opening** set to **Opening of a shape** (<kbd>WO</kbd>) cuts an opening alone through a wall where you click it: a passage, a hatch, a hole for a door that comes later. Set its width, height and sill in the properties panel before the click. Selected, its size, its place along the wall and its sill are changed there; like a door, it must fit in the wall and stay clear of the wall's other openings. In IFC it is an opening voiding the wall, with nothing filling it.

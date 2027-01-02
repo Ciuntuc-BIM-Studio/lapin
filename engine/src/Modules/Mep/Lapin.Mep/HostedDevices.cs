@@ -26,12 +26,13 @@ namespace Lapin.Mep;
 /// </summary>
 public static class HostedDevices
 {
-    public const string HostKey = "host", FaceKey = "hostFace", AlongKey = "along", FaceOffsetKey = "faceOffset";
-    public const string MountKey = "mount", FromKey = "mountFrom", AtKey = "mountAt", RecessKey = "recess", RecessDepthKey = "recessDepth";
+    // The keys of the one host relation (docs/plan-hosting.md §2, decision 1662), moved to the platform; MEP's devices map onto them unchanged.
+    public const string HostKey = Hosts.HostKey, FaceKey = Hosts.FaceKey, AlongKey = Hosts.AlongKey, FaceOffsetKey = Hosts.FaceOffsetKey;
+    public const string MountKey = Hosts.MountKey, FromKey = Hosts.FromKey, AtKey = Hosts.AtKey, RecessKey = "recess", RecessDepthKey = "recessDepth";
     /// <summary>The name of the IfcRelConnectsElements between a host and the device on it.</summary>
-    public const string Relation = "Mounted on";
+    public const string Relation = Hosts.MountedOn;
     /// <summary>How far from a wall's face a click still puts a device on it.</summary>
-    public const double Reach = 0.6;
+    public const double Reach = Hosts.Reach;
     /// <summary>A flush box's depth into its wall when its device does not say (indicative).</summary>
     public const double DefaultRecessDepth = 0.05;
 
@@ -57,73 +58,16 @@ public static class HostedDevices
     /// <summary>A wall face where a device may go: the wall, its side, how far along its axis, how far the point is from the face.</summary>
     public readonly record struct WallFace(Entity Wall, string Side, double Along, double Distance);
 
-    /// <summary>The wall face on the storey nearest a point, within <paramref name="reach"/> of it (a point inside a wall: the face of its nearer half).</summary>
-    public static WallFace? WallFaceNear(IModelView m, string? storeyId, Vec2 p, double reach)
-    {
-        WallFace? best = null;
-        foreach (var w in m.OfClass(IfcClass.Wall))
-        {
-            if (Spatial.StoreyOf(m, w.Id)?.Id != storeyId || Walls.Section(m, w).Count == 0) continue;
-            var length = PathCurve.Of(w).Length;
-            var along = Openings.AlongOf(w, p);
-            if (along < -1e-6 || along > length + 1e-6) continue;
-            var (side, distance) = Measure(m, w, along, p);
-            if (distance > reach) continue;
-            if (best is { } b && distance >= b.Distance) continue;
-            best = new WallFace(w, side, along, distance);
-        }
-        return best;
-    }
+    /// <summary>The wall face on the storey nearest a point, within <paramref name="reach"/> of it (the architecture module's <see cref="HostFrames"/>).</summary>
+    public static WallFace? WallFaceNear(IModelView m, string? storeyId, Vec2 p, double reach) =>
+        HostFrames.WallFaceNear(m, storeyId, p, reach) is { } h ? new WallFace(h.Host, h.Face, h.Along, h.Distance) : null;
 
-    /// <summary>Which side of a wall a point is on at <paramref name="along"/>, and how far it is from that face (0 inside the wall).</summary>
-    static (string Side, double Distance) Measure(IModelView m, Entity wall, double along, Vec2 p)
-    {
-        var f = Openings.FrameOf(m, wall, along);
-        var off = Vec2.Dot(p - (f.Start + f.Dir * along), f.Left);
-        var side = off >= f.Centre ? "left" : "right";
-        var face = side == "left" ? f.YMax : f.YMin;
-        var distance = side == "left" ? Math.Max(0, off - face) : Math.Max(0, face - off);
-        return (side, distance);
-    }
+    static (string Side, double Distance) Measure(IModelView m, Entity wall, double along, Vec2 p) => HostFrames.Measure(m, wall, along, p);
 
-    /// <summary>The underside a device under a ceiling hangs from: a false ceiling's, or a slab's soffit (its lowest layer's bottom).</summary>
-    public static double Underside(IModelView m, Entity host) => host.Class == Ceilings.Class
-        ? Ceilings.Underside(m, host)
-        : Slabs.Top(m, host) + (Slabs.Section(m, host) is { Count: > 0 } s ? s.Min(b => b.From) : 0);
-
-    /// <summary>What is over a point of a storey: its false ceiling (the lowest), else the lowest slab whose soffit is more than a metre over the storey's level.</summary>
-    public static Entity? CeilingOver(IModelView m, string? storeyId, Vec2 p)
-    {
-        var level = storeyId != null && m.Get(storeyId) is { } s ? s.Num("elevation") : 0;
-        var ceiling = m.OfClass(Ceilings.Class)
-            .Where(c => Spatial.StoreyOf(m, c.Id)?.Id == storeyId && Slabs.Contour(c) is { Count: >= 3 } k && Polygon2.Contains(k, p))
-            .OrderBy(c => Ceilings.Underside(m, c)).FirstOrDefault();
-        if (ceiling != null) return ceiling;
-        return m.OfClass(IfcClass.Slab)
-            .Where(x => x.Str("finishOf") == null && Slabs.Contour(x) is { Count: >= 3 } k && Polygon2.Contains(k, p) && Underside(m, x) > level + 1.0)
-            .OrderBy(x => Underside(m, x)).FirstOrDefault();
-    }
-
-    /// <summary>The floor slab of a storey under a point (its top nearest the storey's level).</summary>
-    public static Entity? FloorUnder(IModelView m, string? storeyId, Vec2 p)
-    {
-        var level = storeyId != null && m.Get(storeyId) is { } s ? s.Num("elevation") : 0;
-        return m.OfClass(IfcClass.Slab)
-            .Where(x => x.Str("finishOf") == null && Spatial.StoreyOf(m, x.Id)?.Id == storeyId && Slabs.Contour(x) is { Count: >= 3 } k && Polygon2.Contains(k, p))
-            .OrderBy(x => Math.Abs(Slabs.Top(m, x) - level)).FirstOrDefault();
-    }
-
-    /// <summary>The finished floor at a point of a storey: the room's level there and its floor finish; else the storey's level.</summary>
-    public static double FinishedFloor(IModelView m, string? storeyId, Vec2 p)
-    {
-        var level = storeyId != null && m.Get(storeyId) is { } s ? s.Num("elevation") : 0;
-        foreach (var room in m.OfClass(Rooms.Class))
-        {
-            if (Spatial.StoreyOf(m, room.Id)?.Id != storeyId || Rooms.Stored(room) is not { } o || !o.Holds(p)) continue;
-            return Spatial.Base(m, room) + (RoomFinishes.FinishedOf(m, room, o)?.FloorThickness ?? 0);
-        }
-        return level;
-    }
+    public static double Underside(IModelView m, Entity host) => HostFrames.Underside(m, host);
+    public static Entity? CeilingOver(IModelView m, string? storeyId, Vec2 p) => HostFrames.CeilingOver(m, storeyId, p);
+    public static Entity? FloorUnder(IModelView m, string? storeyId, Vec2 p) => HostFrames.FloorUnder(m, storeyId, p);
+    public static double FinishedFloor(IModelView m, string? storeyId, Vec2 p) => HostFrames.FinishedFloor(m, storeyId, p);
 
     // ─── Placing ────────────────────────────────────────────────────────────
 
@@ -182,7 +126,7 @@ public static class HostedDevices
     public static JsonObject Unhosted(Entity e)
     {
         var a = e.CloneAttrs();
-        foreach (var k in new[] { HostKey, FaceKey, AlongKey, "hostRelation" }) a.Remove(k);
+        foreach (var k in new[] { HostKey, FaceKey, AlongKey, "hostRelation", Hosts.UnhostedFromKey }) a.Remove(k);
         return a;
     }
 
@@ -382,7 +326,10 @@ sealed class HostedDeviceFollowers : ICommandFollowUp, IDeletionFollowers, ISpli
             var e = n;
             if (HostedDevices.IsHosted(e) && deleting.Contains(e.Str(HostedDevices.HostKey)!))
             {
-                e = e.With(attrs: HostedDevices.Unhosted(e));
+                // Let go where it is, the problem said (docs/plan-hosting.md §2): "Unhosted: was on W12".
+                var let = HostedDevices.Unhosted(e);
+                let[Hosts.UnhostedFromKey] = ctx.Model.Get(e.Str(HostedDevices.HostKey)!)?.Name;
+                e = e.With(attrs: let);
                 ctx.Replace(e);
             }
             // A two-way partner deleted: the switch lets go of it.
@@ -496,5 +443,42 @@ sealed class DeviceRecesses : IProvisionOpenings
         var outline = new[] { new Vec2(u - w / 2, zc - h / 2), new Vec2(u + w / 2, zc - h / 2), new Vec2(u + w / 2, zc + h / 2), new Vec2(u - w / 2, zc + h / 2) }
             .Select(p => f.At(p.X, y0, p.Y)).ToList();
         return Prism.Extrude(outline, null, f.At(0, y1, 0) - f.At(0, y0, 0), "provision");
+    }
+}
+
+/// <summary>
+/// MEP's devices in the one host relation (docs/plan-hosting.md §2): At on a wall, a ceiling or a floor by the platform's keys, kept
+/// there by their own followers (<see cref="HostedDeviceFollowers"/>: runs, switch legs and frames move with them), Pick host, Detach
+/// and Change side by MEP's own commands.
+/// </summary>
+sealed class DeviceHostKind : IHostedKind
+{
+    public IReadOnlyCollection<string> Classes => Nodes.Classes;
+    public bool Handles(IModelView m, Entity e) => Nodes.IsNode(e);
+    public Vec3 Size(IModelView m, Entity e) => Nodes.RoleOf(e) is { } role ? Nodes.Size(m, e, role) : new Vec3(0, 0, 0);
+    public Vec2 Position(Entity e) => Nodes.Position(e);
+    public double Rotation(Entity e) => e.Num("rotation");
+    public double Elevation(IModelView m, Entity e) => e.Num("elevation");
+    public JsonObject Placed(IModelView m, Entity e, JsonObject attrs, Vec2 at, double rotation, double elevation)
+    {
+        attrs["x"] = at.X; attrs["y"] = at.Y; attrs["rotation"] = rotation; attrs["elevation"] = elevation;
+        return attrs;
+    }
+    public string DefaultMountAt => "centre";
+    public bool MountsOnWalls(IModelView m, Entity e) => Nodes.RoleOf(e) is { } role && !HostedDevices.CeilingRoles.Contains(role.Id);
+    public bool OwnFollowers => true;
+    public void SetHost(ICommandContext ctx, Entity e, string host, string? face) => MepModule.SetHost(ctx, e, host, face);
+    public void Detach(ICommandContext ctx, Entity e)
+    {
+        if (HostedDevices.IsHosted(e) || e.Str(Hosts.UnhostedFromKey) != null) ctx.Replace(e.With(attrs: HostedDevices.Unhosted(e)));
+    }
+    public void FlipSide(ICommandContext ctx, Entity e)
+    {
+        if (!HostedDevices.IsHosted(e) || !HostedDevices.OnWall(e)) return;
+        var attrs = e.CloneAttrs();
+        attrs[HostedDevices.FaceKey] = e.Str(HostedDevices.FaceKey) == "left" ? "right" : "left";
+        var with = e.With(attrs: attrs);
+        ctx.Replace(with);
+        HostedDevices.Settle(ctx, with);
     }
 }

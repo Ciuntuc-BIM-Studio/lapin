@@ -44,6 +44,7 @@ public sealed class MepModule : ILapinModule
         r.Service<ISplitFollower>(hosted);
         r.Service<ITransformFollowers>(hosted);
         r.Service<IElementRise>(hosted);
+        r.Service<IHostedKind>(new DeviceHostKind());
         r.Service<Lapin.Platform.Coordination.IProvisionOpenings>(new DeviceRecesses());
         SwitchLegs.Register(r);
         // Frames first (forum topic 451, decisions 3255–3257): mounting boxes with the devices in them, kept in them; after the hosted
@@ -200,6 +201,34 @@ public sealed class MepModule : ILapinModule
         });
     }
 
+    /// <summary>A device put on a host where it is (Pick host): <paramref name="host"/> an id, auto, wall, ceiling or floor.</summary>
+    internal static void SetHost(ICommandContext ctx, Entity e, string host, string? face)
+    {
+        var role = Nodes.RoleOf(e)!;
+        var attrs = HostedDevices.Unhosted(e);
+        var storeyId = Spatial.StoreyOf(ctx.Model, e.Id)?.Id ?? throw new CommandException("The device stands on no storey.");
+        if (!HostedDevices.Host(ctx.Model, attrs, role, storeyId, Nodes.Position(e), host, face, TerminalMounting.Of(e)))
+            throw new CommandException($"Nothing to host „{e.Name}” there.");
+        var with = e.With(attrs: attrs);
+        // An air terminal put on a host of another kind is mounted as that host's face says (GitHub #194), at that mounting's height.
+        var side = (string?)attrs[HostedDevices.FaceKey] ?? "left";
+        if (TerminalMounting.Of(e) is { } was && TerminalMounting.ForFace(side) is var now && now != was)
+        {
+            with = TerminalMounting.Turn(with, was, now);
+            attrs = with.CloneAttrs();
+            attrs[HostedDevices.MountKey] = now == TerminalMounting.Wall ? TerminalMounting.WallMount(ctx.Model, storeyId, Nodes.Position(e), Nodes.Size(ctx.Model, with, role), role)
+                : now == TerminalMounting.Floor ? -Nodes.Size(ctx.Model, with, role).Z : 0;
+        }
+        else if (attrs[HostedDevices.MountKey] == null)
+        {
+            // At its role's height on the host (a wall device), against it (a ceiling or floor one).
+            attrs[HostedDevices.MountKey] = HostedDevices.DefaultMount(role, side);
+        }
+        with = with.With(attrs: attrs);
+        ctx.Replace(with);
+        HostedDevices.Settle(ctx, with);
+    }
+
     static void RegisterDevices(IModuleRegistry r)
     {
         // A device placed on its host (decision 1500): {role, storeyId?, x, y, host? (auto | wall | ceiling | floor | none | an id),
@@ -212,29 +241,7 @@ public sealed class MepModule : ILapinModule
             foreach (var id in Args.Ids(a))
             {
                 var e = ctx.Model.Get(id) is { } x && Nodes.IsNode(x) ? x : throw new CommandException("Only an MEP device takes a host.");
-                var role = Nodes.RoleOf(e)!;
-                var attrs = HostedDevices.Unhosted(e);
-                var storeyId = Spatial.StoreyOf(ctx.Model, e.Id)?.Id ?? throw new CommandException("The device stands on no storey.");
-                if (!HostedDevices.Host(ctx.Model, attrs, role, storeyId, Nodes.Position(e), (string?)a["host"] ?? "auto", (string?)a["face"], TerminalMounting.Of(e)))
-                    throw new CommandException($"Nothing to host „{e.Name}” there.");
-                var with = e.With(attrs: attrs);
-                // An air terminal put on a host of another kind is mounted as that host's face says (GitHub #194), at that mounting's height.
-                var face = (string?)attrs[HostedDevices.FaceKey] ?? "left";
-                if (TerminalMounting.Of(e) is { } was && TerminalMounting.ForFace(face) is var now && now != was)
-                {
-                    with = TerminalMounting.Turn(with, was, now);
-                    attrs = with.CloneAttrs();
-                    attrs[HostedDevices.MountKey] = now == TerminalMounting.Wall ? TerminalMounting.WallMount(ctx.Model, storeyId, Nodes.Position(e), Nodes.Size(ctx.Model, with, role), role)
-                        : now == TerminalMounting.Floor ? -Nodes.Size(ctx.Model, with, role).Z : 0;
-                }
-                else if (attrs[HostedDevices.MountKey] == null)
-                {
-                    // At its role's height on the host (a wall device), against it (a ceiling or floor one).
-                    attrs[HostedDevices.MountKey] = HostedDevices.DefaultMount(role, face);
-                }
-                with = with.With(attrs: attrs);
-                ctx.Replace(with);
-                HostedDevices.Settle(ctx, with);
+                SetHost(ctx, e, (string?)a["host"] ?? "auto", (string?)a["face"]);
             }
             return null;
         });

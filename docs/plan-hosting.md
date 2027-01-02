@@ -1,6 +1,6 @@
 # Hosting: host-aware snaps, EQ, a Host category and one host system for every element: plan
 
-Asked on the forum by Leo9idas: topic 413 (07.12.2026: host-aware snaps, Align & Distribute with EQ, a Host category in Properties with From / Distance / To per axis and formulas, generated dimensions that stay up to date) and topic 329, post 6 (07.12.2026: one Host property and relationship for every element, four hosting modes, Pick New Host / Detach, a deleted host leaves its elements free-standing). Decision 1662. This is a plan; nothing in `engine/` or `ui/` was changed for it. File references are to `main` at e86c0f5af. The live generated dimensions are planned with the other automatic-dimension work in `docs/plan-dimension-chains.md` (stage D4).
+Asked on the forum by Leo9idas: topic 413 (07.12.2026: host-aware snaps, Align & Distribute with EQ, a Host category in Properties with From / Distance / To per axis and formulas, generated dimensions that stay up to date) and topic 329, post 6 (07.12.2026: one Host property and relationship for every element, four hosting modes, Pick New Host / Detach, a deleted host leaves its elements free-standing). Decision 1662. File references in §1 are to `main` at e86c0f5af. **Built on 02.01.2027**, in the order §2 → H4 → H1 → H2 → H3 (Ionuț asked for the host system first, because the Parts editor's P5b places hosted parts: decisions 5380–5383, 5384–5387, 5388–5390); H5 is with the dimension chains. The live generated dimensions are planned with the other automatic-dimension work in `docs/plan-dimension-chains.md` (stage D4).
 
 ## 1. What exists (verified)
 
@@ -38,6 +38,8 @@ Every hostable element gets the same small set of keys, read by one platform ser
 - **Room hosting** is derived on every ask from the room's outline; a room deleted or redrawn leaves its elements free at their place; **Pick host** on a free element re-anchors it to the room it stands in, keeping its place.
 - No upgrade is needed: an element without the keys is Free, as today.
 
+**Built (decisions 5380–5383):** `Lapin.Platform/Hosts.cs` (`HostMode`, the keys, `IHostFrames`, `IHostedKind`, `HostedFollowers`, the commands `host.set`, `host.detach`, `host.flipSide`, `host.center`, `host.move` and the query `host.of`), architecture's `HostFrames.cs` (MEP's finding code moved there unchanged, MEP's keys now the platform's), the problem *Unhosted: was on W12* on the Why line with Pick host. A room-hosted element keeps its own place: its anchor and distances are derived on every ask (`host.of`), not stored. A module hosts its elements by registering an `IHostedKind` (furniture now; a Studio part instance at P5b).
+
 ## 3. Stages
 
 ### H1. Host-aware snaps and Center on host
@@ -45,22 +47,26 @@ Every hostable element gets the same small set of keys, read by one platform ser
 - While placing *or moving* an element that has a host (Inside or At; Room uses the room's edges), the snaps come from the host: the host's middle, the **clear span**'s middle (between the faces of the walls meeting it, a T-junction splitting the span), its ends, its divisions, a distance from an end, the edges and centres of the neighbouring openings or devices, and the place that makes the gaps either side equal. The marker says why (`host: midpoint`, `host: clear span`, `host: equal gaps`).
 - A **Host** snap in the SNAP menu and in the one-point override menu (on by default); drafting snaps are unchanged; F3 turns all snaps off as today.
 - **Center on host** in the right-click menu and Modify: centres the selected hosted elements in their host's clear span (a choice: whole host), one undo step.
+- **Built** (decisions 5384, 5385): `ui/src/viewport/cad/hostSnaps.ts` and `hostSnapSources.ts`, the Host snap mode (HOS), `host.center`. Left: room-hosted elements' boundary snaps (§4.4), curved walls.
 
 ### H2. EQ, align and distribute for hosted elements
 
 - Selecting an opening or device shows the two temporary dimensions either side; an **EQ** toggle between them places it so they are equal (one-shot, nothing stored).
 - Align and distribute gains host modes when the whole selection is hosted on one host or on hosts in line (a facade): **Space evenly** (equal gaps between edges, the default), **Distribute centres** (equal spacing between centres), **Align** sills, heads or centres to a common height, or to a picked reference element, in an elevation, a section or Properties; **Match offset** copies the first element's host-relative place (along from the same reference, sill) to the others. The existing box modes stay as they are.
 - The same family for furniture along a wall and lights in a room as soon as they are hosted (H4).
+- **Built** (decisions 5386, 5387): EQ on the temporary dimensions of doors, windows and openings; ARRANGE's host modes (SE, DC, AS, AH, AC, MO, CH) through `host.move`, `ui/src/viewport/cad/hostArrange.ts`. Left: hosts in line on a facade for Space evenly and Distribute centres; EQ for devices (no temporary dimensions yet).
 
 ### H3. The Host category in Properties
 
 - One **Host** section for every hosted element, the same three parts per axis (AutoCAD Architecture's Anchor): **Along** (from: start, end, centre, meeting face, core face; distance; to: start, centre, end of the element), **Within** (from: a face, the centre of the wall width; distance; to: a face or the centre of the element: the present Frame in the wall), **Vertical** (from: bottom of the wall, finished floor, level, ceiling; distance; to: threshold, sill, head, centre), **Orientation** (rotation, flip), and the buttons **Pick host**, **Detach**, **Change side**. The existing fields (Along the wall, Sill measured from, Frame in the wall, Mounted on) move into it; nothing is lost.
 - The "from" and "to" choices are **stored on the element** (`hostRef: {along: {from, to}, vertical: {from, to}}`), so the element keeps the reference it was placed with, and a move edits the distance from that reference. Elements without it read as today.
 - **Formulas in the fields:** a typed `= host.length / 2` or `= (host.clearSpan - self.width) / 2` is evaluated once into a number (as sums are today). A **Keep formula** tick (fx marker on the field) stores it (`hostFormulas`) and re-evaluates it in the follow-up when the host changes, with the project's formula language (`ParamFormulas`); a formula that fails leaves the last value and shows a problem.
+- **Built** (decisions 5388–5390): `Lapin.Platform/HostRefs.cs` (`host.setRef`, `host.place`, `host.setFormula`, the follow-up), the Host section's Along / Within / Vertical rows with fx for furniture and MEP devices (`ui/src/shell/HostRows.tsx`). Doors, windows and openings keep their own fields for now (the engine's references and formulas work for them).
 
 ### H4. Face and room hosting for furniture and equipment
 
 - The platform keys of §2 for the `furniture` module (wall cabinets, mirrors, wall-hung sanitary fixtures: At; tables, beds, equipment, ceiling lights not on a ceiling: Room), with placement by a click on a face or in a room, the followers and the IFC relations above.
+- **Built** (decisions 5382, 5383): `Lapin.Furniture/FurnitureHosting.cs`; Place furniture's **HOSTED** toggle; the Host row in Properties; kitchens stay unhosted; IFC as §5.1 recommended.
 
 ### H5. Live generated dimensions
 
@@ -77,8 +83,8 @@ In `docs/plan-dimension-chains.md`, stage D4 (a switch in Dimension rules, off b
 
 ## 5. Questions for Ionuț
 
-1. Room hosting in IFC: contained in the storey and referenced in the space (recommended, nothing changes for other tools reading the file), or contained in the space?
-2. Order: H1 + H2 first (they are interface work over what exists), then H3, then H4. Recommended.
+1. Room hosting in IFC: contained in the storey and referenced in the space (recommended, nothing changes for other tools reading the file), or contained in the space? **Answered (02.01.2027): the recommendation, built (decision 5383).**
+2. Order: H1 + H2 first (they are interface work over what exists), then H3, then H4. Recommended. **Answered (02.01.2027): the host system first (§2 and H4), then H1, H2, H3, because the Parts editor's P5b needs it (decision 5380).**
 
 ## 6. Tests
 

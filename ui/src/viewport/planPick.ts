@@ -34,6 +34,20 @@ export function insideHit(p: Vec2, hit: MarkHit): number | null {
   return inside ? area : null;
 }
 
+/** The class of a picture laid on a view; its mark is a hairline round its four corners, with no area of its own. */
+const VIEW_IMAGE = 'LapinViewImage';
+
+/**
+ * The area a click inside a mark takes: its own `hit`, or for a placed picture the quadrilateral its hairline makes (a pattern's
+ * kind: lines, elements and hatches over it win, it is the last fallback), so a click inside it selects it, not only its edge.
+ */
+export function markHit(m: { id: string; segments: number[]; hit?: MarkHit }, nodes: Map<string, NodeDto>): MarkHit | undefined {
+  if (m.hit) return m.hit;
+  const s = m.segments;
+  if (s.length !== 16 || nodes.get(m.id)?.type !== VIEW_IMAGE) return undefined;
+  return { solid: false, loops: [[s[0], s[1], s[2], s[3], s[6], s[7], s[10], s[11]]] };
+}
+
 /**
  * The element a mark belongs to when its id is not an element's: a grid's axis is `grid#tag` (selected on its own, as that id),
  * a part drawn for an element is `${owner}:key` (a type's stirrups on a beam, a bar seen in another view: a click takes the owner).
@@ -149,8 +163,9 @@ export function pickAt(p: Vec2, tol: number, items: readonly RenderItem[], nodes
     const under = !best || best.prio >= PICK_PRIORITY.room;
     let found: { e: NodeDto; area: number } | null = null;
     for (const m of marks) {
-      if (!m.hit || m.pick || !(m.hit.solid ? !m.behind || under : !best)) continue;
-      const area = insideHit(p, m.hit);
+      const mh = markHit(m, nodes);
+      if (!mh || m.pick || !(mh.solid ? !m.behind || under : !best)) continue;
+      const area = insideHit(p, mh);
       const owner = area != null ? nodes.get(m.id) : undefined;
       if (area != null && owner && (!found || area < found.area)) found = { e: owner, area };
     }
@@ -248,9 +263,10 @@ export function pickAllAt(p: Vec2, tol: number, items: readonly RenderItem[], no
         if (typeof m.data?.of === 'string' && found.has(m.data.of)) continue;
         add(hit.pick, -3);
       }
-      if (m.hit) {
-        const area = insideHit(p, m.hit);
-        if (area != null && nodes.get(m.id)) add(m.id, m.hit.solid ? -2 : 9.5);
+      const mh = markHit(m, nodes);
+      if (mh) {
+        const area = insideHit(p, mh);
+        if (area != null && nodes.get(m.id)) add(m.id, mh.solid ? -2 : 9.5);
       }
     }
   }

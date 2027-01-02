@@ -9,7 +9,11 @@
 
 import { create } from 'zustand';
 import type { Vec2 } from '../../platform/module';
-import { execute } from '../../engine/session';
+import { execute, query, useSession } from '../../engine/session';
+import { alongHost } from '../../platform/hostTargets';
+import { clearSpans } from './hostSnaps';
+import { hostArrangeMoves, hostFewest, type HostArrangeMode, type HostedItem } from './hostArrange';
+import type { OpeningRefs } from '../../modules/architecture/openingDims';
 import { ellipsePoints, type Shape } from './shapes';
 import { cadLog, frameArg, registerCommand, shapesOf, submit, useCad, withSelection, type Step } from './session';
 
@@ -111,6 +115,34 @@ export async function arrange(ids: readonly string[], mode: ArrangeMode, gap?: n
   return moves.length;
 }
 
+/** What host.of says of the selection when every one of them is hosted along a wall; null otherwise. */
+export async function hostedSelection(ids: readonly string[]): Promise<HostedItem[] | null> {
+  if (!ids.length || alongHost(ids, useSession.getState().nodes).length !== ids.length) return null;
+  const r = await query<{ items: (Partial<HostedItem> & { id: string; mode: string })[] }>('host.of', { ids }).catch(() => null);
+  const items = (r?.items ?? []).filter((i): i is HostedItem & { mode: string } => (i.mode === 'inside' || i.mode === 'at') && !!i.host && i.along != null && i.width != null);
+  if (items.length !== ids.length) return null;
+  // In the selection's order: the first picked is the reference Align and Match offset follow.
+  const byId = new Map(items.map((i) => [i.id, i]));
+  return ids.map((id) => { const i = byId.get(id)!; return { id, host: i.host, along: i.along, width: i.width, height: i.height ?? 0, tall: i.tall ?? 0, mountAt: i.mountAt, face: i.face }; });
+}
+
+/** The hosted selection arranged along its host (docs/plan-hosting.md H2): host.move, one undo step. */
+export async function arrangeOnHost(items: readonly HostedItem[], mode: HostArrangeMode): Promise<number> {
+  if (items.length < hostFewest(mode)) { cadLog(hostFewest(mode) === 3 ? 'Select three or more on one wall to space them.' : 'Select two or more to align.'); return 0; }
+  if ((mode === 'spaceEvenly' || mode === 'distributeCentres') && new Set(items.map((i) => i.host)).size > 1) { cadLog('Space evenly and Distribute centres take what is on one wall.'); return 0; }
+  const spans = new Map<string, [number, number][]>();
+  if (mode === 'matchOffset')
+    for (const i of items) {
+      if (spans.has(i.host)) continue;
+      const refs = await query<OpeningRefs>('architecture.openingReferences', { wallId: i.host }).catch(() => null);
+      spans.set(i.host, refs ? clearSpans(refs, i.face === 'right' ? 'right' : 'left') : []);
+    }
+  const moves = hostArrangeMoves(items, mode, spans);
+  if (!moves.length) { cadLog('Already in place.'); return 0; }
+  await execute('host.move', { items: moves });
+  return moves.length;
+}
+
 /** The keywords and the modes they choose. */
 const KEYS: Record<string, ArrangeMode> = {
   L: 'left', LEFT: 'left', R: 'right', RIGHT: 'right', T: 'top', TOP: 'top', B: 'bottom', BOTTOM: 'bottom',
@@ -118,7 +150,8 @@ const KEYS: Record<string, ArrangeMode> = {
 };
 
 export function arrangeCommand(): Step | null | void | Promise<Step | null | void> {
-  return withSelection((ids) => {
+  return withSelection(async (ids) => {
+    const hosted = await hostedSelection(ids);
     const run = (mode: ArrangeMode, gap?: number | null) => async (): Promise<null> => { await arrange(ids, mode, gap); return null; };
     const askGap = (mode: ArrangeMode) => (): Step => ({
       prompt: `${LABEL[mode]}: the gap between them${useArrange.getState().gap != null ? ` <${useArrange.getState().gap}>` : ''} (Enter: even gaps)`,
@@ -129,8 +162,17 @@ export function arrangeCommand(): Step | null | void | Promise<Step | null | voi
     const keywords: Record<string, () => Step | null | Promise<null>> = Object.fromEntries(Object.entries(KEYS).map(([k, m]) => [k, run(m)]));
     keywords.GX = askGap('distributeX');
     keywords.GY = askGap('distributeY');
+    // On their host (docs/plan-hosting.md H2): what is hosted along walls, by its places on them.
+    const onHost = (mode: HostArrangeMode) => async (): Promise<null> => { if (hosted) await arrangeOnHost(hosted, mode); return null; };
+    const hostKeys: Record<string, HostArrangeMode> = { SE: 'spaceEvenly', DC: 'distributeCentres', AS: 'alignSills', AH: 'alignHeads', AC: 'alignCentres', MO: 'matchOffset' };
+    if (hosted) {
+      for (const [k, m] of Object.entries(hostKeys)) keywords[k] = onHost(m);
+      keywords.CH = async () => { await execute('host.center', { ids }); return null; };
+    }
     return {
-      prompt: `Align and distribute ${ids.length} [Left/Right/Top/Bottom/CX centres across/CY centres up/DX distribute across/DY distribute up/GX gap across/GY gap up]`,
+      prompt: hosted
+        ? `Align and distribute ${ids.length} on their host [SE space evenly/DC distribute centres/AS align sills/AH align heads/AC align centres/MO match offset/CH center on host/Left/Right/Top/Bottom/CX/CY/DX/DY/GX/GY]`
+        : `Align and distribute ${ids.length} [Left/Right/Top/Bottom/CX centres across/CY centres up/DX distribute across/DY distribute up/GX gap across/GY gap up]`,
       want: 'none',
       hint: 'Align and distribute: pick a button in the command bar, or type L, R, T, B, CX, CY, DX, DY · Esc cancels',
       keywords,
@@ -148,6 +190,17 @@ export function ArrangeOptions() {
   );
   return (
     <span className="align-bar" data-testid="arrange-bar">
+      {step.keywords.SE && (
+        <span className="align-bar-host" data-testid="arrange-host">
+          {b('SE', 'Space evenly', 'Equal gaps between their edges along their wall; the outer two stay')}
+          {b('DC', 'Distribute centres', 'Equal spacing between their middles along their wall; the outer two stay')}
+          {b('AS', 'Align sills', 'Their bottoms (sills, mounts) at the first one\'s')}
+          {b('AH', 'Align heads', 'Their tops (heads) at the first one\'s')}
+          {b('AC', 'Align centres', 'Their middles at the first one\'s height')}
+          {b('MO', 'Match offset', 'The first one\'s distance from the start of its clear span and its height, for the others in theirs')}
+          {b('CH', 'Center on host', 'Each in the middle of the clear span it is in along its wall')}
+        </span>
+      )}
       {b('L', 'Left', 'Their left edges onto the selection\'s left')}
       {b('CX', 'Centre', 'Their middles onto one line up and down, through the middle of the selection')}
       {b('R', 'Right', 'Their right edges onto the selection\'s right')}

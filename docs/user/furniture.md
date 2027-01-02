@@ -33,6 +33,36 @@ Elevations and sections draw the bodies, with their materials' hatches. In 3D th
 
 ![The furnished house in 3D](shots/furniture-3d.webp)
 
+## Hosted furniture
+
+A piece of furniture has a **host**, as a door has its wall, so it stays where it belongs when the building changes:
+
+- what **hangs on a wall** — a wall-hung WC, bidet or wash basin, a wall-hung vanity, floating casework, a towel rail, a grab bar, a mirror, a model mounted above the floor — is **on the wall's face** it backs onto. Move, turn or thicken the wall and the piece goes with it; lengthen or shorten the wall and the piece stays where it is; split the wall and it stays on its part. Dragged on its own, it slides along its wall, or goes onto another wall's face if you let it go nearer that one;
+- what **stands on the floor** — tables, beds, sofas, wardrobes, equipment — is **in the room** it stands in. Move it into another room and it is in that one. Its height is measured from the room's finished floor.
+
+**HOSTED** in the command line's bar (on by default) places pieces this way; switch it off to place a piece free. A kitchen run is not hosted: it is drawn along its wall and fitted to it by its own commands.
+
+Select a piece to see its **Host** in Properties: the wall or room (click it to select it), how it sits (on the wall's face, in the room), and the buttons **Change side** (to the wall's other face), **Detach** (free where it stands) and **Pick host** (the wall it is on, or the room it stands in, keeping its place).
+
+A piece on a wall also has the Host section's values, as AutoCAD Architecture's anchors:
+
+- **Along**: its distance along the wall, **measured from** the wall's start, end or centre, or the start or end of the clear span it is in (between the walls meeting it), **to** its own start, centre or end. The choice is kept on the piece: measured from the wall's end, it keeps its distance from that end when the wall is lengthened or shortened there. Type a value to move it.
+- **Within**: how far it stands off the wall's face.
+- **Vertical**: its bottom, centre or top over the floor it is measured from.
+- **fx** beside Along or Vertical takes a formula: `= host.length / 2`, `= (host.clearSpan - self.width) / 2`, `= host.spanStart + 0.3`, with the piece's own parameters too (`self.width`, `self.height`). Enter works it out once; with **Keep formula** ticked it is kept (fx is shown lit) and worked out again whenever the wall changes, so a mirror stays in the middle of a wall that grows. While a formula is kept, the piece goes back to it if moved by hand; take the tick off (an empty formula) to move it freely. A kept formula that no longer works out leaves the piece where it last was, and the Why line says why.
+
+![The mirror's Host section: Along with its formula kept (fx lit), Within and Vertical](shots/furniture-host-formula.webp)
+
+Devices (outlets, switches, lights on a wall) have the same values under **Mounted on**, and doors, windows and openings keep the same references when set through `host.setRef` (their **Along the wall** field stays as it was).
+
+If a host is deleted, or a room is redrawn so that it no longer holds the piece, the piece stays exactly where it was, free, and its Why line in Properties says **Unhosted: was on W12** with **Pick host** beside it. **Undo** brings the host back with the piece on it.
+
+In IFC a piece on a wall is written with an `IfcRelConnectsElements` named "Mounted on"; a piece in a room stays in its storey and is referenced in the room's `IfcSpace` (`IfcRelReferencedInSpatialStructure`). Both are read back when the file is opened in Lapin.
+
+![A wall-hung WC and a mirror on their wall, moved with it; the table stays in its room](shots/furniture-hosted.webp)
+
+![The WC's Host in Properties](shots/furniture-host-properties.webp)
+
 ## Chairs round a table, and the kitchen
 
 **Chairs round a table:** click a table or a desk. Chairs go along its long sides, about one every 600 mm, and one at each end when the end is wide enough; a round table gets them in a circle. Each chair faces the table. A desk gets chairs on its front side only. The chairs are of the type chosen for the **Chair** tool.
@@ -268,7 +298,8 @@ Select a piece to see:
 
 - **Type**, its kind and size;
 - **Rotation**;
-- **Above the floor**, for a piece raised on a podium;
+- **Above the floor**, for a piece raised on a podium (for a hosted piece, its height over the finished floor);
+- **Host**, the wall or room it belongs to (see [Hosted furniture](#hosted-furniture));
 - **Length**, for a kitchen.
 
 **Flip** gives a piece its other hand where it stands: the chaise longue on the other side, the fridge at the other end, the corner sofa's corner on the other side. Its front stays where it was. **Modify → Mirror** does the same.

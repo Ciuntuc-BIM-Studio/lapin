@@ -30,7 +30,7 @@ import { usePrefs } from '../../app/prefs';
 import { jambTo } from './wallOpeningGrips';
 import { useStepAlong } from '../../platform/anchor';
 import {
-  alongFor, alongOf, arcDimension, at, chooseSide, faceOn, faceScale, sillFor, steppedAlong, tempDims, toView, verticalDims,
+  alongFor, alongOf, arcDimension, at, chooseSide, eqAlong, faceOn, faceScale, sillFor, steppedAlong, tempDims, toView, verticalDims,
   type DimModes, type DimPick, type OpeningRefs, type Side, type TempDim,
 } from './openingDims';
 
@@ -160,9 +160,21 @@ export function OpeningDims({ toScreen, scale, view }: PlanOverlayProps) {
     void execute('drafting.addDimension', { viewId, a: [a.x, a.y], b: [b.x, b.y], at: [mid.x, mid.y] });
   };
   const items = alongShown(refs, side, dims, width, live, pick, pt, refs.curved ? 24 : 1, permanent);
+  // EQ between the two dimensions either side (docs/plan-hosting.md H2): a click makes them equal, one undo step, nothing stored.
+  const eq = live ? eqAlong(dims, along) : null;
+  const eqAt = eq ? pt(along, ROW_PX[0]) : null;
+  const equal = eq ? Math.abs(eq.pair[0].value - eq.pair[1].value) < 5e-4 : false;
   return (
     <g className="temp-dims" data-testid="temp-dims" data-side={side} data-curved={refs.curved ? 'true' : undefined}>
       <Marks items={items} live={live} />
+      {eq && eqAt && (
+        <g className={`temp-dim-eq${equal ? ' on' : ''}`} data-action="temp-dim-eq" data-equal={String(equal)} data-overlay-hit style={{ pointerEvents: 'all', cursor: 'pointer' }}
+          onClick={(e) => { e.stopPropagation(); if (!equal) void execute('architecture.moveOpening', { id: refs.opening!.id, along: eq.along }); }}>
+          <title>{t('EQ: the dimensions either side made equal')}</title>
+          <rect x={eqAt.x - 12} y={eqAt.y - 8} width={24} height={16} rx={3} className="temp-dim-hit" />
+          <text x={eqAt.x} y={eqAt.y} className="temp-dim-text">EQ</text>
+        </g>
+      )}
     </g>
   );
 }

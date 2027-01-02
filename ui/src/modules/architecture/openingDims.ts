@@ -277,3 +277,17 @@ export function verticalDims(r: OpeningRefs): VDim[] {
 
 /** The sill architecture.moveOpening takes for a height dimension to read `value` (m): the opening moved up or down by the difference. */
 export const sillFor = (r: OpeningRefs, d: VDim, value: number): number => (r.opening?.sill ?? 0) + (value - d.value);
+
+/**
+ * EQ (docs/plan-hosting.md H2): the two temporary dimensions either side of the opening (on each side the one nearer to it) and
+ * the place along the wall that makes them equal, the references staying where they are; null without one on each side. One-shot:
+ * nothing is stored.
+ */
+export function eqAlong(dims: readonly TempDim[], along: number): { pair: [TempDim, TempDim]; along: number } | null {
+  const nearest = (way: Way) => dims.filter((d) => d.way === way).sort((a, b) => Math.abs(a.ownS - a.refS) - Math.abs(b.ownS - b.refS))[0];
+  const lo = nearest(-1), hi = nearest(1);
+  if (!lo || !hi) return null;
+  // Each dimension's own end stays as far from the opening's middle: equal when the middle is halfway, less those offsets.
+  const offLo = lo.ownS - along, offHi = hi.ownS - along;
+  return { pair: [lo, hi], along: (lo.refS + hi.refS - offLo - offHi) / 2 };
+}

@@ -13,8 +13,8 @@
 import type { Vec2 } from '../../platform/module';
 import { angleInArc, bounds, dist, ellipseWhole, intersectShapes, keyPoints, nearestOnShape, prims, type Shape } from './shapes';
 
-export type SnapMode = 'endpoint' | 'midpoint' | 'center' | 'quadrant' | 'intersection' | 'perpendicular' | 'nearest' | 'tangent' | 'wallAxis' | 'gridAxis' | 'division' | 'distance' | 'extension' | 'origin';
-export const ALL_MODES: ReadonlySet<SnapMode> = new Set<SnapMode>(['endpoint', 'midpoint', 'center', 'quadrant', 'intersection', 'perpendicular', 'nearest', 'tangent', 'wallAxis', 'gridAxis', 'division', 'distance', 'extension', 'origin']);
+export type SnapMode = 'endpoint' | 'midpoint' | 'center' | 'quadrant' | 'intersection' | 'perpendicular' | 'nearest' | 'tangent' | 'wallAxis' | 'gridAxis' | 'division' | 'distance' | 'extension' | 'origin' | 'host';
+export const ALL_MODES: ReadonlySet<SnapMode> = new Set<SnapMode>(['endpoint', 'midpoint', 'center', 'quadrant', 'intersection', 'perpendicular', 'nearest', 'tangent', 'wallAxis', 'gridAxis', 'division', 'distance', 'extension', 'origin', 'host']);
 
 /**
  * A broad phase: each shape's box in the cells of a grid. The cell is twice the shapes' average size, and never finer than
@@ -87,18 +87,23 @@ export interface SnapOptions {
   distance?: number;
   /** The Origin snap's (GitHub #230): the internal origin and the project's base and survey points, in the plan. */
   origins?: readonly Vec2[];
+  /**
+   * The Host snap's (docs/plan-hosting.md H1): where the element being placed or moved along its host may go, each with why
+   * (`host: midpoint`, `host: clear span`, `host: equal gaps`…), in the plan; ahead of every other snap, as the host is what it is placed by.
+   */
+  hostPoints?: readonly { point: Vec2; reason: string }[];
 }
 /**
  * `shape` is the index in the shapes searched (−1: a wall axis or an element curve, then `on` is it). `along`: a point anywhere
  * on the wall axis (a line snap, as nearest is), not one of its ends or its middle.
  */
-export interface Snap { point: Vec2; mode: SnapMode; shape: number; on?: Shape; along?: boolean }
+export interface Snap { point: Vec2; mode: SnapMode; shape: number; on?: Shape; along?: boolean; /** The Host snap's why, which its marker says. */ reason?: string }
 
 /** A snap that slides along a line (the nearest point, a point on a wall axis), not a point of its own: ortho and the guides go first. */
 export const isLineSnap = (s: { mode: SnapMode; along?: boolean }) => s.mode === 'nearest' || ((s.mode === 'wallAxis' || s.mode === 'gridAxis') && !!s.along);
 
 type Key = SnapMode | 'axisPoint' | 'gridPoint' | 'gridPerp';
-const ORDER: Key[] = ['endpoint', 'intersection', 'origin', 'axisPoint', 'gridPoint', 'midpoint', 'division', 'distance', 'tangent', 'center', 'quadrant', 'perpendicular', 'gridPerp'];
+const ORDER: Key[] = ['host', 'endpoint', 'intersection', 'origin', 'axisPoint', 'gridPoint', 'midpoint', 'division', 'distance', 'tangent', 'center', 'quadrant', 'perpendicular', 'gridPerp'];
 
 /** Where a line from `from` touches the curve (a circle, an arc where it runs, an ellipse or an elliptical arc where it runs): none from inside it or on it. */
 export function tangentPoints(s: Shape, from: Vec2): Vec2[] {
@@ -258,6 +263,7 @@ export function findSnap(p: Vec2, shapes: readonly Shape[], index: Pick<SnapInde
     }
     for (const q of gridCrossings(axes, p, tol)) offerAs('gridPoint', { point: q, mode: 'gridAxis', shape: -1 });
   }
+  for (const h of o.hostPoints ?? []) offerAs('host', { point: h.point, mode: 'host', shape: -1, reason: h.reason });
   // The project's points (GitHub #230): a point of their own, after the drawn lines' ends and crossings.
   for (const q of o.origins ?? []) offerAs('origin', { point: q, mode: 'origin', shape: -1 });
   for (const m of ORDER) {
@@ -300,7 +306,7 @@ export type SnapOverride = SnapMode | 'none';
 
 /** AutoCAD's short codes, typed at the command line while a point is asked. */
 export const SNAP_CODES: Readonly<Record<string, SnapOverride>> = {
-  END: 'endpoint', MID: 'midpoint', INT: 'intersection', CEN: 'center', QUA: 'quadrant', PER: 'perpendicular', TAN: 'tangent', NEA: 'nearest', AXI: 'wallAxis', GRID: 'gridAxis', DIV: 'division', DIS: 'distance', EXT: 'extension', ORI: 'origin', NON: 'none',
+  HOS: 'host', END: 'endpoint', MID: 'midpoint', INT: 'intersection', CEN: 'center', QUA: 'quadrant', PER: 'perpendicular', TAN: 'tangent', NEA: 'nearest', AXI: 'wallAxis', GRID: 'gridAxis', DIV: 'division', DIS: 'distance', EXT: 'extension', ORI: 'origin', NON: 'none',
 };
 
 /** The snaps the next point may use: the override alone, else the running ones. */

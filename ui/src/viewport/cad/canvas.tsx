@@ -63,6 +63,8 @@ const GLYPH: Record<SnapMode, (x: number, y: number) => JSX.Element> = {
   extension: (x, y) => <g><circle cx={x} cy={y} r={1.5} /><path d={`M${x - 12},${y}H${x - 10}M${x - 7},${y}H${x - 5}M${x + 5},${y}H${x + 7}M${x + 10},${y}H${x + 12}`} /></g>,
   // Origin (GitHub #230): a circle quartered by a cross, as the plans mark the project base point.
   origin: (x, y) => <g><circle cx={x} cy={y} r={5} /><path d={`M${x - 8},${y}H${x + 8}M${x},${y - 8}V${y + 8}`} /></g>,
+  // Host (docs/plan-hosting.md H1): a short host line under a square, the element's place on it.
+  host: (x, y) => <g><rect x={x - 4} y={y - 4} width={8} height={8} /><path d={`M${x - 11},${y + 7}H${x + 11}`} /></g>,
   wallAxis: (x, y) => <g><circle cx={x} cy={y} r={3.5} /><path d={`M${x - 11},${y}H${x - 6}M${x - 4},${y}H${x - 3}M${x + 3},${y}H${x + 4}M${x + 6},${y}H${x + 11}`} /></g>,
 };
 
@@ -140,7 +142,7 @@ export function CadOverlay({ aimed, toScreen, closeAt }: { aimed: Aimed | null; 
       {closeAt && onClosePoint(c, toScreen(closeAt))
         ? <g className="cad-snap cad-snap-close" data-testid="snap-close"><Glyph mode="endpoint" x={c.x} y={c.y} k={k} /><text x={c.x + 9 * k} y={c.y - 9 * k}>{t('Close')}</text></g>
         : aimed.named ? <g className="cad-snap cad-snap-port" data-testid="snap-port"><circle cx={c.x} cy={c.y} r={6 * k} /><circle cx={c.x} cy={c.y} r={2 * k} /><path d={`M${c.x - 10 * k},${c.y}H${c.x - 6 * k}M${c.x + 6 * k},${c.y}H${c.x + 10 * k}M${c.x},${c.y - 10 * k}V${c.y - 6 * k}M${c.x},${c.y + 6 * k}V${c.y + 10 * k}`} /><text x={c.x + 11 * k} y={c.y - 11 * k} data-no-i18n>{aimed.named}</text></g>
-        : aimed.mode && <g className="cad-snap"><Glyph mode={aimed.mode} x={c.x} y={c.y} k={k} /><text x={c.x + 9 * k} y={c.y - 9 * k}>{aimed.mode === 'origin' ? projectPointName(aimed.point, useLocation.getState().loc) : TIP[aimed.mode] ?? aimed.mode}</text></g>}
+        : aimed.mode && <g className="cad-snap"><Glyph mode={aimed.mode} x={c.x} y={c.y} k={k} /><text x={c.x + 9 * k} y={c.y - 9 * k}>{aimed.mode === 'origin' ? projectPointName(aimed.point, useLocation.getState().loc) : aimed.reason ? t(aimed.reason) : TIP[aimed.mode] ?? aimed.mode}</text></g>}
     </g>
   );
 }
