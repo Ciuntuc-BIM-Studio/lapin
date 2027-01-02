@@ -8,7 +8,7 @@ summary: Place doors and windows in walls, move them, design their types in the 
 
 ## Placing a door or a window
 
-Every opening starts from one tool, **Architecture → Opening**. Its first choice, in the command line's bar and at the head of the properties panel, is what to put: in a wall a **Door**, a **Window**, a **Bay window** or an **Opening of a shape** with nothing in it; in a floor a **Floor opening**; in a roof a **Roof window** or a **Dormer**. Each kind is placed as this page and [Floors and roofs](floors-roofs.md) describe. The letters of the old tools start it already set: <kbd>DR</kbd> a door, <kbd>WN</kbd> a window, <kbd>BW</kbd> a bay window, <kbd>WO</kbd> an opening in a wall, <kbd>SH</kbd> an opening in a floor; quick slots and My tools holding the old tools keep working.
+Every opening starts from one tool, **Architecture → Opening**. Its first choice, in the command line's bar and at the head of the properties panel, is what to put: in a wall a **Door**, a **Window**, a **Bay window**, a **Corner window** or an **Opening of a shape** with nothing in it; in a floor a **Floor opening**; in a roof a **Roof window** or a **Dormer**. Each kind is placed as this page and [Floors and roofs](floors-roofs.md) describe. The letters of the old tools start it already set: <kbd>DR</kbd> a door, <kbd>WN</kbd> a window, <kbd>BW</kbd> a bay window, <kbd>WO</kbd> an opening in a wall, <kbd>SH</kbd> an opening in a floor; quick slots and My tools holding the old tools keep working.
 
 ![The Opening tool: what it puts, chosen by host, and the door type it places](shots/opening-tool.webp)
 
@@ -120,7 +120,7 @@ An opening can also have **its own outline**, any shape: draw it closed on a sec
 
 A door, a window or an opening cuts every wall its hole passes through, not only the wall it is in: a wall stacked on it (a door that starts in a 1 m reinforced concrete wall and goes on up through the masonry on it), a wall under it, or a lining against its face. Each wall that lies along the opening's wall — parallel to it, touching or overlapping it — is cut where the hole reaches into it, through its whole thickness, in 3D, plans, sections, elevations and quantities, and the lintel goes into the wall the head is in. Nothing is stored for it: move the opening, or move the walls, and the cut follows; a wall the hole no longer reaches is whole again. So a door may run out of its own wall into the walls it cuts, but not into nothing.
 
-**Cut also the walls it passes through**, in the properties panel of a door, a window or an opening, is on unless you turn it off; off, it cuts its own wall alone and must fit in it again. In IFC each wall cut gets an opening element of its own. Walls imported from an IFC file from another program keep the file's holes and are not cut this way. Walls meeting at a corner, curved walls, floors, beams and columns are not cut by it.
+**Cut also the walls it passes through**, in the properties panel of a door, a window or an opening, is on unless you turn it off; off, it cuts its own wall alone and must fit in it again. In IFC each wall cut gets an opening element of its own. Walls imported from an IFC file from another program keep the file's holes and are not cut this way. Walls meeting at a corner, curved walls, floors, beams and columns are not cut by it; for one window round a corner, cutting both walls, see [Corner windows](#corner-windows).
 
 ## The configurator
 
@@ -330,6 +330,24 @@ In a plan the faces are cut, the seat, sill and base are drawn below the cut and
 ![Bay, bow, box and oriel windows in plan](shots/bay-plan.webp)
 
 ![Bay, bow, box and oriel windows in 3D](shots/bay-3d.webp)
+
+### Corner windows
+
+A **corner window** wraps the corner where two walls meet in an L: one window with a leg in each wall, cutting both walls to the corner. **Architecture → Opening** set to **Corner window** (<kbd>WK</kbd>) puts one: click near the corner, and **Leg A** goes in the wall nearer your click, **Leg B** in the other. Its window type is the one chosen in **Doors & windows** (else the project's first).
+
+- **Leg A** and **Leg B** are measured from the **outer corner**, where the two walls' exterior faces meet, along each wall's exterior face to the leg's far jamb: the sizes you dimension on the facade. Set them in Tool Properties before you click, then in the window's properties.
+- **Corner post**: **None**, where the two legs' frames meet at the corner (leg A's frame runs to the corner, leg B's stops against it), or **A post** of its **Post size**, square in plan, flush with both frames' outer faces, from the sill to the head. A post is at least as deep as the frames.
+- **Height** and **Sill** are both legs'. **Width** in a leg's properties is that leg's window; the leg from the corner follows. A grip on each leg's far jamb sets that leg.
+
+Each leg is a window of the type at its own width, so frames, sashes, glass, profiles and plan symbols are the type's. Each leg's hole runs through its wall's whole thickness on to the outer corner, so no wall is left inside the window's box, whichever way the walls are joined, in 3D, plans, sections and quantities. The corner window stays at its corner: move or turn a wall, change its type or its thickness, and the legs follow. A change that leaves no right-angled L there (the walls parted, turned off square), or runs a leg past a wall's end or over another opening, is refused with the reason. Deleting either leg, or either wall, deletes the whole corner window. **Along the wall**, **Hand**, **Side** and **Change to opening** are not offered for it.
+
+A corner window goes only where two straight walls end at a right angle: a T, a crossing, curved walls or another angle are refused, and so are bay, frameless, shaped window types and doors.
+
+The windows schedule has one row for it (*type* corner 1200+900×1500, its width both legs), and tags mark it once. Its quantities add **Lapin_CornerWindow**: both legs, the post, the area and the glass of both legs. In IFC each leg is an IfcWindow filling an opening in its own wall (IFC fills one opening with one window), the part of the hole at the corner an opening element of its own, the pair named in each leg's Lapin_Intent.
+
+![Two corner windows in plan: 1200 and 900 from the outer corner with no post (bottom left), 1500 and 1000 with a 100 mm post (top right)](shots/corner-window-plan.webp)
+
+![The corner window with no post from outside, in 3D: both walls cut to the corner, one lintel over both legs](shots/corner-window-3d.webp)
 
 ### Handles
 

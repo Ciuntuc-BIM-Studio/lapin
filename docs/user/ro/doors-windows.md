@@ -8,7 +8,7 @@ summary: Pui uși și ferestre în pereți, le muți și le proiectezi tipurile 
 
 ## Cum pui o ușă sau o fereastră
 
-Orice gol pornește dintr-o singură unealtă, **Arhitectură → Gol**. Prima ei alegere, în bara liniei de comandă și în capul panoului de proprietăți, e ce pui: într-un perete o **Ușă**, o **Fereastră**, un **Bovindou** sau un **Gol de o formă**, fără nimic în el; într-o placă un **Gol în placă**; într-un acoperiș o **Fereastră de acoperiș** sau o **Lucarnă**. Fiecare fel se pune cum arată această pagină și [Plăci și acoperișuri](floors-roofs.md). Literele vechilor unelte o pornesc deja aleasă: <kbd>DR</kbd> o ușă, <kbd>WN</kbd> o fereastră, <kbd>BW</kbd> un bovindou, <kbd>WO</kbd> un gol în perete, <kbd>SH</kbd> un gol în placă; locurile rapide și Uneltele mele care țin vechile unelte merg mai departe.
+Orice gol pornește dintr-o singură unealtă, **Arhitectură → Gol**. Prima ei alegere, în bara liniei de comandă și în capul panoului de proprietăți, e ce pui: într-un perete o **Ușă**, o **Fereastră**, un **Bovindou**, o **Fereastră de colț** sau un **Gol de o formă**, fără nimic în el; într-o placă un **Gol în placă**; într-un acoperiș o **Fereastră de acoperiș** sau o **Lucarnă**. Fiecare fel se pune cum arată această pagină și [Plăci și acoperișuri](floors-roofs.md). Literele vechilor unelte o pornesc deja aleasă: <kbd>DR</kbd> o ușă, <kbd>WN</kbd> o fereastră, <kbd>BW</kbd> un bovindou, <kbd>WO</kbd> un gol în perete, <kbd>SH</kbd> un gol în placă; locurile rapide și Uneltele mele care țin vechile unelte merg mai departe.
 
 ![Unealta Gol: ce pune, ales după gazdă, și tipul de ușă pe care îl pune](shots/opening-tool.webp)
 
@@ -120,7 +120,7 @@ Un gol poate avea și **conturul lui**, de orice formă: desenează-l închis pe
 
 O ușă, o fereastră sau un gol taie fiecare perete prin care trece gaura, nu doar peretele în care se află: un perete așezat pe el (o ușă care pornește într-un perete de beton armat de 1 m și urcă prin zidăria de deasupra), un perete de sub el sau o căptușeală lipită de fața lui. Fiecare perete care stă de-a lungul peretelui golului — paralel cu el, atingându-l sau suprapus peste el — e tăiat acolo unde ajunge gaura în el, pe toată grosimea, în 3D, planuri, secțiuni, fațade și cantități, iar buiandrugul intră în peretele în care e capul golului. Nu se păstrează nimic pentru asta: muți golul sau pereții, iar tăietura urmează; un perete la care gaura nu mai ajunge e din nou întreg. Așa, o ușă poate ieși din peretele ei în pereții pe care îi taie, dar nu în gol.
 
-**Taie și pereții prin care trece**, în panoul de proprietăți al unei uși, ferestre sau al unui gol, e pornit dacă nu-l oprești; oprit, golul își taie doar peretele lui și trebuie să încapă din nou în el. În IFC, fiecare perete tăiat are propriul element de gol. Pereții importați dintr-un fișier IFC făcut de alt program păstrează golurile fișierului și nu sunt tăiați așa. Pereții care se întâlnesc într-un colț, pereții curbi, planșeele, grinzile și stâlpii nu sunt tăiați de el.
+**Taie și pereții prin care trece**, în panoul de proprietăți al unei uși, ferestre sau al unui gol, e pornit dacă nu-l oprești; oprit, golul își taie doar peretele lui și trebuie să încapă din nou în el. În IFC, fiecare perete tăiat are propriul element de gol. Pereții importați dintr-un fișier IFC făcut de alt program păstrează golurile fișierului și nu sunt tăiați așa. Pereții care se întâlnesc într-un colț, pereții curbi, planșeele, grinzile și stâlpii nu sunt tăiați de el; pentru o singură fereastră în jurul unui colț, care taie ambii pereți, vezi [Ferestre de colț](#ferestre-de-colț).
 
 ## Configuratorul
 
@@ -330,6 +330,24 @@ Tocurile, cercevelele, sticla și mânerele sunt ale tipului, deci materialele �
 ![Bovindou, fereastră în arc, cutie și erker în plan](shots/bay-plan.webp)
 
 ![Bovindou, fereastră în arc, cutie și erker în 3D](shots/bay-3d.webp)
+
+### Ferestre de colț
+
+O **fereastră de colț** îmbracă colțul unde doi pereți se întâlnesc în L: o singură fereastră cu câte o latură în fiecare perete, care taie ambii pereți până la colț. **Arhitectură → Gol** pus pe **Fereastră de colț** (<kbd>WK</kbd>) o așază: dai clic lângă colț, iar **Latura A** intră în peretele mai apropiat de clic, **Latura B** în celălalt. Tipul ei de fereastră e cel ales în **Uși și ferestre** (altfel primul din proiect).
+
+- **Latura A** și **Latura B** se măsoară de la **colțul exterior**, unde se întâlnesc fețele exterioare ale celor doi pereți, de-a lungul feței exterioare a fiecărui perete până la ancadramentul îndepărtat al laturii: cotele pe care le pui pe fațadă. Le dai în Proprietățile uneltei înainte de clic, apoi în proprietățile ferestrei.
+- **Stâlp de colț**: **Fără**, când tocurile celor două laturi se întâlnesc în colț (tocul laturii A merge până în colț, al laturii B se oprește în el), sau **Un stâlp** de **Mărimea stâlpului**, pătrat în plan, la fața exterioară a ambelor tocuri, de la parapet până sus. Stâlpul e cel puțin cât adâncimea tocurilor.
+- **Înălțimea** și **Parapetul** sunt ale ambelor laturi. **Lățimea** din proprietățile unei laturi e fereastra acelei laturi; latura măsurată de la colț o urmează. Un mâner de pe ancadramentul îndepărtat al fiecărei laturi schimbă latura.
+
+Fiecare latură e o fereastră de tipul ales, la lățimea ei, așa că tocurile, cercevelele, geamul, profilele și simbolurile în plan sunt ale tipului. Golul fiecărei laturi trece prin toată grosimea peretelui până la colțul exterior, așa că în cutia ferestrei nu rămâne nimic din pereți, oricum ar fi îmbinați, în 3D, planuri, secțiuni și cantități. Fereastra de colț rămâne în colțul ei: muți sau rotești un perete, îi schimbi tipul sau grosimea, iar laturile urmează. O schimbare care nu mai lasă acolo un L în unghi drept (pereții despărțiți, rotiți din unghi drept), sau care duce o latură dincolo de capătul peretelui ori peste alt gol, e refuzată, cu motivul. Dacă ștergi oricare latură sau oricare perete, se șterge toată fereastra de colț. **De-a lungul peretelui**, **Mâna**, **Partea** și **Transformă în gol** nu sunt oferite pentru ea.
+
+O fereastră de colț merge doar unde doi pereți drepți se termină în unghi drept: un T, o încrucișare, pereții curbi sau alt unghi sunt refuzați, la fel tipurile de bovindou, fără toc, cu formă și ușile.
+
+Extrasul de ferestre are un singur rând pentru ea (*tipul* corner 1200+900×1500, lățimea lui fiind ambele laturi), iar etichetele o marchează o dată. Cantitățile ei adaugă **Lapin_CornerWindow**: ambele laturi, stâlpul, aria și geamul ambelor laturi. În IFC fiecare latură e un IfcWindow care umple un gol în peretele ei (IFC umple un gol cu o singură fereastră), partea golului din colț un element de gol separat, perechea fiind numită în Lapin_Intent-ul fiecărei laturi.
+
+![Două ferestre de colț în plan: 1200 și 900 de la colțul exterior, fără stâlp (jos, stânga), 1500 și 1000 cu un stâlp de 100 mm (sus, dreapta)](shots/corner-window-plan.webp)
+
+![Fereastra de colț fără stâlp văzută din afară, în 3D: ambii pereți tăiați până la colț, un buiandrug peste ambele laturi](shots/corner-window-3d.webp)
 
 ### Mânere
 

@@ -4077,6 +4077,48 @@ export const scenes = [
     },
   },
   {
+    // Corner windows (forum topic 677): one window round the L corner of two walls, a leg in each, both walls cut to the
+    // corner; placed with the Corner window tool (a click near the corner) and by command with a corner post, in plan and 3D.
+    id: 'corner-window',
+    touches: ['architecture', 'core'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const type = (await t.cmd('architecture.createWallType', { name: 'Brick 300', layers: [{ material: 'Brick', thickness: 0.3, core: true }] })).id;
+      const outline = [[0, 0], [6, 0], [6, 4], [0, 4]];
+      for (let i = 0; i < 4; i++) {
+        const [a, b] = [outline[i], outline[(i + 1) % 4]];
+        await t.cmd('architecture.addWall', { storeyId: s, typeId: type, x1: a[0], y1: a[1], x2: b[0], y2: b[1] });
+      }
+      await t.cmd('architecture.addSlab', { storeyId: s, points: outline });
+      await t.fit();
+      // The tool: legs 1200 and 900, no post; a click near the south-west corner, nearer the south wall (leg A).
+      await t.ui({ windowTypeId: null });
+      await t.tool('architecture.cornerWindow');
+      t.expect(await t.page.locator('[data-testid=corner-window-tool]').count() === 1, 'the Corner window tool shows its legs and post');
+      { const [px, py] = await t.planPoint(0.4, 0.2); await t.page.mouse.move(px, py, { steps: 3 }); await t.wait(700); await t.page.mouse.click(px, py); await t.wait(1200); }
+      await t.keys('Escape');
+      let legs = (await t.nodes()).filter((n) => n.type === 'IfcWindow' && n.props?.corner);
+      t.expect(legs.length === 2, `the tool placed a corner window, two legs (${legs.length})`);
+      // A second one by command at the north-east corner, with a 100 mm corner post.
+      await t.cmd('architecture.addCornerWindow', { x: 5.8, y: 3.6, legA: 1.5, legB: 1.0, post: 0.1, sill: 0.9, height: 1.5 });
+      legs = (await t.nodes()).filter((n) => n.type === 'IfcWindow' && n.props?.corner);
+      t.expect(legs.length === 4, `two corner windows (${legs.length} legs)`);
+      await t.ui({ selection: null, selected: [], keyPlan: false });
+      await t.fit();
+      await t.wait(1200);
+      const quiet = await t.page.addStyleTag({ content: '.hotbar, .hud-card { display: none !important }' });
+      await t.wait(300);
+      await t.shot('corner-window-plan', { of: '[data-testid=plan]', pad: 0 });
+      // From outside the south-west corner: the window round it, the walls cut to the corner, one lintel over both legs.
+      await open3d(t);
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.76, pitch: -0.3, distance: 10, target: { x: 1.2, y: 1, z: 1.4 } }, false));
+      await t.wait(1800);
+      await t.shot('corner-window-3d', { of: 'canvas', pad: 0 });
+      await quiet.evaluate((el) => el.remove());
+    },
+  },
+  {
     // The fixed schedules as shipped field-schedule templates (audit S1): the ribbon's Sunshade schedule makes a field schedule
     // with the fixed one's columns and totals; From template… lists the shipped ones beside the user's own.
     id: 'shipped-schedules',
