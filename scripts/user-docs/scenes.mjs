@@ -2842,6 +2842,65 @@ export const scenes = [
     },
   },
   {
+    // Host snaps, EQ and Center on host (docs/plan-hosting.md H1, H2): a window on a wall split by a T-junction into two clear
+    // spans; EQ makes its two temporary dimensions equal (one click, nothing stored); moved, it takes the Host snap's places
+    // along its wall, the marker saying why; Center on host puts the other window in the middle of its own span.
+    id: 'host-snaps',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const walls = [];
+      for (const [a, b] of [[[0, 0], [8, 0]], [[8, 0], [8, 4]], [[8, 4], [0, 4]], [[0, 4], [0, 0]], [[3, 0], [3, 4]]]) walls.push((await t.cmd('architecture.addWall', { storeyId: s, x1: a[0], y1: a[1], x2: b[0], y2: b[1] })).id);
+      const w1 = (await t.cmd('architecture.addWindow', { wallId: walls[0], x: 5.2, y: 0 })).id;
+      const w2 = (await t.cmd('architecture.addWindow', { wallId: walls[0], x: 1.1, y: 0 })).id;
+      await t.ui({ keyPlan: false });
+      await t.wait(600);
+      await t.fit();
+      const box = async () => { const [a, b] = [await t.planPoint(-0.6, -1.1), await t.planPoint(8.6, 1.7)]; return { x: a[0], y: b[1], width: b[0] - a[0], height: a[1] - b[1] }; };
+      const hostOf = async (id) => (await t.call('doc.query', { name: 'host.of', args: { ids: [id] } })).items[0];
+      // EQ: the window between the T-wall's face and the corner, its two dimensions made equal.
+      await select(t, w1);
+      await t.wait(800);
+      const eq = t.page.locator('[data-action=temp-dim-eq]');
+      t.expect(await eq.count() === 1 && await eq.getAttribute('data-equal') === 'false', 'EQ stands between the window\'s two dimensions, not yet equal');
+      await t.shot('host-eq', { clip: await box() });
+      await eq.click();
+      await t.until(async () => (await t.page.locator('[data-action=temp-dim-eq]').getAttribute('data-equal')) === 'true', 'after a click the two dimensions read the same');
+      const span = t.page.locator('[data-testid=temp-dims] [data-dim]');
+      t.expect(await span.count() >= 2, 'the dimensions either side are still shown');
+      // The Host snap: MOVE from the window's middle, the pointer near the wall's middle.
+      const me = await hostOf(w1);
+      t.expect(me.mode === 'inside' && me.host === walls[0], `the window is hosted inside its wall (${me.mode})`);
+      const cad = async (f, ...a) => t.page.evaluate(async ([f, a]) => (await import('/src/viewport/cad/session.ts'))[f](...a), [f, a]);
+      await cad('startCommand', 'MOVE');
+      await t.wait(300);
+      const [bx, by] = await t.planPoint(me.along, 0);
+      await t.page.mouse.move(bx + 20, by + 20);
+      await t.page.mouse.move(bx, by, { steps: 3 });
+      await t.page.mouse.click(bx, by);
+      await t.wait(300);
+      const [mx, my] = await t.planPoint(4.03, 0.06);
+      await t.page.mouse.move(mx + 15, my + 10, { steps: 3 });
+      await t.page.mouse.move(mx, my, { steps: 4 });
+      const marker = t.page.locator('.cad-snap text');
+      await t.until(async () => ['host: midpoint', 'gazdă: mijloc'].includes(((await marker.first().textContent()) ?? '').trim()), 'near the wall\'s middle the marker says host: midpoint');
+      await t.shot('host-snaps', { clip: await box() });
+      await t.page.mouse.click(mx, my);
+      await t.wait(700);
+      t.expect(Math.abs((await hostOf(w1)).along - 4) < 1e-6, `moved onto the wall's middle (${(await hostOf(w1)).along})`);
+      await t.keys('Escape');
+      // Center on host: the other window in the middle of the span between the corner and the T-wall.
+      await select(t, w2);
+      await t.wait(300);
+      await t.tool('modify.centerOnHost');
+      await t.wait(700);
+      const w2now = await hostOf(w2);
+      t.expect(w2now.along > 1.35 && w2now.along < 1.65, `Center on host: the window in the middle of its clear span (${w2now.along})`);
+      await t.ui({ selection: null, selected: [] });
+    },
+  },
+  {
     id: 'openings',
     async run(t) {
       await t.fresh();

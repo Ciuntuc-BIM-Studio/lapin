@@ -3,6 +3,31 @@
 import type { Language } from './index';
 
 export const DE: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ: die Maße auf beiden Seiten gleich machen",
+  "Space evenly": "Gleichmäßig verteilen",
+  "Distribute centres": "Mitten verteilen",
+  "Align sills": "Brüstungen ausrichten",
+  "Align heads": "Stürze ausrichten",
+  "Align centres": "Mitten ausrichten",
+  "Match offset": "Abstand übernehmen",
+  "Equal gaps between their edges along their wall; the outer two stay": "Gleiche Abstände zwischen ihren Kanten entlang der Wand; die äußeren zwei bleiben",
+  "Equal spacing between their middles along their wall; the outer two stay": "Gleicher Abstand zwischen ihren Mitten entlang der Wand; die äußeren zwei bleiben",
+  "Their bottoms (sills, mounts) at the first one's": "Ihre Unterkanten (Brüstungen, Montagehöhen) auf die des ersten",
+  "Their tops (heads) at the first one's": "Ihre Oberkanten (Stürze) auf die des ersten",
+  "Their middles at the first one's height": "Ihre Mitten auf der Höhe der Mitte des ersten",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "Der Abstand des ersten vom Anfang seiner lichten Weite und seine Höhe, für die anderen in ihrer",
+  "Each in the middle of the clear span it is in along its wall": "Jedes in die Mitte der lichten Weite, in der es an seiner Wand liegt",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "Träger: Mitte",
+  "host: clear span": "Träger: lichte Weite",
+  "host: end": "Träger: Ende",
+  "host: division": "Träger: Teilung",
+  "host: distance": "Träger: Abstand",
+  "host: neighbour": "Träger: Nachbar",
+  "host: equal gaps": "Träger: gleiche Abstände",
+  "Center on host": "Auf Träger zentrieren",
+  "Select a door, a window or a piece hosted on a wall first.": "Wählen Sie zuerst eine Tür, ein Fenster oder ein Stück mit einer Wand als Träger.",
   // The optimisation bands after the design checks (decision 5335)
   "Optimisation": "Optimierung",
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "Stäbe, Platten und Wände in der Ansicht nach ihrem Band einfärben: rot unterdimensioniert, orange knapp, grün wirtschaftlich, blau überdimensioniert",

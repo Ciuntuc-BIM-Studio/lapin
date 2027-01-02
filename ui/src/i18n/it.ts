@@ -3,6 +3,31 @@
 import type { Language } from './index';
 
 export const IT: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ: le quote ai due lati rese uguali",
+  "Space evenly": "Spazia uniformemente",
+  "Distribute centres": "Distribuisci i centri",
+  "Align sills": "Allinea i davanzali",
+  "Align heads": "Allinea le teste",
+  "Align centres": "Allinea i centri",
+  "Match offset": "Stessa distanza",
+  "Equal gaps between their edges along their wall; the outer two stay": "Spazi uguali tra i bordi lungo il muro; i due esterni restano",
+  "Equal spacing between their middles along their wall; the outer two stay": "Interasse uguale lungo il muro; i due esterni restano",
+  "Their bottoms (sills, mounts) at the first one's": "I loro fondi (davanzali, altezze di montaggio) a quello del primo",
+  "Their tops (heads) at the first one's": "Le loro teste a quella del primo",
+  "Their middles at the first one's height": "I loro centri all'altezza del primo",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "La distanza del primo dall'inizio della sua luce netta e la sua altezza, per gli altri nella loro",
+  "Each in the middle of the clear span it is in along its wall": "Ciascuno al centro della luce netta in cui si trova lungo il suo muro",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "ospite: punto medio",
+  "host: clear span": "ospite: luce netta",
+  "host: end": "ospite: estremità",
+  "host: division": "ospite: divisione",
+  "host: distance": "ospite: distanza",
+  "host: neighbour": "ospite: vicino",
+  "host: equal gaps": "ospite: spazi uguali",
+  "Center on host": "Centra sull'ospite",
+  "Select a door, a window or a piece hosted on a wall first.": "Seleziona prima una porta, una finestra o un pezzo ospitato su un muro.",
   // The optimisation bands after the design checks (decision 5335)
   "Optimisation": "Ottimizzazione",
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "Colora le aste, le solette e i muri della vista secondo la loro fascia: rosso sottodimensionato, arancione al limite, verde economico, blu sovradimensionato",

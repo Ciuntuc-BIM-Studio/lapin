@@ -3,11 +3,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Vec2 } from '../../platform/module';
 
-const engine = vi.hoisted(() => ({ execute: vi.fn(), undo: vi.fn(), useSession: { getState: vi.fn(() => ({ nodes: new Map(), error: null })), setState: vi.fn() } }));
+const engine = vi.hoisted(() => ({ execute: vi.fn(), query: vi.fn(), undo: vi.fn(), useSession: { getState: vi.fn(() => ({ nodes: new Map(), error: null })), setState: vi.fn() } }));
 vi.mock('../../engine/session', () => engine);
 
 import { cancel, startCommand, submit, useCad } from './session';
 import { arrangeMoves, boxOfShapes, type ArrangeBox } from './arrange';
+import { hostArrangeMoves, type HostedItem } from './hostArrange';
 import { useUi } from '../../app/store';
 
 const P = (x: number, y: number): Vec2 => ({ x, y });
@@ -78,5 +79,34 @@ describe('ARRANGE', () => {
     const [, args] = engine.execute.mock.calls[0];
     // a at 0–1, b moved to 2–4, c to 5–6.
     expect(args.steps.map((s: { args: { ids: string[]; by: number[] } }) => [s.args.ids[0], s.args.by])).toEqual([['b', [-1, 0]], ['c', [-5, 0]]]);
+  });
+});
+
+describe('host modes (docs/plan-hosting.md H2)', () => {
+  // Three windows on one wall: 1.2 m wide at 1, 0.9 m at 2.5, 1.2 m at 6; sills 0.9, 0.8, 1.0; heads 2.1, 2.0, 2.2.
+  const w = (id: string, along: number, width: number, height: number, tall: number, host = 'W1'): HostedItem => ({ id, host, along, width, height, tall, mountAt: 'bottom', face: 'inside' });
+  const three = [w('a', 1, 1.2, 0.9, 1.2), w('b', 2.5, 0.9, 0.8, 1.2), w('c', 6, 1.2, 1.0, 1.2)];
+  it('aligns sills, heads and centres to the first selected', () => {
+    expect(hostArrangeMoves(three, 'alignSills')).toEqual([{ id: 'b', height: 0.9 }, { id: 'c', height: 0.9 }]);
+    const tall = [w('a', 1, 1.2, 0.9, 1.2), w('d', 4, 0.6, 1.0, 0.6)];
+    expect(hostArrangeMoves(tall, 'alignHeads')).toEqual([{ id: 'd', height: 1.5 }]);
+    expect(hostArrangeMoves(tall, 'alignCentres')).toEqual([{ id: 'd', height: 1.2 }]);
+    // A device mounted to its centre keeps its mount's meaning: its bottom goes to the sill.
+    const dev: HostedItem = { id: 'e', host: 'W1', along: 3, width: 0.1, height: 1.1, tall: 0.1, mountAt: 'centre', face: 'left' };
+    expect(hostArrangeMoves([three[0], dev], 'alignSills')).toEqual([{ id: 'e', height: 0.95 }]);
+  });
+  it('distributes centres and spaces edges evenly along one host, the outer two staying', () => {
+    expect(hostArrangeMoves(three, 'distributeCentres')).toEqual([{ id: 'b', along: 3.5 }]);
+    // Edges 0.4 to 6.6, 3.3 m of windows: gaps of (6.2 − 3.3) / 2 = 1.45.
+    expect(hostArrangeMoves(three, 'spaceEvenly')).toEqual([{ id: 'b', along: 3.5 }]);
+    const uneven = [w('a', 1, 1.2, 0.9, 1.2), w('b', 2.5, 0.6, 0.9, 1.2), w('c', 6, 1.2, 0.9, 1.2)];
+    expect(hostArrangeMoves(uneven, 'spaceEvenly')).toEqual([{ id: 'b', along: 3.5 }]);
+    expect(hostArrangeMoves([three[0], three[1], w('x', 5, 1, 1, 1, 'W2')], 'spaceEvenly')).toEqual([]);
+  });
+  it('matches the first one\'s offset from its clear span and its sill on the others', () => {
+    const a = w('a', 1, 1.2, 0.9, 1.2), b = w('b', 7, 0.9, 0.8, 1.2, 'W2');
+    // W1's span starts at 0 (a's left edge 0.4 from it); W2's span where b is starts at 5.
+    const spans = new Map([['W1', [[0, 8]] as [number, number][]], ['W2', [[0, 4.9], [5, 9]] as [number, number][]]]);
+    expect(hostArrangeMoves([a, b], 'matchOffset', spans)).toEqual([{ id: 'b', along: 5.85, height: 0.9 }]);
   });
 });

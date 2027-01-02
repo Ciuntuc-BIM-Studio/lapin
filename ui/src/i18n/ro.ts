@@ -1,6 +1,31 @@
 /** The interface in Romanian: each English phrase as the interface shows it, and its Romanian. */
 
 export const RO: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ: cotele de o parte și de alta devin egale",
+  "Space evenly": "Spațiază egal",
+  "Distribute centres": "Distribuie centrele",
+  "Align sills": "Aliniază parapetele",
+  "Align heads": "Aliniază buiandrugii",
+  "Align centres": "Aliniază centrele",
+  "Match offset": "Preia decalajul",
+  "Equal gaps between their edges along their wall; the outer two stay": "Spații egale între margini, de-a lungul peretelui; cele două de la capete rămân",
+  "Equal spacing between their middles along their wall; the outer two stay": "Distanțe egale între centre, de-a lungul peretelui; cele două de la capete rămân",
+  "Their bottoms (sills, mounts) at the first one's": "Bazele lor (parapete, cote de montaj) la a primului",
+  "Their tops (heads) at the first one's": "Partea lor de sus (buiandrugii) la a primului",
+  "Their middles at the first one's height": "Mijloacele lor la înălțimea primului",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "Distanța primului de la începutul deschiderii lui libere și înălțimea lui, pentru celelalte în ale lor",
+  "Each in the middle of the clear span it is in along its wall": "Fiecare la mijlocul deschiderii libere în care se află, de-a lungul peretelui său",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "gazdă: mijloc",
+  "host: clear span": "gazdă: deschidere liberă",
+  "host: end": "gazdă: capăt",
+  "host: division": "gazdă: diviziune",
+  "host: distance": "gazdă: distanță",
+  "host: neighbour": "gazdă: vecin",
+  "host: equal gaps": "gazdă: spații egale",
+  "Center on host": "Centrează pe gazdă",
+  "Select a door, a window or a piece hosted on a wall first.": "Selectează întâi o ușă, o fereastră sau o piesă găzduită pe un perete.",
   // The optimisation bands after the design checks (decision 5335)
   "Optimisation": "Optimizare",
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "Colorează barele, plăcile și pereții din vedere după banda lor: roșu subdimensionat, portocaliu strâns, verde economic, albastru supradimensionat",

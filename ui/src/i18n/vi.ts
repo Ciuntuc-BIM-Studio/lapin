@@ -20,6 +20,31 @@ import type { Language } from './index';
 /** The interface in Vietnamese: each English phrase as the interface shows it, and its Vietnamese. */
 
 export const VI: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ: làm cho hai kích thước hai bên bằng nhau",
+  "Space evenly": "Giãn đều",
+  "Distribute centres": "Phân bố tâm",
+  "Align sills": "Căn bậu cửa",
+  "Align heads": "Căn đầu cửa",
+  "Align centres": "Căn tâm",
+  "Match offset": "Khớp khoảng lệch",
+  "Equal gaps between their edges along their wall; the outer two stay": "Khe đều giữa các mép dọc theo tường; hai cái ngoài cùng giữ nguyên",
+  "Equal spacing between their middles along their wall; the outer two stay": "Khoảng cách đều giữa các tâm dọc theo tường; hai cái ngoài cùng giữ nguyên",
+  "Their bottoms (sills, mounts) at the first one's": "Đáy của chúng (bậu cửa, cao độ lắp) bằng cái đầu tiên",
+  "Their tops (heads) at the first one's": "Đỉnh của chúng bằng cái đầu tiên",
+  "Their middles at the first one's height": "Tâm của chúng ở cao độ của cái đầu tiên",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "Khoảng cách của cái đầu tiên từ đầu nhịp thông thủy và cao độ của nó, áp cho các cái khác trong nhịp của chúng",
+  "Each in the middle of the clear span it is in along its wall": "Mỗi cái ở giữa nhịp thông thủy mà nó nằm trên tường của nó",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "vật chủ: trung điểm",
+  "host: clear span": "vật chủ: nhịp thông thủy",
+  "host: end": "vật chủ: đầu mút",
+  "host: division": "vật chủ: điểm chia",
+  "host: distance": "vật chủ: khoảng cách",
+  "host: neighbour": "vật chủ: lân cận",
+  "host: equal gaps": "vật chủ: khe đều nhau",
+  "Center on host": "Căn giữa trên vật chủ",
+  "Select a door, a window or a piece hosted on a wall first.": "Hãy chọn trước một cửa đi, cửa sổ hoặc món có vật chủ là tường.",
   // The optimisation bands after the design checks (decision 5335)
   "Optimisation": "Tối ưu hóa",
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "Tô màu thanh, sàn và tường trong khung nhìn theo dải của chúng: đỏ thiếu kích thước, cam sát giới hạn, xanh lá kinh tế, xanh dương thừa kích thước",

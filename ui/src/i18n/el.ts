@@ -1,6 +1,31 @@
 /** The interface in Greek: each English phrase as the interface shows it, and its Greek. */
 
 export const EL: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ: οι διαστάσεις εκατέρωθεν γίνονται ίσες",
+  "Space evenly": "Ομοιόμορφη κατανομή",
+  "Distribute centres": "Κατανομή κέντρων",
+  "Align sills": "Στοίχιση ποδιών",
+  "Align heads": "Στοίχιση πρεκιών",
+  "Align centres": "Στοίχιση κέντρων",
+  "Match offset": "Ίδια απόσταση",
+  "Equal gaps between their edges along their wall; the outer two stay": "Ίσα κενά μεταξύ των άκρων κατά μήκος του τοίχου· τα δύο ακριανά μένουν",
+  "Equal spacing between their middles along their wall; the outer two stay": "Ίση απόσταση μεταξύ των κέντρων κατά μήκος του τοίχου· τα δύο ακριανά μένουν",
+  "Their bottoms (sills, mounts) at the first one's": "Οι βάσεις τους (ποδιές, ύψη τοποθέτησης) στου πρώτου",
+  "Their tops (heads) at the first one's": "Οι κορυφές τους (πρέκια) στου πρώτου",
+  "Their middles at the first one's height": "Τα κέντρα τους στο ύψος του πρώτου",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "Η απόσταση του πρώτου από την αρχή του ελεύθερου ανοίγματός του και το ύψος του, για τα άλλα στο δικό τους",
+  "Each in the middle of the clear span it is in along its wall": "Το καθένα στη μέση του ελεύθερου ανοίγματος όπου βρίσκεται στον τοίχο του",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "φορέας: μέσο",
+  "host: clear span": "φορέας: ελεύθερο άνοιγμα",
+  "host: end": "φορέας: άκρο",
+  "host: division": "φορέας: διαίρεση",
+  "host: distance": "φορέας: απόσταση",
+  "host: neighbour": "φορέας: γειτονικό",
+  "host: equal gaps": "φορέας: ίσα κενά",
+  "Center on host": "Κεντράρισμα στον φορέα",
+  "Select a door, a window or a piece hosted on a wall first.": "Επιλέξτε πρώτα μια πόρτα, ένα παράθυρο ή ένα στοιχείο με φορέα τοίχο.",
   // The optimisation bands after the design checks (decision 5335)
   'Optimisation': 'Βελτιστοποίηση',
   'Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized': 'Χρωματισμός των ράβδων, των πλακών και των τοίχων στην προβολή ανά ζώνη: κόκκινο υποδιαστασιολογημένο, πορτοκαλί οριακό, πράσινο οικονομικό, μπλε υπερδιαστασιολογημένο',

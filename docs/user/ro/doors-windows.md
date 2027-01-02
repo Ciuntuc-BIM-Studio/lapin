@@ -74,6 +74,18 @@ La un **perete curb** cotele merg pe arc, concentrice cu el, și arată lungimea
 
 ![O fereastră selectată în fațada de sud: de-a lungul peretelui și înălțimile parapetului și buiandrugului](shots/temp-dims-elevation.webp)
 
+### De-a lungul peretelui: snap-uri de gazdă, EQ, Centrează pe gazdă
+
+O ușă, o fereastră sau un gol **are ca gazdă peretele**, așa că mutarea lui își ia locurile de pe perete (la fel ca pentru o priză, un corp suspendat sau un WC suspendat pe fața unui perete). Selectează-l și mută-l (**Mută**, sau trage-l) ori pune unul cu **Ușă** sau **Fereastră**: snap-ul **Gazdă** oferă, de-a lungul peretelui, mijlocul peretelui, mijlocul **deschiderii libere** în care se află (între fețele pereților care îl întâlnesc; un perete în T îl împarte în două deschideri), marginea lui lipită de capetele deschiderii, diviziunile deschiderii, o distanță de la capete (**Diviziuni** și **Distanță de la capăt** ale snap-urilor), marginea lui lipită de a unui gol vecin și locul în care spațiile de o parte și de alta sunt **egale**. Marcajul spune de ce: *gazdă: mijloc*, *gazdă: deschidere liberă*, *gazdă: capăt*, *gazdă: diviziune*, *gazdă: distanță*, *gazdă: vecin*, *gazdă: spații egale*. Snap-ul Gazdă are întâietate; debifează **Gazdă** în meniul SNAP ca să-l oprești, sau scrie <kbd>HOS</kbd> pentru un singur punct.
+
+- **EQ**: cu o ușă, o fereastră sau un gol selectat, între cele două cote temporare stă un mic **EQ**; un clic îl mută astfel încât cele două să fie egale (reperele rămân pe loc). Un singur pas de anulare; nu se memorează nimic, așa că un perete mutat mai târziu nu le mai ține egale. Când sunt egale, EQ e estompat.
+- **Centrează pe gazdă** (meniul de clic dreapta, sau **Modifică → Element**): fiecare ușă, fereastră, gol, aparat sau piesă suspendată selectată trece la mijlocul deschiderii libere în care se află. Un singur pas de anulare.
+- **Aliniază și distribuie** pe mai multe de-a lungul pereților are moduri de gazdă: **Spațiază egal**, **Distribuie centrele**, **Aliniază parapetele**, **Aliniază buiandrugii**, **Aliniază centrele**, **Preia decalajul** și **Centrează pe gazdă** (vezi [Aliniază și distribuie](walls.md#alinierea-si-distribuirea-selectiei)).
+
+![O fereastră mutată de-a lungul peretelui: marcajul snap-ului Gazdă spune gazdă: deschidere liberă](shots/host-snaps.webp)
+
+![EQ între cele două cote temporare ale unei ferestre](shots/host-eq.webp)
+
 ## Goluri fără ușă sau fereastră
 
 **Arhitectură → Gol** cu **Gol de o formă** (<kbd>WO</kbd>) taie un gol simplu prin perete acolo unde dai clic: o trecere, un chepeng, un gol pentru o ușă care vine mai târziu. Lățimea, înălțimea și parapetul le pui în panoul de proprietăți înainte de clic. Selectat, i se schimbă acolo dimensiunile, locul de-a lungul peretelui și parapetul; ca o ușă, trebuie să încapă în perete și să nu atingă celelalte goluri ale lui. În IFC e un gol care taie peretele, fără nimic care să-l umple.

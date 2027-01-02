@@ -462,6 +462,8 @@ Un capăt liber poate fi tăiat oblic în plan în loc de drept, ca peretele să
 
 Merg și literele: **L**, **R**, **T**, **B**, **CX**, **CY**, **DX**, **DY**, **GX**, **GY**. Totul se mută într-un singur pas de anulare, iar fiecare element se mută cum îl mută Mută (un perete își păstrează îmbinările). Într-o secțiune sau o fațadă, sus și jos sunt cotele modelului.
 
+**Pe gazda lor.** Când tot ce e selectat are gazdă de-a lungul pereților (uși, ferestre, goluri, aparate, mobilier suspendat), bara are întâi modurile de gazdă, care lucrează după locurile lor pe pereți, nu după dreptunghiuri: **Spațiază egal** (<kbd>SE</kbd>: spații egale între margini de-a lungul unui perete, cele două de la capete rămân), **Distribuie centrele** (<kbd>DC</kbd>: distanțe egale între mijloace), **Aliniază parapetele** (<kbd>AS</kbd>), **Aliniază buiandrugii** (<kbd>AH</kbd>) și **Aliniază centrele** (<kbd>AC</kbd>: la înălțimea primului selectat, în plan ca și în fațadă), **Preia decalajul** (<kbd>MO</kbd>: distanța primului de la începutul deschiderii libere în care se află și înălțimea lui, pentru fiecare dintre celelalte în deschiderea ei, și pe alți pereți) și **Centrează pe gazdă** (<kbd>CH</kbd>). Fiecare e un singur pas de anulare.
+
 ![Trei stâlpi aliniați la stânga și distribuiți egal cu Aliniază și distribuie](shots/arrange-distribute.webp)
 
 ### Întinderea cu o fereastră de selecție

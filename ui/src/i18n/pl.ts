@@ -3,6 +3,31 @@
 import type { Language } from './index';
 
 export const PL: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ: wymiary po obu stronach wyrównane",
+  "Space evenly": "Rozmieść równomiernie",
+  "Distribute centres": "Rozłóż środki",
+  "Align sills": "Wyrównaj parapety",
+  "Align heads": "Wyrównaj nadproża",
+  "Align centres": "Wyrównaj środki",
+  "Match offset": "Dopasuj odsunięcie",
+  "Equal gaps between their edges along their wall; the outer two stay": "Równe odstępy między krawędziami wzdłuż ściany; dwa skrajne zostają",
+  "Equal spacing between their middles along their wall; the outer two stay": "Równy rozstaw środków wzdłuż ściany; dwa skrajne zostają",
+  "Their bottoms (sills, mounts) at the first one's": "Ich dolne krawędzie (parapety, wysokości montażu) jak pierwszego",
+  "Their tops (heads) at the first one's": "Ich górne krawędzie (nadproża) jak pierwszego",
+  "Their middles at the first one's height": "Ich środki na wysokości pierwszego",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "Odległość pierwszego od początku jego rozpiętości w świetle i jego wysokość, dla pozostałych w ich",
+  "Each in the middle of the clear span it is in along its wall": "Każdy na środku rozpiętości w świetle, w której jest, wzdłuż swojej ściany",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "host: środek",
+  "host: clear span": "host: rozpiętość w świetle",
+  "host: end": "host: koniec",
+  "host: division": "host: podział",
+  "host: distance": "host: odległość",
+  "host: neighbour": "host: sąsiad",
+  "host: equal gaps": "host: równe odstępy",
+  "Center on host": "Wyśrodkuj na hoście",
+  "Select a door, a window or a piece hosted on a wall first.": "Najpierw zaznacz drzwi, okno lub element, którego hostem jest ściana.",
   // The optimisation bands after the design checks (decision 5335)
   "Optimisation": "Optymalizacja",
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "Koloruj pręty, płyty i ściany w widoku według ich pasma: czerwony niedowymiarowany, pomarańczowy na granicy, zielony ekonomiczny, niebieski przewymiarowany",

@@ -11,6 +11,31 @@ const pl = (n: string, one: string, few: string, many: string): string => {
 };
 
 export const LT: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ: matmenys abiejose pusėse suvienodinami",
+  "Space evenly": "Tolygiai išdėstyti",
+  "Distribute centres": "Paskirstyti centrus",
+  "Align sills": "Lygiuoti palanges",
+  "Align heads": "Lygiuoti viršus",
+  "Align centres": "Lygiuoti centrus",
+  "Match offset": "Tas pats poslinkis",
+  "Equal gaps between their edges along their wall; the outer two stay": "Vienodi tarpai tarp kraštų palei sieną; du kraštiniai lieka",
+  "Equal spacing between their middles along their wall; the outer two stay": "Vienodi atstumai tarp centrų palei sieną; du kraštiniai lieka",
+  "Their bottoms (sills, mounts) at the first one's": "Jų apačios (palangės, montavimo aukščiai) kaip pirmojo",
+  "Their tops (heads) at the first one's": "Jų viršūs kaip pirmojo",
+  "Their middles at the first one's height": "Jų vidurys pirmojo aukštyje",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "Pirmojo atstumas nuo jo laisvo tarpatramio pradžios ir aukštis – kitiems jų tarpatramiuose",
+  "Each in the middle of the clear span it is in along its wall": "Kiekvienas laisvo tarpatramio, kuriame yra, viduryje palei savo sieną",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "pagrindas: vidurys",
+  "host: clear span": "pagrindas: laisvas tarpatramis",
+  "host: end": "pagrindas: galas",
+  "host: division": "pagrindas: padalijimas",
+  "host: distance": "pagrindas: atstumas",
+  "host: neighbour": "pagrindas: kaimynas",
+  "host: equal gaps": "pagrindas: vienodi tarpai",
+  "Center on host": "Centruoti pagal pagrindą",
+  "Select a door, a window or a piece hosted on a wall first.": "Pirmiausia pasirinkite duris, langą ar elementą, kurio pagrindas yra siena.",
   // The optimisation bands after the design checks (decision 5335)
   "Optimisation": "Optimizavimas",
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "Spalvinti vaizdo strypus, plokštes ir sienas pagal jų juostą: raudona nepakankamai dimensionuota, oranžinė ribinė, žalia ekonomiška, mėlyna pertekliškai dimensionuota",

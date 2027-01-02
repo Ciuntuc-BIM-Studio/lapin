@@ -3,6 +3,31 @@
 import type { Language } from './index';
 
 export const FR: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ : les cotes de part et d'autre rendues égales",
+  "Space evenly": "Espacer uniformément",
+  "Distribute centres": "Répartir les centres",
+  "Align sills": "Aligner les allèges",
+  "Align heads": "Aligner les linteaux",
+  "Align centres": "Aligner les centres",
+  "Match offset": "Reprendre le décalage",
+  "Equal gaps between their edges along their wall; the outer two stay": "Écarts égaux entre leurs bords le long du mur ; les deux extrêmes restent",
+  "Equal spacing between their middles along their wall; the outer two stay": "Entraxe égal le long du mur ; les deux extrêmes restent",
+  "Their bottoms (sills, mounts) at the first one's": "Leurs bas (allèges, hauteurs de pose) à celui du premier",
+  "Their tops (heads) at the first one's": "Leurs hauts (linteaux) à celui du premier",
+  "Their middles at the first one's height": "Leurs milieux à la hauteur de celui du premier",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "La distance du premier au début de sa portée libre et sa hauteur, pour les autres dans la leur",
+  "Each in the middle of the clear span it is in along its wall": "Chacun au milieu de la portée libre où il se trouve le long de son mur",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "hôte : milieu",
+  "host: clear span": "hôte : portée libre",
+  "host: end": "hôte : extrémité",
+  "host: division": "hôte : division",
+  "host: distance": "hôte : distance",
+  "host: neighbour": "hôte : voisin",
+  "host: equal gaps": "hôte : écarts égaux",
+  "Center on host": "Centrer sur l'hôte",
+  "Select a door, a window or a piece hosted on a wall first.": "Sélectionnez d'abord une porte, une fenêtre ou une pièce hébergée sur un mur.",
   // The optimisation bands after the design checks (decision 5335)
   "Optimisation": "Optimisation",
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "Colorer les barres, dalles et murs de la vue selon leur bande : rouge sous-dimensionné, orange juste, vert économique, bleu surdimensionné",

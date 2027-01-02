@@ -3,6 +3,31 @@
 import type { Language } from './index';
 
 export const DA: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ: målene på hver side gøres lige store",
+  "Space evenly": "Fordel jævnt",
+  "Distribute centres": "Fordel midter",
+  "Align sills": "Justér bundkarme",
+  "Align heads": "Justér overkanter",
+  "Align centres": "Justér midter",
+  "Match offset": "Samme afstand",
+  "Equal gaps between their edges along their wall; the outer two stay": "Lige store mellemrum mellem kanterne langs væggen; de to yderste bliver",
+  "Equal spacing between their middles along their wall; the outer two stay": "Lige stor afstand mellem midterne langs væggen; de to yderste bliver",
+  "Their bottoms (sills, mounts) at the first one's": "Deres underkanter (bundkarme, montagehøjder) som den førstes",
+  "Their tops (heads) at the first one's": "Deres overkanter som den førstes",
+  "Their middles at the first one's height": "Deres midter i den førstes højde",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "Den førstes afstand fra starten af dens frie spænd og dens højde, for de andre i deres",
+  "Each in the middle of the clear span it is in along its wall": "Hver midt i det frie spænd, den er i langs sin væg",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "vært: midtpunkt",
+  "host: clear span": "vært: fri spændvidde",
+  "host: end": "vært: ende",
+  "host: division": "vært: inddeling",
+  "host: distance": "vært: afstand",
+  "host: neighbour": "vært: nabo",
+  "host: equal gaps": "vært: lige store mellemrum",
+  "Center on host": "Centrér på vært",
+  "Select a door, a window or a piece hosted on a wall first.": "Vælg først en dør, et vindue eller et element med en væg som vært.",
   // The optimisation bands after the design checks (decision 5335)
   "Optimisation": "Optimering",
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "Farv stænger, plader og vægge i visningen efter deres bånd: rød underdimensioneret, orange stram, grøn økonomisk, blå overdimensioneret",

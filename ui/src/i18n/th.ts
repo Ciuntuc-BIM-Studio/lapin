@@ -1,6 +1,31 @@
 /** The interface in Thai: each English phrase as the interface shows it, and its Thai. */
 
 export const TH: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ: ทำให้ระยะทั้งสองข้างเท่ากัน",
+  "Space evenly": "เว้นระยะเท่ากัน",
+  "Distribute centres": "กระจายจุดกึ่งกลาง",
+  "Align sills": "จัดแนวขอบล่าง",
+  "Align heads": "จัดแนวขอบบน",
+  "Align centres": "จัดแนวจุดกึ่งกลาง",
+  "Match offset": "ใช้ระยะเยื้องเดียวกัน",
+  "Equal gaps between their edges along their wall; the outer two stay": "ช่องว่างเท่ากันระหว่างขอบตามแนวผนัง สองชิ้นริมสุดอยู่ที่เดิม",
+  "Equal spacing between their middles along their wall; the outer two stay": "ระยะเท่ากันระหว่างจุดกึ่งกลางตามแนวผนัง สองชิ้นริมสุดอยู่ที่เดิม",
+  "Their bottoms (sills, mounts) at the first one's": "ขอบล่าง (ขอบหน้าต่าง ระดับติดตั้ง) เท่ากับชิ้นแรก",
+  "Their tops (heads) at the first one's": "ขอบบนเท่ากับชิ้นแรก",
+  "Their middles at the first one's height": "จุดกึ่งกลางอยู่ที่ระดับของชิ้นแรก",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "ระยะของชิ้นแรกจากจุดเริ่มของช่วงว่างและระดับของมัน ใช้กับชิ้นอื่นในช่วงของตน",
+  "Each in the middle of the clear span it is in along its wall": "แต่ละชิ้นอยู่กึ่งกลางช่วงว่างที่มันอยู่ตามแนวผนัง",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "โฮสต์: จุดกึ่งกลาง",
+  "host: clear span": "โฮสต์: ช่วงว่าง",
+  "host: end": "โฮสต์: ปลาย",
+  "host: division": "โฮสต์: จุดแบ่ง",
+  "host: distance": "โฮสต์: ระยะ",
+  "host: neighbour": "โฮสต์: ข้างเคียง",
+  "host: equal gaps": "โฮสต์: ช่องว่างเท่ากัน",
+  "Center on host": "จัดกึ่งกลางบนโฮสต์",
+  "Select a door, a window or a piece hosted on a wall first.": "เลือกประตู หน้าต่าง หรือชิ้นที่มีผนังเป็นโฮสต์ก่อน.",
   // The optimisation bands after the design checks (decision 5335)
   "Optimisation": "การปรับให้เหมาะสม",
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "แสดงสีเหล็กเส้น แผ่นพื้น และผนังในมุมมองตามแถบของแต่ละชิ้นส่วน: แดง ต่ำกว่าที่ต้องการ, ส้ม เกือบเต็ม, เขียว ประหยัด, น้ำเงิน เกินความจำเป็น",

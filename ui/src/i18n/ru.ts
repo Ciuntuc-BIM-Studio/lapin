@@ -3,6 +3,31 @@
 import type { Language } from './index';
 
 export const RU: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ: размеры с обеих сторон становятся равными",
+  "Space evenly": "Равные промежутки",
+  "Distribute centres": "Распределить центры",
+  "Align sills": "Выровнять низы",
+  "Align heads": "Выровнять верхи",
+  "Align centres": "Выровнять центры",
+  "Match offset": "Та же привязка",
+  "Equal gaps between their edges along their wall; the outer two stay": "Равные промежутки между краями вдоль стены; крайние два остаются",
+  "Equal spacing between their middles along their wall; the outer two stay": "Равный шаг между центрами вдоль стены; крайние два остаются",
+  "Their bottoms (sills, mounts) at the first one's": "Их низы (подоконники, высоты монтажа) — как у первого",
+  "Their tops (heads) at the first one's": "Их верхи — как у первого",
+  "Their middles at the first one's height": "Их центры на высоте центра первого",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "Расстояние первого от начала его пролёта в свету и его высота — для остальных в их пролётах",
+  "Each in the middle of the clear span it is in along its wall": "Каждый посередине пролёта в свету, в котором он стоит на своей стене",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "основа: середина",
+  "host: clear span": "основа: пролёт в свету",
+  "host: end": "основа: конец",
+  "host: division": "основа: деление",
+  "host: distance": "основа: расстояние",
+  "host: neighbour": "основа: сосед",
+  "host: equal gaps": "основа: равные промежутки",
+  "Center on host": "По центру основы",
+  "Select a door, a window or a piece hosted on a wall first.": "Сначала выберите дверь, окно или предмет с основой-стеной.",
   // The optimisation bands after the design checks (decision 5335)
   "Optimisation": "Оптимизация",
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "Окрасить стержни, плиты и стены на виде по их полосе: красный — недостаточное сечение, оранжевый — на пределе, зелёный — экономичное, синий — избыточное",

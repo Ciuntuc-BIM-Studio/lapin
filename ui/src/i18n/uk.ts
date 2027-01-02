@@ -3,6 +3,31 @@
 import type { Language } from './index';
 
 export const UK: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ: розміри з обох боків стають рівними",
+  "Space evenly": "Рівні проміжки",
+  "Distribute centres": "Розподілити центри",
+  "Align sills": "Вирівняти низи",
+  "Align heads": "Вирівняти верхи",
+  "Align centres": "Вирівняти центри",
+  "Match offset": "Та сама прив'язка",
+  "Equal gaps between their edges along their wall; the outer two stay": "Рівні проміжки між краями вздовж стіни; крайні два залишаються",
+  "Equal spacing between their middles along their wall; the outer two stay": "Рівний крок між центрами вздовж стіни; крайні два залишаються",
+  "Their bottoms (sills, mounts) at the first one's": "Їхні низи (підвіконня, висоти монтажу) — як у першого",
+  "Their tops (heads) at the first one's": "Їхні верхи — як у першого",
+  "Their middles at the first one's height": "Їхні центри на висоті центру першого",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "Відстань першого від початку його прольоту у світлі та його висота — для інших у їхніх",
+  "Each in the middle of the clear span it is in along its wall": "Кожен посередині прольоту у світлі, в якому він стоїть на своїй стіні",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "основа: середина",
+  "host: clear span": "основа: проліт у світлі",
+  "host: end": "основа: кінець",
+  "host: division": "основа: поділ",
+  "host: distance": "основа: відстань",
+  "host: neighbour": "основа: сусід",
+  "host: equal gaps": "основа: рівні проміжки",
+  "Center on host": "По центру основи",
+  "Select a door, a window or a piece hosted on a wall first.": "Спочатку виберіть двері, вікно або предмет з основою-стіною.",
   // The optimisation bands after the design checks (decision 5335)
   "Optimisation": "Оптимізація",
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "Розфарбувати стрижні, плити та стіни на вигляді за їхньою смугою: червоний — недостатній переріз, оранжевий — на межі, зелений — економний, синій — надмірний",

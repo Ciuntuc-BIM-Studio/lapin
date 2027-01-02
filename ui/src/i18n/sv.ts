@@ -1,6 +1,31 @@
 /** The interface in Swedish: each English phrase as the interface shows it, and its Swedish. */
 
 export const SV: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ: måtten på båda sidor görs lika",
+  "Space evenly": "Fördela jämnt",
+  "Distribute centres": "Fördela mittpunkter",
+  "Align sills": "Justera bröstningar",
+  "Align heads": "Justera överkanter",
+  "Align centres": "Justera mittpunkter",
+  "Match offset": "Samma förskjutning",
+  "Equal gaps between their edges along their wall; the outer two stay": "Lika mellanrum mellan kanterna längs väggen; de två yttersta stannar",
+  "Equal spacing between their middles along their wall; the outer two stay": "Lika avstånd mellan mittpunkterna längs väggen; de två yttersta stannar",
+  "Their bottoms (sills, mounts) at the first one's": "Deras underkanter (bröstningar, monteringshöjder) som den förstas",
+  "Their tops (heads) at the first one's": "Deras överkanter som den förstas",
+  "Their middles at the first one's height": "Deras mittpunkter i den förstas höjd",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "Den förstas avstånd från början av dess fria spännvidd och dess höjd, för de andra i deras",
+  "Each in the middle of the clear span it is in along its wall": "Var och en mitt i den fria spännvidd den står i längs sin vägg",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "värd: mittpunkt",
+  "host: clear span": "värd: fri spännvidd",
+  "host: end": "värd: ände",
+  "host: division": "värd: delning",
+  "host: distance": "värd: avstånd",
+  "host: neighbour": "värd: granne",
+  "host: equal gaps": "värd: lika mellanrum",
+  "Center on host": "Centrera på värd",
+  "Select a door, a window or a piece hosted on a wall first.": "Välj först en dörr, ett fönster eller ett föremål med en vägg som värd.",
   // The optimisation bands after the design checks (decision 5335)
   "Optimisation": "Optimering",
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "Färglägg stavar, plattor och väggar i vyn efter deras band: rött underdimensionerat, orange snävt, grönt ekonomiskt, blått överdimensionerat",

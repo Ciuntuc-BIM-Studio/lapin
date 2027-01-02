@@ -12,6 +12,31 @@
 /** The interface in Japanese: each English phrase as the interface shows it, and its Japanese. */
 
 export const JA: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ: 両側の寸法を等しくする",
+  "Space evenly": "均等に配置",
+  "Distribute centres": "中心を等間隔に",
+  "Align sills": "下端を揃える",
+  "Align heads": "上端を揃える",
+  "Align centres": "中心を揃える",
+  "Match offset": "オフセットを合わせる",
+  "Equal gaps between their edges along their wall; the outer two stay": "壁に沿って端と端の間隔を等しく。外側の2つは動かない",
+  "Equal spacing between their middles along their wall; the outer two stay": "壁に沿って中心間隔を等しく。外側の2つは動かない",
+  "Their bottoms (sills, mounts) at the first one's": "下端（窓台・取付高さ）を最初の要素に揃える",
+  "Their tops (heads) at the first one's": "上端を最初の要素に揃える",
+  "Their middles at the first one's height": "中心を最初の要素の高さに揃える",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "最初の要素の内法スパン始点からの距離と高さを、他の要素にもそれぞれのスパンで適用",
+  "Each in the middle of the clear span it is in along its wall": "それぞれを壁沿いの内法スパンの中央に",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "ホスト: 中点",
+  "host: clear span": "ホスト: 内法スパン",
+  "host: end": "ホスト: 端",
+  "host: division": "ホスト: 分割点",
+  "host: distance": "ホスト: 距離",
+  "host: neighbour": "ホスト: 隣接",
+  "host: equal gaps": "ホスト: 等間隔",
+  "Center on host": "ホストの中央に配置",
+  "Select a door, a window or a piece hosted on a wall first.": "まずドア、窓、または壁をホストとする要素を選択してください。",
   // The optimisation bands after the design checks (decision 5335)
   "Optimisation": "最適化",
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "ビューの梁・柱・スラブ・壁をバンドで着色：赤は不足、オレンジはぎりぎり、緑は経済的、青は過大",

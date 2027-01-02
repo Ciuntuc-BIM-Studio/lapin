@@ -3,6 +3,31 @@
 import type { Language } from './index';
 
 export const LO: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ: ເຮັດໃຫ້ຂະໜາດທັງສອງຂ້າງເທົ່າກັນ",
+  "Space evenly": "ຈັດໄລຍະເທົ່າກັນ",
+  "Distribute centres": "ແຈກຢາຍຈຸດກາງ",
+  "Align sills": "ຈັດແນວຂອບລຸ່ມ",
+  "Align heads": "ຈັດແນວຂອບເທິງ",
+  "Align centres": "ຈັດແນວຈຸດກາງ",
+  "Match offset": "ໃຊ້ໄລຍະດຽວກັນ",
+  "Equal gaps between their edges along their wall; the outer two stay": "ຊ່ອງເທົ່າກັນລະຫວ່າງຂອບຕາມຝາ; ສອງອັນນອກສຸດຢູ່ບ່ອນເດີມ",
+  "Equal spacing between their middles along their wall; the outer two stay": "ໄລຍະເທົ່າກັນລະຫວ່າງຈຸດກາງຕາມຝາ; ສອງອັນນອກສຸດຢູ່ບ່ອນເດີມ",
+  "Their bottoms (sills, mounts) at the first one's": "ຂອບລຸ່ມ (ຂອບປ່ອງ, ລະດັບຕິດຕັ້ງ) ເທົ່າກັບອັນທຳອິດ",
+  "Their tops (heads) at the first one's": "ຂອບເທິງເທົ່າກັບອັນທຳອິດ",
+  "Their middles at the first one's height": "ຈຸດກາງຢູ່ລະດັບຂອງອັນທຳອິດ",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "ໄລຍະຂອງອັນທຳອິດຈາກຈຸດເລີ່ມຊ່ວງວ່າງ ແລະ ລະດັບຂອງມັນ, ສຳລັບອັນອື່ນໃນຊ່ວງຂອງພວກມັນ",
+  "Each in the middle of the clear span it is in along its wall": "ແຕ່ລະອັນຢູ່ກາງຊ່ວງວ່າງທີ່ມັນຢູ່ຕາມຝາຂອງມັນ",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "ໂຮສ: ຈຸດກາງ",
+  "host: clear span": "ໂຮສ: ຊ່ວງວ່າງ",
+  "host: end": "ໂຮສ: ປາຍ",
+  "host: division": "ໂຮສ: ການແບ່ງ",
+  "host: distance": "ໂຮສ: ໄລຍະ",
+  "host: neighbour": "ໂຮສ: ໃກ້ຄຽງ",
+  "host: equal gaps": "ໂຮສ: ຊ່ອງເທົ່າກັນ",
+  "Center on host": "ຈັດກາງໃສ່ໂຮສ",
+  "Select a door, a window or a piece hosted on a wall first.": "ເລືອກປະຕູ, ປ່ອງຢ້ຽມ ຫຼື ເຄື່ອງທີ່ມີຝາເປັນໂຮສກ່ອນ.",
   // The optimisation bands after the design checks (decision 5335)
   "Optimisation": "ການປັບໃຫ້ເໝາະສົມ",
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "ທາສີແທ່ງ, ແຜ່ນພື້ນ ແລະ ຝາໃນມຸມມອງຕາມແຖບຂອງມັນ: ສີແດງ ນ້ອຍເກີນ, ສີສົ້ມ ເກືອບເຕັມ, ສີຂຽວ ປະຢັດ, ສີຟ້າ ໃຫຍ່ເກີນ",

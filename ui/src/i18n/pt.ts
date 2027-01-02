@@ -3,6 +3,31 @@
 import type { Language } from './index';
 
 export const PT: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ: as cotas de cada lado ficam iguais",
+  "Space evenly": "Espaçar uniformemente",
+  "Distribute centres": "Distribuir centros",
+  "Align sills": "Alinhar peitoris",
+  "Align heads": "Alinhar vergas",
+  "Align centres": "Alinhar centros",
+  "Match offset": "Igualar afastamento",
+  "Equal gaps between their edges along their wall; the outer two stay": "Espaços iguais entre as bordas ao longo da parede; os dois extremos ficam",
+  "Equal spacing between their middles along their wall; the outer two stay": "Espaçamento igual entre os centros ao longo da parede; os dois extremos ficam",
+  "Their bottoms (sills, mounts) at the first one's": "As bases (peitoris, alturas de montagem) na do primeiro",
+  "Their tops (heads) at the first one's": "Os topos (vergas) no do primeiro",
+  "Their middles at the first one's height": "Os centros à altura do primeiro",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "A distância do primeiro ao início do seu vão livre e a sua altura, para os outros no deles",
+  "Each in the middle of the clear span it is in along its wall": "Cada um no meio do vão livre em que está ao longo da sua parede",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "hospedeiro: ponto médio",
+  "host: clear span": "hospedeiro: vão livre",
+  "host: end": "hospedeiro: extremidade",
+  "host: division": "hospedeiro: divisão",
+  "host: distance": "hospedeiro: distância",
+  "host: neighbour": "hospedeiro: vizinho",
+  "host: equal gaps": "hospedeiro: espaços iguais",
+  "Center on host": "Centralizar no hospedeiro",
+  "Select a door, a window or a piece hosted on a wall first.": "Selecione primeiro uma porta, uma janela ou uma peça hospedada numa parede.",
   // The optimisation bands after the design checks (decision 5335)
   "Optimisation": "Otimização",
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "Colorir as barras, lajes e paredes da vista pela sua faixa: vermelho subdimensionado, laranja justo, verde econômico, azul superdimensionado",

@@ -3,6 +3,31 @@
 import type { Language } from './index';
 
 export const ZH: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ：使两侧尺寸相等",
+  "Space evenly": "均匀间隔",
+  "Distribute centres": "均分中心",
+  "Align sills": "对齐窗台",
+  "Align heads": "对齐顶部",
+  "Align centres": "对齐中心",
+  "Match offset": "匹配偏移",
+  "Equal gaps between their edges along their wall; the outer two stay": "沿墙使边缘间距相等；两端的两个不动",
+  "Equal spacing between their middles along their wall; the outer two stay": "沿墙使中心间距相等；两端的两个不动",
+  "Their bottoms (sills, mounts) at the first one's": "底部（窗台、安装高度）与第一个相同",
+  "Their tops (heads) at the first one's": "顶部与第一个相同",
+  "Their middles at the first one's height": "中心与第一个同高",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "第一个距其净跨起点的距离及其高度，应用到其他构件各自的净跨",
+  "Each in the middle of the clear span it is in along its wall": "各自位于其所在墙段净跨的中间",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "宿主：中点",
+  "host: clear span": "宿主：净跨",
+  "host: end": "宿主：端部",
+  "host: division": "宿主：等分点",
+  "host: distance": "宿主：距离",
+  "host: neighbour": "宿主：相邻",
+  "host: equal gaps": "宿主：等距",
+  "Center on host": "在宿主上居中",
+  "Select a door, a window or a piece hosted on a wall first.": "请先选择门、窗或以墙为宿主的构件。",
   // The optimisation bands after the design checks (decision 5335)
   "Optimisation": "优化",
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "按分档为视图中的杆件、楼板和墙着色：红色为不足，橙色为临界，绿色为经济，蓝色为过大",

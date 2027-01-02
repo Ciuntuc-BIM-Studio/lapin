@@ -17,6 +17,31 @@
 /** The interface in Hebrew: each English phrase as the interface shows it, and its Hebrew. */
 
 export const HE: Record<string, string> = {
+  // Align and distribute on the host, EQ (docs/plan-hosting.md H2)
+  "EQ: the dimensions either side made equal": "EQ: המידות משני הצדדים משתוות",
+  "Space evenly": "רווח שווה",
+  "Distribute centres": "פזר מרכזים",
+  "Align sills": "יישר אדנים",
+  "Align heads": "יישר משקופים עליונים",
+  "Align centres": "יישר מרכזים",
+  "Match offset": "התאם היסט",
+  "Equal gaps between their edges along their wall; the outer two stay": "מרווחים שווים בין הקצוות לאורך הקיר; שני הקיצוניים נשארים",
+  "Equal spacing between their middles along their wall; the outer two stay": "מרחק שווה בין המרכזים לאורך הקיר; שני הקיצוניים נשארים",
+  "Their bottoms (sills, mounts) at the first one's": "התחתיות שלהם (אדנים, גובהי התקנה) כשל הראשון",
+  "Their tops (heads) at the first one's": "החלקים העליונים שלהם כשל הראשון",
+  "Their middles at the first one's height": "המרכזים שלהם בגובה של הראשון",
+  "The first one's distance from the start of its clear span and its height, for the others in theirs": "המרחק של הראשון מתחילת המפתח החופשי שלו והגובה שלו, לאחרים במפתח שלהם",
+  "Each in the middle of the clear span it is in along its wall": "כל אחד באמצע המפתח החופשי שבו הוא נמצא לאורך הקיר שלו",
+  // Host snaps and Center on host (docs/plan-hosting.md H1)
+  "host: midpoint": "מארח: אמצע",
+  "host: clear span": "מארח: מפתח חופשי",
+  "host: end": "מארח: קצה",
+  "host: division": "מארח: חלוקה",
+  "host: distance": "מארח: מרחק",
+  "host: neighbour": "מארח: שכן",
+  "host: equal gaps": "מארח: מרווחים שווים",
+  "Center on host": "מרכז על המארח",
+  "Select a door, a window or a piece hosted on a wall first.": "בחר תחילה דלת, חלון או פריט שמתארח על קיר.",
   // The optimisation bands after the design checks (decision 5335)
   "Optimisation": "אופטימיזציה",
   "Colour the bars, slabs and walls in the view by their band: red undersized, orange tight, green economic, blue oversized": "צבע את המוטות, הרצפות והקירות בתצוגה לפי הפס שלהם: אדום תת-מתוכנן, כתום גבולי, ירוק חסכוני, כחול מוגזם",

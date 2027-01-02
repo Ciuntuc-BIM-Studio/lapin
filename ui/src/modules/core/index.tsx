@@ -8,13 +8,15 @@ import { toggleMethodPalette } from '../../shell/MethodPalette';
 import { toggleDrafts3d, toggleDragMove3d, cycleGizmoMode, setGizmoMode, toggleDxf3d, toggleDrillSelect, toggleGrid, toggleOrbitSelection, toggleZoomToCursor, useDisplay } from '../../app/display';
 import { measure } from './measure';
 import { calibrateTool } from './cloudCalibrate';
-import { Aperture, AlignHorizontalDistributeCenter, AlignStartVertical, Columns3, Columns3Cog, ArrowLeftRight, CornerDownRight, CopyPlus, Slash, Scale, Braces, Tags, Pin, PinOff, Printer, PackageOpen, AppWindow, Boxes, ListTree, ArrowRightLeft, Bot, Box, BoxSelect, Cable, ClipboardCheck, Cloud, CloudFog, Compass, Copy, CopyCheck, Eye, EyeOff, ScanEye, ListFilter, FileStack, FileText, Filter, FlipHorizontal2, Focus, FolderOpen, FolderTree, Frame, Gauge, Grid3x3, Group, Hash, History, Info, Keyboard, Library, Layers, Layers3, LayoutGrid, Link2, MapPin, MessageSquare, MessageSquareText, MousePointer2, Move, Move3d, Orbit, Palette, PanelBottomClose, PanelLeft, PanelsTopLeft, PenLine, PenTool, PencilRuler, Pipette, RotateCw, Ruler, Scissors, Send, Shapes, SlidersHorizontal, Square, Table2, SquareDashed, Star, SquareMinus, SquareSplitHorizontal, SunMedium, Trash2, Ungroup, Wand2, ZoomIn, Building2, ListChecks, FileCheck2, MoveDiagonal2 } from 'lucide-react';
+import { Aperture, AlignHorizontalDistributeCenter, AlignHorizontalJustifyCenter, AlignStartVertical, Columns3, Columns3Cog, ArrowLeftRight, CornerDownRight, CopyPlus, Slash, Scale, Braces, Tags, Pin, PinOff, Printer, PackageOpen, AppWindow, Boxes, ListTree, ArrowRightLeft, Bot, Box, BoxSelect, Cable, ClipboardCheck, Cloud, CloudFog, Compass, Copy, CopyCheck, Eye, EyeOff, ScanEye, ListFilter, FileStack, FileText, Filter, FlipHorizontal2, Focus, FolderOpen, FolderTree, Frame, Gauge, Grid3x3, Group, Hash, History, Info, Keyboard, Library, Layers, Layers3, LayoutGrid, Link2, MapPin, MessageSquare, MessageSquareText, MousePointer2, Move, Move3d, Orbit, Palette, PanelBottomClose, PanelLeft, PanelsTopLeft, PenLine, PenTool, PencilRuler, Pipette, RotateCw, Ruler, Scissors, Send, Shapes, SlidersHorizontal, Square, Table2, SquareDashed, Star, SquareMinus, SquareSplitHorizontal, SunMedium, Trash2, Ungroup, Wand2, ZoomIn, Building2, ListChecks, FileCheck2, MoveDiagonal2 } from 'lucide-react';
 import { openTempDimProperties, TEMP_DIM_DIALOG } from '../../viewport/tempDimProps';
 import { AngleDims } from '../../viewport/AngleTempDims';
 import { LevelDimsInView } from './LevelDimsInView';
 import { CopyToStoreysIcon, ElevationIcon, ModifyEditIcon, ModifyElementIcon, ModifyTransformIcon, MoveToStoreyIcon, ProfileIcon, SectionIcon } from '../../icons';
-import { engineInBrowser, executeRewriters, useSession } from '../../engine/session';
+import { engineInBrowser, execute, executeRewriters, useSession } from '../../engine/session';
+import { alongHost } from '../../platform/hostTargets';
 import { notify } from '../../app/store';
+import { t } from '../../i18n';
 import { useRenderProfile } from '../../viewport/render3d';
 import { toggleRendering } from '../../viewport/renderMode';
 import { nextVisualStyle, xraySwitched, xrayNotice, XRAY_NOTICE } from '../../app/visualStyle';
@@ -321,6 +323,8 @@ const modifyTools: ToolDef[] = [
     { id: 'modify.notStructural', label: 'Not structural', icon: Columns3Cog, run: () => void markSelection(false) },
     { id: 'modify.similar', label: 'Create similar', icon: CopyCheck, shortcut: 'CS', enabled: canCreateSimilar, run: createSimilar },
     { id: 'modify.match', label: 'Match properties', icon: Pipette, shortcut: 'MA', run: () => void startCommand('MATCHPROP') },
+    // A door, a window, a device or a wall-hung piece in the middle of the clear span it is in along its host (docs/plan-hosting.md H1).
+    { id: 'modify.centerOnHost', label: 'Center on host', icon: AlignHorizontalJustifyCenter, run: () => void centerOnHost() },
     { id: 'modify.moveToStorey', label: 'Move to storey', icon: MoveToStoreyIcon, run: () => useUi.setState({ dialog: 'moveToStorey' }) },
     // ArchiCAD's copy to stories (a tester's wish): the selection onto several storeys at once; COPYSTOREY on the command line.
     { id: 'modify.copyToStoreys', label: 'Copy to storeys', icon: CopyToStoreysIcon, run: () => useUi.setState({ dialog: 'copyToStoreys' }) },
@@ -329,12 +333,18 @@ const modifyTools: ToolDef[] = [
     // Imported references made Lapin elements, or Studio solids (decision 214).
     { id: 'modify.convertToNative', label: 'Convert to native', icon: Wand2, shortcut: 'NV', run: () => void convertToNative() },
 ];
+/** Center on host for the selection's doors, windows, openings and wall-hosted pieces; told when nothing selected has a host along it. */
+async function centerOnHost(): Promise<void> {
+  const ids = alongHost(useUi.getState().selected, useSession.getState().nodes);
+  if (!ids.length) { notify(t('Select a door, a window or a piece hosted on a wall first.')); return; }
+  await execute('host.center', { ids });
+}
 const modifyById = (ids: readonly string[]): ToolDef[] => ids.flatMap((id) => modifyTools.filter((t) => t.id === id));
 /** The right rail's dropdowns: tools of one kind under a button, each pressed as itself (off the ribbon, like the legacy tools). */
 const railDropdowns: ToolDef[] = [
   pulldownTool('modify.railTransform', 'Transform', ModifyTransformIcon, modifyById(['modify.stretch', 'modify.array', 'modify.offset'])),
   pulldownTool('modify.railEdit', 'Edit', ModifyEditIcon, modifyById(['modify.arrange', 'modify.split', 'modify.match'])),
-  pulldownTool('modify.railElement', 'Element', ModifyElementIcon, modifyById(['modify.pin', 'modify.unpin', 'modify.structural', 'modify.notStructural', 'modify.similar', 'modify.moveToStorey', 'modify.copyToStoreys', 'modify.convertToNative'])),
+  pulldownTool('modify.railElement', 'Element', ModifyElementIcon, modifyById(['modify.pin', 'modify.unpin', 'modify.structural', 'modify.notStructural', 'modify.similar', 'modify.centerOnHost', 'modify.moveToStorey', 'modify.copyToStoreys', 'modify.convertToNative'])),
 ];
 
 /**

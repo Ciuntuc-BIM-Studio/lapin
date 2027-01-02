@@ -38,6 +38,7 @@ import { optionable, ownOptions, useOptionSets } from '../modules/options/model'
 import { letLabelsMove, placedByHand } from '../modules/drafting/labelsByHand';
 import { ownerOfPick } from '../app/selectFilter';
 import { setPinned } from '../modules/core/pinTools';
+import { alongHost } from '../platform/hostTargets';
 
 /** Group, Ungroup, Edit group, Remove from group: those that apply to the selection. */
 export function groupItems(): MenuItem[] {
@@ -338,6 +339,12 @@ export function pinItems(): MenuItem[] {
   return items;
 }
 
+/** Center on host: each in the middle of the clear span it is in along its host (between the walls meeting it), one undo step. */
+export function hostItems(): MenuItem[] {
+  const ids = alongHost(useUi.getState().selected, useSession.getState().nodes);
+  return ids.length ? [{ label: 'Center on host', onSelect: () => void execute('host.center', { ids }) }] : [];
+}
+
 /** Delete, for what can be edited (the Delete key's own command, which asks what depends on it). */
 export function deleteItems(): MenuItem[] {
   const { selected } = useUi.getState();
@@ -373,6 +380,7 @@ provide('editType', 'type', editTypeItems);
 provide('editSketch', 'shape', editSketchItems);
 provide('history', 'type', historyItems);
 provide('pin', 'arrange', pinItems);
+provide('host', 'move', hostItems);
 // Not in the right-click menu (the 3D menu has Hide and Isolate of its own, and Delete is a key): the Modify tab and the Quad have them.
 provide('temporary', 'view', temporaryItems, { menu: false });
 provide('zoomSelection', 'view', zoomSelectionItems, { menu: false });

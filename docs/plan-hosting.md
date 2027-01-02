@@ -1,6 +1,6 @@
 # Hosting: host-aware snaps, EQ, a Host category and one host system for every element: plan
 
-Asked on the forum by Leo9idas: topic 413 (07.12.2026: host-aware snaps, Align & Distribute with EQ, a Host category in Properties with From / Distance / To per axis and formulas, generated dimensions that stay up to date) and topic 329, post 6 (07.12.2026: one Host property and relationship for every element, four hosting modes, Pick New Host / Detach, a deleted host leaves its elements free-standing). Decision 1662. File references in §1 are to `main` at e86c0f5af. **Built on 02.01.2027**, in the order §2 → H4 → H1 → H2 → H3 (Ionuț asked for the host system first, because the Parts editor's P5b places hosted parts: decisions 5380–5383); H5 is with the dimension chains. The live generated dimensions are planned with the other automatic-dimension work in `docs/plan-dimension-chains.md` (stage D4).
+Asked on the forum by Leo9idas: topic 413 (07.12.2026: host-aware snaps, Align & Distribute with EQ, a Host category in Properties with From / Distance / To per axis and formulas, generated dimensions that stay up to date) and topic 329, post 6 (07.12.2026: one Host property and relationship for every element, four hosting modes, Pick New Host / Detach, a deleted host leaves its elements free-standing). Decision 1662. File references in §1 are to `main` at e86c0f5af. **Built on 02.01.2027**, in the order §2 → H4 → H1 → H2 → H3 (Ionuț asked for the host system first, because the Parts editor's P5b places hosted parts: decisions 5380–5383, 5384–5387); H5 is with the dimension chains. The live generated dimensions are planned with the other automatic-dimension work in `docs/plan-dimension-chains.md` (stage D4).
 
 ## 1. What exists (verified)
 
@@ -47,12 +47,14 @@ Every hostable element gets the same small set of keys, read by one platform ser
 - While placing *or moving* an element that has a host (Inside or At; Room uses the room's edges), the snaps come from the host: the host's middle, the **clear span**'s middle (between the faces of the walls meeting it, a T-junction splitting the span), its ends, its divisions, a distance from an end, the edges and centres of the neighbouring openings or devices, and the place that makes the gaps either side equal. The marker says why (`host: midpoint`, `host: clear span`, `host: equal gaps`).
 - A **Host** snap in the SNAP menu and in the one-point override menu (on by default); drafting snaps are unchanged; F3 turns all snaps off as today.
 - **Center on host** in the right-click menu and Modify: centres the selected hosted elements in their host's clear span (a choice: whole host), one undo step.
+- **Built** (decisions 5384, 5385): `ui/src/viewport/cad/hostSnaps.ts` and `hostSnapSources.ts`, the Host snap mode (HOS), `host.center`. Left: room-hosted elements' boundary snaps (§4.4), curved walls.
 
 ### H2. EQ, align and distribute for hosted elements
 
 - Selecting an opening or device shows the two temporary dimensions either side; an **EQ** toggle between them places it so they are equal (one-shot, nothing stored).
 - Align and distribute gains host modes when the whole selection is hosted on one host or on hosts in line (a facade): **Space evenly** (equal gaps between edges, the default), **Distribute centres** (equal spacing between centres), **Align** sills, heads or centres to a common height, or to a picked reference element, in an elevation, a section or Properties; **Match offset** copies the first element's host-relative place (along from the same reference, sill) to the others. The existing box modes stay as they are.
 - The same family for furniture along a wall and lights in a room as soon as they are hosted (H4).
+- **Built** (decisions 5386, 5387): EQ on the temporary dimensions of doors, windows and openings; ARRANGE's host modes (SE, DC, AS, AH, AC, MO, CH) through `host.move`, `ui/src/viewport/cad/hostArrange.ts`. Left: hosts in line on a facade for Space evenly and Distribute centres; EQ for devices (no temporary dimensions yet).
 
 ### H3. The Host category in Properties
 
