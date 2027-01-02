@@ -168,6 +168,8 @@ public sealed class PartClassTests
         var window = new Recorder { Window = true };
         hub.Add(project);
         hub.Add(window);
+        // A project started in the main window (Load waits for one: stage P6).
+        f.Session.New(plain: true);
         var before = f.Model.Entities.Select(e => e.Id).ToHashSet();
         var canUndo = f.Session.Snapshot().State.CanUndo;
 

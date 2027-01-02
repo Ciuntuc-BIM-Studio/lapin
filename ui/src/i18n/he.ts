@@ -21813,6 +21813,17 @@ export const HE: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "גרסה נשמרת בקובץ הפרויקט; שמירה, שינוי שם או מחיקה של גרסה כותבות את הקובץ, כמו שמירה. שחזור משנה את הפרויקט בצעד ביטול אחד.",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "גימורים הם השכבות שקטגוריית החומר שלהן היא גימור (ניהול ← חומרים); ללא קטגוריה, טיח, ציפוי, צבע, אריחים, לוחות וחיפויי רצפה נחשבים גימורים.",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "שכבות 1 עד n מפאת R (מימין לכיוון הציור) אל פאת L. קיר שצויר נגד כיוון השעון: R הוא החוץ, L הפנים. הליבה נושאת את ציר הקיר.",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "פתח רכיב…",
+  "Lapin part": "רכיב Lapin",
+  "Lapin project or part": "פרויקט או רכיב Lapin",
+  "Save the part to its file": "שמור את הרכיב בקובץ שלו",
+  "Save the part as a .lapinpart file": "שמור את הרכיב כקובץ ‎.lapinpart",
+  "No project open: open one in the main window to load the part into it": "אין פרויקט פתוח: פתח אחד בחלון הראשי כדי לטעון לתוכו את הרכיב",
+  "The part has changes that are not saved.": "ברכיב יש שינויים שלא נשמרו.",
+  "Saved {name}.": "{name} נשמר.",
+  "This edition of Lapin has no Parts editor.": "במהדורה זו של Lapin אין עורך רכיבים.",
+  "No project is open: open or start one, then load the part into it.": "אין פרויקט פתוח: פתח או התחל אחד, ואז טען לתוכו את הרכיב.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

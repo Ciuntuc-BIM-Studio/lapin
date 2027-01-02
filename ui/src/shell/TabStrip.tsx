@@ -147,7 +147,7 @@ export function TabStrip({ tabs, current, open, onPick }: { tabs: RibbonTabDef[]
       )}
       {/* Every tab laid out out of sight, to know their widths (and More's, last). */}
       <div className="tab-measure" ref={measure} aria-hidden>
-        {tabs.map((t) => <span key={t.id} className="tab-ghost" data-i18n-ctx={t.i18nCtx}>{t.label}</span>)}
+        {tabs.map((t) => <span key={t.id} className="tab-ghost" data-ghost={t.id} data-i18n-ctx={t.i18nCtx}>{t.label}</span>)}
         <span className="tab-ghost">More<ChevronDown size={13} /></span>
       </div>
     </div>

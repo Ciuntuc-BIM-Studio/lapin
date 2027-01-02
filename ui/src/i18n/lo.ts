@@ -15590,6 +15590,17 @@ export const LO: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "ເວີຊັນຢູ່ໃນໄຟລ໌ຂອງໂຄງການ; ການບັນທຶກ, ປ່ຽນຊື່ ຫຼື ລຶບເວີຊັນຈະຂຽນໄຟລ໌ ຄືກັບ ບັນທຶກ. ການກູ້ຄືນປ່ຽນໂຄງການໃນຂັ້ນຕອນຍົກເລີກດຽວ.",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "ງານຜິວແມ່ນຊັ້ນທີ່ໝວດຂອງວັດສະດຸແມ່ນ ງານຜິວ (ຈັດການ → ວັດສະດຸ); ຖ້າບໍ່ມີໝວດ, ປູນສາ, ປູນຉາບ, ສີ, ກະເບື້ອງ, ແຜ່ນ ແລະ ວັດສະດຸປູພື້ນ ຖືວ່າເປັນງານຜິວ.",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "ຊັ້ນ 1 ຫາ n ຈາກດ້ານ R (ເບື້ອງຂວາຂອງທິດທາງທີ່ແຕ້ມ) ໄປດ້ານ L. ຝາທີ່ແຕ້ມທວນເຂັມໂມງ: R ແມ່ນດ້ານນອກ, L ແມ່ນດ້ານໃນ. ແກນກາງຮັບເອົາເສັ້ນແກນຂອງຝາ.",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "ເປີດຊິ້ນສ່ວນ…",
+  "Lapin part": "ຊິ້ນສ່ວນ Lapin",
+  "Lapin project or part": "ໂຄງການ ຫຼື ຊິ້ນສ່ວນ Lapin",
+  "Save the part to its file": "ບັນທຶກຊິ້ນສ່ວນໃສ່ໄຟລ໌ຂອງມັນ",
+  "Save the part as a .lapinpart file": "ບັນທຶກຊິ້ນສ່ວນເປັນໄຟລ໌ .lapinpart",
+  "No project open: open one in the main window to load the part into it": "ບໍ່ມີໂຄງການເປີດຢູ່: ເປີດໜຶ່ງໂຄງການໃນໜ້າຕ່າງຫຼັກເພື່ອໂຫຼດຊິ້ນສ່ວນເຂົ້າໄປ",
+  "The part has changes that are not saved.": "ຊິ້ນສ່ວນມີການປ່ຽນແປງທີ່ຍັງບໍ່ໄດ້ບັນທຶກ.",
+  "Saved {name}.": "ບັນທຶກ {name} ແລ້ວ.",
+  "This edition of Lapin has no Parts editor.": "ລຸ້ນ Lapin ນີ້ບໍ່ມີຕົວແກ້ໄຂຊິ້ນສ່ວນ.",
+  "No project is open: open or start one, then load the part into it.": "ບໍ່ມີໂຄງການເປີດຢູ່: ເປີດ ຫຼື ເລີ່ມໂຄງການໜຶ່ງ, ແລ້ວໂຫຼດຊິ້ນສ່ວນເຂົ້າໄປ.",
 };
 
 /** Phrases with a number or a name in them. */

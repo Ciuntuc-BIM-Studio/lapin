@@ -80,7 +80,28 @@ export function planeExtent(p: RefPlane, bounds: { min: number[]; max: number[] 
 
 export const PLANE_COLOR = 0x2b7a9e;
 
-/** The name as a sprite: the plane's colour on a faint card, readable from either side. */
+/** How tall a plane's name card stands on screen, in pixels, at any zoom and distance (as the other labels of the views). */
+export const LABEL_PIXELS = 20;
+
+/** The world size of one screen pixel at `at` for this camera (orthographic: the same everywhere; perspective: by depth). */
+export function worldPerPixel(cam: THREE.Camera, at: THREE.Vector3, heightPx: number): number {
+  const h = Math.max(1, heightPx);
+  const o = cam as THREE.OrthographicCamera;
+  if (o.isOrthographicCamera) return (o.top - o.bottom) / (o.zoom || 1) / h;
+  const p = cam as THREE.PerspectiveCamera;
+  const forward = new THREE.Vector3();
+  cam.getWorldDirection(forward);
+  const depth = Math.max(1e-6, at.clone().sub(new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld)).dot(forward));
+  return (2 * depth * Math.tan(THREE.MathUtils.degToRad((p.fov ?? 50) / 2))) / (p.zoom || 1) / h;
+}
+
+const drawn = new THREE.Vector2();
+const where = new THREE.Vector3();
+
+/**
+ * The name as a sprite: the plane's colour on a faint card, readable from either side, the same size on screen whatever the zoom
+ * (`LABEL_PIXELS` high: it was sized in metres, 0.5 m a card, so a part's few planes drew names larger than the part; P6).
+ */
 function label(text: string): THREE.Sprite {
   const cv = document.createElement('canvas');
   const c = cv.getContext('2d')!;
@@ -93,8 +114,16 @@ function label(text: string): THREE.Sprite {
   g.fillStyle = '#2b7a9e'; g.font = 'bold 28px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.fillText(text, cv.width / 2, cv.height / 2 + 1);
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true }));
+  const aspect = cv.width / cv.height;
   sprite.scale.set(0.012 * cv.width, 0.012 * cv.height, 1);
   sprite.renderOrder = 3;
+  sprite.frustumCulled = false;
+  sprite.onBeforeRender = (renderer, _scene, cam) => {
+    renderer.getSize(drawn);
+    const h = LABEL_PIXELS * worldPerPixel(cam, sprite.getWorldPosition(where), drawn.y);
+    sprite.scale.set(h * aspect, h, 1);
+    sprite.updateMatrixWorld();
+  };
   return sprite;
 }
 

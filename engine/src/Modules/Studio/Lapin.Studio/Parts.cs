@@ -911,6 +911,9 @@ public static class Parts
     /// A .lapinpart's text (or a .lapinfamily's, which is read as a part) brought in as a part (<c>library.import</c>): one of its
     /// name there, beside it as „Name (2)”. With `choices` ({name: both | update | skip}) or `all`, as every library import
     /// (<see cref="LibraryMerge"/>): the same kept, of the same name kept both, updated in place (its placed parts follow) or skipped.
+    /// The resources the file carries (<c>resources</c>: its members' types, layer sets, materials) are merged as Load into project
+    /// merges them (<see cref="PartLoad"/>, decision 5341; stage P6): the same reused, a conflict kept as the project's unless
+    /// <c>choices</c> says <c>{"type:ref" | "material:name": rename}</c>, the definition naming what the project has.
     /// </summary>
     public static JsonObject Import(ICommandContext ctx, string text, JsonObject? choices, string? all)
     {
@@ -922,6 +925,7 @@ public static class Parts
         var taken = ctx.Model.OfClass(TypeClass).Select(e => e.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var choice = LibraryMerge.Decide(row, choices, all);
         var tally = new LibraryMerge.Tally();
+        var merged = new JsonArray();
         string id;
         switch (choice)
         {
@@ -931,13 +935,13 @@ public static class Parts
             {
                 // Found by its key under another name: renamed too, when no other part has the name.
                 var rename = byKey && !ctx.Model.OfClass(TypeClass).Any(e => e.Id != mine!.Id && string.Equals(e.Name, row.Name, StringComparison.OrdinalIgnoreCase));
-                Update(ctx, new JsonObject { ["def"] = Sketched(Check(file["def"])), ["name"] = rename ? row.Name : null }, mine!);
+                Update(ctx, new JsonObject { ["def"] = WithResources(ctx, file, Sketched(Check(file["def"])), choices, merged), ["name"] = rename ? row.Name : null }, mine!);
                 tally.Updated++; id = mine!.Id; break;
             }
             default:
             {
                 var name = taken.Contains(row.Name) ? LibraryMerge.FreeName(taken.Contains, row.Name) : row.Name;
-                var attrs = new JsonObject { ["def"] = Sketched(Check(file["def"])) };
+                var attrs = new JsonObject { ["def"] = WithResources(ctx, file, Sketched(Check(file["def"])), choices, merged) };
                 // Its identity comes with it, unless a part here is that part already (then this one, kept beside it, is another).
                 if ((string?)file["key"] is { Length: > 0 } key && OfKey(ctx.Model, key) is null && ctx.Model.Get(key) is null) attrs[KeyAttr] = key;
                 var e = new Entity(ctx.NewId(), TypeClass, name, attrs);
@@ -951,7 +955,22 @@ public static class Parts
         var o = tally.ToJson();
         o["id"] = id;
         o["name"] = ctx.Model.Get(id)!.Name;
+        if (merged.Count > 0) o["resources"] = merged;
         return o;
+    }
+
+    /// <summary>
+    /// The file's resources brought into the project (<see cref="TypePacks.Merge"/>, a project's types' rules: by GlobalId, then by name and
+    /// content; a conflict kept as the project's unless chosen), and the definition with its refs mapped to what the project now has.
+    /// What became of each is added to <paramref name="told"/> as <c>{class, name, id, status}</c>.
+    /// </summary>
+    static JsonObject WithResources(ICommandContext ctx, JsonObject file, JsonObject def, JsonObject? choices, JsonArray told)
+    {
+        if (TypePacks.PackOf(file["resources"]) is not { } pack) return def;
+        var (materials, types) = TypePacks.Conflicts(ctx.Model, pack, keepIds: true);
+        var (outcomes, _, map, names) = TypePacks.Merge(ctx, pack, PartLoad.ChoicesOf(choices, materials, types));
+        foreach (var x in outcomes) told.Add((JsonNode)new JsonObject { ["class"] = x.Class, ["name"] = x.Name, ["id"] = x.Id, ["status"] = x.Status });
+        return (JsonObject)TypePacks.MapRefs(def, map, names)!;
     }
 
     /// <summary>The part and family files as kinds of library file (the one preview and import).</summary>

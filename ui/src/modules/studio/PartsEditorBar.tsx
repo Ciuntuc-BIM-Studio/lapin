@@ -5,7 +5,7 @@
  */
 
 import { useEffect } from 'react';
-import { CircleCheckBig, Eye, EyeOff, HardDriveDownload, PackageCheck, X } from 'lucide-react';
+import { CircleCheckBig, Eye, EyeOff, HardDriveDownload, PackageCheck, Save, X } from 'lucide-react';
 import { create } from 'zustand';
 import { notify } from '../../app/store';
 import { execute, useSession } from '../../engine/session';
@@ -20,7 +20,7 @@ import { usePartTree } from './partTreeStore';
 import { PartTools } from './PartTools';
 import { usePartSketch } from './partSketchStore';
 import { Docked } from '../../shell/OverlayDock';
-import { answerClose, closePartWindow, isPartWindow, loadAndClose, loadIntoProject, savePartToLibrary, usePartWindow } from './parts/partWindow';
+import { answerClose, canLoad, closePartWindow, isPartWindow, loadAndClose, loadIntoProject, savePartFile, savePartToLibrary, usePartWindow } from './parts/partWindow';
 import { reportLines, type ResourceChoice } from '../../app/partLoadReport';
 import { phrase } from '../../shell/prompts';
 import { FamilyTypesButton, FamilyTypesDialog } from './parts/FamilyTypes';
@@ -84,21 +84,26 @@ export function PartConflict() {
   );
 }
 
-/** Closing a part with changes neither loaded nor saved (§2.4): Load into project, Save to library, Discard or Cancel. */
+/**
+ * Closing a part with changes neither loaded nor saved (§2.4): Load into project, Save to library (Save, for a part with a file of its
+ * own: stage P6), Discard or Cancel. Load is there only while a project is open.
+ */
 export function PartClosePrompt() {
   const closing = usePartWindow((s) => s.closing);
+  const project = usePartWindow((s) => s.project);
+  const hasFile = usePartWindow((s) => !!s.info?.path);
   if (!closing) return null;
   return (
     <div className="dialog-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) void answerClose('cancel'); }}>
       <div className="dialog" role="dialog" aria-label="Close the Parts editor" data-dialog="part-close">
         <header className="dialog-head"><span className="panel-title">Close the Parts editor</span><button type="button" className="icon" onClick={() => void answerClose('cancel')} title="Cancel" aria-label="Cancel"><X size={15} /></button></header>
-        <div className="dialog-body"><p>The part has changes that are not loaded into the project nor saved.</p></div>
+        <div className="dialog-body"><p>{canLoad(project) ? 'The part has changes that are not loaded into the project nor saved.' : 'The part has changes that are not saved.'}</p></div>
         <DialogFooter className="row">
           <button type="button" className="btn" onClick={() => void answerClose('discard')} data-field="part-close-discard">Discard</button>
           <span className="grow" />
           <button type="button" className="btn" onClick={() => void answerClose('cancel')} data-field="part-close-cancel">Cancel</button>
-          <button type="button" className="btn" onClick={() => void answerClose('save')} data-field="part-close-save">Save to library</button>
-          <button type="button" className="btn primary" onClick={() => void answerClose('load')} data-field="part-close-load">Load into project</button>
+          <button type="button" className={`btn${canLoad(project) ? '' : ' primary'}`} onClick={() => void answerClose('save')} data-field="part-close-save">{hasFile ? 'Save' : 'Save to library'}</button>
+          {canLoad(project) && <button type="button" className="btn primary" onClick={() => void answerClose('load')} data-field="part-close-load">Load into project</button>}
         </DialogFooter>
       </div>
     </div>
@@ -134,6 +139,9 @@ export function PartsEditorBar() {
   const inWindow = isPartWindow();
   const busy = usePartWindow((s) => s.busy);
   const changed = usePartWindow((s) => !!s.info?.changed);
+  const project = usePartWindow((s) => s.project);
+  const file = usePartWindow((s) => s.info?.path ?? null);
+  const loadable = canLoad(project);
   // In the Parts editor window there is nothing but the part to show.
   const shown = inWindow || modelShown(chosen, tree?.temporary);
   useEffect(() => { if (!id) useEditorView.setState({ showModel: null }); }, [id]);
@@ -161,11 +169,14 @@ export function PartsEditorBar() {
           onClick={() => { if (inWindow) void savePartToLibrary(); else if (tree.partTypeId) void saveToLibrary(tree.partTypeId, tree.name); }}><HardDriveDownload size={12} />Save to library</button>
         {inWindow
           ? <>
+            <button type="button" className="btn small" data-field="part-save-file" disabled={busy}
+              title={file ? 'Save the part to its file' : 'Save the part as a .lapinpart file'} onClick={() => void savePartFile()}><Save size={12} />{file ? 'Save' : 'Save as…'}</button>
             <FamilyTypesButton />
-            <span className="muted small" data-field="part-window-state">{changed ? 'Changes not loaded into the project' : 'No changes to load'}</span>
-            <button type="button" className="btn small primary" data-field="part-load" disabled={busy} title="Put the part into the project: its placed objects are updated, their ids kept (one undo step of the project)"
+            <span className="muted small" data-field="part-window-state">{!loadable ? 'No project open: open one in the main window to load the part into it' : changed ? 'Changes not loaded into the project' : 'No changes to load'}</span>
+            <button type="button" className="btn small primary" data-field="part-load" disabled={busy || !loadable}
+              title={loadable ? 'Put the part into the project: its placed objects are updated, their ids kept (one undo step of the project)' : 'No project open: open one in the main window to load the part into it'}
               onClick={() => void loadIntoProject()}><PackageCheck size={12} />Load into project</button>
-            <button type="button" className="btn small" data-field="part-load-close" disabled={busy} title="Load the part into the project, then close this window"
+            <button type="button" className="btn small" data-field="part-load-close" disabled={busy || !loadable} title="Load the part into the project, then close this window"
               onClick={() => void loadAndClose()}>Load and close</button>
             <button type="button" className="btn small" data-field="part-window-close" title="Close the Parts editor window" onClick={() => void closePartWindow()}><X size={12} />Close</button>
           </>

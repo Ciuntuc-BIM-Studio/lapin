@@ -15498,6 +15498,17 @@ export const FR: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "Une version vit dans le fichier du projet ; enregistrer, renommer ou supprimer une version écrit le fichier, comme Enregistrer. Restaurer modifie le projet en une seule étape d'annulation.",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Les finitions sont les couches dont la catégorie de matériau est Finition (Gérer → Matériaux) ; sans catégorie, l'enduit, le crépi, la peinture, le carrelage, les panneaux et les revêtements de sol comptent comme finitions.",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Couches 1 à n de la face R (à droite du sens de tracé) à la face L. Mur tracé dans le sens antihoraire : R est l'extérieur, L l'intérieur. Le noyau porte l'axe du mur.",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "Ouvrir une pièce…",
+  "Lapin part": "Pièce Lapin",
+  "Lapin project or part": "Projet ou pièce Lapin",
+  "Save the part to its file": "Enregistrer la pièce dans son fichier",
+  "Save the part as a .lapinpart file": "Enregistrer la pièce comme fichier .lapinpart",
+  "No project open: open one in the main window to load the part into it": "Aucun projet ouvert : ouvrez-en un dans la fenêtre principale pour y charger la pièce",
+  "The part has changes that are not saved.": "La pièce a des modifications non enregistrées.",
+  "Saved {name}.": "{name} enregistré.",
+  "This edition of Lapin has no Parts editor.": "Cette édition de Lapin n’a pas d’Éditeur de pièces.",
+  "No project is open: open or start one, then load the part into it.": "Aucun projet n’est ouvert : ouvrez-en ou commencez-en un, puis chargez-y la pièce.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

@@ -21735,6 +21735,17 @@ export const VI: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "Một phiên bản nằm trong tệp của dự án; lưu, đổi tên hoặc xóa một phiên bản sẽ ghi tệp, giống như Lưu. Khôi phục thay đổi dự án trong một bước hoàn tác.",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Lớp hoàn thiện là các lớp có vật liệu thuộc danh mục Hoàn thiện (Quản lý → Vật liệu); nếu không có danh mục, vữa trát, vữa ngoài, sơn, gạch, tấm và lớp phủ sàn được tính là hoàn thiện.",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Các lớp từ 1 đến n, từ mặt R (bên phải hướng vẽ) đến mặt L. Tường vẽ ngược chiều kim đồng hồ: R là bên ngoài, L là bên trong. Lõi mang trục của tường.",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "Mở bộ phận…",
+  "Lapin part": "Bộ phận Lapin",
+  "Lapin project or part": "Dự án hoặc bộ phận Lapin",
+  "Save the part to its file": "Lưu bộ phận vào tệp của nó",
+  "Save the part as a .lapinpart file": "Lưu bộ phận thành tệp .lapinpart",
+  "No project open: open one in the main window to load the part into it": "Chưa mở dự án nào: hãy mở một dự án ở cửa sổ chính để nạp bộ phận vào",
+  "The part has changes that are not saved.": "Bộ phận có thay đổi chưa được lưu.",
+  "Saved {name}.": "Đã lưu {name}.",
+  "This edition of Lapin has no Parts editor.": "Phiên bản Lapin này không có Trình soạn bộ phận.",
+  "No project is open: open or start one, then load the part into it.": "Chưa có dự án nào được mở: hãy mở hoặc bắt đầu một dự án, rồi nạp bộ phận vào.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

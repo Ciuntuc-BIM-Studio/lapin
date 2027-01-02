@@ -2,12 +2,13 @@
 
 import { confirmAction } from './prompts';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, CloudDownload, Feather, FileBox, FilePlus2, FolderOpen, Globe, History, LayoutTemplate, Server, Shapes, Trash2, Users, X } from 'lucide-react';
+import { ArrowLeft, Box, CloudDownload, Feather, FileBox, FilePlus2, FolderOpen, Globe, History, LayoutTemplate, Server, Shapes, Trash2, Users, X } from 'lucide-react';
 import { JoinDialog } from './Sharing';
 import { lazyPart } from '../platform/lazyPart';
 import { OptimizeIfcDialog } from './OptimizeIfcDialog';
 import { openOptimize } from '../engine/ifcOptimize';
-import { brand, tagline } from '../platform/brand';
+import { brand, hasModule, tagline } from '../platform/brand';
+import { isGuest } from '../engine/share';
 import { BrandName } from './BrandMark';
 import { RoleSelector, WorkspaceSelect } from './WorkspacePicker';
 import { InterfaceStyleDialog } from './InterfaceStyleDialog';
@@ -40,6 +41,22 @@ export function StartScreen() {
   useEffect(() => { void detectCde(); }, []);
   if (cde && !offline) return <CdeStart />;
   return <LocalStart cde={Boolean(cde)} />;
+}
+
+/**
+ * A part with no project (docs/plan-parts-editor-window.md §3, stage P6): a part file opened, or a new part made, in the Parts editor
+ * window, the start screen left as it is (a project can be opened afterwards and the part loaded into it).
+ */
+function PartStart({ connected }: { connected: boolean }) {
+  const run = (what: 'open' | 'new') => void import('../modules/studio/parts/partWindow')
+    .then((m) => (what === 'open' ? m.pickPartFile() : m.newPartFromStart()))
+    .catch((e) => notify(e instanceof Error ? e.message : String(e)));
+  return (
+    <div className="start-parts" role="group" aria-label="Parts">
+      <button type="button" className="btn big" data-start="open-part" disabled={!connected} onClick={() => run('open')}><Shapes size={18} />Open part…</button>
+      <button type="button" className="btn big" data-start="new-part" disabled={!connected} onClick={() => run('new')}><Box size={18} />New part</button>
+    </div>
+  );
 }
 
 /** A recent project's picture, kept when it was saved (engine/recentThumbs.ts); an icon while it has none. */
@@ -90,6 +107,7 @@ function LocalStart({ cde }: { cde: boolean }) {
         {cde && <button type="button" className="btn big" data-start="cde-online" onClick={() => useCde.setState({ offline: false })}><Server size={18} />Server projects…</button>}
         <button type="button" className="btn big" onClick={() => useUi.setState({ dialog: 'join' })}><Users size={18} />Join session…</button>
         <button type="button" className="btn big" data-start="optimize-ifc" disabled={!connected} onClick={() => openOptimize()}><Feather size={18} />Optimize IFC…</button>
+        {hasModule('studio') && !isGuest() && <PartStart connected={connected} />}
         {!connected && <p className="muted small">Starting the engine…</p>}
         <WorkspaceSelect />
         <FlowSwitch />

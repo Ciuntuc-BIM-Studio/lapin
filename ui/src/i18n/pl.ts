@@ -15536,6 +15536,17 @@ export const PL: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "Wersja jest przechowywana w pliku projektu; zapisanie, zmiana nazwy lub usunięcie wersji zapisuje plik, tak jak Zapisz. Przywrócenie zmienia projekt jednym krokiem cofania.",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Wykończenia to warstwy, których materiał ma kategorię Wykończenie (Zarządzaj → Materiały); bez kategorii za wykończenia uznaje się tynk, wyprawę, farbę, płytki, płyty i posadzki.",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Warstwy od 1 do n od strony R (na prawo od kierunku rysowania) do strony L. Ściana narysowana przeciwnie do ruchu wskazówek zegara: R to zewnątrz, L to wnętrze. Rdzeń niesie oś ściany.",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "Otwórz część…",
+  "Lapin part": "Część Lapin",
+  "Lapin project or part": "Projekt lub część Lapin",
+  "Save the part to its file": "Zapisz część w jej pliku",
+  "Save the part as a .lapinpart file": "Zapisz część jako plik .lapinpart",
+  "No project open: open one in the main window to load the part into it": "Brak otwartego projektu: otwórz go w oknie głównym, aby wczytać do niego część",
+  "The part has changes that are not saved.": "Część ma niezapisane zmiany.",
+  "Saved {name}.": "Zapisano {name}.",
+  "This edition of Lapin has no Parts editor.": "Ta edycja Lapin nie ma Edytora części.",
+  "No project is open: open or start one, then load the part into it.": "Żaden projekt nie jest otwarty: otwórz lub zacznij projekt, a potem wczytaj do niego część.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

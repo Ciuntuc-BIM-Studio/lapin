@@ -21681,6 +21681,17 @@ export const LT: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "Versija saugoma projekto faile; įrašant, pervadinant ar ištrinant versiją failas perrašomas, kaip ir Įrašant. Atkūrimas pakeičia projektą vienu atšaukimo žingsniu.",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Apdaila yra sluoksniai, kurių medžiagos kategorija yra Apdaila (Valdymas → Medžiagos); be kategorijos apdaila laikomi tinkas, apmušalas, dažai, plytelės, plokštės ir grindų dangos.",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Sluoksniai nuo 1 iki n nuo R pusės (brėžimo krypties dešinėje) iki L pusės. Siena nubrėžta prieš laikrodžio rodyklę: R yra išorė, L vidus. Šerdis neša sienos ašį.",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "Atidaryti detalę…",
+  "Lapin part": "Lapin detalė",
+  "Lapin project or part": "Lapin projektas arba detalė",
+  "Save the part to its file": "Įrašyti detalę į jos failą",
+  "Save the part as a .lapinpart file": "Įrašyti detalę kaip .lapinpart failą",
+  "No project open: open one in the main window to load the part into it": "Neatidarytas joks projektas: atidarykite jį pagrindiniame lange, kad įkeltumėte į jį detalę",
+  "The part has changes that are not saved.": "Detalė turi neįrašytų pakeitimų.",
+  "Saved {name}.": "{name} įrašyta.",
+  "This edition of Lapin has no Parts editor.": "Šiame Lapin leidime nėra detalių redaktoriaus.",
+  "No project is open: open or start one, then load the part into it.": "Neatidarytas joks projektas: atidarykite arba pradėkite jį, tada įkelkite į jį detalę.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */

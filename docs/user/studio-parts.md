@@ -191,6 +191,22 @@ A door or a window sits in a wall, and a basin or a lamp often hangs on one: for
 
 In the web edition, and for a guest of a shared session, **New part…** makes the part in the project and opens it in place.
 
+#### A part with no project
+
+A part does not need a project. On the start screen, **Open part…** opens a `.lapinpart` file (or an older `.lapinfamily`) in the Parts editor window, and **New part** makes a new one there; **File → Open…** takes a part file too, and on the desktop a double click on a `.lapinpart` in your file manager opens it in Lapin the same way. The start screen, or the project open in the main window, stays as it is: a part never replaces the project.
+
+![The start screen: Open part… and New part, beside the projects' buttons](shots/parts-start.webp)
+
+In the window the part is edited as any other, with its own undo and recovery. The bar has **Save**: it writes the part back to the file it came from (the first time, for a part with no file yet, it is **Save as…** and asks where; in a browser the file is a download). **Ctrl+S** (Cmd+S) saves the file too, for a part that has one; for a part opened from a project it is still **Save to library**. **Save to library** keeps a copy in the Library, as before.
+
+![A part opened from its file, with no project behind it: the part's own tabs only, its reference planes named](shots/parts-window-file.webp)
+
+While no project is open, **Load into project** waits: the bar says *No project open*. Open or start a project in the main window (the start screen's buttons, **File → Open…**) and the button comes on: it loads the part into that project, found there by its identity (a part renamed since still updates its own placed objects), else by its name, else as a new part, with the same report and choices as above. A part opened from one project and loaded after another was opened goes into the new one the same way. On closing, a part with unsaved changes asks **Save** (or **Save to library**), **Discard** or **Cancel**, and **Load into project** while a project is open.
+
+The window's ribbon has the part's tabs only: **Draft** and **Studio**, the tabs whose tools make a part's members (**Architecture**, **Interior**, **Structure**), **Annotate**, **View** and **Manage**. The project's own tabs (**Site**, **MEP**, **Construction**, **Render**, steel, timber and rebar) are not there. The reference planes' names in the 3D view keep the same size on screen at any zoom.
+
+In the web edition a part file opened this way comes into the project (a new one, when none is open) and opens in place, as **Edit part** does there.
+
 #### Views and reference planes
 
 The part's window opens with the views of a family editor, listed at the top of its browser: **Ref. Level** (the plan of the part's level), **Front**, **Right**, **Back**, **Left** (elevations on the part's own origin) and **{3D}**. Each shows the part's **reference planes** as dashed lines with their names: the three origin planes (**Ref. Level**, **Center (Front/Back)**, **Center (Left/Right)**), which stay where they are, and the planes you add.

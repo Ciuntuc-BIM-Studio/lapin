@@ -15658,6 +15658,17 @@ export const PT_PT: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "Uma versão vive no ficheiro do projecto; guardar, mudar o nome ou eliminar uma escreve o ficheiro, como Guardar. Restaurar altera o projecto num único passo de anulação.",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Os acabamentos são as camadas cujo material tem a categoria Acabamento (Gerir → Materiais); sem categoria, o reboco, o estuque, a pintura, os azulejos, as placas e os revestimentos de piso contam como acabamentos.",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Camadas 1 a n da face R (à direita do sentido de desenho) até à face L. Parede desenhada no sentido anti-horário: R é o exterior, L o interior. O núcleo leva o eixo da parede.",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "Abrir peça…",
+  "Lapin part": "Peça Lapin",
+  "Lapin project or part": "Projeto ou peça Lapin",
+  "Save the part to its file": "Guardar a peça no seu ficheiro",
+  "Save the part as a .lapinpart file": "Guardar a peça como ficheiro .lapinpart",
+  "No project open: open one in the main window to load the part into it": "Nenhum projeto aberto: abra um na janela principal para carregar a peça nele",
+  "The part has changes that are not saved.": "A peça tem alterações que não estão guardadas.",
+  "Saved {name}.": "{name} guardado.",
+  "This edition of Lapin has no Parts editor.": "Esta edição do Lapin não tem Editor de peças.",
+  "No project is open: open or start one, then load the part into it.": "Nenhum projeto está aberto: abra ou comece um e depois carregue a peça nele.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

@@ -15531,6 +15531,17 @@ export const DA: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "En version ligger i projektets fil; at gemme, omdøbe eller slette en skriver til filen, ligesom Gem. Gendannelse ændrer projektet i ét fortrydelsestrin.",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Overflader er de lag, hvis materiales kategori er Overflade (Administrer → Materialer); uden kategori tæller puds, facadepuds, maling, fliser, plader og gulvbelægninger som overflader.",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Lag 1 til n fra R-siden (til højre for tegneretningen) til L-siden. Væg tegnet mod uret: R er ydersiden, L indersiden. Kernen bærer væggens akse.",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "Åbn del…",
+  "Lapin part": "Lapin-del",
+  "Lapin project or part": "Lapin-projekt eller -del",
+  "Save the part to its file": "Gem delen i dens fil",
+  "Save the part as a .lapinpart file": "Gem delen som en .lapinpart-fil",
+  "No project open: open one in the main window to load the part into it": "Intet projekt åbent: åbn et i hovedvinduet for at indlæse delen i det",
+  "The part has changes that are not saved.": "Delen har ændringer, der ikke er gemt.",
+  "Saved {name}.": "{name} gemt.",
+  "This edition of Lapin has no Parts editor.": "Denne Lapin-udgave har ingen deleditor.",
+  "No project is open: open or start one, then load the part into it.": "Intet projekt er åbent: åbn eller start et, og indlæs så delen i det.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

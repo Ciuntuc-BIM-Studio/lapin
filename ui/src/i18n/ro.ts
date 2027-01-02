@@ -15490,6 +15490,17 @@ export const RO: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "O versiune trăiește în fișierul proiectului; salvarea, redenumirea sau ștergerea uneia scrie fișierul, ca Salvează. Restaurarea schimbă proiectul într-un singur pas de anulare.",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Finisajele sunt straturile al căror material are categoria Finisaj (Gestionare → Materiale); fără categorie, tencuiala, șpaclul, vopseaua, plăcile ceramice, panourile și îmbrăcămințile de pardoseală se numără printre finisaje.",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Straturile 1 la n de la fața R (în dreapta sensului de desenare) la fața L. Perete desenat în sens trigonometric: R este exteriorul, L interiorul. Miezul poartă axa peretelui.",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "Deschide o piesă…",
+  "Lapin part": "Piesă Lapin",
+  "Lapin project or part": "Proiect sau piesă Lapin",
+  "Save the part to its file": "Salvează piesa în fișierul ei",
+  "Save the part as a .lapinpart file": "Salvează piesa ca fișier .lapinpart",
+  "No project open: open one in the main window to load the part into it": "Niciun proiect deschis: deschide unul în fereastra principală ca să încarci piesa în el",
+  "The part has changes that are not saved.": "Piesa are schimbări care nu sunt salvate.",
+  "Saved {name}.": "Am salvat {name}.",
+  "This edition of Lapin has no Parts editor.": "Această ediție Lapin nu are Editorul de piese.",
+  "No project is open: open or start one, then load the part into it.": "Niciun proiect nu e deschis: deschide sau începe unul, apoi încarcă piesa în el.",
 };
 
 /** Phrases with a number or a name in them. */

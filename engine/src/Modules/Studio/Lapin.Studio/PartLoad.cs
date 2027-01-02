@@ -97,7 +97,7 @@ public static class PartLoad
     /// The resources' choices as given (<c>{"type:ref" | "material:name": rename | keep}</c>); every conflict not chosen keeps the
     /// project's. Keep is the default: nothing of the project's changes unless asked.
     /// </summary>
-    static TypePacks.Choices ChoicesOf(JsonObject? given, List<TypePacks.Conflict> materials, List<TypePacks.Conflict> types)
+    internal static TypePacks.Choices ChoicesOf(JsonObject? given, List<TypePacks.Conflict> materials, List<TypePacks.Conflict> types)
     {
         string Word(string key) => given?[key] is JsonValue v && v.TryGetValue<string>(out var s) ? s : "keep";
         var m = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);

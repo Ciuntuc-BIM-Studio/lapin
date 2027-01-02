@@ -15494,6 +15494,17 @@ export const DE: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "Eine Version liegt in der Projektdatei; Speichern, Umbenennen oder Löschen schreibt die Datei, wie Speichern. Wiederherstellen ändert das Projekt in einem Rückgängig-Schritt.",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Oberflächen sind die Schichten, deren Materialkategorie Oberfläche ist (Verwalten → Materialien); ohne Kategorie zählen Putz, Verputz, Farbe, Fliesen, Platten und Bodenbeläge als Oberflächen.",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Schichten 1 bis n von der R-Seite (rechts der Zeichenrichtung) zur L-Seite. Wand gegen den Uhrzeigersinn gezeichnet: R ist außen, L innen. Der Kern trägt die Achse der Wand.",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "Bauteil öffnen…",
+  "Lapin part": "Lapin-Bauteil",
+  "Lapin project or part": "Lapin-Projekt oder -Bauteil",
+  "Save the part to its file": "Das Bauteil in seiner Datei speichern",
+  "Save the part as a .lapinpart file": "Das Bauteil als .lapinpart-Datei speichern",
+  "No project open: open one in the main window to load the part into it": "Kein Projekt geöffnet: öffnen Sie eines im Hauptfenster, um das Bauteil hineinzuladen",
+  "The part has changes that are not saved.": "Das Bauteil hat Änderungen, die nicht gespeichert sind.",
+  "Saved {name}.": "{name} gespeichert.",
+  "This edition of Lapin has no Parts editor.": "Diese Lapin-Edition hat keinen Bauteil-Editor.",
+  "No project is open: open or start one, then load the part into it.": "Kein Projekt ist geöffnet: öffnen oder beginnen Sie eines, dann laden Sie das Bauteil hinein.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

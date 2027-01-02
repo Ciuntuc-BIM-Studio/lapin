@@ -30341,6 +30341,85 @@ export const scenes = [
     },
   },
   {
+    // A part with no project (docs/plan-parts-editor-window.md §3, stage P6): a .lapinpart chosen with the start screen's Open part… opens
+    // the Parts editor window on it, the start screen left as it is; the window's ribbon has the part's tabs only (no Site, no MEP), its
+    // reference planes' names are as tall on screen as other labels; Save writes the file (Save as… the first time: a download in a
+    // browser), and Load into project goes into the project open in the main window, found by the part's key.
+    id: 'parts-window-file',
+    touches: ['studio', 'core'],
+    async run(t) {
+      const { page, lang } = t;
+      await t.fresh();
+      // The file a user keeps: a stool made in a project and written out, as Save to library or a colleague's e-mail gives it.
+      const def = {
+        ifcClass: 'IfcFurniture', description: 'A stool',
+        params: [{ key: 'W', label: 'Width', kind: 'length', default: 0.4 }, { key: 'H', label: 'Height', kind: 'length', default: 0.45 }],
+        bodies: [
+          { name: 'Seat', plane: 'xy', points: [[0, 0], ['W', 0], ['W', 'W'], [0, 'W']], depth: 0.03, offset: [0, 0, 'H - 0.03'] },
+          { name: 'Leg', plane: 'xy', points: [[0.02, 0.02], [0.06, 0.02], [0.06, 0.06], [0.02, 0.06]], depth: 'H - 0.03' },
+          { name: 'Leg 2', plane: 'xy', points: [['W - 0.06', 'W - 0.06'], ['W - 0.02', 'W - 0.06'], ['W - 0.02', 'W - 0.02'], ['W - 0.06', 'W - 0.02']], depth: 'H - 0.03' },
+        ],
+      };
+      const part = (await t.cmd('studio.createPart', { name: 'Stool', def })).id;
+      const storey = await t.storey();
+      await t.cmd('studio.placePart', { typeId: part, storeyId: storey, at: [2, 2] });
+      const text = (await t.call('doc.query', { name: 'studio.exportPart', args: { id: part } })).text;
+      // Back on the start screen: Open part… and New part, beside the projects' buttons.
+      await t.start();
+      const openPart = page.locator('[data-start=open-part]');
+      await openPart.waitFor({ timeout: 15_000 });
+      t.expect(await page.locator('[data-start=new-part]').count() === 1, 'the start screen has New part');
+      await t.shot('parts-start', { of: '.start-left', pad: 8 });
+      // The browser's file picker answered with the stool's file (the desktop's dialog gives its path instead).
+      await page.evaluate((text) => { window.showOpenFilePicker = async () => [{ getFile: async () => new File([text], 'Stool.lapinpart') }]; }, text);
+      // This scene's page loads are cleared from safe mode's count of unfinished starts (decision 1273), so the window opens as a user's does.
+      await page.evaluate(() => localStorage.removeItem('lapin.starting'));
+      const [win] = await Promise.all([page.context().waitForEvent('page', { timeout: 30_000 }), openPart.click()]);
+      await win.setViewportSize(page.viewportSize());
+      await win.waitForLoadState();
+      if (lang !== 'en') await win.evaluate(async (l) => (await import('/src/i18n/index.ts')).setLang(l), lang);
+      await win.locator('[data-testid=parts-editor-bar]').waitFor({ timeout: 90_000 });
+      await win.locator('[data-testid=part-tree]').waitFor({ timeout: 30_000 });
+      t.expect(await page.locator('[data-start=open-part]').count() === 1, 'the main window stays on the start screen');
+      const list = await win.evaluate(async () => (await import('/src/engine/session.ts')).engine.call('part.list'));
+      const doc = list.documents[0];
+      t.expect(doc?.name === 'Stool' && !doc.sourceTypeId, 'the window holds the stool, opened from its file, no project part behind it');
+      // The part's tabs only: Studio and Draft are there, the project's Site and MEP tabs are not (every tab of the strip, those under More too).
+      const tabs = await win.evaluate(() => [...document.querySelectorAll('.tab-ghost[data-ghost]')].map((b) => b.getAttribute('data-ghost')));
+      t.expect(tabs.includes('studio') && !tabs.includes('site') && !tabs.includes('mep') && !tabs.includes('construction'), `the window shows the part's tabs only (${tabs.join(', ')})`);
+      // Load goes where a project is open, and waits when none is.
+      const load = win.locator('[data-field=part-load]');
+      t.expect((await load.isDisabled()) === !list.project.open, 'Load into project is there exactly when a project is open');
+      // Its reference planes shown, their names as tall as the view's other labels.
+      await win.evaluate(async () => (await import('/src/app/store.ts')).useUi.setState({ selection: null, selected: [], refPlanes: true }));
+      await win.waitForTimeout(2000);
+      await t.shot('parts-window-file', { page: win });
+      // Save as…: the file written (a download here), the part's changes counted as saved.
+      await win.evaluate(async () => (await import('/src/engine/session.ts')).execute('studio.addPartSize', { partId: (await import('/src/modules/studio/parts/partWindow.ts')).usePartWindow.getState().info?.instanceId, name: 'Tall', values: { H: 0.75 } }));
+      await t.until(async () => !!(await win.evaluate(async () => (await import('/src/engine/session.ts')).engine.call('part.list'))).documents[0]?.changed, 'the new size counts as a change');
+      await win.evaluate(() => {
+        window.saved = null;
+        window.showSaveFilePicker = async (o) => ({ name: o?.suggestedName ?? 'Stool.lapinpart', createWritable: async () => { const parts = []; return { write: async (b) => parts.push(b), close: async () => { window.saved = await new Blob(parts).text(); } }; } });
+      });
+      await win.locator('[data-field=part-save-file]').click();
+      await t.until(async () => !!(await win.evaluate(() => window.saved)), 'Save as… writes the part file');
+      const saved = JSON.parse(await win.evaluate(() => window.saved));
+      t.expect(saved.def?.sizes?.[0]?.name === 'Tall' && saved.key === JSON.parse(text).key, 'the file holds the new size and keeps the part\'s key');
+      // Load into the project open in the main window: the stool found by its key, updated in place.
+      if (list.project.open) {
+        await load.click();
+        // The project's stool and the file are two copies: when they differ, the window asks, and Overwrite takes the file's.
+        const overwrite = win.locator('[data-field=part-conflict-overwrite]');
+        await win.waitForTimeout(1500);
+        if (await overwrite.count()) await overwrite.click();
+        await t.until(async () => (await t.call('doc.query', { name: 'studio.parts', args: {} })).parts.find((p) => p.id === part)?.def?.sizes?.some((x) => x.name === 'Tall'), 'Load into project updates the project\'s stool');
+        t.expect((await t.call('doc.query', { name: 'studio.parts', args: {} })).parts.filter((p) => p.name?.startsWith('Stool')).length === 1, 'no second stool');
+      }
+      await win.locator('[data-field=part-window-close]').click();
+      await t.until(async () => win.isClosed(), 'Close closes the Parts editor window');
+    },
+  },
+  {
     // Cutter bodies (decision 1233, docs/plan-cutter-bodies.md): Library → From the libraries → Lapin's cabinet parts; the kit Cabinet with
     // adjustable shelf placed with a click in plan (the carcass with its shelf inserted, one step); the pin holes drilled into both sides in 3D;
     // the carcass made taller with thicker panels, the holes following; the shelf's Cutter section in Properties.

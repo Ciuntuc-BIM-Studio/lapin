@@ -21691,6 +21691,17 @@ export const UK: Record<string, string> = {
   "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "Версія зберігається у файлі проєкту; збереження, перейменування чи видалення версії записує файл, як і Зберегти. Відновлення змінює проєкт одним кроком скасування.",
   "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Оздоблення — це шари, матеріал яких має категорію «Оздоблення» (Керування → Матеріали); без категорії оздобленням вважаються штукатурка, обмазка, фарба, плитка, плити та підлогові покриття.",
   "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Шари від 1 до n від грані R (праворуч від напрямку креслення) до грані L. Стіна, накреслена проти годинникової стрілки: R — ззовні, L — всередині. Ядро несе вісь стіни.",
+  // The Parts editor window, stage P6: a part with no project (File → Open, the start screen, Save to its file).
+  "Open part…": "Відкрити деталь…",
+  "Lapin part": "Деталь Lapin",
+  "Lapin project or part": "Проєкт або деталь Lapin",
+  "Save the part to its file": "Зберегти деталь у її файл",
+  "Save the part as a .lapinpart file": "Зберегти деталь як файл .lapinpart",
+  "No project open: open one in the main window to load the part into it": "Немає відкритого проєкту: відкрийте його в головному вікні, щоб завантажити в нього деталь",
+  "The part has changes that are not saved.": "Деталь має незбережені зміни.",
+  "Saved {name}.": "{name} збережено.",
+  "This edition of Lapin has no Parts editor.": "У цій редакції Lapin немає редактора деталей.",
+  "No project is open: open or start one, then load the part into it.": "Жоден проєкт не відкрито: відкрийте або почніть проєкт, потім завантажте в нього деталь.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
