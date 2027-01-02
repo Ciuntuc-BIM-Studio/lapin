@@ -6083,6 +6083,8 @@ export const HE: Record<string, string> = {
   "Rotate view…": "סובב תצוגה…",
   "Rotate view to align with an edge": "סובב תצוגה ליישור עם קצה",
   "Follow the UCS": "עקוב אחר ה-UCS",
+  "Drag: turn the view by its north (Shift: any angle) · Double click: north up, or as drawn": "גרירה: סיבוב המבט לפי הצפון (Shift: כל זווית) · לחיצה כפולה: צפון למעלה, או כפי ששורטט",
+  "Set true north": "קביעת הצפון האמיתי", "View as drawn": "המבט כפי ששורטט", "Correct true north: show it with two clicks": "תיקון הצפון האמיתי: הצגה בשתי לחיצות", "Correct true north: type the angle…": "תיקון הצפון האמיתי: הקלדת הזווית…", "True north, anticlockwise from the top of the drawing (°)": "הצפון האמיתי, נגד כיוון השעון מראש השרטוט (°)", "Arrow size…": "גודל החץ…", "Size on paper (mm)": "גודל על הנייר (מ\"מ)", "click its place, then towards true north": "לחצו על מקומו, ואז לכיוון הצפון האמיתי", "click a point, then another towards true north": "לחצו על נקודה, ואז על נקודה נוספת לכיוון הצפון האמיתי", "True north comes from the survey or from the project's place on the map: changing it turns every map coordinate. Change it all the same?": "הצפון האמיתי בא מהמדידה או ממיקום הפרויקט במפה: שינויו מסובב את כל קואורדינטות המפה. לשנות בכל זאת?", "The project's true north is set already: correct it from the arrow's right-click menu or in Manage → Location.": "הצפון האמיתי של הפרויקט כבר נקבע: תקנו אותו מתפריט הלחיצה הימנית של החץ או בניהול → מיקום.",
   "True north up": "צפון אמיתי למעלה",
   "Rotate view": "סובב תצוגה",
   "Direction shown horizontal (° from X)": "הכיוון המוצג אופקית (° מ-X)",
