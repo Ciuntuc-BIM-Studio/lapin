@@ -304,6 +304,8 @@ public static class OpeningMarkers
         foreach (var fill in m.OfClass(IfcClass.Door).Concat(m.OfClass(IfcClass.Window)).ToList())
         {
             if (onlyClass != null && fill.Class != onlyClass) continue;
+            // A corner window is tagged once, on its leg A (forum topic 677).
+            if (CornerWindows.IsLegB(fill)) continue;
             if (tagged.Contains(fill.Id) || Openings.OpeningOf(m, fill.Id) is not { } opening || Openings.WallOf(m, opening.Id) is not { } wall) continue;
             if (Spatial.StoreyOf(m, wall.Id)?.Id != storey) continue;
             var named = fill.Class == IfcClass.Door ? doorType : windowType;

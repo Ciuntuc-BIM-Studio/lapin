@@ -115,6 +115,14 @@ public static class Openings
     public static void SetSize(IEdit edit, Entity fill, double? width, double? height, bool reset = false)
     {
         if (fill.Class is not (IfcClass.Door or IfcClass.Window)) throw new CommandException("Select doors or windows.");
+        // A corner window's leg (forum topic 677): its width is that leg's, its height both legs'.
+        if (CornerWindows.IsLeg(fill) && !reset)
+        {
+            if (height is { } ch) CornerWindows.Update(edit, fill, null, null, null, null, ch);
+            if (width is { } cw) CornerWindows.SetLegWidth(edit, edit.Model.Get(fill.Id)!, cw);
+            return;
+        }
+        if (CornerWindows.IsLeg(fill)) throw new CommandException($"„{fill.Name}” is a corner window: its legs set its size.");
         if (CurtainCells.SeatOf(edit.Model, fill) is not null) throw new CommandException($"„{fill.Name}” is the size of its curtain wall cell: change the cell.");
         if (edit.Model.RelatingOf(fill.Id, IfcClass.RelDefinesByType) is not { } type || JoinerySpec.From(type.Attrs["spec"]) is not { } typeSpec)
             throw new CommandException($"„{fill.Name}” has no type with a configuration.");
@@ -301,7 +309,9 @@ public static class Openings
         if (!(width > 0 && height > 0)) throw new CommandException("An opening needs a width and a height.");
         var through = !alone && (except == null || m.Get(except) is not { } self || ThroughOpenings.On(self));
         var (x0, x1, z0, z1) = ThroughOpenings.Reach(m, wall, along, sill, width, height, through);
-        if (along - width / 2 < x0 - 1e-9 || along + width / 2 > x1 + 1e-9) throw new CommandException($"The opening, {width * 1000:0} mm wide, does not fit along the wall ({length * 1000:0} mm) there.");
+        // A corner window's leg (forum topic 677) runs on to the outer corner past its wall's axis end: its corner settles where it goes (CornerWindows.Settle).
+        var leg = except != null && m.Get(except) is { } own && own.NumOrNull(CornerWindows.CornerAtKey) != null;
+        if (!leg && (along - width / 2 < x0 - 1e-9 || along + width / 2 > x1 + 1e-9)) throw new CommandException($"The opening, {width * 1000:0} mm wide, does not fit along the wall ({length * 1000:0} mm) there.");
         if (sill < z0 - 1e-9 || sill + height > z1 + 1e-9) throw new CommandException($"The opening, {height * 1000:0} mm high from {sill * 1000:0} mm, does not fit in the wall's height ({wallHeight * 1000:0} mm).");
         foreach (var o in PlacedOn(m, wall.Id))
         {
@@ -309,6 +319,13 @@ public static class Openings
             var acrossEachOther = Math.Abs(o.Along - along) < (o.Width + width) / 2 - 1e-9;
             var overEachOther = sill < o.Sill + o.Height - 1e-9 && o.Sill < sill + height - 1e-9;
             if (acrossEachOther && overEachOther) throw new CommandException($"The opening would overlap „{o.Fill?.Name ?? o.Opening.Name}” on this wall.");
+        }
+        // A corner window's hole running on to its corner (forum topic 677) is the window's too.
+        foreach (var (o, _) in CornerWindows.Reaches(m, wall))
+        {
+            if (o.Opening.Id == except) continue;
+            if (Math.Abs(o.Along - along) < (o.Width + width) / 2 - 1e-9 && sill < o.Sill + o.Height - 1e-9 && o.Sill < sill + height - 1e-9)
+                throw new CommandException($"The opening would overlap the corner window „{o.Fill?.Name}” on this wall.");
         }
     }
 
@@ -576,6 +593,13 @@ public static class Openings
     {
         var opening = fillOrOpening.Class == IfcClass.OpeningElement ? fillOrOpening : OpeningOf(edit.Model, fillOrOpening.Id) ?? throw new CommandException("It fills no opening.");
         var wall = WallOf(edit.Model, opening.Id) ?? throw new CommandException("The opening is in no wall.");
+        // A corner window (forum topic 677) stays at its corner; its sill is both legs'.
+        if (FillOf(edit.Model, opening.Id) is { } cornerLeg && CornerWindows.IsLeg(cornerLeg))
+        {
+            if (along is { } al && Math.Abs(al - opening.Num("along")) > 1e-6) throw new CommandException($"„{cornerLeg.Name}” is a corner window: it stays at its corner (change its legs' widths).");
+            if (sill is { } cs) CornerWindows.Update(edit, cornerLeg, null, null, null, cs + (OpeningSills.FromFinished(opening) && sillFrom != OpeningSills.Structural ? OpeningSills.BaseOf(edit.Model, opening) : 0), null);
+            return;
+        }
         var placed = Place(edit.Model, opening);
         var a = along ?? placed.Along;
         var wasFinished = OpeningSills.FromFinished(opening);
@@ -596,6 +620,7 @@ public static class Openings
 
     public static void Flip(IEdit edit, Entity fill, string axis)
     {
+        if (CornerWindows.IsLeg(fill)) throw new CommandException($"„{fill.Name}” is a corner window: its exterior is the corner's outside.");
         var key = axis == "x" ? "flipHand" : "flipSide";
         var attrs = fill.CloneAttrs();
         attrs[key] = !fill.Bool(key);
@@ -606,6 +631,14 @@ public static class Openings
     {
         var spec = JoinerySpec.From(type.Attrs["spec"]) ?? throw new CommandException($"„{type.Name}” has no configuration.");
         if ((fill.Class == IfcClass.Door) != spec.IsDoor) throw new CommandException("A door takes a door type, a window a window type.");
+        // A corner window (forum topic 677): both legs take the type, the corner places them again (or refuses it).
+        if (CornerWindows.IsLeg(fill))
+        {
+            CornerWindows.TypeSpec(type);
+            foreach (var leg in new[] { fill, CornerWindows.OtherOf(edit.Model, fill) }.OfType<Entity>()) edit.Relate(IfcClass.RelDefinesByType, type.Id, leg.Id);
+            if (CornerWindows.PrimaryOf(edit.Model, edit.Model.Get(fill.Id)!) is { } primary) CornerWindows.Settle(edit, primary, true);
+            return;
+        }
         // An element of its own size keeps it in the new type (forum topic 140), until reset.
         var sized = Sized(spec, fill);
         if (!ReferenceEquals(sized, spec) && Joinery.Problem(sized) is { } problem) throw new CommandException($"„{fill.Name}”, {sized.Width * 1000:0} × {sized.Height * 1000:0}: {problem}");
@@ -1011,6 +1044,8 @@ public static class Openings
         // The plain boards cover the parapet under them in plan as the detailed sills do (decision 1640).
         parts.AddRange(BodyParts(m, spec, Joinery.Boxes(spec, open: openMode == "open").Where(b => !dressing.Replaces(b)), Map).Select(x => x.Key == "board" ? x with { CoversInPlan = true } : x));
         parts.AddRange(dressing.Parts());
+        // A corner window's post (forum topic 677), with leg A.
+        if (p.Fill != null && CornerWindows.PostPart(m, p.Fill, spec, f, p) is { } post) parts.Add(post);
         return parts;
     }
 
@@ -1956,6 +1991,8 @@ public static class Openings
         double half = spec.Width / 2, depth = f.YMax - f.YMin;
         // Where a click in plan picks it: the opening across the wall (not drawn).
         o.Add(new PlanItem("hit", true, [P(-half, -depth / 2), P(half, -depth / 2), P(half, depth / 2), P(-half, depth / 2)]));
+        // A corner window's post (forum topic 677), cut where the plan's cut crosses it.
+        if (p.Fill != null && CornerWindows.PostPlan(p.Fill, f, cutOverSill, spec.Height) is { } post) o.Add(post);
         // The jambs across the wall: a door's. A window's are left to the wall's cut, which draws its reveals (Akani, forum chat
         // 18.12.2026: a thin line across the whole wall at the hole's edge ran through the reveal's recess beside the frame).
         if (spec.IsDoor)

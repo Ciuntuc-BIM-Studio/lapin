@@ -231,6 +231,9 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<IDeletionFollowers>(finishLinks);
         // A wall's top attached to an element deleted lets go of it, never widening to every roof (docs/plan-attach-to.md, A0).
         r.Service<IDeletionFollowers>(new AttachedLinks());
+        // A corner window (forum topic 677): placed again after every command as its corner has it, and gone as one.
+        r.Service<ICommandFollowUp>(new CornerWindowsFollowUp());
+        r.Service<IDeletionFollowers>(new CornerWindowsDeletion());
         // A wall's top through element.attachTo / detach / attachments (docs/plan-attach-to.md, A1), over roofTop, roofIds and top.
         r.Service<IAttachable>(new WallAttach());
         r.Service<IAttachable>(new CurtainWallAttach());
@@ -1354,6 +1357,78 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
 
         r.Command("addDoor", "Door", (ctx, a) => AddFill(ctx, a, "door"));
         r.Command("addWindow", "Window", (ctx, a) => AddFill(ctx, a, "window"));
+        // A corner window (forum topic 677, docs/plan-corner-windows.md): one window round the L corner where two walls meet, a leg in
+        // each, both walls cut to the corner. {wallA, wallB | x, y (near the corner: leg A in the wall nearer), typeId?, legA?, legB?,
+        // post?, sill?, height?, sillFrom?}.
+        r.Command("addCornerWindow", "Corner window", (ctx, a) =>
+        {
+            // catalogue legA: leg A's width (m) in wall A, from the outer corner along the exterior face to its far jamb (default 1.2)
+            // catalogue legB: leg B's width (m) in wall B, the same way (default 0.9)
+            // catalogue post: the corner post's size (m, square in plan, at least the frames' depth); 0 or absent: none, the frames meet at the corner
+            // catalogue returns: {id (leg A's window), legB (leg B's window)}
+            var (wallA, wallB) = CornerWalls(ctx.Model, a);
+            var type = (string?)a["typeId"] is { } typeId
+                ? ctx.Model.Get(typeId) is { Class: IfcClass.WindowType } t ? t : throw new CommandException("There is no such window type.")
+                : Openings.EnsureType(ctx, "window");
+            var spec = CornerWindows.TypeSpec(type);
+            var sillFrom = OpeningSills.Parse((string?)a["sillFrom"]) ?? OpeningSills.ProjectDefault(ctx.Model);
+            var sill = Json.Number(a["sill"]) ?? spec.SillHeight;
+            if (sillFrom == OpeningSills.Finished) sill += OpeningSills.FinishedFloor(ctx.Model, wallA);
+            var v = new CornerWindows.Values(Json.Number(a["legA"]) ?? CornerWindows.DefaultLegA, Json.Number(a["legB"]) ?? CornerWindows.DefaultLegB,
+                Json.Number(a["post"]) ?? 0, sill, Json.Number(a["height"]) ?? spec.Height);
+            var (legA, legB) = CornerWindows.Add(ctx, wallA, wallB, type, v, sillFrom);
+            return new JsonObject { ["id"] = legA.Id, ["legB"] = legB.Id };
+        });
+        // A corner window's legs, post, sill and height: {id (either leg), legA?, legB?, post?, sill?, height?}, both legs in one step.
+        r.Command("updateCornerWindow", "Change corner window", (ctx, a) =>
+        {
+            var leg = ctx.Model.Get((string?)a["id"] ?? "") ?? throw new CommandException("Select a corner window.");
+            CornerWindows.Update(ctx, leg, Json.Number(a["legA"]), Json.Number(a["legB"]), Json.Number(a["post"]), Json.Number(a["sill"]), Json.Number(a["height"]));
+            return null;
+        });
+        // A corner window's values and legs as they stand: {id (either leg)} → {primary, legB, legA, legBWidth, post, sill, height, widths: [a, b], walls: [a, b], problem?}.
+        r.Query("cornerWindow", (q, a) =>
+        {
+            if (q.Model.Get((string?)a["id"] ?? "") is not { } leg || CornerWindows.PrimaryOf(q.Model, leg) is not { } primary) return null;
+            var v = CornerWindows.ValuesOf(q.Model, primary);
+            var layout = CornerWindows.LayoutOf(q.Model, primary, out var problem);
+            return new JsonObject
+            {
+                ["primary"] = primary.Id, ["other"] = CornerWindows.OtherOf(q.Model, primary)?.Id, ["legA"] = v.LegA, ["legB"] = v.LegB, ["post"] = v.Post,
+                ["sill"] = v.Sill, ["height"] = v.Height,
+                ["widths"] = layout == null ? null : new JsonArray(layout.A.Width, layout.B.Width),
+                ["walls"] = layout == null ? null : new JsonArray(layout.A.Wall.Id, layout.B.Wall.Id),
+                ["corner"] = layout == null ? null : new JsonArray(layout.OuterCorner.X, layout.OuterCorner.Y),
+                ["problem"] = problem,
+            };
+        });
+        // What a corner window would be where the cursor is (the tool's ghost): {x, y, typeId?, legA?, legB?, post?} → {walls, corner, legs: [[x, y]…]…}
+        // or {problem}. Nothing changed.
+        r.Query("cornerWindowPreview", (q, a) =>
+        {
+            try
+            {
+                var (wallA, wallB) = CornerWalls(q.Model, a);
+                var type = (string?)a["typeId"] is { } typeId && q.Model.Get(typeId) is { Class: IfcClass.WindowType } t ? t : q.Model.OfClass(IfcClass.WindowType).FirstOrDefault();
+                var spec = type != null ? CornerWindows.TypeSpec(type) : JoinerySpecs.Window;
+                var v = new CornerWindows.Values(Json.Number(a["legA"]) ?? CornerWindows.DefaultLegA, Json.Number(a["legB"]) ?? CornerWindows.DefaultLegB, Json.Number(a["post"]) ?? 0,
+                    spec.SillHeight, spec.Height);
+                var l = CornerWindows.Solve(q.Model, wallA, wallB, spec, v);
+                JsonArray Outline(CornerWindows.Leg leg, double length)
+                {
+                    var f = Openings.FrameOf(q.Model, leg.Wall);
+                    var far = leg.CornerAlong + (leg.Along > leg.CornerAlong ? length : -length);
+                    return new JsonArray([.. new[] { (leg.CornerAlong, f.YMin), (far, f.YMin), (far, f.YMax), (leg.CornerAlong, f.YMax) }
+                        .Select(c => (JsonNode)new JsonArray(f.At(c.Item1, c.Item2, 0).X, f.At(c.Item1, c.Item2, 0).Y))]);
+                }
+                return new JsonObject
+                {
+                    ["walls"] = new JsonArray(wallA.Id, wallB.Id), ["corner"] = new JsonArray(l.OuterCorner.X, l.OuterCorner.Y),
+                    ["legs"] = new JsonArray(Outline(l.A, v.LegA), Outline(l.B, v.LegB)), ["widths"] = new JsonArray(l.A.Width, l.B.Width),
+                };
+            }
+            catch (CommandException e) { return new JsonObject { ["problem"] = e.Message }; }
+        });
 
         // An opening alone in a wall, nothing filling it (decision 247): {wallId, x, y | along, width?, height?, sill?, shape?, rise?};
         // its head (decision 253) "rect", "segmental", "elliptical", "pointed" (two arcs meeting at the apex, decision 4369), "round"
@@ -2444,6 +2519,14 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
     static JoinerySpec JinerySpecOrThrow(JsonNode? n) => JoinerySpec.From(n) ?? throw new CommandException("The type's configuration is missing or unreadable.");
 
     /// <summary>A door or window in the wall picked: where the click falls along it (or <c>along</c>), of the type given or the project's first.</summary>
+    /// <summary>A corner window's two walls: given (wallA, wallB), else the L corner nearest (x, y), leg A in the wall the point is nearer.</summary>
+    static (Entity A, Entity B) CornerWalls(IModelView m, JsonObject a)
+    {
+        if ((string?)a["wallA"] is { } ia && (string?)a["wallB"] is { } ib) return (Spatial.Require(m, ia, IfcClass.Wall), Spatial.Require(m, ib, IfcClass.Wall));
+        var at = new Vec2(Json.Number(a["x"]) ?? throw new CommandException("Click near the corner where two walls meet."), Json.Number(a["y"]) ?? 0);
+        return CornerWindows.CornerNear(m, at) ?? throw new CommandException("No corner of two walls near there: a corner window goes where two walls meet in an L.");
+    }
+
     static JsonNode AddFill(ICommandContext ctx, JsonObject a, string kind)
     {
         var wall = Spatial.Require(ctx.Model, (string?)a["wallId"], IfcClass.Wall);
@@ -2472,6 +2555,17 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
             new("Height", spec.Height, "LENGTH"),
             new("Area", area, "AREA"),
         ]);
+        // A corner window (forum topic 677), on its leg A: both legs from the outer corner, the post, both windows' area and glass.
+        if (CornerWindows.IsLeg(fill) && !CornerWindows.IsLegB(fill) && CornerWindows.OtherOf(m, fill) is { } legB && Openings.SpecOf(m, legB.Id) is { } specB)
+        {
+            var v = CornerWindows.ValuesOf(m, fill);
+            yield return new QuantitySet("Lapin_CornerWindow",
+            [
+                new("LegA", v.LegA, "LENGTH"), new("LegB", v.LegB, "LENGTH"), new("Post", v.Post, "LENGTH"), new("Height", v.Height, "LENGTH"),
+                new("Area", (v.LegA + v.LegB) * v.Height, "AREA"), new("WindowsArea", spec.Width * spec.Height + specB.Width * specB.Height, "AREA"),
+                new("GlassArea", CornerWindows.GlassArea(m, fill), "AREA"),
+            ]);
+        }
         // The details around it: the reveal's finish, the sills, the surround, the threshold.
         var details = Openings.DetailQuantities(m, fill).Select(q => new Quantity(q.Name, q.Value, q.Unit)).ToList();
         if (details.Count > 0) yield return new QuantitySet("Lapin_Details", details);

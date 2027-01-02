@@ -103,7 +103,8 @@ public static class ThroughOpenings
     /// </summary>
     public static List<(Openings.Placed Placed, Entity Host)> Into(IModelView m, Entity wall)
     {
-        var o = new List<(Openings.Placed, Entity)>();
+        // A corner window's leg in this wall (forum topic 677): its hole carried on through the join to the outer corner.
+        var o = new List<(Openings.Placed, Entity)>(CornerWindows.Reaches(m, wall));
         if (SpanOf(m, wall) is not { } s) return o;
         foreach (var (other, at) in Along(m, s))
             foreach (var opening in Openings.Of(m, other.Wall.Id))

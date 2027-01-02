@@ -92,6 +92,12 @@ public static class Schedules
         var mark = TypeMarkOf(m, type, spec);
         var mirrored = Architecture.Joinery.IsMirrored(e);
         var flippedMark = mark.Length > 0 ? mark + MirroredMark : mark;
+        if (CornerWindows.PrimaryOf(m, e) is { } primary)
+        {
+            var v = CornerWindows.ValuesOf(m, primary);
+            var label = CornerLabel(m, primary);
+            return (type.Id + CornerKey + label, kind, spec == null ? null : spec with { Width = v.LegA + v.LegB, Height = v.Height }, mark, $"{type.Name} corner {label}", type);
+        }
         if (spec != null && OwnSizeOf(m, e, spec) is { } size)
         {
             var label = $"{Math.Round(size.Width * 1000):0}×{Math.Round(size.Height * 1000):0}";
@@ -102,6 +108,16 @@ public static class Schedules
         return mirrored
             ? (type.Id + ScheduleEntry.MirroredKey, kind, spec == null ? null : Architecture.Joinery.Mirrored(spec), flippedMark, $"{type.Name} (mirrored)", type)
             : (type.Id, kind, spec, mark, type.Name, type);
+    }
+
+    /// <summary>The key's part for corner windows (forum topic 677): <c>#corner:1200+900×1500</c>, both legs from the outer corner and the height.</summary>
+    public const string CornerKey = "#corner:";
+
+    /// <summary>A corner window's legs and height as its line names them: 1200+900×1500.</summary>
+    public static string CornerLabel(IModelView m, Entity primary)
+    {
+        var v = CornerWindows.ValuesOf(m, primary);
+        return $"{Math.Round(v.LegA * 1000):0}+{Math.Round(v.LegB * 1000):0}×{Math.Round(v.Height * 1000):0}";
     }
 
     /// <summary>A placed door's or window's parameters as its schedule line reads them (its type's, its own over them): its U and fire rating come from these.</summary>
@@ -123,7 +139,10 @@ public static class Schedules
             foreach (var type in m.OfClass(typeClass))
             {
                 var spec = JoinerySpec.From(type.Attrs["spec"]);
-                var all = m.RelatedOf(type.Id, IfcClass.RelDefinesByType).Where(e => e.Class is IfcClass.Door or IfcClass.Window).ToList();
+                // A corner window (forum topic 677) is one line of its own, its leg B not counted again.
+                var all = m.RelatedOf(type.Id, IfcClass.RelDefinesByType).Where(e => e.Class is IfcClass.Door or IfcClass.Window && !CornerWindows.IsLegB(e)).ToList();
+                var corners = all.Where(CornerWindows.IsLeg).ToList();
+                all = all.Except(corners).ToList();
                 // The type's mark; a type whose mark was cleared, its category's rule's (decision 737).
                 var mark = TypeMarkOf(m, type, spec);
                 var mirrored = all.Where(Architecture.Joinery.IsMirrored).ToList();
@@ -147,6 +166,12 @@ public static class Schedules
                 if (own.Count > 0 || mirrored.Count == 0 && bySize.Count == 0) entries.Add(Entry(type.Id, spec, mark, type.Name, own));
                 if (mirrored.Count > 0)
                     entries.Add(Entry(type.Id + ScheduleEntry.MirroredKey, spec == null ? null : Architecture.Joinery.Mirrored(spec), mark.Length > 0 ? mark + MirroredMark : mark, $"{type.Name} (mirrored)", mirrored));
+                foreach (var g in corners.GroupBy(e => CornerLabel(m, e)))
+                {
+                    var v = CornerWindows.ValuesOf(m, g.First());
+                    var size = spec == null ? null : spec with { Width = v.LegA + v.LegB, Height = v.Height };
+                    entries.Add(Entry(type.Id + CornerKey + g.Key, size, mark, $"{type.Name} corner {g.Key}", [.. g]));
+                }
                 foreach (var g in bySize)
                 {
                     var size = g.First().Size!;
