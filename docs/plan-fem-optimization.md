@@ -54,8 +54,8 @@ Pentru fiecare element (sau tip, §5) se caută, în ordinea costului, **prima s
 
 Secțiunea e a tipului, deci:
 
-- **Implicit, propunerea e pe tip**: guvernează elementul cel mai solicitat al tipului; tabelul arată câte elemente are tipul și cât de risipite sunt celelalte.
-- **Împarte tipul** (opțiune): elementele mult sub tip primesc un tip nou (numit după secțiune, „IPE 220”, „Stâlp 30×30”), cu GlobalId-urile elementelor păstrate; un pas de undo.
+- **Implicit, propunerea e pe element** (răspunsul 5 al utilizatorului, §10): fiecare element primește secțiunea lui; la Aplică, elementele care ajung la aceeași secțiune trec pe un tip existent cu acea secțiune (din aceeași familie și material) sau pe unul nou, numit după secțiune („IPE 220”, „Stâlp 30×30”), cu GlobalId-urile elementelor păstrate; tipul rămas fără elemente rămâne în proiect. Un pas de undo.
+- **Pe tip** (opțiune): guvernează elementul cel mai solicitat al tipului; tabelul arată câte elemente are tipul și cât de risipite sunt celelalte.
 - **Standardizarea**: numărul maxim de secțiuni diferite pe familie și nivel (implicit fără limită), pentru că pe șantier cinci profile diferite costă mai mult decât câteva kilograme de oțel. Bucla preferă atunci secțiunile deja folosite.
 - **Blocat**: un element sau un tip se poate marca „nu se redimensionează” (arhitectura îl fixează); bucla îl verifică, dar nu-l propune.
 
@@ -97,3 +97,16 @@ Secțiunea e a tipului, deci:
 6. **Bucla automată**: doar propune (modelul schimbat abia la Aplică), cum e scris, sau poate aplica singură subdimensionatele?
 7. **Familiile permise**: doar aceeași familie implicit (IPE rămâne IPE), altele la alegere?
 8. **Primul pas**: O1 (benzile, fără propuneri) întâi, apoi O2?
+
+## 10. Răspunsurile utilizatorului (02.01.2027)
+
+„De acord cu valorile propuse, începem cu O1 și continuă până termini.”
+
+1. **Benzile**: cele propuse (economic 0,60–0,95, supradimensionat sub 0,60, strâns peste 0,95), configurabile pe material și fel.
+2. **Betonul**: procentul de armare și armătura minimă guvernantă, cu benzile propuse (grinzi 0,8–1,5 %, stâlpi 1,0–2,5 %, plăci 0,3–0,6 %).
+3. **Pasul și limitele**: 5 cm, stâlp min 25 cm, grindă lățime min 20 cm.
+4. **Costul, dar și masa**: bucla minimizează costul când proiectul are prețuri (estimarea), iar masa se arată mereu lângă el; fără prețuri, masa (oțel, lemn) și volumul + armătura (beton) decid. Criteriul se poate schimba pe proiect (`cost` | `mass`).
+5. **Pe element** implicit (§5); pe tip la alegere.
+6. **Doar propune**, cu butonul Aplică după aprobare; fiecare rând se poate **debifa** (nu se aplică), iar pe fiecare rând se poate **schimba valoarea** propusă (alt profil din listă, alte dimensiuni la beton și lemn, altă grosime), utilizarea rândului schimbat recalculată înainte de Aplică.
+7. **Alte familii se pot alege**: proiectul listează familiile permise pe fel (implicit aceeași familie), iar pe rând lista de profile arată și celelalte familii ale bibliotecilor.
+8. **Primul pas**: O1, apoi O2–O5 fără altă întrebare.
