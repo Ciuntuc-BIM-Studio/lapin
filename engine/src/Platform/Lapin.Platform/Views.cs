@@ -269,18 +269,19 @@ public static class Views
 
     /// <summary>
     /// The plans turned to show true north up stay so when the project's north is corrected: those turned by the angle it had
-    /// (<paramref name="was"/>) take the one it has now. One that showed the drawing as drawn (north was up it) stays as drawn.
+    /// (<paramref name="was"/>) take the one it has now. Corrected to 0, when north is up the drawing, they keep an orientation of 0 and so follow the next
+    /// correction too; a plan as drawn has none, and stays as drawn.
     /// </summary>
     public static void FollowNorth(ICommandContext ctx, double was)
     {
         var now = Turning.Normalize(Location.Base(ctx.Model).NorthAngle ?? 0);
         was = Turning.Normalize(was);
-        if (Math.Abs(was) < 1e-9 || Math.Abs(Turning.Normalize(now - was)) < 1e-9) return;
+        if (Math.Abs(Turning.Normalize(now - was)) < 1e-9) return;
         foreach (var v in ctx.Model.OfClass(Class).Where(Orientable).ToList())
             if (Json.Number(v.Attrs["orientation"]) is { } o && Math.Abs(Turning.Normalize(o - was)) < 1e-5)
             {
                 var attrs = v.CloneAttrs();
-                if (OrientationArg(now, null) is { } turned) attrs["orientation"] = turned; else attrs.Remove("orientation");
+                attrs["orientation"] = Math.Round(now, 9);
                 ctx.Replace(v.With(attrs: attrs));
             }
     }
