@@ -900,4 +900,72 @@ public class Rw5Tests
         var e = Assert.Throws<CommandException>(() => f.Run("civil.setSurveyPoints", new JsonObject { ["id"] = id, ["off"] = new JsonArray((int)on["index"]!) }));
         Assert.Contains("wall1 F", e.Message);
     }
+
+    /// <summary>The sample with a wall of three shots a side, the middle one of each side poor in height.</summary>
+    static string WallJob() => LandStar.Replace("EL95.0000,--wall", "EL95.0000,--wall1 F") + "\n" + string.Concat(new[]
+    {
+        "--GS,PN7,N 5000015.0000,E 600020.0000,EL95.2000,--wall1 F\n--Elv Avg: 95.2000 SD: 0.4000\n", "--GS,PN8,N 5000015.0000,E 600025.0000,EL95.5000,--wall1 F\n",
+        "--GS,PN9,N 5000016.0000,E 600015.0000,EL97.0000,--wall1 T\n", "--GS,PN10,N 5000016.0000,E 600020.0000,EL97.2000,--wall1 T\n--Elv Avg: 97.2000 SD: 0.4000\n", "--GS,PN11,N 5000016.0000,E 600025.0000,EL97.5000,--wall1 T\n",
+    });
+
+    static JsonNode? RowOf(Fixture f, string id, string name) => Table(f, id)["points"]!.AsArray().FirstOrDefault(x => (string)x!["name"]! == name);
+
+    [Fact]
+    public void A_poor_shot_of_a_line_stays_with_its_line_and_a_top_only_drawn_is_no_ground()
+    {
+        // A boundary wall: its foot holds the surface, its top is drawn. The foot's poor shot is in the table with its line, the top's is not.
+        var f = F();
+        var id = (string)((JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = WallJob(), ["lineUses"] = new JsonObject { ["wall"] = "foot" }, ["maxSigmaZ"] = 0.3 })!)["id"]!;
+        var foot = RowOf(f, id, "7")!;
+        Assert.Equal((false, "wall1 F"), ((bool)foot["on"]!, (string)foot["line"]!));
+        Assert.Null(RowOf(f, id, "10"));
+        Assert.Throws<CommandException>(() => f.Run("civil.setSurveyPoints", new JsonObject { ["id"] = id, ["on"] = new JsonArray((int)foot["index"]!) }));
+        // Its breakline removed, the line holds nothing: its points are turned off and on as any other.
+        f.Run("civil.setBreakline", new JsonObject { ["id"] = id, ["remove"] = 0 });
+        var end = RowOf(f, id, "8")!;
+        Assert.Null(end["line"]);
+        var was = (bool)end["on"]!;
+        f.Run("civil.setSurveyPoints", new JsonObject { ["id"] = id, [was ? "off" : "on"] = new JsonArray((int)end["index"]!) });
+        Assert.NotEqual(was, (bool)RowOf(f, id, "8")!["on"]!);
+    }
+
+    [Fact]
+    public void Two_shots_at_one_place_raised_together_keep_a_point_each()
+    {
+        var f = F();
+        var id = (string)((JsonObject)f.Run("civil.importRw5", new JsonObject { ["text"] = LandStar, ["codes"] = new JsonArray("spot height") })!)["id"]!;
+        // The surface keeps one point a place: the second shot is put there by hand, as an older file may have it.
+        var t = f.Model.Get(id)!;
+        var rows = SurveyPoints.Of(t);
+        var (a, b) = (rows[0], rows[0] with { Name = "1b", At = rows[0].At with { Z = rows[0].At.Z + 0.01 } });
+        List<(string, bool, double?)> With(params double[] z)
+        {
+            var attrs = t.CloneAttrs();
+            attrs["points"] = Terrains.PointsJson([.. z.Select(h => a.At with { Z = h }), .. rows.Skip(1).Select(r => r.At)]);
+            SurveyPoints.Write(attrs, [a, b, .. rows.Skip(1)]);
+            return [.. ((JsonArray)SurveyPoints.ToJson(f.Model, t.With(attrs: attrs))["points"]!).Take(2).Select(x => ((string)x!["name"]!, (bool)x["on"]!, (double?)x["edited"]))];
+        }
+        Assert.Equal([("1", true, null), ("1b", true, null)], With(100, 100.01));
+        Assert.Equal([("1", true, 101.0), ("1b", true, 101.01)], With(101, 101.01));
+        Assert.Equal([("1", true, null), ("1b", true, 102.0)], With(100, 102));
+        Assert.Equal([("1", false, null), ("1b", true, 101.0)], With(101));
+        Assert.Equal([("1", false, null), ("1b", false, null)], With());
+    }
+
+    [Fact]
+    public void A_point_on_a_line_in_one_of_two_terrains_merged_is_on_it_in_the_merged_one()
+    {
+        var f = F();
+        string Import(JsonObject more)
+        {
+            more["text"] = WallJob();
+            return (string)((JsonObject)f.Run("civil.importRw5", more)!)["id"]!;
+        }
+        var plain = Import(new JsonObject { ["codes"] = new JsonArray("spot height", "wall1 F") });
+        var lined = Import(new JsonObject { ["lineUses"] = new JsonObject { ["wall"] = "foot" } });
+        Assert.Null(RowOf(f, plain, "8")!["line"]);
+        f.Run("civil.mergeTerrains", new JsonObject { ["ids"] = new JsonArray(plain, lined) });
+        Assert.Equal("wall1 F", (string)RowOf(f, plain, "8")!["line"]!);
+        Assert.Single(Table(f, plain)["points"]!.AsArray(), x => (string)x!["name"]! == "8");
+    }
 }
