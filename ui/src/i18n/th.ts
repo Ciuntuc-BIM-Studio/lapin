@@ -21622,6 +21622,23 @@ export const TH: Record<string, string> = {
   "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "ประตูหรือหน้าต่างอยู่ในผนัง: การวางในโฮสต์จะมาในขั้นตอนต่อไป ตอนนี้วางได้อย่างอิสระ.",
   "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "แขวนบนผนังหรือเพดาน? การวางบนโฮสต์จะมาในขั้นตอนต่อไป ตอนนี้วางได้อย่างอิสระ.",
   "{type} is not a predefined type of this class: taken away.": "{type} ไม่ใช่ประเภทที่กำหนดไว้ของคลาสนี้: นำออกแล้ว.",
+  "This plan is the level's default one; its own views are in the project browser.": "แปลนนี้เป็นแปลนเริ่มต้นของชั้น; มุมมองของแปลนเองอยู่ในตัวเรียกดูโครงการ.",
+  "CAD linework with heights (a DXF's 3D lines) shown in 3D; also under Visibility / Graphics, category linework": "เส้น CAD ที่มีความสูง (เส้น 3D ของ DXF) แสดงใน 3D; ตั้งค่าได้ที่ การมองเห็น / กราฟิก เส้นตามหมวดหมู่ด้วย",
+  "Moves the selection there, with the level (Modify › Move to storey keeps it in place)": "ย้ายสิ่งที่เลือกไปที่นั่นพร้อมกับชั้น (แก้ไข › ย้ายไปยังชั้น จะคงไว้ที่เดิม)",
+  "up · IFC: IfcCurtainWall over IfcMember and IfcPlate": "ขึ้น · IFC: IfcCurtainWall เหนือ IfcMember และ IfcPlate",
+  "IFC: IfcElementAssembly (FORMWORK) over IfcPlate and IfcMember, temporary; a product resource FORMWORK": "IFC: IfcElementAssembly (FORMWORK) เหนือ IfcPlate และ IfcMember, ชั่วคราว; ทรัพยากรผลิตภัณฑ์ FORMWORK",
+  "· Every gate of this type follows a change. A material named here that the project has not is made.": "· ประตูรั้วทุกบานของประเภทนี้จะตามการเปลี่ยนแปลง วัสดุที่ระบุชื่อไว้ที่นี่แต่โครงการไม่มีจะถูกสร้างขึ้น.",
+  "Import terrain & orthophoto from map": "นำเข้าภูมิประเทศและภาพออร์โทจากแผนที่",
+  "Drag the map to pan, scroll to zoom. Elevation tiles (~30 m global resolution) are best for concept, site context and sun studies; refine the parcel with a DXF survey, GeoTIFF DTM or LiDAR point cloud for earthwork precision.": "ลากแผนที่เพื่อเลื่อน เลื่อนลูกกลิ้งเพื่อซูม ไทล์ความสูง (ความละเอียดทั่วโลก ~30 ม.) เหมาะที่สุดสำหรับแนวคิด บริบทของที่ดิน และการศึกษาแสงแดด; ปรับแต่งแปลงที่ดินด้วยงานรังวัด DXF, GeoTIFF DTM หรือพอยต์คลาวด์ LiDAR เพื่อความแม่นยำของงานดิน.",
+  "Switch between Satellite and OpenStreetMap": "สลับระหว่างดาวเทียมและ OpenStreetMap",
+  "Section head (bubble and arrow) · section": "หัวรูปตัด (ฟองและลูกศร) · รูปตัด",
+  "· this plan": "· แปลนนี้",
+  "A copy in the project, to change": "สำเนาในโครงการ สำหรับแก้ไข",
+  "The core carries the axis": "แกนกลางรับเส้นแกน",
+  "New column type": "ประเภทเสาใหม่",
+  "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "เวอร์ชันอยู่ในไฟล์ของโครงการ; การบันทึก เปลี่ยนชื่อ หรือลบเวอร์ชันจะเขียนไฟล์ เช่นเดียวกับ บันทึก การคืนค่าเปลี่ยนโครงการในขั้นตอนเลิกทำเดียว.",
+  "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "งานผิวคือชั้นที่หมวดหมู่วัสดุเป็น งานผิว (จัดการ → วัสดุ); หากไม่มีหมวดหมู่ ปูนฉาบ ปูนเรนเดอร์ สี กระเบื้อง แผ่นบอร์ด และวัสดุปูพื้นจะนับเป็นงานผิว.",
+  "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "ชั้น 1 ถึง n จากด้าน R (ขวาของทิศทางที่วาด) ไปยังด้าน L ผนังที่วาดทวนเข็มนาฬิกา: R คือด้านนอก L คือด้านใน แกนกลางรับเส้นแกนของผนัง.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -22457,4 +22474,7 @@ export const TH_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `„${m[1]}” เป็นชนิดของบทบาทอื่น: อุปกรณ์ของมันจะใช้ชนิดของบทบาทตัวเอง.`],
   [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `ด้วยค่าเหล่านี้ ระนาบ „${m[1]}” พบกับ „${m[2]}” (ทั้งคู่ที่ ${m[3]} ม.)`],
   [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `ด้วยค่าเหล่านี้ ระนาบ „${m[1]}” ตัดผ่าน „${m[2]}”: „${m[3]}” ที่ ${m[4]} ม., „${m[5]}” ที่ ${m[6]} ม.`],
+  [new RegExp("^(.+): more$"), (m) => `${m[1]}: เพิ่มเติม`],
+  [new RegExp("^(.+): variants$"), (m) => `${m[1]}: ตัวเลือกย่อย`],
+  [new RegExp("^(.+): ([\\d.]+) × ([\\d.]+) m a tile, (\\d+) KB in the project \\(ambientCG (.+), CC0\\)$"), (m) => `${m[1]}: ${m[2]} × ${m[3]} ม. ต่อแผ่น, ${m[4]} KB ในโครงการ (ambientCG ${m[5]}, CC0)`],
 ];

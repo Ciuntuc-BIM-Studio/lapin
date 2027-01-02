@@ -15438,6 +15438,23 @@ export const ZH: Record<string, string> = {
   "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "门或窗位于墙中：放入主体将在后续阶段提供。目前可自由放置。",
   "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "挂在墙上或天花板上？放到主体上将在后续阶段提供。目前可自由放置。",
   "{type} is not a predefined type of this class: taken away.": "{type} 不是此类的预定义类型：已移除。",
+  "This plan is the level's default one; its own views are in the project browser.": "此平面是该楼层的默认平面;其自有视图在项目浏览器中。",
+  "CAD linework with heights (a DXF's 3D lines) shown in 3D; also under Visibility / Graphics, category linework": "带高度的 CAD 线(DXF 的 3D 线)在 3D 中显示;也可在可见性 / 图形的类别线中设置",
+  "Moves the selection there, with the level (Modify › Move to storey keeps it in place)": "将所选内容连同楼层移到那里(修改 › 移动到楼层 则保持其原位)",
+  "up · IFC: IfcCurtainWall over IfcMember and IfcPlate": "向上 · IFC:IfcCurtainWall 位于 IfcMember 和 IfcPlate 之上",
+  "IFC: IfcElementAssembly (FORMWORK) over IfcPlate and IfcMember, temporary; a product resource FORMWORK": "IFC:IfcElementAssembly(FORMWORK)位于 IfcPlate 和 IfcMember 之上,临时;产品资源 FORMWORK",
+  "· Every gate of this type follows a change. A material named here that the project has not is made.": "· 此类型的每个大门都会跟随更改。此处列出但项目中没有的材料会被创建。",
+  "Import terrain & orthophoto from map": "从地图导入地形和正射影像",
+  "Drag the map to pan, scroll to zoom. Elevation tiles (~30 m global resolution) are best for concept, site context and sun studies; refine the parcel with a DXF survey, GeoTIFF DTM or LiDAR point cloud for earthwork precision.": "拖动地图平移,滚动缩放。高程瓦片(全球分辨率约 30 米)最适合概念设计、场地环境和日照研究;如需土方工程精度,请用 DXF 测量、GeoTIFF DTM 或 LiDAR 点云细化地块。",
+  "Switch between Satellite and OpenStreetMap": "在卫星图和 OpenStreetMap 之间切换",
+  "Section head (bubble and arrow) · section": "剖切头(气泡和箭头)· 剖面",
+  "· this plan": "· 此平面",
+  "A copy in the project, to change": "项目中的一份副本,可供修改",
+  "The core carries the axis": "核心承载轴线",
+  "New column type": "新柱类型",
+  "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "版本存放在项目文件中;保存、重命名或删除版本会写入文件,与保存相同。恢复以一个撤销步骤更改项目。",
+  "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "饰面是材料类别为饰面的层(管理 → 材料);没有类别时,抹灰、粉刷、油漆、瓷砖、板材和地面覆层都算作饰面。",
+  "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "第 1 层到第 n 层,从 R 面(绘制方向的右侧)到 L 面。逆时针绘制的墙:R 为外侧,L 为内侧。核心承载墙的轴线。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -16273,4 +16290,7 @@ export const ZH_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `“${m[1]}”是另一个角色的类型：其设备将改用各自角色的类型。`],
   [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `用这些值时，平面“${m[1]}”与“${m[2]}”相交于一处（两者均在 ${m[3]} m）。`],
   [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `用这些值时，平面“${m[1]}”穿过“${m[2]}”：“${m[3]}”在 ${m[4]} m，“${m[5]}”在 ${m[6]} m。`],
+  [new RegExp("^(.+): more$"), (m) => `${m[1]}:更多`],
+  [new RegExp("^(.+): variants$"), (m) => `${m[1]}:变体`],
+  [new RegExp("^(.+): ([\\d.]+) × ([\\d.]+) m a tile, (\\d+) KB in the project \\(ambientCG (.+), CC0\\)$"), (m) => `${m[1]}:每块 ${m[2]} × ${m[3]} 米,项目中 ${m[4]} KB(ambientCG ${m[5]}, CC0)`],
 ];

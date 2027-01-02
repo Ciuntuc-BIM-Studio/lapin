@@ -21565,6 +21565,23 @@ export const EL: Record<string, string> = {
   "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "Μια πόρτα ή ένα παράθυρο βρίσκεται σε τοίχο: η τοποθέτηση σε φορέα έρχεται σε μεταγενέστερο στάδιο. Προς το παρόν τοποθετείται ελεύθερα.",
   "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Κρεμασμένο σε τοίχο ή ταβάνι; Η τοποθέτηση σε φορέα έρχεται σε μεταγενέστερο στάδιο. Προς το παρόν τοποθετείται ελεύθερα.",
   "{type} is not a predefined type of this class: taken away.": "Το {type} δεν είναι προκαθορισμένος τύπος αυτής της κλάσης: αφαιρέθηκε.",
+  "This plan is the level's default one; its own views are in the project browser.": "Αυτή η κάτοψη είναι η προεπιλεγμένη του ορόφου· οι δικές της προβολές βρίσκονται στον περιηγητή έργου.",
+  "CAD linework with heights (a DXF's 3D lines) shown in 3D; also under Visibility / Graphics, category linework": "Γραμμές CAD με ύψη (οι τρισδιάστατες γραμμές ενός DXF) εμφανίζονται σε 3D· επίσης στο Ορατότητα / Γραφικά, γραμμές κατηγορίας",
+  "Moves the selection there, with the level (Modify › Move to storey keeps it in place)": "Μετακινεί την επιλογή εκεί, μαζί με τον όροφο (το Τροποποίηση › Μετακίνηση σε όροφο την αφήνει στη θέση της)",
+  "up · IFC: IfcCurtainWall over IfcMember and IfcPlate": "πάνω · IFC: IfcCurtainWall πάνω από IfcMember και IfcPlate",
+  "IFC: IfcElementAssembly (FORMWORK) over IfcPlate and IfcMember, temporary; a product resource FORMWORK": "IFC: IfcElementAssembly (FORMWORK) πάνω από IfcPlate και IfcMember, προσωρινό· πόρος προϊόντος FORMWORK",
+  "· Every gate of this type follows a change. A material named here that the project has not is made.": "· Κάθε πόρτα περίφραξης αυτού του τύπου ακολουθεί μια αλλαγή. Ένα υλικό που αναφέρεται εδώ και λείπει από το έργο δημιουργείται.",
+  "Import terrain & orthophoto from map": "Εισαγωγή εδάφους και ορθοφωτογραφίας από χάρτη",
+  "Drag the map to pan, scroll to zoom. Elevation tiles (~30 m global resolution) are best for concept, site context and sun studies; refine the parcel with a DXF survey, GeoTIFF DTM or LiDAR point cloud for earthwork precision.": "Σύρετε τον χάρτη για μετακίνηση, κύλιση για ζουμ. Τα πλακίδια υψομέτρου (~30 m παγκόσμια ανάλυση) ταιριάζουν καλύτερα για ιδέα, περιβάλλον και μελέτες ηλιασμού· βελτιώστε το τεμάχιο με τοπογραφικό DXF, GeoTIFF DTM ή νέφος σημείων LiDAR για ακρίβεια χωματουργικών.",
+  "Switch between Satellite and OpenStreetMap": "Εναλλαγή μεταξύ Δορυφορικού και OpenStreetMap",
+  "Section head (bubble and arrow) · section": "Κεφαλή τομής (φούσκα και βέλος) · τομή",
+  "· this plan": "· αυτή η κάτοψη",
+  "A copy in the project, to change": "Ένα αντίγραφο στο έργο, για αλλαγή",
+  "The core carries the axis": "Ο πυρήνας φέρει τον άξονα",
+  "New column type": "Νέος τύπος υποστυλώματος",
+  "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "Μια έκδοση βρίσκεται στο αρχείο του έργου· η αποθήκευση, μετονομασία ή διαγραφή μιας γράφει το αρχείο, όπως η Αποθήκευση. Η επαναφορά αλλάζει το έργο σε ένα βήμα αναίρεσης.",
+  "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Τα φινιρίσματα είναι τα στρώματα των οποίων η κατηγορία υλικού είναι Φινίρισμα (Διαχείριση → Υλικά)· χωρίς κατηγορία, το σοβάς, το επίχρισμα, το χρώμα, τα πλακίδια, οι πλάκες και οι επενδύσεις δαπέδου θεωρούνται φινιρίσματα.",
+  "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Στρώματα 1 έως n από την όψη R (δεξιά της κατεύθυνσης σχεδίασης) προς την όψη L. Τοίχος σχεδιασμένος αριστερόστροφα: το R είναι το εξωτερικό, το L το εσωτερικό. Ο πυρήνας φέρει τον άξονα του τοίχου.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */
@@ -22368,4 +22385,7 @@ export const EL_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `Ο τύπος „${m[1]}” είναι τύπος άλλου ρόλου: οι συσκευές του παίρνουν τύπο του δικού τους ρόλου.`],
   [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `Με αυτές τις τιμές το επίπεδο «${m[1]}» συναντά το «${m[2]}» (και τα δύο στα ${m[3]} m).`],
   [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `Με αυτές τις τιμές το επίπεδο «${m[1]}» τέμνει το «${m[2]}»: «${m[3]}» στα ${m[4]} m, «${m[5]}» στα ${m[6]} m.`],
+  [new RegExp("^(.+): more$"), (m) => `${m[1]}: περισσότερα`],
+  [new RegExp("^(.+): variants$"), (m) => `${m[1]}: παραλλαγές`],
+  [new RegExp("^(.+): ([\\d.]+) × ([\\d.]+) m a tile, (\\d+) KB in the project \\(ambientCG (.+), CC0\\)$"), (m) => `${m[1]}: ${m[2]} × ${m[3]} m ανά πλακίδιο, ${m[4]} KB στο έργο (ambientCG ${m[5]}, CC0)`],
 ];

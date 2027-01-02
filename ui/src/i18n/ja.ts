@@ -21955,6 +21955,23 @@ export const JA: Record<string, string> = {
   "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "ドアや窓は壁に入ります：ホストへの配置は後の段階で対応します。今は自由に配置されます。",
   "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "壁や天井に取り付けますか？ホストへの配置は後の段階で対応します。今は自由に配置されます。",
   "{type} is not a predefined type of this class: taken away.": "{type} はこのクラスの定義済みタイプではありません：外しました。",
+  "This plan is the level's default one; its own views are in the project browser.": "この平面図は階の既定のもので、その専用ビューはプロジェクトブラウザにある。",
+  "CAD linework with heights (a DXF's 3D lines) shown in 3D; also under Visibility / Graphics, category linework": "高さを持つCAD線(DXFの3D線)を3Dに表示する。表示/グラフィックスのカテゴリ線でも設定できる",
+  "Moves the selection there, with the level (Modify › Move to storey keeps it in place)": "選択を階ごとそこへ移動する(修正 › 階へ移動は、その場に残す)",
+  "up · IFC: IfcCurtainWall over IfcMember and IfcPlate": "上 · IFC: IfcMember と IfcPlate の上に IfcCurtainWall",
+  "IFC: IfcElementAssembly (FORMWORK) over IfcPlate and IfcMember, temporary; a product resource FORMWORK": "IFC: IfcPlate と IfcMember の上に IfcElementAssembly (FORMWORK)、一時的。製品リソース FORMWORK",
+  "· Every gate of this type follows a change. A material named here that the project has not is made.": "· このタイプのすべてのゲートが変更に追従する。ここで指定した材料がプロジェクトにない場合は作成される。",
+  "Import terrain & orthophoto from map": "地図から地形とオルソフォトを読み込む",
+  "Drag the map to pan, scroll to zoom. Elevation tiles (~30 m global resolution) are best for concept, site context and sun studies; refine the parcel with a DXF survey, GeoTIFF DTM or LiDAR point cloud for earthwork precision.": "地図をドラッグして移動、スクロールでズーム。標高タイル(全球約30 m解像度)は、コンセプト、敷地周辺、日照検討に最適。土工の精度が必要なら、DXF測量、GeoTIFF DTM、LiDAR点群で敷地を精緻化する。",
+  "Switch between Satellite and OpenStreetMap": "衛星写真とOpenStreetMapを切り替える",
+  "Section head (bubble and arrow) · section": "断面ヘッド(バブルと矢印) · 断面",
+  "· this plan": "· この平面図",
+  "A copy in the project, to change": "プロジェクト内のコピー(変更用)",
+  "The core carries the axis": "コアが軸を担う",
+  "New column type": "新しい柱タイプ",
+  "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "バージョンはプロジェクトのファイル内にある。保存・名前変更・削除は、保存と同じようにファイルに書き込む。復元は1回の取り消しでプロジェクトを変更する。",
+  "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "仕上げとは、材料のカテゴリが「仕上げ」である層のこと(管理 → 材料)。カテゴリがない場合は、しっくい、モルタル塗り、塗装、タイル、ボード、床材が仕上げとみなされる。",
+  "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "層1〜nをR面(作図方向の右側)からL面へ。壁を反時計回りに作図した場合、Rが外側、Lが内側。コアが壁の軸を担う。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -22788,4 +22805,7 @@ export const JA_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `「${m[1]}」は別の役割のタイプです：その器具には、それぞれの役割のタイプが割り当てられます。`],
   [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `この値では、平面「${m[1]}」が「${m[2]}」と接します (どちらも ${m[3]} m)。`],
   [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `この値では、平面「${m[1]}」が「${m[2]}」と交差します: 「${m[3]}」は ${m[4]} m、「${m[5]}」は ${m[6]} m。`],
+  [new RegExp("^(.+): more$"), (m) => `${m[1]}: その他`],
+  [new RegExp("^(.+): variants$"), (m) => `${m[1]}: バリエーション`],
+  [new RegExp("^(.+): ([\\d.]+) × ([\\d.]+) m a tile, (\\d+) KB in the project \\(ambientCG (.+), CC0\\)$"), (m) => `${m[1]}: タイル1枚あたり ${m[2]} × ${m[3]} m、プロジェクト内 ${m[4]} KB (ambientCG ${m[5]}, CC0)`],
 ];

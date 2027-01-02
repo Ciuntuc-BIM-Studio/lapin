@@ -15440,6 +15440,23 @@ export const DA: Record<string, string> = {
   "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "En dør eller et vindue sidder i en væg: placering i en vært kommer i et senere trin. Indtil videre placeres den frit.",
   "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Hængt på en væg eller et loft? Placering på en vært kommer i et senere trin. Indtil videre placeres den frit.",
   "{type} is not a predefined type of this class: taken away.": "{type} er ikke en foruddefineret type for denne klasse: fjernet.",
+  "This plan is the level's default one; its own views are in the project browser.": "Denne plan er etagens standardplan; dens egne visninger findes i projektbrowseren.",
+  "CAD linework with heights (a DXF's 3D lines) shown in 3D; also under Visibility / Graphics, category linework": "CAD-linjer med højder (en DXF's 3D-linjer) vist i 3D; også under Synlighed / Grafik, kategorilinjer",
+  "Moves the selection there, with the level (Modify › Move to storey keeps it in place)": "Flytter markeringen derhen sammen med etagen (Redigér › Flyt til etage lader den blive på plads)",
+  "up · IFC: IfcCurtainWall over IfcMember and IfcPlate": "op · IFC: IfcCurtainWall over IfcMember og IfcPlate",
+  "IFC: IfcElementAssembly (FORMWORK) over IfcPlate and IfcMember, temporary; a product resource FORMWORK": "IFC: IfcElementAssembly (FORMWORK) over IfcPlate og IfcMember, midlertidig; en produktressource FORMWORK",
+  "· Every gate of this type follows a change. A material named here that the project has not is made.": "· Alle låger af denne type følger en ændring. Et materiale, der er nævnt her, men ikke findes i projektet, oprettes.",
+  "Import terrain & orthophoto from map": "Importér terræn og ortofoto fra kort",
+  "Drag the map to pan, scroll to zoom. Elevation tiles (~30 m global resolution) are best for concept, site context and sun studies; refine the parcel with a DXF survey, GeoTIFF DTM or LiDAR point cloud for earthwork precision.": "Træk i kortet for at panorere, rul for at zoome. Højdefliser (~30 m global opløsning) egner sig bedst til koncept, omgivelser og solstudier; forfin grunden med en DXF-opmåling, GeoTIFF DTM eller LiDAR-punktsky for at opnå jordarbejdspræcision.",
+  "Switch between Satellite and OpenStreetMap": "Skift mellem Satellit og OpenStreetMap",
+  "Section head (bubble and arrow) · section": "Snithoved (bobel og pil) · snit",
+  "· this plan": "· denne plan",
+  "A copy in the project, to change": "En kopi i projektet, som kan ændres",
+  "The core carries the axis": "Kernen bærer aksen",
+  "New column type": "Ny søjletype",
+  "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "En version ligger i projektets fil; at gemme, omdøbe eller slette en skriver til filen, ligesom Gem. Gendannelse ændrer projektet i ét fortrydelsestrin.",
+  "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Overflader er de lag, hvis materiales kategori er Overflade (Administrer → Materialer); uden kategori tæller puds, facadepuds, maling, fliser, plader og gulvbelægninger som overflader.",
+  "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Lag 1 til n fra R-siden (til højre for tegneretningen) til L-siden. Væg tegnet mod uret: R er ydersiden, L indersiden. Kernen bærer væggens akse.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
@@ -16278,4 +16295,7 @@ export const DA_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `„${m[1]}” er en type med en anden rolle: dens enheder overtages af en type med deres egen rolle.`],
   [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `Med disse værdier møder planen „${m[1]}” „${m[2]}” (begge ved ${m[3]} m).`],
   [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `Med disse værdier skærer planen „${m[1]}” „${m[2]}”: „${m[3]}” ved ${m[4]} m, „${m[5]}” ved ${m[6]} m.`],
+  [new RegExp("^(.+): more$"), (m) => `${m[1]}: mere`],
+  [new RegExp("^(.+): variants$"), (m) => `${m[1]}: varianter`],
+  [new RegExp("^(.+): ([\\d.]+) × ([\\d.]+) m a tile, (\\d+) KB in the project \\(ambientCG (.+), CC0\\)$"), (m) => `${m[1]}: ${m[2]} × ${m[3]} m pr. flise, ${m[4]} KB i projektet (ambientCG ${m[5]}, CC0)`],
 ];

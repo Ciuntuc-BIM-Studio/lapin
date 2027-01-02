@@ -15406,6 +15406,23 @@ export const IT: Record<string, string> = {
   "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "Una porta o una finestra sta in un muro: il posizionamento in un host arriverà in una fase successiva. Per ora si posiziona libera.",
   "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Appeso a un muro o a un soffitto? Il posizionamento su un host arriverà in una fase successiva. Per ora si posiziona libero.",
   "{type} is not a predefined type of this class: taken away.": "{type} non è un tipo predefinito di questa classe: rimosso.",
+  "This plan is the level's default one; its own views are in the project browser.": "Questa pianta è quella predefinita del livello; le sue viste proprie sono nel browser di progetto.",
+  "CAD linework with heights (a DXF's 3D lines) shown in 3D; also under Visibility / Graphics, category linework": "Linee CAD con quote (le linee 3D di un DXF) mostrate in 3D; anche in Visibilità / Grafica, linee di categoria",
+  "Moves the selection there, with the level (Modify › Move to storey keeps it in place)": "Sposta la selezione lì, con il livello (Modifica › Sposta al piano la lascia al suo posto)",
+  "up · IFC: IfcCurtainWall over IfcMember and IfcPlate": "su · IFC: IfcCurtainWall su IfcMember e IfcPlate",
+  "IFC: IfcElementAssembly (FORMWORK) over IfcPlate and IfcMember, temporary; a product resource FORMWORK": "IFC: IfcElementAssembly (FORMWORK) su IfcPlate e IfcMember, temporaneo; una risorsa di prodotto FORMWORK",
+  "· Every gate of this type follows a change. A material named here that the project has not is made.": "· Ogni cancello di questo tipo segue una modifica. Un materiale qui indicato che il progetto non ha viene creato.",
+  "Import terrain & orthophoto from map": "Importa terreno e ortofoto dalla mappa",
+  "Drag the map to pan, scroll to zoom. Elevation tiles (~30 m global resolution) are best for concept, site context and sun studies; refine the parcel with a DXF survey, GeoTIFF DTM or LiDAR point cloud for earthwork precision.": "Trascina la mappa per spostarla, scorri per zoomare. Le tile di elevazione (~30 m di risoluzione globale) sono ideali per concept, contesto del sito e studi solari; affina il lotto con un rilievo DXF, un DTM GeoTIFF o una nuvola di punti LiDAR per la precisione dei movimenti terra.",
+  "Switch between Satellite and OpenStreetMap": "Passa tra Satellite e OpenStreetMap",
+  "Section head (bubble and arrow) · section": "Testa della sezione (fumetto e freccia) · sezione",
+  "· this plan": "· questa pianta",
+  "A copy in the project, to change": "Una copia nel progetto, da modificare",
+  "The core carries the axis": "Il nucleo porta l'asse",
+  "New column type": "Nuovo tipo di pilastro",
+  "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "Una versione vive nel file del progetto; salvare, rinominare o eliminarne una scrive il file, come Salva. Il ripristino modifica il progetto in un solo passo di annullamento.",
+  "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Le finiture sono gli strati il cui materiale ha categoria Finitura (Gestisci → Materiali); senza categoria, intonaco, rasatura, pittura, piastrelle, pannelli e rivestimenti per pavimenti contano come finiture.",
+  "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Strati da 1 a n dalla faccia R (a destra del verso di disegno) alla faccia L. Muro disegnato in senso antiorario: R è l'esterno, L l'interno. Il nucleo porta l'asse del muro.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 
@@ -16243,4 +16260,7 @@ export const IT_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `„${m[1]}” è un tipo di un altro ruolo: i suoi dispositivi prendono un tipo del proprio ruolo.`],
   [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `Con questi valori il piano „${m[1]}” incontra „${m[2]}” (entrambi a ${m[3]} m).`],
   [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `Con questi valori il piano „${m[1]}” interseca „${m[2]}”: „${m[3]}” a ${m[4]} m, „${m[5]}” a ${m[6]} m.`],
+  [new RegExp("^(.+): more$"), (m) => `${m[1]}: altro`],
+  [new RegExp("^(.+): variants$"), (m) => `${m[1]}: varianti`],
+  [new RegExp("^(.+): ([\\d.]+) × ([\\d.]+) m a tile, (\\d+) KB in the project \\(ambientCG (.+), CC0\\)$"), (m) => `${m[1]}: ${m[2]} × ${m[3]} m a tile, ${m[4]} KB nel progetto (ambientCG ${m[5]}, CC0)`],
 ];

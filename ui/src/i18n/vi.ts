@@ -21644,6 +21644,23 @@ export const VI: Record<string, string> = {
   "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "Cửa đi hay cửa sổ nằm trong tường: việc đặt vào vật chủ sẽ có ở giai đoạn sau. Hiện tại nó được đặt tự do.",
   "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Treo trên tường hay trần? Việc đặt lên vật chủ sẽ có ở giai đoạn sau. Hiện tại nó được đặt tự do.",
   "{type} is not a predefined type of this class: taken away.": "{type} không phải là kiểu định sẵn của lớp này: đã bỏ.",
+  "This plan is the level's default one; its own views are in the project browser.": "Mặt bằng này là mặt bằng mặc định của tầng; các khung nhìn riêng của nó nằm trong trình duyệt dự án.",
+  "CAD linework with heights (a DXF's 3D lines) shown in 3D; also under Visibility / Graphics, category linework": "Đường CAD có cao độ (các đường 3D của DXF) hiển thị trong 3D; cũng có trong Hiển thị / Đồ họa, đường theo danh mục",
+  "Moves the selection there, with the level (Modify › Move to storey keeps it in place)": "Chuyển vùng chọn đến đó, cùng với tầng (Sửa đổi › Chuyển sang tầng giữ nguyên vị trí của nó)",
+  "up · IFC: IfcCurtainWall over IfcMember and IfcPlate": "lên · IFC: IfcCurtainWall trên IfcMember và IfcPlate",
+  "IFC: IfcElementAssembly (FORMWORK) over IfcPlate and IfcMember, temporary; a product resource FORMWORK": "IFC: IfcElementAssembly (FORMWORK) trên IfcPlate và IfcMember, tạm thời; một tài nguyên sản phẩm FORMWORK",
+  "· Every gate of this type follows a change. A material named here that the project has not is made.": "· Mọi cổng thuộc loại này đều theo một thay đổi. Vật liệu được nêu ở đây mà dự án chưa có sẽ được tạo.",
+  "Import terrain & orthophoto from map": "Nhập địa hình và ảnh trực giao từ bản đồ",
+  "Drag the map to pan, scroll to zoom. Elevation tiles (~30 m global resolution) are best for concept, site context and sun studies; refine the parcel with a DXF survey, GeoTIFF DTM or LiDAR point cloud for earthwork precision.": "Kéo bản đồ để di chuyển, cuộn để thu phóng. Ô cao độ (độ phân giải toàn cầu ~30 m) phù hợp nhất cho ý tưởng, bối cảnh khu đất và nghiên cứu nắng; tinh chỉnh lô đất bằng khảo sát DXF, DTM GeoTIFF hoặc đám mây điểm LiDAR để đạt độ chính xác cho công tác đất.",
+  "Switch between Satellite and OpenStreetMap": "Chuyển giữa Vệ tinh và OpenStreetMap",
+  "Section head (bubble and arrow) · section": "Đầu mặt cắt (bong bóng và mũi tên) · mặt cắt",
+  "· this plan": "· mặt bằng này",
+  "A copy in the project, to change": "Một bản sao trong dự án, để chỉnh sửa",
+  "The core carries the axis": "Lõi mang trục",
+  "New column type": "Loại cột mới",
+  "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "Một phiên bản nằm trong tệp của dự án; lưu, đổi tên hoặc xóa một phiên bản sẽ ghi tệp, giống như Lưu. Khôi phục thay đổi dự án trong một bước hoàn tác.",
+  "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Lớp hoàn thiện là các lớp có vật liệu thuộc danh mục Hoàn thiện (Quản lý → Vật liệu); nếu không có danh mục, vữa trát, vữa ngoài, sơn, gạch, tấm và lớp phủ sàn được tính là hoàn thiện.",
+  "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Các lớp từ 1 đến n, từ mặt R (bên phải hướng vẽ) đến mặt L. Tường vẽ ngược chiều kim đồng hồ: R là bên ngoài, L là bên trong. Lõi mang trục của tường.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;
@@ -22483,4 +22500,7 @@ export const VI_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `„${m[1]}” là loại của một vai trò khác: các thiết bị của nó nhận một loại thuộc vai trò của chính chúng.`],
   [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `Với các giá trị này, mặt phẳng „${m[1]}” gặp „${m[2]}” (cả hai tại ${m[3]} m).`],
   [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `Với các giá trị này, mặt phẳng „${m[1]}” cắt „${m[2]}”: „${m[3]}” tại ${m[4]} m, „${m[5]}” tại ${m[6]} m.`],
+  [new RegExp("^(.+): more$"), (m) => `${m[1]}: thêm`],
+  [new RegExp("^(.+): variants$"), (m) => `${m[1]}: biến thể`],
+  [new RegExp("^(.+): ([\\d.]+) × ([\\d.]+) m a tile, (\\d+) KB in the project \\(ambientCG (.+), CC0\\)$"), (m) => `${m[1]}: ${m[2]} × ${m[3]} m mỗi ô, ${m[4]} KB trong dự án (ambientCG ${m[5]}, CC0)`],
 ];

@@ -21722,6 +21722,23 @@ export const HE: Record<string, string> = {
   "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "דלת או חלון נמצאים בקיר: מיקום במארח יגיע בשלב מאוחר יותר. בינתיים הם ממוקמים באופן חופשי.",
   "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "תלוי על קיר או על תקרה? מיקום על מארח יגיע בשלב מאוחר יותר. בינתיים הוא ממוקם באופן חופשי.",
   "{type} is not a predefined type of this class: taken away.": "{type} אינו סוג מוגדר מראש של מחלקה זו: הוסר.",
+  "This plan is the level's default one; its own views are in the project browser.": "תוכנית זו היא ברירת המחדל של הקומה; התצוגות שלה עצמה נמצאות בדפדפן הפרויקט.",
+  "CAD linework with heights (a DXF's 3D lines) shown in 3D; also under Visibility / Graphics, category linework": "קווי CAD עם גבהים (קווי ה־3D של DXF) מוצגים ב־3D; גם תחת נראות / גרפיקה, קווי קטגוריה",
+  "Moves the selection there, with the level (Modify › Move to storey keeps it in place)": "מעביר את הבחירה לשם, יחד עם הקומה (שנה › העבר לקומה משאיר אותה במקומה)",
+  "up · IFC: IfcCurtainWall over IfcMember and IfcPlate": "למעלה · IFC: ‏IfcCurtainWall מעל IfcMember ו־IfcPlate",
+  "IFC: IfcElementAssembly (FORMWORK) over IfcPlate and IfcMember, temporary; a product resource FORMWORK": "IFC: ‏IfcElementAssembly (FORMWORK) מעל IfcPlate ו־IfcMember, זמני; משאב מוצר FORMWORK",
+  "· Every gate of this type follows a change. A material named here that the project has not is made.": "· כל שער מסוג זה עוקב אחר שינוי. חומר ששמו מופיע כאן ואינו קיים בפרויקט נוצר.",
+  "Import terrain & orthophoto from map": "ייבוא שטח ואורתופוטו מהמפה",
+  "Drag the map to pan, scroll to zoom. Elevation tiles (~30 m global resolution) are best for concept, site context and sun studies; refine the parcel with a DXF survey, GeoTIFF DTM or LiDAR point cloud for earthwork precision.": "גררו את המפה להזזה, גלגלו להגדלה. אריחי גובה (~30 מ' רזולוציה עולמית) מתאימים ביותר לקונספט, להקשר האתר ולמחקרי שמש; דייקו את המגרש באמצעות מדידת DXF, DTM מסוג GeoTIFF או ענן נקודות LiDAR לדיוק בעבודות עפר.",
+  "Switch between Satellite and OpenStreetMap": "מעבר בין לוויין ל־OpenStreetMap",
+  "Section head (bubble and arrow) · section": "ראש חתך (בועה וחץ) · חתך",
+  "· this plan": "· תוכנית זו",
+  "A copy in the project, to change": "עותק בפרויקט, לשינוי",
+  "The core carries the axis": "הליבה נושאת את הציר",
+  "New column type": "סוג עמוד חדש",
+  "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "גרסה נשמרת בקובץ הפרויקט; שמירה, שינוי שם או מחיקה של גרסה כותבות את הקובץ, כמו שמירה. שחזור משנה את הפרויקט בצעד ביטול אחד.",
+  "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "גימורים הם השכבות שקטגוריית החומר שלהן היא גימור (ניהול ← חומרים); ללא קטגוריה, טיח, ציפוי, צבע, אריחים, לוחות וחיפויי רצפה נחשבים גימורים.",
+  "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "שכבות 1 עד n מפאת R (מימין לכיוון הציור) אל פאת L. קיר שצויר נגד כיוון השעון: R הוא החוץ, L הפנים. הליבה נושאת את ציר הקיר.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
@@ -22555,4 +22572,7 @@ export const HE_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `„${m[1]}” הוא סוג של תפקיד אחר: ההתקנים שלו מקבלים סוג מתפקידם.`],
   [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `עם ערכים אלה המישור „${m[1]}” פוגש את „${m[2]}” (שניהם ב-${m[3]} מ').`],
   [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `עם ערכים אלה המישור „${m[1]}” חוצה את „${m[2]}”: „${m[3]}” ב-${m[4]} מ', „${m[5]}” ב-${m[6]} מ'.`],
+  [new RegExp("^(.+): more$"), (m) => `${m[1]}: עוד`],
+  [new RegExp("^(.+): variants$"), (m) => `${m[1]}: וריאנטים`],
+  [new RegExp("^(.+): ([\\d.]+) × ([\\d.]+) m a tile, (\\d+) KB in the project \\(ambientCG (.+), CC0\\)$"), (m) => `${m[1]}: ${m[2]} × ${m[3]} מ' לאריח, ${m[4]} KB בפרויקט (ambientCG ${m[5]}, CC0)`],
 ];

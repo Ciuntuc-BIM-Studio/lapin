@@ -21600,6 +21600,23 @@ export const RU: Record<string, string> = {
   "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "Дверь или окно стоит в стене: размещение в основе появится на одном из следующих этапов. Пока оно размещается свободно.",
   "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Висит на стене или потолке? Размещение на основе появится на одном из следующих этапов. Пока оно размещается свободно.",
   "{type} is not a predefined type of this class: taken away.": "{type} не является предопределённым типом этого класса: убран.",
+  "This plan is the level's default one; its own views are in the project browser.": "Этот план — план этажа по умолчанию; его собственные виды находятся в обозревателе проекта.",
+  "CAD linework with heights (a DXF's 3D lines) shown in 3D; also under Visibility / Graphics, category linework": "Линии CAD с высотами (3D-линии из DXF) показаны в 3D; также в «Видимость / Графика», линии категорий",
+  "Moves the selection there, with the level (Modify › Move to storey keeps it in place)": "Перемещает выбранное туда вместе с этажом (Изменить › Переместить на этаж оставляет его на месте)",
+  "up · IFC: IfcCurtainWall over IfcMember and IfcPlate": "вверх · IFC: IfcCurtainWall над IfcMember и IfcPlate",
+  "IFC: IfcElementAssembly (FORMWORK) over IfcPlate and IfcMember, temporary; a product resource FORMWORK": "IFC: IfcElementAssembly (FORMWORK) над IfcPlate и IfcMember, временный; ресурс изделия FORMWORK",
+  "· Every gate of this type follows a change. A material named here that the project has not is made.": "· Каждые ворота этого типа следуют за изменением. Указанный здесь материал, которого нет в проекте, создаётся.",
+  "Import terrain & orthophoto from map": "Импорт рельефа и ортофото с карты",
+  "Drag the map to pan, scroll to zoom. Elevation tiles (~30 m global resolution) are best for concept, site context and sun studies; refine the parcel with a DXF survey, GeoTIFF DTM or LiDAR point cloud for earthwork precision.": "Перетаскивайте карту для сдвига, прокручивайте для масштабирования. Тайлы высот (~30 м, глобальное разрешение) лучше всего подходят для концепции, окружения участка и изучения инсоляции; уточните участок по съёмке DXF, ЦМР GeoTIFF или облаку точек LiDAR для точности земляных работ.",
+  "Switch between Satellite and OpenStreetMap": "Переключение между спутником и OpenStreetMap",
+  "Section head (bubble and arrow) · section": "Головка разреза (выноска и стрелка) · разрез",
+  "· this plan": "· этот план",
+  "A copy in the project, to change": "Копия в проекте, для изменения",
+  "The core carries the axis": "Ядро несёт ось",
+  "New column type": "Новый тип колонны",
+  "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "Версия хранится в файле проекта; сохранение, переименование или удаление версии записывает файл, как и Сохранить. Восстановление изменяет проект одним шагом отмены.",
+  "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Отделка — это слои, у материала которых категория «Отделка» (Управление → Материалы); без категории отделкой считаются штукатурка, обмазка, краска, плитка, плиты и напольные покрытия.",
+  "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Слои с 1 по n от грани R (справа от направления рисования) до грани L. Стена, нарисованная против часовой стрелки: R — снаружи, L — внутри. Ядро несёт ось стены.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -22440,4 +22457,7 @@ export const RU_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `«${m[1]}» — тип другой роли: его устройства получают тип своей роли.`],
   [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `С этими значениями плоскость «${m[1]}» встречает «${m[2]}» (обе на ${m[3]} м).`],
   [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `С этими значениями плоскость «${m[1]}» пересекает «${m[2]}»: «${m[3]}» на ${m[4]} м, «${m[5]}» на ${m[6]} м.`],
+  [new RegExp("^(.+): more$"), (m) => `${m[1]}: ещё`],
+  [new RegExp("^(.+): variants$"), (m) => `${m[1]}: варианты`],
+  [new RegExp("^(.+): ([\\d.]+) × ([\\d.]+) m a tile, (\\d+) KB in the project \\(ambientCG (.+), CC0\\)$"), (m) => `${m[1]}: ${m[2]} × ${m[3]} м на плитку, ${m[4]} КБ в проекте (ambientCG ${m[5]}, CC0)`],
 ];

@@ -21622,6 +21622,23 @@ export const SV: Record<string, string> = {
   "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "En dörr eller ett fönster sitter i en vägg: placering i en värd kommer i ett senare steg. Tills vidare placeras den fritt.",
   "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Hängd på en vägg eller ett tak? Placering på en värd kommer i ett senare steg. Tills vidare placeras den fritt.",
   "{type} is not a predefined type of this class: taken away.": "{type} är inte en fördefinierad typ för den här klassen: borttagen.",
+  "This plan is the level's default one; its own views are in the project browser.": "Den här planen är våningens standardplan; dess egna vyer finns i projektbläddraren.",
+  "CAD linework with heights (a DXF's 3D lines) shown in 3D; also under Visibility / Graphics, category linework": "CAD-linjer med höjder (en DXF:s 3D-linjer) visas i 3D; även under Synlighet / Grafik, kategorilinjer",
+  "Moves the selection there, with the level (Modify › Move to storey keeps it in place)": "Flyttar markeringen dit, med våningen (Ändra › Flytta till våning låter den ligga kvar)",
+  "up · IFC: IfcCurtainWall over IfcMember and IfcPlate": "upp · IFC: IfcCurtainWall över IfcMember och IfcPlate",
+  "IFC: IfcElementAssembly (FORMWORK) over IfcPlate and IfcMember, temporary; a product resource FORMWORK": "IFC: IfcElementAssembly (FORMWORK) över IfcPlate och IfcMember, tillfällig; en produktresurs FORMWORK",
+  "· Every gate of this type follows a change. A material named here that the project has not is made.": "· Varje grind av den här typen följer en ändring. Ett material som nämns här men saknas i projektet skapas.",
+  "Import terrain & orthophoto from map": "Importera terräng och ortofoto från karta",
+  "Drag the map to pan, scroll to zoom. Elevation tiles (~30 m global resolution) are best for concept, site context and sun studies; refine the parcel with a DXF survey, GeoTIFF DTM or LiDAR point cloud for earthwork precision.": "Dra i kartan för att panorera, scrolla för att zooma. Höjdplattor (~30 m global upplösning) passar bäst för koncept, tomtens omgivning och solstudier; förfina tomten med en DXF-mätning, GeoTIFF-DTM eller LiDAR-punktmoln för markarbetsnoggrannhet.",
+  "Switch between Satellite and OpenStreetMap": "Växla mellan satellit och OpenStreetMap",
+  "Section head (bubble and arrow) · section": "Sektionshuvud (bubbla och pil) · sektion",
+  "· this plan": "· den här planen",
+  "A copy in the project, to change": "En kopia i projektet, att ändra",
+  "The core carries the axis": "Kärnan bär axeln",
+  "New column type": "Ny pelartyp",
+  "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "En version finns i projektets fil; att spara, byta namn på eller ta bort en skriver filen, precis som Spara. Återställning ändrar projektet i ett ångra-steg.",
+  "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Ytskikt är de lager vars materialkategori är Ytskikt (Hantera → Material); utan kategori räknas puts, rappning, färg, kakel, skivor och golvbeläggningar som ytskikt.",
+  "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Lager 1 till n från R-sidan (till höger om ritriktningen) till L-sidan. Vägg ritad moturs: R är utsidan, L insidan. Kärnan bär väggens axel.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -22457,4 +22474,7 @@ export const SV_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `”${m[1]}” är en typ med en annan roll: dess enheter får en typ med sin egen roll.`],
   [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `Med de här värdena möter planet „${m[1]}” „${m[2]}” (båda vid ${m[3]} m).`],
   [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `Med de här värdena skär planet „${m[1]}” „${m[2]}”: „${m[3]}” vid ${m[4]} m, „${m[5]}” vid ${m[6]} m.`],
+  [new RegExp("^(.+): more$"), (m) => `${m[1]}: mer`],
+  [new RegExp("^(.+): variants$"), (m) => `${m[1]}: varianter`],
+  [new RegExp("^(.+): ([\\d.]+) × ([\\d.]+) m a tile, (\\d+) KB in the project \\(ambientCG (.+), CC0\\)$"), (m) => `${m[1]}: ${m[2]} × ${m[3]} m per platta, ${m[4]} KB i projektet (ambientCG ${m[5]}, CC0)`],
 ];

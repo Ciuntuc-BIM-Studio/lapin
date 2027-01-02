@@ -15445,6 +15445,23 @@ export const PL: Record<string, string> = {
   "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "Drzwi lub okno osadza się w ścianie: umieszczanie w gospodarzu przyjdzie w późniejszym etapie. Na razie umieszcza się je swobodnie.",
   "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Wisi na ścianie lub suficie? Umieszczanie na gospodarzu przyjdzie w późniejszym etapie. Na razie umieszcza się je swobodnie.",
   "{type} is not a predefined type of this class: taken away.": "{type} nie jest typem predefiniowanym tej klasy: usunięto.",
+  "This plan is the level's default one; its own views are in the project browser.": "Ten plan jest planem domyślnym kondygnacji; jego własne widoki są w przeglądarce projektu.",
+  "CAD linework with heights (a DXF's 3D lines) shown in 3D; also under Visibility / Graphics, category linework": "Linie CAD z wysokościami (linie 3D z DXF) pokazane w 3D; także w Widoczność / Grafika, linie kategorii",
+  "Moves the selection there, with the level (Modify › Move to storey keeps it in place)": "Przenosi zaznaczenie tam, razem z kondygnacją (Modyfikuj › Przenieś na kondygnację zostawia je na miejscu)",
+  "up · IFC: IfcCurtainWall over IfcMember and IfcPlate": "w górę · IFC: IfcCurtainWall nad IfcMember i IfcPlate",
+  "IFC: IfcElementAssembly (FORMWORK) over IfcPlate and IfcMember, temporary; a product resource FORMWORK": "IFC: IfcElementAssembly (FORMWORK) nad IfcPlate i IfcMember, tymczasowy; zasób produktu FORMWORK",
+  "· Every gate of this type follows a change. A material named here that the project has not is made.": "· Każda brama tego typu podąża za zmianą. Wymieniony tu materiał, którego nie ma w projekcie, zostaje utworzony.",
+  "Import terrain & orthophoto from map": "Importuj teren i ortofotomapę z mapy",
+  "Drag the map to pan, scroll to zoom. Elevation tiles (~30 m global resolution) are best for concept, site context and sun studies; refine the parcel with a DXF survey, GeoTIFF DTM or LiDAR point cloud for earthwork precision.": "Przeciągnij mapę, aby ją przesunąć, przewiń, aby powiększyć. Kafelki wysokościowe (~30 m rozdzielczości globalnej) najlepiej nadają się do koncepcji, kontekstu działki i analiz nasłonecznienia; doprecyzuj działkę pomiarem DXF, NMT GeoTIFF lub chmurą punktów LiDAR, aby uzyskać dokładność robót ziemnych.",
+  "Switch between Satellite and OpenStreetMap": "Przełącz między satelitą a OpenStreetMap",
+  "Section head (bubble and arrow) · section": "Głowica przekroju (bąbel i strzałka) · przekrój",
+  "· this plan": "· ten plan",
+  "A copy in the project, to change": "Kopia w projekcie, do zmiany",
+  "The core carries the axis": "Rdzeń niesie oś",
+  "New column type": "Nowy typ słupa",
+  "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "Wersja jest przechowywana w pliku projektu; zapisanie, zmiana nazwy lub usunięcie wersji zapisuje plik, tak jak Zapisz. Przywrócenie zmienia projekt jednym krokiem cofania.",
+  "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Wykończenia to warstwy, których materiał ma kategorię Wykończenie (Zarządzaj → Materiały); bez kategorii za wykończenia uznaje się tynk, wyprawę, farbę, płytki, płyty i posadzki.",
+  "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Warstwy od 1 do n od strony R (na prawo od kierunku rysowania) do strony L. Ściana narysowana przeciwnie do ruchu wskazówek zegara: R to zewnątrz, L to wnętrze. Rdzeń niesie oś ściany.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -16288,4 +16305,7 @@ export const PL_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `„${m[1]}” jest typem innej roli: jego urządzenia przejmują typ własnej roli.`],
   [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `Przy tych wartościach płaszczyzna „${m[1]}” spotyka „${m[2]}” (obie na ${m[3]} m).`],
   [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `Przy tych wartościach płaszczyzna „${m[1]}” przecina „${m[2]}”: „${m[3]}” na ${m[4]} m, „${m[5]}” na ${m[6]} m.`],
+  [new RegExp("^(.+): more$"), (m) => `${m[1]}: więcej`],
+  [new RegExp("^(.+): variants$"), (m) => `${m[1]}: warianty`],
+  [new RegExp("^(.+): ([\\d.]+) × ([\\d.]+) m a tile, (\\d+) KB in the project \\(ambientCG (.+), CC0\\)$"), (m) => `${m[1]}: ${m[2]} × ${m[3]} m na kafelek, ${m[4]} KB w projekcie (ambientCG ${m[5]}, CC0)`],
 ];

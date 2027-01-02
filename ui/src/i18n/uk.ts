@@ -21600,6 +21600,23 @@ export const UK: Record<string, string> = {
   "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "Двері чи вікно стоять у стіні: розміщення в основі з’явиться на одному з наступних етапів. Поки що воно розміщується вільно.",
   "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Висить на стіні чи стелі? Розміщення на основі з’явиться на одному з наступних етапів. Поки що воно розміщується вільно.",
   "{type} is not a predefined type of this class: taken away.": "{type} не є попередньо визначеним типом цього класу: прибрано.",
+  "This plan is the level's default one; its own views are in the project browser.": "Цей план — типовий для поверху; його власні види містяться в оглядачі проєкту.",
+  "CAD linework with heights (a DXF's 3D lines) shown in 3D; also under Visibility / Graphics, category linework": "Лінії CAD з висотами (3D-лінії з DXF) показано в 3D; також у «Видимість / Графіка», лінії категорій",
+  "Moves the selection there, with the level (Modify › Move to storey keeps it in place)": "Переміщує вибране туди разом із поверхом (Змінити › Перемістити на поверх залишає його на місці)",
+  "up · IFC: IfcCurtainWall over IfcMember and IfcPlate": "вгору · IFC: IfcCurtainWall над IfcMember та IfcPlate",
+  "IFC: IfcElementAssembly (FORMWORK) over IfcPlate and IfcMember, temporary; a product resource FORMWORK": "IFC: IfcElementAssembly (FORMWORK) над IfcPlate та IfcMember, тимчасовий; ресурс виробу FORMWORK",
+  "· Every gate of this type follows a change. A material named here that the project has not is made.": "· Кожна брама цього типу слідує за зміною. Указаний тут матеріал, якого немає в проєкті, створюється.",
+  "Import terrain & orthophoto from map": "Імпорт рельєфу й ортофото з карти",
+  "Drag the map to pan, scroll to zoom. Elevation tiles (~30 m global resolution) are best for concept, site context and sun studies; refine the parcel with a DXF survey, GeoTIFF DTM or LiDAR point cloud for earthwork precision.": "Перетягуйте карту для зсуву, прокручуйте для масштабування. Тайли висот (~30 м, глобальна роздільність) найкраще підходять для концепції, оточення ділянки та досліджень інсоляції; уточніть ділянку за зйомкою DXF, ЦМР GeoTIFF або хмарою точок LiDAR для точності земляних робіт.",
+  "Switch between Satellite and OpenStreetMap": "Перемикання між супутником і OpenStreetMap",
+  "Section head (bubble and arrow) · section": "Головка розрізу (виноска й стрілка) · розріз",
+  "· this plan": "· цей план",
+  "A copy in the project, to change": "Копія в проєкті, для зміни",
+  "The core carries the axis": "Ядро несе вісь",
+  "New column type": "Новий тип колони",
+  "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "Версія зберігається у файлі проєкту; збереження, перейменування чи видалення версії записує файл, як і Зберегти. Відновлення змінює проєкт одним кроком скасування.",
+  "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Оздоблення — це шари, матеріал яких має категорію «Оздоблення» (Керування → Матеріали); без категорії оздобленням вважаються штукатурка, обмазка, фарба, плитка, плити та підлогові покриття.",
+  "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Шари від 1 до n від грані R (праворуч від напрямку креслення) до грані L. Стіна, накреслена проти годинникової стрілки: R — ззовні, L — всередині. Ядро несе вісь стіни.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {
@@ -22442,4 +22459,7 @@ export const UK_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `«${m[1]}» — тип іншої ролі: його пристрої отримують тип своєї ролі.`],
   [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `З цими значеннями площина «${m[1]}» зустрічає «${m[2]}» (обидві на ${m[3]} м).`],
   [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `З цими значеннями площина «${m[1]}» перетинає «${m[2]}»: «${m[3]}» на ${m[4]} м, «${m[5]}» на ${m[6]} м.`],
+  [new RegExp("^(.+): more$"), (m) => `${m[1]}: ще`],
+  [new RegExp("^(.+): variants$"), (m) => `${m[1]}: варіанти`],
+  [new RegExp("^(.+): ([\\d.]+) × ([\\d.]+) m a tile, (\\d+) KB in the project \\(ambientCG (.+), CC0\\)$"), (m) => `${m[1]}: ${m[2]} × ${m[3]} м на плитку, ${m[4]} КБ у проєкті (ambientCG ${m[5]}, CC0)`],
 ];

@@ -15499,6 +15499,23 @@ export const LO: Record<string, string> = {
   "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "ປະຕູ ຫຼື ປ່ອງຢ້ຽມຢູ່ໃນກຳແພງ: ການວາງໃນໂຮສຈະມາໃນຂັ້ນຕໍ່ໄປ. ດຽວນີ້ມັນຖືກວາງແບບອິດສະຫຼະ.",
   "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "ແຂວນໃສ່ກຳແພງ ຫຼື ເພດານບໍ? ການວາງເທິງໂຮສຈະມາໃນຂັ້ນຕໍ່ໄປ. ດຽວນີ້ມັນຖືກວາງແບບອິດສະຫຼະ.",
   "{type} is not a predefined type of this class: taken away.": "{type} ບໍ່ແມ່ນປະເພດທີ່ກຳນົດໄວ້ຂອງຄລາສນີ້: ເອົາອອກແລ້ວ.",
+  "This plan is the level's default one; its own views are in the project browser.": "ແປນນີ້ແມ່ນແປນເລີ່ມຕົ້ນຂອງຊັ້ນ; ມຸມມອງຂອງມັນເອງຢູ່ໃນແຜງຈັດການໂຄງການ.",
+  "CAD linework with heights (a DXF's 3D lines) shown in 3D; also under Visibility / Graphics, category linework": "ເສັ້ນ CAD ທີ່ມີຄວາມສູງ (ເສັ້ນ 3D ຂອງ DXF) ສະແດງໃນ 3D; ຍັງມີໃນ ການມອງເຫັນ / ກຣາບຟິກ, ເສັ້ນຕາມໝວດ",
+  "Moves the selection there, with the level (Modify › Move to storey keeps it in place)": "ຍ້າຍການເລືອກໄປບ່ອນນັ້ນພ້ອມກັບຊັ້ນ (ດັດແກ້ › ຍ້າຍໄປຊັ້ນ ຈະປະໄວ້ບ່ອນເດີມ)",
+  "up · IFC: IfcCurtainWall over IfcMember and IfcPlate": "ຂຶ້ນ · IFC: IfcCurtainWall ເທິງ IfcMember ແລະ IfcPlate",
+  "IFC: IfcElementAssembly (FORMWORK) over IfcPlate and IfcMember, temporary; a product resource FORMWORK": "IFC: IfcElementAssembly (FORMWORK) ເທິງ IfcPlate ແລະ IfcMember, ຊົ່ວຄາວ; ຊັບພະຍາກອນຜະລິດຕະພັນ FORMWORK",
+  "· Every gate of this type follows a change. A material named here that the project has not is made.": "· ປະຕູຮົ້ວທຸກບານຂອງປະເພດນີ້ຕາມການປ່ຽນແປງ. ວັດສະດຸທີ່ລະບຸຊື່ບ່ອນນີ້ ແຕ່ໂຄງການບໍ່ມີ ຈະຖືກສ້າງຂຶ້ນ.",
+  "Import terrain & orthophoto from map": "ນຳເຂົ້າພູມສັນຖານ ແລະ ຮູບຖ່າຍທາງອາກາດຈາກແຜນທີ່",
+  "Drag the map to pan, scroll to zoom. Elevation tiles (~30 m global resolution) are best for concept, site context and sun studies; refine the parcel with a DXF survey, GeoTIFF DTM or LiDAR point cloud for earthwork precision.": "ລາກແຜນທີ່ເພື່ອເລື່ອນ, ເລື່ອນລໍ້ເພື່ອຊູມ. ແຜ່ນລະດັບຄວາມສູງ (ຄວາມລະອຽດທົ່ວໂລກ ~30 ມ) ເໝາະທີ່ສຸດກັບແນວຄິດ, ບໍລິບົດຂອງທີ່ດິນ ແລະ ການສຶກສາແສງແດດ; ປັບປຸງຕອນດິນດ້ວຍການສຳຫຼວດ DXF, GeoTIFF DTM ຫຼື ຈຸດຄລາວ LiDAR ເພື່ອຄວາມແມ່ນຢຳໃນງານດິນ.",
+  "Switch between Satellite and OpenStreetMap": "ສະຫຼັບລະຫວ່າງດາວທຽມ ແລະ OpenStreetMap",
+  "Section head (bubble and arrow) · section": "ຫົວຂອງໜ້າຕັດ (ຟອງ ແລະ ລູກສອນ) · ໜ້າຕັດ",
+  "· this plan": "· ແປນນີ້",
+  "A copy in the project, to change": "ສຳເນົາໃນໂຄງການ, ເພື່ອແກ້ໄຂ",
+  "The core carries the axis": "ແກນກາງຮັບເອົາເສັ້ນແກນ",
+  "New column type": "ປະເພດເສົາໃໝ່",
+  "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "ເວີຊັນຢູ່ໃນໄຟລ໌ຂອງໂຄງການ; ການບັນທຶກ, ປ່ຽນຊື່ ຫຼື ລຶບເວີຊັນຈະຂຽນໄຟລ໌ ຄືກັບ ບັນທຶກ. ການກູ້ຄືນປ່ຽນໂຄງການໃນຂັ້ນຕອນຍົກເລີກດຽວ.",
+  "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "ງານຜິວແມ່ນຊັ້ນທີ່ໝວດຂອງວັດສະດຸແມ່ນ ງານຜິວ (ຈັດການ → ວັດສະດຸ); ຖ້າບໍ່ມີໝວດ, ປູນສາ, ປູນຉາບ, ສີ, ກະເບື້ອງ, ແຜ່ນ ແລະ ວັດສະດຸປູພື້ນ ຖືວ່າເປັນງານຜິວ.",
+  "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "ຊັ້ນ 1 ຫາ n ຈາກດ້ານ R (ເບື້ອງຂວາຂອງທິດທາງທີ່ແຕ້ມ) ໄປດ້ານ L. ຝາທີ່ແຕ້ມທວນເຂັມໂມງ: R ແມ່ນດ້ານນອກ, L ແມ່ນດ້ານໃນ. ແກນກາງຮັບເອົາເສັ້ນແກນຂອງຝາ.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -16335,4 +16352,7 @@ export const LO_PATTERNS: Language['patterns'] = [
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `„${m[1]}” ເປັນປະເພດຂອງໜ້າທີ່ອື່ນ: ອຸປະກອນຂອງມັນຈະໃຊ້ປະເພດຂອງໜ້າທີ່ຂອງຕົນເອງ.`],
   [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `ດ້ວຍຄ່າເຫຼົ່ານີ້ ຣະນາບ „${m[1]}” ພົບກັບ „${m[2]}” (ທັງສອງທີ່ ${m[3]} m).`],
   [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `ດ້ວຍຄ່າເຫຼົ່ານີ້ ຣະນາບ „${m[1]}” ຕັດ „${m[2]}”: „${m[3]}” ທີ່ ${m[4]} m, „${m[5]}” ທີ່ ${m[6]} m.`],
+  [new RegExp("^(.+): more$"), (m) => `${m[1]}: ເພີ່ມເຕີມ`],
+  [new RegExp("^(.+): variants$"), (m) => `${m[1]}: ຕົວແປ`],
+  [new RegExp("^(.+): ([\\d.]+) × ([\\d.]+) m a tile, (\\d+) KB in the project \\(ambientCG (.+), CC0\\)$"), (m) => `${m[1]}: ${m[2]} × ${m[3]} ມ ຕໍ່ແຜ່ນ, ${m[4]} KB ໃນໂຄງການ (ambientCG ${m[5]}, CC0)`],
 ];

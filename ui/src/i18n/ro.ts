@@ -15399,6 +15399,23 @@ export const RO: Record<string, string> = {
   "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "O ușă sau o fereastră stă într-un perete: plasarea într-o gazdă vine într-o etapă ulterioară. Deocamdată se plasează liber.",
   "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Atârnă de un perete sau de un tavan? Plasarea pe o gazdă vine într-o etapă ulterioară. Deocamdată se plasează liber.",
   "{type} is not a predefined type of this class: taken away.": "{type} nu este un tip predefinit al acestei clase: a fost scos.",
+  "This plan is the level's default one; its own views are in the project browser.": "Acest plan este cel implicit al nivelului; vederile lui proprii sunt în browserul proiectului.",
+  "CAD linework with heights (a DXF's 3D lines) shown in 3D; also under Visibility / Graphics, category linework": "Linii CAD cu înălțimi (liniile 3D ale unui DXF) afișate în 3D; și în Vizibilitate / Grafică, linii de categorie",
+  "Moves the selection there, with the level (Modify › Move to storey keeps it in place)": "Mută selecția acolo, cu nivelul (Modifică › Mută pe nivel o lasă pe loc)",
+  "up · IFC: IfcCurtainWall over IfcMember and IfcPlate": "sus · IFC: IfcCurtainWall peste IfcMember și IfcPlate",
+  "IFC: IfcElementAssembly (FORMWORK) over IfcPlate and IfcMember, temporary; a product resource FORMWORK": "IFC: IfcElementAssembly (FORMWORK) peste IfcPlate și IfcMember, temporar; o resursă de produs FORMWORK",
+  "· Every gate of this type follows a change. A material named here that the project has not is made.": "· Fiecare poartă de acest tip urmează o modificare. Un material numit aici pe care proiectul nu îl are este creat.",
+  "Import terrain & orthophoto from map": "Importă teren și ortofotoplan de pe hartă",
+  "Drag the map to pan, scroll to zoom. Elevation tiles (~30 m global resolution) are best for concept, site context and sun studies; refine the parcel with a DXF survey, GeoTIFF DTM or LiDAR point cloud for earthwork precision.": "Trage harta ca să o deplasezi, derulează ca să faci zoom. Dalele de altitudine (~30 m rezoluție globală) sunt cele mai potrivite pentru concept, contextul amplasamentului și studii solare; precizează parcela cu un releveu DXF, un MNT GeoTIFF sau un nor de puncte LiDAR pentru precizia terasamentelor.",
+  "Switch between Satellite and OpenStreetMap": "Comută între Satelit și OpenStreetMap",
+  "Section head (bubble and arrow) · section": "Capul secțiunii (bulă și săgeată) · secțiune",
+  "· this plan": "· acest plan",
+  "A copy in the project, to change": "O copie în proiect, de modificat",
+  "The core carries the axis": "Miezul poartă axa",
+  "New column type": "Tip nou de stâlp",
+  "A version lives in the project's file; saving, renaming or deleting one writes the file, as Save does. Restoring changes the project in one undo step.": "O versiune trăiește în fișierul proiectului; salvarea, redenumirea sau ștergerea uneia scrie fișierul, ca Salvează. Restaurarea schimbă proiectul într-un singur pas de anulare.",
+  "Finishes are the layers whose material's category is Finish (Manage → Materials); without a category, plaster, render, paint, tiles, boards and floor coverings count as finishes.": "Finisajele sunt straturile al căror material are categoria Finisaj (Gestionare → Materiale); fără categorie, tencuiala, șpaclul, vopseaua, plăcile ceramice, panourile și îmbrăcămințile de pardoseală se numără printre finisaje.",
+  "Layers 1 to n from the R face (right of the drawn direction) to the L face. Wall drawn anticlockwise: R is the exterior, L the interior. The core carries the wall's axis.": "Straturile 1 la n de la fața R (în dreapta sensului de desenare) la fața L. Perete desenat în sens trigonometric: R este exteriorul, L interiorul. Miezul poartă axa peretelui.",
 };
 
 /** Phrases with a number or a name in them. */
@@ -16235,4 +16252,7 @@ export const RO_PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
   [/^„(.+)” is a type of another role: its devices take a type of their own role\.$/, (m) => `„${m[1]}” este un tip cu alt rol: aparatele lui primesc un tip cu rolul lor.`],
   [/^With these values the plane „([^”]+)” meets „([^”]+)” \(both at (\S+) m\)\.$/, (m) => `Cu aceste valori planul „${m[1]}” întâlnește „${m[2]}” (ambele la ${m[3]} m).`],
   [/^With these values the plane „([^”]+)” crosses „([^”]+)”: „([^”]+)” at (\S+) m, „([^”]+)” at (\S+) m\.$/, (m) => `Cu aceste valori planul „${m[1]}” intersectează „${m[2]}”: „${m[3]}” la ${m[4]} m, „${m[5]}” la ${m[6]} m.`],
+  [new RegExp("^(.+): more$"), (m) => `${m[1]}: mai multe`],
+  [new RegExp("^(.+): variants$"), (m) => `${m[1]}: variante`],
+  [new RegExp("^(.+): ([\\d.]+) × ([\\d.]+) m a tile, (\\d+) KB in the project \\(ambientCG (.+), CC0\\)$"), (m) => `${m[1]}: ${m[2]} × ${m[3]} m o dală, ${m[4]} KB în proiect (ambientCG ${m[5]}, CC0)`],
 ];
