@@ -156,6 +156,7 @@ public static class PartEditor
             Rename(ctx, type, had, name);
         }
         PartSketches.Commit(ctx, type, def);
+        if (((string?)a["newName"])?.Trim() is { Length: > 0 } renamed && renamed != had) PartLoad.Note(ctx, type, PartLoad.Size, had, renamed);
         return null;
     }
 
@@ -171,9 +172,11 @@ public static class PartEditor
             attrs.Remove("size");
             ctx.Replace(e.With(attrs: attrs));
         }
+        var gone = (string)size["name"]!;
         Sizes(def).Remove(size);
         if (Sizes(def).Count == 0) def.Remove("sizes");
         PartSketches.Commit(ctx, type, def);
+        PartLoad.Note(ctx, type, PartLoad.Size, gone, null);
         return null;
     }
 

@@ -150,12 +150,28 @@ Restul modelului se estompează și nu poate fi selectat, dar te poți prinde de
 Bara de deasupra vederii spune dacă piesa are **Modificări neîncărcate în proiect**. Butoanele ei:
 
 - **Încarcă în proiect** pune piesa în proiect: fiecare obiect plasat al ei urmează și își păstrează id-ul, într-un singur pas de anulare al proiectului. Fereastra rămâne deschisă pentru alte modificări.
+- **Încarcă și închide** face același lucru, apoi închide fereastra.
 - **Salvează în bibliotecă** păstrează piesa pe acest calculator ca fișier `.lapinpart`, pe care **Biblioteca** îl oferă în fiecare proiect. Nu schimbă proiectul.
-- **Închide** închide fereastra. Dacă piesa are modificări nici încărcate, nici salvate, întreabă înainte.
+- **Închide** închide fereastra. Dacă piesa are modificări nici încărcate, nici salvate, întreabă înainte: **Încarcă în proiect**, **Salvează în bibliotecă**, **Renunță la el** (modificările se pierd) sau **Renunță**.
 
 ![Înapoi în proiect după Încarcă în proiect: ambele birouri au noua înălțime](shots/parts-window-loaded.webp)
 
-Dacă piesa a fost schimbată între timp în proiect (editată pe loc sau încărcată din altă fereastră), **Încarcă în proiect** întreabă ce să facă: **Suprascrie** piesa din proiect cu aceasta, **Încarcă ca piesă nouă** (piesa din proiect rămâne cum e, iar aceasta intră lângă ea sub un nume liber) sau **Renunță**. Dacă piesa a fost ștearsă din proiect, oferă s-o încarce ca piesă nouă.
+#### Ce face Încarcă în proiect cu obiectele plasate
+
+Piesa e găsită în proiect după identitatea ei, nu după nume: o piesă redenumită în fereastră își actualizează tot obiectele plasate. Fiecare obiect plasat își păstrează valorile proprii și mărimea și urmează ce ai făcut în fereastră:
+
+- un parametru **redenumit** duce valoarea proprie a fiecărui obiect la noul nume (*Redenumit: Depth → D, 14 valori urmate*);
+- un parametru **șters** elimină valorile proprii ale obiectelor pentru el, la fel unul făcut formulă sau parametru de tip;
+- o mărime **redenumită** e urmată de obiectele care o numesc; o mărime **ștearsă** le lasă să revină la valorile implicite ale piesei (valorile lor proprii rămân);
+- o valoare în afara noului minim sau maxim al unui parametru e păstrată, nu limitată, și e listată; un obiect care nu s-ar construi cu valorile lui e listat cu motivul.
+
+Materialele, tipurile de pereți și seturile de straturi pe care le numește piesa (tipurile membrilor ei, materialele corpurilor) se întorc în proiect fără copii: se folosesc cele ale proiectului când sunt la fel. Unul pe care proiectul îl are cu același nume, dar făcut altfel, e listat și alegi: **Păstrează-l pe al proiectului** (implicit) sau **Adu-le pe cele ale piesei ca o copie** (intră ca *Oak (2)*, iar piesa îl folosește pe acela).
+
+Când s-ar pierde ceva sau o resursă cere o alegere, **Încarcă în proiect** arată întâi ce va face: câte obiecte plasate se schimbă, valorile urmate și eliminate, mărimile redenumite sau șterse și obiectele care nu s-ar construi. **Încarcă în proiect** merge mai departe, **Renunță** nu schimbă nimic. Fără pierderi, încarcă imediat. După aceea, fereastra proiectului spune ce s-a încărcat.
+
+![Raportul Încarcă în proiect: un parametru redenumit, unul șters și o mărime ștearsă, înainte de încărcare](shots/parts-window-report.webp)
+
+Dacă piesa a fost schimbată între timp în proiect (editată pe loc sau încărcată din altă fereastră), **Încarcă în proiect** întreabă ce să facă: **Suprascrie** piesa din proiect cu aceasta, **Încarcă ca piesă nouă** (piesa din proiect rămâne cum e, iar aceasta intră lângă ea sub un nume liber) sau **Renunță**; același raport arată ce ar face suprascrierea. Dacă piesa a fost ștearsă din proiect, oferă s-o încarce ca piesă nouă.
 
 ![Încarcă în proiect, când piesa din proiect a fost schimbată între timp: Suprascrie, Încarcă ca piesă nouă sau Renunță](shots/parts-window-conflict.webp)
 

@@ -244,7 +244,8 @@ public static class SiteCommands
             var t = (string?)a["id"] is { } tid ? Terrain(ctx.Model, tid) : TerrainAt(ctx.Model, a, (p + q) * 0.5);
             var corners = ArcOutline.CornersOf(t, Terrains.BoundaryKey);
             double[]? rises = corners.Count >= 3 ? ArcOutline.RisesOf(t, Terrains.BoundaryKey, Terrains.BoundaryArcs) : null;
-            if (corners.Count < 3) corners = Terrains.BoundaryLoop(Terrains.Of(t));
+            // Its whole outline, under a survey over it too: the halves are to be whole again when the survey goes.
+            if (corners.Count < 3) corners = Terrains.BoundaryLoop(Terrains.Uncut(t));
             if (corners.Count < 3) throw new CommandException("The terrain has no boundary to split.");
             var (left, right) = OutlineCuts.Split(corners, rises, p, q);
             var (lc, lr) = ArcOutline.Check(left.Corners, left.Rises, "A terrain boundary", simple: true);
@@ -284,6 +285,7 @@ public static class SiteCommands
             ctx.Replace(t.With(attrs: keptAttrs));
             var second = PathEdits.AddLike(ctx, t, otherAttrs);
             ctx.Replace(second.With(name: $"{t.Name} 2"));
+            SurveyMerge.FollowSplit(ctx, t.Id, second.Id);
             // What the terrain relates (what voids it) goes to the half it lies in.
             foreach (var rel in ctx.Model.RelationsOf(t.Id).Where(x => x.Relating == t.Id).ToList())
             {
@@ -366,7 +368,7 @@ public static class SiteCommands
             if (list.Any(TerrainOutlines.Holds) && attrs[Terrains.BoundaryKey] != null)
             {
                 attrs[TerrainOutlines.Flag] = true;
-                var grounds = list.Select(tr => Terrains.Of(tr)).ToList();
+                var grounds = list.Select(Terrains.Uncut).ToList();
                 TerrainOutlines.Follow(attrs, [], null, p => grounds.Select(g => g.ElevationAt(p.X, p.Y)).FirstOrDefault(z => z != null), prune: false);
             }
             if (faces is { Count: > 0 }) attrs["faces"] = Terrains.FacesJson(faces.Distinct()); else attrs.Remove("faces");
@@ -394,6 +396,7 @@ public static class SiteCommands
             if (list.Any(tr => tr.Attrs["existingPoints"] is JsonArray { Count: >= 3 })) attrs["existingPoints"] = Terrains.PointsJson(existing);
             else attrs.Remove("existingPoints");
             ctx.Replace(primary.With(attrs: attrs));
+            SurveyMerge.FollowMerge(ctx, list);
             foreach (var tr in list.Skip(1))
             {
                 foreach (var rel in ctx.Model.RelationsOf(tr.Id).Where(x => x.Relating == tr.Id).ToList())
@@ -463,7 +466,8 @@ public static class SiteCommands
             else
             {
                 var datum = t.Num("datum");
-                var tin = Terrains.Of(t).Tin;
+                // Whole under a survey: what the survey covers comes back with it gone.
+                var tin = Terrains.Uncut(t).Tin;
                 attrs["existingPoints"] = Terrains.PointsJson(tin.Points.Select(p => new Vec3(p.X, p.Y, p.Z + datum)));
                 // Its triangles too: the existing ground is this surface exactly, not the points triangulated again.
                 attrs["existingFaces"] = Terrains.FacesJson(tin.Triangles);
@@ -846,7 +850,7 @@ public static class SiteCommands
 
     /// <summary>
     /// The boundary of terrains merged: the union of their drawn boundaries (arcs kept), a terrain with none taking the outline
-    /// its triangles cover; null when that is not one outline with no gap.
+    /// its triangles cover (whole, under a survey over it too); null when that is not one outline with no gap.
     /// </summary>
     internal static OutlineUnion.Loop? MergedBoundary(IReadOnlyList<Entity> terrains)
     {
@@ -855,7 +859,7 @@ public static class SiteCommands
         {
             var corners = ArcOutline.CornersOf(tr, Terrains.BoundaryKey);
             if (corners.Count >= 3) loops.Add(new OutlineUnion.Loop(corners, ArcOutline.RisesOf(tr, Terrains.BoundaryKey, Terrains.BoundaryArcs)));
-            else if (Terrains.BoundaryLoop(Terrains.Of(tr)) is { Count: >= 3 } loop) loops.Add(new OutlineUnion.Loop(loop, null));
+            else if (Terrains.BoundaryLoop(Terrains.Uncut(tr)) is { Count: >= 3 } loop) loops.Add(new OutlineUnion.Loop(loop, null));
         }
         if (OutlineUnion.Of(loops)?.Single is not { } one) return null;
         try

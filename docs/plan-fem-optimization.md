@@ -47,6 +47,12 @@ Pentru fiecare element (sau tip, §5) se caută, în ordinea costului, **prima s
 - **Lemn**: secțiunile uzuale ale pieței (lista proiectului; implicit 20 mm pas la masiv, lamelele de 40 mm la GL) și clasa (C24 → C30, GL24h → GL28h) când e permis.
 - **Plăci**: grosimea în pas de 1 cm, între limita L/d și cea de străpungere; armătura pe straturi recalculată.
 - **Zidărie**: grosimea peretelui din setul de straturi al tipurilor existente, clasa blocului și a mortarului; adesea propunerea e „nu se poate mai subțire” sau „cere stâlpișori / centuri” (spusă ca notă, nu ca redimensionare).
+- **Ce poate schimba o propunere** (răspunsul 9 al utilizatorului, §10): nu doar secțiunea, ci orice parametru de care depind verificările, fiecare ca o pereche `{parametru, de la, la}`, mai multe pe același rând:
+  - **dimensiunile** (profilul, b × h, grosimea plăcii sau a peretelui);
+  - **materialul și clasa lui**: betonul (C20/25 → C30/37), oțelul (S235 → S355), lemnul (C24 → C30, GL24h → GL28h), blocul și mortarul la zidărie, sau alt material când e permis;
+  - **armătura**: diametrul barelor longitudinale, numărul lor, diametrul și pasul etrierilor, plasa plăcii (diametru și pas pe direcții), din setările tipului (`bars`, `stirrups`, modulul `rebar`); o propunere aplicată pune armătura propusă ca armătură a tipului, verificată apoi ca „necesară față de cea pusă”;
+  - **altele** de care depinde o verificare și pe care proiectul le permite (de pildă acoperirea la foc, clasa de serviciu nu: aceea e a mediului, nu a proiectantului).
+  Proiectul spune ce parametri are voie bucla să schimbe, pe material și fel (implicit: dimensiunile, clasa materialului și armătura); costul decide între combinații (o clasă de beton mai mare poate fi mai ieftină decât o secțiune mai mare). Pe rând, fiecare parametru propus se poate schimba de mână, iar rândul se recalculează.
 - **Recalculat, nu estimat**: fiecare candidat final se verifică pe problema structurală cu secțiunea schimbată (rigiditatea, masa și greutatea proprie noi). Căutarea folosește o estimare rapidă (aceleași eforturi, rezistența nouă) doar ca să ordoneze candidații; propunerea afișată are utilizarea din calculul refăcut.
 - **Nimic găsit**: spus cu motivul („cel mai mare IPE din bibliotecă nu trece: 1,12 la flambaj”; „beton: x/d depășit și la 80 cm; mărește lățimea sau schimbă sistemul”).
 
@@ -79,7 +85,7 @@ Secțiunea e a tipului, deci:
 
 | Etapă | Ce |
 |---|---|
-| **O1. Benzile** (construit 02.01.2027) | Clasarea în benzi (utilizare + procentul de armare la beton), setările proiectului, culorile pe benzi, tabelul fără propuneri. Util singur: „ni se afișează în clar”. Construit: `analysis.optimisation`, `Lapin.Analysis/Design/Optimisation.cs`, `analysis.setDesign {optimisation}` și `{ids, optimisationLock}`, secțiunea Optimisation, „Optimisation bands” pe card, banda în Proprietăți. Culorile sunt ale suprapunerilor de ecran (ca „Utilisation” azi), nu încă ale planșelor: programul `optimisation` pentru planșe e în O5. |
+| **O1. Benzile** (construit 02.01.2027) | Clasarea în benzi (utilizare + procentul de armare la beton), setările proiectului, culorile pe benzi, tabelul fără propuneri. Util singur: „ni se afișează în clar”. Construit: `analysis.optimisation`, `Lapin.Analysis/Design/Optimisation.cs`, `analysis.setDesign {optimisation}` și `{ids, optimisationLock}`, secțiunea Optimisation, „Optimisation bands” pe card, banda în Proprietăți. Fiecare rând spune și ce ar schimba o propunere (`drivers`: section, material, reinforcement, reinforcement.stirrups, după §4), iar O2 adaugă `current` și `proposal {changes: [{parameter, from, to}]}` lângă ele. Culorile sunt ale suprapunerilor de ecran (ca „Utilisation” azi), nu încă ale planșelor: programul `optimisation` pentru planșe e în O5. |
 | **O2. Propunerea la oțel și lemn** | Candidații din biblioteci, estimarea rapidă, verificarea pe calculul refăcut, Aplică pe tip, un pas de undo. |
 | **O3. Beton, plăci, zidărie** | Dimensiunile în pasul modulului, limitele, costul beton + armătură + cofraj, grosimile plăcilor, notele la zidărie. |
 | **O4. Bucla automată** | Rundele pe copia de calcul, convergența și ciclurile, progresul și anularea, totalurile înainte/după. |
@@ -110,3 +116,4 @@ Secțiunea e a tipului, deci:
 6. **Doar propune**, cu butonul Aplică după aprobare; fiecare rând se poate **debifa** (nu se aplică), iar pe fiecare rând se poate **schimba valoarea** propusă (alt profil din listă, alte dimensiuni la beton și lemn, altă grosime), utilizarea rândului schimbat recalculată înainte de Aplică.
 7. **Alte familii se pot alege**: proiectul listează familiile permise pe fel (implicit aceeași familie), iar pe rând lista de profile arată și celelalte familii ale bibliotecilor.
 8. **Primul pas**: O1, apoi O2–O5 fără altă întrebare.
+9. **Nu doar dimensiunile** (02.01.2027, în completare): propunerile pot schimba și clasa betonului sau materialul, diametrul armăturii și alți parametri (§4, „Ce poate schimba o propunere”); fiecare se poate schimba pe rând.

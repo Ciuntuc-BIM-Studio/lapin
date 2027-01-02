@@ -150,12 +150,28 @@ The rest of the model fades and cannot be selected, but you can snap to it; **Sh
 The bar over the view says whether the part has **Changes not loaded into the project**. Its buttons:
 
 - **Load into project** puts the part into the project: every placed object of it follows and keeps its id, in one undo step of the project. The window stays open for more changes.
+- **Load and close** does the same, then closes the window.
 - **Save to library** keeps the part on this computer as a `.lapinpart` file, which the **Library** offers in every project. It does not change the project.
-- **Close** closes the window. If the part has changes neither loaded nor saved, it asks first.
+- **Close** closes the window. If the part has changes neither loaded nor saved, it asks first: **Load into project**, **Save to library**, **Discard** (the changes are lost) or **Cancel**.
 
 ![Back in the project after Load into project: both desks have the new height](shots/parts-window-loaded.webp)
 
-If the part was changed in the project meanwhile (edited in place, or loaded from another window), **Load into project** asks what to do: **Overwrite** the project's part with this one, **Load as a new part** (the project's part stays as it is, and this one comes in beside it under a free name), or **Cancel**. If the part was deleted from the project, it offers to load it as a new part.
+#### What Load into project does to the placed objects
+
+The part is found in the project by its identity, not its name: a part renamed in the window still updates its own placed objects. Each placed object keeps its own values and its size, and follows what you did in the window:
+
+- a parameter **renamed** carries each object's own value to the new name (*Renamed: Depth → D, 14 values followed*);
+- a parameter **removed** drops the objects' own values of it, and so does one made a formula or a type parameter;
+- a size **renamed** follows to the objects that name it; a size **removed** lets them go back to the part's defaults (their own values kept);
+- a value outside a parameter's new minimum or maximum is kept, not clamped, and listed; an object that would not build with its values is listed with the reason.
+
+The materials, wall types and layer sets the part names (its members' types, its bodies' materials) go back into the project without copies: the project's own are used when they are the same. One the project has under the same name but made otherwise is listed, and you choose: **Keep the project's** (the default) or **Bring the part's as a copy** (it comes in as *Oak (2)*, and the part uses that one).
+
+When anything would be lost, or a resource needs a choice, **Load into project** first shows what it will do: how many placed objects change, the values followed and dropped, the sizes renamed or removed and the objects that would not build. **Load into project** goes on, **Cancel** changes nothing. With nothing lost it loads at once. Afterwards the project's window says what was loaded.
+
+![Load into project's report: a parameter renamed, one removed and a size removed, before loading](shots/parts-window-report.webp)
+
+If the part was changed in the project meanwhile (edited in place, or loaded from another window), **Load into project** asks what to do: **Overwrite** the project's part with this one, **Load as a new part** (the project's part stays as it is, and this one comes in beside it under a free name), or **Cancel**; the same report shows what overwriting would do. If the part was deleted from the project, it offers to load it as a new part.
 
 ![Load into project, when the project's part was changed meanwhile: Overwrite, Load as a new part or Cancel](shots/parts-window-conflict.webp)
 

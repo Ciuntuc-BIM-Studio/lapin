@@ -156,14 +156,19 @@ public sealed partial class EngineHub
                     TellProjectWindows();
                     return o;
                 }
+                case "part.loadPreview":
+                    return PartDocs.LoadPreview((string?)p["document"] ?? client?.Document, (string?)p["choice"], p["resources"] as JsonObject);
                 case "part.load":
                 {
                     var document = (string?)p["document"] ?? client?.Document;
-                    var (result, diff) = PartDocs.Load(document, (string?)p["choice"]);
+                    var (result, diff) = PartDocs.Load(document, (string?)p["choice"], p["resources"] as JsonObject);
                     if (diff != null)
                     {
                         Broadcast(diff);
                         AfterChange(diff, client, byScript: false);
+                        // The report stays in the project's window too (§5.4).
+                        var told = new JsonObject { ["event"] = "part.loaded", ["data"] = result.DeepClone() }.ToJsonString();
+                        foreach (var c in Clients().Where(c => c.Document == null && c.Web == null && !c.Caller.Remote)) c.Post(told);
                     }
                     if (PartDocs.Get(document) is { } d) TellPart(d.Id, "part.state", d.ToJson());
                     TellProjectWindows();

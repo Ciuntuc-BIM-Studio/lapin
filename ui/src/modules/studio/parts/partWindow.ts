@@ -19,7 +19,8 @@ import { isGuest } from '../../../engine/share';
 import { brand } from '../../../platform/brand';
 import { partWindowActions, refreshOpenParts, showPartWindow, type PartDocInfo } from '../../../app/partWindows';
 import { t as tr } from '../../../i18n';
-import { confirmAction } from '../../../shell/prompts';
+import { phrase } from '../../../shell/prompts';
+import { needsReview, resourceChoices, summaryLine, type LoadReport, type ResourceChoice } from '../../../app/partLoadReport';
 import { keepComputerFile } from '../../../platform/libraries';
 import { editPartOfType } from './partEditing';
 import { thisPartWindow } from '../../../engine/partDocument';
@@ -75,30 +76,56 @@ export async function editSelectedPartInWindow(): Promise<boolean> {
 
 // ------------------------------------------------------------ inside the part window
 
-/** The part window's state: the document's, as the engine last said it, and the question Load into project asks. */
-export const usePartWindow = create<{ info: PartDocInfo | null; conflict: 'changed' | 'deleted' | null; closed: boolean; busy: boolean }>(() => ({ info: null, conflict: null, closed: false, busy: false }));
+/**
+ * The part window's state: the document's, as the engine last said it; Load into project's report waiting to be confirmed (`review`,
+ * with the project's copy changed meanwhile as `conflict`), the resources' choices made in it, and the close prompt.
+ */
+export const usePartWindow = create<{
+  info: PartDocInfo | null; conflict: 'changed' | 'deleted' | null; review: LoadReport | null; choices: Record<string, ResourceChoice>;
+  closeAfter: boolean; closing: boolean; closed: boolean; busy: boolean;
+}>(() => ({ info: null, conflict: null, review: null, choices: {}, closeAfter: false, closing: false, closed: false, busy: false }));
 
-/** The answer of part.load. */
-interface LoadAnswer { loaded: boolean; conflict?: 'changed' | 'deleted'; cancelled?: boolean; name?: string; added?: boolean; updated?: number }
+/** The answer of part.load: its report, or the conflict it asks about with the preview. */
+type LoadAnswer = Partial<LoadReport> & { loaded: boolean; conflict?: 'changed' | 'deleted'; cancelled?: boolean; preview?: LoadReport };
 
 /**
- * Load into project (docs/plan-parts-editor-window.md §5): the part goes into the project, its placed objects updated in place. When
- * the project's copy changed meanwhile (or was deleted), the window asks (Overwrite, Load as a new part, Cancel: decision 5302) and
- * `choice` is its answer. Resolves whether it was loaded.
+ * Load into project (docs/plan-parts-editor-window.md §5, stage P4): what it would do is asked first (`part.loadPreview`); with nothing
+ * lost it goes straight through, else the report is shown (values dropped, sizes removed, objects that would not build, resources in
+ * conflict) and the user confirms. When the project's copy changed meanwhile (or was deleted), the same report asks Overwrite, Load as
+ * a new part or Cancel (decision 5302), and `choice` is the answer. `close`: the window closes once loaded (Load and close).
+ * Resolves whether it was loaded.
  */
-export async function loadIntoProject(choice?: 'overwrite' | 'new' | 'cancel'): Promise<boolean> {
+export async function loadIntoProject(choice?: 'overwrite' | 'new' | 'cancel' | 'reviewed', close = false): Promise<boolean> {
+  const st = usePartWindow.getState();
+  if (choice === 'cancel') { usePartWindow.setState({ conflict: null, review: null, choices: {}, closeAfter: false }); return false; }
   usePartWindow.setState({ busy: true });
   try {
-    const r = await engine.call<LoadAnswer>('part.load', choice ? { choice } : {});
-    if (r.conflict) { usePartWindow.setState({ conflict: r.conflict }); return false; }
-    usePartWindow.setState({ conflict: null });
-    if (r.loaded) notify(r.added ? tr('Loaded into the project as a new part.') : tr('Loaded into the project.'));
+    if (!choice) {
+      const preview = await engine.call<LoadReport>('part.loadPreview', {});
+      if (needsReview(preview)) { usePartWindow.setState({ review: preview, conflict: preview.conflict ?? null, choices: {}, closeAfter: close }); return false; }
+    }
+    const resources = st.review ? resourceChoices(st.review, st.choices) : undefined;
+    const args: Record<string, unknown> = {};
+    if (choice && choice !== 'reviewed') args.choice = choice;
+    if (resources && Object.keys(resources).length) args.resources = resources;
+    const r = await engine.call<LoadAnswer>('part.load', args);
+    if (r.conflict) { usePartWindow.setState({ conflict: r.conflict, review: r.preview ?? st.review, closeAfter: close || st.closeAfter }); return false; }
+    const closeNow = close || st.closeAfter;
+    usePartWindow.setState({ conflict: null, review: null, choices: {}, closeAfter: false });
+    if (r.loaded) {
+      const line = summaryLine(r as LoadReport);
+      notify(phrase(line.text, line.vars));
+      if (closeNow) await closePartWindow(false);
+    }
     return r.loaded;
   } catch (e) {
     notify(e instanceof Error ? e.message : String(e));
     return false;
   } finally { usePartWindow.setState({ busy: false }); }
 }
+
+/** Load and close: Load into project, then the window closes (unless Load was cancelled or asks first). */
+export const loadAndClose = (): Promise<boolean> => loadIntoProject(undefined, true);
 
 /** Save to library from the part window: the part's file kept on this computer (the Library offers it in every project); its changes count as saved. */
 export async function savePartToLibrary(): Promise<boolean> {
@@ -113,16 +140,26 @@ export async function savePartToLibrary(): Promise<boolean> {
 /** Whether the part has changes that neither Load into project nor Save to library took. */
 export const unsettled = (): boolean => !!usePartWindow.getState().info?.changed;
 
-/** The part window closed: the document let go in the engine (asked first when it holds changes not loaded nor saved). */
+/**
+ * The part window closed: the document let go in the engine. With changes neither loaded nor saved, the close prompt asks first
+ * (§2.4: Load into project, Save to library, Discard or Cancel: `PartClosePrompt`); `ask` false closes at once.
+ */
 export async function closePartWindow(ask = true): Promise<boolean> {
-  if (ask && unsettled() && !(await confirmLoss())) return false;
+  if (ask && unsettled()) { usePartWindow.setState({ closing: true }); return false; }
+  usePartWindow.setState({ closing: false });
   try { await engine.call('part.close'); } catch { /* already closed */ }
   await closeThisWindow();
   return true;
 }
 
-/** Asked before a part with changes not loaded nor saved is closed. */
-const confirmLoss = (): Promise<boolean> => confirmAction('The part has changes that are not loaded into the project nor saved. Close and lose them?');
+/** The close prompt's answer. */
+export async function answerClose(answer: 'load' | 'save' | 'discard' | 'cancel'): Promise<void> {
+  usePartWindow.setState({ closing: false });
+  if (answer === 'cancel') return;
+  if (answer === 'load') { await loadAndClose(); return; }
+  if (answer === 'save' && !(await savePartToLibrary())) return;
+  await closePartWindow(false);
+}
 
 async function closeThisWindow(): Promise<void> {
   if (isDesktop()) {

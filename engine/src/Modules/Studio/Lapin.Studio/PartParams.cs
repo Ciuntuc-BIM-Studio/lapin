@@ -408,7 +408,7 @@ public static class PartParams
     }
 
     /// <summary>A value of a placed part made the kind <paramref name="kind"/>, or null when it cannot be.</summary>
-    static JsonNode? Convert(JsonNode? v, string kind)
+    internal static JsonNode? Convert(JsonNode? v, string kind)
     {
         if (kind == "text") return Text(v);
         var x = Num(v) ?? (v is JsonValue sv && sv.TryGetValue<string>(out var s) ? LiveText.Number(s) : null);
@@ -518,6 +518,7 @@ public static class PartParams
             });
         }
         PartSketches.Commit(ctx, type, def);
+        if (final != key) PartLoad.Note(ctx, type, PartLoad.Param, key, final);
         return new JsonObject { ["key"] = final, ["droppedValues"] = dropped };
     }
 
@@ -534,6 +535,7 @@ public static class PartParams
         list.RemoveAt(at);
         var dropped = EachOwn(ctx, type, (_, o) => Drop(o, key));
         PartSketches.Commit(ctx, type, def);
+        PartLoad.Note(ctx, type, PartLoad.Param, key, null);
         return new JsonObject { ["droppedValues"] = dropped };
     }
 

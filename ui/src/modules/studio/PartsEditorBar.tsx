@@ -20,32 +20,85 @@ import { usePartTree } from './partTreeStore';
 import { PartTools } from './PartTools';
 import { usePartSketch } from './partSketchStore';
 import { Docked } from '../../shell/OverlayDock';
-import { closePartWindow, isPartWindow, loadIntoProject, savePartToLibrary, usePartWindow } from './parts/partWindow';
+import { answerClose, closePartWindow, isPartWindow, loadAndClose, loadIntoProject, savePartToLibrary, usePartWindow } from './parts/partWindow';
+import { reportLines, type ResourceChoice } from '../../app/partLoadReport';
+import { phrase } from '../../shell/prompts';
 import { FamilyTypesButton, FamilyTypesDialog } from './parts/FamilyTypes';
 
 /**
- * The question Load into project asks when the project's copy changed while the window was open, or was deleted (decision 5302):
- * Overwrite, Load as a new part, or Cancel. No merge.
+ * Load into project's report before the step (docs/plan-parts-editor-window.md §5.4, stage P4): shown when anything would be lost
+ * (values dropped, sizes removed, objects that would not build, a resource in conflict), and when the project's copy changed meanwhile
+ * or was deleted (decision 5302: Overwrite, Load as a new part or Cancel, no merge). A resource in conflict is kept as the project has
+ * it or brought beside it as „Name (2)”.
  */
 export function PartConflict() {
   const conflict = usePartWindow((s) => s.conflict);
+  const review = usePartWindow((s) => s.review);
+  const choices = usePartWindow((s) => s.choices);
   const busy = usePartWindow((s) => s.busy);
-  if (!conflict) return null;
+  if (!conflict && !review) return null;
   const cancel = () => void loadIntoProject('cancel');
+  const lines = review ? reportLines(review) : [];
+  const conflicts = review?.resources.conflicts ?? [];
   return (
     <div className="dialog-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) cancel(); }}>
-      <div className="dialog" role="dialog" aria-label="Load into project" data-dialog="part-conflict">
+      <div className="dialog part-load-report" role="dialog" aria-label="Load into project" data-dialog={conflict ? 'part-conflict' : 'part-load-report'}>
         <header className="dialog-head"><span className="panel-title">Load into project</span><button type="button" className="icon" onClick={cancel} title="Cancel" aria-label="Cancel"><X size={15} /></button></header>
         <div className="dialog-body">
-          <p>{conflict === 'changed'
+          {conflict && <p>{conflict === 'changed'
             ? 'The part in the project was changed since you opened it. Overwrite it with this one, load this one as a new part, or cancel?'
-            : 'The part is no longer in the project. Load this one as a new part?'}</p>
+            : 'The part is no longer in the project. Load this one as a new part?'}</p>}
+          {lines.length > 0 && (
+            <ul className="part-load-lines" data-testid="part-load-lines">
+              {lines.map((l, i) => <li key={i} className={l.lost ? 'lost' : undefined} data-lost={l.lost ? '' : undefined} data-no-i18n>{phrase(l.text, l.vars)}</li>)}
+            </ul>
+          )}
+          {conflicts.length > 0 && (
+            <div className="part-load-resources" data-testid="part-load-resources">
+              <p className="muted small">The project has these under the same name, made otherwise. Keep the project's, or bring the part's beside it as a copy:</p>
+              {conflicts.map((c) => (
+                <label key={c.key} className="row" data-part-resource={c.key}>
+                  <span className="grow" data-no-i18n>{c.name}{c.differs.length ? ` (${c.differs.join(', ')})` : ''}</span>
+                  <select value={choices[c.key] ?? c.choice} data-field="part-resource-choice"
+                    onChange={(e) => usePartWindow.setState({ choices: { ...choices, [c.key]: e.target.value as ResourceChoice } })}>
+                    <option value="keep">Keep the project's</option>
+                    <option value="rename">Bring the part's as a copy</option>
+                  </select>
+                </label>
+              ))}
+            </div>
+          )}
         </div>
         <DialogFooter className="row">
           <span className="grow" />
           <button type="button" className="btn" onClick={cancel} data-field="part-conflict-cancel">Cancel</button>
-          <button type="button" className="btn" disabled={busy} onClick={() => void loadIntoProject('new')} data-field="part-conflict-new">Load as a new part</button>
-          {conflict === 'changed' && <button type="button" className="btn primary" disabled={busy} onClick={() => void loadIntoProject('overwrite')} data-field="part-conflict-overwrite">Overwrite</button>}
+          {conflict
+            ? <>
+              <button type="button" className="btn" disabled={busy} onClick={() => void loadIntoProject('new')} data-field="part-conflict-new">Load as a new part</button>
+              {conflict === 'changed' && <button type="button" className="btn primary" disabled={busy} onClick={() => void loadIntoProject('overwrite')} data-field="part-conflict-overwrite">Overwrite</button>}
+            </>
+            : <button type="button" className="btn primary" disabled={busy} onClick={() => void loadIntoProject('reviewed')} data-field="part-load-confirm">Load into project</button>}
+        </DialogFooter>
+      </div>
+    </div>
+  );
+}
+
+/** Closing a part with changes neither loaded nor saved (§2.4): Load into project, Save to library, Discard or Cancel. */
+export function PartClosePrompt() {
+  const closing = usePartWindow((s) => s.closing);
+  if (!closing) return null;
+  return (
+    <div className="dialog-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) void answerClose('cancel'); }}>
+      <div className="dialog" role="dialog" aria-label="Close the Parts editor" data-dialog="part-close">
+        <header className="dialog-head"><span className="panel-title">Close the Parts editor</span><button type="button" className="icon" onClick={() => void answerClose('cancel')} title="Cancel" aria-label="Cancel"><X size={15} /></button></header>
+        <div className="dialog-body"><p>The part has changes that are not loaded into the project nor saved.</p></div>
+        <DialogFooter className="row">
+          <button type="button" className="btn" onClick={() => void answerClose('discard')} data-field="part-close-discard">Discard</button>
+          <span className="grow" />
+          <button type="button" className="btn" onClick={() => void answerClose('cancel')} data-field="part-close-cancel">Cancel</button>
+          <button type="button" className="btn" onClick={() => void answerClose('save')} data-field="part-close-save">Save to library</button>
+          <button type="button" className="btn primary" onClick={() => void answerClose('load')} data-field="part-close-load">Load into project</button>
         </DialogFooter>
       </div>
     </div>
@@ -112,12 +165,15 @@ export function PartsEditorBar() {
             <span className="muted small" data-field="part-window-state">{changed ? 'Changes not loaded into the project' : 'No changes to load'}</span>
             <button type="button" className="btn small primary" data-field="part-load" disabled={busy} title="Put the part into the project: its placed objects are updated, their ids kept (one undo step of the project)"
               onClick={() => void loadIntoProject()}><PackageCheck size={12} />Load into project</button>
+            <button type="button" className="btn small" data-field="part-load-close" disabled={busy} title="Load the part into the project, then close this window"
+              onClick={() => void loadAndClose()}>Load and close</button>
             <button type="button" className="btn small" data-field="part-window-close" title="Close the Parts editor window" onClick={() => void closePartWindow()}><X size={12} />Close</button>
           </>
           : <button type="button" className="btn small primary" data-testid="part-bar-finish" title="Leave the Parts editor (Tab or Esc)" onClick={() => void finishPart()}><CircleCheckBig size={12} />Finish part</button>}
         </div>
         {tree.kind === 'formula' && !sketching && <PartTools tree={tree} />}
         {inWindow && <PartConflict />}
+        {inWindow && <PartClosePrompt />}
         {inWindow && <FamilyTypesDialog />}
       </div>
     </Docked>

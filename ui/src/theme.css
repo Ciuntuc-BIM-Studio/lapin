@@ -3547,6 +3547,13 @@ polygon.part-plane { fill: var(--accent); fill-opacity: 0.14; stroke: var(--acce
 .part-flex { display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--rule); padding-top: 6px; }
 /* Family Types in the Parts editor window (stage P3): sizes as columns, the test values, Flex all sizes. */
 .dialog.family-types { width: min(1100px, 94vw); max-height: 86vh; display: flex; flex-direction: column; }
+/* Load into project's report (the Parts editor window, stage P4). */
+.dialog.part-load-report { width: min(560px, 92vw); max-height: 80vh; display: flex; flex-direction: column; }
+.dialog.part-load-report .dialog-body { overflow: auto; }
+.part-load-lines { margin: 6px 0 10px; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.part-load-lines li.lost { color: var(--warn, #b26a00); }
+.part-load-resources { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--rule); padding-top: 8px; }
+.part-load-resources select { width: auto; }
 .dialog.family-types .dialog-body { overflow: auto; display: flex; flex-direction: column; gap: 8px; }
 .family-table-wrap { overflow-x: auto; }
 .family-table { border-collapse: collapse; font-size: 12px; min-width: 100%; }

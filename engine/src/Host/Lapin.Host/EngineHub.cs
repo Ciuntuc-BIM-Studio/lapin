@@ -649,7 +649,7 @@ public sealed partial class EngineHub
                     break;
                 // The Parts editor window's part documents (docs/plan-parts-editor-window.md §2.1): this computer's own, never a guest's
                 // (a guest edits a part in their own Lapin and loads it with doc.execute studio.loadPart).
-                case "session.bind" or "part.open" or "part.list" or "part.save" or "part.load" or "part.close" or "part.recoverable" or "part.discardRecovery":
+                case "session.bind" or "part.open" or "part.list" or "part.save" or "part.load" or "part.loadPreview" or "part.close" or "part.recoverable" or "part.discardRecovery":
                     if (caller.Remote) throw new CommandException("Only the host can do that.");
                     result = await PartCall(method, p, client);
                     break;

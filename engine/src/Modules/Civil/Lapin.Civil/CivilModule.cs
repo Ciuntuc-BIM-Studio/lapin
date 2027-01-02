@@ -136,6 +136,8 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
         TerrainOutlines.Register(r);
         GeoImportCommands.Register(r);
         CorridorCommands.Register(r);
+        // A survey over an older terrain (#293): before the feature lines, which are laid on the ground it leaves.
+        SurveyMerge.Register(r);
         // Feature lines, the terrain's breaklines as elements of their own; contours drawn and dragged (T2).
         FeatureLines.Register(r);
         LineProfiles.Register(r);
