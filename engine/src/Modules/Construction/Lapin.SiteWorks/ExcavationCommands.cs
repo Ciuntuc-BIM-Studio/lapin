@@ -170,6 +170,13 @@ public static class ExcavationCommands
         }
         if (Excavations.BatterFrom(a) is { } batter) attrs["batter"] = batter;
         if (a["shoring"] is JsonValue sv && sv.TryGetValue<bool>(out var shoring)) { if (shoring) attrs["shoring"] = true; else attrs.Remove("shoring"); }
+        // A kind of its own (trench or pit) renames it and sets its IFC type as a dig laid out again does; auto is worked out at the build.
+        if ((string?)a["kind"] is { } now && now != "auto" && !topsoilKind && Kind(e.PredefinedType) is var was && was != now)
+        {
+            var name = e.Name.StartsWith(Excavations.NameOf(was), StringComparison.Ordinal) ? Renamed(e.Name, was, now) : e.Name;
+            ctx.Replace(e.With(name: name, attrs: attrs, predefinedType: Excavations.Predefined(now)));
+            return null;
+        }
         ctx.Replace(e.With(attrs: attrs));
         return null;
     }

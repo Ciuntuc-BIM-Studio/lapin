@@ -12,7 +12,7 @@ import { hasModule } from '../platform/brand';
 import { browserSections } from '../platform/modules';
 import { openProfile } from '../modules/civil/profileStore';
 import { useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
-import { Box, Camera, Pencil, PencilRuler, ChartSpline, ChevronDown, ChevronRight, Copy, CopyPlus, FileText, ListOrdered, ListPlus, Frame, Layers, Map as MapIcon, Plus, Printer, ScanSearch, Send, Scissors, Settings2, Square, SquareStack, Table2, Trash2 } from 'lucide-react';
+import { Box, Camera, FolderTree, Group, Library, Pencil, PencilRuler, ChartSpline, ChevronDown, ChevronRight, Copy, CopyPlus, FileText, ListOrdered, ListPlus, Frame, Layers, Map as MapIcon, Plus, Printer, ScanSearch, Send, Scissors, Settings2, Square, SquareStack, Table2, Trash2 } from 'lucide-react';
 import { notify, useUi } from '../app/store';
 import { execute, activeStorey, query, useSession } from '../engine/session';
 import { browserScheduleKinds, newSchedule, useScheduleKinds } from '../modules/cost/schedules';
@@ -37,8 +37,12 @@ import { formatLevel, useStandards } from '../engine/unitsStore';
 import { openDocuments, useDocumentsDialog } from '../modules/core/documents/documents';
 import { otherScales, placeAgainLabel, sheetOfView } from '../viewport/placeAtScale';
 import { createScheduleOf } from './fieldSchedule';
+import { useCompactTabs } from './compactTabs';
+import { useLang } from '../i18n';
 import { surfacesForStyle } from '../viewport/view3dSurfaces';
 import { canPlace, foldsFor, newSheetPaper, onSheetTitle, placedOn, placeOnSheet, sheetLabel, unfold, useBrowserFind, viewsOnSheet } from './browserFind';
+import { deleteElements } from '../engine/dependents';
+import { confirmAction } from './prompts';
 import { NameEdit, commitRename, useRenameReadOnly } from './NameEdit';
 import { canRenameItem, renameTargetId } from './viewRename';
 import { LEVELS_FOLD, levelsShown } from './levelList';
@@ -141,6 +145,9 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   // Find in project browser (forum topic 207): the project tab, every level of the tree that holds the row unfolded, the row
   // scrolled into the middle and lit a moment. The request is taken once, by the browser that is on the screen.
   const navRef = useRef<HTMLElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const lang = useLang((s) => s.lang);
+  const compactTabs = useCompactTabs(tabsRef, lang);
   const find = useBrowserFind((s) => s.n);
   const [found, setFound] = useState<string | null>(null);
   useEffect(() => {
@@ -206,6 +213,14 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
   const duplicateSheet = (id: string) => void execute('sheet.duplicate', { id }).then((r) => { const n = made(r); if (n) showSheet(n); });
   // A schedule's copy (forum topic 121): its whole setup under „… copy”, opened.
   const duplicateSchedule = (id: string) => void execute('architecture.duplicateSchedule', { id }).then((r) => { const n = made(r); if (n) showSchedule(n); });
+  // A level deleted from its row or its right-click menu (forum topic 678), asked first; the engine keeps its rule: a level with
+  // elements on it stays, and says so. The level's plan views go with it; one undo step.
+  const deleteLevel = async (id: string) => {
+    const name = levels.find((l) => l.id === id)?.name ?? '';
+    if (!(await confirmAction('Delete the level „{name}”? Its plan views go with it; a level with elements on it stays.', { name }))) return;
+    await deleteElements([id]);
+    if (!useSession.getState().nodes.has(id) && useUi.getState().selection === id) useUi.setState({ selection: null, selected: [] });
+  };
   const duplicateLevel = (id: string, withContents: boolean) => void execute('storey.duplicate', { id, withContents }).then((r) => { const n = made(r); if (n) useUi.setState({ storeyId: n, selection: n }); });
   const save3d = (fromId: string, thenRename = false) => void execute('view.duplicate', { id: fromId }).then(async (r) => {
     const id = made(r);
@@ -283,6 +298,7 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
     e.preventDefault();
     openContextMenu(e.clientX, e.clientY, [
       ...(readOnly ? [] : [{ label: 'Rename', icon: <Pencil size={13} />, onSelect: () => setRenaming(id) }]),
+      ...(readOnly ? [] : [{ label: 'Delete the level', icon: <Trash2 size={13} />, onSelect: () => void deleteLevel(id) }]),
       { label: 'Show only this level in 3D', icon: <Layers size={13} />, onSelect: () => void showLevelIn3d(id, 'active') },
       { label: 'Show this level and below in 3D', icon: <Layers size={13} />, onSelect: () => void showLevelIn3d(id, 'below') },
     ]);
@@ -466,11 +482,18 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
       {/* The tab row and the segments stay on top while the tree scrolls (in-app idea #292). */}
       <div className="browser-pinned" data-testid="browser-pinned">
       <div className="panel-head browser-head">
-        <div className="browser-tabs" role="tablist">
-          <button type="button" role="tab" className={`browser-tab${tab === 'project' ? ' on' : ''}`} aria-selected={tab === 'project'} onClick={() => pickTab('project')}>Project</button>
-          <button type="button" role="tab" className={`browser-tab${tab === 'ifc' ? ' on' : ''}`} aria-selected={tab === 'ifc'} onClick={() => pickTab('ifc')}>IFC</button>
-          <button type="button" role="tab" className={`browser-tab${tab === 'catalog' ? ' on' : ''}`} aria-selected={tab === 'catalog'} data-tab="catalog" onClick={() => pickTab('catalog')}>Library</button>
-          <button type="button" role="tab" className={`browser-tab${tab === 'groups' ? ' on' : ''}`} aria-selected={tab === 'groups'} data-tab="groups" title="Group Manager: the groups and linked files, shown, grey or invisible" onClick={() => pickTab('groups')}>Groups</button>
+        <div className={`browser-tabs${compactTabs ? ' compact' : ''}`} role="tablist" ref={tabsRef}>
+          {([
+            ['project', 'Project', <FolderTree key="i" size={14} />, 'Project'],
+            ['ifc', 'IFC', <Box key="i" size={14} />, 'IFC'],
+            ['catalog', 'Library', <Library key="i" size={14} />, 'Library'],
+            ['groups', 'Groups', <Group key="i" size={14} />, 'Group Manager: the groups and linked files, shown, grey or invisible'],
+          ] as const).map(([id, label, icon, tip]) => (
+            <button key={id} type="button" role="tab" className={`browser-tab${tab === id ? ' on' : ''}`} aria-selected={tab === id} data-tab={id === 'catalog' || id === 'groups' ? id : undefined}
+              title={compactTabs || id === 'groups' ? tip : undefined} aria-label={compactTabs ? label : undefined} onClick={() => pickTab(id)}>
+              {compactTabs ? icon : label}
+            </button>
+          ))}
         </div>
         <button type="button" className="icon mini" title="Organize the browser (sets)" aria-label="Organize the browser (sets)" onClick={() => useUi.setState({ dialog: 'browserSets' })}><Settings2 size={14} /></button>
       </div>
@@ -492,10 +515,14 @@ export function ProjectBrowser({ show }: { show?: 'project' | 'levels' | 'ifc' }
             {renaming === s.id
               ? <NameEdit value={s.name} label="Name" onDone={(typed) => { setRenaming(null); commitRename(s.id, s.name, typed); }} />
               : <button type="button" className={`tree-item${active?.id === s.id ? ' on' : ''}`} onClick={() => useUi.setState({ storeyId: s.id, selection: s.id })} onContextMenu={levelMenu(s.id)}
-                  onKeyDown={(e) => { if (e.key === 'F2' && !readOnly) { e.preventDefault(); setRenaming(s.id); } }}>
+                  onKeyDown={(e) => {
+                    if (e.key === 'F2' && !readOnly) { e.preventDefault(); setRenaming(s.id); }
+                    else if (e.key === 'Delete' && !readOnly) { e.preventDefault(); void deleteLevel(s.id); }
+                  }}>
                 {s.name} · {level(num(s, 'elevation'))}
               </button>}
             <button type="button" className="icon mini" title="Duplicate the level with everything on it (Alt: an empty level)" aria-label="Duplicate the level with everything on it (Alt: an empty level)" onClick={(e) => duplicateLevel(s.id, !e.altKey)}><Copy size={13} /></button>
+            {!readOnly && <button type="button" className="icon mini" title="Delete the level" aria-label="Delete the level" data-level-delete={s.id} onClick={() => void deleteLevel(s.id)}><Trash2 size={13} /></button>}
           </span>
         ))}</div>}
       </div>}

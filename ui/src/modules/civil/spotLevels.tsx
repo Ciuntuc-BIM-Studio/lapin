@@ -89,7 +89,7 @@ export function SpotLevelList({ node }: { node: NodeDto }) {
   }, [node]);
   if (!list?.length) return null;
   return (
-    <ul className="small" data-testid="terrain-spot-list" style={{ margin: '2px 0 0', paddingLeft: 14 }}>
+    <ul className="small" data-testid="terrain-spot-list" style={{ margin: '2px 0 0', paddingInlineStart: 14 }}>
       {list.map((s) => <SpotRow key={s.index} id={node.id} spot={s} editable={!!node.editable} />)}
     </ul>
   );

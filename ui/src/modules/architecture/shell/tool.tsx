@@ -777,7 +777,7 @@ function RoomsPanel() {
               <button type="button" className="btn small icon" title={t('Take it off the programme')} aria-label={t('Take it off the programme')} onClick={() => void shellOp({ op: 'deleteRoom', id: p.id })} data-testid={`shell-room-delete-${p.id}`}><X size={11} /></button>
             </div>
             {p.bands?.[storey.storeyId] && read.atticLimits && (
-              <div className="shell-room-bands small muted" style={{ paddingLeft: 22 }} data-testid={`shell-room-bands-${p.id}`} title={t('Its floor by clear height, and what its net area counts')}>
+              <div className="shell-room-bands small muted" style={{ paddingInlineStart: 22 }} data-testid={`shell-room-bands-${p.id}`} title={t('Its floor by clear height, and what its net area counts')}>
                 <span data-no-i18n>{bandsLine(p.bands[storey.storeyId], read.atticLimits)}</span>
                 {p.bands[storey.storeyId].counted != null && <> · {t('Net area counted')} <span data-no-i18n>{p.bands[storey.storeyId].counted!.toFixed(1)} m²</span></>}
               </div>

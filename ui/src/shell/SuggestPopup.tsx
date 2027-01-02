@@ -105,7 +105,7 @@ export function useSuggest(ask: (text: string, caret: number) => Promise<Suggest
           onMouseDown={(e) => { e.preventDefault(); take(it); }} onMouseEnter={() => setIndex(i)}
           style={{ display: 'flex', gap: 8, padding: '2px 8px', cursor: 'pointer', background: i === index ? 'var(--accent-soft, #dde8ff)' : undefined, whiteSpace: 'nowrap' }}>
           <span style={{ fontFamily: 'monospace' }}>{it.kind === 'function' ? `${it.label}()` : it.insert.endsWith('.') ? `${it.label}.` : it.label}</span>
-          {it.detail && <span className="muted" style={{ marginLeft: 'auto', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '60%' }}>{it.detail}</span>}
+          {it.detail && <span className="muted" style={{ marginInlineStart: 'auto', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '60%' }}>{it.detail}</span>}
         </div>
       ))}
     </div>, document.body) : null;

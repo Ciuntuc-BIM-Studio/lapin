@@ -185,14 +185,14 @@ function StudyForm({ study }: { study: StudyDto }) {
         </dd>
         {s.mode === 'sunHours' && <>
           <dt>Glass</dt>
-          <dd><label className="check-line"><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={s.glassBlocks} onChange={(e) => set(study.id, { glassBlocks: e.target.checked })} /> <span>Glass blocks the sun</span></label></dd>
+          <dd><label className="check-line"><input type="checkbox" style={{ width: 'auto', marginInlineEnd: 6 }} checked={s.glassBlocks} onChange={(e) => set(study.id, { glassBlocks: e.target.checked })} /> <span>Glass blocks the sun</span></label></dd>
         </>}
         {s.mode !== 'sunHours' && <>
           <dt>Rays</dt>
           <dd><select value={s.rays} aria-label="Rays" onChange={(e) => set(study.id, { rays: Number(e.target.value) })}>
             {[128, 256, 512].map((r) => <option key={r} value={r}>{`${r} per cell`}</option>)}
           </select>
-          {s.mode === 'illuminance' && <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={s.directSun} onChange={(e) => set(study.id, { directSun: e.target.checked })} /> <span>Direct sun</span></label>}
+          {s.mode === 'illuminance' && <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginInlineEnd: 6 }} checked={s.directSun} onChange={(e) => set(study.id, { directSun: e.target.checked })} /> <span>Direct sun</span></label>}
           </dd>
           <dt>Reflectances</dt>
           <dd>
@@ -203,7 +203,7 @@ function StudyForm({ study }: { study: StudyDto }) {
         </>}
         <dt>Target</dt>
         <dd>
-          <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={s.target != null} data-testid="daylight-target-on"
+          <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginInlineEnd: 6 }} checked={s.target != null} data-testid="daylight-target-on"
             onChange={(e) => set(study.id, { target: e.target.checked ? (s.mode === 'illuminance' ? 300 : s.mode === 'daylightFactor' ? 2 : 1.5) : null })} /> <span>Pass or fail</span></label>
           {s.target != null && <>
             <Num id={study.id} field="target" value={s.target} min={0} max={100000} stepBy={s.mode === 'illuminance' ? 50 : 0.25} label={`at least (${unit})`} testid="daylight-target" />
@@ -213,7 +213,7 @@ function StudyForm({ study }: { study: StudyDto }) {
           <p className="muted small">The presets' values are indicative: set your own.</p>
         </dd>
         <dt>Plans</dt>
-        <dd><label className="check-line"><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={s.onPlans} onChange={(e) => set(study.id, { onPlans: e.target.checked })} /> <span>The map on its rooms' plans (and sheets)</span></label></dd>
+        <dd><label className="check-line"><input type="checkbox" style={{ width: 'auto', marginInlineEnd: 6 }} checked={s.onPlans} onChange={(e) => set(study.id, { onPlans: e.target.checked })} /> <span>The map on its rooms' plans (and sheets)</span></label></dd>
       </dl>
     </div>
   );

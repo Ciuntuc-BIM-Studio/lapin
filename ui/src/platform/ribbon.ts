@@ -29,7 +29,15 @@ export function mergeTabs(modules: readonly LapinModule[], orders: Record<string
     const groups = d ? t.groups.map((g) => ({ ...g, discipline: g.discipline ?? d })) : t.groups;
     const had = byId.get(t.id);
     if (!had) { byId.set(t.id, { ...t, groups: [...groups], include: [...(t.include ?? [])] }); continue; }
-    had.groups.push(...groups);
+    // Two modules' groups of one label (Site's Earthworks: the civil module's platforms and the site works' excavation) are one group, as
+    // a shared group and a tab's own are (withShared), never two with the same key.
+    for (const g of groups) {
+      const same = had.groups.findIndex((x) => x.label === g.label);
+      if (same < 0) { had.groups.push(g); continue; }
+      const o = had.groups[same];
+      const fresh = (list: ToolDef[], have: ToolDef[]) => list.filter((t) => !have.some((x) => x.id === t.id));
+      had.groups[same] = { ...o, tools: [...o.tools, ...fresh(g.tools, o.tools)], small: [...(o.small ?? []), ...fresh(g.small ?? [], o.small ?? [])], shown: o.shown && g.shown ? () => o.shown!() || g.shown!() : undefined };
+    }
     had.order = Math.min(had.order, t.order);
     for (const i of t.include ?? []) if (!had.include!.includes(i)) had.include!.push(i);
   }

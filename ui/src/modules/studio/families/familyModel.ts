@@ -44,6 +44,8 @@ export interface FamilyDto { id: string; name: string; def: FamilyDef; uses: num
 export const IFC_CLASSES = [
   'IfcBuildingElementProxy', 'IfcFurnishingElement', 'IfcColumn', 'IfcBeam', 'IfcMember', 'IfcPlate', 'IfcSlab', 'IfcWall', 'IfcCovering', 'IfcRailing', 'IfcStair', 'IfcFooting',
   'IfcFlowTerminal', 'IfcFlowSegment', 'IfcFlowFitting', 'IfcDistributionElement', 'IfcSanitaryTerminal', 'IfcLightFixture', 'IfcElectricAppliance', 'IfcTransportElement',
+  // A door or a window of the user's own (stage P5: every class in the one editor; placed free until the host option, P5b).
+  'IfcDoor', 'IfcWindow',
 ];
 
 /** The class name without its prefix, spaced: IfcFlowTerminal → Flow terminal. */

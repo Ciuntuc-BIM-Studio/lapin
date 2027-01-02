@@ -318,7 +318,7 @@ export function IssueDialog() {
                     // A folder with nothing in it or below it is left out of the list.
                     if (own.length === 0 && !refDocs.some((d) => folderIds(refTree, fo.id).has(d.folder ?? ''))) return null;
                     return (
-                      <div key={fo.id} style={{ paddingLeft: fo.depth * 14 }}>
+                      <div key={fo.id} style={{ paddingInlineStart: fo.depth * 14 }}>
                         <label className="row small">
                           <input type="checkbox" data-field={`issue-ref-folder-${fo.id}`} checked={state === 'on'} ref={(el) => { if (el) el.indeterminate = state === 'mixed'; }}
                             onChange={(e) => setChosenRefIds((c) => toggleFolder(c, refDocs, refTree, fo.id, e.target.checked))} />

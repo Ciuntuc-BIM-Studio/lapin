@@ -16,8 +16,8 @@ O piesă este un obiect pe care îl definești o dată și îl așezi de câte o
 
 ![Dialogul Piese: piesele proiectului și, pentru cea aleasă, numele, clasa și butoanele ei](shots/parts-dialog.webp)
 
-- **Nou** pornește o cutie cu parametrii W, H și D, gata de editat.
-- **Nume**: scrie unul nou și apasă Enter. **Clasa IFC** este ce se exportă obiectul: Element generic de clădire (implicit), Element de mobilier, Stâlp, Grindă, Membru, Placă, Planșeu, Perete, Terminal de flux și altele. Restul definiției se păstrează.
+- **Nou** deschide fereastra Editorului de piese pe o piesă nouă, o cutie cu parametrii W, H și D; proiectul o are după ce o încarci (în ediția web piesa se face aici, gata de editat). Tipul ei predefinit și categoria se aleg în editor (vezi *O piesă nouă* în pagina Piese).
+- **Nume**: scrie unul nou și apasă Enter. **Clasa IFC** este ce se exportă obiectul: Element generic de clădire (implicit), Element de mobilier, Stâlp, Grindă, Membru, Placă, Planșeu, Perete, Terminal de flux, Ușă, Fereastră și altele. Restul definiției se păstrează.
 - **Editează piesa** deschide piesa în fereastra Editorului de piese, separat de proiect; **Încarcă în proiect** de acolo o pune înapoi (vezi *Fereastra Editorului de piese* în pagina Piese).
 - **Editare pe loc** închide dialogul, trece în 3D și deschide piesa în Editorul de piese, în vizualizarea proiectului, unde se editează schițele, corpurile, pașii, parametrii și elementele ei. Dacă piesa nu are încă niciun obiect, se editează pe un obiect temporar care dispare când se închide editorul; nu rămâne nimic în model.
 - **Plasează pe plan**, **Exportă…**, **Păstrează pe acest calculator** și **Șterge** sunt dedesubt; ștergerea e refuzată cât timp în proiect stau obiecte ale piesei.

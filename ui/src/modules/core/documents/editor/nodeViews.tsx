@@ -135,7 +135,7 @@ function AtomView({ node, editor, getPos, selected }: NodeViewProps) {
     body = (
       <div className="doc-toc" style={{ fontSize: 10.5 * (25.4 / 72) * k }}>
         <div className="doc-heading" style={{ fontWeight: 700 }}>{title}</div>
-        {headings(editor.state.doc).map((h, i) => <div key={i} className="doc-toc-row" style={{ paddingLeft: (h.level - 2) * 4 * k }}><span>{h.text}</span><span className="doc-toc-dots" /><span>#</span></div>)}
+        {headings(editor.state.doc).map((h, i) => <div key={i} className="doc-toc-row" style={{ paddingInlineStart: (h.level - 2) * 4 * k }}><span>{h.text}</span><span className="doc-toc-dots" /><span>#</span></div>)}
       </div>
     );
   } else if (!filled) body = <p className="muted small">{t('Reading…')}</p>;

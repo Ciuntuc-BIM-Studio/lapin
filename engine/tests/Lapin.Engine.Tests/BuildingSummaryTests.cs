@@ -258,6 +258,29 @@ public sealed class BuildingSummaryTests : IDisposable
     }
 
     [Fact]
+    public void A_site_wall_left_out_keeps_the_walls_of_the_storey_below_that_rise_through_the_storey()
+    {
+        // Audit 02.01.2027: a storey's outline is found among every wall across its plane, those standing on the storey below
+        // and rising through it too (a two-storey wall). A wall left out of the building (a garden wall, role site) made the
+        // outline again from the storey's own walls only, so the walls from below went with it: the first floor measured 0 m².
+        var f = new Fixture(new ArchitectureModule());
+        var type = f.Type("Brick 30", ("Brick", 0.30, true));
+        f.Run("storey.update", new JsonObject { ["id"] = f.Storey, ["name"] = "Ground floor", ["height"] = 3.0 });
+        var first = (string)f.Run("storey.create", new JsonObject { ["name"] = "First floor", ["elevation"] = 3.0, ["height"] = 3.0 })!["id"]!;
+        var walls = Ring(f, f.Storey, type, 10, 8);
+        f.Run("element.update", new JsonObject { ["ids"] = new JsonArray([.. walls.Select(x => (JsonNode)x)]), ["attrs"] = new JsonObject { ["height"] = 6.0 } });
+        Room(f, f.Storey, "Living", "Living", 0.30, 0.30, 9.70, 7.70);
+        Room(f, first, "Bedroom", "Bedroom", 0.30, 0.30, 9.70, 7.70);
+        Assert.Equal(80, Sum(f).Storeys.Single(r => r.Storey.Id == first).Gross, 3);
+        // A garden wall on the first floor's terrace, set to the site role: left out, and the rest as it was.
+        var garden = (string)f.Run("architecture.addWall", new JsonObject { ["storeyId"] = first, ["x1"] = 12, ["y1"] = 0, ["x2"] = 16, ["y2"] = 0, ["thickness"] = 0.2, ["height"] = 1.5 })!["id"]!;
+        f.Run("element.update", new JsonObject { ["ids"] = new JsonArray(garden), ["attrs"] = new JsonObject { [AreaPlans.RoleKey] = "site" } });
+        var s = Sum(f);
+        Assert.Equal(80, s.Storeys.Single(r => r.Storey.Id == first).Gross, 3);
+        Assert.Equal(160, V(s, "grossArea"), 3);
+    }
+
+    [Fact]
     public void A_rooms_usable_says_yes_or_no_over_its_function_and_the_functions_are_the_users()
     {
         var h = Make();

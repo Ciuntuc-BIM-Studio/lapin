@@ -791,7 +791,7 @@ function StackPanel({ list, item }: { list: RulesListT; item: RulesListT['items'
   return (
     <div className="rules-stack" data-testid="rules-stack">
       <h4 className="eyebrow" style={{ textTransform: 'none' }}>Packs this project reads</h4>
-      <ul className="rules-stack-list" style={{ listStyle: 'none', paddingLeft: 0, margin: '4px 0' }}>
+      <ul className="rules-stack-list" style={{ listStyle: 'none', paddingInlineStart: 0, margin: '4px 0' }}>
         {top.map((id, i) => (
           <li key={id} data-stack-pack={id} className="row">
             <span data-no-i18n>{name(id)}</span>{i === 0 && <span className="chip">On top</span>}

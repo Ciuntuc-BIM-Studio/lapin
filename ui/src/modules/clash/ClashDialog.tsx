@@ -206,8 +206,8 @@ export function ClashDialog() {
                   <div className="row coordination-tools">
                     <button type="button" className="btn small" disabled={!shown.length} onClick={() => stepTo(-1)} title="Previous clash" aria-label="Previous clash"><ChevronLeft size={13} /></button>
                     <button type="button" className="btn small" data-testid="clash-next" disabled={!shown.length} onClick={() => stepTo(1)} title="Next clash" aria-label="Next clash"><ChevronRight size={13} /></button>
-                    <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={alone} onChange={(e) => { setAlone(e.target.checked); if (!e.target.checked) resetTemporary(); }} /> <span>alone in 3D</span></label>
-                    <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} /> <span>show resolved</span></label>
+                    <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginInlineEnd: 6 }} checked={alone} onChange={(e) => { setAlone(e.target.checked); if (!e.target.checked) resetTemporary(); }} /> <span>alone in 3D</span></label>
+                    <label className="check-line"><input type="checkbox" style={{ width: 'auto', marginInlineEnd: 6 }} checked={showResolved} onChange={(e) => setShowResolved(e.target.checked)} /> <span>show resolved</span></label>
                     <select value={groupBy} aria-label="Group the clashes" data-testid="clash-group-by" onChange={(e) => setGroupBy(e.target.value as GroupBy)}>
                       {(Object.keys(GROUP_LABELS) as GroupBy[]).map((g) => <option key={g} value={g}>{GROUP_LABELS[g]}</option>)}
                     </select>
@@ -352,7 +352,7 @@ function TestForm({ test, sets, onDelete }: { test: ClashTest; sets: SearchSet[]
       <dd><LengthField metres={test.tolerance} min={0} max={2} testId="clash-tolerance" onCommit={(m) => { if (m != null) void saveTest({ id: test.id, tolerance: m }); }} /></dd>
       </>}
       <dt>Run all</dt>
-      <dd><label><input type="checkbox" style={{ width: 'auto', marginRight: 6 }} checked={test.enabled} onChange={(e) => void saveTest({ id: test.id, enabled: e.target.checked })} /> takes this test</label></dd>
+      <dd><label><input type="checkbox" style={{ width: 'auto', marginInlineEnd: 6 }} checked={test.enabled} onChange={(e) => void saveTest({ id: test.id, enabled: e.target.checked })} /> takes this test</label></dd>
       <dt />
       <dd><p className="muted small">Changing the sets or the kind starts the test's clashes afresh. Never tested: an element and what fills its openings, the parts of one assembly, elements joined or attached to each other.</p>
         <button type="button" className="btn small" onClick={onDelete}><Trash2 size={12} /> Delete test</button></dd>

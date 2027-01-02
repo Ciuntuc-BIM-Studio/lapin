@@ -202,6 +202,43 @@ public class StudioMoveSubTests
     }
 
     [Fact]
+    public void A_pinned_line_across_a_face_is_neither_slid_nor_absorbed_by_a_move()
+    {
+        // A pinned shape is not moved nor deleted until unpinned (decision 449): sliding the line along its face moves it, and raising
+        // it into a ridge removes it (absorbed), so both are refused, the solid and the line left as they were.
+        var (f, box, _) = Box();
+        var line = TopLine(f, box);
+        f.Run("element.pin", new JsonObject { ["ids"] = new JsonArray(line), ["pinned"] = true });
+        var shape = f.Model.Get(line)!.Attrs["shape"]!.ToJsonString();
+        foreach (var by in new[] { J3(0.5, 0, 0), J3(0, 0, 0.5) })
+        {
+            var ex = Assert.Throws<CommandException>(() => f.Run("studio.moveSub", new JsonObject { ["id"] = box, ["picks"] = new JsonArray(Line(line)), ["by"] = by }));
+            Assert.Contains("pinned", ex.Message);
+        }
+        Assert.Equal(shape, f.Model.Get(line)!.Attrs["shape"]!.ToJsonString());
+        Assert.Empty(Steps(f, box));
+        Assert.Equal(2, Vol(f, box), 9);
+        // Unpinned, it is raised and absorbed as any line.
+        f.Run("element.pin", new JsonObject { ["ids"] = new JsonArray(line), ["pinned"] = false });
+        f.Run("studio.moveSub", Move(box, Line(line), 0, 0, 0.5));
+        Assert.Null(f.Model.Get(line));
+    }
+
+    [Fact]
+    public void A_move_undone_by_the_next_move_of_the_same_corners_leaves_no_step()
+    {
+        // Up 0.25 then down 0.25 merges into one step moving by nothing: the step goes, the box as it was, one undo step each.
+        var (f, box, _) = Box();
+        f.Run("studio.moveSub", Move(box, Edge(0, 0, 1, 2, 0, 1), 0, 0, 0.25));
+        var r = f.Run("studio.moveSub", Move(box, Edge(0, 0, 1.25, 2, 0, 1.25), 0, 0, -0.25))!;
+        Assert.True((bool)r["merged"]!);
+        Assert.Empty(Steps(f, box));
+        Assert.Equal(2, Vol(f, box), 9);
+        f.Session.Undo();
+        Assert.Equal(0.25, (double)Assert.Single(Steps(f, box))!["by"]![2]!, 9);
+    }
+
+    [Fact]
     public void A_line_moved_within_its_face_slides_and_a_dry_run_writes_nothing()
     {
         var (f, box, _) = Box();

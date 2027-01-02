@@ -57,7 +57,7 @@ export function NewLevelsDialog() {
             <dd><NumberField value={start} onCommit={(v) => { if (v != null) setStart(Math.round(v)); }} /></dd>
             <dt>Total height</dt><dd className="num muted">{read.ok && read.spans.length ? lengthText(read.spans.reduce((a, b) => a + b, 0)) : '—'}</dd>
           </dl>
-          <ul className="muted small" data-no-i18n data-levels-preview style={{ minWidth: 160, maxHeight: 240, overflow: 'auto', margin: 0, paddingLeft: 16 }}>
+          <ul className="muted small" data-no-i18n data-levels-preview style={{ minWidth: 160, maxHeight: 240, overflow: 'auto', margin: 0, paddingInlineStart: 16 }}>
             {plan.slice().reverse().map((l, i) => <li key={i}>{l.name} · {level(l.elevation)}</li>)}
           </ul>
         </div>

@@ -8,7 +8,7 @@
  * today's mode, in the project's own view.
  *
  * Where the engine runs in the page (the web edition's worker) or for a guest of a shared session, there is no second window on
- * one engine yet: Edit part opens the part in place there, and says so.
+ * one engine yet: Edit part opens the part in place there, and says so. New part (P5) opens the window on a new part, or in place there.
  */
 
 import { create } from 'zustand';
@@ -24,6 +24,9 @@ import { needsReview, resourceChoices, summaryLine, type LoadReport, type Resour
 import { keepComputerFile } from '../../../platform/libraries';
 import { editPartOfType } from './partEditing';
 import { thisPartWindow } from '../../../engine/partDocument';
+import { createPart, listFamilies } from '../families/familyApi';
+import { blankFamily, type FamilyDef } from '../families/familyModel';
+import { freeName } from '../../core/titleBlocks/titleBlockModel';
 
 export type { PartDocInfo } from '../../../app/partWindows';
 export { partWindowLabel, partWindowSearch } from '../../../app/partWindows';
@@ -51,6 +54,37 @@ export async function editPartInWindow(typeId: string, instanceId?: string | nul
   }
   let info: PartDocInfo;
   try { info = await engine.call<PartDocInfo>('part.open', { typeId, instanceId: instanceId ?? null }); }
+  catch (e) { notify(e instanceof Error ? e.message : String(e)); return false; }
+  useUi.setState({ dialog: null });
+  void refreshOpenParts();
+  return showPartWindow(info);
+}
+
+/** Where New part opens its part (stage P5): its own window where one can open (the desktop app, a local engine), else in place. */
+export const newPartWhere = (here: { inBrowser: boolean; guest: boolean }): 'window' | 'inPlace' => (!here.inBrowser && !here.guest ? 'window' : 'inPlace');
+
+/** What `part.open` is asked for a new part: a part document on it, the project untouched until Load into project adds it. */
+export const newPartRequest = (name: string, def: FamilyDef): { new: { name: string; def: FamilyDef } } => ({ new: { name, def } });
+
+/**
+ * New part (docs/plan-parts-editor-window.md §3, §4.4, stage P5; no templates): the Parts editor window on an empty part (New part's box),
+ * in a part document of its own; the project has the part only once it is loaded into it. Where no window can open (the web edition, a
+ * guest) the part is made in the project as before and `inPlace` opens it there (Edit in place, or the Parts dialog on it); `here`
+ * asks for that on purpose (the Library's New in place: Edit in place stays reachable for a new part).
+ */
+export async function newPart(inPlace: (id: string) => unknown, here = false): Promise<boolean> {
+  const names = (await listFamilies().catch(() => [])).map((f) => f.name);
+  const name = freeName(tr('Part'), names);
+  if (here || newPartWhere({ inBrowser: engineInBrowser, guest: isGuest() }) === 'inPlace') {
+    if (!here) notify(IN_PLACE_NOTICE);
+    const r = await createPart(name, blankFamily());
+    const e = useSession.getState().error;
+    if (e || !r) { if (e) notify(e); return false; }
+    await inPlace(r.id);
+    return true;
+  }
+  let info: PartDocInfo;
+  try { info = await engine.call<PartDocInfo>('part.open', newPartRequest(name, blankFamily())); }
   catch (e) { notify(e instanceof Error ? e.message : String(e)); return false; }
   useUi.setState({ dialog: null });
   void refreshOpenParts();

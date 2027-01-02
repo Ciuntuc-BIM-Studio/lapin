@@ -16,6 +16,16 @@ describe('the ribbon tabs', () => {
     expect(tabs[1].groups.map((g) => g.label)).toEqual(['Settings', 'Phases']);
   });
 
+  it('makes two modules\' groups of the same label on a tab one group (Site\'s Earthworks), its key unique', () => {
+    const tabs = mergeTabs([
+      mod({ id: 'civil', tabs: [{ id: 'site', label: 'Site', order: 40, groups: [{ label: 'Earthworks', tools: [tool('platform'), tool('ditch')], small: [tool('subregion')] }, { label: 'Landscape', tools: [tool('path')] }] }] }),
+      mod({ id: 'sitework', tabs: [{ id: 'site', label: 'Site', order: 40, groups: [{ label: 'Earthworks', tools: [tool('excavation'), tool('ditch')] }] }] }),
+    ]);
+    expect(tabs[0].groups.map((g) => g.label)).toEqual(['Earthworks', 'Landscape']);
+    expect(tabs[0].groups[0].tools.map((t) => t.id)).toEqual(['platform', 'ditch', 'excavation']);
+    expect(tabs[0].groups[0].small?.map((t) => t.id)).toEqual(['subregion']);
+  });
+
   it('adds the shared groups a tab includes after its own, and leaves out the ones no module offers', () => {
     const tabs = mergeTabs([
       mod({ sharedGroups: { modify: { label: 'Modify', tools: [], small: [tool('move')] } } }),

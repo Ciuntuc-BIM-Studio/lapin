@@ -167,3 +167,21 @@ describe('Measure writes each point picked on the command line (in-app report #2
     expect(pointsSaid([{ ...a, z: 0 }], [{ ...a, z: 3 }])).toBe(0);
   });
 });
+
+describe('Point coordinates on hover (forum topic 664)', () => {
+  it('reads the snap under the cursor only in Point mode, and remembers Z only', async () => {
+    const m = await import('./measure');
+    const p = { x: 1, y: 2, z: 3 };
+    m.setMeasureMode('distance');
+    expect(m.hoverReadout(p)).toBeNull();
+    m.setMeasureMode('point');
+    expect(m.hoverReadout(null)).toBeNull();
+    const ro = m.hoverReadout(p)!;
+    expect(ro.lines.map((l) => l.label)).toContain('Z (from ±0.00)');
+    expect(m.pointZOnly()).toBe(false);
+    m.setPointZOnly(true);
+    expect(m.pointZOnly()).toBe(true);
+    m.setPointZOnly(false);
+    m.setMeasureMode('distance');
+  });
+});

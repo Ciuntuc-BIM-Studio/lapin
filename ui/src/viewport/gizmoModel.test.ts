@@ -3,7 +3,7 @@ import type { NodeDto } from '../engine/protocol';
 import {
   angleAbout, commandHandles, frameFor, gizmoShown, gizmoUsable, holdAxisOf, holdHandle, holdKeyTaken, inFrame, moveRequest, nextHold, planAngleOf, planeFrame, rayOnPlane, toStep,
   turnRequest, typedValue, upright, worthIt, WORLD,
-  activeFor, holdOfActive, toggleActive, typedBy, typedTaken, turnedFrame,
+  typedMark, activeFor, holdOfActive, toggleActive, typedBy, typedTaken, turnedFrame,
 } from './gizmoModel';
 import { parseLength as parseIn } from '../engine/unitsStore';
 
@@ -169,5 +169,26 @@ describe('the active direction, Blender\'s way (the owner\'s request of 01.01.20
     expect(typedBy(z, WORLD, '500', (t) => parseIn(t, 'mm'))!.z).toBeCloseTo(0.5);
     expect(typedBy(z, WORLD, '-1.5 m', (t) => parseIn(t, 'mm'))!.z).toBeCloseTo(-1.5);
     expect(typedBy(z, WORLD, '25 mm', (t) => parseIn(t, 'm'))!.z).toBeCloseTo(0.025);
+  });
+});
+
+describe('the unit beside a typed gizmo value (audit P4)', () => {
+  const mv = { kind: 'move' as const, axis: 'x' as const };
+  it('shows the project unit after a bare number', () => {
+    expect(typedMark(mv, '1.5', 'm')).toBe('m');
+    expect(typedMark(mv, '1500', 'mm')).toBe('mm');
+    expect(typedMark(mv, '2', 'ft-in')).toBe('ft');
+    expect(typedMark({ kind: 'turn' }, '45', 'mm')).toBe('°');
+    expect(typedMark({ kind: 'scale' }, '1.5', 'mm')).toBe('×');
+  });
+  it('shows nothing once the text has its own unit', () => {
+    for (const t of ['1.5m', '150 cm', '1500mm', `2'6"`, '45°', '150%']) expect(typedMark(mv, t, 'mm')).toBe('');
+  });
+  it('the typed units are read by the project parser', () => {
+    expect(typedValue(mv, '1.5m', (t) => parseIn(t, 'mm'))).toBeCloseTo(1.5);
+    expect(typedValue(mv, '150 cm', (t) => parseIn(t, 'mm'))).toBeCloseTo(1.5);
+    expect(typedValue(mv, '1500mm', (t) => parseIn(t, 'm'))).toBeCloseTo(1.5);
+    expect(typedValue(mv, '1.5', (t) => parseIn(t, 'mm'))).toBeCloseTo(0.0015);
+    expect(typedValue(mv, `2'6"`, (t) => parseIn(t, 'mm'))).toBeCloseTo(0.762);
   });
 });

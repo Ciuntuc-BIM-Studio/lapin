@@ -6,7 +6,7 @@ summary: Ask Me, întrebările la care răspunde, cum raportezi o problemă, lim
 
 ## Ask Me
 
-Apasă **Ask Me**, iepurașul din dreapta sus, sau tasta <kbd>F1</kbd> oriunde. Scrie întrebarea cu cuvintele tale, în română sau în engleză; întrebările puse cel mai des (unitățile, salvarea, pereții, nivelurile, secțiunile, tipărirea, ghidul) sunt găsite și în celelalte limbi ale interfeței, cu răspunsul în engleză. Ask Me răspunde din întrebările puse înainte de utilizatori, iar un buton te duce direct în locul potrivit din aplicație.
+Apasă **Ask Me**, iepurașul din dreapta sus, sau tasta <kbd>F1</kbd> oriunde. Scrie întrebarea cu cuvintele tale, în limba interfeței; întrebările sugerate, răspunsurile și butoanele sunt tot în acea limbă. Zece dintre cele mai frecvente subiecte (unitățile, copierea și mutarea, importul unui DWG sau PDF, frontoanele acoperișului, nivelurile, tipărirea în PDF, pereții, scările, salvarea, secțiunile) sunt scrise în toate cele 20 de limbi; pentru celelalte răspunsul e deocamdată în engleză (și în română), iar întrebarea o poți pune în orice limbă. O întrebare care nu se potrivește bine cu nimic nu primește niciun răspuns, în loc de unul greșit, și oferă să ne fie trimisă sau să fie pusă pe forum. Ask Me răspunde din întrebările puse înainte de utilizatori, iar un buton te duce direct în locul potrivit din aplicație.
 
 ![Ask Me răspunde cum copiezi un perete](shots/ask-me.webp)
 

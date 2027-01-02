@@ -135,7 +135,8 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
     public JsonObject OpenPart(JsonObject p)
     {
         if ((string?)p["recover"] is { Length: > 0 } journal) return Recover(journal);
-        var typeId = (string?)p["typeId"] ?? throw new CommandException("Which part: {typeId}.");
+        if (p["new"] is JsonObject fresh) return OpenNew(fresh);
+        var typeId = (string?)p["typeId"] ?? throw new CommandException("Which part: {typeId}, or {new: {name, def}}.");
         if (Of(typeId) is { } already) { var o = already.ToJson(); o["existing"] = true; return o; }
         var file = Obj(project.Query("studio.exportPart", new JsonObject { ["id"] = typeId }), "The part's export");
         var text = (string?)file["text"] ?? throw new CommandException("The part could not be written out.");
@@ -155,6 +156,28 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
             Seed(d, PartIds.Mapped(text, ids), MaterialsNamed(file), values, size, resources, relations);
             d.SourceTypeId = typeId;
             d.Base = (string?)state["hash"];
+            d.Settle();
+            StartJournal(d);
+        }
+        catch { _open.Remove(d.Id); throw; }
+        var r = d.ToJson();
+        r["existing"] = false;
+        return r;
+    }
+
+    /// <summary>
+    /// <c>part.open {new: {name, def}}</c> (stage P5, §3, §4.4: no templates): a part document on a new part, made in the document by
+    /// <c>studio.createPart</c> with that definition (New part's box, as the in-place editor makes it), the project untouched: it has the
+    /// part only once the window loads it (Load into project adds it as a new part, its key the document's).
+    /// </summary>
+    JsonObject OpenNew(JsonObject fresh)
+    {
+        if (fresh["def"] is not JsonObject) throw new CommandException("A new part is {name, def}.");
+        var d = NewDocument();
+        try
+        {
+            var create = new JsonObject { ["name"] = ((string?)fresh["name"])?.Trim() is { Length: > 0 } n ? n : "Part", ["def"] = fresh["def"]!.DeepClone(), ["constrain"] = true };
+            Seed(d, null, [], null, null, create: create);
             d.Settle();
             StartJournal(d);
         }
@@ -240,8 +263,8 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
     /// A new document's model: a new project with one storey, the part brought in from its file text, one placed part of it at the origin,
     /// the materials it names that the new project lacks; then started over from that, so its undo history begins empty.
     /// </summary>
-    static void Seed(PartDocument d, string text, IReadOnlyList<Entity> materials, JsonObject? values, string? size,
-        IReadOnlyList<Entity>? resources = null, IReadOnlyList<Relation>? relations = null)
+    static void Seed(PartDocument d, string? text, IReadOnlyList<Entity> materials, JsonObject? values, string? size,
+        IReadOnlyList<Entity>? resources = null, IReadOnlyList<Relation>? relations = null, JsonObject? create = null)
     {
         var s = d.Session;
         s.New(storeys: [(RefLevel, 0.0, 3.0)]);
@@ -249,7 +272,10 @@ public sealed class PartDocuments(Session project, Func<ProjectFiles> files, IJo
         if (resources is { Count: > 0 })
             s.Load([.. s.Model.Entities, .. resources], [.. s.Model.Relations, .. relations ?? []], null);
         var storey = Spatial.Storeys(s.Model).First();
-        s.Execute("library.import", new JsonObject { ["text"] = text, ["ext"] = "lapinpart" }, out var imported);
+        // A new part (P5) is made in the document as New part makes one in a project; an existing one comes from its file's text.
+        JsonNode? imported;
+        if (create != null) s.Execute("studio.createPart", create, out imported);
+        else s.Execute("library.import", new JsonObject { ["text"] = text, ["ext"] = "lapinpart" }, out imported);
         var typeId = (string?)imported?["id"] ?? throw new CommandException("The part did not come into its document.");
         var place = new JsonObject { ["typeId"] = typeId, ["storeyId"] = storey.Id, ["at"] = new JsonArray(0, 0) };
         if (values is { Count: > 0 }) place["values"] = values.DeepClone();

@@ -164,4 +164,51 @@ public class PinTests
         Assert.False(Pins.Is(f.Model.Get(g)));
         f.Run("element.transform", new JsonObject { ["ids"] = Ids(axes[0]), ["op"] = "move", ["by"] = new JsonArray(1, 0) });
     }
+    [Fact]
+    public void A_pinned_grids_axes_are_not_moved_lined_up_nor_removed_by_the_axis_commands_but_are_renamed()
+    {
+        // The grips and the Properties fields of an axis send drafting.updateAxis, Shift on an end moveAxisEnds: a pinned grid refuses
+        // them as element.transform and element.delete do on its axes (decisions 449, 5288), while its labels, a parameter, still change.
+        var f = F();
+        f.Run("drafting.makeGrid", new JsonObject { ["x"] = new JsonArray(6, 6), ["y"] = new JsonArray(5) });
+        var g = f.Model.OfClass(IfcClass.Grid).Single().Id;
+        Pin(f, true, g);
+        var before = f.Model.Get(g)!.Attrs["axes"]!.ToJsonString();
+        foreach (var (cmd, args) in new (string, JsonObject)[]
+        {
+            ("drafting.updateAxis", new JsonObject { ["gridId"] = g, ["tag"] = "1", ["x1"] = 0.5, ["y1"] = -1.5, ["x2"] = 0.5, ["y2"] = 6.5 }),
+            ("drafting.moveAxisEnds", new JsonObject { ["gridId"] = g, ["tag"] = "1", ["end"] = "end", ["by"] = 1 }),
+            ("drafting.alignAxes", new JsonObject { ["gridId"] = g, ["to"] = "1" }),
+            ("drafting.removeAxis", new JsonObject { ["gridId"] = g, ["tag"] = "2" }),
+            ("drafting.makeGrid", new JsonObject { ["x"] = new JsonArray(3), ["replace"] = true }),
+        })
+        {
+            var ex = Assert.Throws<CommandException>(() => f.Run(cmd, args));
+            Assert.Contains("pinned", ex.Message);
+        }
+        Assert.Equal(before, f.Model.Get(g)!.Attrs["axes"]!.ToJsonString());
+        // A label and the ends shown are parameters: they still change on a pinned grid.
+        f.Run("drafting.updateAxis", new JsonObject { ["gridId"] = g, ["tag"] = "1", ["newTag"] = "1a", ["ends"] = "start" });
+        Assert.Contains(Grids.Axes(f.Model.Get(g)!), x => x.Tag == "1a");
+        // Unpinned, they move again.
+        Pin(f, false, g);
+        f.Run("drafting.removeAxis", new JsonObject { ["gridId"] = g, ["tag"] = "2" });
+    }
+    [Fact]
+    public void An_element_linked_to_an_axis_follows_it_after_the_axis_is_renamed_or_renumbered()
+    {
+        // The link names the axis by its tag ({kind: axis, gridId, tag}): a rename or a renumbering takes the link along, as it takes
+        // a dimension's end, so the wall still follows the axis it was linked to.
+        var f = F();
+        var gridId = (string)f.Run("drafting.addAxis", new JsonObject { ["tag"] = "A", ["x1"] = 0, ["y1"] = 0, ["x2"] = 0, ["y2"] = 10 })!["gridId"]!;
+        var w1 = f.Wall(0, 0, 0, 5);
+        f.Run("element.lockTo", new JsonObject { ["ids"] = Ids(w1), ["target"] = new JsonObject { ["kind"] = "axis", ["gridId"] = gridId, ["tag"] = "A" } });
+        f.Run("drafting.updateAxis", new JsonObject { ["gridId"] = gridId, ["tag"] = "A", ["newTag"] = "B" });
+        Assert.Equal("B", (string)f.Model.Get(w1)!.Attrs[Pins.LockedToKey]!["tag"]!);
+        f.Run("drafting.updateAxis", new JsonObject { ["gridId"] = gridId, ["tag"] = "B", ["x1"] = 2, ["y1"] = 0, ["x2"] = 2, ["y2"] = 10 });
+        Assert.Equal(2.0, Args.PointOf(f.Model.Get(w1)!.Attrs["start"]).X, 9);
+
+        f.Run("drafting.renumberAxes", new JsonObject { ["gridId"] = gridId, ["tags"] = new JsonArray("B"), ["scheme"] = "letters", ["start"] = "C" });
+        Assert.Equal("C", (string)f.Model.Get(w1)!.Attrs[Pins.LockedToKey]!["tag"]!);
+    }
 }

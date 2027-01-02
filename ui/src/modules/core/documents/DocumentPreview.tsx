@@ -87,7 +87,7 @@ export function Block({ b, k, width, page, pages, toc }: { b: DocBlock; k: numbe
         <div className="doc-toc" style={{ fontSize: fs(BODY) }}>
           {b.title && <div className="doc-heading" style={{ fontSize: fs(headingPt(2)), fontWeight: 700 }}>{b.title}</div>}
           {toc.map((e, i) => (
-            <div key={i} className="doc-toc-row" style={{ paddingLeft: (e.level - 2) * 4 * k }}>
+            <div key={i} className="doc-toc-row" style={{ paddingInlineStart: (e.level - 2) * 4 * k }}>
               <span>{e.text}</span><span className="doc-toc-dots" /><span>{e.page}</span>
             </div>
           ))}

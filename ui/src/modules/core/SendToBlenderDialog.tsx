@@ -52,7 +52,7 @@ export function SendToBlenderDialog() {
               </div>
             </dd>
             <dt>Updates</dt>
-            <dd><label><input type="checkbox" data-field="blender-keep" style={{ width: 'auto', marginRight: 6 }} checked={keep} onChange={(e) => { setKeep(e.target.checked); if (!e.target.checked) stopSyncing(); }} />Keep syncing (write again after each change)</label></dd>
+            <dd><label><input type="checkbox" data-field="blender-keep" style={{ width: 'auto', marginInlineEnd: 6 }} checked={keep} onChange={(e) => { setKeep(e.target.checked); if (!e.target.checked) stopSyncing(); }} />Keep syncing (write again after each change)</label></dd>
           </dl>
           <p className="muted small">Lapin writes the model as lapin-live.glb with a manifest.json into this folder. In Blender, the Lapin LiveSync add-on reloads it: your own materials, cameras and lights stay.</p>
           <p className="small"><button type="button" className="link" data-action="blender-guide" onClick={() => openLink('guide')}>How to install the add-on in Blender</button></p>

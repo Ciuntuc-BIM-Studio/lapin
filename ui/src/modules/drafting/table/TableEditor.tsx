@@ -214,9 +214,9 @@ export function TableEditor() {
       <div className="dialog" data-table-editor style={{ maxWidth: '96vw', width: 980 }}>
         <header className="dialog-head">
           <span className="panel-title">Table</span>
-          <input data-testid="table-name" data-no-i18n title="The table's name: one word, so other tables' formulas can read it (table.Areas.B4)" value={name} style={{ width: 160, marginLeft: 8 }}
+          <input data-testid="table-name" data-no-i18n title="The table's name: one word, so other tables' formulas can read it (table.Areas.B4)" value={name} style={{ width: 160, marginInlineStart: 8 }}
             onChange={(e) => setName(e.target.value)} onBlur={rename} onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
-          {!isTableName(name) && <span className="muted" style={{ marginLeft: 6 }}>Other tables read it once its name is one word.</span>}
+          {!isTableName(name) && <span className="muted" style={{ marginInlineStart: 6 }}>Other tables read it once its name is one word.</span>}
           <button type="button" className="icon" onClick={close} title="Close" aria-label="Close"><X size={15} /></button>
         </header>
         <div className="dialog-body">

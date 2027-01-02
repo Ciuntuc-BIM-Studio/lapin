@@ -490,7 +490,7 @@ function MarkerParts({ node, tagType }: { node: NodeDto; tagType: string }) {
       <dd><button type="button" className="btn mini" data-marker-reset-all disabled={!node.props.parts} onClick={() => set({ reset: true })}>Put the label back</button></dd>
       {texts.map(([key, label, n]) => (
         <span key={key} style={{ display: 'contents' }}>
-          <dt><span>{label}</span><span data-no-i18n style={{ marginLeft: '0.35em' }}>{n}</span></dt>
+          <dt><span>{label}</span><span data-no-i18n style={{ marginInlineStart: '0.35em' }}>{n}</span></dt>
           <dd style={{ display: 'flex', gap: 6, alignItems: 'center' }}>{num(key, 'rot', parts[key]?.rot, turnTitle)}<span className="muted">°</span>{parts[key] && reset(key)}</dd>
         </span>
       ))}

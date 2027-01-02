@@ -11,13 +11,12 @@ import { execute, useSession } from '../../../engine/session';
 import { t as tr } from '../../../i18n';
 import { registerCatalogKind } from '../../../shell/catalogKinds';
 import { PartPicture } from '../../../shell/PartPicture';
-import { freeName } from '../../core/titleBlocks/titleBlockModel';
-import { createPart, previewFamily, useFamilies } from '../families/familyApi';
-import { blankFamily, wireframe, type FamilyDto } from '../families/familyModel';
+import { previewFamily, useFamilies } from '../families/familyApi';
+import { wireframe, type FamilyDto } from '../families/familyModel';
 import { startPlacingPart } from '../families/FamilyTools';
 import { saveToLibrary } from '../PartsEditorBar';
 import { editPartOfType } from './partEditing';
-import { editPartInWindow } from './partWindow';
+import { editPartInWindow, newPart, partWindowsHere } from './partWindow';
 import { pictureKey } from './partPictureModel';
 import { purgeParts, removePart, unusedParts } from './removePart';
 
@@ -72,19 +71,16 @@ function PartCard({ f, all }: { f: FamilyDto; all: FamilyDto[] }) {
 export function PartsCatalog() {
   const { families, loaded } = useFamilies();
   const [busy, setBusy] = useState(false);
-  const newPart = async () => {
+  // In the Parts editor window on a new part (stage P5, docs/plan-parts-editor-window.md §3); in place where no window opens, or when asked.
+  const startNew = async (here = false) => {
     setBusy(true);
-    try {
-      const r = await createPart(freeName(tr('Part'), families.map((f) => f.name)), blankFamily());
-      if (problem() || !r) return;
-      // A new part opens in place for now (stage P1); in its window with the rest of New part (P5, docs/plan-parts-editor-window.md §3).
-      await editPartOfType(r.id);
-    } finally { setBusy(false); }
+    try { await newPart((id) => editPartOfType(id), here); } finally { setBusy(false); }
   };
   return (
     <div className="catalog-parts" data-testid="catalog-parts">
       <div className="row">
-        <button type="button" className="btn small" disabled={busy} data-action="part-new" title="A new part, opened in the Parts editor" onClick={() => void newPart()}><Plus size={12} />New part</button>
+        <button type="button" className="btn small" disabled={busy} data-action="part-new" title="A new part, opened in the Parts editor window" onClick={() => void startNew()}><Plus size={12} />New part…</button>
+        {partWindowsHere() && <button type="button" className="btn small" disabled={busy} data-action="part-new-in-place" title="A new part edited here, in the project's view (Edit in place)" onClick={() => void startNew(true)}><PencilRuler size={12} />New in place</button>}
         {families.length > 0 && <button type="button" className="btn small" disabled={busy} data-action="parts-purge" title="Delete every part nothing uses: no object of it, no device type drawn with it" onClick={() => void purgeParts(unusedParts(families, useSession.getState().nodes)).then(problem)}><Eraser size={12} />Purge unused</button>}
       </div>
       {loaded && families.length === 0 && <p className="muted small pad">No parts yet: start a new one, or make one from a sketch (Draft → right-click).</p>}

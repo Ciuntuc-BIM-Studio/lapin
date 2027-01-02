@@ -299,14 +299,14 @@ export function LinksDialog() {
                             <select aria-label="Colours" title="What colours its points" value={String(l.props.colorMode ?? 'rgb')} onChange={(e) => void execute('pointcloud.update', { id: l.id, colorMode: e.target.value })}>
                               {COLOR_MODES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                             </select>
-                            <label className="small" title="Point size (px)" style={{ marginLeft: 8 }}>Size <NumberField min={1} max={12} integer style={{ width: 44 }} value={Number(l.props.pointSize ?? 2)} onCommit={(v) => { if (v != null) void execute('pointcloud.update', { id: l.id, pointSize: v }); }} /></label>
+                            <label className="small" title="Point size (px)" style={{ marginInlineStart: 8 }}>Size <NumberField min={1} max={12} integer style={{ width: 44 }} value={Number(l.props.pointSize ?? 2)} onCommit={(v) => { if (v != null) void execute('pointcloud.update', { id: l.id, pointSize: v }); }} /></label>
                             {isSplatLink(l) && (
-                              <select aria-label="Display" data-link="display" style={{ marginLeft: 8 }} title="How it is drawn in 3D: its Gaussians, or their centres as points" value={l.props.display === 'points' ? 'points' : 'splats'} onChange={(e) => void execute('pointcloud.update', { id: l.id, display: e.target.value })}>
+                              <select aria-label="Display" data-link="display" style={{ marginInlineStart: 8 }} title="How it is drawn in 3D: its Gaussians, or their centres as points" value={l.props.display === 'points' ? 'points' : 'splats'} onChange={(e) => void execute('pointcloud.update', { id: l.id, display: e.target.value })}>
                                 <option value="splats">Splats</option><option value="points">Points</option>
                               </select>
                             )}
                             {isSplatLink(l) && (
-                              <select aria-label="Splat colour" data-link="splat-color" style={{ marginLeft: 8 }} title="Its colour in 3D: full, changing with the side it is seen from (its spherical harmonics), or its base colour alone" value={l.props.splatColor === 'base' ? 'base' : 'full'} onChange={(e) => void execute('pointcloud.update', { id: l.id, splatColor: e.target.value })}>
+                              <select aria-label="Splat colour" data-link="splat-color" style={{ marginInlineStart: 8 }} title="Its colour in 3D: full, changing with the side it is seen from (its spherical harmonics), or its base colour alone" value={l.props.splatColor === 'base' ? 'base' : 'full'} onChange={(e) => void execute('pointcloud.update', { id: l.id, splatColor: e.target.value })}>
                                 <option value="full">Full colour</option><option value="base">Base colour</option>
                               </select>
                             )}

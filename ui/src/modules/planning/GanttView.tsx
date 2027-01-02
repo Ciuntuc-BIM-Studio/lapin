@@ -505,7 +505,7 @@ export function GanttView() {
                     onPointerDown={(e) => { if (!t.header && !(e.target as HTMLElement).closest('input') && !(e.button === 2 && sel.has(t.id))) { root.current?.focus(); select(t.id, e.shiftKey || e.ctrlKey || e.metaKey); } }}
                     onContextMenu={(e) => { if (t.header) return; e.preventDefault(); openContextMenu(e.clientX, e.clientY, taskMenuItems()); }}>
                     {columns.map((c) => (
-                      <span key={c.key} className={`gantt-td c-${c.key}`} style={{ width: c.w, ...(c.key === 'name' ? { paddingLeft: 4 + t.level * 14 } : {}) }}
+                      <span key={c.key} className={`gantt-td c-${c.key}`} style={{ width: c.w, ...(c.key === 'name' ? { paddingInlineStart: 4 + t.level * 14 } : {}) }}
                         title={c.key === 'elements' && t.count ? ruleSummary(t, nameOf, classLabel) || undefined : undefined}
                         onDoubleClick={() => editable(t, c.key) && setEditing({ id: t.id, col: c.key })}>
                         {c.key === 'name' && (t.summary

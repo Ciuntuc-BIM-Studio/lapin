@@ -52,6 +52,7 @@ public sealed class SiteWorksModule : ILapinModule
         r.Service<IGroundCuts>(new ExcavationGroundCuts());
         r.Service<IViewPartFilter>(new ExcavationBackfill());
         r.Service<IIfcExportKind>(new ExcavationExportKind());
+        r.Service<IDeletionFollowers>(new ExcavationFootingsGoing());
         r.Catalog("scaffoldDefault", Scaffolds.DefaultSpec());
         r.Catalog("slabFormworkDefault", Formwork.DefaultSpec("slab"));
         r.Catalog("beamFormworkDefault", Formwork.DefaultSpec("beam"));

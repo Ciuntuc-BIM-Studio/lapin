@@ -224,6 +224,19 @@ const cutOff = (t, row, box) => t.page.evaluate(([row, box]) => {
 }, [row, box]);
 
 /**
+ * A tool of the Parts editor's sketch bar, which keeps to one row: what does not fit is under its More button (audit P11). Opens it when
+ * the tool is not on the bar, and closes it again after the click so no picture shows the menu open.
+ */
+async function barTool(bar, selector, { click = true } = {}) {
+  const more = bar.locator('[data-testid=overflow-more] > button');
+  const onBar = (await bar.locator(selector).count()) > 0;
+  if (!onBar) await more.click();
+  const tool = bar.locator(selector);
+  if (click) { await tool.click(); if (!onBar) { await more.click().catch(() => {}); await more.evaluate((e) => e.blur()).catch(() => {}); } }
+  return tool;
+}
+
+/**
  * A picture of one section of Properties (its group, e.g. `mep`), scrolled to the top of the panel: the rows a page speaks of,
  * which lie below the element's dimensions and would be cut from a picture of the panel's top.
  */
@@ -8587,6 +8600,36 @@ export const scenes = [
       t.expect(await t.page.locator('.dialog [data-field=type-sweep-flip]').count() === 1, 'the row has its Flip');
       await t.shot('wall-type-sweeps', { of: '.dialog', pad: 0 });
       await t.ui({ dialog: null });
+    },
+  },
+  {
+    // Forum topic 667: a fireplace niche is a reveal; its groove's sizes typed in its Properties give it a profile of its own.
+    id: 'wall-niche',
+    touches: ['architecture'],
+    async run(t) {
+      await t.fresh();
+      const { walls } = await house(t, { roof: false });
+      const id = (await t.cmd('architecture.addWallSweep', { wallId: walls[1], side: 'right', mode: 'cut', catalog: 'groove', height: 0.4 })).id;
+      await select(t, id);
+      await t.wait(600);
+      t.expect(await t.page.locator('[data-field=sweep-profile-depth]').count() === 1, 'the reveal shows its groove\'s sizes');
+      for (const [field, mm] of [['depth', '150'], ['width', '1200']]) {
+        const input = t.page.locator(`[data-field=sweep-profile-${field}]`);
+        await input.fill(mm);
+        await input.press('Enter');
+        await t.wait(500);
+      }
+      await t.cmd('element.update', { id, attrs: { start: 1.5, end: 3.0 } });
+      await t.wait(800);
+      const nodes = await t.nodes();
+      const reveal = nodes.find((n) => n.id === id);
+      t.expect(nodes.find((n) => n.id === reveal.props.profileId)?.name === 'Rectangular groove 150×1200', 'the niche has the groove of its sizes');
+      await t.ui({ selection: null, selected: [] });
+      await open3d(t);
+      // From the east, a little to the south: the niche in the east wall's outer face, the window beside it.
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 2.75, pitch: -0.15, distance: 8, target: { x: 12, y: 3, z: 1.2 } }, false));
+      await t.wait(1200);
+      await t.shot('wall-niche-3d', { of: '[data-testid=view3d]', pad: 0 });
     },
   },
   {
@@ -29516,7 +29559,8 @@ export const scenes = [
       await t.until(async () => !!(await board()), 'the sketch is opened on a board of its own');
       await t.until(async () => (await page.locator('[data-testid=sketch-chip-text]').count()) === 1, 'the sketch shows how free it is');
       await t.until(async () => (await page.locator('[data-testid=part-sketch-defaults]').count()) === 1, 'the note says the values shown are the part\'s defaults');
-      t.expect((await bar.locator('[data-sketch-tool=TRIM]').count()) === 1 && (await bar.locator('[data-sketch-constraint=dimension]').count()) === 1, 'the bar has Draft\'s tools and the constraint tools');
+      t.expect((await bar.locator('[data-sketch-tool=TRIM]').count()) === 1 && (await (await barTool(bar, '[data-sketch-constraint=dimension]', { click: false })).count()) === 1, 'the bar has Draft\'s tools and the constraint tools (one row, the constraint tools under More when the view is narrow)');
+      if (await bar.locator('[data-testid=overflow-panel]').count()) await bar.locator('[data-testid=overflow-more] > button').click();
       await t.wait(1500);
       await t.shot('studio-part-sketch', { of: '[data-testid=view3d]', pad: 0 });
       // Draft's Line: two clicks draw a line on the sketch's plane; Esc ends the command, Esc again finishes the sketch, written into
@@ -29714,7 +29758,7 @@ export const scenes = [
       await page.locator('[data-testid=catalog] [data-kind=parts]').click();
       const library = page.locator('[data-testid=catalog-parts]');
       await library.waitFor({ timeout: 10_000 });
-      await library.locator('[data-action=part-new]').click();
+      await library.locator('[data-action=part-new-in-place]').click();
       const tree = page.locator('[data-testid=part-tree]');
       await tree.waitFor({ timeout: 15_000 });
       const table = page.locator('[data-testid=part-params]');
@@ -29740,7 +29784,7 @@ export const scenes = [
       await click(0.54, 0.48);
       await t.wait(500);
       // The dimension: `Slot = 400` makes the parameter Slot and binds the dimension to it.
-      await bar.locator('[data-sketch-constraint=dimension]').click();
+      await barTool(bar, '[data-sketch-constraint=dimension]');
       const boxes = [];
       for (const el of await page.locator('.sk-shape').all()) { const b = await el.boundingBox(); if (b) boxes.push(b); }
       const rect = boxes.sort((a, b) => b.width * b.height - a.width * a.height)[0];
@@ -30114,6 +30158,60 @@ export const scenes = [
     },
   },
   {
+    // One editor, no templates (docs/plan-parts-editor-window.md §4.4, stage P5): Library → Parts → New part… opens the Parts editor window
+    // on a new part (the project has nothing of it yet), its Studio tab with every tool; with nothing selected, Parameters chooses the part's
+    // IFC class and predefined type and shows its category; a door says hosted placing comes later. Load into project adds the part.
+    id: 'parts-window-new',
+    touches: ['studio', 'core'],
+    async run(t) {
+      const { page, lang } = t;
+      await t.fresh();
+      await house(t, { roof: false });
+      await t.ui({ view: '3d', selection: null, selected: [], keyPlan: false });
+      await t.wait(1200);
+      const parts = async () => (await t.call('doc.query', { name: 'studio.parts', args: {} })).parts;
+      const before = (await parts()).length;
+      await page.locator('nav.browser [data-tab=catalog]').click();
+      await page.locator('[data-testid=catalog] [data-kind=parts]').click();
+      const library = page.locator('[data-testid=catalog-parts]');
+      await library.waitFor({ timeout: 10_000 });
+      const [win] = await Promise.all([page.context().waitForEvent('page', { timeout: 30_000 }), library.locator('[data-action=part-new]').click()]);
+      await win.setViewportSize(page.viewportSize());
+      await win.waitForLoadState();
+      if (lang !== 'en') await win.evaluate(async (l) => (await import('/src/i18n/index.ts')).setLang(l), lang);
+      await win.locator('[data-testid=parts-editor-bar]').waitFor({ timeout: 90_000 });
+      await win.locator('[data-testid=part-tree]').waitFor({ timeout: 30_000 });
+      t.expect((await parts()).length === before, 'New part… leaves the project as it was until Load');
+      const held = await win.evaluate(async () => [...(await import('/src/engine/session.ts')).useSession.getState().nodes.values()].filter((n) => n.props.operation === 'part').length);
+      t.expect(held === 1, 'the window holds the new part, placed once');
+      // Every tool whatever the class: the Studio tab's solids and Parts groups are there.
+      await win.evaluate(async () => (await import('/src/app/store.ts')).useUi.setState({ selection: null, selected: [], tab: 'studio' }));
+      const tools = await win.evaluate(async () => (await import('/src/platform/modules.ts')).ribbonTabs().flatMap((tab) => tab.groups.filter((g) => g.shown?.() ?? true).flatMap((g) => [...g.tools, ...(g.small ?? [])].map((x) => x.id))));
+      for (const id of ['studio.extrude', 'studio.sweep', 'studio.revolve', 'studio.loft', 'studio.subtract', 'studio.newPart']) t.expect(tools.includes(id), `the window's ribbon has ${id}`);
+      // With nothing selected, Parameters has the part's class: a door, its predefined type a gate.
+      const klass = win.locator('[data-testid=part-class]');
+      await klass.waitFor({ timeout: 15_000 });
+      await win.locator('[data-field=part-editor-class]').selectOption('IfcDoor');
+      await win.locator('[data-testid=part-host-note]').waitFor({ timeout: 10_000 });
+      await win.locator('[data-field=part-editor-predefined]').selectOption('GATE');
+      await win.waitForTimeout(800);
+      const doc = (await win.evaluate(async () => (await import('/src/engine/session.ts')).engine.call('part.list'))).documents[0];
+      const info = await win.evaluate(async (id) => (await import('/src/engine/session.ts')).engine.call('doc.query', { name: 'studio.partClass', args: { id } }), doc.typeId);
+      t.expect(info.ifcClass === 'IfcDoor' && info.predefinedType === 'GATE' && info.category === 'doors', 'the part is a door, a gate, in the Doors category');
+      t.expect(await win.locator('[data-field=part-editor-category]').count() === 1, 'Parameters shows the category');
+      await win.waitForTimeout(1500);
+      await t.shot('parts-window-new', { page: win });
+      await t.shot('parts-window-class', { page: win, of: '[data-testid=part-class]', pad: 12 });
+      // Load into project: the project has the new part now, a door.
+      await win.locator('[data-field=part-load]').click();
+      await t.until(async () => (await parts()).length === before + 1, 'Load into project adds the new part');
+      const added = (await parts()).find((p) => p.def?.ifcClass === 'IfcDoor');
+      t.expect(added?.def?.predefinedType === 'GATE', 'the project\'s part is a gate');
+      await win.locator('[data-field=part-window-close]').click();
+      await t.until(async () => win.isClosed(), 'Close closes the Parts editor window');
+    },
+  },
+  {
     // Cutter bodies (decision 1233, docs/plan-cutter-bodies.md): Library → From the libraries → Lapin's cabinet parts; the kit Cabinet with
     // adjustable shelf placed with a click in plan (the carcass with its shelf inserted, one step); the pin holes drilled into both sides in 3D;
     // the carcass made taller with thicker panels, the holes following; the shelf's Cutter section in Properties.
@@ -30370,7 +30468,7 @@ export const scenes = [
       const newPart = async () => {
         await page.locator('nav.browser [data-tab=catalog]').click();
         await page.locator('[data-testid=catalog] [data-kind=parts]').click();
-        await page.locator('[data-testid=catalog-parts] [data-action=part-new]').click();
+        await page.locator('[data-testid=catalog-parts] [data-action=part-new-in-place]').click();
         await tree.waitFor({ timeout: 15_000 });
         await table.waitFor({ timeout: 10_000 });
         await t.wait(800);
@@ -30398,9 +30496,10 @@ export const scenes = [
       // Snap and Polar off: the points land where they are clicked.
       for (const sel of ['[data-testid=snap-toggle]', '.cad-toggle:text-is("POLAR")']) { const b = page.locator(sel); if (/\bon\b/.test(await b.getAttribute('class') ?? '')) await b.click(); }
       await bar.locator('[data-sketch-tool=SPLINE]').click();
-      const P = [[0.34, 0.5], [0.4, 0.36], [0.52, 0.32], [0.58, 0.43], [0.68, 0.33], [0.78, 0.46], [0.72, 0.62], [0.55, 0.67], [0.4, 0.62]];
+      // Well above the sketch bar, which is one row at the view's foot (from about 0.7 of its height, higher when the command line is tall): a point under it is a click on the bar.
+      const P = [[0.34, 0.44], [0.4, 0.34], [0.52, 0.31], [0.58, 0.38], [0.68, 0.32], [0.78, 0.41], [0.72, 0.52], [0.55, 0.56], [0.4, 0.52]];
       await click(...P[0]);
-      await click(0.5, 0.8);
+      await click(0.5, 0.5);
       await typed('U');
       for (const p of P.slice(1)) await click(...p);
       await typed('C');
@@ -30408,7 +30507,7 @@ export const scenes = [
       const sp = (await drafted()).find((s) => s.type === 'spline');
       t.expect(sp && sp.closed && sp.pts.length === P.length, 'C closes the spline, and U took back the last point: ' + JSON.stringify(sp));
       // The dimension: two of its points, a parameter named on the way.
-      await bar.locator('[data-sketch-constraint=dimension]').click();
+      await barTool(bar, '[data-sketch-constraint=dimension]');
       const misses = async () => ((await page.locator('[data-testid=command-line]').innerText()).match(/Nothing drafted/g) ?? []).length;
       const pick = async (fx, fy) => {
         const b = await box();
@@ -31147,6 +31246,8 @@ export const scenes = [
       t.expect(!!top, 'the wall top corner is on the screen');
       await page.mouse.move(top.x, top.y, { steps: 8 });
       await t.wait(500);
+      // Hovering already writes the snapped point's coordinates (forum topic 664); a click pins them.
+      await t.until(async () => (await page.locator('[data-place3d=point-hover]').count()) > 0, 'the point\'s coordinates follow the cursor');
       await page.mouse.click(top.x, top.y);
       await t.until(async () => (await page.locator('[data-place3d=point-readout]').count()) > 0, 'the point\'s coordinates are written beside it');
       const text = await page.locator('[data-place3d=point-readout]').textContent();

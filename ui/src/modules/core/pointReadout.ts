@@ -16,7 +16,7 @@ export interface ProbeStorey { name: string; elevation: number }
 
 /** One written line: its label (translated where it is drawn) and its value. */
 export interface ProbeLine { label: string; value: string }
-export interface Readout { lines: ProbeLine[]; /** What a copy puts on the clipboard: X Y Z, tab-separated, in the project's unit. */ copy: string; system: CoordSystem }
+export interface Readout { lines: ProbeLine[]; /** The Z alone, for the copy when only Z is shown. */ copyZ: string; /** What a copy puts on the clipboard: X Y Z, tab-separated, in the project's unit. */ copy: string; system: CoordSystem }
 
 /** The storey a height stands on: the highest one at or under it (a hand's width spare), else the lowest. */
 export function storeyUnder(z: number, storeys: readonly ProbeStorey[]): ProbeStorey | null {
@@ -53,5 +53,19 @@ export function pointReadout(p: ProbePoint, loc: LocationDto, system: CoordSyste
   const on = storeyUnder(p.z, storeys);
   if (on) lines.push({ label: 'On storey', value: `${on.name}: ${signed(p.z - on.elevation, u)} ${unitLabel(u)}`.trim() });
   if (Math.abs(datum.altitude) > 1e-9) lines.push({ label: 'Altitude', value: `${formatLevel(p.z + datum.altitude, levelUnit())}` });
-  return { lines, copy: [copyX, copyY, formatLength(rel, u)].join('\t'), system };
+  return { lines, copy: [copyX, copyY, formatLength(rel, u)].join('\t'), copyZ: formatLength(rel, u), system };
+}
+
+/** The lines that are heights: Z from ±0.00, the storey's offset, the altitude. */
+const Z_LABELS: ReadonlySet<string> = new Set(['Z (from ±0.00)', 'On storey', 'Altitude']);
+export const isZLine = (label: string): boolean => Z_LABELS.has(label);
+
+export interface ShownLine extends ProbeLine { /** Z from ±0.00 is bold when X and Y are shown beside it, so the height stands out (forum topic 664). */ bold: boolean }
+/**
+ * What is drawn beside a point, hovered or clicked: all the lines (Z from ±0.00 bold), or with `zOnly` just the heights
+ * (Z from ±0.00 first) and a copy of Z alone.
+ */
+export function shownReadout(ro: Readout, zOnly: boolean): { lines: ShownLine[]; copy: string } {
+  const lines = (zOnly ? ro.lines.filter((l) => isZLine(l.label)) : ro.lines).map((l) => ({ ...l, bold: l.label === 'Z (from ±0.00)' }));
+  return { lines, copy: zOnly ? ro.copyZ : ro.copy };
 }

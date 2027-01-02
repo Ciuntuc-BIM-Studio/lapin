@@ -125,6 +125,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             var ends = a.ContainsKey("ends") ? (string?)a["ends"] is "both" or "start" or "end" or "none" ? (string?)a["ends"] : null : x.Ends;
             var (p, q) = (new Vec2(Json.Number(a["x1"]) ?? x.A.X, Json.Number(a["y1"]) ?? x.A.Y), new Vec2(Json.Number(a["x2"]) ?? x.B.X, Json.Number(a["y2"]) ?? x.B.Y));
             if ((q - p).Length < 1e-3) throw new CommandException("An axis needs two different points.");
+            // A pinned grid's axes stay where they are (decisions 449, 5288); a label and the ends shown still change.
+            if ((p - x.A).Length > 1e-9 || (q - x.B).Length > 1e-9) Pins.Refuse([grid]);
             axes[i] = new Axis(tag, p, q, ends);
             Write(ctx, grid, axes);
             var delta = (p + q) * 0.5 - (x.A + x.B) * 0.5;
@@ -183,7 +185,10 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             var turn = (Json.Number(a["angle"]) ?? 0) * Math.PI / 180;
             var (u, v) = (new Vec2(Math.Cos(turn), Math.Sin(turn)), new Vec2(-Math.Sin(turn), Math.Cos(turn)));
             var grid = WithStyle(ctx, Grids.Ensure(ctx), a);
-            var axes = a["replace"] is JsonValue rv && rv.TryGetValue<bool>(out var replace) && replace ? [] : Grids.Axes(grid);
+            var replacing = a["replace"] is JsonValue rv && rv.TryGetValue<bool>(out var replace) && replace;
+            // Replacing a pinned grid's axes moves and removes them (decisions 449, 5288): refused; adding axes to it is not.
+            if (replacing && Grids.Axes(grid).Count > 0) Pins.Refuse([grid]);
+            var axes = replacing ? [] : Grids.Axes(grid);
             var (width, depth) = (xs.Sum(), ys.Sum());
             if (Math.Min(xs.Count > 0 ? depth : double.MaxValue, ys.Count > 0 ? width : double.MaxValue) + 2 * extend < 1e-3) throw new CommandException("The axes need a length: give spacings both ways, or let them run past the grid.");
             Vec2 W(double s, double t) => origin + u * s + v * t;
@@ -227,7 +232,7 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             // The axis the others line up to (decision 531): its tag, or its id (the grid's id, #, the tag).
             var to = (string?)a["to"] is { Length: > 0 } ref0 ? ref0.IndexOf('#') is var h and >= 0 ? ref0[(h + 1)..] : ref0 : null;
             var axes = Grids.Align(Grids.Axes(grid), only, out var n, to);
-            if (n > 0) Write(ctx, grid, axes);
+            if (n > 0) { Pins.Refuse([grid]); Write(ctx, grid, axes); }
             return new JsonObject { ["aligned"] = n };
         });
 
@@ -245,7 +250,7 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
                 : throw new CommandException("Give by (metres along the axis) or to (a point)."));
             var only = a["tags"] is JsonArray tags ? tags.Select(t => (string?)t).OfType<string>().ToHashSet() : null;
             var result = Grids.MoveEnds(axes, tag, end, by, only, out var moved);
-            if (moved.Count > 0) Write(ctx, grid, result);
+            if (moved.Count > 0) { Pins.Refuse([grid]); Write(ctx, grid, result); }
             return new JsonObject { ["moved"] = new JsonArray(moved.Select(t => (JsonNode)t).ToArray()) };
         });
 
@@ -254,6 +259,7 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             var grid = Spatial.Require(ctx.Model, (string?)a["gridId"], IfcClass.Grid);
             var axes = Grids.Axes(grid);
             if (axes.RemoveAll(x => x.Tag == (string?)a["tag"]) == 0) throw new CommandException("The grid has no such axis.");
+            Pins.Refuse([grid]);
             if (axes.Count == 0) ctx.Remove(grid.Id); else Write(ctx, grid, axes);
             return null;
         });

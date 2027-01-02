@@ -9,12 +9,12 @@ function Level({ system, parent, depth, onPick, picked }: { system: string; pare
   const [items, setItems] = useState<ClassItem[] | null>(null);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   useEffect(() => { let live = true; void systemItems(system, { parent }).then((r) => { if (live) setItems(r?.items ?? []); }); return () => { live = false; }; }, [system, parent]);
-  if (!items) return <p className="muted small" style={{ paddingLeft: depth * 14 }}>Reading…</p>;
+  if (!items) return <p className="muted small" style={{ paddingInlineStart: depth * 14 }}>Reading…</p>;
   return (
     <ul className="class-tree">
       {items.map((i) => (
         <li key={i.code}>
-          <div className={`class-row${picked === i.code ? ' on' : ''}`} style={{ paddingLeft: depth * 14 }}>
+          <div className={`class-row${picked === i.code ? ' on' : ''}`} style={{ paddingInlineStart: depth * 14 }}>
             {i.children ? <button type="button" className="icon mini" aria-label="Open" onClick={() => setOpen({ ...open, [i.code]: !open[i.code] })}>{open[i.code] ? <ChevronDown size={12} /> : <ChevronRight size={12} />}</button> : <span className="class-spacer" />}
             <button type="button" className="link-button class-item" data-class-item={i.code} disabled={!onPick} onClick={() => onPick?.(i)}>
               <span className="mono" data-no-i18n>{i.code}</span> <span data-no-i18n>{i.title}</span>

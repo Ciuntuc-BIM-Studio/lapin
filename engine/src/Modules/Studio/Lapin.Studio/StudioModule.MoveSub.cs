@@ -201,6 +201,8 @@ public sealed partial class StudioModule
 
         // Lines moved within their face's plane only slide there, as drafted lines (today's behaviour, kept).
         var lines = picks.Where(p => p.Kind == "line").Select(p => (Pick: p, In: LineInModel(m, p.Line!))).ToList();
+        // A pinned line is neither slid nor absorbed (moved, then deleted) until it is unpinned (decision 449).
+        Pins.Refuse(lines.Select(l => l.Pick.Line!));
         var sliding = lines.Where(l => Math.Abs(Vec3.Dot(by, l.In.Plane.Normal.Normalized())) < 1e-6).ToList();
         if (sliding.Count > 0)
         {
@@ -367,6 +369,8 @@ public sealed partial class StudioModule
             points.AddRange(group.Select(x => Weld(x.Here)));
         }
 
+        // The lines through a ridge's end picked are cut into the body and deleted too: refused when one of them is pinned.
+        Pins.Refuse(cut);
         var absorbed = lines.Select(l => l.Pick.Line!.Id).Concat(cut.Select(c => c.Id)).ToList();
         if (bodyRoute)
         {
@@ -401,6 +405,13 @@ public sealed partial class StudioModule
             if (a["fold"] != null) step["fold"] = foldWord;
             var (b0, why) = StepBody(e, m, ctx.Services, steps.Count - 1);
             before = b0 ?? throw new CommandException(why ?? "The solid could not be built.");
+            // Moved back to where the step began (up, then down as much): no move is left, so the step goes rather than staying as
+            // a "Move 0.00 m" that does nothing.
+            if ((Features.P(step["by"]) ?? Vec3.Zero).Length < 1e-9)
+            {
+                if (!dry) { steps.RemoveAt(steps.Count - 1); WriteFeatures(ctx, e, steps); }
+                return MoveSubResult(e, "step", null, true, 0, absorbed, dry);
+            }
         }
         else
         {

@@ -133,6 +133,12 @@ public static class NearReads
         tv.Read.Add(Level(ifcClass, z));
         return tv.Inner.OfClass(ifcClass);
     }
+
+    /// <summary>
+    /// The model past a build's view, for a caller of <see cref="AtLevel"/> outside this assembly to test an element there before it
+    /// reads the ones it keeps through <paramref name="m"/> (as RoomBounds does); null outside a build.
+    /// </summary>
+    public static IModelView? Past(IModelView m) => (m as TrackingView)?.Inner;
 }
 
 /// <summary>

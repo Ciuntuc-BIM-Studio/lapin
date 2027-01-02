@@ -22,7 +22,7 @@ import { LengthField } from '../../shell/cells';
 import { sameKind } from '../../shell/params';
 import { WallRevealIcon, WallSweepIcon } from '../../icons';
 import { MaterialPicker } from '../core/MaterialPicker';
-import { ProfilePicker, ProfilePreview } from '../core/ProfilesDialog';
+import { ProfilePicker, ProfilePreview, profileCatalogue } from '../core/ProfilesDialog';
 import type { ProfileJson } from '../core/profiles';
 
 type Mode = 'add' | 'cut';
@@ -137,12 +137,39 @@ export function WallSweepSection({ node }: { node: NodeDto }) {
           <p className="small muted">{mode === 'cut' ? 'A reveal: taken out of the wall.' : 'A sweep: added to the wall\'s face.'} {node.props.side === 'right' ? 'Right face (exterior).' : 'Left face (interior).'}</p>
         </div>
       </div>
+      <ProfileSizes node={node} onSet={set} />
       {mode === 'add' && <label className="field-line"><span className="eyebrow">Material</span><MaterialPicker value={material} onChange={(name) => set({ material: name })} /></label>}
       {typeof node.props.typeSweep === 'string' && <TypeSweepState node={node} />}
       <div className="row" style={{ gap: 6 }}>
         <button type="button" className="btn small" disabled={!node.editable} onClick={() => set({ side: 'flip' })}><FlipHorizontal2 size={13} /> Flip side</button>
         {wall && <button type="button" className="btn small" onClick={() => select(wall.id)}><MousePointer2 size={13} /> Select its wall</button>}
       </div>
+    </div>
+  );
+}
+
+/**
+ * A ready-made profile's sizes, typed here (forum topic 667: a reveal's size was only in Manage → Profiles, so its
+ * Properties changed where the groove went, never how big it was). A size typed gives the sweeps selected the project's
+ * profile of the same shape and sizes (made when there is none, named by its sizes), in one step: other sweeps and
+ * reveals using the profile they had keep it.
+ */
+function ProfileSizes({ node, onSet }: { node: NodeDto; onSet: (args: Record<string, unknown>) => void }) {
+  const nodes = useSession((s) => s.nodes);
+  const profile = typeof node.props.profileId === 'string' ? nodes.get(node.props.profileId) : undefined;
+  const made = profile?.props.catalog as { id?: string; params?: Record<string, number> } | undefined;
+  const entry = made?.id ? profileCatalogue().find((c) => c.id === made.id) : undefined;
+  if (!entry || entry.params.length === 0) return null;
+  const values = made?.params ?? {};
+  return (
+    <div className="row" style={{ gap: 6, flexWrap: 'wrap' }} data-field="sweep-profile-sizes">
+      {entry.params.map((p) => (
+        <label key={p.key} className="row" style={{ gap: 4 }}>
+          <span className="eyebrow">{p.label}</span>
+          <LengthField testId={`sweep-profile-${p.key}`} metres={values[p.key] ?? p.default} min={0.001} readOnly={!node.editable}
+            onCommit={(m) => { if (m != null && m > 0) onSet({ catalog: entry.id, params: { ...values, [p.key]: m } }); }} />
+        </label>
+      ))}
     </div>
   );
 }

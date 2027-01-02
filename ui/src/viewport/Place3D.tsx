@@ -39,7 +39,8 @@ import { useMove3d } from './moveIn3d';
 import { playSound } from '../app/sounds';
 import { usePrefs } from '../app/prefs';
 import { PrecisionPill } from './PrecisionPill';
-import { dismissHeldMeasure, useMeasureHeld } from '../modules/core/measure';
+import { dismissHeldMeasure, hoverReadout, useMeasureHeld, usePointZOnly } from '../modules/core/measure';
+import { shownReadout } from '../modules/core/pointReadout';
 import { MeasureMarks } from '../modules/core/MeasureMarks';
 import { Docked } from '../shell/OverlayDock';
 
@@ -62,6 +63,7 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
   const tool = findTool(toolId);
   // A loop Measure closed, held until the next click or Esc (decision 1166).
   const held = useMeasureHeld((m) => m.held);
+  const zOnly = usePointZOnly();
   const g = isPointGesture(tool?.gesture) ? tool!.gesture as PointGesture : null;
   const command = useCad((s) => s.command);
   const moving = useMove3d((s) => s.ids.length > 0);
@@ -273,7 +275,11 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
   const lastPt = pts[pts.length - 1];
   // Measure's Point mode: the coordinates of the point last clicked, beside it (forum topic 664).
   const readout = held?.where === '3d' && held.readout && pts.length === 0 ? held.readout : null;
-  const readoutAt = readout ? project(held!.points[0]) : null;
+  // Hovering in Point mode: the snap under the cursor read the same way, until a click pins one (no engine call: the snap is the cursor's own).
+  const hover = !readout && at && pts.length === 0 && !held ? hoverReadout(at.point) : null;
+  const shown = readout ?? hover;
+  const shownLines = shown ? shownReadout(shown, zOnly) : null;
+  const readoutAt = readout ? project(held!.points[0]) : hover ? cur : null;
   // In space (Measure, Calibrate scale): the leg's true length, its heights counted.
   const label = lastPt && aim ? formatLength(Math.hypot(aim.x - lastPt.x, aim.y - lastPt.y, space ? heightAt(pts.length) - heightAt(pts.length - 1) : 0)) : '';
   const markClass = at?.kind === 'Endpoint' || at?.kind === 'Named point' ? 'sketch-end' : at?.kind === 'Midpoint' ? 'sketch-mid' : at?.kind === 'On edge' ? 'sketch-edge' : 'face-sketch-cursor';
@@ -298,10 +304,10 @@ export function Place3D({ camera, canvas, scene }: ViewRefs) {
         {tool.legLabels && pts.length === 0 && held?.where === '3d' && !held.readout && <MeasureMarks chain={held.points} placed={held.points.length} project={project} held />}
       </svg>
       {cur && at && <div className={`face-sketch-snap-name ${at.color ?? ''}`} style={{ left: cur.x + 10, top: cur.y + 8 }} data-place3d="inference" data-at={`${at.point.x.toFixed(3)},${at.point.y.toFixed(3)},${at.point.z.toFixed(3)}`}>{closing3 ? t('Close') : at.label ?? at.kind}</div>}
-      {readout && readoutAt && (
-        <div className="point-readout" data-place3d="point-readout" style={{ left: readoutAt.x + 12, top: readoutAt.y + 34 }}>
-          {readout.lines.map((l) => <div key={l.label} className="point-readout-line"><span>{t(l.label)}</span><b>{l.value}</b></div>)}
-          <div className="point-readout-note">{t('Copied: X, Y, Z')}</div>
+      {shown && shownLines && readoutAt && (
+        <div className={`point-readout${readout ? '' : ' hover'}`} data-place3d={readout ? 'point-readout' : 'point-hover'} style={{ left: readoutAt.x + 12, top: readoutAt.y + 34 }}>
+          {shownLines.lines.map((l) => <div key={l.label} className="point-readout-line"><span>{t(l.label)}</span><b className={l.bold ? 'z' : undefined}>{l.value}</b></div>)}
+          {readout && <div className="point-readout-note">{t(zOnly ? 'Copied: Z' : 'Copied: X, Y, Z')}</div>}
         </div>
       )}
       {cur && pts.length > 0 && (

@@ -78,6 +78,7 @@ import { drawnFrom, drawsOnDark, useDrawing } from './drawing';
 import { VIEW_KEPT } from '../shell/settingsScope';
 import { isReferenceView, shownReferenceViews, useDrawings, referenceUseIn } from './references';
 import { isViewReference, nextTraceReference, referenceViews, storeysByHeight, toggleTrace, useTraceRef } from './traceReference';
+import { OverflowRow, Rank } from '../app/OverflowRow';
 import { setUnderlay, setViewUnderlayStyle, tintMatrix, useUnderlay, useUnderlayStyle, viewUnderlayStyle, type UnderlayStyle } from './underlay';
 import { doubleClickEdit } from './doubleClickEdit';
 import { dimensionValueAt, editDimension } from './dimensionEdit';
@@ -1780,7 +1781,8 @@ export function PlanView() {
     <div className="view-pane">
       <FirstSteps />
       <Docked at="tb" order={1}>
-        <div className="view-toolbar">
+        <OverflowRow className="view-toolbar">
+          <Rank n={9}>
   {(drawing?.lineworkOrphans?.length ?? 0) > 0 && ownPlan && (
             <button type="button" className="chip warn" title="The edges they were on are gone: remove them" onClick={() => void execute('view.lineworkReset', { id: ownPlan, orphans: true })}>
               {drawing!.lineworkOrphans!.length} line edit(s) lost their edge · clean
@@ -1789,6 +1791,8 @@ export function PlanView() {
                   {(drawing?.problems?.length ?? 0) > 0 && (
             <button type="button" className="chip warn" title="The view range is out of order" onClick={() => useUi.setState({ dialog: 'viewRange' })}>view range: {drawing!.problems!.length} problem(s)</button>
           )}
+          </Rank>
+          <Rank n={3}>
           {storey && !siteView && <select className={`chip underlay-pick${under ? ' on' : ''}`} title="Underlay: another level's plan, another plan view or a reference beneath this one, faded, to snap to" aria-label="Underlay"
             value={under ?? ''} onChange={(e) => {
               const v = e.target.value || null;
@@ -1808,8 +1812,14 @@ export function PlanView() {
           </select>}
           {storey && !siteView && <button type="button" className={`chip trace-toggle${under && !traceOff ? ' on' : ''}`} data-testid="plan-trace" disabled={!under}
             title="Trace: show or hide the underlay (Alt+T); Alt+Shift+T steps it to the level below, above, none" aria-pressed={!!under && !traceOff} onClick={() => toggleTrace(traceKey)}>Trace</button>}
+          </Rank>
+          <Rank n={2}>
           {lockOn && <button type="button" className="chip" data-testid="plan-lock-optout" title="Lock view between plans is on: this plan keeps its own zoom and position (a detail plan)" aria-pressed={lockOptOut} onClick={() => setLockOptOut(!lockOptOut)}>{lockOptOut ? 'Own view' : 'Locked'}</button>}
+          </Rank>
+          <Rank n={2}>
           {storey && !siteView && <button type="button" className="icon" data-testid="plan-trace-cycle" title="Trace reference: the level below, the level above, none (Alt+Shift+T)" aria-label="Trace reference: next" onClick={() => cycleTrace()}><ArrowUpDown size={14} /></button>}
+          </Rank>
+          <Rank n={2}>
           {under && !traceOff && !siteView && <>
             <CommitInput type="color" className="underlay-color" title={VIEW_KEPT.underlayColour} aria-label="Underlay colour" value={underStyle.color ?? '#808080'}
               onDraft={(v) => setDraftStyle({ key: ownPlan ?? storey?.id ?? '', style: { ...underStyle, color: v } })} onCommit={(v) => keepUnderStyle({ color: v })} />
@@ -1818,12 +1828,20 @@ export function PlanView() {
             <CommitInput type="range" className="underlay-opacity" min={5} max={100} step={5} title={VIEW_KEPT.underlayOpacity} aria-label="Underlay opacity" value={String(Math.round(underStyle.opacity * 100))}
               onDraft={(v) => setDraftStyle({ key: ownPlan ?? storey?.id ?? '', style: { ...underStyle, opacity: Number(v) / 100 } })} onCommit={(v) => keepUnderStyle({ opacity: Number(v) / 100 })} />
           </>}
+          </Rank>
+          <Rank n={4}>
           {!siteView && <button type="button" className="icon" title="View range" aria-label="View range" onClick={() => useUi.setState({ dialog: 'viewRange' })}><Layers size={14} /></button>}
+          </Rank>
+          <Rank n={2}>
           <button type="button" className={`icon${planDrawing ? ' on' : ''}`} title={planDrawing ? 'Drawing: hatches and pens (click for modelling lines)' : 'Modelling lines (click for the drawing)'} aria-label={planDrawing ? 'Drawing: hatches and pens (click for modelling lines)' : 'Modelling lines (click for the drawing)'}
             onClick={() => useUi.setState({ planDrawing: !planDrawing })}><PenLine size={14} /></button>
+          </Rank>
+          <Rank n={6}>
           <ScalePicker viewId={planViewOf} scale={shownScale} />
           <StructurePicker viewId={planViewOf} kind="plan" />
           <ScaleChip pxPerMetre={view.scale} scale={shownScale} onActual={host.actual} />
+          </Rank>
+          <Rank n={1}>
           {planViewOf && (
             <button type="button" className={`icon${oriented ? ' on' : ''}`} data-testid="plan-orientation"
               title={oriented ? 'Rotated view: change its orientation or set north up again' : 'Rotate view: turn the plan on screen and on its sheets'} aria-label={oriented ? 'Rotated view: change its orientation or set north up again' : 'Rotate view: turn the plan on screen and on its sheets'}
@@ -1879,7 +1897,8 @@ export function PlanView() {
               };
               show(currentDxfProfile(profiles));
             }}><FileDown size={14} /><span className="small">DXF</span></button>}
-        </div>
+          </Rank>
+        </OverflowRow>
       </Docked>
       <ViewZoom paper />
       <DisplayMenu2D plan={true} />

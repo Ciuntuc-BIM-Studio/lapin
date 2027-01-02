@@ -16,7 +16,7 @@ O **piesă** este un obiect Studio cu o definiție în spate: schițe, corpurile
 
 O placă cu o fantă și o gaură, a cărei lungime de fantă este un parametru.
 
-1. **Pornește.** În browserul proiectului deschide **Bibliotecă**, alege **Piese** și apasă **Piesă nouă**. Se deschide Editorul de piese pe piesa nouă, pe loc. Piesa pornește ca o cutie cu parametrii **W** (lățime), **D** (adâncime) și **H** (înălțime); cutia este corpul ei director, o referință albastră din care faci panouri (vezi [Panouri dintr-un corp director](#panouri-dintr-un-corp-director)). Nu se pune nimic în modelul tău: piesa se editează pe un obiect temporar, care dispare când termini.
+1. **Pornește.** În browserul proiectului deschide **Bibliotecă**, alege **Piese** și apasă **Piesă nouă…**: se deschide fereastra Editorului de piese pe piesa nouă (vezi [O piesă nouă](#o-piesa-noua-un-singur-editor-pentru-orice-fel)). **Nouă pe loc**, alături, deschide piesa nouă aici, în vizualizarea proiectului; pașii sunt aceiași în ambele, iar imaginile de mai jos o arată pe loc. Piesa pornește ca o cutie cu parametrii **W** (lățime), **D** (adâncime) și **H** (înălțime); cutia este corpul ei director, o referință albastră din care faci panouri (vezi [Panouri dintr-un corp director](#panouri-dintr-un-corp-director)). Nu se pune nimic în modelul tău: în fereastră, proiectul primește piesa când apeși **Încarcă în proiect**; pe loc, piesa se editează pe un obiect temporar, care dispare când termini.
 
    ![Editorul de piese pe o piesă nouă: navigatorul în stânga, Parametri în dreapta, uneltele deasupra vederii](shots/parts-editor-empty.webp)
 
@@ -127,7 +127,7 @@ Un bec, un glob, o coroniță: **Sferă** și **Tor** din uneltele editorului ad
 O piesă se editează în două feluri:
 
 - **Editează piesa** o deschide în **fereastra Editorului de piese**, separat de proiect (secțiunea următoare). E în **Studio → Piese**, în Proprietățile unei piese plasate, pe cartela piesei din Bibliotecă și în dialogul Piese.
-- **Editare pe loc** o editează aici, în vizualizarea proiectului, cu modelul în jur. Selectează în 3D un solid Studio sau o piesă plasată și apasă **Tab**, dă **dublu clic** pe ea sau folosește **Editare pe loc** din **Studio → Piese** ori din Proprietățile ei. **Piesă nouă** din Bibliotecă deschide o piesă nouă în acest fel, fără niciun obiect ales.
+- **Editare pe loc** o editează aici, în vizualizarea proiectului, cu modelul în jur. Selectează în 3D un solid Studio sau o piesă plasată și apasă **Tab**, dă **dublu clic** pe ea sau folosește **Editare pe loc** din **Studio → Piese** ori din Proprietățile ei. **Nouă pe loc** din Bibliotecă deschide o piesă nouă în acest fel, fără niciun obiect ales.
 
 Editorul e același în ambele, cu aceleași unelte; diferă unde ajung modificările. Pe loc, fiecare modificare intră direct în proiect. În fereastră, proiectul nu se schimbă până nu apeși **Încarcă în proiect**.
 
@@ -176,6 +176,20 @@ Dacă piesa a fost schimbată între timp în proiect (editată pe loc sau înc�
 ![Încarcă în proiect, când piesa din proiect a fost schimbată între timp: Suprascrie, Încarcă ca piesă nouă sau Renunță](shots/parts-window-conflict.webp)
 
 Deschiderea unei piese care are deja o fereastră aduce acea fereastră în față. Fereastra cere aplicația desktop sau un browser cu motorul pornit pe calculatorul tău; în ediția web și pentru un invitat al unei sesiuni partajate, **Editează piesa** deschide piesa pe loc. Cât timp fereastra unei piese e deschisă, fereastra proiectului arată o etichetă a ei lângă taburi (cu un punct când are modificări neîncărcate); un clic aduce fereastra în față. **Ctrl+S** (Cmd+S) în fereastra piesei înseamnă **Salvează în bibliotecă**, iar pe Mac bara de meniu e a ferestrei din față, așa că acolo Cmd+Z anulează în piesă, niciodată în proiect. Dacă aplicația s-a oprit cu modificări ale unei piese nici încărcate, nici salvate, ecranul de start le arată la **Lucru nesalvat** (**Piesă: Birou**): **Recuperează** redeschide fereastra ei cu modificările, butonul coș le aruncă.
+
+#### O piesă nouă: un singur editor pentru orice fel
+
+**Piesă nouă…** (la **Piese** în Bibliotecă, în **Studio → Piese** și în dialogul Piese) deschide fereastra Editorului de piese pe o piesă nouă: o cutie cu **W**, **D** și **H**, ca mai sus. Nu există șabloane din care să alegi și nimic de pregătit înainte: editorul are toate uneltele (schițe, corpuri, pași, panouri, forme libere, membri, parametri), orice ar fi piesa: o masă, un stâlp, o lampă sau o ușă. Proiectul nu are nimic din piesa nouă până nu apeși **Încarcă în proiect**, care o adaugă; după aceea, fiecare **Încarcă în proiect** actualizează aceeași piesă. O piesă de la care vrei să pornești e o piesă din bibliotecă: **Duplic-o**.
+
+Ce este piesa alegi în **Parametri**, fără nimic selectat: **clasa IFC**, **tipul predefinit** (lista tipurilor clasei ei în IFC, **Niciunul** ca să-l lași deoparte) și, sub ele, **categoria**, care urmează clasa (Mobilier, Stâlpi, Uși…: după ea merg Vizibilitate / Grafică și stilurile de linie ale desenelor). Fiecare schimbare e un pas de anulare al piesei și ajunge la toate obiectele ei plasate când o încarci în proiect; exportul IFC scrie fiecare obiect cu acea clasă și acel tip predefinit.
+
+![O piesă nouă în fereastra Editorului de piese: fără șablon, cu toate uneltele; fără nimic selectat, Parametri are clasa piesei](shots/parts-window-new.webp)
+
+![Clasa piesei în Parametri: o ușă, o poartă, în categoria Uși; plasarea într-o gazdă vine într-o etapă ulterioară](shots/parts-window-class.webp)
+
+O ușă sau o fereastră stă într-un perete, iar un lavoar sau o lampă atârnă adesea de unul: pentru aceste clase, Parametri spune că plasarea piesei într-o gazdă vine într-o etapă ulterioară. Deocamdată o astfel de piesă se plasează liber, unde o pui, și nu taie nimic. Ușile și ferestrele Lapin (uneltele **Ușă** și **Fereastră**) nu sunt piese și rămân cum sunt.
+
+În ediția web și pentru un invitat al unei sesiuni partajate, **Piesă nouă…** face piesa în proiect și o deschide pe loc.
 
 #### Vederi și planuri de referință
 
@@ -244,7 +258,7 @@ Fiecare rând are un **Nume** (eticheta și, lângă ea, cheia folosită în for
 - **Formula** face parametrul **derivat**: scrie o formulă a celorlalți parametri (`W / 2`) și valoarea se calculează la fiecare cerere, niciodată stocată. Golește formula ca s-o iei.
 - `Slot = 400` scris în cota unei schițe face parametrul și leagă cota de el, ca în pașii de mai sus.
 - Meniul **⋯** al rândului deschide restul: **Instanță** (fiecare obiect poate avea valoarea lui) sau tip (valoarea piesei pentru toate), **Publicat** (apare în Proprietățile obiectului în model), **Măsurat ca** (mai jos), cheia, eticheta, descrierea, grupa, minimul și maximul, felul și unitatea, **Mută în sus**, **Mută în jos** și **Șterge**. Motorul refuză **Șterge** cât timp o formulă sau o cotă mai folosește parametrul și spune unde.
-- **+ Parametru** adaugă unul de felul ales alături: lungime, număr, unghi, da/nu, text sau număr întreg. **Clasa IFC** de deasupra rândurilor este ce e piesa în IFC; schimbată, ajunge la obiectele deja plasate. O piesă plasată cu o clasă (o fereastră, de exemplu) e acea clasă peste tot: în tabele și filtre, în seturile de proprietăți standard pe care le oferă (Pset_WindowCommon), în listele asistentului și ale conexiunii MCP și în exportul IFC. O piesă plasată se desenează ca copii ale unui singur corp, așa că ordinea de tăiere o lasă întreagă: un perete, un stâlp, un planșeu sau o piesă cu clasa de acoperiș care stă în ea nu o taie, iar fiecare copie rămâne același corp (doar un tăietor sau un gol al ei îi iau ceva). Ca elementele cu prioritate mai mare să o taie, bifează **Tăiat de elementele cu prioritate mai mare** în proprietățile unei copii, **Copii tăiate de elementele cu prioritate mai mare** la tipul piesei sau **Taie piesele plasate** în **Gestionare → Setările proiectului… → Ordinea de tăiere** pentru toate piesele; contează întâi setarea copiei, apoi a tipului, apoi a proiectului. Un proiect făcut înainte își păstrează piesele tăiate, cum le desena, cu **Taie piesele plasate** bifat. O copie tăiată astfel e un corp aparte, spune în proprietățile ei ce elemente au tăiat-o și rămâne închisă: o tăiere care ar lăsa-o deschisă nu se face și îți spune asta. O piesă plasată într-un gol de perete nu e tăiată de perete nici atunci: golul e gol, așa că doar peretele din jurul lui taie ce atinge. Una pe care ordinea de tăiere o taie cu totul îți spune asta în proprietățile ei.
+- **+ Parametru** adaugă unul de felul ales alături: lungime, număr, unghi, da/nu, text sau număr întreg. **Clasa IFC** de deasupra rândurilor este ce e piesa în IFC, cu **tipul predefinit** și **categoria** ei (vezi [O piesă nouă](#o-piesa-noua-un-singur-editor-pentru-orice-fel)); schimbate, ajung la obiectele deja plasate. O piesă plasată cu o clasă (o fereastră, de exemplu) e acea clasă peste tot: în tabele și filtre, în seturile de proprietăți standard pe care le oferă (Pset_WindowCommon), în listele asistentului și ale conexiunii MCP și în exportul IFC. O piesă plasată se desenează ca copii ale unui singur corp, așa că ordinea de tăiere o lasă întreagă: un perete, un stâlp, un planșeu sau o piesă cu clasa de acoperiș care stă în ea nu o taie, iar fiecare copie rămâne același corp (doar un tăietor sau un gol al ei îi iau ceva). Ca elementele cu prioritate mai mare să o taie, bifează **Tăiat de elementele cu prioritate mai mare** în proprietățile unei copii, **Copii tăiate de elementele cu prioritate mai mare** la tipul piesei sau **Taie piesele plasate** în **Gestionare → Setările proiectului… → Ordinea de tăiere** pentru toate piesele; contează întâi setarea copiei, apoi a tipului, apoi a proiectului. Un proiect făcut înainte își păstrează piesele tăiate, cum le desena, cu **Taie piesele plasate** bifat. O copie tăiată astfel e un corp aparte, spune în proprietățile ei ce elemente au tăiat-o și rămâne închisă: o tăiere care ar lăsa-o deschisă nu se face și îți spune asta. O piesă plasată într-un gol de perete nu e tăiată de perete nici atunci: golul e gol, așa că doar peretele din jurul lui taie ce atinge. Una pe care ordinea de tăiere o taie cu totul îți spune asta în proprietățile ei.
 
 **Valorile unui obiect** nu se editează aici: selectează obiectul în model și setează-le în Proprietăți (secțiunea următoare). Când obiectul editat are o valoare proprie, rândul spune *here* și valoarea, cu un × ca s-o lase să urmeze din nou piesa.
 
@@ -276,7 +290,7 @@ Fila **Bibliotecă** a browserului (se numea Catalog) listează piesele sub chip
 
 ![Piesele din Bibliotecă: piesele proiectului ca cartele](shots/parts-library.webp)
 
-- **Piesă nouă** face una și o deschide în Editorul de piese.
+- **Piesă nouă…** face una și o deschide în fereastra Editorului de piese; **Nouă pe loc** o deschide aici, în vizualizarea proiectului.
 - Pe o cartelă: **Plasează** (și un clic pe cartelă) o pune în mână ca s-o plasezi, **Editează piesa** o editează în fereastra Editorului de piese, **Duplică** face o copie de schimbat, iar **Salvează în bibliotecă** o păstrează pe acest calculator ca fișier `.lapinpart`. **Șterge** scoate piesa din proiect; o piesă folosită (obiecte din ea sau un tip de aparat desenat cu ea) cere o altă piesă care să-i ia locul, iar obiectele ei își păstrează id-urile. **Curăță nefolosite**, lângă **Piesă nouă**, șterge dintr-odată fiecare piesă pe care nu o folosește nimic. Fiecare e un singur pas de anulare.
 - Sub **Din biblioteci**, piesele păstrate (și cele din folderele firmei și din extensii) au aceeași imagine și un buton **Plasează**: piesa e adăugată în proiect și pusă imediat în mână.
 
@@ -363,7 +377,7 @@ Apasă o schiță a piesei în navigator. Schița se deschide pe **aceeași plan
 
 - camera 3D se întoarce lin să privească drept spre planul schiței și revine unde era când ieși;
 - restul piesei rămâne estompat în spate, iar schița e desenată pe planul ei: formele colorate după cât de libere sunt (albastru libere, închis complet fixate, roșu în conflict), glifele constrângerilor și cotele;
-- bara de jos numește schița, spune câte **grade de libertate** mai are și ține uneltele: uneltele din Desen, uneltele de constrângere, **Termină schița** și **Renunță**;
+- bara de la baza vederii, pe un singur rând peste promptul uneltei, spune câte **grade de libertate** mai are schița și ține uneltele din Desen, **Termină schița** și **Renunță**; ce nu încape în rând (uneltele de constrângere, numele schiței, **Deschide în 2D**) e sub butonul ei **⋯**;
 - schița e a **piesei**, așa că toate obiectele ei urmează când termini. E arătată cum o păstrează piesa, cu valorile **implicite**: când obiectul are valori proprii (o lățime de 1600 unde implicit e 1200), o notă spune *Editezi piesa: valorile arătate sunt cele implicite*, iar conturul propriu al obiectului e desenat estompat în spate.
 
 ![Schița unei piese pe planșeta de schiță: camera drept spre plan, formele, glifele și bara](shots/studio-part-sketch.webp)

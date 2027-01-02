@@ -12,7 +12,7 @@ import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, MoreHorizontal, PencilRu
 import { create } from 'zustand';
 import type { NodeDto } from '../../engine/protocol';
 import type { Overlay3DProps } from '../../platform/module';
-import { useUi } from '../../app/store';
+import { notify, useUi } from '../../app/store';
 import { execute, query, useSession } from '../../engine/session';
 import { Cell } from '../../shell/cells';
 import { formatLength, parseLength, unitLabel } from '../../engine/unitsStore';
@@ -22,8 +22,10 @@ import { runSteps } from '../../viewport/grips';
 import { useScope } from '../../platform/scope';
 import { setLooks } from '../../platform/looks';
 import { t as tr } from '../../i18n';
-import { updatePart, useFamilies } from './families/familyApi';
-import { IFC_CLASSES, className } from './families/familyModel';
+import { className } from './families/familyModel';
+import { classChoices, HOST_NOTE, hostNote, predefinedChoices, setClassArgs, type PartClassInfo } from './partClassModel';
+import { CATEGORY_NAMES } from '../core/VisibilityDialog';
+import { phrase } from '../../shell/prompts';
 import { editedPartId } from './editMode';
 import { PartSizes } from './PartSizes';
 import { usePartTree } from './partTreeStore';
@@ -266,17 +268,45 @@ export function PartParamsPanel() {
   );
 }
 
-/** What the part is in the project and in IFC (Revit's family category). */
+/**
+ * What the part is in the project and in IFC (Revit's family category; stage P5, docs/plan-parts-editor-window.md §4.4): its IFC class and
+ * predefined type, each one undo step (`studio.setPartClass`), and its category in drawings and Visibility / Graphics, which follows the
+ * class. The editor is the same for every class; a class that stands in a host only says that hosted placing comes later (P5b).
+ */
 function PartCategory({ typeId }: { typeId?: string }) {
-  const { families } = useFamilies();
-  const part = families.find((f) => f.id === typeId);
-  if (!part?.raw) return null;
-  const now = part.def.ifcClass;
+  const version = useSession((s) => s.version);
+  const [info, setInfo] = useState<PartClassInfo | null>(null);
+  useEffect(() => {
+    if (!typeId) { setInfo(null); return; }
+    let live = true;
+    void query<PartClassInfo>('studio.partClass', { id: typeId }).then((r) => { if (live) setInfo(r ?? null); });
+    return () => { live = false; };
+  }, [typeId, version]);
+  if (!typeId || !info) return null;
+  const set = async (change: { ifcClass: string } | { predefinedType: string }) => {
+    const r = await execute('studio.setPartClass', setClassArgs(typeId, change)) as { dropped?: string } | null;
+    const e = useSession.getState().error;
+    if (e) notify(e);
+    else if (r?.dropped) notify(phrase('{type} is not a predefined type of this class: taken away.', { type: r.dropped }));
+  };
+  const note = hostNote(info.ifcClass);
+  const predefined = predefinedChoices(info);
   return (
-    <label className="row part-category"><span className="muted small">IFC class</span>
-      <select value={now} data-field="part-editor-class" onChange={(e) => void updatePart(part.id, { def: { ...part.raw, ifcClass: e.target.value } as never })}>
-        {[...new Set([now, ...IFC_CLASSES])].map((c) => <option key={c} value={c}>{className(c)}</option>)}
-      </select></label>
+    <div className="part-category" data-testid="part-class">
+      <label className="row"><span className="muted small">IFC class</span>
+        <select value={info.ifcClass} data-field="part-editor-class" onChange={(e) => void set({ ifcClass: e.target.value })}>
+          {classChoices(info.ifcClass).map((c) => <option key={c} value={c}>{className(c)}</option>)}
+        </select></label>
+      {predefined.length > 0 && (
+        <label className="row"><span className="muted small">Predefined type</span>
+          <select value={info.predefinedType ?? ''} data-field="part-editor-predefined" onChange={(e) => void set({ predefinedType: e.target.value })}>
+            <option value="">None</option>
+            {predefined.map((p) => <option key={p} value={p} data-no-i18n>{p}</option>)}
+          </select></label>
+      )}
+      <p className="row small"><span className="muted">Category</span> <span data-field="part-editor-category">{tr(CATEGORY_NAMES[info.category] ?? info.category)}</span></p>
+      {note && <p className="muted small" data-testid="part-host-note">{HOST_NOTE[note]}</p>}
+    </div>
   );
 }
 

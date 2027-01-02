@@ -19,7 +19,7 @@
  * the survey point's eastings and northings, or the UCS), which the line names; Z is from ±0.00.
  */
 
-import { createElement } from 'react';
+import { createElement, Fragment } from 'react';
 import { create } from 'zustand';
 import { Ruler } from 'lucide-react';
 import type { Gesture, ToolDef, Vec2 } from '../../platform/module';
@@ -33,7 +33,7 @@ import { t } from '../../i18n';
 import { useSession } from '../../engine/session';
 import { num, storeys } from '../../engine/model';
 import { datumNow } from '../../viewport/elevationReadout';
-import { pointReadout, type Readout } from './pointReadout';
+import { pointReadout, shownReadout, type Readout } from './pointReadout';
 
 type V3 = { x: number; y: number; z: number };
 
@@ -170,13 +170,42 @@ export function setMeasureMode(mode: MeasureMode): void {
   useToolTick.setState((s) => ({ n: s.n + 1 }));
 }
 
+/** Point coordinates: show only Z (forum topic 664); remembered on this computer. */
+const Z_ONLY_KEY = 'lapin.measure.zOnly';
+const useZOnly = create<{ zOnly: boolean }>(() => {
+  let v = false;
+  try { v = localStorage.getItem(Z_ONLY_KEY) === '1'; } catch { /* no storage here */ }
+  return { zOnly: v };
+});
+export const pointZOnly = (): boolean => useZOnly.getState().zOnly;
+export function setPointZOnly(zOnly: boolean): void {
+  useZOnly.setState({ zOnly });
+  try { localStorage.setItem(Z_ONLY_KEY, zOnly ? '1' : '0'); } catch { /* no storage here */ }
+}
+export const usePointZOnly = (): boolean => useZOnly((s) => s.zOnly);
+
+/**
+ * The point's coordinates under the cursor, worked out from the snap the view already has (no engine call): the readout
+ * Point mode writes on a click, shown as the cursor moves (forum topic 664). Null outside Point mode.
+ */
+export function hoverReadout(p: V3 | null | undefined): Readout | null {
+  if (!p || measureMode() !== 'point') return null;
+  const state = useSession.getState();
+  const stories = storeys(state).map((s) => ({ name: s.name, elevation: num(s, 'elevation') }));
+  return pointReadout(p, useLocation.getState().loc, coordSystemOf(useLocation.getState().loc, usePrefs.getState().coords), datumNow(), stories);
+}
+
 function ModeOption() {
   const mode = useMeasureMode((s) => s.mode);
-  return createElement('select', {
+  const zOnly = usePointZOnly();
+  const select = createElement('select', {
     className: `cad-layer${mode === 'area' ? ' on' : ''}`, value: mode, 'data-testid': 'measure-mode',
     title: 'A chain of distances with their running total, a closed outline (its area and perimeter in the plane that best fits it), or one point: its X, Y and Z',
     onChange: (e: { target: { value: string } }) => setMeasureMode(e.target.value as MeasureMode),
   }, createElement('option', { value: 'distance' }, 'Distance'), createElement('option', { value: 'area' }, 'Area'), createElement('option', { value: 'point' }, 'Point coordinates'));
+  if (mode !== 'point') return select;
+  return createElement(Fragment, null, select, createElement('label', { className: 'cad-layer', title: 'Show only the height (Z) beside the point' },
+    createElement('input', { type: 'checkbox', checked: zOnly, 'data-testid': 'measure-z-only', onChange: (e: { target: { checked: boolean } }) => setPointZOnly(e.target.checked) }), 'Z only'));
 }
 
 const DISTANCE: Gesture = { kind: 'polyline', closes: true };
@@ -265,7 +294,7 @@ export function readPoint(p: Vec2 | undefined, z: number | undefined): void {
   const ro = pointReadout({ x: p.x, y: p.y, z }, loc, system, datumNow(), stories);
   holdMeasure({ points: [{ x: p.x, y: p.y, z }], where: '3d', readout: ro });
   cadLog(pointLine(1, { x: p.x, y: p.y, z }, loc, system, t));
-  copyText(ro.copy);
+  copyText(shownReadout(ro, pointZOnly()).copy);
 }
 
 /** Text on the clipboard where the shell allows it; a refusal is not an error (the readout stays on screen). */

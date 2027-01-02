@@ -9,5 +9,5 @@ export const SPANS_HINT = 'Spans separated by spaces make the axes at those dist
 export const HEIGHTS_HINT = 'Storey heights separated by spaces, bottom up, in the project\'s units (3000 3000 2800; a comma or a dot for the decimals). N*height makes N storeys that high: 3*3000 2800 is four storeys. The first one stands on the base level, each next one on the one below.';
 
 export const SpansHint = ({ text = SPANS_HINT }: { text?: string }) => (
-  <span className="icon mini" role="img" aria-label="Help" title={text} data-spans-hint style={{ cursor: 'help', display: 'inline-flex', alignItems: 'center', marginLeft: 4 }}><CircleHelp size={14} /></span>
+  <span className="icon mini" role="img" aria-label="Help" title={text} data-spans-hint style={{ cursor: 'help', display: 'inline-flex', alignItems: 'center', marginInlineStart: 4 }}><CircleHelp size={14} /></span>
 );

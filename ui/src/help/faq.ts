@@ -10,7 +10,14 @@
  * Chinese too), the answer, and `source`:
  * "faq", or the tester's report it answers ("report #23"). A report closed as
  * "hard to find in the interface" gets its entry here.
+ *
+ * Every other interface language has its own file, faqText/<lang>.ts: for an
+ * entry's id its questions, answer, button label and keywords in that language,
+ * the UI's names as that language's phrase list has them. An entry a language
+ * has not got yet is shown in English (its keywords still point to it).
  */
+
+import type { Lang } from '../i18n';
 
 /** What an answer's button does: press a ribbon tool (by its id), show a tab, open a dialog, open Drafting standards on its Project tab, open the report form, or open the user guide. */
 export type Action =
@@ -61,7 +68,7 @@ export const FAQ: Entry[] = [
     id: 'ramps',
     q: ['How do I make a ramp?', 'Can a stair go up to a terrace, not to the next storey?', 'How do I set the slope of a ramp?', 'Can I make a wheelchair ramp?'],
     qRo: ['Cum fac o rampă?', 'Poate o scară să urce până la o terasă, nu la etajul următor?', 'Cum setez panta unei rampe?', 'Pot face o rampă pentru scaun cu rotile?'],
-    keywords: ['ramp', 'ramps', 'slope', 'wheelchair', 'accessible', 'switchback', 'terrace', 'height', 'rise', 'rampa', 'rampe', 'panta', 'terasa', 'inaltime', 'scara'],
+    keywords: ['ramp', 'ramps', 'slope', 'wheelchair', 'accessible', 'switchback', 'terrace', 'height', 'rise', 'rampa', 'rampe', 'panta', 'terasa', 'inaltime'],
     a: 'Architecture → Ramp (RU) places one: click the middle of its lower end, then the way it climbs. Its type (Architecture → Stair types, New ramp type) sets the shape (straight, with landings, L or switchback), the width, the slope in per cent, the longest flight before a landing and the landing\'s length; the checks show a slope steeper than the rules in red. Entrance ramp comes up from the ground to the storey\'s level. Any stair or ramp may climb a height of its own instead of the storey above: Climbs → A height of its own on the type\'s Shape tab, from below the level (an entrance) or up from it (a terrace), or Rise in its properties.',
     aRo: 'Architecture → Ramp (RU) pune una: dă clic pe mijlocul capătului de jos, apoi în direcția în care urcă. Tipul ei (Architecture → Stair types, New ramp type) dă forma (dreaptă, cu podeste, în L sau în zigzag), lățimea, panta în procente, cel mai lung tronson până la un podest și lungimea podestului; verificările arată cu roșu o pantă mai mare decât permit regulile. Entrance ramp urcă de la teren până la cota etajului. Orice scară sau rampă poate urca o înălțime proprie în loc de etajul de deasupra: Climbs → A height of its own în fila Shape a tipului, de sub cotă (o intrare) sau de la cotă în sus (o terasă), ori Rise în proprietățile ei.',
     action: { label: 'Place a ramp', labelRo: 'Pune o rampă', run: { kind: 'tool', id: 'architecture.ramp' } },
@@ -143,7 +150,7 @@ export const FAQ: Entry[] = [
     q: ['How do I scale a point cloud or a splat capture to its true size?', 'How do I crop a point cloud or remove floaters?', 'How do I measure an area on a scan or a splat?', 'Can I import a MeshSplatting mesh?'],
     qRo: ['Cum aduc un nor de puncte sau o captură de splats la mărimea reală?', 'Cum decupez un nor de puncte sau scot fragmentele plutitoare?', 'Cum măsor o arie pe o scanare sau pe un splat?', 'Pot importa o rețea MeshSplatting?'],
     keywords: ['calibrate', 'calibration', 'scale', 'true', 'size', 'crop', 'box', 'floaters', 'clip', 'measure', 'area', 'perimeter', 'meshsplatting', 'mesh', 'ply', 'splat', 'cloud', 'scan',
-      'calibrez', 'scara', 'marime', 'decupez', 'decupare', 'cutie', 'arie', 'perimetru', 'retea', 'nor', 'escala', 'recortar', 'echelle', 'rogner', 'scala', 'ritaglia', 'massstab', 'zuschneiden', 'skala', 'przytnij', '裁剪', '校准'],
+      'calibrez', 'marime', 'decupez', 'decupare', 'cutie', 'arie', 'perimetru', 'retea', 'nor', 'escala', 'recortar', 'echelle', 'rogner', 'scala', 'ritaglia', 'massstab', 'zuschneiden', 'skala', 'przytnij', '裁剪', '校准'],
     a: 'Manage → Links has, on a point cloud\'s row (splats or not), a ruler button: Calibrate scale. Click two points on the cloud a known distance apart (they snap to its points or a splat\'s centre) and type their true distance; the cloud grows or shrinks about the first point, in one undo step, and the place dialog shows the factor (Scale factor) where it can be typed too. The crop button beside it opens the cloud\'s crop box: Fit to cloud, then shrink its middle, sizes and turn; what is outside is hidden in 3D, plans, sections, snaps and exports, and Reset takes it off. Both are on the 3D view\'s right-click near the cloud too. Measure (ME) has an Area mode: in 3D, a closed outline of snapped points gives its area and perimeter in the plane that fits them. A PLY with faces (MeshSplatting\'s output) is a mesh: File → Import mesh… takes it (choose −y up for a 3DGS capture), and Link point cloud… offers that when given one.',
     aRo: 'Manage → Links are, pe rândul unui nor de puncte (cu splats sau fără), un buton cu riglă: Calibrează scara. Dă clic pe două puncte ale norului aflate la o distanță cunoscută (se prind de punctele lui sau de centrul unui splat) și scrie distanța lor reală; norul crește sau se micșorează în jurul primului punct, într-un singur pas de anulare, iar dialogul de așezare arată factorul (Factor de scară), unde se poate și scrie. Butonul de decupare de lângă el deschide cutia de decupare a norului: Potrivește pe nor, apoi strânge mijlocul, mărimile și rotirea; ce e în afară se ascunde în 3D, planuri, secțiuni, snap-uri și exporturi, iar Resetează o scoate. Amândouă sunt și în meniul de clic dreapta al vederii 3D, lângă nor. Măsoară (ME) are modul Arie: în 3D, un contur închis de puncte prinse dă aria și perimetrul lui în planul care li se potrivește. Un PLY cu fețe (rezultatul MeshSplatting) e o rețea: Fișier → Importă rețea… îl ia (alege −y în sus pentru o captură 3DGS), iar Leagă nor de puncte… propune asta când primește unul.',
     action: { label: 'Open Links', labelRo: 'Deschide Links', run: { kind: 'dialog', id: 'links' } },
@@ -442,6 +449,18 @@ export const FAQ: Entry[] = [
     aRo: 'Architecture → Wall (sau scrie WA): un clic la început, apoi la fiecare colț; Enter sau Esc termină. Colțurile se îmbină singure. Tipul (straturile, grosimea) se alege din bară în timp ce desenezi sau se schimbă în inspector pentru peretele selectat; Architecture → Wall types editează tipurile.',
     action: { label: 'Draw a wall', labelRo: 'Desenează un perete', run: { kind: 'tool', id: 'architecture.wall' } },
     source: 'faq',
+  },
+  {
+    id: 'stairs',
+    q: ['How do I make a stair?', 'How do I draw a staircase?', 'How do I change the shape or the steps of a stair?'],
+    qRo: ['Cum fac o scară?', 'Cum desenez o scară interioară?', 'Cum schimb forma sau treptele unei scări?'],
+    keywords: ['stair', 'stairs', 'staircase', 'stairway', 'tread', 'treads', 'riser', 'risers', 'flight', 'landing', 'spiral', 'scara', 'scari', 'scarii', 'trepte', 'treapta', 'podest',
+      // Spanish, Portuguese, French, Italian, German, Polish, Danish, Chinese
+      'escalera', 'escaleras', 'peldano', 'peldanos', 'escada', 'escadas', 'degrau', 'degraus', 'escalier', 'escaliers', 'gradino', 'gradini', 'treppe', 'treppen', 'schody', 'trappe', 'trapper', '楼梯', '台阶'],
+    a: 'Architecture → Stair (ST): click the foot of the stair (the middle of its first riser), then a point in the direction it climbs; for an L or U stair a third click, left or right, sets the way it turns. It climbs from its storey to the one above, and Lapin works out the risers and treads from the height and the type\'s rules. Its shape (straight, with landing, L, U, winders, spiral, curved…), width, rules and railing come from the type: Architecture → Stair types, and Stair by sketch draws any outline.',
+    aRo: 'Architecture → Stair (ST): dă clic pe piciorul scării (mijlocul primei contratrepte), apoi pe un punct în direcția în care urcă; la o scară în L sau în U un al treilea clic, la stânga sau la dreapta, alege sensul în care se întoarce. Urcă de la etajul ei la cel de deasupra, iar Lapin calculează contratreptele și treptele din înălțime și din regulile tipului. Forma (dreaptă, cu podest, în L, în U, cu trepte balansate, în spirală, curbă…), lățimea, regulile și balustrada vin din tip: Architecture → Stair types, iar Stair by sketch desenează orice contur.',
+    action: { label: 'Draw a stair', labelRo: 'Desenează o scară', run: { kind: 'tool', id: 'architecture.stair' } },
+    source: 'forum topic 648',
   },
   {
     id: 'levels',
@@ -1035,26 +1054,26 @@ export const FAQ: Entry[] = [
   },
 ];
 
-/** Lower case, without diacritics, punctuation as spaces. */
+/** Lower case, without diacritics (Latin, Greek and Cyrillic accents), punctuation as spaces; every script's letters and digits stay. */
 export function normalise(text: string): string {
   return text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/å/g, 'a').replace(/ß/g, 'ss')
-    .replace(/[^a-z0-9#+\p{Script=Han}]+/gu, ' ').trim();
+    .replace(/[^\p{L}\p{N}#+]+/gu, ' ').trim();
 }
 
-/** Chinese is written without spaces: a Chinese keyword counts when the question contains it. */
-const HAN = /\p{Script=Han}/u;
+/** Chinese, Japanese, Thai and Lao are written without spaces: such a keyword counts when the question contains it. */
+const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}]/u;
 
 const STOP = new Set([
   'a', 'an', 'the', 'i', 'my', 'me', 'do', 'does', 'how', 'can', 'is', 'are', 'to', 'of', 'in', 'on', 'it', 'and', 'or', 'what', 'where', 'why', 'there', 'be', 'for', 'with', 'from', 'this', 'that', 'not', 'no',
   'cum', 'se', 'sa', 'si', 'in', 'la', 'de', 'un', 'o', 'pe', 'cu', 'ce', 'unde', 'de ce', 'este', 'e', 'pot', 'am', 'mi', 'imi', 'nu', 'din', 'care', 'fac',
   // The other interface languages' small words, so a question in Spanish, French… is read by its nouns.
-  'como', 'las', 'los', 'el', 'en', 'una', 'uno', 'que', 'por', 'para', 'mis', 'del', 'al', 'es', 'puedo', 'donde', 'cambio', 'cambiar',
-  'le', 'les', 'des', 'du', 'et', 'est', 'ou', 'comment', 'je', 'il', 'une', 'mon', 'ma', 'mes', 'peux', 'changer',
-  'di', 'per', 'che', 'posso', 'dove', 'cambiare', 'nel', 'della', 'il',
-  'die', 'der', 'das', 'und', 'wie', 'ich', 'ein', 'eine', 'kann', 'wo', 'mit', 'auf', 'zu', 'den', 'andern',
-  'jak', 'ja', 'nie', 'czy', 'na', 'sie', 'gdzie', 'zmienic', 'moge',
-  'hvordan', 'jeg', 'og', 'er', 'det', 'kan', 'hvor', 'til', 'af', 'en', 'et', 'aendre',
-  'mudar', 'alterar', 'onde', 'os', 'as', 'um', 'uma', 'meu', 'minha', 'no', 'na',
+  'como', 'las', 'los', 'el', 'en', 'una', 'uno', 'que', 'por', 'para', 'mis', 'del', 'al', 'es', 'puedo', 'donde', 'cambio', 'cambiar', 'hago', 'hacer', 'hacerlo', 'quiero', 'tengo',
+  'le', 'les', 'des', 'du', 'et', 'est', 'ou', 'comment', 'je', 'il', 'une', 'mon', 'ma', 'mes', 'peux', 'changer', 'faire', 'fais',
+  'di', 'per', 'che', 'posso', 'dove', 'cambiare', 'nel', 'della', 'il', 'come', 'fare', 'faccio', 'una',
+  'die', 'der', 'das', 'und', 'wie', 'ich', 'ein', 'eine', 'kann', 'wo', 'mit', 'auf', 'zu', 'den', 'andern', 'mache', 'machen',
+  'jak', 'ja', 'nie', 'czy', 'na', 'sie', 'gdzie', 'zmienic', 'moge', 'zrobic',
+  'hvordan', 'jeg', 'og', 'er', 'det', 'kan', 'hvor', 'til', 'af', 'en', 'et', 'aendre', 'laver', 'lave',
+  'mudar', 'alterar', 'onde', 'os', 'as', 'um', 'uma', 'meu', 'minha', 'no', 'na', 'faco', 'fazer', 'posso',
 ]);
 
 /** The words of a text that carry meaning. */
@@ -1062,32 +1081,100 @@ export function words(text: string): string[] {
   return normalise(text).split(' ').filter((w) => w.length > 1 && !STOP.has(w));
 }
 
-/** A word and another match when they share their start, five letters at least or all but the last two (unit / units, copiez / copiere; not trace / tracing). */
-const near = (a: string, b: string) => a === b || (a.length >= 4 && b.length >= 4 && (a.startsWith(b.slice(0, Math.max(5, b.length - 2))) || b.startsWith(a.slice(0, Math.max(5, a.length - 2)))));
+/**
+ * A word and another match when they share their start (five letters at least, or all but the last two) and
+ * differ in length by one letter, or by two when the shorter has seven (unit / units, copiez / copiere,
+ * unitati / unitatile; not trace / tracing, and not escala, a scale, / escalera, a stair).
+ */
+const near = (a: string, b: string) => a === b || (a.length >= 4 && b.length >= 4
+  && (a.startsWith(b.slice(0, Math.max(5, b.length - 2))) || b.startsWith(a.slice(0, Math.max(5, a.length - 2))))
+  && (Math.abs(a.length - b.length) <= 1 || Math.min(a.length, b.length) >= 7));
+
+/** What an interface language says for one entry: its questions (the first is the title), its answer, its button's label, and the words that point to it. */
+export interface FaqText { q: string[]; a: string; label?: string; keywords: string[] }
+export type FaqTable = Record<string, FaqText>;
+
+/** Each language's FAQ text (ui/src/help/faqText/<lang>.ts), fetched when the language is asked for. Romanian is in the entries themselves, English too. */
+const LOADERS: Partial<Record<Lang, () => Promise<FaqTable>>> = {
+  es: () => import('./faqText/es').then((m) => m.default),
+  de: () => import('./faqText/de').then((m) => m.default),
+  fr: () => import('./faqText/fr').then((m) => m.default),
+  da: () => import('./faqText/da').then((m) => m.default),
+  it: () => import('./faqText/it').then((m) => m.default),
+  pl: () => import('./faqText/pl').then((m) => m.default),
+  pt: () => import('./faqText/pt').then((m) => m.default),
+  'pt-PT': () => import('./faqText/pt-PT').then((m) => m.default),
+  lo: () => import('./faqText/lo').then((m) => m.default),
+  zh: () => import('./faqText/zh').then((m) => m.default),
+  el: () => import('./faqText/el').then((m) => m.default),
+  sv: () => import('./faqText/sv').then((m) => m.default),
+  th: () => import('./faqText/th').then((m) => m.default),
+  ru: () => import('./faqText/ru').then((m) => m.default),
+  uk: () => import('./faqText/uk').then((m) => m.default),
+  lt: () => import('./faqText/lt').then((m) => m.default),
+  ja: () => import('./faqText/ja').then((m) => m.default),
+  he: () => import('./faqText/he').then((m) => m.default),
+  vi: () => import('./faqText/vi').then((m) => m.default),
+};
+const TABLES: Partial<Record<Lang, FaqTable>> = {};
+
+/** Loads a language's FAQ text (nothing to load for English and Romanian). */
+export async function loadFaqText(lang: Lang): Promise<void> {
+  const load = LOADERS[lang];
+  if (!load || TABLES[lang]) return;
+  TABLES[lang] = await load();
+}
+
+/** Whether a language's FAQ text is loaded (or needs none). */
+export const faqTextReady = (lang: Lang) => !LOADERS[lang] || !!TABLES[lang];
+
+/** An entry as shown in a language: Romanian from the entry, the others from their table, English for whatever a language has not got yet. */
+export function view(e: Entry, lang: Lang): { q: string[]; a: string; label?: string } {
+  if (lang === 'ro') return { q: e.qRo, a: e.aRo, label: e.action?.labelRo };
+  const t = TABLES[lang]?.[e.id];
+  return t ? { q: t.q, a: t.a, label: t.label ?? e.action?.label } : { q: e.q, a: e.a, label: e.action?.label };
+}
+
+/** Whether an entry has its own text in a language (else English shows). */
+export const hasText = (e: Entry, lang: Lang) => lang === 'ro' || !!TABLES[lang]?.[e.id];
 
 export interface Hit { entry: Entry; score: number }
 
 /**
- * The entries that answer a question, best first: a keyword the question uses
- * counts 2, a word shared with one of the entry's questions 1; only entries
- * that reach 2 are answers.
+ * The entries that answer a question, best first. A word of the question that is a keyword of the interface
+ * language's own text for the entry counts 3, one of the entry's other keywords (English, Romanian, and the words
+ * of the first versions in other languages) 2, a word shared with one of its questions 1; words are whole words or
+ * stems (`near`), accents and case ignored. An entry answers only with a keyword hit and 2 points: words shared
+ * with its questions alone never give an answer, and a word the language's own text owns never stands for a look-alike.
  */
-export function ask(question: string, faq: Entry[] = FAQ): Hit[] {
+export function ask(question: string, faq: Entry[] = FAQ, lang: Lang = 'en'): Hit[] {
   const ws = words(question);
   if (ws.length === 0) return [];
   const plain = normalise(question);
+  // A word that is exactly a keyword of the language's own text for some entry names that entry's thing; it never stands for another entry's look-alike word (escalera, a stair, is not escalar).
+  const ownWords = new Set(faq.flatMap((e) => (TABLES[lang]?.[e.id]?.keywords ?? []).map(normalise)));
   return faq
     .map((entry) => {
+      const own = TABLES[lang]?.[entry.id];
       const keys = entry.keywords.map(normalise);
-      const asked = new Set([...entry.q, ...entry.qRo].flatMap(words));
+      const local = (own?.keywords ?? []).map(normalise);
+      const asked = new Set([...entry.q, ...entry.qRo, ...(own?.q ?? [])].flatMap(words));
       let score = 0;
-      if (HAN.test(plain)) for (const k of keys) if (HAN.test(k) && plain.includes(k)) score += 2;
-      for (const w of ws) {
-        if (keys.some((k) => near(w, k))) score += 2;
-        else if ([...asked].some((k) => near(w, k))) score += 1;
+      if (NO_SPACES.test(plain)) {
+        for (const k of local) if (NO_SPACES.test(k) && plain.includes(k)) score += 3;
+        for (const k of keys) if (NO_SPACES.test(k) && plain.includes(k)) score += 2;
       }
-      return { entry, score };
+      let keyed = NO_SPACES.test(plain) && score > 0;
+      for (const w of ws) {
+        const sure = ownWords.has(w) && !local.includes(w);
+        const like = (k: string) => (sure ? k === w : near(w, k));
+        const inQuestions = [...asked].some(like);
+        const hit = local.some((k) => near(w, k)) ? 3 : keys.some(like) ? 2 : 0;
+        if (hit) keyed = true;
+        score += hit || (inQuestions ? 1 : 0);
+      }
+      return { entry, score, keyed };
     })
-    .filter((h) => h.score >= 2)
+    .filter((h) => h.keyed && h.score >= 2)
     .sort((a, b) => b.score - a.score);
 }

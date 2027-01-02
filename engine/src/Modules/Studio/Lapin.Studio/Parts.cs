@@ -260,6 +260,8 @@ public static class Parts
         if (bodies.Count == 0 && members == null) throw new CommandException("A part has one body at least.");
         var cls = ((string?)o["ifcClass"])?.Trim() is { Length: > 3 } c && c.StartsWith("Ifc", StringComparison.Ordinal) ? c : IfcClass.BuildingElementProxy;
         var def = new JsonObject { ["ifcClass"] = cls, ["params"] = ps };
+        // Its IFC predefined type (the Parts editor window's P5): one of its class's, written on every placed part's export.
+        if (PredefinedOf(o) is { } pre) def["predefinedType"] = FitPredefined(cls, pre);
         if (planes != null) def["planes"] = planes;
         if (sketches != null) def["sketches"] = sketches;
         def["bodies"] = bodies;
@@ -558,6 +560,10 @@ public static class Parts
         return e;
     }
 
+    /// <summary>The part <paramref name="id"/> names, itself or as one of its placed parts.</summary>
+    static Entity PartOrPlaced(IModelView m, string? id) =>
+        m.Get(id ?? "") is { } x && IsInstance(x) && TypeOf(m, x) is { } t ? Require(m, t.Id) : Require(m, id);
+
     /// <summary>How many elements a part types.</summary>
     public static int Uses(IModelView m, Entity type) => m.RelatedOf(type.Id, IfcClass.RelDefinesByType).Count();
 
@@ -566,13 +572,80 @@ public static class Parts
     public static JsonNode? Create(ICommandContext ctx, JsonObject a, string fallbackName)
     {
         PartBodies.Use(ctx.Services);
-        // catalogue def: The part's definition: {params, bodies, sketches?, features?, sizes?, ifcClass?, description?}. A body drawn by its own corners is {name?, plane: "xy" | "xz" | "yz", points: [[x, y]…], holes?: [[[x, y]…]…], depth, offset?, mode?, op?, material?, when?}; a corner [x, y, bulge] bends the side to the next corner into an arc (the bulge: tan of a quarter of its turn, positive anticlockwise; 1 a half circle; two corners of bulge 1 a circle). A hole touching or crossing its outline is taken out of it (a notch). A body's key that no body reads is refused, naming the nearest known one.
+        // catalogue def: The part's definition: {params, bodies, sketches?, features?, sizes?, ifcClass?, predefinedType?, description?}. A body drawn by its own corners is {name?, plane: "xy" | "xz" | "yz", points: [[x, y]…], holes?: [[[x, y]…]…], depth, offset?, mode?, op?, material?, when?}; a corner [x, y, bulge] bends the side to the next corner into an arc (the bulge: tan of a quarter of its turn, positive anticlockwise; 1 a half circle; two corners of bulge 1 a circle). A hole touching or crossing its outline is taken out of it (a notch). A body's key that no body reads is refused, naming the nearest known one.
         PartKeys.Refuse(a["def"], null);
         var def = Check(a["def"]);
         if (Constrains(a)) def = Sketched(def);
         var e = new Entity(ctx.NewId(), TypeClass, ((string?)a["name"])?.Trim() is { Length: > 0 } n ? n : fallbackName, new JsonObject { ["def"] = def });
         ctx.Add(e);
         return new JsonObject { ["id"] = e.Id };
+    }
+
+    /// <summary>A definition's predefined type as given (upper case), null when none.</summary>
+    public static string? PredefinedOf(JsonNode? def) => ((string?)def?["predefinedType"])?.Trim() is { Length: > 0 } p ? p.ToUpperInvariant() : null;
+
+    /// <summary>
+    /// <paramref name="predefined"/> when it is one of <paramref name="cls"/>'s predefined types in IFC4 or IFC 4.3 (USERDEFINED and
+    /// NOTDEFINED when the class has any); refused otherwise, naming those it has.
+    /// </summary>
+    public static string FitPredefined(string cls, string predefined)
+    {
+        if (IfcReclass.Fits(cls, predefined)) return predefined;
+        var (types, has) = IfcPredefinedTypes.Of(cls);
+        if (!has || types == null) throw new CommandException($"{cls} has no predefined type in IFC.");
+        throw new CommandException($"„{predefined}” is not a predefined type of {cls}: {string.Join(", ", types.Order(StringComparer.Ordinal).Append("USERDEFINED").Append("NOTDEFINED"))}.");
+    }
+
+    /// <summary>
+    /// <c>studio.setPartClass {id, ifcClass?, predefinedType?}</c> (the Parts editor window's P5, docs/plan-parts-editor-window.md §4.4): the
+    /// part's IFC class and predefined type chosen (<c>id</c> the part or one of its placed parts), one undo step; its placed parts follow
+    /// (<see cref="Update"/>: written as the new class; the predefined type is read from the part on every export). A class whose
+    /// predefined types do not hold the part's drops it (<c>dropped</c>); <c>predefinedType</c> null or empty takes it away.
+    /// </summary>
+    public static JsonNode? SetClass(ICommandContext ctx, JsonObject a)
+    {
+        var e = PartOrPlaced(ctx.Model, (string?)a["id"]);
+        var def = (JsonObject)DefOf(e)!.DeepClone();
+        var cls = (string?)def["ifcClass"] ?? InstanceClass;
+        if (a.ContainsKey("ifcClass"))
+        {
+            var given = ((string?)a["ifcClass"])?.Trim();
+            if (given is not { Length: > 3 } || !given.StartsWith("Ifc", StringComparison.Ordinal)) throw new CommandException("An IFC class, as IfcFurnishingElement.");
+            cls = given;
+            def["ifcClass"] = cls;
+        }
+        string? dropped = null;
+        if (a.ContainsKey("predefinedType"))
+        {
+            // catalogue predefinedType: one of the class's predefined types in IFC (studio.partClass lists them); null or empty takes it away.
+            if (((string?)a["predefinedType"])?.Trim() is { Length: > 0 } pre) def["predefinedType"] = FitPredefined(cls, pre.ToUpperInvariant());
+            else def.Remove("predefinedType");
+        }
+        else if (PredefinedOf(def) is { } had && !IfcReclass.Fits(cls, had)) { def.Remove("predefinedType"); dropped = had; }
+        Update(ctx, new JsonObject { ["def"] = def }, e);
+        var o = new JsonObject { ["ifcClass"] = cls, ["predefinedType"] = PredefinedOf(def) };
+        if (dropped != null) o["dropped"] = dropped;
+        return o;
+    }
+
+    /// <summary>
+    /// <c>studio.partClass {id}</c>: what the Parts editor shows with nothing selected: the part's IFC class, predefined type, the
+    /// predefined types its class has (sorted; none for a class with no PredefinedType), and its category in drawings and Visibility /
+    /// Graphics, which follows the class (worked out, never stored).
+    /// </summary>
+    public static JsonNode ClassInfo(IModelView m, JsonObject a)
+    {
+        var e = PartOrPlaced(m, (string?)a["id"]);
+        var def = DefOf(e)!;
+        var cls = (string?)def["ifcClass"] ?? InstanceClass;
+        var (types, has) = IfcPredefinedTypes.Of(cls);
+        var list = has && types != null ? types.Order(StringComparer.Ordinal).Append("USERDEFINED").Append("NOTDEFINED").ToList() : [];
+        return new JsonObject
+        {
+            ["id"] = e.Id, ["ifcClass"] = cls, ["predefinedType"] = PredefinedOf(def),
+            ["predefinedTypes"] = new JsonArray([.. list.Select(x => (JsonNode)x)]),
+            ["category"] = Lapin.Drawing.LineStyles.CategoryOf(cls) ?? "other",
+        };
     }
 
     /// <summary>A part changed ({name?, def?}): its instances follow (their own values kept where it still has the parameter).</summary>
@@ -1224,6 +1297,10 @@ public static class Parts
             return Update(ctx, a, e);
         });
         // catalogue replaceWith: another part's id: the part's objects are of that one then (their ids kept), and what named it (a device type drawn with it) names that one; without it, a part in use is refused.
+        // catalogue description: The part's IFC class and predefined type (the Parts editor window's P5): {id (the part or one of its placed parts), ifcClass?, predefinedType?}, one undo step; its placed parts follow, and a predefined type the new class does not have is dropped ({dropped}).
+        r.Command("setPartClass", "Part class", (ctx, a) => SetClass(ctx, a));
+        // catalogue description: What the Parts editor shows with nothing selected: {id (the part or a placed part)} → {ifcClass, predefinedType, predefinedTypes, category}; the category follows the class.
+        r.Query("partClass", (q, a) => ClassInfo(q.Model, a));
         r.Command("deletePart", "Delete part", (ctx, a) => Delete(ctx, Require(ctx.Model, (string?)a["id"], withDef: false), (string?)a["replaceWith"] is { Length: > 0 } w ? w : null));
         // Every part nothing uses (no object of it, nothing naming it), taken out at once: {removed: [names]}.
         r.Command("purgeParts", "Purge unused parts", (ctx, _) => Purge(ctx));

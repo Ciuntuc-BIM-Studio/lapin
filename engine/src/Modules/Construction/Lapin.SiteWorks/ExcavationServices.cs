@@ -89,3 +89,26 @@ public static class ExcavationLives
         }
     }
 }
+
+/// <summary>
+/// An excavation's footings deleted (audit 02.01.2027): they leave its list in the same undo step, so it names no element that is
+/// gone, and an excavation left with none of its footings goes with the last of them (it is dug for them alone: left behind it
+/// built nothing and stayed in the model, the schedules and the IFC file), as a sunshade goes with its window.
+/// </summary>
+public sealed class ExcavationFootingsGoing : IDeletionFollowers
+{
+    public void Deleting(ICommandContext ctx, IReadOnlySet<string> deleting)
+    {
+        foreach (var e in ctx.Model.OfClass(Excavations.Class).Where(x => !deleting.Contains(x.Id)).ToList())
+        {
+            if (e.Attrs["footings"] is not JsonArray list) continue;
+            var ids = list.Select(x => (string?)x).OfType<string>().ToList();
+            if (!ids.Any(deleting.Contains)) continue;
+            var left = ids.Where(id => !deleting.Contains(id)).ToList();
+            if (left.All(id => ctx.Model.Get(id) is not { Class: IfcClass.Footing })) { ctx.Remove(e.Id); continue; }
+            var attrs = e.CloneAttrs();
+            attrs["footings"] = new JsonArray([.. left.Select(id => (JsonNode)id)]);
+            ctx.Replace(e.With(attrs: attrs));
+        }
+    }
+}

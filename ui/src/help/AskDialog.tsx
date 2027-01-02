@@ -1,6 +1,6 @@
 /**
  * Ask Lapin (Help → Ask Lapin, F1): a question typed in your own words gets
- * the answer from the FAQ (help/faq.ts), in Romanian or else in English, with a
+ * the answer from the FAQ (help/faq.ts), in the interface's language (English for an entry not yet translated), with a
  * button to where it is; a question it cannot answer goes to us as a report,
  * and its answer comes back here. The dialog's own words go through the
  * interface's translator, in every language; the FAQ's are marked to be left.
@@ -15,7 +15,7 @@ import { activate, findTool } from '../platform/modules';
 import { openStandards } from '../modules/core/standardsTab';
 import { openForumTopic, openLink } from '../shell/support';
 import { useLang } from '../i18n';
-import { FAQ, ask, type Entry } from './faq';
+import { FAQ, ask, hasText, loadFaqText, view, type Entry } from './faq';
 import { useDialogFocus } from '../shell/dialogFocus';
 
 interface Message { from: 'you' | 'lapin'; text?: string; entry?: Entry; related?: Entry[]; unknown?: string }
@@ -24,21 +24,23 @@ interface Message { from: 'you' | 'lapin'; text?: string; entry?: Entry; related
 const STARTERS = ['units', 'copy-move', 'import-dwg-pdf', 'roof-gables', 'levels', 'sheets-pdf'];
 
 export function AskDialog({ onClose, onReport }: { onClose: () => void; onReport: (question: string) => void }) {
-  // The FAQ is written in English and Romanian; the dialog around it is in every language (the translator).
-  const ro = useLang((s) => s.lang) === 'ro';
+  // The FAQ follows the interface's language, from its own file; the dialog around it goes through the translator.
+  const lang = useLang((s) => s.lang);
+  const [, setLoaded] = useState(0);
+  useEffect(() => { let live = true; void loadFaqText(lang).then(() => { if (live) setLoaded((n) => n + 1); }); return () => { live = false; }; }, [lang]);
   const [text, setText] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const end = useRef<HTMLDivElement>(null);
   const focus = useDialogFocus<HTMLDivElement>();
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [messages]);
 
-  const title = (e: Entry) => (ro ? e.qRo[0] : e.q[0]);
+  const title = (e: Entry) => view(e, lang).q[0];
   const show = (e: Entry, asked?: string) => setMessages((m) => [...m, { from: 'you', text: asked ?? title(e) }, { from: 'lapin', entry: e }]);
   const send = () => {
     const q = text.trim();
     if (!q) return;
     setText('');
-    const hits = ask(q);
+    const hits = ask(q, FAQ, lang);
     setMessages((m) => [...m, { from: 'you', text: q }, hits.length
       ? { from: 'lapin', entry: hits[0].entry, related: hits.slice(1, 3).map((h) => h.entry) }
       : { from: 'lapin', unknown: q }]);
@@ -76,8 +78,8 @@ export function AskDialog({ onClose, onReport }: { onClose: () => void; onReport
           ) : m.entry ? (
             <div key={i} className="ask-msg lapin">
               <p className="ask-title" data-no-i18n>{title(m.entry)}</p>
-              <p data-no-i18n>{ro ? m.entry.aRo : m.entry.a}</p>
-              {m.entry.action && <button type="button" className="btn compact" data-no-i18n={ro || undefined} onClick={() => run(m.entry!)}>{ro ? m.entry.action.labelRo : m.entry.action.label}</button>}
+              <p data-no-i18n>{view(m.entry, lang).a}</p>
+              {m.entry.action && <button type="button" className="btn compact" data-no-i18n={hasText(m.entry, lang) || undefined} onClick={() => run(m.entry!)}>{view(m.entry, lang).label}</button>}
               {(m.related?.length ?? 0) > 0 && (
                 <div className="ask-chips"><span className="muted small">Or perhaps:</span>
                   {m.related!.map((e) => <button key={e.id} type="button" className="chip" data-no-i18n onClick={() => show(e)}>{title(e)}</button>)}

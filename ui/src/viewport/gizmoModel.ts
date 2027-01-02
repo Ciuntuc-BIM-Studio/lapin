@@ -282,6 +282,18 @@ export const holdOfActive = (a: ActiveAxis): GizmoHold =>
 export const typedTaken = (text: string): boolean => text === '' || /^[-+0-9.,]/.test(text);
 
 /**
+ * The unit shown beside a typed value (P4 of the UI audit: "1.5" in a millimetre project moved a wall 1.5 mm): the project's
+ * length unit for a distance or a square's two (a bare number in feet and inches is feet), ° for a turn, × for a scale; empty
+ * once the text names its own unit (1.5m, 150 cm, 2'6", 45°, 150%) or while nothing is typed of a kind that has none.
+ */
+export function typedMark(h: { kind: string }, text: string, units: 'mm' | 'cm' | 'm' | 'ft-in' | 'in'): string {
+  if (/[a-z'"′″°%×*]$/i.test(text.trim())) return '';
+  if (h.kind === 'turn') return '°';
+  if (h.kind === 'scale') return '×';
+  return units === 'ft-in' ? 'ft' : units;
+}
+
+/**
  * The displacement a value typed for an active direction (or during a drag) makes along it: signed along the arrow (a negative
  * value goes the other way), `a, b` along a square's two axes; null while it does not read.
  */

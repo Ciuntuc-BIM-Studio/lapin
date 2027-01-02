@@ -40,7 +40,7 @@ export function AssignDialog() {
             <ul className="assign-list">
               {rows.map((t) => (
                 <li key={t.id}>
-                  <button type="button" className={`assign-row${holding.has(t.id) ? ' holds' : ''}`} style={{ paddingLeft: 6 + t.level * 12 }}
+                  <button type="button" className={`assign-row${holding.has(t.id) ? ' holds' : ''}`} style={{ paddingInlineStart: 6 + t.level * 12 }}
                     onClick={() => void assignTo(t.id, ids, remove).then(close)} data-task={t.id}>
                     <span className="muted" data-no-i18n>{t.wbs}</span>
                     <span data-no-i18n>{t.name}</span>

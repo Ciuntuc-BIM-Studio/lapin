@@ -32,6 +32,7 @@ import { cancel as cancelCommand, useCad } from './cad/session';
 import { keyIsForField } from './overlayKeys';
 import { useAxisDrag } from './axisDrag';
 import { formatLength, parseLength } from './liveInput';
+import { unit } from '../engine/unitsStore';
 import { insideView, projector, rayAt, snapAt, type ViewRefs } from './scene3d';
 import { objectSnapsOn } from './Grips3D';
 import { t } from '../i18n';
@@ -39,7 +40,7 @@ import { frameOfView } from './workPlane';
 import { useWorkPlane } from './sketch/sketch3d';
 import { arrowMovable, useSubPick } from './subPick';
 import {
-  activeFor, holdOfActive, toggleActive, typedBy, typedTaken, useGizmoAxis, type ActiveHandle,
+  activeFor, holdOfActive, toggleActive, typedBy, typedMark, typedTaken, useGizmoAxis, type ActiveHandle,
   AXIS_COLOR, alongAxis, angleAbout, commandHandles, frameFor, gizmoShown, gizmoUsable, holdAxisOf, holdHandle, holdKeyTaken, inFrame, middle, moveRequest,
   nextHold, planeAxes, rayOnPlane, ringPoints, toStep, turnRequest, typedValue, upright, useGizmo, useGizmoHold, valueLabel, worthIt,
   type GizmoAxis, type GizmoCmd, type GizmoFrame, type GizmoHandle, type GizmoHold,
@@ -659,7 +660,7 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
       {label && <div className="axis-drag-value" style={{ left: o.x + 16, top: o.y - 34 }} data-gizmo="value" data-no-i18n><span>{label}</span></div>}
       {activeHere && (
         <div className="axis-drag-value gizmo3d-typed" style={{ left: o.x + 16, top: o.y - 34 }} data-gizmo="active-value">
-          {activeHere.text ? <span data-no-i18n>{activeHere.text}</span>
+          {activeHere.text ? <><span data-no-i18n>{activeHere.text}</span><span className="unit-mark" data-gizmo="unit" data-no-i18n>{typedMark(activeHere.handle, activeHere.text, unit())}</span></>
             : <span className="mode-hint">{activeHere.handle.kind === 'plane' ? 'Type a, b and Enter, or Move · Esc' : 'Type a distance and Enter, or Move · Esc'}</span>}
         </div>
       )}
@@ -674,6 +675,7 @@ export function Gizmo3D({ camera, canvas, scene, invalidate }: ViewRefs & { inva
               else if (e.key === 'Escape') { if (armed.held) { if (armed.text) setArmed({ ...armed, text: '' }); else { setArmed(null); setPreview(null); releaseHold(); restore(); } } else setArmed(null); }
             }}
             onBlur={() => { if (!armed.held) setArmed(null); }} />
+          <span className="unit-mark" data-gizmo="unit" data-no-i18n>{typedMark(armed.handle, armed.text, unit())}</span>
         </div>
       )}
       <div className="gizmo3d-space" style={{ left: o.x - 60, top: o.y + SIZE + 14 }} data-gizmo="space">
