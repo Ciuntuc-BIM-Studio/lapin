@@ -201,6 +201,9 @@ public sealed class CivilModule : ILapinModule, IViewAnnotations
                 // Nor are the outline's vertices its points any more (T1): the flag and the arcs' own heights go with the old survey.
                 attrs.Remove(TerrainOutlines.Flag);
                 attrs.Remove(TerrainOutlines.OwnKey);
+                // Nor the survey's table: it was of the points replaced.
+                attrs.Remove(SurveyPoints.Key);
+                attrs.Remove(SurveyPoints.Undulation);
                 // The cage's controls that no longer stand on a point go.
                 Cage.Prune(attrs, pts);
             }

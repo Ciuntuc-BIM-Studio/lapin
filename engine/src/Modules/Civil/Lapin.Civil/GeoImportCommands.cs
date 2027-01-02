@@ -48,6 +48,19 @@ public static class GeoImportCommands
     static double? MaxSigmaZ(JsonObject a) => a["maxSigmaZ"] is null ? null
         : Json.Number(a["maxSigmaZ"]) is { } ms && ms > 0 ? ms : throw new CommandException("The precision limit (maxSigmaZ) is a length above 0 m.");
 
+    /// <summary>
+    /// The geoid's height over the ellipsoid where the job is (undulation, m), taken off every height: an ellipsoidal one becomes
+    /// orthometric. It is typed by the user, never guessed, and the coordinates stay as they are. Null: the heights as surveyed.
+    /// </summary>
+    static double? UndulationOf(Rw5.Job job, JsonObject a)
+    {
+        if (a["undulation"] is null) return null;
+        // The geoid lies between 107 m under the ellipsoid and 86 m over it.
+        if (Json.Number(a["undulation"]) is not { } n || Math.Abs(n) > 120) throw new CommandException("The undulation is the geoid's height over the ellipsoid, between -120 and 120 m.");
+        if (job.Geoid == true) throw new CommandException("The job's heights come from a geoid model already: no undulation is taken off them.");
+        return n;
+    }
+
     static Rw5Split Rw5Points(IModelView m, Rw5.Job job, JsonObject a)
     {
         // codes: a list of the codes to take (text; "" for points without one); anything else is refused, never read as "all".
@@ -246,6 +259,7 @@ public static class GeoImportCommands
         });
 
         SurveyCodes.Register(r);
+        SurveyPoints.Register(r);
 
         r.Class(new(SiteFeatures.Class, "Site feature",
         [
@@ -290,11 +304,16 @@ public static class GeoImportCommands
         r.Command("importRw5", "Terrain from GNSS job", (ctx, a) =>
         {
             var job = Rw5.Read(Rw5Text(a));
+            var undulation = UndulationOf(job, a);
+            if (undulation is { } geoid) job = job with { Points = [.. job.Points.Select(p => p with { Z = p.Z - geoid })] };
             var split = Rw5Points(ctx.Model, job, a);
             var taken = split.Taken;
             if (taken.Count < 3) throw new CommandException($"{taken.Count} point(s) of the job are left for the surface: a terrain needs three.");
+            // The shots the precision limit leaves out are kept in the survey's table, turned off.
+            var poor = split.BySigma.Select(x => (string)x!).ToHashSet(StringComparer.Ordinal);
+            var off = split.Lines.Points.Where(p => poor.Contains(p.Name)).ToList();
             // The surface's points first: the first of them anchors a project with no place, and they alone are checked against it.
-            var (grid, crs, fromGps, all) = Rw5Where(job, [.. taken, .. split.Features, .. split.Lines.Drawn], a);
+            var (grid, crs, fromGps, all) = Rw5Where(job, [.. taken, .. split.Features, .. split.Lines.Drawn, .. off], a);
             var where = all.Take(taken.Count).ToList();
             // Map-sized local numbers in a georeferenced project are read as that project's own coordinates: said.
             var asProject = crs == null && GeoRef.LooksLikeMap(where) && GeoRef.Georeferenced(ctx.Model);
@@ -324,6 +343,22 @@ public static class GeoImportCommands
             if (taken.Count(p => !outside.Contains(p.Name)) is < 3 and var left) throw new CommandException($"{left} point(s) of the job are left for the surface: a terrain needs three.");
             var pts = taken.Select((p, i) => { var q = place(where[i].X, where[i].Y); return (p.Name, At: new Vec3(q.X, q.Y, p.Z)); }).Where(p => !outside.Contains(p.Name)).Select(p => p.At).ToList();
             var result = Terrain(ctx, a, pts, (string?)a["name"] is { Length: > 0 } nm ? nm : job.Name is { Length: > 0 } jn ? jn : "Terrain from GNSS");
+            // The survey's table on the terrain: what went in, and what the limit left out.
+            var lineOf = split.Lines.Lines.SelectMany(l => l.Line.Shots.Select(s => (s.Point, l.Line.Label))).GroupBy(x => x.Point, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().Label, StringComparer.Ordinal);
+            SurveyPoints.Row RowOf(Rw5.Point p, (double X, double Y) at)
+            {
+                var q = place(at.X, at.Y);
+                return new(p.Name, new Vec3(q.X, q.Y, p.Z), p.Code, p.SigmaH, p.SigmaZ, p.Float, lineOf.GetValueOrDefault(p.Name));
+            }
+            {
+                var t = ctx.Model.Get((string)result["id"]!)!;
+                var attrs = t.CloneAttrs();
+                SurveyPoints.Write(attrs, [.. SurveyPoints.Of(t), .. taken.Select((p, i) => RowOf(p, all[i])), .. off.Select((p, i) => RowOf(p, all[all.Count - off.Count + i]))]);
+                // Said on the terrain only while it is one for every point of it.
+                if ((SurveyPoints.Of(t).Count == 0 ? undulation : t.NumOrNull(SurveyPoints.Undulation) == undulation ? undulation : null) is { } u) attrs[SurveyPoints.Undulation] = u;
+                else attrs.Remove(SurveyPoints.Undulation);
+                ctx.Replace(t.With(attrs: attrs));
+            }
             result["leftByCode"] = split.ByCode;
             result["leftBySigma"] = split.BySigma;
             // The features: points of the site, named as surveyed; their code, height and precision are a property set (Survey), so the
@@ -386,7 +421,8 @@ public static class GeoImportCommands
             if (asProject) result["asProject"] = true;
             if (anchors) result["surveyPointSet"] = true;
             if (job.Unreduced > 0) result["unreduced"] = job.Unreduced;
-            if (job.Geoid == false) result["ellipsoidal"] = true;
+            if (undulation is { } taken0) result["undulation"] = taken0;
+            else if (job.Geoid == false) result["ellipsoidal"] = true;
             if (job.Localized) result["localized"] = true;
             return result;
         });
