@@ -10,7 +10,9 @@ import { engine } from '../engine/session';
 import { isDesktop } from '../engine/files';
 import { brand } from '../platform/brand';
 import { t as tr } from '../i18n';
-import { notify } from './store';
+import { notify, useUi } from './store';
+import { phrase } from '../shell/prompts';
+import { summaryLine, type LoadReport } from './partLoadReport';
 import { thisPartWindow } from '../engine/partDocument';
 
 /** What `part.open`, `part.list` and the document's events say of a part document. */
@@ -85,6 +87,11 @@ export function followOpenParts(): void {
   engine.onEvent('part.documents', (d) => {
     const documents = (d as { documents?: PartDocInfo[] }).documents;
     if (Array.isArray(documents)) useOpenParts.setState({ documents });
+  });
+  // Load into project's report stays in the project's window after the step (docs/plan-parts-editor-window.md §5.4).
+  engine.onEvent('part.loaded', (d) => {
+    const line = summaryLine(d as LoadReport);
+    useUi.setState({ notice: phrase(line.text, line.vars), noticeStays: !!line.lost });
   });
   window.addEventListener('focus', () => void refreshOpenParts());
   void refreshOpenParts();

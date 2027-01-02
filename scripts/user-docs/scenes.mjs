@@ -29879,9 +29879,9 @@ export const scenes = [
       await win.evaluate(async ([id]) => (await import('/src/engine/session.ts')).execute('studio.updatePartParam', { partId: id, key: 'W', changes: { default: 1.6 } }), [doc.documents[0].typeId]);
       await t.until(async () => Math.abs((await planeX()) - 1.6) < 1e-6, 'W = 1.6 moves the plane Right');
       await win.locator('[data-field=part-window-close]').click();
-      // Changes not loaded: the window asks first.
-      const ok = win.locator('.ask-box button.primary').first();
-      if (await ok.waitFor({ timeout: 3000 }).then(() => true, () => false)) await ok.click().catch(() => {});
+      // Changes not loaded: the close prompt asks (Load into project, Save to library, Discard, Cancel).
+      const discard = win.locator('[data-dialog=part-close] [data-field=part-close-discard]');
+      if (await discard.waitFor({ timeout: 3000 }).then(() => true, () => false)) await discard.click().catch(() => {});
       await t.until(async () => win.isClosed(), 'Close closes the Parts editor window');
     },
   },
@@ -29955,9 +29955,78 @@ export const scenes = [
       t.expect((await t.call('doc.query', { name: 'studio.partValues', args: { id: a } })).values.find((v) => v.key === 'W')?.value === 1.2, 'the project\'s desk is unchanged');
       await dialog.locator('button.primary').last().click();
       await win.locator('[data-field=part-window-close]').click();
-      const ok = win.locator('.ask-box button.primary').first();
-      if (await ok.waitFor({ timeout: 3000 }).then(() => true, () => false)) await ok.click().catch(() => {});
+      // Changes not loaded: the close prompt asks (Load into project, Save to library, Discard, Cancel).
+      const discard = win.locator('[data-dialog=part-close] [data-field=part-close-discard]');
+      if (await discard.waitFor({ timeout: 3000 }).then(() => true, () => false)) await discard.click().catch(() => {});
       await t.until(async () => win.isClosed(), 'Close closes the Parts editor window');
+    },
+  },
+  {
+    // Load into project done fully (docs/plan-parts-editor-window.md §5, stage P4): a desk placed three times, one with a depth of its own,
+    // one of size Large. In the window D is renamed Depth, the unused Drawer parameter removed and the size Large removed: Load into project
+    // shows its report first (a value followed, a value dropped, a size removed), Load goes on. The desk with its own depth keeps it under
+    // the new name, the Large one goes back to the defaults, every desk keeps its id. Closing with a change not loaded asks (the close prompt).
+    id: 'parts-window-report',
+    touches: ['studio', 'core'],
+    async run(t) {
+      const { page, lang } = t;
+      await t.fresh();
+      const { storey } = await house(t, { roof: false });
+      const def = {
+        ifcClass: 'IfcFurniture', description: 'A desk',
+        params: [
+          { key: 'W', label: 'Width', kind: 'length', default: 1.2 }, { key: 'D', label: 'Depth', kind: 'length', default: 0.6 },
+          { key: 'H', label: 'Height', kind: 'length', default: 0.75 }, { key: 'Drawer', label: 'Drawer front', kind: 'length', default: 0.4 },
+        ],
+        bodies: [
+          { name: 'Top', plane: 'xy', points: [[0, 0], ['W', 0], ['W', 'D'], [0, 'D']], depth: 0.04, offset: [0, 0, 'H - 0.04'] },
+          { name: 'Leg', plane: 'xy', points: [['W - 0.1', 0.05], ['W - 0.05', 0.05], ['W - 0.05', 'D - 0.05'], ['W - 0.1', 'D - 0.05']], depth: 'H - 0.04' },
+        ],
+        sizes: [{ name: 'Large', values: { W: 1.8 } }],
+      };
+      const part = (await t.cmd('studio.createPart', { name: 'Desk', def })).id;
+      const a = (await t.cmd('studio.placePart', { typeId: part, storeyId: storey, at: [1.5, 5.8], values: { D: 0.7, Drawer: 0.5 } })).id;
+      const b = (await t.cmd('studio.placePart', { typeId: part, storeyId: storey, at: [3.5, 5.8], size: 'Large' })).id;
+      const c = (await t.cmd('studio.placePart', { typeId: part, storeyId: storey, at: [6, 5.8] })).id;
+      await t.ui({ view: '3d', selection: a, selected: [a], keyPlan: false });
+      await t.wait(1500);
+      const edit = page.locator('[data-field=edit-part-window]').first();
+      await edit.waitFor({ timeout: 15_000 });
+      const [win] = await Promise.all([page.context().waitForEvent('page', { timeout: 30_000 }), edit.click()]);
+      await win.setViewportSize(page.viewportSize());
+      await win.waitForLoadState();
+      if (lang !== 'en') await win.evaluate(async (l) => (await import('/src/i18n/index.ts')).setLang(l), lang);
+      await win.locator('[data-testid=part-tree]').waitFor({ timeout: 90_000 });
+      await win.evaluate(async () => (await import('/src/app/store.ts')).useUi.setState({ selection: null, selected: [] }));
+      // In the window: D renamed Depth, Drawer removed, the size Large removed.
+      const doc = (await win.evaluate(async () => (await import('/src/engine/session.ts')).engine.call('part.list'))).documents[0];
+      const run = (command, args) => win.evaluate(async ([c, x]) => (await import('/src/engine/session.ts')).execute(c, x), [command, args]);
+      await run('studio.updatePartParam', { partId: doc.instanceId, key: 'D', changes: { newKey: 'Depth' } });
+      await run('studio.removePartParam', { partId: doc.instanceId, key: 'Drawer' });
+      await run('studio.removePartSize', { partId: doc.instanceId, name: 'Large' });
+      await win.waitForTimeout(800);
+      // Load into project: something would be lost, so the report comes first.
+      await win.locator('[data-field=part-load]').click();
+      const report = win.locator('[data-dialog=part-load-report]');
+      await report.waitFor({ timeout: 15_000 });
+      t.expect(await report.locator('[data-testid=part-load-lines] li').count() >= 4, 'the report lists the desks updated, the value followed, the value dropped and the size removed');
+      t.expect(await report.locator('[data-testid=part-load-lines] li[data-lost]').count() === 2, 'two lines say what is lost');
+      await win.waitForTimeout(600);
+      await t.shot('parts-window-report', { page: win, of: '[data-dialog=part-load-report]', pad: 12 });
+      await report.locator('[data-field=part-load-confirm]').click();
+      const valuesOf = async (id) => (await t.nodes()).find((n) => n.id === id);
+      await t.until(async () => (await t.call('doc.query', { name: 'studio.partValues', args: { id: a } })).values.some((v) => v.key === 'Depth' && v.value === 0.7), 'the desk\'s own depth follows to Depth');
+      const bValues = (await t.call('doc.query', { name: 'studio.partValues', args: { id: b } })).values;
+      t.expect(bValues.find((v) => v.key === 'W')?.value === 1.2, 'the Large desk goes back to the default width');
+      t.expect(!!(await valuesOf(a)) && !!(await valuesOf(b)) && !!(await valuesOf(c)), 'every desk keeps its id');
+      // A change not loaded, then Close: the close prompt.
+      await run('studio.updatePartParam', { partId: doc.instanceId, key: 'H', changes: { default: 0.8 } });
+      await win.waitForTimeout(800);
+      await win.locator('[data-field=part-window-close]').click();
+      const prompt = win.locator('[data-dialog=part-close]');
+      await prompt.waitFor({ timeout: 15_000 });
+      await prompt.locator('[data-field=part-close-discard]').click();
+      await t.until(async () => win.isClosed(), 'Discard closes the Parts editor window');
     },
   },
   {
