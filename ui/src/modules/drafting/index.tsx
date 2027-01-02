@@ -61,6 +61,7 @@ import { DimGroupDims } from './DimGroupDims';
 import '../core/symbols/symbolTools';
 import { convertLayersInFront, convertSelection } from './convert/convert';
 import { SymbolSection } from '../core/symbols/SymbolSection';
+import { setNorthTool } from './northGrip';
 import { annotateSheetTool, keyGrips, leaderNote, legendTool, northArrowTool, revisionCloudTool, scaleBarTool } from './sheetAnnotations';
 import { wipeoutTool } from '../../viewport/cad/wipeout';
 import { surveyPoint, useLocation } from '../../app/location';
@@ -1311,7 +1312,7 @@ const drafting: LapinModule = {
     },
   ],
   hotbar: [dimension],
-  legacyTools: [...dimensionAliases, ...tagAliases, tablePartTool],
+  legacyTools: [...dimensionAliases, ...tagAliases, tablePartTool, setNorthTool],
   dialogs: { convertDrafting: ConvertDialog, convertLayers: ConvertLayersDialog, draftLayers: LayersDialog, importDxf: ImportDxfDialog, importTrace: ImportTraceDialog, grid: GridDialog, renumberAxes: RenumberAxesDialog, tagByCategory: TagByCategoryDialog, dimensionRules: DimensionRulesDialog, tableEditor: TableEditor },
   propertySections: [
     // The drafted kinds show their own fields (a line its ends, a circle its radius), so the class's generic ones stay out.

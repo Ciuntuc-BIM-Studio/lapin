@@ -511,9 +511,13 @@ A plan can be turned so that a wall at an angle lies along the screen, as AutoCA
 - **Rotate view…**: the direction to show horizontal, in degrees from the X axis (30 turns a wall drawn at 30° level).
 - **Rotate view to align with an edge**: click two points, a wall's two corners for example; their direction becomes horizontal, turning the plan by at most 90°.
 - **Follow the UCS**: the plan's horizontal is the UCS's X axis, and follows it when the UCS changes (see [Snaps and helpers](drafting.md#snaps-and-helpers)).
-- **True north up**, when the project is turned from true north.
+- **True north up**, when the project is turned from true north. A plan's **north arrow** turns it too: see below.
 
 On the command line, **PLAN** asks for **Current UCS** (Enter), **World** (north up again), **Angle**, **Edge** or **True north**. Each change is one undo step. A level's default plan becomes its plan view when it is turned, with what was drawn on it.
+
+**By its north arrow.** Select a north arrow on a plan (**Annotate → North arrow**; a site plan has its own) and drag the grip at its tip to where north is to point on the screen: the line from the arrow says the angle the plan will be turned by, and letting go turns it. Near north up, or near the plan as it was drawn and its quarter turns, the drag stops there by itself; hold **Shift** for any angle. Double-click the arrow to go between true north up and the plan as drawn. Only the view turns, on screen and on its sheets: the model and its coordinates stay as they are, and the arrow always points to the project's true north.
+
+**Saying where north is, and correcting it.** A project tied to the map (a georeferenced survey, a latitude and longitude) knows its true north, and an arrow placed on it points there by itself. So does one whose true north was set in **Manage → Location**. Where nobody has said it yet, the first arrow you place does: click where the arrow goes, then towards north. Everything else is in the arrow's right-click menu: **True north up** and **View as drawn** turn the plan; **Rotate view…** takes an angle; **Correct true north: show it with two clicks** takes the direction from the first click to the second as north, for example along a wall that runs from south to north or along the north arrow of a map laid under the plan; **Correct true north: type the angle…** takes its degrees, anticlockwise from the top of the drawing; **Arrow size…** its size on paper. What every element's menu has is under **More**. A correction is one undo step, turns every north arrow of the project, and plans shown north up stay north up. When true north comes from a survey or from the map, Lapin asks before changing it, because every map coordinate turns with it.
 
 ![Rotate view in the plan's bar](shots/plan-orientation-menu.webp)
 

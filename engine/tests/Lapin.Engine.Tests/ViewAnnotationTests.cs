@@ -100,6 +100,79 @@ public class ViewAnnotationTests
     }
 
     [Fact]
+    public void A_north_arrow_says_where_its_tip_is_and_a_plan_set_as_drawn_is_as_drawn()
+    {
+        var f = F();
+        f.Run("project.location", new JsonObject { ["base"] = new JsonObject { ["northAngle"] = 20 } });
+        var plan = (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey, ["name"] = "Turned" })!["id"]!;
+        var arrow = (string)f.Run("sheet.addNorthArrow", new JsonObject { ["viewId"] = plan, ["at"] = J(5, 5) })!["id"]!;
+        // The tip, for the grip that turns the plan: from the middle to true north.
+        var data = (JsonObject)Draw(f, plan).Marks.Single(m => m.Owner == arrow).Data!;
+        var (x, y) = ((double)data["tip"]![0]! - 5, (double)data["tip"]![1]! - 5);
+        Assert.Equal(110, Math.Atan2(y, x) * 180 / Math.PI, 3);
+        // True north up is on screen only, under the view's own orientation: with that taken off too, it does not show again.
+        f.Run("view.setTrueNorth", new JsonObject { ["id"] = plan, ["on"] = true });
+        f.Run("view.setOrientation", new JsonObject { ["id"] = plan, ["angle"] = 35 });
+        Assert.True(Views.TrueNorthUp(f.Model.Get(plan)!));
+        f.Run("view.setOrientation", new JsonObject { ["id"] = plan, ["angle"] = null });
+        Assert.False(Views.TrueNorthUp(f.Model.Get(plan)!));
+        Assert.Equal(0, Views.Orientation(f.Model, f.Model.Get(plan)!));
+        // One that never said whether it is north up says no then: what a browser remembered of it does not count any more.
+        var other = (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey, ["name"] = "Older" })!["id"]!;
+        f.Run("view.setOrientation", new JsonObject { ["id"] = other, ["angle"] = 35 });
+        f.Run("view.setOrientation", new JsonObject { ["id"] = other, ["angle"] = null });
+        Assert.False((bool)f.Model.Get(other)!.Attrs["trueNorth"]!);
+        // The project's north is as it was.
+        Assert.Equal(20, Location.Base(f.Model).NorthAngle);
+    }
+
+    [Fact]
+    public void The_first_north_arrow_says_true_north_and_a_correction_takes_the_plans_shown_north_up_along()
+    {
+        var f = F();
+        string Plan(string name) => (string)f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey, ["name"] = name })!["id"]!;
+        var (north, edge, drawn) = (Plan("North up"), Plan("Along a wall"), Plan("As drawn"));
+        Assert.False(Location.NorthKnown(f.Model));
+        f.Run("sheet.addNorthArrow", new JsonObject { ["viewId"] = north, ["at"] = J(5, 5), ["northAngle"] = 20 });
+        Assert.Equal(20, Location.Base(f.Model).NorthAngle);
+        Assert.True(Location.NorthKnown(f.Model));
+        // One step with the arrow; and another arrow does not say it again.
+        f.Session.Undo();
+        Assert.False(Location.NorthKnown(f.Model));
+        Assert.Empty(DrawingKeys.On(f.Model, north, DrawingKeys.NorthArrow));
+        f.Session.Redo();
+        Assert.Throws<CommandException>(() => f.Run("sheet.addNorthArrow", new JsonObject { ["viewId"] = edge, ["at"] = J(5, 5), ["northAngle"] = 30 }));
+        var fresh = F();
+        var refused = Assert.Throws<CommandException>(() => fresh.Run("sheet.addNorthArrow", new JsonObject { ["viewId"] = "plan:" + fresh.Storey, ["at"] = J(5, 5), ["northAngle"] = "up" }));
+        Assert.Contains("angle", refused.Message);
+        Assert.False(Location.NorthKnown(fresh.Model));
+        // Corrected, a plan shown north up is still north up; one along a wall, or as drawn, is as it was.
+        f.Run("view.setOrientation", new JsonObject { ["id"] = north, ["angle"] = 20 });
+        f.Run("view.setOrientation", new JsonObject { ["id"] = edge, ["angle"] = 33 });
+        f.Run("project.location", new JsonObject { ["base"] = new JsonObject { ["northAngle"] = 24.5 } });
+        double Turn(string id) => Views.Orientation(f.Model, f.Model.Get(id)!);
+        Assert.Equal((24.5, 33, 0), (Turn(north), Turn(edge), Turn(drawn)));
+        f.Session.Undo();
+        Assert.Equal((20, 33, 0), (Turn(north), Turn(edge), Turn(drawn)));
+        f.Run("project.location", new JsonObject { ["base"] = new JsonObject { ["elevation"] = 3 } });
+        Assert.Equal(20, Turn(north));
+        // Corrected to none and again: still followed by the one shown north up, until it is set as drawn.
+        void North(double angle) => f.Run("project.location", new JsonObject { ["base"] = new JsonObject { ["northAngle"] = angle } });
+        North(0);
+        Assert.Equal((0, 33, 0), (Turn(north), Turn(edge), Turn(drawn)));
+        North(30);
+        Assert.Equal((30, 33, 0), (Turn(north), Turn(edge), Turn(drawn)));
+        North(0);
+        f.Run("view.setOrientation", new JsonObject { ["id"] = north, ["angle"] = null });
+        North(30);
+        Assert.Equal((0, 33, 0), (Turn(north), Turn(edge), Turn(drawn)));
+        // North up the drawing said as such (0) is known too.
+        var g = F();
+        g.Run("sheet.addNorthArrow", new JsonObject { ["viewId"] = "plan:" + g.Storey, ["at"] = J(5, 5), ["northAngle"] = 0 });
+        Assert.True(Location.NorthKnown(g.Model));
+    }
+
+    [Fact]
     public void A_north_arrow_stands_by_itself_until_moved_and_takes_its_size_and_symbol()
     {
         var f = F();

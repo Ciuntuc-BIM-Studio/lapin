@@ -5658,6 +5658,8 @@ export const ZH: Record<string, string> = {
   "Rotate view…": "旋转视图…",
   "Rotate view to align with an edge": "旋转视图以对齐一条边",
   "Follow the UCS": "跟随 UCS",
+  "Drag: turn the view by its north (Shift: any angle) · Double click: north up, or as drawn": "拖动:按北向旋转视图(Shift:任意角度)· 双击:北向朝上,或恢复绘制方向",
+  "Set true north": "设置真北", "View as drawn": "按绘制方向显示", "Correct true north: show it with two clicks": "更正真北:用两次点击指示", "Correct true north: type the angle…": "更正真北:输入角度…", "True north, anticlockwise from the top of the drawing (°)": "真北,从图纸上方逆时针计 (°)", "Arrow size…": "箭头大小…", "Size on paper (mm)": "纸上大小 (mm)", "click its place, then towards true north": "点击其位置,然后点击真北方向", "click a point, then another towards true north": "点击一点,然后点击朝真北方向的另一点", "True north comes from the survey or from the project's place on the map: changing it turns every map coordinate. Change it all the same?": "真北来自测量或项目在地图上的位置:更改它会旋转所有地图坐标。仍要更改吗?", "The project's true north is set already: correct it from the arrow's right-click menu or in Manage → Location.": "项目的真北已设置:请从箭头的右键菜单或 管理 → 位置 中更正。",
   "True north up": "正北朝上",
   "Rotate view": "旋转视图",
   "Direction shown horizontal (° from X)": "水平显示的方向（自 X 轴的度数）",

@@ -6204,6 +6204,8 @@ export const JA: Record<string, string> = {
   "Rotate view…": "ビューを回転…",
   "Rotate view to align with an edge": "エッジに合わせてビューを回転",
   "Follow the UCS": "UCSに追従",
+  "Drag: turn the view by its north (Shift: any angle) · Double click: north up, or as drawn": "ドラッグ: 北を基準にビューを回転 (Shift: 任意の角度) · ダブルクリック: 北を上に、または作図時の向き",
+  "Set true north": "真北を設定", "View as drawn": "作図どおりの表示", "Correct true north: show it with two clicks": "真北を修正: 2回のクリックで示す", "Correct true north: type the angle…": "真北を修正: 角度を入力…", "True north, anticlockwise from the top of the drawing (°)": "真北 (図面の上から反時計回り, °)", "Arrow size…": "矢印のサイズ…", "Size on paper (mm)": "用紙上のサイズ (mm)", "click its place, then towards true north": "配置位置をクリックし、次に真北の方向をクリック", "click a point, then another towards true north": "点をクリックし、次に真北の方向の点をクリック", "True north comes from the survey or from the project's place on the map: changing it turns every map coordinate. Change it all the same?": "真北は測量または地図上のプロジェクト位置から決まっています。変更するとすべての地図座標が回転します。それでも変更しますか？", "The project's true north is set already: correct it from the arrow's right-click menu or in Manage → Location.": "プロジェクトの真北はすでに設定されています: 矢印の右クリックメニュー、または 管理 → 位置 で修正してください。",
   "True north up": "真北が上",
   "Rotate view": "ビューを回転",
   "Direction shown horizontal (° from X)": "水平に表示する方向（Xからの°）",

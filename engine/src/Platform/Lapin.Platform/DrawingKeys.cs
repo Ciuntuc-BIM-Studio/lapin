@@ -533,6 +533,9 @@ public static class DrawingKeys
         mk.Data = KeyData(e, at);
         mk.Data["size"] = size;
         mk.Data["north"] = new JsonArray(Math.Round(n.X, 6), Math.Round(n.Y, 6));
+        // Its tip, where the grip that turns a plan by its arrow stands.
+        var end = at + n * (r * 1.25);
+        mk.Data["tip"] = new JsonArray(Math.Round(end.X, 6), Math.Round(end.Y, 6));
         return mk;
     }
 
@@ -670,7 +673,8 @@ public static class DrawingKeys
         });
 
         // A north arrow (issue #111): {viewId (a plan or a sheet's paper), at? (its middle; none on a view: right of the drawing's
-        // top, where a site plan draws it), size? (paper mm), viewportId? (on paper: north as that view is laid out)}.
+        // top, where a site plan draws it), size? (paper mm), viewportId? (on paper: north as that view is laid out), northAngle?
+        // (degrees, anticlockwise from the plan's +Y: says the project's true north with it, when nothing has said it yet)}.
         r.Command("sheet.addNorthArrow", "North arrow", (ctx, a) =>
         {
             var view = ViewOf(ctx, a);
@@ -681,6 +685,11 @@ public static class DrawingKeys
             Apply(attrs, a, KindsOf(ctx.Services));
             var e = new Entity(ctx.NewId(), IfcClass.Annotation, "North arrow", attrs, NorthArrow);
             ctx.Add(e);
+            if (a["northAngle"] is { } given)
+            {
+                if (Location.NorthKnown(ctx.Model)) throw new CommandException("The project's true north is set already: correct it from the arrow's right-click menu or in Manage → Location.");
+                Location.SetNorth(ctx, Json.Number(given) ?? double.NaN);
+            }
             return new JsonObject { ["id"] = e.Id };
         });
 

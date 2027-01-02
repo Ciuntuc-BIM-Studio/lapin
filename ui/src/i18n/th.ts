@@ -6102,6 +6102,8 @@ export const TH: Record<string, string> = {
   "Rotate view…": "หมุนมุมมอง…",
   "Rotate view to align with an edge": "หมุนมุมมองให้จัดแนวกับขอบ",
   "Follow the UCS": "ตาม UCS",
+  "Drag: turn the view by its north (Shift: any angle) · Double click: north up, or as drawn": "ลาก: หมุนมุมมองตามทิศเหนือ (Shift: มุมใดก็ได้) · ดับเบิลคลิก: ทิศเหนือขึ้นบน หรือตามที่เขียน",
+  "Set true north": "กำหนดทิศเหนือจริง", "View as drawn": "มุมมองตามที่เขียน", "Correct true north: show it with two clicks": "แก้ทิศเหนือจริง: ชี้ด้วยสองคลิก", "Correct true north: type the angle…": "แก้ทิศเหนือจริง: พิมพ์มุม…", "True north, anticlockwise from the top of the drawing (°)": "ทิศเหนือจริง ทวนเข็มนาฬิกาจากด้านบนของแบบ (°)", "Arrow size…": "ขนาดลูกศร…", "Size on paper (mm)": "ขนาดบนกระดาษ (มม.)", "click its place, then towards true north": "คลิกตำแหน่งของมัน แล้วคลิกไปทางทิศเหนือจริง", "click a point, then another towards true north": "คลิกจุดหนึ่ง แล้วอีกจุดไปทางทิศเหนือจริง", "True north comes from the survey or from the project's place on the map: changing it turns every map coordinate. Change it all the same?": "ทิศเหนือจริงมาจากงานสำรวจหรือตำแหน่งโครงการบนแผนที่: การเปลี่ยนจะหมุนพิกัดแผนที่ทั้งหมด ยังต้องการเปลี่ยนหรือไม่?", "The project's true north is set already: correct it from the arrow's right-click menu or in Manage → Location.": "ทิศเหนือจริงของโครงการกำหนดไว้แล้ว: แก้จากเมนูคลิกขวาของลูกศร หรือใน จัดการ → ตำแหน่ง.",
   "True north up": "ทิศเหนือจริงอยู่ด้านบน",
   "Rotate view": "หมุนมุมมอง",
   "Direction shown horizontal (° from X)": "ทิศทางที่แสดงเป็นแนวนอน (° จาก X)",

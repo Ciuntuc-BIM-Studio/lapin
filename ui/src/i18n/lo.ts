@@ -5653,6 +5653,8 @@ export const LO: Record<string, string> = {
   "Rotate view…": "ໝຸນມຸມມອງ…",
   "Rotate view to align with an edge": "ໝຸນມຸມມອງໃຫ້ຊື່ກັບຂອບ",
   "Follow the UCS": "ຕາມ UCS",
+  "Drag: turn the view by its north (Shift: any angle) · Double click: north up, or as drawn": "ລາກ: ໝຸນມຸມມອງຕາມທິດເໜືອ (Shift: ມຸມໃດກໍໄດ້) · ຄລິກສອງຄັ້ງ: ທິດເໜືອຢູ່ເທິງ ຫຼື ຕາມທີ່ແຕ້ມ",
+  "Set true north": "ຕັ້ງທິດເໜືອແທ້", "View as drawn": "ມຸມມອງຕາມທີ່ແຕ້ມ", "Correct true north: show it with two clicks": "ແກ້ທິດເໜືອແທ້: ຊີ້ດ້ວຍສອງຄລິກ", "Correct true north: type the angle…": "ແກ້ທິດເໜືອແທ້: ພິມມຸມ…", "True north, anticlockwise from the top of the drawing (°)": "ທິດເໜືອແທ້, ທວນເຂັມໂມງຈາກດ້ານເທິງຂອງແບບ (°)", "Arrow size…": "ຂະໜາດລູກສອນ…", "Size on paper (mm)": "ຂະໜາດໃນເຈ້ຍ (mm)", "click its place, then towards true north": "ຄລິກບ່ອນຂອງມັນ, ແລ້ວໄປທາງທິດເໜືອແທ້", "click a point, then another towards true north": "ຄລິກຈຸດໜຶ່ງ, ແລ້ວອີກຈຸດໄປທາງທິດເໜືອແທ້", "True north comes from the survey or from the project's place on the map: changing it turns every map coordinate. Change it all the same?": "ທິດເໜືອແທ້ມາຈາກການສຳຫຼວດ ຫຼື ຕຳແໜ່ງຂອງໂຄງການໃນແຜນທີ່: ການປ່ຽນມັນຈະໝຸນພິກັດແຜນທີ່ທັງໝົດ. ຍັງປ່ຽນບໍ?", "The project's true north is set already: correct it from the arrow's right-click menu or in Manage → Location.": "ທິດເໜືອແທ້ຂອງໂຄງການຖືກຕັ້ງແລ້ວ: ແກ້ມັນຈາກເມນູຄລິກຂວາຂອງລູກສອນ ຫຼື ໃນ ຈັດການ → ສະຖານທີ່.",
   "True north up": "ທິດເໜືອແທ້ຢູ່ເທິງ",
   "Rotate view": "ໝຸນມຸມມອງ",
   "Direction shown horizontal (° from X)": "ທິດທາງທີ່ສະແດງເປັນແນວນອນ (° ຈາກ X)",

@@ -267,6 +267,25 @@ public static class Views
         return Math.Abs(norm) < 1e-9 ? null : JsonValue.Create(norm);
     }
 
+    /// <summary>
+    /// The plans turned to show true north up stay so when the project's north is corrected: those turned by the angle it had
+    /// (<paramref name="was"/>) take the one it has now. Corrected to 0, when north is up the drawing, they keep an orientation of 0 and so follow the next
+    /// correction too; a plan as drawn has none, and stays as drawn.
+    /// </summary>
+    public static void FollowNorth(ICommandContext ctx, double was)
+    {
+        var now = Turning.Normalize(Location.Base(ctx.Model).NorthAngle ?? 0);
+        was = Turning.Normalize(was);
+        if (Math.Abs(Turning.Normalize(now - was)) < 1e-9) return;
+        foreach (var v in ctx.Model.OfClass(Class).Where(Orientable).ToList())
+            if (Json.Number(v.Attrs["orientation"]) is { } o && Math.Abs(Turning.Normalize(o - was)) < 1e-5)
+            {
+                var attrs = v.CloneAttrs();
+                attrs["orientation"] = Math.Round(now, 9);
+                ctx.Replace(v.With(attrs: attrs));
+            }
+    }
+
     /// <summary>The turn (radians, anticlockwise) a view's drawing takes on screen and on paper: minus its orientation; 0 when it is not turned.</summary>
     public static double Turn(IModelView m, Entity view)
     {
@@ -2870,7 +2889,14 @@ public static class Views
                     if ((v.Attrs["nudgeLabels"] is not JsonValue nv || !nv.TryGetValue<bool>(out var was) || was) == parting) return new JsonObject { ["id"] = v.Id };
                     if (parting) attrs.Remove("nudgeLabels"); else attrs["nudgeLabels"] = false;
                 }
-                else if (value is null) attrs.Remove("orientation"); else attrs["orientation"] = value;
+                else if (value is null)
+                {
+                    attrs.Remove("orientation");
+                    // As drawn means as drawn: the turn to true north, on screen only, would show again once the view's own went. Said
+                    // also where the view says nothing of it: what a browser remembered of the plan before would count there.
+                    attrs["trueNorth"] = false;
+                }
+                else attrs["orientation"] = value;
                 ctx.Replace(v.With(attrs: attrs));
                 return new JsonObject { ["id"] = v.Id };
             }

@@ -30,13 +30,14 @@ import { referenceViews, storeysByHeight } from './traceReference';
 import { doubleClickEdit } from './doubleClickEdit';
 import { pickDrawing, pickDrawingAll } from './drawingPick';
 import { openContextMenu } from '../shell/ContextMenu';
-import { openContextOrQuad } from '../shell/quad';
+import { openContextOrQuad, quadWanted } from '../shell/quad';
 import { useHighlight } from '../app/highlight';
 import { createSimilarItems, groupItems, letLabelsMoveItems } from '../shell/selectionMenu';
 import { shapeOpItems } from '../modules/drafting/shapeBooleans';
 import { viewHideItems } from '../shell/viewHideMenu';
 import { regionOf, viewSheetItems } from '../shell/browserFind';
 import { dimensionItems } from '../modules/drafting/dimensionMenu';
+import { menuFor } from './ownMenu';
 import { symbolMenuItems } from '../modules/core/symbols/symbolTools';
 import { membersOf, pickTarget, shownSelection } from '../platform/groups';
 import { pickByMods, pickRegion, wholeOf } from '../platform/assemblies';
@@ -764,7 +765,7 @@ export function DrawingView() {
             let sel = useUi.getState().selected;
             if (under && target && isDrafted(nodes.get(under)) && !sel.includes(target)) { select(target); sel = [target]; }
             // The Quad when it is chosen for the right click (in-app report #296, decision 4180): drafting views, sections and a sheet's paper.
-            openContextOrQuad(e.clientX, e.clientY, [...(pd && id ? partDimItems(id, pd.key, node) : []), ...editor.cornerItems(e), ...drawOrderItems(sel.flatMap((id) => [id, ...membersOf(id)]), nodes), ...symbolMenuItems(sel, nodes), ...dimensionItems(), ...letLabelsMoveItems(), ...createSimilarItems(), ...shapeOpItems(), ...groupItems(), ...viewHideItems(id), ...viewSheetItems(sheetOfPaper(id) ?? id, nodes, sheetOfPaper(id) ? undefined : () => regionOf([toWorld(0, 0), toWorld(size.w, size.h)]))]);
+            openContextOrQuad(e.clientX, e.clientY, menuFor(sel, nodes, [...(pd && id ? partDimItems(id, pd.key, node) : []), ...editor.cornerItems(e), ...drawOrderItems(sel.flatMap((id) => [id, ...membersOf(id)]), nodes), ...symbolMenuItems(sel, nodes), ...dimensionItems(), ...letLabelsMoveItems(), ...createSimilarItems(), ...shapeOpItems(), ...groupItems(), ...viewHideItems(id), ...viewSheetItems(sheetOfPaper(id) ?? id, nodes, sheetOfPaper(id) ? undefined : () => regionOf([toWorld(0, 0), toWorld(size.w, size.h)]))], quadWanted()));
             return;
           }
           if (!d || d.moved || e.button !== 0) return;
