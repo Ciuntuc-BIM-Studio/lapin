@@ -15554,6 +15554,8 @@ export const ZH: Record<string, string> = {
   "Saved {name}.": "已保存 {name}。",
   "This edition of Lapin has no Parts editor.": "此 Lapin 版本没有零件编辑器。",
   "No project is open: open or start one, then load the part into it.": "没有打开的项目：打开或新建一个项目，然后将零件载入其中。",
+  // Corner windows (forum topic 677).
+  'Corner window': '转角窗', 'Leg A': '边 A', 'Leg B': '边 B', 'Corner post': '转角立柱', 'A post': '立柱', 'This leg': '此边', 'In the wall clicked, from the outer corner along the exterior face to the far jamb': '在点击的墙中，从外角沿外侧面到远端窗框', 'In the other wall, from the outer corner along the exterior face to the far jamb': '在另一面墙中，从外角沿外侧面到远端窗框', 'None: the two legs\' frames meet at the corner. A post: a frame member at the corner, square in plan': '无：两边的窗框在转角处相接。立柱：转角处的一根框料，平面为正方形', 'From the outer corner along the exterior face of its wall to the far jamb': '从外角沿其墙的外侧面到远端窗框', 'Each leg\'s window, between the corner and its far jamb': '每边的窗，在转角与其远端窗框之间', 'Drag the far jamb: this leg\'s width from the outer corner': '拖动远端窗框：此边从外角起的宽度', 'Click near the corner where two walls meet in an L: leg A goes in the wall nearer the click. Its window type is the one chosen in Doors & windows.': '在两面墙呈 L 形相交的转角附近点击：边 A 放在离点击较近的墙中。其窗类型为门窗中所选的类型。', 'Corner window placed: select it to change its legs, its post, its sill and height.': '转角窗已放置：选中它可更改其两边、立柱、窗台高度和高度。',
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

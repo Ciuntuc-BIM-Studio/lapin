@@ -22,6 +22,7 @@ import { sillFromOf } from './sillFrom';
 import { JoineryDataButton } from './JoineryData';
 import type { Position } from './JoineryDialog';
 import { openTypeDialog } from '../../shell/typeToEdit';
+import { CornerWindowFields, cornerOf } from './CornerWindow';
 
 /** Doors and windows flip together. */
 const JOINERY = ['IfcDoor', 'IfcWindow'];
@@ -58,6 +59,8 @@ export function JoinerySection({ node }: { node: NodeDto }) {
   const setSize = (change: { width?: number; height?: number } | 'reset') => void execute('architecture.setJoinerySize', sizeArgs(sameKind(node, JOINERY), change));
   const setPosition = (p: Position | null) => void execute('architecture.setJoineryPosition', p ? { ids: sameKind(node, JOINERY), ...p } : { ids: sameKind(node, JOINERY), clear: true });
   const openMode = typeof node.props.openMode === 'string' ? node.props.openMode : 'auto';
+  // A corner window's leg (forum topic 677): it stays at its corner, its exterior the corner's outside.
+  const corner = cornerOf(node) != null;
   return (
     <div className="layers">
       <label className="type-pick">
@@ -100,7 +103,7 @@ export function JoinerySection({ node }: { node: NodeDto }) {
           </>}
         </>}
         {opening && node.editable && <>
-          <dt>Along the wall</dt><dd><AlongField id={node.id} along={num(opening, 'along')} width={num(opening, 'width') || size.width} /></dd>
+          {!corner && <><dt>Along the wall</dt><dd><AlongField id={node.id} along={num(opening, 'along')} width={num(opening, 'width') || size.width} /></dd></>}
           <dt>Sill</dt><dd><LengthField metres={num(opening, 'sill')} onCommit={(v) => { if (v != null) void execute('architecture.moveOpening', { ids: sameKind(node, JOINERY), sill: v }); }} /></dd>
           {/* Forum topic 192: the sill from the structural base or the finished floor; chosen alone, the element stays where it is. */}
           <SillFromRows value={sillFromOf(opening)} wall={wall} onChange={(v) => void execute('architecture.moveOpening', { ids: sameKind(node, JOINERY), sillFrom: v })} />
@@ -146,7 +149,8 @@ export function JoinerySection({ node }: { node: NodeDto }) {
           </dd>
         </>}
       </dl>
-      {node.editable && (
+      {corner && <CornerWindowFields node={node} />}
+      {node.editable && !corner && (
         <div className="row">
           <button type="button" className="btn" title="Hinges on the other side" onClick={() => void execute('architecture.flipJoinery', { ids: sameKind(node, JOINERY), axis: 'x' })}><FlipHorizontal2 size={14} />Hand</button>
           <button type="button" className="btn" title="Opens to the other side of the wall" onClick={() => void execute('architecture.flipJoinery', { ids: sameKind(node, JOINERY), axis: 'y' })}><FlipVertical2 size={14} />Side</button>

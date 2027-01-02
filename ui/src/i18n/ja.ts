@@ -22071,6 +22071,8 @@ export const JA: Record<string, string> = {
   "Saved {name}.": "{name} を保存しました。",
   "This edition of Lapin has no Parts editor.": "この Lapin エディションにはパーツエディタがありません。",
   "No project is open: open or start one, then load the part into it.": "開いているプロジェクトがありません：プロジェクトを開くか新規作成してから、部品を読み込んでください。",
+  // Corner windows (forum topic 677).
+  'Corner window': 'コーナー窓', 'Leg A': '辺 A', 'Leg B': '辺 B', 'Corner post': 'コーナー方立', 'A post': '方立あり', 'This leg': 'この辺', 'In the wall clicked, from the outer corner along the exterior face to the far jamb': 'クリックした壁で、外側の角から外面に沿って遠い側の枠まで', 'In the other wall, from the outer corner along the exterior face to the far jamb': 'もう一方の壁で、外側の角から外面に沿って遠い側の枠まで', 'None: the two legs\' frames meet at the corner. A post: a frame member at the corner, square in plan': 'なし: 両辺の枠が角で突き合わせになります。方立: 角に立つ枠材、平面で正方形', 'From the outer corner along the exterior face of its wall to the far jamb': '外側の角からその壁の外面に沿って遠い側の枠まで', 'Each leg\'s window, between the corner and its far jamb': '各辺の窓、角と遠い側の枠のあいだ', 'Drag the far jamb: this leg\'s width from the outer corner': '遠い側の枠をドラッグ: 外側の角からのこの辺の幅', 'Click near the corner where two walls meet in an L: leg A goes in the wall nearer the click. Its window type is the one chosen in Doors & windows.': '2つの壁がL字に交わる角の近くをクリックします。辺 A はクリックに近い壁に入ります。窓のタイプは「ドアと窓」で選んだものです。', 'Corner window placed: select it to change its legs, its post, its sill and height.': 'コーナー窓を配置しました: 選択すると、辺、方立、窓台の高さ、高さを変更できます。',
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

@@ -48,6 +48,7 @@ import { DimRefChoice } from '../../viewport/LineTempDims';
 import { WallTopOption, wallTopArgs } from './WallTop';
 import { WallSlantOption, wallSlantArgs } from './WallLeanFields';
 import { JoinerySection } from './JoinerySection';
+import { cornerLegGrips, cornerOf, cornerWindowPart } from './CornerWindow';
 import { SlabSection } from './SlabSection';
 import { FloorSlopesSection } from './FloorSlopesSection';
 import { floorChannel, floorDrain, floorEdgeSlope, floorSlopeArrow, floorSlopeLine, floorSlopePoint, floorSlopeRegion, slopeRoom } from './floorSlopes';
@@ -587,6 +588,8 @@ const wallRefs = (node: NodeDto): RefLine[] => {
  */
 function joineryGrips(node: NodeDto): Grip[] {
   const s = useSession.getState();
+  // A corner window's leg (forum topic 677): its far jamb alone; it stays at its corner, its exterior the corner's outside.
+  if (cornerOf(node)) return cornerLegGrips(node);
   const opening = relatingOf(s, node.id, 'IfcRelFillsElement');
   const wall = opening ? relatingOf(s, opening.id, 'IfcRelVoidsElement') : null;
   const c = wall ? arcOf(wall.props) : null;
@@ -956,7 +959,7 @@ const roofCutout: ToolDef = {
  * a dormer. The kinds' old tools are its aliases (legacyTools); Create similar and the quick slots start them.
  */
 const { tool: opening, aliases: openingAliases } = openingTool({
-  door: doorPart, window: windowPart, bayWindow: bayWindowPart, opening: wallOpening, floor: slabOpeningPart, outlineHole: outlineHolePart,
+  door: doorPart, window: windowPart, bayWindow: bayWindowPart, cornerWindow: cornerWindowPart, opening: wallOpening, floor: slabOpeningPart, outlineHole: outlineHolePart,
   roofWindow: roofOpening('window'), dormer: roofOpening('dormer'), roofCutout,
 });
 const aliasOf = (id: string) => openingAliases.find((t) => t.id === id)!;
