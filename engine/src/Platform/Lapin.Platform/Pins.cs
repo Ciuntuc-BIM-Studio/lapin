@@ -104,6 +104,33 @@ public static class Pins
         return changed;
     }
 
+    /// <summary>
+    /// The locks (<see cref="LockedToKey"/>) that name what is gone, dropped as Unlink drops them: the element stays pinned where it
+    /// is (audit 02.01.2027, P11: a lock kept naming a removed axis or plane).
+    /// </summary>
+    public static void DropLocks(ICommandContext ctx, Func<JsonObject, bool> gone)
+    {
+        foreach (var e in ctx.Model.Entities.Where(e => e.Attrs[LockedToKey] is JsonObject o && gone(o)).ToList())
+        {
+            var attrs = e.CloneAttrs();
+            attrs.Remove(LockedToKey);
+            ctx.Replace(e.With(attrs: attrs));
+        }
+    }
+
+    /// <summary>The locks to a grid's axes or to a reference plane that element.delete removes (<see cref="DropLocks"/>).</summary>
+    public static void DropLocksOf(ICommandContext ctx, IReadOnlySet<string> deleting)
+    {
+        // Only a grid, an axis of one or a reference plane going is looked for: most deletions name none, and cost no search.
+        if (!deleting.Any(id => id.Contains('#') || ctx.Model.Get(id) is { Class: IfcClass.Grid } || ctx.Model.Get(id)?.Str("kind") == RefPlanes.Kind)) return;
+        DropLocks(ctx, o => (string?)o["kind"] switch
+        {
+            "axis" => deleting.Contains((string?)o["gridId"] ?? "") || deleting.Contains($"{(string?)o["gridId"]}#{(string?)o["tag"]}"),
+            "plane" => deleting.Contains((string?)o["id"] ?? ""),
+            _ => false,
+        });
+    }
+
     static bool IsIdentity(Placement2D t) =>
         t.Point(new Vec2(0, 0)).Length < 1e-9 && (t.Dir(new Vec2(1, 0)) - new Vec2(1, 0)).Length < 1e-9 && !t.Mirrored;
 

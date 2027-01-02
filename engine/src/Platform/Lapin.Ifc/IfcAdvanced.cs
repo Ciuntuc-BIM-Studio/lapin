@@ -30,18 +30,14 @@ public sealed partial class IfcModel
     }
 
     /// <summary>
-    /// The smallest side of the box holding a body's faces (m), read without laying a curve: its vertices, its curves' control points
+    /// The smallest side of the box holding a body's faces (m), along the world's axes or the points' principal axes, read without laying a curve: its vertices, its curves' control points
     /// (a circle's or an ellipse's whole box), its NURBS surfaces' control points (their hull holds the surface) and a sphere's or a
     /// torus' box. Each overreaches its face if anything, so a body is never taken for smaller than it is; infinity when nothing is read.
     /// </summary>
     double SmallestExtent(IReadOnlyList<StepEntity> faces)
     {
-        double x0 = double.MaxValue, y0 = double.MaxValue, z0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue, z1 = double.MinValue;
-        void Add(Vec3 p)
-        {
-            x0 = Math.Min(x0, p.X); y0 = Math.Min(y0, p.Y); z0 = Math.Min(z0, p.Z);
-            x1 = Math.Max(x1, p.X); y1 = Math.Max(y1, p.Y); z1 = Math.Max(z1, p.Z);
-        }
+        var points = new List<Vec3>();
+        void Add(Vec3 p) { if (double.IsFinite(p.X) && double.IsFinite(p.Y) && double.IsFinite(p.Z)) points.Add(p); }
         void Box(Xf xf, double rx, double ry, double rz)
         {
             for (var i = -1; i <= 1; i += 2)
@@ -104,8 +100,8 @@ public sealed partial class IfcModel
                 }
             }
         }
-        if (x0 > x1) return double.PositiveInfinity;
-        return Math.Min(x1 - x0, Math.Min(y1 - y0, z1 - z0));
+        // Along the world's axes or the points' own, whichever is thinner: a thin plate turned out of the axes is still thin (audit P7).
+        return Measure.Narrowest(points);
     }
 
     MeshBuilder AdvancedFaces(IEnumerable<StepEntity> faces)

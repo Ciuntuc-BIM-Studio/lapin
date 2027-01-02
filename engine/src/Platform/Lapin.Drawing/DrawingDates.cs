@@ -120,18 +120,80 @@ public static class DrawingDates
         var t = typed.Trim();
         foreach (var f in new[] { book?.DateFormat ?? Default }.Concat(Formats).Distinct())
             if (Formats.Contains(f) && DateOnly.TryParseExact(t, f, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)) return d;
-        if (book?.DateFormat is { } own && !Formats.Contains(own))
-            foreach (var probe in Probe(own, book.DrawingLang))
-                if (string.Equals(probe.Text, t, StringComparison.OrdinalIgnoreCase)) return probe.Date;
+        if (book?.DateFormat is { } own && !Formats.Contains(own) && ReadPattern(own, t, book.DrawingLang) is { } read) return read;
         return DateOnly.TryParseExact(t, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var iso) ? iso : null;
     }
 
-    /// <summary>A custom pattern's dates of the years round today, to read a typed date back by (a pattern with no year, month or day is not read).</summary>
-    static IEnumerable<(DateOnly Date, string Text)> Probe(string pattern, string? lang)
+    /// <summary>
+    /// A date read back in a custom pattern, token by token (audit P12: it was found by writing every day from three years back to
+    /// two ahead, ~1,826 writes a read, and missed older dates): numbers of one or two digits where the pattern writes d or M, names
+    /// in the drawings' language (a month's after a day too), any case, a two-digit year in the century round today. A pattern
+    /// without a day, a month or a year number is not read; a day's name that does not fit the date is not read either.
+    /// </summary>
+    public static DateOnly? ReadPattern(string pattern, string typed, string? lang = null)
     {
-        if (!pattern.Contains('y') || !pattern.Contains('M') || !pattern.Contains('d')) yield break;
-        var today = DateOnly.FromDateTime(DateTime.Today);
-        for (var d = today.AddYears(-3); d <= today.AddYears(2); d = d.AddDays(1)) yield return (d, Write(d, pattern, false, lang));
+        if (Parse(pattern, out var parts) != null) return null;
+        if (!parts.Any(p => p.Token is "d" or "dd") || !parts.Any(p => p.Token?.StartsWith('M') == true) || !parts.Any(p => p.Token?.StartsWith('y') == true)) return null;
+        var names = Names.Of(lang);
+        var text = typed.Trim();
+        var thisYear = DateTime.Today.Year;
+        DateOnly? found = null;
+        bool Match(int i, int pos, int day, int month, int year, int dow)
+        {
+            if (i == parts.Count)
+            {
+                if (pos != text.Length || day < 1 || month < 1 || year < 1 || day > DateTime.DaysInMonth(year, month)) return false;
+                var d = new DateOnly(year, month, day);
+                if (dow >= 0 && (int)d.DayOfWeek != dow) return false;
+                found = d;
+                return true;
+            }
+            var (token, literal) = parts[i];
+            if (token == null)
+                return pos + literal.Length <= text.Length && string.Compare(text, pos, literal, 0, literal.Length, StringComparison.OrdinalIgnoreCase) == 0
+                    && Match(i + 1, pos + literal.Length, day, month, year, dow);
+            bool Set(ref int slot, int v) { if (slot >= 0 && slot != v) return false; slot = v; return true; }
+            switch (token)
+            {
+                case "d" or "dd" or "M" or "MM" or "yy" or "yyyy":
+                    var (least, most) = token switch { "d" or "M" => (1, 2), "yyyy" => (4, 4), _ => (2, 2) };
+                    for (var n = most; n >= least; n--)
+                    {
+                        if (pos + n > text.Length || !text.AsSpan(pos, n).ToString().All(char.IsAsciiDigit)) continue;
+                        var v = int.Parse(text.AsSpan(pos, n), CultureInfo.InvariantCulture);
+                        int dd = day, mm = month, yy = year;
+                        if (token[0] == 'd' ? !Set(ref dd, v) : token[0] == 'M' ? v is < 1 or > 12 || !Set(ref mm, v)
+                            : !Set(ref yy, token == "yy" ? Century(v, thisYear) : v)) continue;
+                        if (Match(i + 1, pos + n, dd, mm, yy, dow)) return true;
+                    }
+                    return false;
+                default:
+                    var lists = token switch
+                    {
+                        "MMM" => new[] { names.MonthsShort },
+                        "MMMM" => names.MonthsOfDay is { } of ? new[] { names.Months, of } : new[] { names.Months },
+                        "ddd" => new[] { names.DaysShort },
+                        _ => new[] { names.Days },
+                    };
+                    foreach (var list in lists)
+                        foreach (var (name, k) in list.Select((x, k) => (x, k)).OrderByDescending(x => x.x.Length))
+                        {
+                            if (pos + name.Length > text.Length || string.Compare(text, pos, name, 0, name.Length, StringComparison.OrdinalIgnoreCase) != 0) continue;
+                            int mm = month, w = dow;
+                            if (token[0] == 'M' ? !Set(ref mm, k + 1) : !Set(ref w, k)) continue;
+                            if (Match(i + 1, pos + name.Length, day, mm, year, w)) return true;
+                        }
+                    return false;
+            }
+        }
+        return Match(0, 0, -1, -1, -1, -1) ? found : null;
+    }
+
+    /// <summary>A two-digit year in the hundred years round this one (from 50 back to 49 ahead).</summary>
+    static int Century(int yy, int thisYear)
+    {
+        var y = thisYear - thisYear % 100 + yy;
+        return y > thisYear + 49 ? y - 100 : y < thisYear - 50 ? y + 100 : y;
     }
 
     // ------------------------------------------------------------ a field's own pattern

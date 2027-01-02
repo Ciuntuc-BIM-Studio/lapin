@@ -129,8 +129,14 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             if ((p - x.A).Length > 1e-9 || (q - x.B).Length > 1e-9) Pins.Refuse([grid]);
             axes[i] = new Axis(tag, p, q, ends);
             Write(ctx, grid, axes);
-            var delta = (p + q) * 0.5 - (x.A + x.B) * 0.5;
-            Pins.FollowAxis(ctx, grid.Id, tag, Placement2D.Move(delta));
+            // What is locked to it follows the line as it now lies: moved with its middle and turned with it (audit P11: a turned
+            // axis took them only sideways). A line's way does not matter: its ends swapped are the same line.
+            var (wasMid, nowMid) = ((x.A + x.B) * 0.5, (p + q) * 0.5);
+            var turn = Math.Atan2((q - p).Y, (q - p).X) - Math.Atan2((x.B - x.A).Y, (x.B - x.A).X);
+            turn = Math.IEEERemainder(turn, Math.PI);
+            var delta = nowMid - wasMid;
+            var follow = Math.Abs(turn) < 1e-12 ? Placement2D.Move(delta) : new Placement2D(v => Placement2D.Rotate(wasMid, turn).Point(v) + delta, turn, false);
+            Pins.FollowAxis(ctx, grid.Id, tag, follow);
             // Dimensions on the axis follow its new name (forum #75).
             if (tag != x.Tag) Grids.Retag(ctx, grid.Id, new Dictionary<string, string> { [x.Tag] = tag });
             return null;
@@ -222,6 +228,8 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             var ty = Tags(Label((string?)a["firstY"], "A"), sy.Count, reverseY, descendingY, Around(a["prefixY"]), Around(a["suffixY"]));
             for (var i = 0; i < ty.Count; i++) Line(ty[i], W(-extend, sy[i]), W(width + extend, sy[i]));
             Write(ctx, grid, axes);
+            // Replaced, the locks to an axis no longer there go (audit P11).
+            if (replacing) Pins.DropLocks(ctx, o => (string?)o["kind"] == "axis" && (string?)o["gridId"] == grid.Id && !axes.Any(x => x.Tag == (string?)o["tag"]));
             return new JsonObject { ["gridId"] = grid.Id, ["tags"] = made };
         });
 
@@ -261,6 +269,9 @@ public sealed class DraftingModule : ILapinModule, IViewAnnotations, IView3dAnno
             if (axes.RemoveAll(x => x.Tag == (string?)a["tag"]) == 0) throw new CommandException("The grid has no such axis.");
             Pins.Refuse([grid]);
             if (axes.Count == 0) ctx.Remove(grid.Id); else Write(ctx, grid, axes);
+            // What was locked to it keeps its pin and loses the lock (audit P11: it named an axis no longer there), as Unlink does.
+            var removed = (string?)a["tag"];
+            Pins.DropLocks(ctx, o => (string?)o["kind"] == "axis" && (string?)o["gridId"] == grid.Id && (axes.Count == 0 || (string?)o["tag"] == removed));
             return null;
         });
 

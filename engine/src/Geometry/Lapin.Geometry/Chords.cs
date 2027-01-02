@@ -35,6 +35,12 @@ public static class Chords
 
     static readonly AsyncLocal<double> s_body = new();
 
+    // What a body laid now is drawn at (<see cref="Placed"/>): the most its placement stretches a length (a chord's sag grows by
+    // it) and the least (its smallest side shrinks by no more); 0 is 1.
+    static readonly AsyncLocal<double> s_most = new(), s_least = new();
+    static double Most => s_most.Value is > 0 and var m ? m : 1;
+    static double Least => s_least.Value is > 0 and var l ? l : 1;
+
     /// <summary>The most a chord strays from its arc now (m): <see cref="Tolerance"/>, or a small body's inside <see cref="ForBody"/>.</summary>
     public static double Current => s_body.Value is > 0 and var t ? t : Tolerance;
 
@@ -48,19 +54,42 @@ public static class Chords
     /// <summary>
     /// Lays the curves of a body whose smallest extent is <paramref name="smallestExtent"/> (m) by <see cref="ToleranceFor"/>
     /// until disposed (<c>using (Chords.ForBody(e)) …</c>); it never loosens a tighter tolerance already in force.
+    /// Inside <see cref="Placed"/> the extent is the body's own, in the units it is laid in, and the rule is held at its placed size.
     /// </summary>
     public static Scope ForBody(double smallestExtent)
     {
-        var prev = s_body.Value;
-        var t = ToleranceFor(smallestExtent);
+        var scope = new Scope(s_body.Value, s_most.Value, s_least.Value);
+        var t = ToleranceFor(smallestExtent * Least) / Most;
         if (t < Current) s_body.Value = t;
-        return new Scope(prev);
+        return scope;
     }
 
-    /// <summary>The tolerance <see cref="ForBody"/> set, put back as it was when disposed.</summary>
-    public readonly struct Scope(double prev) : IDisposable
+    /// <summary>
+    /// Lays curves that will be drawn stretched by between <paramref name="least"/> and <paramref name="most"/> times (a type's map
+    /// placed by a scaling operator: a body in millimetres scaled by 0.001, a symbol enlarged), so that once placed they keep the rule
+    /// at their placed size: the tolerance in force divided by the most stretch (a chord's sag grows with it), and a body's smallest
+    /// side (<see cref="ForBody"/>) read times the least. Nested scopes multiply; a stretch of 1 (or none readable) changes nothing.
+    /// Audit 02.01.2027, P8: a scaled map was laid at its own size.
+    /// </summary>
+    public static Scope Placed(double most, double least)
     {
-        public void Dispose() { if (s_body.Value != prev) s_body.Value = prev; }
+        var scope = new Scope(s_body.Value, s_most.Value, s_least.Value);
+        if (!(most > 0) || !(least > 0) || !double.IsFinite(most) || !double.IsFinite(least) || (Math.Abs(most - 1) < 1e-12 && Math.Abs(least - 1) < 1e-12)) return scope;
+        s_body.Value = Current / most;
+        s_most.Value = Most * most;
+        s_least.Value = Least * least;
+        return scope;
+    }
+
+    /// <summary>The tolerance <see cref="ForBody"/> or <see cref="Placed"/> set, put back as it was when disposed.</summary>
+    public readonly struct Scope(double prev, double most, double least) : IDisposable
+    {
+        public void Dispose()
+        {
+            if (s_body.Value != prev) s_body.Value = prev;
+            if (s_most.Value != most) s_most.Value = most;
+            if (s_least.Value != least) s_least.Value = least;
+        }
     }
 
     /// <summary>The largest step (15°: a whole circle has at least 24 sides).</summary>

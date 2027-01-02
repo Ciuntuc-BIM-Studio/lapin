@@ -107,9 +107,12 @@ public sealed partial class StudioModule
         var d = Json.Number(a["distance"]) ?? throw new CommandException("How far: type a distance (negative pushes in).");
         if (Math.Abs(d) < 1e-6) throw new CommandException("Push or pull by more than nothing.");
         var (e, solids, p, n) = RequirePick(ctx, a, "a face");
+        // A pinned Studio solid's faces are not pushed or pulled (decision 5359), as its grips are hidden; another element pinned
+        // still takes a solid or a cut of its own on its face, which leaves the element where it is.
+        if (e.Str("operation") != null) Pins.Refuse([e]);
         var face = BrepPick.Face(solids, p, n) ?? throw new CommandException("There is no flat face there.");
         // A pocket's floor or side (a shape drawn on the face and cut in): the cut is pushed or pulled, seen from inside.
-        if (CutFaceAt(ctx, e, p, n) is var (cut, inside)) return PushStudio(ctx, cut, inside, p, -d);
+        if (CutFaceAt(ctx, e, p, n) is var (cut, inside)) { Pins.Refuse([cut]); return PushStudio(ctx, cut, inside, p, -d); }
         // A face split by lines sketched on it (decision 375): the region round the pick, as a shape drawn on the face.
         if (RegionOnFace(ctx.Model, face, p) is { } region)
         {

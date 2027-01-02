@@ -296,6 +296,75 @@ public class ExcavationTests
     }
 
     [Fact]
+    public void A_dig_laid_out_again_on_some_of_its_footings_keeps_the_others_and_takes_the_new_ones()
+    {
+        // Decision 5359 (2), audit P2: run on some of a dig's footings, the dig's list was rewritten to them, so the others lost
+        // their dig without a word. Now they stay, the new footings join it, and the houses are grouped by the dig's own settings.
+        var f = Site();
+        var a = Strip(f, 0, 0, 6, 0);
+        var b = Strip(f, 6, 0, 6, 4);
+        var dig = Ids(f.Run("sitework.excavationFromFoundations", new JsonObject { ["footingIds"] = new JsonArray(a, b), ["workingSpace"] = 0.5 }))[0];
+        string[] FootingsOf(string id) => ((JsonArray)f.Model.Get(id)!.Attrs["footings"]!).Select(x => (string)x!).ToArray();
+        var c = Strip(f, 6, 4, 0, 4);
+        var r = f.Run("sitework.excavationFromFoundations", new JsonObject { ["footingIds"] = new JsonArray(c) });
+        Assert.Equal(dig, Assert.Single(Ids(r)));
+        Assert.Equal([a, b, c], FootingsOf(dig));
+        Assert.Equal(0.5, f.Model.Get(dig)!.Num("workingSpace"), 9);
+        Assert.Single(f.Model.OfClass(Excavations.Class));
+        // Run on one footing it already digs for: nothing lost.
+        f.Run("sitework.excavationFromFoundations", new JsonObject { ["footingIds"] = new JsonArray(b) });
+        Assert.Equal([a, b, c], FootingsOf(dig));
+    }
+
+    [Fact]
+    public void A_footing_taken_into_another_dig_leaves_its_old_one_which_goes_when_left_with_none()
+    {
+        var f = Site();
+        var a = Strip(f, 0, 0, 6, 0);
+        var b = Strip(f, 30, 0, 30, 4);
+        var first = Ids(f.Run("sitework.excavationFromFoundations", new JsonObject { ["footingIds"] = new JsonArray(a) }))[0];
+        var second = Ids(f.Run("sitework.excavationFromFoundations", new JsonObject { ["footingIds"] = new JsonArray(b) }))[0];
+        Assert.NotEqual(first, second);
+        // b moved beside a, then both at once: one house, one dig; b is dug once.
+        f.Run("element.transform", new JsonObject { ["ids"] = new JsonArray(b), ["op"] = "move", ["by"] = new JsonArray(-24, 0) });
+        var both = Assert.Single(Ids(f.Run("sitework.excavationFromFoundations", new JsonObject { ["footingIds"] = new JsonArray(a, b) })));
+        Assert.Equal(first, both);
+        Assert.Null(f.Model.Get(second));
+        Assert.Single(f.Model.OfClass(Excavations.Class));
+    }
+
+    [Fact]
+    public void An_excavation_deleted_does_not_give_its_name_to_the_next()
+    {
+        // Audit P5: a new dig was numbered by how many there were, so after a deletion two had the same name.
+        var f = Site();
+        var a = Strip(f, 0, 0, 6, 0);
+        var b = Strip(f, 30, 0, 36, 0);
+        var c = Strip(f, 60, 0, 66, 0);
+        var one = Ids(f.Run("sitework.excavationFromFoundations", new JsonObject { ["footingIds"] = new JsonArray(a) }))[0];
+        Ids(f.Run("sitework.excavationFromFoundations", new JsonObject { ["footingIds"] = new JsonArray(b) }));
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(one) });
+        Ids(f.Run("sitework.excavationFromFoundations", new JsonObject { ["footingIds"] = new JsonArray(c) }));
+        var names = f.Model.OfClass(Excavations.Class).Select(x => x.Name).ToList();
+        Assert.Equal(names.Count, names.Distinct().Count());
+    }
+
+    [Fact]
+    public void An_excavations_swell_and_topsoil_depth_are_held_to_their_bounds()
+    {
+        // Audit P4: updateExcavation took a swell over 3 and a depth of 0, beyond what the class allows.
+        var f = Site();
+        var a = Strip(f, 0, 0, 6, 0);
+        var r = f.Run("sitework.excavationFromFoundations", new JsonObject { ["footingIds"] = new JsonArray(a), ["topsoil"] = 0.2 });
+        var (dig, strip) = (Ids(r)[0], Ids(r, "topsoilIds")[0]);
+        Assert.Contains("at most 3", Assert.Throws<CommandException>(() => f.Run("sitework.updateExcavation", new JsonObject { ["id"] = dig, ["swell"] = 4 })).Message);
+        Assert.Contains("0.01", Assert.Throws<CommandException>(() => f.Run("sitework.updateExcavation", new JsonObject { ["id"] = strip, ["depth"] = 0 })).Message);
+        Assert.Throws<CommandException>(() => f.Run("sitework.excavationFromFoundations", new JsonObject { ["footingIds"] = new JsonArray(a), ["swell"] = 3.5 }));
+        f.Run("sitework.updateExcavation", new JsonObject { ["id"] = dig, ["swell"] = 3 });
+        Assert.Equal(3, f.Model.Get(dig)!.Num("swell"), 9);
+    }
+
+    [Fact]
     public void The_volume_below_a_level_is_exact_for_a_box()
     {
         var box = Prism.ExtrudeFootprint([new(0, 0), new(2, 0), new(2, 3), new(0, 3)], -1, 4)!;

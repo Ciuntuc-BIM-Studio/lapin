@@ -637,7 +637,7 @@ public sealed class ReferenceSyncTests
             Assert.Equal("123/2026", ana.F.Session.Model.Get(id)!.Str("number"));
 
             // Ana (an editor) edits a field, Mihai another: both kept.
-            ana.F.Run("references.update", new JsonObject { ["id"] = id, ["validUntil"] = "2027-03-12" });
+            ana.F.Run("references.update", new JsonObject { ["id"] = id, ["validUntil"] = "2099-03-12" });
             mihai.F.Run("references.update", new JsonObject { ["id"] = id, ["discipline"] = "A" });
             Assert.Equal("forbidden", Refused((JsonObject)ana.Call("remote.syncReferences")!["report"]!));   // editors change what they added
             Assert.Equal("", Refused((JsonObject)mihai.Call("remote.syncReferences")!["report"]!));

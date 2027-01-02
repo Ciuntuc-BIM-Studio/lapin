@@ -211,4 +211,52 @@ public class PinTests
         f.Run("drafting.renumberAxes", new JsonObject { ["gridId"] = gridId, ["tags"] = new JsonArray("B"), ["scheme"] = "letters", ["start"] = "C" });
         Assert.Equal("C", (string)f.Model.Get(w1)!.Attrs[Pins.LockedToKey]!["tag"]!);
     }
+
+    [Fact]
+    public void An_element_linked_to_an_axis_turns_with_it_when_the_axis_turns()
+    {
+        // Audit P11: FollowAxis moved the linked elements by the axis' middle alone, so an axis turned took them only sideways.
+        var f = F();
+        var gridId = (string)f.Run("drafting.addAxis", new JsonObject { ["tag"] = "A", ["x1"] = 0, ["y1"] = 0, ["x2"] = 0, ["y2"] = 10 })!["gridId"]!;
+        var w1 = f.Wall(0, 2, 0, 6);
+        f.Run("element.lockTo", new JsonObject { ["ids"] = Ids(w1), ["target"] = new JsonObject { ["kind"] = "axis", ["gridId"] = gridId, ["tag"] = "A" } });
+        // The axis turned a quarter round its middle (0, 5) and moved 1 m east: the wall on it lies along it still, its middle 1 m from the
+        // axis middle as before, turned with it.
+        f.Run("drafting.updateAxis", new JsonObject { ["gridId"] = gridId, ["tag"] = "A", ["x1"] = 6, ["y1"] = 5, ["x2"] = -4, ["y2"] = 5 });
+        var (a, b) = (Args.PointOf(f.Model.Get(w1)!.Attrs["start"]), Args.PointOf(f.Model.Get(w1)!.Attrs["end"]));
+        Assert.Equal(5.0, a.Y, 9);
+        Assert.Equal(5.0, b.Y, 9);
+        Assert.Equal(4.0, Math.Abs(a.X - b.X), 9);
+        Assert.Equal(2.0, (a.X + b.X) / 2, 9);
+        // Its ends swapped alone are the same line: nothing turns.
+        f.Run("drafting.updateAxis", new JsonObject { ["gridId"] = gridId, ["tag"] = "A", ["x1"] = -4, ["y1"] = 5, ["x2"] = 6, ["y2"] = 5 });
+        Assert.Equal(a, Args.PointOf(f.Model.Get(w1)!.Attrs["start"]));
+    }
+
+    [Fact]
+    public void A_lock_to_an_axis_or_plane_that_goes_is_dropped_the_element_staying_pinned()
+    {
+        // Audit P11: an element locked to an axis removed kept a lockedTo naming nothing.
+        var f = F();
+        var gridId = (string)f.Run("drafting.addAxis", new JsonObject { ["tag"] = "A", ["x1"] = 0, ["y1"] = 0, ["x2"] = 0, ["y2"] = 10 })!["gridId"]!;
+        f.Run("drafting.addAxis", new JsonObject { ["tag"] = "B", ["x1"] = 5, ["y1"] = 0, ["x2"] = 5, ["y2"] = 10 });
+        var (w1, w2) = (f.Wall(0, 0, 0, 5), f.Wall(5, 0, 5, 5));
+        f.Run("element.lockTo", new JsonObject { ["ids"] = Ids(w1), ["target"] = new JsonObject { ["kind"] = "axis", ["gridId"] = gridId, ["tag"] = "A" } });
+        f.Run("element.lockTo", new JsonObject { ["ids"] = Ids(w2), ["target"] = new JsonObject { ["kind"] = "axis", ["gridId"] = gridId, ["tag"] = "B" } });
+        f.Run("drafting.removeAxis", new JsonObject { ["gridId"] = gridId, ["tag"] = "A" });
+        Assert.Null(f.Model.Get(w1)!.Attrs[Pins.LockedToKey]);
+        Assert.True(Pins.Is(f.Model.Get(w1)));
+        Assert.NotNull(f.Model.Get(w2)!.Attrs[Pins.LockedToKey]);
+        f.Session.Undo();
+        Assert.NotNull(f.Model.Get(w1)!.Attrs[Pins.LockedToKey]);
+        // The grid deleted, and a plane deleted: their locks go in the same step.
+        f.Run("element.delete", new JsonObject { ["ids"] = Ids(gridId) });
+        Assert.Null(f.Model.Get(w2)!.Attrs[Pins.LockedToKey]);
+        var plane = (string)f.Run("view.create", new JsonObject { ["kind"] = "plane", ["name"] = "RP1", ["point"] = new JsonArray(0, 3, 0), ["normal"] = new JsonArray(0, 1, 0) })!["id"]!;
+        var w3 = f.Wall(1, 3, 5, 3);
+        f.Run("element.lockTo", new JsonObject { ["ids"] = Ids(w3), ["target"] = new JsonObject { ["kind"] = "plane", ["id"] = plane } });
+        f.Run("element.delete", new JsonObject { ["ids"] = Ids(plane) });
+        Assert.Null(f.Model.Get(w3)!.Attrs[Pins.LockedToKey]);
+        Assert.True(Pins.Is(f.Model.Get(w3)));
+    }
 }

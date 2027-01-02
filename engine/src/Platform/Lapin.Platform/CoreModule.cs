@@ -768,6 +768,7 @@ public sealed class CoreModule : ILapinModule
             }
             // What names the elements going (a room's finish, a bar's host) is put right while they are all still there.
             foreach (var f in ctx.Services.All<IDeletionFollowers>()) f.Deleting(ctx, deleting);
+            Pins.DropLocksOf(ctx, deleting);
             var bodies = new HashSet<string>();
             foreach (var id in ids.Distinct())
             {

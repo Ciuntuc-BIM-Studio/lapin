@@ -225,6 +225,53 @@ public class StudioMoveSubTests
     }
 
     [Fact]
+    public void A_pinned_solid_takes_no_move_of_its_edges_nor_a_push_or_pull_of_its_faces()
+    {
+        // Decision 5359 (1), audit P1: a pinned Studio solid, whose grips the view hides, still took studio.moveSub and
+        // studio.pushPull. Both are refused as a move of it is; unpinned, both work.
+        var (f, box, _) = Box();
+        f.Run("element.pin", new JsonObject { ["ids"] = new JsonArray(box), ["pinned"] = true });
+        var moved = Assert.Throws<CommandException>(() => f.Run("studio.moveSub", Move(box, Edge(0, 0, 1, 2, 0, 1), 0, 0, 0.25)));
+        Assert.Equal(Refusal.Pinned, moved.Code);
+        var dry = Move(box, Edge(0, 0, 1, 2, 0, 1), 0, 0, 0.25);
+        dry["dryRun"] = true;
+        Assert.Equal(Refusal.Pinned, Assert.Throws<CommandException>(() => f.Run("studio.moveSub", dry)).Code);
+        var push = new JsonObject { ["id"] = box, ["point"] = J3(1, 0.5, 1), ["normal"] = J3(0, 0, 1), ["distance"] = 0.5 };
+        Assert.Equal(Refusal.Pinned, Assert.Throws<CommandException>(() => f.Run("studio.pushPull", push)).Code);
+        Assert.Contains("pinned", (string)f.Session.Query("studio.subStar", new JsonObject { ["id"] = box, ["picks"] = new JsonArray(Edge(0, 0, 1, 2, 0, 1)) })!["refused"]!);
+        Assert.Empty(Steps(f, box));
+        Assert.Equal(2, Vol(f, box), 9);
+        f.Run("element.pin", new JsonObject { ["ids"] = new JsonArray(box), ["pinned"] = false });
+        f.Run("studio.pushPull", (JsonObject)push.DeepClone());
+        Assert.Equal(3, Vol(f, box), 6);
+        f.Run("studio.moveSub", Move(box, Edge(0, 0, 1.5, 2, 0, 1.5), 0, 0, 0.25));
+    }
+
+    [Fact]
+    public void A_line_drawn_on_another_solid_is_not_moved_as_an_edge_of_the_one_named()
+    {
+        // Audit P11: moveSub checked only that a line picked lies on a face's plane, not on the solid named by id.
+        var (f, box, _) = Box();
+        var plan = Id(f.Run("view.create", new JsonObject { ["kind"] = "plan", ["storeyId"] = f.Storey }));
+        var profile = (string)f.Run("drafting.draw", new JsonObject { ["viewId"] = plan, ["shape"] = Rect(3, 0, 5, 1) })!["ids"]![0]!;
+        var other = Id(f.Run("studio.extrude", new JsonObject { ["profileId"] = profile, ["depth"] = 1 }));
+        var line = Id(f.Run("studio.onFace", new JsonObject
+        {
+            ["id"] = other, ["point"] = J3(4, 0.5, 1), ["normal"] = J3(0, 0, 1), ["open"] = true, ["outline"] = new JsonArray(J3(4, 0, 1), J3(4, 1, 1)),
+        }), "sketchId");
+        foreach (var by in new[] { J3(0.2, 0, 0), J3(0, 0, 0.5) })
+        {
+            var ex = Assert.Throws<CommandException>(() => f.Run("studio.moveSub", new JsonObject { ["id"] = box, ["picks"] = new JsonArray(Line(line)), ["by"] = by }));
+            Assert.Contains("not drawn on a face", ex.Message);
+        }
+        Assert.Empty(Steps(f, box));
+        Assert.NotNull(f.Model.Get(line));
+        // On its own solid it rises as a ridge.
+        f.Run("studio.moveSub", Move(other, Line(line), 0, 0, 0.5));
+        Assert.Null(f.Model.Get(line));
+    }
+
+    [Fact]
     public void A_move_undone_by_the_next_move_of_the_same_corners_leaves_no_step()
     {
         // Up 0.25 then down 0.25 merges into one step moving by nothing: the step goes, the box as it was, one undo step each.

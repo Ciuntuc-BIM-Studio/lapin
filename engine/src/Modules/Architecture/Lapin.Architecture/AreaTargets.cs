@@ -343,7 +343,7 @@ public static partial class AreaPlans
             types[g.Key] = AreaRounding.Sum(g.Select(x => x.Area2), book.AreaRounding, unit);
         var capped = scheme.Cap?.Category switch { "counted" => counted, "excluded" => excluded, _ => exempt };
         var groups = Groups(m, services, scheme, measured, book.AreaRounding, unit);
-        var summary = new Lazy<BuildingSummary.Summary?>(() => services == null ? null : BuildingSummary.Evaluate(m, services, geometry ?? (_ => null)));
+        var summary = new Lazy<BuildingSummary.Summary?>(() => services == null ? null : BuildingSummary.Evaluate(m, services, geometry));
         double? Building(string key) => summary.Value?.Figures.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.OrdinalIgnoreCase))?.Value;
         var r = new Resolver(scheme, bases, types, capped, groups.GroupBy(g => g.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase), Building);
         double? pool = null, overflow = null;

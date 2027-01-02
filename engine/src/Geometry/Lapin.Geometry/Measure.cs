@@ -3,6 +3,71 @@ namespace Lapin.Geometry;
 /// <summary>Measurements, all from the face triangulation (m, m², m³).</summary>
 public static class Measure
 {
+    /// <summary>
+    /// How thin a cloud of points is, never less than it is: the smallest side of its box along the world's axes or along its own
+    /// principal axes (those of its points' spread), whichever is smaller. A thin plate turned out of the axes reads as thin, where
+    /// the world's box alone read it as large (audit 02.01.2027, P7). Infinity for no point.
+    /// </summary>
+    public static double Narrowest(IReadOnlyList<Vec3> points)
+    {
+        if (points.Count == 0) return double.PositiveInfinity;
+        static double Side(IReadOnlyList<Vec3> pts, Vec3 axis)
+        {
+            double lo = double.MaxValue, hi = double.MinValue;
+            foreach (var p in pts) { var d = Vec3.Dot(p, axis); lo = Math.Min(lo, d); hi = Math.Max(hi, d); }
+            return hi - lo;
+        }
+        var best = Math.Min(Side(points, new Vec3(1, 0, 0)), Math.Min(Side(points, new Vec3(0, 1, 0)), Side(points, Vec3.UnitZ)));
+        if (points.Count < 4) return best;
+        // The spread's matrix about the centre, its axes by Jacobi's rotations (a few sweeps settle a 3 × 3).
+        var c = Vec3.Zero;
+        foreach (var p in points) c += p;
+        c *= 1.0 / points.Count;
+        var a = new double[3, 3];
+        foreach (var p in points)
+        {
+            var d = p - c;
+            double[] v = [d.X, d.Y, d.Z];
+            for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) a[i, j] += v[i] * v[j];
+        }
+        var e = new double[3, 3] { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } };
+        for (var sweep = 0; sweep < 32; sweep++)
+        {
+            var off = Math.Abs(a[0, 1]) + Math.Abs(a[0, 2]) + Math.Abs(a[1, 2]);
+            if (off < 1e-15 * (Math.Abs(a[0, 0]) + Math.Abs(a[1, 1]) + Math.Abs(a[2, 2]) + 1e-300)) break;
+            foreach (var (p, q) in new[] { (0, 1), (0, 2), (1, 2) })
+            {
+                if (Math.Abs(a[p, q]) < 1e-300) continue;
+                var theta = (a[q, q] - a[p, p]) / (2 * a[p, q]);
+                var t = Math.Sign(theta) / (Math.Abs(theta) + Math.Sqrt(theta * theta + 1));
+                if (theta == 0) t = 1;
+                var cs = 1 / Math.Sqrt(t * t + 1);
+                var sn = t * cs;
+                for (var k = 0; k < 3; k++)
+                {
+                    double akp = a[k, p], akq = a[k, q];
+                    a[k, p] = cs * akp - sn * akq; a[k, q] = sn * akp + cs * akq;
+                }
+                for (var k = 0; k < 3; k++)
+                {
+                    double apk = a[p, k], aqk = a[q, k];
+                    a[p, k] = cs * apk - sn * aqk; a[q, k] = sn * apk + cs * aqk;
+                }
+                for (var k = 0; k < 3; k++)
+                {
+                    double ekp = e[k, p], ekq = e[k, q];
+                    e[k, p] = cs * ekp - sn * ekq; e[k, q] = sn * ekp + cs * ekq;
+                }
+            }
+        }
+        for (var k = 0; k < 3; k++)
+        {
+            var axis = new Vec3(e[0, k], e[1, k], e[2, k]);
+            if (axis.Length > 1e-9 && double.IsFinite(axis.Length)) best = Math.Min(best, Side(points, axis.Normalized()));
+        }
+        return best;
+    }
+
     public static IEnumerable<(int A, int B, int C)> Triangles(Solid s) =>
         s.Faces.SelectMany(f => Triangulator.Face(s.Vertices, f.Outer, f.Holes, f.Normal));
 

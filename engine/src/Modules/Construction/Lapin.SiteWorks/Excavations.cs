@@ -52,7 +52,7 @@ public static class Excavations
         var kind = Kinds.Contains(e.Str("kind")) ? e.Str("kind")! : "auto";
         var shoring = e.Bool("shoring");
         return new(kind, Math.Max(0, e.NumOrNull("workingSpace") ?? WorkingSpace), shoring ? 0 : Math.Clamp(e.NumOrNull("batter") ?? Batter, 0, 5), shoring,
-            Math.Max(1, e.NumOrNull("swell") ?? Swell), Math.Max(0, e.NumOrNull("blinding") ?? 0), Math.Max(0, e.NumOrNull("minBerm") ?? MinBerm), e.NumOrNull("top"),
+            Math.Clamp(e.NumOrNull("swell") ?? Swell, 1, 3), Math.Max(0, e.NumOrNull("blinding") ?? 0), Math.Max(0, e.NumOrNull("minBerm") ?? MinBerm), e.NumOrNull("top"),
             Math.Max(0, e.NumOrNull("topsoil") ?? 0), Math.Max(0.01, e.NumOrNull("depth") ?? TopsoilDepth), Math.Max(0, e.NumOrNull("margin") ?? Margin));
     }
 

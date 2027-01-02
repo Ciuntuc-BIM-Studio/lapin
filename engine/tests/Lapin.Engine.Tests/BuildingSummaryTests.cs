@@ -298,6 +298,37 @@ public sealed class BuildingSummaryTests : IDisposable
         Assert.Equal(282.9, V(Sum(f), "usableArea"), 3);
     }
 
+    /// <summary>A module that writes the project's summary settings as given, past the commands' checks (a file written by other software, a script).</summary>
+    sealed class RawSettings : ILapinModule
+    {
+        public string Id => "raw";
+        public string Name => "Raw settings";
+
+        public void Register(IModuleRegistry r) =>
+            r.Command("set", "Set raw", (ctx, a) =>
+            {
+                var project = Spatial.Project(ctx.Model)!;
+                var attrs = project.CloneAttrs();
+                attrs[BuildingSummary.Key] = a["value"]!.DeepClone();
+                ctx.Replace(project.With(attrs: attrs));
+                return null;
+            });
+    }
+
+    [Fact]
+    public void Switches_written_as_something_other_than_an_object_read_as_their_defaults()
+    {
+        // Audit P6: Read indexed switches by key whatever it was, so a list or a number written in the project threw.
+        var f = new Fixture(new ArchitectureModule(), new RawSettings());
+        foreach (JsonNode bad in new JsonNode[] { new JsonArray(1, 2), JsonValue.Create(3) })
+        {
+            f.Run("raw.set", new JsonObject { ["value"] = new JsonObject { ["switches"] = bad.DeepClone() } });
+            var settings = BuildingSummary.Read(f.Model);
+            Assert.All(BuildingSummary.Switches, x => Assert.Equal(x.Default, settings[x.Key]));
+            BuildingSummary.Evaluate(f.Model, f.Session.Catalog, f.Session.Geometry);
+        }
+    }
+
     [Fact]
     public void A_typed_value_stands_over_the_measured_one_in_one_undo_step_and_a_bad_one_is_refused()
     {

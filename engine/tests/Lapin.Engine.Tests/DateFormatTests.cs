@@ -82,6 +82,34 @@ public class DateFormatTests
     }
 
     [Fact]
+    public void A_date_typed_in_a_pattern_of_the_user_s_is_read_back_whatever_its_year()
+    {
+        // Audit P12: a custom pattern was read by writing every day from three years back to two ahead, so an older date stayed as
+        // typed. Now read token by token: the names in the drawings' language and any case, one or two digits for d and M.
+        var book = StyleBook.Default with { DateFormat = "dd-MMM-yyyy" };
+        Assert.Equal(new DateOnly(2019, 3, 15), DrawingDates.Read(book, "15-Mar-2019"));
+        Assert.Equal(new DateOnly(1998, 11, 2), DrawingDates.Read(book, "02-NOV-1998"));
+        Assert.Equal(new DateOnly(2040, 1, 31), DrawingDates.Read(book, "31-jan-2040"));
+        Assert.Null(DrawingDates.Read(book, "31-Feb-2027"));
+        Assert.Null(DrawingDates.Read(book, "15-Mar-19"));
+        var ro = book with { DateFormat = "d MMMM yyyy", DrawingLang = "ro" };
+        Assert.Equal(new DateOnly(2015, 7, 4), DrawingDates.Read(ro, "4 iulie 2015"));
+        var pl = book with { DateFormat = "d MMMM yyyy", DrawingLang = "pl" };
+        Assert.Equal(new DateOnly(2027, 1, 2), DrawingDates.Read(pl, "2 stycznia 2027"));
+        // Digits run together, a two-digit year in the century round today.
+        Assert.Equal(new DateOnly(2019, 3, 15), DrawingDates.Read(book with { DateFormat = "yyMMdd" }, "190315"));
+        Assert.Equal(new DateOnly(2026, 12, 30), DrawingDates.Read(book with { DateFormat = "d.M.yyyy" }, "30.12.2026"));
+        // A day's name must fit the date (30.12.2026 is a Wednesday); a pattern without a day number is not read.
+        Assert.Equal(new DateOnly(2026, 12, 30), DrawingDates.Read(book with { DateFormat = "ddd dd MMM yyyy" }, "Wed 30 Dec 2026"));
+        Assert.Null(DrawingDates.Read(book with { DateFormat = "ddd dd MMM yyyy" }, "Thu 30 Dec 2026"));
+        Assert.Null(DrawingDates.Read(book with { DateFormat = "MMM yyyy" }, "Dec 2026"));
+        // Each date of a long run written and read back (the two-digit years all within 50 of today's).
+        foreach (var pattern in new[] { "dd-MMM-yyyy", "d MMMM yyyy", "yyMMdd", "dddd, d MMMM yyyy", "M/d/yy" })
+            for (var d = new DateOnly(1990, 1, 1); d.Year < 2060; d = d.AddDays(37))
+                Assert.Equal(d, DrawingDates.Read(book with { DateFormat = pattern, DrawingLang = "ro" }, DrawingDates.Write(d, pattern, lang: "ro")));
+    }
+
+    [Fact]
     public void The_project_sets_a_pattern_and_capitals_and_its_sheets_follow()
     {
         var f = F();

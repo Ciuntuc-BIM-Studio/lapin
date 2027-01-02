@@ -420,6 +420,13 @@ public sealed partial class IfcModel
         return _placements[id.Id] = xf;
     }
 
+    /// <summary>The most and the least a transform stretches a length: its axes' longest and shortest.</summary>
+    internal static (double Most, double Least) Stretch(Xf t)
+    {
+        double a = t.X.Length, b = t.Y.Length, c = t.Z.Length;
+        return (Math.Max(a, Math.Max(b, c)), Math.Min(a, Math.Min(b, c)));
+    }
+
     Xf Operator(StepEntity? t)
     {
         if (t == null) return Xf.Identity;
@@ -510,8 +517,12 @@ public sealed partial class IfcModel
         if (item.Type == "IFCMAPPEDITEM")
         {
             var map = File.Get(item[0]);
-            var xf = at.Then(Operator(File.Get(item[1]))).Then(Axis2(map?[0]));
-            foreach (var sub in Items(File.Get(map?[1])?[3])) Item(sub, xf, o, colour, booleans, depth + 1);
+            var op = Operator(File.Get(item[1]));
+            var xf = at.Then(op).Then(Axis2(map?[0]));
+            // Its curves laid at the size the operator places them at (audit P8: a map in millimetres scaled by 0.001 was laid as metres).
+            var (most, least) = Stretch(op);
+            using (Chords.Placed(most, least))
+                foreach (var sub in Items(File.Get(map?[1])?[3])) Item(sub, xf, o, colour, booleans, depth + 1);
             return;
         }
         if (item.Type is "IFCBOOLEANRESULT" or "IFCBOOLEANCLIPPINGRESULT")

@@ -188,6 +188,8 @@ public sealed partial class StudioModule
         if (MoveSubRefused(e) is { } refused)
             throw new CommandException(e.Str("operation") == null && (Pins.IsReference(e) || ReferenceLayers.IsReference(e)) ? Refusal.Reference : Refusal.WrongKind,
                 e.Str("operation") == null && !(Pins.IsReference(e) || ReferenceLayers.IsReference(e)) && !ExternalBodies.IsOwned(e) ? Refusal.NotMovedHereMessage : refused, refused, [e.Id]);
+        // A pinned solid's corners and edges are not moved (decision 5359: as its grips are hidden), its parameters still change.
+        Pins.Refuse([e]);
         var by = Features.P(a["by"]) ?? throw new CommandException("How far: give by as [dx, dy, dz].");
         if (by.Length < 1e-9) throw new CommandException("Move by more than nothing.");
         var foldWord = (string?)a["fold"] ?? "auto";
@@ -203,6 +205,16 @@ public sealed partial class StudioModule
         var lines = picks.Where(p => p.Kind == "line").Select(p => (Pick: p, In: LineInModel(m, p.Line!))).ToList();
         // A pinned line is neither slid nor absorbed (moved, then deleted) until it is unpinned (decision 449).
         Pins.Refuse(lines.Select(l => l.Pick.Line!));
+        // A line picked lies on a face of the solid named (audit P11): its plane alone is shared by every face lying in it.
+        if (lines.Count > 0)
+        {
+            var bodies = ctx.Query.Geometry(e.Id)?.Parts.Select(x => x.Solid).ToList() ?? [];
+            foreach (var (p, (pts, plane, _, _)) in lines)
+            {
+                if (!bodies.Any(b => LiesOnFace(b, pts, plane.Normal.Normalized())))
+                    throw new CommandException($"„{p.Line!.Name}” is not drawn on a face of „{e.Name}”: pick a line drawn on the solid moved.");
+            }
+        }
         var sliding = lines.Where(l => Math.Abs(Vec3.Dot(by, l.In.Plane.Normal.Normalized())) < 1e-6).ToList();
         if (sliding.Count > 0)
         {
@@ -549,11 +561,28 @@ public sealed partial class StudioModule
             ["vertices"] = Pts(points),
             ["faces"] = faceList,
             ["planes"] = planes,
-            ["refused"] = MoveSubRefused(e),
+            ["refused"] = MoveSubRefused(e) ?? (Pins.Is(e) ? Pins.Message(e) : null),
         };
     }
 
     /// <summary>Whether a point lies on a face's plane, within its outline (a line's end on its edge counts).</summary>
+    /// <summary>Whether points lie in the plane of a face of the body facing along the normal (either way), within its corners' box.</summary>
+    static bool LiesOnFace(Solid s, IReadOnlyList<Vec3> points, Vec3 normal)
+    {
+        foreach (var f in s.Faces)
+        {
+            var n = f.Normal.Normalized();
+            if (Math.Abs(Vec3.Dot(n, normal)) < 0.999) continue;
+            var o = s.Vertices[f.Outer[0]];
+            if (points.Any(p => Math.Abs(Vec3.Dot(p - o, n)) > SubReach)) continue;
+            var corners = f.Outer.Select(i => s.Vertices[i]).ToList();
+            Vec3 lo = new(corners.Min(c => c.X), corners.Min(c => c.Y), corners.Min(c => c.Z)), hi = new(corners.Max(c => c.X), corners.Max(c => c.Y), corners.Max(c => c.Z));
+            if (points.All(p => p.X >= lo.X - SubReach && p.X <= hi.X + SubReach && p.Y >= lo.Y - SubReach && p.Y <= hi.Y + SubReach && p.Z >= lo.Z - SubReach && p.Z <= hi.Z + SubReach))
+                return true;
+        }
+        return false;
+    }
+
     static bool OnFaceOf(Solid s, int fi, Vec3 p)
     {
         var f = s.Faces[fi];

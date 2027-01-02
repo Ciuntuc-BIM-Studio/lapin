@@ -78,6 +78,33 @@ public sealed class ExtensionParts : IPartImports
                 if (x.PredefinedType == type.PredefinedType) ctx.Replace(new Entity(x.Id, x.Class, x.Name, x.CloneAttrs(), p));
             changed.Add("predefinedType");
         }
+        // What the extension set is its own, not the user's (decision 5359): kept in the tag, so a later import still updates what
+        // its source changes, while a user's own edit since still wins.
+        if (changed.Count > 0 && ctx.Model.Get(type.Id) is { } done && done.Attrs[Key] is JsonObject tag)
+        {
+            var doneDef = Parts.DefOf(done) ?? [];
+            var remapped = (tag["remapped"] as JsonObject)?.DeepClone().AsObject() ?? [];
+            var remappedMats = remapped["materials"] as JsonObject ?? [];
+            foreach (var what in changed)
+                switch (what)
+                {
+                    case "name": remapped["name"] = done.Name; break;
+                    case "ifcClass": remapped["ifcClass"] = Str(doneDef["ifcClass"]) ?? Proxy; break;
+                    case "predefinedType": remapped["predefinedType"] = done.PredefinedType; break;
+                    default:
+                        var bodyName = what["material:".Length..];
+                        var k = 0;
+                        foreach (var b in (doneDef["bodies"] as JsonArray ?? []).OfType<JsonObject>())
+                            if (Parts.BodyName(b, ++k) == bodyName) remappedMats[bodyName] = Str(b["material"]);
+                        break;
+                }
+            if (remappedMats.Count > 0) remapped["materials"] = remappedMats.DeepClone();
+            var attrs = done.CloneAttrs();
+            var newTag = tag.DeepClone().AsObject();
+            newTag["remapped"] = remapped.DeepClone();
+            attrs[Key] = newTag;
+            ctx.Replace(done.With(attrs: attrs));
+        }
         return new PartImported(key, type.Id, false, changed);
     }
 
@@ -318,26 +345,49 @@ public sealed class ExtensionParts : IPartImports
             return (e, true, kept);
         }
 
-        // Again: what still holds what the last import gave takes the new; what the user changed since is theirs.
+        // Again: what still holds what the last import gave takes the new; what the user changed since is theirs. What the
+        // extension's own Remap set (a translation profile) is neither: it stays while the source gives what it gave before, and
+        // takes the new when the source changes it (decision 5359).
         var was = Tag(old)!.Value.Given;
+        var remapped = old.Attrs[Key]?["remapped"] as JsonObject ?? [];
+        var stillRemapped = new JsonObject();
+        string? Follow(string what, JsonObject? remappedIn, string? current, string? lastGiven, string? newGiven)
+        {
+            if (current == lastGiven) return newGiven;
+            if (remappedIn != null && remappedIn.ContainsKey(what) && Str(remappedIn[what]) == current)
+            {
+                if (newGiven != lastGiven) return newGiven;
+                return current;
+            }
+            kept.Add(remappedIn == remapped ? what : $"material:{what}");
+            return current;
+        }
         var oldDef = Parts.DefOf(old) ?? [];
-        var nowName = Str(was["name"]) == old.Name ? name : Keep(kept, "name", old.Name);
+        var nowName = Follow("name", remapped, old.Name, Str(was["name"]), name) ?? name;
         var oldCls = Str(oldDef["ifcClass"]) ?? Proxy;
-        var nowCls = Str(was["ifcClass"]) == oldCls ? cls : Keep(kept, "ifcClass", oldCls);
-        var nowPre = Str(was["predefinedType"]) == old.PredefinedType ? t.PredefinedType : Keep(kept, "predefinedType", old.PredefinedType);
+        var nowCls = Follow("ifcClass", remapped, oldCls, Str(was["ifcClass"]), cls) ?? cls;
+        var nowPre = Follow("predefinedType", remapped, old.PredefinedType, Str(was["predefinedType"]), t.PredefinedType);
+        foreach (var (what, v) in new[] { ("name", nowName), ("ifcClass", nowCls), ("predefinedType", nowPre) })
+            if (!kept.Contains(what) && remapped.ContainsKey(what) && Str(remapped[what]) == v && v != Str(given[what])) stillRemapped[what] = v;
         var wasMats = was["materials"] as JsonObject ?? [];
+        var remappedMats = remapped["materials"] as JsonObject;
+        var stillMats = new JsonObject();
         var oldBodies = (oldDef["bodies"] as JsonArray ?? []).OfType<JsonObject>().ToList();
         foreach (var body in bodies.OfType<JsonObject>())
         {
             var bodyName = (string)body["name"]!;
             if (oldBodies.FirstOrDefault(o => string.Equals(Str(o["name"]), bodyName, StringComparison.Ordinal)) is not { } before) continue;
+            if (!wasMats.ContainsKey(bodyName)) continue;
             var had = Str(before["material"]);
-            if (wasMats.ContainsKey(bodyName) && had != Str(wasMats[bodyName]))
-            {
-                kept.Add($"material:{bodyName}");
-                if (had == null) body.Remove("material"); else body["material"] = had;
-            }
+            var now = Follow(bodyName, remappedMats, had, Str(wasMats[bodyName]), Str(body["material"]));
+            if (now == Str(body["material"])) continue;
+            if (now == null) body.Remove("material"); else body["material"] = now;
+            if (!kept.Contains($"material:{bodyName}")) stillMats[bodyName] = now;
         }
+        if (stillMats.Count > 0) stillRemapped["materials"] = stillMats;
+        // The extension's own set checked before anything changes: a property that does not parse keeps the type as it was, not
+        // its definition updated with its tag and properties left behind (audit P9).
+        var props = Properties(t.PropertySet, t.Properties, old.Attrs["params"] as JsonArray, nowCls);
         var newDef = oldDef.DeepClone().AsObject();
         newDef["ifcClass"] = nowCls;
         newDef["bodies"] = bodies;
@@ -347,9 +397,11 @@ public sealed class ExtensionParts : IPartImports
         Parts.Update(ctx, new JsonObject { ["def"] = newDef, ["name"] = nowName }, old);
         var updated = ctx.Model.Get(old.Id)!;
         var a = updated.CloneAttrs();
-        a[Key] = TagOf(source, t.Key, given);
+        var newTag = TagOf(source, t.Key, given);
+        if (stillRemapped.Count > 0) newTag["remapped"] = stillRemapped;
+        a[Key] = newTag;
         if (t.Description is { Length: > 0 } d2) a["description"] = d2;
-        if (Properties(t.PropertySet, t.Properties, a["params"] as JsonArray, nowCls) is { } props) a["params"] = props; else a.Remove("params");
+        if (props != null) a["params"] = props; else a.Remove("params");
         var replaced = new Entity(updated.Id, updated.Class, nowName, a, nowPre);
         ctx.Replace(replaced);
         // The placed parts of it carry its predefined type, unless the user gave one of their own.

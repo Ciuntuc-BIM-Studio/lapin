@@ -40,17 +40,38 @@ public sealed partial class IfcModel
         if (items.Count == 0) return null;
         var place = Placement(e[5]);
         // One mapped item: the type's map, wherever this occurrence puts it.
+        // A scaled one keys its stretch too: its curves are laid at the size it is placed at (Chords.Placed), so one scaled otherwise is
+        // another body.
         if (items is [{ Type: "IFCMAPPEDITEM" } mapped] && File.Get(mapped[0]) is { } map)
-            return ($"map:{map.Id}:{_colours.GetValueOrDefault(mapped.Id)}", place.Then(Operator(File.Get(mapped[1]))).Then(Axis2(map[0])));
+        {
+            var op = Operator(File.Get(mapped[1]));
+            return ($"map:{map.Id}:{_colours.GetValueOrDefault(mapped.Id)}{StretchKey(op)}", place.Then(op).Then(Axis2(map[0])));
+        }
         // Several mapped items (a machine of many bodies, each its own map, as BIMCamel writes one): the same maps
         // standing the same way to one another are the same body, placed where the first one stands.
         if (items.Count > 1 && items.All(i => i.Type == "IFCMAPPEDITEM" && File.Get(i[0]) is not null))
         {
             var at = items.Select(i => Operator(File.Get(i[1])).Then(Axis2(File.Get(i[0])![0]))).ToList();
             if (Inverse(at[0]) is { } back && at.All(x => Vec3.Dot(Vec3.Cross(x.X, x.Y), x.Z) > 0))
-                return ("maps:" + string.Join("|", items.Select((i, k) => $"{File.Get(i[0])!.Id};{_colours.GetValueOrDefault(i.Id)};{Numbers(back.Then(at[k]))}")), place.Then(at[0]));
+                return ("maps:" + string.Join("|", items.Select((i, k) => $"{File.Get(i[0])!.Id};{_colours.GetValueOrDefault(i.Id)};{Numbers(back.Then(at[k]))}{StretchKey(at[k], ";")}")), place.Then(at[0]));
         }
         return ($"shape:{shape.Id}", place);
+    }
+
+    /// <summary>A stretch other than 1 as a key's last field (<c>:s most,least</c>), nothing for none.</summary>
+    static string StretchKey(Xf op, string sep = ":")
+    {
+        var (most, least) = Stretch(op);
+        return Math.Abs(most - 1) < 1e-12 && Math.Abs(least - 1) < 1e-12 ? ""
+            : FormattableString.Invariant($"{sep}s{most:R},{least:R}");
+    }
+
+    /// <summary>A stretch read back from <see cref="StretchKey"/>'s field, (1, 1) when it is not one.</summary>
+    static (double Most, double Least) StretchOf(string? field)
+    {
+        if (field is not ['s', ..] || field[1..].Split(',') is not [var a, var b]) return (1, 1);
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        return double.TryParse(a, System.Globalization.NumberStyles.Float, inv, out var most) && double.TryParse(b, System.Globalization.NumberStyles.Float, inv, out var least) ? (most, least) : (1, 1);
     }
 
     /// <summary>The inverse of a turn with a uniform scale (square within a millionth), else null.</summary>
@@ -115,10 +136,12 @@ public sealed partial class IfcModel
             foreach (var one in key[5..].Split('|'))
             {
                 var f = one.Split(';');
-                if (f.Length != 3 || !int.TryParse(f[0], out var mapId) || File.Entities.GetValueOrDefault(mapId) is not { } map) continue;
-                // Where it stands from the first item, its map's origin included.
+                if (f.Length is not (3 or 4) || !int.TryParse(f[0], out var mapId) || File.Entities.GetValueOrDefault(mapId) is not { } map) continue;
+                // Where it stands from the first item, its map's origin included; laid at the size it is placed at.
                 var at = ParseXf(f[2]);
-                foreach (var sub in Items(File.Get(map[1])?[3])) Item(sub, at, o, f[1].Length > 0 ? f[1] : null, booleans);
+                var (most, least) = StretchOf(f.Length == 4 ? f[3] : null);
+                using (Chords.Placed(most, least))
+                    foreach (var sub in Items(File.Get(map[1])?[3])) Item(sub, at, o, f[1].Length > 0 ? f[1] : null, booleans);
             }
             return o;
         }
@@ -127,7 +150,9 @@ public sealed partial class IfcModel
         if (parts[0] == "map")
         {
             var colour = parts.Length > 2 && parts[2].Length > 0 ? parts[2] : null;
-            foreach (var sub in Items(File.Get(source[1])?[3])) Item(sub, Xf.Identity, o, colour, booleans);
+            var (most, least) = StretchOf(parts.Length > 3 ? parts[3] : null);
+            using (Chords.Placed(most, least))
+                foreach (var sub in Items(File.Get(source[1])?[3])) Item(sub, Xf.Identity, o, colour, booleans);
         }
         else foreach (var item in BodyItems(source)) Item(item, Xf.Identity, o, null, booleans);
         return o;

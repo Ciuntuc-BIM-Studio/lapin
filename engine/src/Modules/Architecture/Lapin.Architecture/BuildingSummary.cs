@@ -121,7 +121,7 @@ public static partial class BuildingSummary
         var o = Spatial.Project(m)?.Attrs[Key] as JsonObject ?? [];
         var on = new Dictionary<string, bool>();
         foreach (var (k, _, d) in Switches)
-            on[k] = o["switches"]?[k] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : d;
+            on[k] = (o["switches"] as JsonObject)?[k] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : d;
         var overrides = new Dictionary<string, double>();
         if (o["overrides"] is JsonObject ov)
             foreach (var (k, v) in ov)
@@ -422,7 +422,24 @@ public static partial class BuildingSummary
     }
 
     /// <summary>The summary worked out now (<paramref name="geometry"/>: the elements' bodies as the views have them).</summary>
-    public static Summary Evaluate(IModelView m, IServices services, Func<string, ElementGeometry?> geometry)
+    // One summary per model revision (audit P3: each area scheme naming building.* worked out a whole summary of its own), kept per
+    // project with what it read, for each source of bodies (a query's, an export's) and one for none.
+    static readonly RevisionCache<Summary> NoBodies = new();
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, System.Collections.Concurrent.ConcurrentDictionary<System.Reflection.MethodInfo, RevisionCache<Summary>>> ByBodies = new();
+    static readonly object Static = new();
+
+    /// <summary>
+    /// The building's figures (<see cref="Summary"/>), the elements' bodies read through <paramref name="geometry"/> (null: none, the
+    /// figures that need them read without), worked out once per model revision and source of bodies.
+    /// </summary>
+    public static Summary Evaluate(IModelView m, IServices services, Func<string, ElementGeometry?>? geometry)
+    {
+        if (Spatial.Project(m) is not { } project) return Compute(m, services, geometry ?? (_ => null));
+        var cache = geometry == null ? NoBodies : ByBodies.GetOrCreateValue(geometry.Target ?? Static).GetOrAdd(geometry.Method, _ => new());
+        return cache.Get(project, m, t => Compute(t, services, geometry ?? (_ => null)));
+    }
+
+    static Summary Compute(IModelView m, IServices services, Func<string, ElementGeometry?> geometry)
     {
         var settings = Read(m);
         var book = DraftingResources.Book(m);

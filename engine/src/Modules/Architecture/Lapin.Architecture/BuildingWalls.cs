@@ -19,8 +19,23 @@ public static partial class AreaPlans
     /// <summary>How close a room's outline comes to a wall's outline for the wall to bound it (m).</summary>
     const double Touch = 0.01;
 
-    /// <summary>The free space of a storey's building at <paramref name="plane"/> over it (null: the rooms' plane), the walls that are not the building's taken out.</summary>
+    static readonly RevisionCache<BuildingFree> SpaceCache = new();
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<double, RevisionCache<BuildingFree>> PlaneCaches = new();
+
+    /// <summary>
+    /// The free space of a storey's building at <paramref name="plane"/> over it (null: the rooms' plane), the walls that are not the
+    /// building's taken out. Kept per storey and model revision with what it read (<see cref="RevisionCache{T}"/>, audit P3), as the
+    /// rooms' own free space is: the summary, the area schemes' footprint and the area groups ask it of each storey, each scheme.
+    /// </summary>
     public static BuildingFree BuildingSpace(IModelView m, IServices services, string storeyId, double? plane = null)
+    {
+        if (m.Get(storeyId) is not { Class: IfcClass.BuildingStorey } storey) return new(RoomBounds.Of(m, services, storeyId, null, plane), []);
+        var at = RoomBounds.Plane(plane);
+        var cache = at is { } h ? PlaneCaches.GetOrAdd(h, _ => new()) : SpaceCache;
+        return cache.Get(storey, m, t => Solve(t, services, storeyId, at));
+    }
+
+    static BuildingFree Solve(IModelView m, IServices services, string storeyId, double? plane)
     {
         var free = RoomBounds.Of(m, services, storeyId, null, plane);
         if (free == null || m.Get(storeyId) is not { Class: IfcClass.BuildingStorey } storey) return new(free, []);

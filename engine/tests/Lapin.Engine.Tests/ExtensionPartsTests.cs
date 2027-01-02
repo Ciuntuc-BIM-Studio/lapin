@@ -288,11 +288,77 @@ public class ExtensionPartsTests
         f.Session.Undo();
         Assert.Equal(IfcClass.BuildingElementProxy, (string?)Parts.DefOf(f.Model.Get(typeId))!["ifcClass"]);
         Assert.Null(Materials.Find(f.Model, "Birch"));
-        // Imported again, the remapping stays (it is no longer what the import gave).
+        // Imported again as it was, the remapping stays: the source gave nothing new. It is the extension's, not the user's, so
+        // nothing is reported kept (decision 5359).
         f.Session.Redo();
         f.Run("fakeext.import", []);
-        Assert.Equal(["ifcClass", "predefinedType", "material:Board"], x.Last!.Types[0].Kept);
+        Assert.Empty(x.Last!.Types[0].Kept);
         Assert.Equal("IfcFurniture", (string?)Parts.DefOf(f.Model.Get(typeId))!["ifcClass"]);
+        Assert.Equal("SHELF", f.Model.Get(typeId)!.PredefinedType);
+        Assert.Equal(Materials.Find(f.Model, "Birch")!.Id, (string?)Parts.DefOf(f.Model.Get(typeId))!["bodies"]![1]!["material"]);
+    }
+
+    [Fact]
+    public void What_an_extension_remapped_is_updated_by_a_later_import_that_changes_it_but_a_user_s_own_edit_still_wins()
+    {
+        // Decision 5359 (3), audit P10: an extension's own Remap counted as the user's change, so an import giving a new class or
+        // name no longer reached the type.
+        var x = new FakeExtension();
+        var remap = new Remapper();
+        var f = new Fixture(new DraftingModule(), new StudioModule(), x, remap);
+        x.Next = () => Shelf();
+        f.Run("fakeext.import", []);
+        var typeId = x.Last!.Types[0].Id;
+        f.Run("remapext.remap", new JsonObject { ["key"] = "design/shelf" });
+        // The source now gives a class, a predefined type, a material and a name of its own: each reaches the type.
+        PartImport Changed() => new("fakeext",
+            [
+                new PartTypeImport("design/shelf", "Shelf unit",
+                    [Body("Side", new Vec3(0, 0, 0), new Vec3(0.018, 0.3, 0.72), "Oak", "#b5895a"), Body("Board", new Vec3(0.018, 0, 0), new Vec3(0.6, 0.3, 0.018), "Pine", "#e0c890")])
+                { IfcClass = "IfcMember", PredefinedType = "USERDEFINED" },
+            ], []);
+        x.Next = Changed;
+        f.Run("fakeext.import", []);
+        Assert.Empty(x.Last!.Problems);
+        Assert.Empty(x.Last!.Types[0].Kept);
+        var type = f.Model.Get(typeId)!;
+        Assert.Equal("IfcMember", (string?)Parts.DefOf(type)!["ifcClass"]);
+        Assert.Equal("USERDEFINED", type.PredefinedType);
+        Assert.Equal("Shelf unit", type.Name);
+        Assert.Equal(Materials.Find(f.Model, "Pine")!.Id, (string?)Parts.DefOf(type)!["bodies"]![1]!["material"]);
+        // Remapped again, then the user renames it and sets its class: their edit wins over the next import.
+        f.Run("remapext.remap", new JsonObject { ["key"] = "design/shelf" });
+        var def = Parts.DefOf(f.Model.Get(typeId))!.DeepClone().AsObject();
+        def["ifcClass"] = "IfcFurniture";
+        f.Run("studio.updatePart", new JsonObject { ["id"] = typeId, ["def"] = def, ["name"] = "My shelf" });
+        x.Next = () => Shelf();
+        f.Run("fakeext.import", []);
+        Assert.Equal(["name"], x.Last!.Types[0].Kept);
+        type = f.Model.Get(typeId)!;
+        Assert.Equal("My shelf", type.Name);
+        // The class the user set is the one the remap set, so it is still the extension's: the source's change reaches it.
+        Assert.Equal(IfcClass.BuildingElementProxy, (string?)Parts.DefOf(type)!["ifcClass"]);
+    }
+
+    [Fact]
+    public void A_type_imported_again_with_properties_that_do_not_parse_is_left_as_it_was()
+    {
+        // Audit P9: a re-import whose extension properties failed to parse after Parts.Update left the type's new bodies in with
+        // its tag and properties of before, and the type out of the result.
+        var (f, x) = Setup();
+        x.Next = () => Shelf();
+        f.Run("fakeext.import", []);
+        var typeId = x.Last!.Types[0].Id;
+        var before = f.Model.Get(typeId)!.Attrs.ToJsonString();
+        x.Next = () =>
+        {
+            var p = Shelf(boardLength: 0.9);
+            var t = p.Types[0] with { Properties = new Dictionary<string, string> { ["Revision"] = "B", ["Revision "] = "C" } };
+            return p with { Types = [t] };
+        };
+        f.Run("fakeext.import", []);
+        Assert.Contains(x.Last!.Problems, p => p.Reason.Contains("twice"));
+        Assert.Equal(before, f.Model.Get(typeId)!.Attrs.ToJsonString());
     }
 
     // ------------------------------------------------------------ STEP as data
