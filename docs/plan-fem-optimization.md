@@ -79,7 +79,7 @@ Secțiunea e a tipului, deci:
 
 | Etapă | Ce |
 |---|---|
-| **O1. Benzile** | Clasarea în benzi (utilizare + procentul de armare la beton), setările proiectului, culorile pe benzi, tabelul fără propuneri. Util singur: „ni se afișează în clar”. |
+| **O1. Benzile** (construit 02.01.2027) | Clasarea în benzi (utilizare + procentul de armare la beton), setările proiectului, culorile pe benzi, tabelul fără propuneri. Util singur: „ni se afișează în clar”. Construit: `analysis.optimisation`, `Lapin.Analysis/Design/Optimisation.cs`, `analysis.setDesign {optimisation}` și `{ids, optimisationLock}`, secțiunea Optimisation, „Optimisation bands” pe card, banda în Proprietăți. Culorile sunt ale suprapunerilor de ecran (ca „Utilisation” azi), nu încă ale planșelor: programul `optimisation` pentru planșe e în O5. |
 | **O2. Propunerea la oțel și lemn** | Candidații din biblioteci, estimarea rapidă, verificarea pe calculul refăcut, Aplică pe tip, un pas de undo. |
 | **O3. Beton, plăci, zidărie** | Dimensiunile în pasul modulului, limitele, costul beton + armătură + cofraj, grosimile plăcilor, notele la zidărie. |
 | **O4. Bucla automată** | Rundele pe copia de calcul, convergența și ciclurile, progresul și anularea, totalurile înainte/după. |

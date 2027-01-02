@@ -11835,6 +11835,65 @@ export const scenes = [
     },
   },
   {
+    // The optimisation bands (docs/plan-fem-optimization.md O1, decision 5335): a floor on four concrete columns with two concrete beams,
+    // a light IPE 160 and a heavy IPE 450 under 20 kN/m², so the bands differ; the Optimisation section, the model coloured by band, a beam's band and lock.
+    id: 'analysis-optimisation',
+    touches: ['core', 'architecture', 'structure', 'analysis'],
+    async run(t) {
+      await t.fresh();
+      const ground = await t.storey();
+      const first = (await t.cmd('storey.create', { name: 'First floor', elevation: 3, height: 3 })).id;
+      const concrete = 'Concrete C25/30';
+      const col = (await t.cmd('structure.createColumnType', { name: 'C30x30', section: { kind: 'rectangle', width: 0.3, depth: 0.3 }, material: concrete })).id;
+      const beam = (await t.cmd('structure.createBeamType', { name: 'B30x50', section: { kind: 'rectangle', width: 0.3, depth: 0.5 }, material: concrete })).id;
+      const light = (await t.cmd('structure.createBeamType', { name: 'IPE 160', section: 'IPE 160', material: 'S235' })).id;
+      const heavy = (await t.cmd('structure.createBeamType', { name: 'IPE 450', section: 'IPE 450', material: 'S355' })).id;
+      const slab = (await t.cmd('architecture.createSlabType', { name: 'Floor 20', layers: [{ material: concrete, thickness: 0.2, core: true }] })).id;
+      const corners = [[0, 0], [6, 0], [6, 4], [0, 4]];
+      for (const [x, y] of corners) {
+        await t.cmd('structure.addColumn', { storeyId: ground, x, y, typeId: col });
+        await t.cmd('structure.addPadFooting', { storeyId: ground, x, y });
+      }
+      const types = [light, beam, heavy, beam];
+      const beams = [];
+      for (let i = 0; i < 4; i++) { const [a, b] = [corners[i], corners[(i + 1) % 4]]; beams.push((await t.cmd('structure.addBeam', { storeyId: ground, x1: a[0], y1: a[1], x2: b[0], y2: b[1], typeId: types[i] })).id); }
+      await t.cmd('architecture.addSlab', { storeyId: first, points: [[-0.15, -0.15], [6.15, -0.15], [6.15, 4.15], [-0.15, 4.15]], typeId: slab });
+      await t.cmd('analysis.defaultCases', {});
+      await t.cmd('analysis.addAreaLoad', { storeyId: first, points: [[0, 0], [6, 0], [6, 4], [0, 4]], value: 20 });
+      await t.wait(600);
+      await t.tool('analysis.run');
+      const dialog = t.page.locator('[aria-label="Analysis results"]');
+      await t.until(async () => (await dialog.locator('[data-testid=analysis-maxima]').count()) > 0, 'the analysis ran');
+      const found = await t.call('doc.query', { name: 'analysis.optimisation', args: {} });
+      t.expect(found.indicative === true && found.members.length >= 8, `every checked element is classed (${found.members.length}: ${JSON.stringify(found.totals)})`);
+      t.expect(new Set(found.members.map((m) => m.band)).size >= 2, `the bands differ (${JSON.stringify(found.totals)})`);
+      const section = dialog.locator('[data-testid=analysis-optimisation]');
+      await t.until(async () => (await section.locator('[data-testid=optimisation-row]').count()) === found.members.length, 'the Optimisation section lists every element');
+      t.expect(await section.locator('[data-testid=optimisation-indicative]').count() === 1, 'the bands are marked indicative');
+      const order = await section.locator('[data-testid=optimisation-band]').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-band')));
+      const bands = ['undersized', 'tight', 'economic', 'oversized', 'unverified'];
+      t.expect(order.every((b, i) => i === 0 || bands.indexOf(b) > bands.indexOf(order[i - 1])), `the rows are grouped by band, undersized first (${order.join(', ')})`);
+      await tallShot(t, 'analysis-optimisation', '[data-testid=analysis-optimisation]');
+      // The model coloured by band, in 3D.
+      await section.locator('[data-testid=optimisation-colour]').check();
+      await t.ui({ dialog: null });
+      await open3d(t);
+      await t.until(async () => (await t.page.locator('[data-testid=utilisation-overlay][data-by=bands]').count()) > 0, 'the bars are coloured by band in the 3D view');
+      await t.until(async () => (await t.page.locator('[data-testid=bands-legend]').count()) > 0, 'the legend of the bands shows');
+      await t.page.evaluate(async () => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.orbitTo({ azimuth: 0.9, pitch: -0.45, distance: 15, target: { x: 3, y: 2, z: 2 } }, false));
+      await t.wait(1200);
+      await t.shot('analysis-bands', { of: '[data-testid=view3d]', pad: 0 });
+      // A beam's band and its lock in its properties: one undo step, the analysis run again.
+      await select(t, beams[2]);
+      await propsTab(t, 'data');
+      await t.until(async () => (await t.page.locator('[data-testid=element-band]').count()) === 1, 'the beam shows its band in its properties');
+      // The box follows the engine's answer, after the command and the run again.
+      await t.page.locator('[data-testid=element-band-lock]').click();
+      await t.until(async () => (await t.nodes()).find((n) => n.id === beams[2])?.props?.analysisDesign?.optimisationLock === true, 'the beam is locked against resizing');
+      await t.until(async () => (await t.call('doc.query', { name: 'analysis.optimisation', args: {} })).members.find((m) => m.sourceId === beams[2])?.locked === true, 'the bands say it is locked');
+    },
+  },
+  {
     // A one-way ribbed floor (docs/plan-fem.md §12.3, issue #120): the slab's rib values in its design properties, and the rib checks they bring in place of the solid slab's.
     id: 'analysis-ribbed',
     touches: ['core', 'architecture', 'structure', 'analysis'],

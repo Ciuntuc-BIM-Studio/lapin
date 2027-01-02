@@ -201,11 +201,26 @@ public static class DesignSettings
         var ids = Args.Ids(a);
         var element = ids.Count > 0;
         var keys = a.Select(x => x.Key).Where(k => k != "ids" && k != "id").ToList();
-        if (keys.Count == 0) throw new CommandException("Say a value: " + string.Join(", ", Numbers.Where(s => element ? s.Element : s.Project).Select(s => s.Name).Concat((element ? ElementChoices : ProjectChoices).Select(x => x.Key))) + ".");
+        if (keys.Count == 0) throw new CommandException("Say a value: " + string.Join(", ", Numbers.Where(s => element ? s.Element : s.Project).Select(s => s.Name).Concat((element ? ElementChoices : ProjectChoices).Select(x => x.Key)).Append(element ? OptimisationSettings.LockKey : OptimisationSettings.Key)) + ".");
         void Apply(JsonObject own)
         {
             foreach (var k in keys)
             {
+                // The optimisation bands (docs/plan-fem-optimization.md §3) are the project's; the lock against resizing an element's or a type's.
+                if (k == OptimisationSettings.Key)
+                {
+                    if (element) throw new CommandException("The optimisation bands are the project's: leave out ids.");
+                    if (OptimisationSettings.Merge(own[k] as JsonObject, a[k]) is { } merged) own[k] = merged; else own.Remove(k);
+                    continue;
+                }
+                if (k == OptimisationSettings.LockKey)
+                {
+                    if (!element) throw new CommandException("The lock against resizing is an element's or a type's: say the ids.");
+                    if (a[k] is null) own.Remove(k);
+                    else if (a[k] is JsonValue lv && lv.TryGetValue<bool>(out var locked)) { if (locked) own[k] = true; else own.Remove(k); }
+                    else throw new CommandException("optimisationLock is true, false or null.");
+                    continue;
+                }
                 if ((element ? ElementChoices : ProjectChoices).FirstOrDefault(x => x.Key == k) is { } pc)
                 {
                     // A pack's own NDP profiles (§12.13) are names a project may take too, so they are read from the model.
@@ -256,7 +271,7 @@ public static class DesignSettings
         var timber = TimberProfile(m, project);
         return new JsonObject
         {
-            ["project"] = project?.DeepClone(), ["indicative"] = true,
+            ["project"] = project?.DeepClone(), ["indicative"] = true, [OptimisationSettings.Key] = OptimisationSettings.Of(project).ToJson(),
             ["defaults"] = new JsonObject
             {
                 ["serviceClass"] = 1, ["cover"] = 0.030, ["footingCover"] = new ConcreteValues(25e6).FootingCover, ["fireResistance"] = 0, ["bar"] = 0.016, ["stirrup"] = 0.008, ["fyk"] = 500e6, ["fvk0"] = 0.20e6, ["gammaM"] = 2.2, ["steelInteraction"] = steel.Interaction ?? "A", ["snowDuration"] = timber.SnowDuration ?? "short", ["bucklingLengths"] = "k", ["bracing"] = "auto", ["fykFrom"] = "setting", ["exposureClass"] = DefaultExposure,

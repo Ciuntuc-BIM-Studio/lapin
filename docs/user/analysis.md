@@ -247,6 +247,28 @@ A braced column takes eq. 5.15 and an unbraced one eq. 5.16. **Bracing** says wh
 
 > The lengths from αcr can be much longer than k·L (here the columns' weak-axis length goes from 3.27 m to 4.09 m and the strong-axis one to 7.71 m, the utilisation from 0.23 to 0.27; in the steel hall of this guide the rafters' in-plane length grows to about 38 m and their utilisation doubles). For steel halls the better path is second order (P-Δ) with the imperfections, which needs no buckling length for the sway.
 
+## Optimisation bands
+
+After the checks, the **Optimisation** section of the **Analysis results** dialog sorts every checked bar, slab and wall into a band, so the elements that are too small and those that are larger than they need to be show at once:
+
+- **Undersized** (red): a check fails, η over 1.00. The section must grow.
+- **Tight** (orange): η between 0.95 and 1.00. It passes with no reserve.
+- **Economic** (green): η from 0.60 to 0.95, the target.
+- **Oversized** (blue): η under 0.60. It passes, but a lighter section could carry it.
+- **Not verified** (grey): its governing check could not be made, so it is not classed.
+
+Concrete is read by its **reinforcement ratio** ρ too, because its utilisation (the bars it needs over As,max) says little about the section alone: a beam's tension face over b·d, a column's bars over Ac, a slab's largest layer over a metre's d. The minimum reinforcement governing, or ρ under the kind's economic band (beams 0.8–1.5 %, columns 1.0–2.5 %, slabs 0.3–0.6 %), marks it **oversized**; ρ over the band marks it **tight** (heavily reinforced); x/d over its limit (compression steel needed), VEd over VRd,max, ρ over ρmax or a failing span/depth ratio mark it **undersized**. Where another check holds the section (the span/depth ratio at 0.85 with minimum bars, say), it stays economic. Each row says why: the governing check, η, and for concrete ρ against its band.
+
+![The Optimisation section](shots/analysis-optimisation.webp)
+
+The rows are grouped by band, undersized first, with the totals on top; **Material** and **Storey** filter them, and a click on a row selects the element. **Colour the model by band** (or **Optimisation bands** on the card over the 3D view) colours the model by band in 3D and on the plans.
+
+![The model coloured by optimisation band](shots/analysis-bands.webp)
+
+The element's band and the reason are also in its properties, under **Design checks**. The padlock in a row's **Lock** column (or **Locked against resizing** in the properties) marks an element, or its type, as fixed by the design: it is still classed, but the proposals of the next stages never resize it. The bands are the project's: `analysis.setDesign {optimisation: {low, high}}` changes the limits (0.60 and 0.95 by default), the same for a material, a kind or a material's kind (`steel: {low: 0.7}`, `column: {...}`, `concrete.beam: {...}`, the most specific winning), `reinforcement: {beam: {min, max}}` the ratios in per cent, and null any of them back to its default; each change is one undo step.
+
+> The bands are indicative, an office's practice; the resizing is the engineer's. Proposals of a section for each element come in a later stage.
+
 ## Second order and buckling
 
 Two questions decide whether a frame can be analysed to first order: how far its loads are from the critical ones, and how much its sway adds. The **Stability** section of the **Analysis results** dialog answers the first, and the **Second order (P-Δ)** tick box, beside the shell options (the analysis options), the second.

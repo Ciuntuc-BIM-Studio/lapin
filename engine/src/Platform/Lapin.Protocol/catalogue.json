@@ -1366,6 +1366,7 @@
     {"name":"analysis.loads","module":"analysis","args":[]},
     {"name":"analysis.modal","module":"analysis","args":[]},
     {"name":"analysis.mode","module":"analysis","args":[{"name":"mode","type":"float"},{"name":"scale"}]},
+    {"name":"analysis.optimisation","module":"analysis","args":[{"name":"material","type":"str"},{"name":"storeyId","type":"str"}]},
     {"name":"analysis.options","module":"analysis","args":[]},
     {"name":"analysis.preview","module":"analysis","args":[{"name":"caseId","type":"str"}]},
     {"name":"analysis.reinforcement","module":"analysis","args":[{"name":"id","type":"str"}]},

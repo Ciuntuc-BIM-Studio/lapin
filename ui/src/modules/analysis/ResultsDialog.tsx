@@ -8,6 +8,7 @@ import { NoCases } from './NoCases';
 import { ModeAction, SeismicSection } from './SeismicSection';
 import { NotesList } from './NotesList';
 import { ChecksSection } from './ChecksSection';
+import { OptimisationSection } from './OptimisationSection';
 import { StabilitySection } from './StabilitySection';
 import { ShellMaxima, ShellOptions } from './ShellOptions';
 import { hideDiagrams, runAnalysis, setPick, showDiagrams, useResults } from './useResults';
@@ -66,6 +67,7 @@ export function ResultsDialog() {
           <ShellOptions />
           {run.ok && <StabilitySection />}
           {run.ok && <ChecksSection />}
+          {run.ok && <OptimisationSection />}
           {run.ok && <SeismicSection />}
 
           <NotesList notes={run.notes} test="analysis-notes" />

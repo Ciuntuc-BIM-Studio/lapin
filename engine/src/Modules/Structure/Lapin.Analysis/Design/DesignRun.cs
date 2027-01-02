@@ -17,6 +17,8 @@ public sealed record MemberDesign(int Index, string Id, string SourceId, string 
     public LengthsInfo? Lengths { get; init; }
     /// <summary>The standard it was checked by, as the results name it (docs/plan-aci-aisc.md §2).</summary>
     public string? Standard { get; init; }
+    /// <summary>What a concrete bar's steel says of its section (ρ, As,min governing, compression steel), for the optimisation bands; null for the rest.</summary>
+    public ConcreteReading? Concrete { get; init; }
     /// <summary>A column whose axial check could not be made (a mechanism), so its longitudinal steel is unknown.</summary>
     public bool Unverified => Checks.Any(c => c is { Key: "concrete.column", Done: false });
     public Check? Governing
@@ -55,6 +57,8 @@ public sealed record SurfaceDesign(string Group, string SourceId, string Name, s
     public static readonly string[] LayerNames = ["asxBottom", "asyBottom", "asxTop", "asyTop"];
     /// <summary>False for a slab with no effective depth to design the bars at: its layers are zeros that mean nothing, and its summary says not verified rather than 0 and ok.</summary>
     public bool Designed { get; init; } = true;
+    /// <summary>What a designed slab's or wall's steel says of its thickness (ρ, As,min governing), for the optimisation bands; null for a ribbed or undesigned one.</summary>
+    public ConcreteReading? Concrete { get; init; }
     public Check? Governing => Checks.Where(c => c.Done).MaxBy(c => c.Utilisation);
     public double Utilisation => Governing?.Utilisation ?? 0;
     /// <summary>Whether the surface was verified at all: designed, and at least one of its checks complete.</summary>
@@ -135,6 +139,11 @@ public sealed class DesignRun
     bool WallChecked(string kind) => kind == "masonry" || _checkers.ContainsKey(kind);
     /// <summary>The prefix of a checked wall's keys: „masonry”, or its kind's.</summary>
     static string Prefix(string kind) => kind;
+    /// <summary>Whether walls of this kind are checked (masonry, or a module's kind), as the checks list them.</summary>
+    internal bool WallIsChecked(string kind) => WallChecked(kind);
+    List<Optimisation.Row>? _optimisation;
+    /// <summary>The optimisation bands of every checked element (docs/plan-fem-optimization.md O1), worked out once for the run.</summary>
+    public List<Optimisation.Row> OptimisationRows(IModelView m) => _optimisation ??= Optimisation.Rows(this, m);
     readonly List<BestPracticeRuleSection.Measure> _bestPracticeMeasures = [];
     (StructuralMaterial Mat, Entity Entity)? MaterialOf(IModelView m, string? id)
     {
@@ -384,6 +393,7 @@ public sealed class DesignRun
             var shape = src.Section.Shape;
             List<Check> checks;
             Required? need = null;
+            ConcreteReading? reading = null;
             switch (kind)
             {
                 case "steel":
@@ -477,6 +487,7 @@ public sealed class DesignRun
                     }
                     List<ForceSet> quasi = Run.MemberQuasiPermanentForces(k);
                     (checks, need) = ConcreteMembers.Check(cm, sets, quasi, DesignSettings.Exposure(project), asked);
+                    reading = Optimisation.ReadBar(cm, checks, need);
                     if (ConcreteMembers.LeverArmRatio(cm, sets) is { } arm)
                         _bestPracticeMeasures.Add(new BestPracticeRuleSection.Measure("concrete.leverArm", src.SourceId, src.Name, arm.Ratio, arm.Set.Key, arm.Set.Name,
                             arm.AsMinGoverns ? AsMinGoverns : null));
@@ -520,6 +531,7 @@ public sealed class DesignRun
             Members.Add(new MemberDesign(k, e.Id, src.SourceId, src.Name, kind, mm.Mat.Grade, src.Kind, storey, checks, need, notes)
             {
                 Standard = kind switch { "steel" => steelStd.Label, "concrete" => concreteStd.Label, _ => "SR EN 1995-1-1" },
+                Concrete = reading,
                 Lengths = new LengthsInfo(DesignSettings.Num(own, "lcrY") ?? ky * spanY.Length, DesignSettings.Num(own, "lcrZ") ?? kz * spanZ.Length,
                     DesignSettings.Num(own, "lcrY") != null ? "given" : hy, DesignSettings.Num(own, "lcrZ") != null ? "given" : hz, bySet != null, informative && bySet != null,
                     informative ? (shown == null ? null : new SetLengths(Informed(shown.Y, lcrY, restraintY), Informed(shown.Z, lcrZ, restraintZ), shown.Text)) : shown,
@@ -1468,6 +1480,10 @@ public sealed class DesignRun
         return new SurfaceDesign(g, info.SourceId, info.Name, info.Kind, "concrete", storey, nodes, layers, checks, notes)
         {
             Designed = !noDepth,
+            // A slab's ρ is its largest layer over a metre's dx; a wall's, its vertical bars (both faces) over its thickness.
+            Concrete = noDepth ? null : slab
+                ? new ConcreteReading(max.Max() / dx, asMin, max.All(a => a <= asMin * (1 + 1e-6)), false, "slab")
+                : new ConcreteReading((max[1] + max[3]) / t, asMin, max[1] <= asMin * (1 + 1e-6) && max[3] <= asMin * (1 + 1e-6), false, "wall"),
             Frames = slab && !sloping ? FlatSlabFrames(c, info.SourceId, g, nodes, shells, dx, dy) : null,
         };
     }

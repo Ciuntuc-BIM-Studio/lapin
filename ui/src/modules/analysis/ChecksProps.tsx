@@ -13,6 +13,8 @@ import {
 } from './checks';
 import { BAR_CLASSES } from './results';
 import { VirtualFrames } from './VirtualFrames';
+import { ensureChecks, useChecks } from './useChecks';
+import { BandBadge, toggleLock, Why } from './OptimisationSection';
 
 const SURFACE_CLASSES = ['IfcSlab', 'IfcWall', 'IfcWallStandardCase'] as const;
 
@@ -50,6 +52,7 @@ export function ChecksProps({ node }: { node: NodeDto }) {
         ) : all.length === 0 ? (
           <p className="muted small" data-testid="element-checks-none">This element is not checked: a bar of steel, concrete or timber, a concrete slab or wall, or a masonry wall, carried by the analysis.</p>
         ) : all.map((m) => <Member key={m.id} m={m} />)}
+        {run?.ok && !stale && asked && all.length > 0 && <ElementBand id={node.id} />}
         <p className="muted small">Indicative: the Eurocodes&apos; recommended values and CR 6-2013; the checks are yours to verify.</p>
       </div>
       {isBar && <DesignFields node={node} />}
@@ -57,6 +60,29 @@ export function ChecksProps({ node }: { node: NodeDto }) {
       {(SURFACE_CLASSES as readonly string[]).includes(node.type) && !(data && data.walls.length > 0 && data.surfaces.length === 0) && <SurfaceFields node={node} />}
       {node.type === 'IfcSlab' && <RibFields node={node} />}
     </>
+  );
+}
+
+/** The element's optimisation band (docs/plan-fem-optimization.md §6): the band, why, and the lock against resizing. */
+function ElementBand({ id }: { id: string }) {
+  const optimisation = useChecks((s) => s.optimisation);
+  const run = useResults((s) => s.run);
+  useEffect(() => { void ensureChecks(); }, [run]);
+  const m = optimisation?.members.find((x) => x.sourceId === id);
+  if (!m) return null;
+  return (
+    <dl className="fields wrap-labels" data-testid="element-band" data-band={m.band}>
+      <dt title="The element's optimisation band: undersized over 1, tight, economic, oversized under the project's limit; concrete by its reinforcement ratio too">Optimisation band</dt>
+      <dd><BandBadge band={m.band} /></dd>
+      <dt>Why</dt>
+      <dd className="small"><Why m={m} /></dd>
+      <dt title="A locked element is classed but never proposed for resizing">Lock</dt>
+      <dd>
+        <label className="row small">
+          <input type="checkbox" data-testid="element-band-lock" checked={m.locked} onChange={() => void toggleLock(m.sourceId, m.locked)} />Locked against resizing
+        </label>
+      </dd>
+    </dl>
   );
 }
 

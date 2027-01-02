@@ -30,7 +30,7 @@ const governing = (r: ElementRow) => (r.governing ? r.governing.name : '–');
 export function ChecksSection() {
   const run = useResults((s) => s.run);
   const stale = useResults((s) => s.stale);
-  const { checks, loading, error, colour } = useChecks();
+  const { checks, loading, error, colour, colourBy } = useChecks();
   const nodes = useSession((s) => s.nodes);
   const [material, setMaterial] = useState('');
   const [storey, setStorey] = useState('');
@@ -55,7 +55,7 @@ export function ChecksSection() {
       <div className="row between">
         <span className="eyebrow">Checks</span>
         <label className="row small" title="Colour the bars, slabs and walls in the view by their utilisation, from green to red">
-          <input type="checkbox" data-testid="checks-colour" checked={colour} onChange={(e) => { setColour(e.target.checked); if (e.target.checked) useResults.setState({ show: true }); }} />Colour the model by utilisation
+          <input type="checkbox" data-testid="checks-colour" checked={colour && colourBy === 'utilisation'} onChange={(e) => { setColour(e.target.checked, 'utilisation'); if (e.target.checked) useResults.setState({ show: true }); }} />Colour the model by utilisation
         </label>
       </div>
       <p className="warn-text small" role="note" data-testid="checks-indicative">Indicative results: the Eurocodes&apos; recommended values and CR 6-2013, not the national annexes&apos;. The checks, the loads and the design values are yours to verify before you rely on them.</p>

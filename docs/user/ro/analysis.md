@@ -110,7 +110,7 @@ Notele analizei modale și seismice sunt strânse sub **Note (n)** al secțiunii
 
 ## Verificări de calcul
 
-După o rulare, secțiunea **Verificări** a dialogului **Rezultatele analizei** verifică barele, plăcile și pereții după norme, cu eforturile combinațiilor. Fiecare verificare este **orientativă**: valorile sunt cele recomandate de Eurocoduri (și **CR 6-2013** la zidărie), în afară de cazul în care proiectul numește un profil național (profilul spaniol `es` pentru verificările de beton, mai jos), iar calculul semnat rămâne al inginerului.
+După o rulare, secțiunea **Verificări** a dialogului **Rezultatele calculului** verifică barele, plăcile și pereții după norme, cu eforturile combinațiilor. Fiecare verificare este **orientativă**: valorile sunt cele recomandate de Eurocoduri (și **CR 6-2013** la zidărie), în afară de cazul în care proiectul numește un profil național (profilul spaniol `es` pentru verificările de beton, mai jos), iar calculul semnat rămâne al inginerului.
 
 ![Secțiunea Verificări](shots/analysis-checks.webp)
 
@@ -243,6 +243,28 @@ Un stâlp contravântuit ia ecuația 5.15, iar unul necontravântuit ecuația 5.
 ![Lungimile de flambaj ale unui stâlp în proprietăți](shots/analysis-lcr-props.webp)
 
 > Lungimile din αcr pot fi mult mai mari decât k·L (aici lungimea stâlpilor pe axa slabă crește de la 3,27 m la 4,09 m, iar pe axa tare la 7,71 m, utilizarea de la 0,23 la 0,27; la hala din oțel a acestui ghid lungimea riglelor în planul cadrului ajunge la circa 38 m și utilizarea lor se dublează). Pentru halele din oțel calea mai bună este ordinul doi (P-Δ) cu imperfecțiunile, care nu cere lungime de flambaj pentru deplasarea laterală.
+
+## Benzile de optimizare
+
+După verificări, secțiunea **Optimizare** a dialogului **Rezultatele calculului** pune fiecare bară, placă și perete verificat într-o bandă, ca elementele prea mici și cele mai mari decât e nevoie să se vadă dintr-odată:
+
+- **Subdimensionat** (roșu): o verificare nu trece, η peste 1,00. Secțiunea trebuie mărită.
+- **Strâns** (portocaliu): η între 0,95 și 1,00. Trece, fără rezervă.
+- **Economic** (verde): η de la 0,60 la 0,95, ținta.
+- **Supradimensionat** (albastru): η sub 0,60. Trece, dar o secțiune mai ușoară l-ar duce.
+- **Neverificat** (gri): verificarea care guvernează nu s-a putut face, deci nu e clasat.
+
+Betonul se citește și după **procentul de armare** ρ, pentru că gradul lui de utilizare (armătura necesară față de As,max) spune puțin despre secțiune: la grindă fața întinsă pe b·d, la stâlp barele pe Ac, la placă stratul cel mai mare pe d-ul unui metru. Armătura minimă guvernantă sau ρ sub banda economică a felului (grinzi 0,8–1,5 %, stâlpi 1,0–2,5 %, plăci 0,3–0,6 %) îl face **supradimensionat**; ρ peste bandă îl face **strâns** (puternic armat); x/d peste limită (armătură comprimată necesară), VEd peste VRd,max, ρ peste ρmax sau raportul L/d depășit îl fac **subdimensionat**. Unde altă verificare ține secțiunea (de pildă L/d la 0,85 cu armătură minimă), rămâne economic. Fiecare rând spune de ce: verificarea care guvernează, η și, la beton, ρ față de bandă.
+
+![Secțiunea Optimizare](shots/analysis-optimisation.webp)
+
+Rândurile sunt grupate pe benzi, subdimensionatele întâi, cu totalurile deasupra; **Material** și **Nivel** le filtrează, iar un clic pe rând alege elementul. **Colorează modelul după bandă** (sau **Benzi de optimizare** pe cardul de peste vederea 3D) colorează modelul pe benzi în 3D și în planuri.
+
+![Modelul colorat pe benzi de optimizare](shots/analysis-bands.webp)
+
+Banda elementului și motivul apar și în proprietățile lui, la **Verificări de calcul**. Lacătul din coloana **Blocat** a unui rând (sau **Blocat la redimensionare** în proprietăți) marchează un element, sau tipul lui, ca fixat de proiect: e clasat mai departe, dar propunerile etapelor următoare nu-l redimensionează niciodată. Benzile sunt ale proiectului: `analysis.setDesign {optimisation: {low, high}}` schimbă limitele (0,60 și 0,95 implicit), la fel pentru un material, un fel sau felul unui material (`steel: {low: 0.7}`, `column: {...}`, `concrete.beam: {...}`, cea mai precisă câștigă), `reinforcement: {beam: {min, max}}` procentele de armare, iar null readuce oricare la valoarea implicită; fiecare schimbare e un pas de undo.
+
+> Benzile sunt orientative, practica unui birou; redimensionarea o hotărăște inginerul. Propunerile de secțiune pentru fiecare element vin într-o etapă următoare.
 
 ## Ordinul doi și flambajul
 

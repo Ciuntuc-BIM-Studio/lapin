@@ -1,7 +1,9 @@
 /**
  * The design checks' utilisation drawn on the model (docs/plan-fem.md §12.7): each checked bar a thick line along its analytical
  * axis, each slab and wall a surface laid a hair off its faces, coloured from green (0) through orange (1) to red (over 1), grey
- * where nothing was checked. Screen only, derived from analysis.checks; it takes no ray. Beside it, the legend and the plan overlay.
+ * where nothing was checked; or by the optimisation bands (docs/plan-fem-optimization.md §6: red undersized, orange tight, green
+ * economic, blue oversized). Screen only, derived from analysis.checks and analysis.optimisation; it takes no ray. Beside it, the
+ * legend and the plan overlay.
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -11,17 +13,39 @@ import type { Overlay3DProps, PlanOverlayProps } from '../../platform/module';
 import { useResults } from './useResults';
 import { useChecks } from './useChecks';
 import { utilisationBySource, utilisationColour, formatUtilisation, UTILISATION_STEPS } from './checks';
+import { BAND_COLOUR, BAND_LABEL, BAND_TITLE, BANDS, bandBySource } from './optimisation';
 import { triangles } from './shells';
 
-/** The utilisation of each element, only when the checks are of the run shown and the colouring is on. */
-function useColours(): Map<string, number | null> | null {
+/** What the colours read for each element, only when the checks are of the run shown and the colouring is on. */
+interface Colours {
+  /** The colour an element takes (grey for one not in the map). */
+  colour: (sourceId: string) => string;
+  /** The value behind it, for the views' data attributes: the utilisation, or the band. */
+  value: (sourceId: string) => string;
+  by: 'utilisation' | 'bands';
+}
+
+const GREY = utilisationColour(null);
+
+function useColours(): Colours | null {
   const colour = useChecks((s) => s.colour);
+  const colourBy = useChecks((s) => s.colourBy);
   const checks = useChecks((s) => s.checks);
+  const optimisation = useChecks((s) => s.optimisation);
   const forRun = useChecks((s) => s.forRun);
   const run = useResults((s) => s.run);
   const stale = useResults((s) => s.stale);
-  const by = useMemo(() => (checks ? utilisationBySource(checks) : null), [checks]);
-  return colour && !stale && by && forRun === run ? by : null;
+  const colours = useMemo<Colours | null>(() => {
+    if (colourBy === 'bands') {
+      if (!optimisation) return null;
+      const bands = bandBySource(optimisation);
+      return { by: 'bands', colour: (id) => { const b = bands.get(id); return b ? BAND_COLOUR[b] : GREY; }, value: (id) => bands.get(id) ?? '' };
+    }
+    if (!checks) return null;
+    const u = utilisationBySource(checks);
+    return { by: 'utilisation', colour: (id) => utilisationColour(u.get(id) ?? null), value: (id) => { const x = u.get(id) ?? null; return x === null ? '' : x.toFixed(3); } };
+  }, [colourBy, checks, optimisation]);
+  return colour && !stale && colours && forRun === run ? colours : null;
 }
 
 export function Utilisation3D({ camera, canvas, scene, invalidate }: Overlay3DProps) {
@@ -63,7 +87,7 @@ export function Utilisation3D({ camera, canvas, scene, invalidate }: Overlay3DPr
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       g.setIndex(index);
-      const material = new THREE.MeshBasicMaterial({ color: new THREE.Color(utilisationColour(by.get(surf.sourceId) ?? null)), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false });
+      const material = new THREE.MeshBasicMaterial({ color: new THREE.Color(by.colour(surf.sourceId)), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false });
       materials.push(material);
       const mesh = new THREE.Mesh(g, material);
       mesh.raycast = () => undefined;
@@ -72,11 +96,11 @@ export function Utilisation3D({ camera, canvas, scene, invalidate }: Overlay3DPr
     }
     s.add(group);
     const host = canvas.current;
-    if (host) host.dataset.utilisation = String(group.children.length);
+    if (host) { host.dataset.utilisation = String(group.children.length); host.dataset.colourBy = by.by; }
     invalidate?.current?.();
     return () => {
       s.remove(group);
-      if (host) delete host.dataset.utilisation;
+      if (host) { delete host.dataset.utilisation; delete host.dataset.colourBy; }
       group.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
       for (const m of materials) m.dispose();
       invalidate?.current?.();
@@ -92,12 +116,12 @@ export function Utilisation3D({ camera, canvas, scene, invalidate }: Overlay3DPr
     return v.z > 1 || v.z < -1 ? null : { x: ((v.x + 1) / 2) * r.width, y: ((1 - v.y) / 2) * r.height };
   };
   return (
-    <svg className="grip-overlay analysis-overlay" data-testid="utilisation-overlay" data-bars={diagram.polylines.length}>
+    <svg className="grip-overlay analysis-overlay" data-testid="utilisation-overlay" data-bars={diagram.polylines.length} data-by={by.by}>
       {diagram.polylines.map((pl, k) => {
         const pts = pl.base.map(project);
         if (pts.some((p) => !p)) return null;
-        const u = by.get(pl.sourceId) ?? null;
-        return <path key={k} d={pts.map((p, i) => `${i ? 'L' : 'M'}${p!.x.toFixed(1)} ${p!.y.toFixed(1)}`).join('')} className="utilisation-bar" stroke={utilisationColour(u)} data-u={u === null ? '' : u.toFixed(3)} />;
+        const v = by.value(pl.sourceId);
+        return <path key={k} d={pts.map((p, i) => `${i ? 'L' : 'M'}${p!.x.toFixed(1)} ${p!.y.toFixed(1)}`).join('')} className="utilisation-bar" stroke={by.colour(pl.sourceId)} {...(by.by === 'bands' ? { 'data-band': v } : { 'data-u': v })} />;
       })}
     </svg>
   );
@@ -108,6 +132,17 @@ export function UtilisationLegend() {
   const by = useColours();
   const notices = useChecks((s) => s.checks?.notices);
   if (!by) return null;
+  if (by.by === 'bands') return (
+    <div className="contour-legend" data-testid="bands-legend">
+      <div className="small"><b>Optimisation bands</b></div>
+      <div className="contour-bands">
+        {BANDS.map((b) => (
+          <div key={b} className="row small contour-band" title={BAND_TITLE[b]}><span className="contour-swatch" style={{ background: BAND_COLOUR[b] }} /><span>{BAND_LABEL[b]}</span></div>
+        ))}
+      </div>
+      <p className="muted small">Indicative: the checks are yours to verify.</p>
+    </div>
+  );
   return (
     <div className="contour-legend" data-testid="utilisation-legend">
       <div className="small"><b>Utilisation</b></div>
@@ -139,14 +174,14 @@ export function UtilisationPlan({ toScreen, view }: PlanOverlayProps) {
   return (
     <g className="analysis-utilisation-plan" data-testid="utilisation-plan">
       {slabs.map((s) => {
-        const colour = utilisationColour(by.get(s.sourceId) ?? null);
+        const colour = by.colour(s.sourceId);
         const pts = Array.from({ length: s.positions.length / 3 }, (_, i) => { const p = toScreen({ x: s.positions[i * 3]!, y: s.positions[i * 3 + 1]! }); return `${p.x.toFixed(1)} ${p.y.toFixed(1)}`; });
         const d = triangles(s.faces).map(([a, b, c]) => `M${pts[a]}L${pts[b]}L${pts[c]}Z`).join('');
         return <path key={s.id} d={d} fill={colour} stroke={colour} strokeWidth={0.5} opacity={0.6} />;
       })}
       {bars.map((p, k) => {
         const d = p.base.map((q, i) => { const s = toScreen({ x: q[0]!, y: q[1]! }); return `${i ? 'L' : 'M'}${s.x.toFixed(1)} ${s.y.toFixed(1)}`; }).join('');
-        return <path key={k} d={d} fill="none" stroke={utilisationColour(by.get(p.sourceId) ?? null)} strokeWidth={5} strokeLinecap="round" />;
+        return <path key={k} d={d} fill="none" stroke={by.colour(p.sourceId)} strokeWidth={5} strokeLinecap="round" />;
       })}
     </g>
   );

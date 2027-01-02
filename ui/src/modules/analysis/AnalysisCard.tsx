@@ -22,6 +22,7 @@ export function AnalysisCard() {
   const view = useUi((s) => s.view);
   const { run, show, stale, pick, quantity, mult, reactions, diagram, running, seismic } = useResults();
   const colour = useChecks((s) => s.colour);
+  const colourBy = useChecks((s) => s.colourBy);
   const supportShow = useSupportsShown();
   useLang((s) => s.lang);
   if (!run || !show || view === 'sheet' || view === 'schedule') return null;
@@ -60,7 +61,10 @@ export function AnalysisCard() {
               <span data-no-i18n>×{formatValue(mult)}</span>
             </label>
             <label className="row small" title="Colour the bars, slabs and walls by their utilisation (the design checks), from green to red; indicative">
-              <input type="checkbox" data-testid="analysis-colour" checked={colour} onChange={(e) => setColour(e.target.checked)} />Utilisation
+              <input type="checkbox" data-testid="analysis-colour" checked={colour && colourBy === 'utilisation'} onChange={(e) => setColour(e.target.checked, 'utilisation')} />Utilisation
+            </label>
+            <label className="row small" title="Colour the bars, slabs and walls by their optimisation band: red undersized, orange tight, green economic, blue oversized; indicative">
+              <input type="checkbox" data-testid="analysis-colour-bands" checked={colour && colourBy === 'bands'} onChange={(e) => setColour(e.target.checked, 'bands')} />Optimisation bands
             </label>
             <UtilisationLegend />
             <label className="row small"><input type="checkbox" checked={reactions} onChange={(e) => setReactions(e.target.checked)} />Reactions</label>

@@ -3828,6 +3828,11 @@ path.part-flex-ghost { fill: none; stroke: var(--accent); stroke-width: 1.6; str
 .util-bar { display: inline-block; width: 64px; height: 8px; border-radius: 4px; background: var(--border, #ddd); overflow: hidden; }
 .util-bar > span { display: block; height: 100%; }
 .standards-table tr.clickable { cursor: pointer; }
+/* The optimisation bands (docs/plan-fem-optimization.md §6): a band's swatch and name, its heading row in the table. */
+.band-badge { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.band-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.standards-table tr.band-head td { font-weight: 600; background: var(--raised, rgba(128, 128, 128, 0.06)); }
+.optimisation-totals { flex-wrap: wrap; gap: 4px 12px; }
 .standards-table tr.clickable:hover { background: var(--hover, rgba(128, 128, 128, 0.12)); }
 .checks details > summary { cursor: pointer; }
 /* `.check-line` is also the checkbox rows' flex class. An opened check keeps its values under its name: beside it, a long note
