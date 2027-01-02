@@ -9,7 +9,6 @@
 import { useRenderLinks } from '../shell/renderLinks';
 import { confirmAction, phrase, promptText } from '../shell/prompts';
 import { forget3d } from '../viewport/viewState3d';
-import { resetTemporary } from '../viewport/temporary';
 import { brand } from '../platform/brand';
 import { dismissAbsentExtensions, tellAbsentExtensions } from '../platform/extensions/absent';
 import { activeStorey, engine, engineInBrowser, execute, query, restartEngine, useSession } from './session';
@@ -248,7 +247,7 @@ export function enter(): void {
   if (cde.opened || cde.cloned || cde.unpushed || cde.linked || cde.reference) useCde.setState({ opened: null, cloned: null, unpushed: null, linked: false, reference: null });
   forget3d();
   // Hide / Isolate for now (HH, HI) belong to the project they were made in: its ids are dead in the next one, yet the chip stayed and the next Hide hid the new project by them.
-  resetTemporary();
+  void import('../viewport/temporary').then((m) => m.resetTemporary());
   const plan = emptyPane('plan');
   useUi.setState({ screen: 'workspace', storeyId: null, tool: null, panes: [plan], pane: 0, ...plan });
   useUi.setState((s) => ({ viewTabs: [...s.viewTabs, { ...emptyPane('3d'), storeyId: null }] }));
