@@ -16,8 +16,8 @@ const metres = (v: number | undefined) => (v === undefined ? '' : v.toFixed(3));
 
 export function SurveyPointsDialog() {
   const version = useSession((s) => s.version);
-  // The terrain it was opened on, whatever is selected meanwhile.
-  const [id] = useState(() => useUi.getState().selected[0] ?? null);
+  // The terrain Properties showed when it was opened (the last one selected), whatever is selected meanwhile.
+  const [id] = useState(() => useUi.getState().selection);
   const [table, setTable] = useState<SurveyTable | null>(null);
   const [limit, setLimit] = useState('');
   const [scrolled, setScrolled] = useState(0);
