@@ -47,6 +47,15 @@ export const FR: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "Les bandes sont indicatives, une pratique de bureau : η au-dessus de 1 sous-dimensionné, au-dessus de la limite de « juste » juste, sous la limite de surdimensionnement surdimensionné. Le béton est aussi lu par son taux d'armature (As,min déterminant ou ρ sous la bande : surdimensionné ; x/d au-dessus de sa limite : sous-dimensionné). Le redimensionnement revient à l'ingénieur.",
   "Locked elements are classed but never proposed for resizing.": "Les éléments verrouillés sont classés mais jamais proposés au redimensionnement.",
   "Footings are not classed: their base follows the soil, not the checks alone.": "Les fondations ne sont pas classées : leur base suit le sol, pas seulement les vérifications.",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "dans la pièce",
+  "in the wall": "dans le mur",
+  "Change side": "Changer de côté",
+  "Detach: free where it stands": "Détacher : libre là où il est",
+  "Pick host: the wall it is on or the room it stands in": "Choisir l'hôte : le mur où il se trouve ou la pièce où il est posé",
+  "HOSTED": "HÉBERGÉ",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "Hébergé : une pièce suspendue sur le mur contre lequel elle est adossée, qui l'emporte ; toute autre dans la pièce où elle se trouve",
+  "Unhosted: was on {host}.": "Sans hôte : était sur {host}.",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Cote. La flèche à côté choisit le type: Alignée, Linéaire, Angle, Rayon, Diamètre, Longueur d’arc, Ordonnée, Pente, Niveau, Cote de coordonnées",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

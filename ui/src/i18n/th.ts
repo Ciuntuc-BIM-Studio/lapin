@@ -45,6 +45,15 @@ export const TH: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "แถบเป็นเพียงแนวทาง ตามแนวปฏิบัติของสำนักงาน: η เกิน 1 ต่ำกว่าที่ต้องการ, เกินขีดจำกัดเกือบเต็ม เป็นเกือบเต็ม, ต่ำกว่าขีดจำกัดเกินความจำเป็น เป็นเกินความจำเป็น คอนกรีตพิจารณาจากอัตราส่วนเหล็กเสริมด้วย (As,min ควบคุม หรือ ρ ต่ำกว่าแถบ: เกินความจำเป็น; x/d เกินขีดจำกัด: ต่ำกว่าที่ต้องการ) การปรับขนาดเป็นหน้าที่ของวิศวกร.",
   "Locked elements are classed but never proposed for resizing.": "ชิ้นส่วนที่ล็อกจะถูกจัดประเภท แต่จะไม่ถูกเสนอให้ปรับขนาด.",
   "Footings are not classed: their base follows the soil, not the checks alone.": "ฐานรากไม่ถูกจัดประเภท: ก้นฐานรากเป็นไปตามดิน ไม่ใช่เพียงการตรวจสอบ.",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "ในห้อง",
+  "in the wall": "ในผนัง",
+  "Change side": "เปลี่ยนด้าน",
+  "Detach: free where it stands": "แยกออก: อิสระ ณ ที่เดิม",
+  "Pick host: the wall it is on or the room it stands in": "เลือกโฮสต์: ผนังที่ติดอยู่ หรือห้องที่ตั้งอยู่",
+  "HOSTED": "มีโฮสต์",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "มีโฮสต์: ชิ้นที่แขวนผนังติดกับผนังด้านหลังและเคลื่อนไปพร้อมกัน ชิ้นอื่นอยู่ในห้องที่ตั้งอยู่",
+  "Unhosted: was on {host}.": "ไม่มีโฮสต์: เคยอยู่บน {host}.",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "ขนาด. ลูกศรข้างๆ ใช้เลือกชนิด: ตามแนว, เชิงเส้น, มุม, รัศมี, เส้นผ่านศูนย์กลาง, ความยาวส่วนโค้ง, พิกัดตั้ง, ความลาดเอียง, ระดับ, พิกัดจุด",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

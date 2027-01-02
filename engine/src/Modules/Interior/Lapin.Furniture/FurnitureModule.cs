@@ -43,6 +43,8 @@ public sealed class FurnitureModule : ILapinModule
         // A foreign element given as a mesh to be placed (an Archicad object, decision 975) becomes a piece of furniture of a model of its own.
         r.Service<IIfcRecognizer>(new ForeignFurniture());
         r.Service<IElementFrames>(new FurnitureFrames());
+        // The one host relation (docs/plan-hosting.md H4): wall-hung pieces At their wall, the others In their room.
+        r.Service<IHostedKind>(HostKind);
         // A sanitary fixture's connection points, written to IFC as its ports (forum topic #245).
         r.Service<IIfcNetwork>(new SanitaryNetwork());
         r.Service<IScheduleSource>(new FurnitureSchedule());
@@ -128,7 +130,9 @@ public sealed class FurnitureModule : ILapinModule
             return new JsonObject { ["id"] = type.Id, ["reused"] = reused };
         });
 
-        // A piece at a point: {storeyId, typeId? | kind?, x, y, rotation?, against? (true: backed onto the nearest wall's face), offset?, length?} → {id, against}.
+        // A piece at a point: {storeyId, typeId? | kind?, x, y, rotation?, against? (true: backed onto the nearest wall's face), offset?, length?,
+        // host? (auto | wall | room | none | an id), face?} → {id, against, host}. Hosted (docs/plan-hosting.md H4): by default a piece that
+        // hangs on a wall is At the wall it is backed onto, any other In the room it stands in; a kitchen run is not hosted.
         r.Command("place", "Furniture", (ctx, a) =>
         {
             var storey = Spatial.Require(ctx.Model, (string?)a["storeyId"] ?? Spatial.Storeys(ctx.Model).FirstOrDefault()?.Id, IfcClass.BuildingStorey);
@@ -144,7 +148,8 @@ public sealed class FurnitureModule : ILapinModule
             var backed = against ? Against(ctx.Model, storey.Id, p, w, d) : null;
             if (backed is { } bk) (p, rotation) = bk;
             var id = Add(ctx, storey, type, p, rotation, Json.Number(a["offset"]) ?? 0, length);
-            return new JsonObject { ["id"] = id, ["against"] = backed != null };
+            var host = HostNew(ctx, id, spec, (string?)a["host"] ?? "auto", (string?)a["face"], against);
+            return new JsonObject { ["id"] = id, ["against"] = backed != null, ["host"] = host };
         });
 
         // A kitchen along a wall: {storeyId, typeId?, x1, y1, x2, y2}: its length the line's, its back on the face of the wall the line runs by.
@@ -306,6 +311,30 @@ public sealed class FurnitureModule : ILapinModule
     // ---- The model ----
 
     public static Entity? TypeOf(IModelView m, Entity e) => Lapin.Platform.Types.Of(m, e, TypeClass);
+
+    static readonly FurnitureHostKind HostKind = new();
+
+    /// <summary>
+    /// A piece just placed put on its host, keeping its place (docs/plan-hosting.md H4): <c>auto</c> a wall-hung piece backed onto a
+    /// wall on that wall's face, else the room it stands in; <c>wall</c>, <c>room</c> or an id as asked; <c>none</c>, or a kitchen run,
+    /// nothing. The host's id, or null when it stands free.
+    /// </summary>
+    static string? HostNew(ICommandContext ctx, string id, Spec spec, string host, string? face, bool against)
+    {
+        if (host == "none" || FurnitureHostKind.Unhostable(spec) || ctx.Model.Get(id) is not { } e) return null;
+        var wallMounted = FurnitureHostKind.WallMounted(spec);
+        var kind = host == "auto" ? (wallMounted && against ? "auto" : "room") : host;
+        var attrs = Hosts.HostAt(ctx.Model, ctx.Services, HostKind, e, kind, face, wallFirst: wallMounted || kind == "wall");
+        if (attrs == null)
+        {
+            if (host is "auto" or "room") return null;
+            throw new CommandException($"Nothing to host „{e.Name}” there.");
+        }
+        var with = e.With(attrs: attrs);
+        ctx.Replace(with);
+        Hosts.Settle(ctx, HostKind, with);
+        return (string?)attrs[Hosts.HostKey];
+    }
 
     static Entity RequireType(IModelView m, string? id) => m.Get(id ?? "") is { Class: TypeClass } t ? t : throw new CommandException("There is no such furniture type.");
 

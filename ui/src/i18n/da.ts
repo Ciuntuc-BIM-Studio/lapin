@@ -47,6 +47,15 @@ export const DA: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "Båndene er vejledende, et kontors praksis: η over 1 underdimensioneret, over grænsen for stram stram, under grænsen for overdimensioneret overdimensioneret. Beton aflæses også efter sin armeringsgrad (As,min dimensionsgivende eller ρ under båndet: overdimensioneret; x/d over grænsen: underdimensioneret). Redimensioneringen er ingeniørens.",
   "Locked elements are classed but never proposed for resizing.": "Låste elementer klassificeres, men foreslås aldrig redimensioneret.",
   "Footings are not classed: their base follows the soil, not the checks alone.": "Fundamenter klassificeres ikke: deres bund følger jorden, ikke kun kontrollerne.",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "i rummet",
+  "in the wall": "i væggen",
+  "Change side": "Skift side",
+  "Detach: free where it stands": "Frigør: fri hvor den står",
+  "Pick host: the wall it is on or the room it stands in": "Vælg vært: væggen den sidder på eller rummet den står i",
+  "HOSTED": "MED VÆRT",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "Med vært: et vægophængt element på væggen bag det, flyttes med den; alle andre i rummet, de står i",
+  "Unhosted: was on {host}.": "Uden vært: var på {host}.",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Mål. Pilen ved siden af vælger slags: Justeret, Lineær, Vinkel, Radius, Diameter, Buelængde, Ordinat, Hældning, Niveau, Koordinatkote",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

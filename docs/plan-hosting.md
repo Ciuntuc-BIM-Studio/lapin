@@ -1,6 +1,6 @@
 # Hosting: host-aware snaps, EQ, a Host category and one host system for every element: plan
 
-Asked on the forum by Leo9idas: topic 413 (07.12.2026: host-aware snaps, Align & Distribute with EQ, a Host category in Properties with From / Distance / To per axis and formulas, generated dimensions that stay up to date) and topic 329, post 6 (07.12.2026: one Host property and relationship for every element, four hosting modes, Pick New Host / Detach, a deleted host leaves its elements free-standing). Decision 1662. This is a plan; nothing in `engine/` or `ui/` was changed for it. File references are to `main` at e86c0f5af. The live generated dimensions are planned with the other automatic-dimension work in `docs/plan-dimension-chains.md` (stage D4).
+Asked on the forum by Leo9idas: topic 413 (07.12.2026: host-aware snaps, Align & Distribute with EQ, a Host category in Properties with From / Distance / To per axis and formulas, generated dimensions that stay up to date) and topic 329, post 6 (07.12.2026: one Host property and relationship for every element, four hosting modes, Pick New Host / Detach, a deleted host leaves its elements free-standing). Decision 1662. File references in §1 are to `main` at e86c0f5af. **Built on 02.01.2027**, in the order §2 → H4 → H1 → H2 → H3 (Ionuț asked for the host system first, because the Parts editor's P5b places hosted parts: decisions 5380–5383); H5 is with the dimension chains. The live generated dimensions are planned with the other automatic-dimension work in `docs/plan-dimension-chains.md` (stage D4).
 
 ## 1. What exists (verified)
 
@@ -38,6 +38,8 @@ Every hostable element gets the same small set of keys, read by one platform ser
 - **Room hosting** is derived on every ask from the room's outline; a room deleted or redrawn leaves its elements free at their place; **Pick host** on a free element re-anchors it to the room it stands in, keeping its place.
 - No upgrade is needed: an element without the keys is Free, as today.
 
+**Built (decisions 5380–5383):** `Lapin.Platform/Hosts.cs` (`HostMode`, the keys, `IHostFrames`, `IHostedKind`, `HostedFollowers`, the commands `host.set`, `host.detach`, `host.flipSide`, `host.center`, `host.move` and the query `host.of`), architecture's `HostFrames.cs` (MEP's finding code moved there unchanged, MEP's keys now the platform's), the problem *Unhosted: was on W12* on the Why line with Pick host. A room-hosted element keeps its own place: its anchor and distances are derived on every ask (`host.of`), not stored. A module hosts its elements by registering an `IHostedKind` (furniture now; a Studio part instance at P5b).
+
 ## 3. Stages
 
 ### H1. Host-aware snaps and Center on host
@@ -61,6 +63,7 @@ Every hostable element gets the same small set of keys, read by one platform ser
 ### H4. Face and room hosting for furniture and equipment
 
 - The platform keys of §2 for the `furniture` module (wall cabinets, mirrors, wall-hung sanitary fixtures: At; tables, beds, equipment, ceiling lights not on a ceiling: Room), with placement by a click on a face or in a room, the followers and the IFC relations above.
+- **Built** (decisions 5382, 5383): `Lapin.Furniture/FurnitureHosting.cs`; Place furniture's **HOSTED** toggle; the Host row in Properties; kitchens stay unhosted; IFC as §5.1 recommended.
 
 ### H5. Live generated dimensions
 
@@ -77,8 +80,8 @@ In `docs/plan-dimension-chains.md`, stage D4 (a switch in Dimension rules, off b
 
 ## 5. Questions for Ionuț
 
-1. Room hosting in IFC: contained in the storey and referenced in the space (recommended, nothing changes for other tools reading the file), or contained in the space?
-2. Order: H1 + H2 first (they are interface work over what exists), then H3, then H4. Recommended.
+1. Room hosting in IFC: contained in the storey and referenced in the space (recommended, nothing changes for other tools reading the file), or contained in the space? **Answered (02.01.2027): the recommendation, built (decision 5383).**
+2. Order: H1 + H2 first (they are interface work over what exists), then H3, then H4. Recommended. **Answered (02.01.2027): the host system first (§2 and H4), then H1, H2, H3, because the Parts editor's P5b needs it (decision 5380).**
 
 ## 6. Tests
 

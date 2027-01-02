@@ -47,6 +47,15 @@ export const LO: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "ແຖບເປັນຄ່າອ້າງອີງ, ການປະຕິບັດຂອງຫ້ອງການ: η ເກີນ 1 ນ້ອຍເກີນ, ເກີນຂີດຈຳກັດເກືອບເຕັມ ເປັນເກືອບເຕັມ, ຕ່ຳກວ່າຂີດຈຳກັດໃຫຍ່ເກີນ ເປັນໃຫຍ່ເກີນ. ຄອນກຣີດຍັງອ່ານຕາມອັດຕາສ່ວນເຫຼັກເສີມ (As,min ຄວບຄຸມ ຫຼື ρ ຕ່ຳກວ່າແຖບ: ໃຫຍ່ເກີນ; x/d ເກີນຂີດຈຳກັດ: ນ້ອຍເກີນ). ການປ່ຽນຂະໜາດເປັນຂອງວິສະວະກອນ.",
   "Locked elements are classed but never proposed for resizing.": "ອົງປະກອບທີ່ລັອກຈະຖືກຈັດປະເພດ ແຕ່ບໍ່ເຄີຍຖືກສະເໜີໃຫ້ປ່ຽນຂະໜາດ.",
   "Footings are not classed: their base follows the soil, not the checks alone.": "ຖານຮາກບໍ່ຖືກຈັດປະເພດ: ຖານຂອງມັນຕາມດິນ, ບໍ່ແມ່ນການກວດສອບຢ່າງດຽວ.",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "ໃນຫ້ອງ",
+  "in the wall": "ໃນຝາ",
+  "Change side": "ປ່ຽນດ້ານ",
+  "Detach: free where it stands": "ແຍກອອກ: ອິດສະຫຼະຢູ່ບ່ອນເດີມ",
+  "Pick host: the wall it is on or the room it stands in": "ເລືອກໂຮສ: ຝາທີ່ມັນຕິດຢູ່ ຫຼື ຫ້ອງທີ່ມັນຕັ້ງຢູ່",
+  "HOSTED": "ມີໂຮສ",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "ມີໂຮສ: ເຄື່ອງແຂວນຝາຕິດກັບຝາດ້ານຫຼັງ ແລະ ເຄື່ອນຍ້າຍນຳມັນ; ອື່ນໆຢູ່ໃນຫ້ອງທີ່ມັນຕັ້ງ",
+  "Unhosted: was on {host}.": "ບໍ່ມີໂຮສ: ເຄີຍຢູ່ເທິງ {host}.",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "ເສັ້ນບອກຂະໜາດ. ລູກສອນຂ້າງໆເລືອກຊະນິດ: ຕາມແນວເສັ້ນ, ຕາມແກນກົງ, ມຸມ, ລັດສະໝີ, ເສັ້ນຜ່າສູນກາງ, ຄວາມຍາວເສັ້ນໂຄ້ງ, ຄ່າແກນຕັ້ງ (Ordinate), ຄວາມຄ້ອຍ, ລະດັບ, ຄ່າພິກັດຈຸດ",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

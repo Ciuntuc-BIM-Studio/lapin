@@ -167,6 +167,13 @@ public static class OpeningReferences
             others.Add((JsonNode)new JsonObject { ["id"] = p.Fill?.Id ?? p.Opening.Id, ["name"] = p.Fill?.Name ?? p.Opening.Name, ["along"] = p.Along, ["width"] = p.Width });
         }
         o["openings"] = others;
+        // What the one host relation keeps on its faces (docs/plan-hosting.md H1): devices, wall cabinets, mirrors, by their middle and width, each with its face.
+        var hosted = new JsonArray();
+        foreach (var k in q.Services.All<IHostedKind>())
+            foreach (var e in HostedReads.On(m, wall.Id, k.Classes))
+                if (k.Handles(m, e) && Hosts.OnWall(e))
+                    hosted.Add((JsonNode)new JsonObject { ["id"] = e.Id, ["name"] = e.Name, ["along"] = e.Num(Hosts.AlongKey), ["width"] = k.Size(m, e).X, ["face"] = e.Str(Hosts.FaceKey) });
+        o["hosted"] = hosted;
         return o;
     }
 

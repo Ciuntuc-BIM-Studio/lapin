@@ -60,6 +60,8 @@ function kindOptions(kind: string, placing = true) {
           </span>
           <button type="button" className={`cad-toggle${prefs.against ? ' on' : ''}`} data-testid="furniture-against" title="Backed onto the nearest wall's face, its front to the room"
             onClick={() => useFurniturePrefs.setState({ against: !prefs.against })}>AGAINST WALLS</button>
+          <button type="button" className={`cad-toggle${prefs.hosted ? ' on' : ''}`} data-testid="furniture-hosted" title="Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in"
+            onClick={() => useFurniturePrefs.setState({ hosted: !prefs.hosted })}>HOSTED</button>
         </>}
       </>
     );
@@ -178,8 +180,8 @@ const place: ToolDef = {
   options: PlaceOptions,
   properties: PlaceProperties,
   complete: async ({ points: [p] }, ctx) => {
-    const { rotation, against } = useFurniturePrefs.getState();
-    await ctx.execute('furniture.place', { storeyId: ctx.storeyId, ...typeArg(usePlaceKind.getState().kind), x: p.x, y: p.y, rotation, against });
+    const { rotation, against, hosted } = useFurniturePrefs.getState();
+    await ctx.execute('furniture.place', { storeyId: ctx.storeyId, ...typeArg(usePlaceKind.getState().kind), x: p.x, y: p.y, rotation, against, host: hosted ? 'auto' : 'none' });
   },
 };
 

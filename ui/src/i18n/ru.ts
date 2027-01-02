@@ -47,6 +47,15 @@ export const RU: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "Полосы ориентировочные, это практика бюро: η выше 1 — недостаточное, выше предела «на пределе» — на пределе, ниже предела избыточности — избыточное. Бетон оценивается и по коэффициенту армирования (определяет As,min или ρ ниже полосы: избыточное; x/d выше предела: недостаточное). Изменение размеров остаётся за инженером.",
   "Locked elements are classed but never proposed for resizing.": "Заблокированные элементы классифицируются, но никогда не предлагаются к изменению размеров.",
   "Footings are not classed: their base follows the soil, not the checks alone.": "Фундаменты не классифицируются: их подошва зависит от грунта, а не только от проверок.",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "в помещении",
+  "in the wall": "в стене",
+  "Change side": "Сменить сторону",
+  "Detach: free where it stands": "Отсоединить: свободно на месте",
+  "Pick host: the wall it is on or the room it stands in": "Выбрать основу: стена, на которой оно, или помещение, где оно стоит",
+  "HOSTED": "С ОСНОВОЙ",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "С основой: навесной предмет на стене, к которой он примыкает, перемещается вместе с ней; любой другой — в помещении, где стоит",
+  "Unhosted: was on {host}.": "Без основы: было на {host}.",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Размер. Стрелка рядом выбирает вид: Параллельный, Линейный, Угол, Радиус, Диаметр, Длина дуги, Ордината, Уклон, Уровень, Отметка координат",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

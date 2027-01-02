@@ -45,6 +45,15 @@ export const EL: Record<string, string> = {
   'The bands are indicative, an office\'s practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer\'s.': 'Οι ζώνες είναι ενδεικτικές, πρακτική ενός γραφείου: η πάνω από 1 υποδιαστασιολογημένο, πάνω από το όριο του οριακού οριακό, κάτω από το όριο υπερδιαστασιολόγησης υπερδιαστασιολογημένο. Το σκυρόδεμα διαβάζεται και ανά ποσοστό οπλισμού (As,min κρίσιμος ή ρ κάτω από τη ζώνη: υπερδιαστασιολογημένο· x/d πάνω από το όριο: υποδιαστασιολογημένο). Η αναδιαστασιολόγηση ανήκει στον μηχανικό.',
   'Locked elements are classed but never proposed for resizing.': 'Τα κλειδωμένα στοιχεία ταξινομούνται αλλά δεν προτείνονται ποτέ για αναδιαστασιολόγηση.',
   'Footings are not classed: their base follows the soil, not the checks alone.': 'Τα θεμέλια δεν ταξινομούνται: η βάση τους ακολουθεί το έδαφος, όχι μόνο τους ελέγχους.',
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "στον χώρο",
+  "in the wall": "μέσα στον τοίχο",
+  "Change side": "Αλλαγή πλευράς",
+  "Detach: free where it stands": "Αποσύνδεση: ελεύθερο εκεί που βρίσκεται",
+  "Pick host: the wall it is on or the room it stands in": "Επιλογή φορέα: ο τοίχος όπου βρίσκεται ή ο χώρος όπου στέκεται",
+  "HOSTED": "ΜΕ ΦΟΡΕΑ",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "Με φορέα: ένα επίτοιχο στοιχείο στον τοίχο πίσω του, μετακινείται μαζί του· κάθε άλλο στον χώρο όπου στέκεται",
+  "Unhosted: was on {host}.": "Χωρίς φορέα: ήταν στο {host}.",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Διάσταση. Το βέλος δίπλα επιλέγει το είδος: Στοιχισμένη, Γραμμική, Γωνία, Ακτίνα, Διάμετρος, Μήκος τόξου, Τεταγμένη, Κλίση, Στάθμη, Σημείο συντεταγμένων",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

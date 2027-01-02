@@ -47,6 +47,15 @@ export const UK: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "Смуги орієнтовні, це практика бюро: η вище 1 — недостатній, вище межі «на межі» — на межі, нижче межі надмірності — надмірний. Бетон оцінюється і за коефіцієнтом армування (визначає As,min або ρ нижче смуги: надмірний; x/d вище межі: недостатній). Зміна розмірів залишається за інженером.",
   "Locked elements are classed but never proposed for resizing.": "Заблоковані елементи класифікуються, але ніколи не пропонуються до зміни розмірів.",
   "Footings are not classed: their base follows the soil, not the checks alone.": "Фундаменти не класифікуються: їхня підошва залежить від ґрунту, а не лише від перевірок.",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "у приміщенні",
+  "in the wall": "у стіні",
+  "Change side": "Змінити бік",
+  "Detach: free where it stands": "Від'єднати: вільно на місці",
+  "Pick host: the wall it is on or the room it stands in": "Вибрати основу: стіна, на якій воно, або приміщення, де воно стоїть",
+  "HOSTED": "З ОСНОВОЮ",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "З основою: навісний предмет на стіні, до якої він прилягає, переміщується разом з нею; будь-який інший — у приміщенні, де стоїть",
+  "Unhosted: was on {host}.": "Без основи: було на {host}.",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Розмір. Стрілка поруч обирає вид: Паралельний, Лінійний, Кут, Радіус, Діаметр, Довжина дуги, Ордината, Ухил, Рівень, Позначка координат",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

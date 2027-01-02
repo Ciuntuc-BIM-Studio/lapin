@@ -20065,6 +20065,39 @@ export const scenes = [
     },
   },
   {
+    // Hosted furniture (docs/plan-hosting.md H4, decision 1662): a wall-hung WC and a mirror placed by their wall are on its face,
+    // a table in the room it stands in; the wall moved carries the WC and the mirror, the table stays; the WC's Host in Properties.
+    id: 'furniture-hosted',
+    touches: ['furniture', 'architecture'],
+    async run(t) {
+      await t.fresh();
+      const s = await t.storey();
+      const room = [[0, 0], [3.2, 0], [3.2, 2.6], [0, 2.6]];
+      const walls = [];
+      for (let i = 0; i < 4; i++) walls.push((await t.cmd('architecture.addWall', { storeyId: s, x1: room[i][0], y1: room[i][1], x2: room[(i + 1) % 4][0], y2: room[(i + 1) % 4][1] })).id);
+      await t.cmd('architecture.addRoom', { storeyId: s, x: 1.6, y: 1.3 });
+      const wc = await t.cmd('furniture.place', { storeyId: s, kind: 'toilet', x: 0.8, y: 0.5 });
+      const mirror = (await t.cmd('furniture.createType', { kind: 'bathAccessory', spec: { item: 'mirror' } })).id;
+      await t.cmd('furniture.place', { storeyId: s, typeId: mirror, x: 1.8, y: 0.3 });
+      const table = await t.cmd('furniture.place', { storeyId: s, kind: 'table', x: 1.9, y: 1.6, against: false });
+      t.expect(wc.host === walls[0], 'the wall-hung WC is on the wall it backs onto');
+      t.expect(typeof table.host === 'string' && table.host !== walls[0], 'the table is in the room it stands in');
+      // The wall across the room's end moved 0.4 m out: the WC and the mirror stay on the wall they are on, the table where it is.
+      await t.cmd('element.transform', { ids: [walls[0]], op: 'move', by: [0, -0.4] });
+      const at = async (id) => (await t.nodes()).find((n) => n.id === id)?.props.at;
+      t.expect(((await at(wc.id))?.[1] ?? 9) < 0.2, 'the WC moved with its wall');
+      t.expect(Math.abs(((await at(table.id))?.[1] ?? 0) - 1.6) < 1e-6, 'the table stayed in its room where it was');
+      await t.ui({ selection: null, selected: [], keyPlan: false });
+      await t.fit();
+      await t.wait(1200);
+      await t.shot('furniture-hosted', { of: '[data-testid=plan]', pad: 0 });
+      await select(t, wc.id);
+      await t.wait(800);
+      t.expect(await t.page.locator('[data-host-row][data-host-mode=at]').count() === 1, 'the WC shows its host in Properties');
+      await t.shot('furniture-host-properties', { of: '[data-testid=furniture-section]', pad: 8 });
+    },
+  },
+  {
     // Balconies (a tester's report, #96): on the first floor of the house, a Juliet balcony clicked by its door with the
     // Balcony tool, a balcony stacked on posts (and stacked again on the second floor), a corner balcony, a loggia cut into
     // the north wall, a curved one with a parapet, one hung from tie rods and one with rounded corners; the plan (the

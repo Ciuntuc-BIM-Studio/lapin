@@ -65,8 +65,9 @@ export function sizeOf(t: NodeDto | undefined, kinds: FurnitureKind[]): string {
 }
 
 /** What the tools put down: a type per kind (none: the project's first of the kind), the turn, backed onto walls or not. */
-interface Prefs { types: Record<string, string>; rotation: number; against: boolean }
-export const useFurniturePrefs = create<Prefs>(() => ({ types: {}, rotation: 0, against: true }));
+interface Prefs { types: Record<string, string>; rotation: number; against: boolean; hosted: boolean }
+/** `hosted` (docs/plan-hosting.md H4): a piece put on its host as it is placed (a wall-hung one on its wall, any other in its room). */
+export const useFurniturePrefs = create<Prefs>(() => ({ types: {}, rotation: 0, against: true, hosted: true }));
 export const chosenType = (kind: string) => useFurniturePrefs.getState().types[kind];
 export const chooseType = (kind: string, id: string) => useFurniturePrefs.setState((s) => ({ types: { ...s.types, [kind]: id } }));
 

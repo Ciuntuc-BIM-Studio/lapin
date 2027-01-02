@@ -47,6 +47,15 @@ export const IT: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "Le fasce sono indicative, la pratica di uno studio: η sopra 1 sottodimensionato, sopra il limite di «al limite» al limite, sotto il limite di sovradimensionamento sovradimensionato. Il calcestruzzo è letto anche per la sua percentuale di armatura (As,min determinante o ρ sotto la fascia: sovradimensionato; x/d oltre il limite: sottodimensionato). Il ridimensionamento spetta all'ingegnere.",
   "Locked elements are classed but never proposed for resizing.": "Gli elementi bloccati sono classificati ma mai proposti per il ridimensionamento.",
   "Footings are not classed: their base follows the soil, not the checks alone.": "Le fondazioni non sono classificate: la loro base segue il terreno, non solo le verifiche.",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "nel locale",
+  "in the wall": "nel muro",
+  "Change side": "Cambia lato",
+  "Detach: free where it stands": "Stacca: libero dove si trova",
+  "Pick host: the wall it is on or the room it stands in": "Scegli l'ospite: il muro su cui si trova o il locale in cui sta",
+  "HOSTED": "OSPITATO",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "Ospitato: un pezzo sospeso sul muro a cui è addossato, che lo porta con sé; ogni altro nel locale in cui si trova",
+  "Unhosted: was on {host}.": "Senza ospite: era su {host}.",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Quota. La freccia accanto sceglie il tipo: Allineata, Lineare, Angolo, Raggio, Diametro, Lunghezza d’arco, Ordinata, Pendenza, Livello, Quota di coordinate",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

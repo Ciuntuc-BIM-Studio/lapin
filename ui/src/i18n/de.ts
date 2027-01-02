@@ -47,6 +47,15 @@ export const DE: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "Die Bänder sind Richtwerte, die Praxis eines Büros: η über 1 unterdimensioniert, über der Grenze für knapp knapp, unter der Grenze für überdimensioniert überdimensioniert. Beton wird auch nach seinem Bewehrungsgrad beurteilt (As,min maßgebend oder ρ unter dem Band: überdimensioniert; x/d über dem Grenzwert: unterdimensioniert). Die Neudimensionierung liegt beim Ingenieur.",
   "Locked elements are classed but never proposed for resizing.": "Gesperrte Elemente werden eingeordnet, aber nie zur Neudimensionierung vorgeschlagen.",
   "Footings are not classed: their base follows the soil, not the checks alone.": "Fundamente werden nicht eingeordnet: ihre Sohle folgt dem Baugrund, nicht allein den Nachweisen.",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "im Raum",
+  "in the wall": "in der Wand",
+  "Change side": "Seite wechseln",
+  "Detach: free where it stands": "Lösen: frei, wo es steht",
+  "Pick host: the wall it is on or the room it stands in": "Träger wählen: die Wand, an der es ist, oder der Raum, in dem es steht",
+  "HOSTED": "MIT TRÄGER",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "Mit Träger: ein wandhängendes Stück an der Wand dahinter, mit ihr mitgeführt; jedes andere im Raum, in dem es steht",
+  "Unhosted: was on {host}.": "Ohne Träger: war an {host}.",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Bemaßung. Der Pfeil daneben wählt die Art: Ausgerichtet, Linear, Winkel, Radius, Durchmesser, Bogenlänge, Ordinate, Neigung, Ebene, Koordinatenkote",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

@@ -61,6 +61,15 @@ export const HE: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "הפסים להמחשה בלבד, נוהג של משרד: η מעל 1 תת-מתוכנן, מעל גבול הגבולי גבולי, מתחת לגבול ההגזמה מוגזם. בטון נקרא גם לפי אחוז הזיון שלו (As,min קובע או ρ מתחת לפס: מוגזם; x/d מעל הגבול: תת-מתוכנן). שינוי המידות הוא של המהנדס.",
   "Locked elements are classed but never proposed for resizing.": "אלמנטים נעולים מסווגים אך לעולם לא מוצעים לשינוי מידות.",
   "Footings are not classed: their base follows the soil, not the checks alone.": "יסודות אינם מסווגים: תחתיתם נגזרת מהקרקע, לא רק מהבדיקות.",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "בחדר",
+  "in the wall": "בתוך הקיר",
+  "Change side": "החלף צד",
+  "Detach: free where it stands": "נתק: חופשי במקומו",
+  "Pick host: the wall it is on or the room it stands in": "בחר מארח: הקיר שעליו הוא נמצא או החדר שבו הוא עומד",
+  "HOSTED": "מתארח",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "מתארח: פריט תלוי על הקיר שמאחוריו, נע איתו; כל אחר בחדר שבו הוא עומד",
+  "Unhosted: was on {host}.": "ללא מארח: היה על {host}.",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "מידה. החץ לידו בוחר את הסוג: מיושר, קווי, זווית, רדיוס, קוטר, אורך קשת, אורדינטה, שיפוע, מפלס, קואורדינטת נקודה",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

@@ -47,6 +47,15 @@ export const PL: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "Pasma są orientacyjne, to praktyka biura: η powyżej 1 niedowymiarowany, powyżej granicy „na granicy” na granicy, poniżej granicy przewymiarowania przewymiarowany. Beton jest oceniany także według stopnia zbrojenia (decyduje As,min lub ρ poniżej pasma: przewymiarowany; x/d powyżej granicy: niedowymiarowany). Zmiana wymiarów należy do inżyniera.",
   "Locked elements are classed but never proposed for resizing.": "Zablokowane elementy są klasyfikowane, ale nigdy nie są proponowane do zmiany wymiarów.",
   "Footings are not classed: their base follows the soil, not the checks alone.": "Fundamentów nie klasyfikuje się: ich podstawa zależy od gruntu, nie tylko od sprawdzeń.",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "w pomieszczeniu",
+  "in the wall": "w ścianie",
+  "Change side": "Zmień stronę",
+  "Detach: free where it stands": "Odłącz: wolny tam, gdzie stoi",
+  "Pick host: the wall it is on or the room it stands in": "Wybierz host: ściana, na której jest, lub pomieszczenie, w którym stoi",
+  "HOSTED": "Z HOSTEM",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "Z hostem: element wiszący na ścianie, do której przylega, przenoszony z nią; każdy inny w pomieszczeniu, w którym stoi",
+  "Unhosted: was on {host}.": "Bez hosta: był na {host}.",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Wymiar. Strzałka obok wybiera rodzaj: Wyrównany, Liniowy, Kąt, Promień, Średnica, Długość łuku, Współrzędna, Nachylenie, Poziom, Rzędna współrzędnych",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

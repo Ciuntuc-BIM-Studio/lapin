@@ -219,6 +219,8 @@ public sealed class ArchitectureModule : ILapinModule, IViewAnnotations
         r.Service<IElementPlacement>(new Roofs.RoofPlacement());
         r.Service<IElementPlacement>(new WallPlacement());
         r.Service<IHostedPlacement>(new HostedOpenings());
+        // The one host relation's hosts (docs/plan-hosting.md §2): walls, slabs, ceilings and rooms.
+        r.Service<IHostFrames>(new ArchitectureHostFrames());
         r.Service<IHostedPlacement>(new Roofs.DownpipeHosting());
         r.Service<IDeletion>(new Roofs.RoofDeletion());
         // A storey deleted that walls' tops go to: they stand unconnected at the height they had (WallTop).

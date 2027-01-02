@@ -60,6 +60,10 @@ public static class ElementWhy
         if (Pins.Is(e))
             yield return Reason("pinned", "Pinned: it is not moved, turned or deleted until it is unpinned.",
                 action: Run("Unpin", "element.pin", new() { ["ids"] = Ids(e.Id), ["pinned"] = false }));
+        // Let go by its host (docs/plan-hosting.md §2): the host deleted, split away or the room redrawn without it.
+        if (e.Str(Hosts.UnhostedFromKey) is { } wasOn)
+            yield return Reason("unhosted", "Unhosted: was on {host}.", new() { ["host"] = wasOn },
+                Run("Pick host", "host.set", new() { ["ids"] = Ids(e.Id), ["host"] = "auto" }));
         if (Links.Of(m, e) is { } link)
             yield return Reason("linked", "From the link “{link}”: read-only in this project.", new() { ["link"] = link.Name }, Dialog("Manage links", "links"));
         else if (Pins.IsReference(e))

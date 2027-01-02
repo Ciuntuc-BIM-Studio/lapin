@@ -56,6 +56,15 @@ export const JA: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "バンドは事務所の慣行に基づく目安です：η が 1 を超えると不足、ぎりぎりの限界を超えるとぎりぎり、過大の限界を下回ると過大。コンクリートは鉄筋比でも判定します（As,min が支配、または ρ がバンドを下回る：過大、x/d が限界を超過：不足）。寸法の見直しは技術者が行います。",
   "Locked elements are classed but never proposed for resizing.": "ロックされた要素は分類されますが、寸法変更の提案対象にはなりません。",
   "Footings are not classed: their base follows the soil, not the checks alone.": "基礎は分類されません：その底面は検討だけでなく地盤に従うためです。",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "部屋内",
+  "in the wall": "壁内",
+  "Change side": "面を切り替え",
+  "Detach: free where it stands": "切り離す: その場で自由に",
+  "Pick host: the wall it is on or the room it stands in": "ホストを選択: 取り付けた壁、または置かれた部屋",
+  "HOSTED": "ホスト付き",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "ホスト付き: 壁掛けの家具は背面の壁に付き、壁と一緒に動く。その他は置かれた部屋に属する",
+  "Unhosted: was on {host}.": "ホストなし: {host} にありました。",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "寸法. 隣の矢印で種類を選びます: 平行, 直線, 角度, 半径, 直径, 弧長, 縦距, 勾配, レベル, スポット座標",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

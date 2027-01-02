@@ -47,6 +47,15 @@ export const ES: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "Las bandas son orientativas, la práctica de una oficina: η por encima de 1 infradimensionado, por encima del límite de justo justo, por debajo del límite de sobredimensionado sobredimensionado. El hormigón se lee también por su cuantía de armadura (As,min determinante o ρ por debajo de la banda: sobredimensionado; x/d por encima de su límite: infradimensionado). El redimensionado es del ingeniero.",
   "Locked elements are classed but never proposed for resizing.": "Los elementos bloqueados se clasifican pero nunca se proponen para redimensionar.",
   "Footings are not classed: their base follows the soil, not the checks alone.": "Las zapatas no se clasifican: su base sigue al terreno, no solo a las comprobaciones.",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "en la habitación",
+  "in the wall": "en el muro",
+  "Change side": "Cambiar de lado",
+  "Detach: free where it stands": "Separar: libre donde está",
+  "Pick host: the wall it is on or the room it stands in": "Elegir anfitrión: el muro en el que está o la habitación donde se encuentra",
+  "HOSTED": "CON ANFITRIÓN",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "Con anfitrión: una pieza suspendida en el muro al que se apoya, que la lleva consigo; cualquier otra en la habitación donde está",
+  "Unhosted: was on {host}.": "Sin anfitrión: estaba en {host}.",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Cota. La flecha de al lado elige el tipo: Alineada, Lineal, Ángulo, Radio, Diámetro, Longitud de arco, Ordenada, Pendiente, Nivel, Cota de coordenadas",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

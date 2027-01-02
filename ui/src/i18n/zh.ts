@@ -47,6 +47,15 @@ export const ZH: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "分档仅供参考，是设计院的惯例：η 超过 1 为不足，超过临界限值为临界，低于过大限值为过大。混凝土还按其配筋率判断（As,min 起控制作用或 ρ 低于分档：过大；x/d 超过限值：不足）。调整尺寸由工程师决定。",
   "Locked elements are classed but never proposed for resizing.": "已锁定的构件会被分类，但不会被建议调整尺寸。",
   "Footings are not classed: their base follows the soil, not the checks alone.": "基础不分类：其底面取决于地基，而不仅仅取决于验算。",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "在房间内",
+  "in the wall": "在墙内",
+  "Change side": "换面",
+  "Detach: free where it stands": "分离：原地变为自由",
+  "Pick host: the wall it is on or the room it stands in": "选择宿主：所在的墙或所在的房间",
+  "HOSTED": "附着宿主",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "附着宿主：壁挂件附在背靠的墙上并随墙移动；其余附属于所在房间",
+  "Unhosted: was on {host}.": "无宿主：原在 {host} 上。",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "尺寸标注. 旁边的箭头用于选择类型: 对齐, 线性, 角度, 半径, 直径, 弧长, 纵坐标, 坡度, 标高, 坐标标注",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

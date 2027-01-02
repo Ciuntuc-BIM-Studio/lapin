@@ -33,6 +33,25 @@ Elevations and sections draw the bodies, with their materials' hatches. In 3D th
 
 ![The furnished house in 3D](shots/furniture-3d.webp)
 
+## Hosted furniture
+
+A piece of furniture has a **host**, as a door has its wall, so it stays where it belongs when the building changes:
+
+- what **hangs on a wall** — a wall-hung WC, bidet or wash basin, a wall-hung vanity, floating casework, a towel rail, a grab bar, a mirror, a model mounted above the floor — is **on the wall's face** it backs onto. Move, turn or thicken the wall and the piece goes with it; lengthen or shorten the wall and the piece stays where it is; split the wall and it stays on its part. Dragged on its own, it slides along its wall, or goes onto another wall's face if you let it go nearer that one;
+- what **stands on the floor** — tables, beds, sofas, wardrobes, equipment — is **in the room** it stands in. Move it into another room and it is in that one. Its height is measured from the room's finished floor.
+
+**HOSTED** in the command line's bar (on by default) places pieces this way; switch it off to place a piece free. A kitchen run is not hosted: it is drawn along its wall and fitted to it by its own commands.
+
+Select a piece to see its **Host** in Properties: the wall or room (click it to select it), how it sits (on the wall's face, in the room), and the buttons **Change side** (to the wall's other face), **Detach** (free where it stands) and **Pick host** (the wall it is on, or the room it stands in, keeping its place).
+
+If a host is deleted, or a room is redrawn so that it no longer holds the piece, the piece stays exactly where it was, free, and its Why line in Properties says **Unhosted: was on W12** with **Pick host** beside it. **Undo** brings the host back with the piece on it.
+
+In IFC a piece on a wall is written with an `IfcRelConnectsElements` named "Mounted on"; a piece in a room stays in its storey and is referenced in the room's `IfcSpace` (`IfcRelReferencedInSpatialStructure`). Both are read back when the file is opened in Lapin.
+
+![A wall-hung WC and a mirror on their wall, moved with it; the table stays in its room](shots/furniture-hosted.webp)
+
+![The WC's Host in Properties](shots/furniture-host-properties.webp)
+
 ## Chairs round a table, and the kitchen
 
 **Chairs round a table:** click a table or a desk. Chairs go along its long sides, about one every 600 mm, and one at each end when the end is wide enough; a round table gets them in a circle. Each chair faces the table. A desk gets chairs on its front side only. The chairs are of the type chosen for the **Chair** tool.
@@ -268,7 +287,8 @@ Select a piece to see:
 
 - **Type**, its kind and size;
 - **Rotation**;
-- **Above the floor**, for a piece raised on a podium;
+- **Above the floor**, for a piece raised on a podium (for a hosted piece, its height over the finished floor);
+- **Host**, the wall or room it belongs to (see [Hosted furniture](#hosted-furniture));
 - **Length**, for a kitchen.
 
 **Flip** gives a piece its other hand where it stands: the chaise longue on the other side, the fridge at the other end, the corner sofa's corner on the other side. Its front stays where it was. **Modify → Mirror** does the same.

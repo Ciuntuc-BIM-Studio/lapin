@@ -55,6 +55,15 @@ export const LT: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "Juostos orientacinės, biuro praktika: η virš 1 nepakankamas, virš ribinės ribos ribinis, žemiau pertekliškumo ribos pertekliškas. Betonas vertinamas ir pagal armavimo koeficientą (lemia As,min arba ρ žemiau juostos: pertekliškas; x/d virš ribos: nepakankamas). Matmenų keitimas yra inžinieriaus darbas.",
   "Locked elements are classed but never proposed for resizing.": "Užrakinti elementai klasifikuojami, bet niekada nesiūlomi keisti matmenų.",
   "Footings are not classed: their base follows the soil, not the checks alone.": "Pamatai neklasifikuojami: jų padas priklauso nuo grunto, ne vien nuo patikrinimų.",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "patalpoje",
+  "in the wall": "sienoje",
+  "Change side": "Keisti pusę",
+  "Detach: free where it stands": "Atjungti: laisvas ten, kur stovi",
+  "Pick host: the wall it is on or the room it stands in": "Pasirinkti pagrindą: siena, ant kurios yra, arba patalpa, kurioje stovi",
+  "HOSTED": "SU PAGRINDU",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "Su pagrindu: pakabinamas elementas ant sienos, prie kurios priglaustas, ir juda su ja; kiti – patalpoje, kurioje stovi",
+  "Unhosted: was on {host}.": "Be pagrindo: buvo ant {host}.",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Matmenys. Rodyklė šalia pasirenka rūšį: Lygiagretusis, Linijinis, Kampas, Spindulys, Skersmuo, Lanko ilgis, Ordinatė, Nuolydis, Lygis, Koordinačių žymė",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

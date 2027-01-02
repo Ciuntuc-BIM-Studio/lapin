@@ -45,6 +45,15 @@ export const RO: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "Benzile sunt orientative, practica unui birou: η peste 1 subdimensionat, peste limita de strâns strâns, sub limita de supradimensionare supradimensionat. Betonul este citit și după procentul de armare (As,min determinant sau ρ sub bandă: supradimensionat; x/d peste limită: subdimensionat). Redimensionarea este a inginerului.",
   "Locked elements are classed but never proposed for resizing.": "Elementele blocate sunt încadrate, dar niciodată propuse pentru redimensionare.",
   "Footings are not classed: their base follows the soil, not the checks alone.": "Fundațiile nu sunt încadrate: talpa lor urmează terenul, nu doar verificările.",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "în încăpere",
+  "in the wall": "în perete",
+  "Change side": "Schimbă fața",
+  "Detach: free where it stands": "Desprinde: liber acolo unde stă",
+  "Pick host: the wall it is on or the room it stands in": "Alege gazda: peretele pe care stă sau încăperea în care stă",
+  "HOSTED": "CU GAZDĂ",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "Cu gazdă: o piesă suspendată pe peretele de care se sprijină, mutată odată cu el; oricare alta în încăperea în care stă",
+  "Unhosted: was on {host}.": "Fără gazdă: era pe {host}.",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Cote. Săgeata de alături alege felul: Aliniată, Liniară, Unghi, Rază, Diametru, Lungime de arc, Ordonată, Pantă, Nivel, Cotă de coordonate",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

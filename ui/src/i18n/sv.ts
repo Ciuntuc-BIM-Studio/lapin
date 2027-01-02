@@ -45,6 +45,15 @@ export const SV: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "Banden är vägledande, ett kontors praxis: η över 1 underdimensionerat, över gränsen för snävt snävt, under gränsen för överdimensionerat överdimensionerat. Betong bedöms även efter sin armeringsgrad (As,min styr eller ρ under bandet: överdimensionerat; x/d över gränsen: underdimensionerat). Omdimensioneringen är ingenjörens.",
   "Locked elements are classed but never proposed for resizing.": "Låsta element klassas men föreslås aldrig för omdimensionering.",
   "Footings are not classed: their base follows the soil, not the checks alone.": "Fundament klassas inte: deras botten följer marken, inte bara kontrollerna.",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "i rummet",
+  "in the wall": "i väggen",
+  "Change side": "Byt sida",
+  "Detach: free where it stands": "Lossa: fri där den står",
+  "Pick host: the wall it is on or the room it stands in": "Välj värd: väggen den sitter på eller rummet den står i",
+  "HOSTED": "MED VÄRD",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "Med värd: ett vägghängt föremål på väggen bakom, följer med den; alla andra i rummet de står i",
+  "Unhosted: was on {host}.": "Utan värd: satt på {host}.",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Mått. Pilen bredvid väljer sort: Justerad, Linjär, Vinkel, Radie, Diameter, Båglängd, Ordinata, Lutning, Nivå, Höjdpunkt med koordinater",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

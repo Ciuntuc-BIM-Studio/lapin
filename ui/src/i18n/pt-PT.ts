@@ -47,6 +47,15 @@ export const PT_PT: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "As faixas são indicativas, a prática de um gabinete: η acima de 1 subdimensionado, acima do limite de justo justo, abaixo do limite de sobredimensionado sobredimensionado. O betão é lido também pela sua taxa de armadura (As,min condicionante ou ρ abaixo da faixa: sobredimensionado; x/d acima do limite: subdimensionado). O redimensionamento é do engenheiro.",
   "Locked elements are classed but never proposed for resizing.": "Os elementos bloqueados são classificados, mas nunca propostos para redimensionamento.",
   "Footings are not classed: their base follows the soil, not the checks alone.": "As sapatas não são classificadas: a sua base segue o terreno, não apenas as verificações.",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "na divisão",
+  "in the wall": "na parede",
+  "Change side": "Trocar de lado",
+  "Detach: free where it stands": "Desanexar: livre onde está",
+  "Pick host: the wall it is on or the room it stands in": "Escolher hospedeiro: a parede em que está ou a divisão em que fica",
+  "HOSTED": "HOSPEDADO",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "Hospedado: uma peça suspensa na parede em que se apoia, levada com ela; qualquer outra na divisão em que fica",
+  "Unhosted: was on {host}.": "Sem hospedeiro: estava em {host}.",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Cota. A seta ao lado escolhe o tipo: Alinhada, Linear, Ângulo, Raio, Diâmetro, Comprimento do arco, Ordenada, Inclinação, Nível, Cota de coordenadas",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).

@@ -3735,6 +3735,7 @@ public static partial class IfcExport
                     f.Add("IFCRELCONNECTSPATHELEMENTS", Gid(rel.Id), Null, S((string?)rel.Attrs?["kind"]), S(Joins.Stops(rel) ? Joins.StopsOn : (string?)rel.Attrs?["style"]), Null, a, b, "()", "()",
                         E(Connection((string?)rel.Attrs?["relatedConnection"])), E(Connection((string?)rel.Attrs?["relatingConnection"])));
             // Temporary works: the product resource they are (formwork, a scaffold), assigned to them; formwork connected to the element it forms.
+            var roomRefs = new Dictionary<string, List<string>>();
             foreach (var e in m.Entities)
             {
                 if (!written.TryGetValue(e.Id, out var element)) continue;
@@ -3746,7 +3747,13 @@ public static partial class IfcExport
                 }
                 // A free bar's host is named so (decision 3495); formwork's, as before.
                 var isBar = e.Class == "IfcReinforcingBar";
-                if (e.Str("host") is { } host && written.TryGetValue(host, out var h))
+                // In a room (docs/plan-hosting.md §2, Room): contained in its storey as any element, referenced in the space.
+                if (e.Str("host") is { } inRoom && m.Get(inRoom)?.Class == IfcClass.Space && written.ContainsKey(inRoom))
+                {
+                    if (!roomRefs.TryGetValue(inRoom, out var inIt)) roomRefs[inRoom] = inIt = [];
+                    inIt.Add(element);
+                }
+                else if (e.Str("host") is { } host && written.TryGetValue(host, out var h))
                     f.Add("IFCRELCONNECTSELEMENTS", Gid(e.Id, "host-rel"), Null, S(e.Str("hostRelation") ?? (isBar ? "Host" : "Formwork")), Null, Null, h, element);
                 // The members a free bar is anchored into (decision 3495): each connected to it, the member relating.
                 if (isBar && e.Attrs["anchorHosts"] is JsonArray anchors)
@@ -3758,6 +3765,8 @@ public static partial class IfcExport
                     if (e.Str(c.Key) is { } other && written.TryGetValue(other, out var by))
                         f.Add("IFCRELCONNECTSELEMENTS", Gid(e.Id, c.Key + "-rel"), Null, S(c.Name), Null, Null, by, element);
             }
+            foreach (var (space, inIt) in roomRefs.OrderBy(x => x.Key, StringComparer.Ordinal))
+                f.Add("IFCRELREFERENCEDINSPATIALSTRUCTURE", Gid(space, "in-room"), Null, S("In room"), Null, L(inIt), written[space]);
             // Coverings on an element's faces (the finish painter, forum topic 83): one IfcRelCoversBldgElements per element covered.
             foreach (var g in m.Entities.Where(e => e.Str("covers") is { } c && written.ContainsKey(e.Id) && written.ContainsKey(c)).GroupBy(e => e.Str("covers")!).OrderBy(g => g.Key, StringComparer.Ordinal))
                 f.Add("IFCRELCOVERSBLDGELEMENTS", Gid(g.Key, "covers"), Null, Null, Null, written[g.Key], L(g.Select(e => written[e.Id])));

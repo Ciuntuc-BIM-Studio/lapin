@@ -64,6 +64,15 @@ export const VI: Record<string, string> = {
   "The bands are indicative, an office's practice: η over 1 undersized, over the tight limit tight, under the oversized limit oversized. Concrete is read by its reinforcement ratio too (As,min governing or ρ under its band: oversized; x/d over its limit: undersized). The resizing is the engineer's.": "Các dải mang tính tham khảo, theo thông lệ văn phòng: η trên 1 là thiếu kích thước, trên giới hạn sát giới hạn là sát giới hạn, dưới giới hạn thừa kích thước là thừa kích thước. Bê tông còn được xét theo hàm lượng cốt thép (As,min quyết định hoặc ρ dưới dải: thừa kích thước; x/d vượt giới hạn: thiếu kích thước). Việc đổi kích thước là của kỹ sư.",
   "Locked elements are classed but never proposed for resizing.": "Cấu kiện đã khóa được phân loại nhưng không bao giờ được đề xuất đổi kích thước.",
   "Footings are not classed: their base follows the soil, not the checks alone.": "Móng không được phân loại: đáy móng theo nền đất chứ không chỉ theo các kiểm tra.",
+  // The one host relation (docs/plan-hosting.md §2, H4)
+  "in the room": "trong phòng",
+  "in the wall": "trong tường",
+  "Change side": "Đổi mặt",
+  "Detach: free where it stands": "Tách ra: tự do tại chỗ",
+  "Pick host: the wall it is on or the room it stands in": "Chọn vật chủ: bức tường nó gắn vào hoặc căn phòng nó đứng",
+  "HOSTED": "CÓ VẬT CHỦ",
+  "Hosted: a wall-hung piece on the wall it backs onto, carried with it; any other in the room it stands in": "Có vật chủ: món treo tường gắn vào bức tường phía sau và di chuyển cùng nó; món khác thuộc căn phòng nó đứng",
+  "Unhosted: was on {host}.": "Không có vật chủ: từng ở trên {host}.",
   // The ribbon's Dimension button (in-app report #258)
   "Dimension. The arrow beside it picks the kind: Aligned, Linear, Angle, Radius, Diameter, Arc length, Ordinate, Slope, Level, Spot coordinate": "Kích thước. Mũi tên bên cạnh chọn loại: Song song, Thẳng, Góc, Bán kính, Đường kính, Chiều dài cung, Tung độ, Độ dốc, Cao độ, Ghi tọa độ điểm",
   // Cameras and the Render tab (forum topic 660, decisions 5040–5043).
