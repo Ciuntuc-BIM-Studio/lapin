@@ -296,7 +296,7 @@ public static class Grids
 
     /// <summary>
     /// What names a grid's axes by their tag follows them when tags change (a renumbering, an axis renamed): a dimension's
-    /// end on an axis ({kind: grid, grid, tag}) and any "grid#tag" an element keeps (a selection, a view's list). One pass
+    /// end on an axis ({kind: grid, grid, tag}), an element linked to one ({kind: axis, gridId, tag}) and any "grid#tag" an element keeps (a selection, a view's list). One pass
     /// over the model; only the elements that change are replaced, in the command's undo step.
     /// </summary>
     public static int Retag(ICommandContext ctx, string gridId, IReadOnlyDictionary<string, string> map)
@@ -311,7 +311,9 @@ public static class Grids
             switch (n)
             {
                 case JsonObject o:
-                    if ((string?)(o["kind"] as JsonValue) == "grid" && o["grid"] is JsonValue gv && gv.TryGetValue<string>(out var g) && g == gridId
+                    // A dimension's end on an axis {kind: grid, grid, tag}, or an element's link to one {kind: axis, gridId, tag} (Pins.LockTo).
+                    if ((string?)(o["kind"] as JsonValue) is var kind && (kind == "grid" ? o["grid"] : kind == "axis" ? o["gridId"] : null) is JsonValue gv
+                        && gv.TryGetValue<string>(out var g) && g == gridId
                         && o["tag"] is JsonValue tv && tv.TryGetValue<string>(out var tag) && moves.TryGetValue(tag, out var nt))
                     {
                         if (!apply) return true;
