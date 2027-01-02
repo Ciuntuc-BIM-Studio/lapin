@@ -6,6 +6,8 @@ Asked on 25.10.2026 (pending decisions 125–127). Three pieces, in the order th
 2. The **joinery configurator** shows and configures the plan, the section and the opening symbols (the makers' convention, DIN 1356), and the model's plans and elevations draw them.
 3. **Reveals, sills and surrounds**: the openings finish the wall around them; windows and doors get their interior sill, exterior sill, surround and threshold.
 
+Corner windows (one window round an L corner, a leg in each wall; forum topic 677) have their own plan: `docs/plan-corner-windows.md`.
+
 The user's answers (25.10.2026): a level duplicates with everything on it (an empty variant too); the browser groups by sets with a filter on parameters; 3D views are saved with their camera; a 2D view duplicates with or without its detailing.
 
 ## 1. Duplicating and the browser's sets
