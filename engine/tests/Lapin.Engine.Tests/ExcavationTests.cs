@@ -251,6 +251,33 @@ public class ExcavationTests
     }
 
     [Fact]
+    public void A_footing_deleted_leaves_its_excavations_list_and_the_excavation_goes_with_its_last_footing()
+    {
+        // Audit 02.01.2027: a footing deleted stayed named in its excavation's and topsoil strip's footings; once the last went,
+        // the excavation stayed in the model digging nothing.
+        var f = Site();
+        var a = Strip(f, 0, 0, 6, 0);
+        var b = Strip(f, 6, 0, 6, 4);
+        var r = f.Run("sitework.excavationFromFoundations", new JsonObject { ["footingIds"] = new JsonArray(a, b), ["topsoil"] = 0.2 });
+        var (dig, strip) = (Ids(r)[0], Ids(r, "topsoilIds")[0]);
+        string[] FootingsOf(string id) => ((JsonArray)f.Model.Get(id)!.Attrs["footings"]!).Select(x => (string)x!).ToArray();
+        Assert.Equal([a, b], FootingsOf(dig));
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(b) });
+        Assert.Equal([a], FootingsOf(dig));
+        Assert.Equal([a], FootingsOf(strip));
+        Assert.True(Q(f, dig)["CutVolume"] > 0);
+        // The last one: the excavation and the strip go with it, in the same step.
+        f.Run("element.delete", new JsonObject { ["ids"] = new JsonArray(a) });
+        Assert.Null(f.Model.Get(dig));
+        Assert.Null(f.Model.Get(strip));
+        f.Session.Undo();
+        Assert.Equal([a], FootingsOf(dig));
+        Assert.NotNull(f.Model.Get(strip));
+        f.Session.Undo();
+        Assert.Equal([a, b], FootingsOf(dig));
+    }
+
+    [Fact]
     public void The_volume_below_a_level_is_exact_for_a_box()
     {
         var box = Prism.ExtrudeFootprint([new(0, 0), new(2, 0), new(2, 3), new(0, 3)], -1, 4)!;
