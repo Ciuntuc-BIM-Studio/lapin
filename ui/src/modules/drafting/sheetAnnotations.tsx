@@ -18,8 +18,10 @@ import { toJson, type Shape } from '../../viewport/cad/shapes';
 import { isPaperView, openPaper } from '../../viewport/paperView';
 import { LANGUAGES, useLang } from '../../i18n';
 import { Cloud, Compass, PenLine as PenLineIcon, MessageSquareText, PencilRuler, TableProperties } from 'lucide-react';
-import type { Grip, GripView, ToolDef, Vec2 } from '../../platform/module';
+import type { Gesture, Grip, GripView, ToolDef, Vec2 } from '../../platform/module';
 import { pt } from '../../viewport/gripKit';
+import { northFrom, northGrip, northKnown } from './northGrip';
+import { useLocation } from '../../app/location';
 
 /** A revision cloud's scallop on paper (mm), as CAD draws one by default. */
 export const CLOUD_ARC = 8;
@@ -84,16 +86,26 @@ export const scaleBarTool: ToolDef = {
   complete: async ({ points: [p] }, ctx) => { await ctx.execute('sheet.addScaleBar', { viewId: ctx.viewId, at: [p.x, p.y] }); },
 };
 
-/** A north arrow (issue #111): its middle, on a plan or a sheet's paper; pointing to true north (Manage → Location). */
+/** Whether the arrow placed now says the project's true north: nothing has yet, and it goes on a plan (a sheet shows its view's). */
+const saysNorth = () => { const u = useUi.getState(); return !northKnown(useLocation.getState().loc) && u.view !== 'sheet' && !(u.view === 'drawing' && isPaperView(u.drawingViewId)); };
+
+/**
+ * A north arrow (issue #111): its middle, on a plan or a sheet's paper; pointing to true north (Manage → Location). The first one
+ * in a project that no survey has oriented says where north is: its middle, then towards north.
+ */
 export const northArrowTool: ToolDef = {
   id: 'drafting.northArrow', label: 'North arrow', icon: Compass,
-  gesture: { kind: 'point' },
-  complete: async ({ points: [p] }, ctx) => { await ctx.execute('sheet.addNorthArrow', { viewId: ctx.viewId, at: [p.x, p.y] }); },
+  get gesture(): Gesture { return saysNorth() ? { kind: 'twoPoints', hint: 'click its place, then towards true north' } : { kind: 'point' }; },
+  mode: () => (saysNorth() ? 'north' : 'place'),
+  complete: async ({ points: [p, to] }, ctx) => {
+    const northAngle = to && saysNorth() ? northFrom(p, to) : null;
+    await ctx.execute('sheet.addNorthArrow', { viewId: ctx.viewId, at: [p.x, p.y], ...(northAngle === null ? {} : { northAngle }) });
+  },
 };
 
 /**
  * A legend's, a scale bar's or a north arrow's grip (issue #111): its point where the view drew it (one standing by itself
- * included), dragged to move it there.
+ * included), dragged to move it there; a north arrow's tip turns its plan (northGrip.ts).
  */
 export function keyGrips(node: NodeDto, view?: GripView): Grip[] {
   const kind = node.props.predefinedType;
@@ -101,10 +113,11 @@ export function keyGrips(node: NodeDto, view?: GripView): Grip[] {
   const at = pt((view?.mark?.data as { at?: unknown } | undefined)?.at) ?? pt(node.props.at);
   if (!at) return [];
   const viewId = typeof node.props.viewId === 'string' ? node.props.viewId : undefined;
+  const turn = northGrip(node, view);
   return [{
     key: 'at', kind: 'move', at, view: viewId, title: 'Drag: move it here',
     step: (to: Vec2) => ({ command: 'sheet.updateKey', args: { id: node.id, at: [to.x, to.y] } }),
-  }];
+  }, ...(turn ? [turn] : [])];
 }
 
 /** Drawing on the sheet open now: its paper in the drawing pane. */
