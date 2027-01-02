@@ -123,7 +123,7 @@ async function correctNorth(angle: number): Promise<void> {
   await execute('project.location', { base: { northAngle: angle } });
 }
 
-/** True north shown by two clicks: along a wall whose bearing is known, or a north drawn on a map laid under the plan. */
+/** True north shown by two clicks, from the first to the second: along a wall that runs from south to north, or the north arrow of a map laid under the plan. */
 export const setNorthTool: ToolDef = {
   id: 'drafting.setNorth', label: 'Set true north', icon: Compass,
   gesture: { kind: 'twoPoints', hint: 'click a point, then another towards true north' },
