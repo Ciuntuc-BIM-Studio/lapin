@@ -16,6 +16,7 @@ import { useLeanCallback } from '../app/leanCallback';
 import { Compass, X } from 'lucide-react';
 import { useInterface } from '../app/interface';
 import { useUi } from '../app/store';
+import { basePoint, useLocation } from '../app/location';
 import { usePaneField } from '../app/pane';
 import { activeStorey, execute, query, useSession } from '../engine/session';
 import { num, storeys } from '../engine/model';
@@ -91,6 +92,7 @@ function KeyPlanMap({ mode, frame, onLookAt, viewId, onFold }: Props) {
   const on = useUi((s) => s.keyPlan);
   useUi((s) => s.storeyId);
   const nodes = useSession((s) => s.nodes);
+  const northAngle = useLocation((s) => basePoint(s.loc).northAngle);
   const storey = activeStorey();
   const { polys, bounds } = useFootprint(storey?.id ?? null);
   // The 3D camera followed only by the 3D view's map (decision 3552): a plan's or a drawing's is not drawn again on each move.
@@ -198,8 +200,8 @@ function KeyPlanMap({ mode, frame, onLookAt, viewId, onFold }: Props) {
           onDoubleClick={mode === '3d' ? () => api?.fit(true) : undefined}>
           <rect className="map-box" x={0.5} y={0.5} width={W - 1} height={H - 1} />
           {path ? <path className="footprint" d={path} /> : <rect className="footprint empty" x={W / 2 - 20} y={H / 2 - 14} width={40} height={28} />}
-          {/* North, up. */}
-          <g className="north" transform="translate(10 14)"><path d="M0 6V-6M-3 -2L0 -6L3 -2" /><text x={5} y={-3}>N</text></g>
+          {/* True north: the map is drawn as the project is, so the arrow turns from it by the project's angle. */}
+          <g className="north" transform={`translate(10 14) rotate(${-northAngle})`}><path d="M0 6V-6M-3 -2L0 -6L3 -2" /><text x={5} y={-3}>N</text></g>
 
           {/* What the screen shows: its four corners, so a turned plan (decision 526) shows its turned box on the north-up map. */}
           {mode === 'plan' && frame && frame.length >= 3 && <polygon className="frame" points={frame.map((p) => { const q = toMap(p); return `${q.x},${q.y}`; }).join(' ')} />}
