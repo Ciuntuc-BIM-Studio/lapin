@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeDto, RelationDto } from '../engine/protocol';
-import { describeItem, ifcTree, ownParameters, shapeOf } from './ifcTreeModel';
+import type { ClassInfo } from '../engine/protocol';
+import { describeItem, ifcTree, lapinElementClasses, ownParameters, shapeOf } from './ifcTreeModel';
 
 const node = (id: string, type: string, name: string, parentId: string | null = null, props: Record<string, unknown> = {}): NodeDto =>
   ({ id, type, name, parentId, px: 0, py: 0, props, editable: true }) as NodeDto;
@@ -36,6 +37,26 @@ describe('the IFC tree', () => {
     expect(w1.openings[0].fill?.id).toBe('d1');
     expect(tree[2].classes[0].cls).toBe('IfcRailing');
     expect(JSON.stringify(tree)).not.toContain('"LapinView"');
+  });
+
+  it('lists Lapin\'s own elements by their class\'s name (an excavation dug for the foundations), never its views or datums', () => {
+    const cls = (type: string, label: string, category = 'element'): ClassInfo => ({ type, label, category, module: 'sitework', color: '#000', placeable: false, fields: [] });
+    const lapin = lapinElementClasses([cls('LapinExcavation', 'Excavation'), cls('LapinHardscape', 'Hardscape'), cls('LapinSheet', 'Sheet', 'resource'), cls('LapinCallout', 'Callout'), cls('IfcWall', 'Wall')]);
+    expect([...lapin.keys()]).toEqual(['LapinExcavation', 'LapinHardscape', 'LapinCallout']);
+    const site = new Map<string, NodeDto>([
+      ['p', node('p', 'IfcBuildingStorey', 'Parter', 'b', { elevation: 0 })],
+      ['f1', node('f1', 'IfcFooting', 'Strip 1', 'p')],
+      ['x1', node('x1', 'LapinExcavation', 'Trench', 'p', { kind: 'auto' })],
+      ['x2', node('x2', 'LapinExcavation', 'Topsoil strip', 'p', { kind: 'topsoil' })],
+      ['c1', node('c1', 'LapinCallout', 'Callout 1', 'p')],
+      ['s1', node('s1', 'LapinSheet', 'A101', null)],
+    ]);
+    const t = ifcTree({ nodes: site, relations: new Map() }, lapin);
+    expect(t.map((s) => s.name)).toEqual(['Parter · +0.00']);
+    expect(t[0].classes.map((c) => [c.cls, c.label ?? null, c.count])).toEqual([['IfcFooting', null, 1], ['LapinExcavation', 'Excavation', 2]]);
+    expect(t[0].classes[1].types[0].elements.map((e) => e.node.name)).toEqual(['Topsoil strip', 'Trench']);
+    // Without the session's classes (before it opens), Lapin's classes stay out as before.
+    expect(ifcTree({ nodes: site, relations: new Map() })[0].classes.map((c) => c.cls)).toEqual(['IfcFooting']);
   });
 
   it('describes the construction of an imported element, and the parameters of a native one', () => {

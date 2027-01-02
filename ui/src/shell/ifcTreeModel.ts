@@ -6,13 +6,15 @@
  * its faces, a boolean with its operands), its openings and what fills them.
  */
 
-import type { NodeDto, RelationDto } from '../engine/protocol';
+import type { ClassInfo, NodeDto, RelationDto } from '../engine/protocol';
+import { pickKind } from '../app/selectFilter';
 import { num, storeys, type ModelState } from '../engine/model';
 import { formatLevel } from '../engine/unitsStore';
 
 export interface TreeElement { node: NodeDto; openings: { opening: NodeDto; fill: NodeDto | null }[]; shape: ShapeItem[] }
 export interface TreeType { id: string; name: string; node: NodeDto | null; elements: TreeElement[] }
-export interface TreeClass { cls: string; types: TreeType[]; count: number }
+/** `label`: a Lapin class's own name (Excavation), its IFC class's row reading the class itself. */
+export interface TreeClass { cls: string; label?: string; types: TreeType[]; count: number }
 export interface TreeStorey { node: NodeDto | null; name: string; classes: TreeClass[]; count: number }
 
 /** One representation item as the import described it (Lapin.Ifc, IfcModel.Describe). */
@@ -23,7 +25,20 @@ const SPATIAL = new Set(['IfcProject', 'IfcSite', 'IfcBuilding', 'IfcBuildingSto
 const NOT_ELEMENTS = new Set(['LapinView', 'LapinSheet', 'LapinSchedule', 'LapinProfileView', 'LapinViewSet', 'IfcMaterial', 'IfcMaterialLayerSet', 'IfcMaterialLayerSetUsage', 'LapinPhase', 'LapinDrawing', 'LapinGraphicsSet']);
 
 export const isType = (n: NodeDto) => /Type$|Style$/.test(n.type);
-export const isElement = (n: NodeDto) => !SPATIAL.has(n.type) && !NOT_ELEMENTS.has(n.type) && !isType(n) && n.type !== 'IfcOpeningElement' && !n.type.startsWith('Lapin');
+/**
+ * An element of the tree. Lapin's own classes only when the engine says they are elements (`lapin`: the classes of kind
+ * element, with their labels) and the selection filter counts them as building elements: an excavation, a hardscape, a
+ * scaffold, a railing (they were left out with views and sheets, so a trench dug for the foundations was listed nowhere).
+ */
+export const isElement = (n: NodeDto, lapin?: ReadonlyMap<string, string>) => !SPATIAL.has(n.type) && !NOT_ELEMENTS.has(n.type) && !isType(n) && n.type !== 'IfcOpeningElement'
+  && (!n.type.startsWith('Lapin') || (!!lapin?.has(n.type) && pickKind(n) === 'bim'));
+
+/** Lapin's own element classes and their labels, from the session's classes (those of kind element). */
+export function lapinElementClasses(classes: readonly ClassInfo[] | undefined): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const c of classes ?? []) if (c.type.startsWith('Lapin') && c.category === 'element') out.set(c.type, c.label || c.type);
+  return out;
+}
 
 /** The representation items kept on an imported element (a reference's `shape`, a recognised one's `imported.shape`). */
 export function shapeOf(n: NodeDto): ShapeItem[] {
@@ -32,7 +47,7 @@ export function shapeOf(n: NodeDto): ShapeItem[] {
   return Array.isArray(raw) ? (raw as ShapeItem[]) : [];
 }
 
-export function ifcTree(s: ModelState): TreeStorey[] {
+export function ifcTree(s: ModelState, lapin?: ReadonlyMap<string, string>): TreeStorey[] {
   const typeOfId = new Map<string, NodeDto>();
   const openingsOf = new Map<string, string[]>();
   const fillOf = new Map<string, string>();
@@ -45,7 +60,7 @@ export function ifcTree(s: ModelState): TreeStorey[] {
   const levels = storeys(s).slice().reverse();
   const byStorey = new Map<string | null, NodeDto[]>();
   for (const n of s.nodes.values()) {
-    if (!isElement(n) || fills.has(n.id)) continue; // a door or window hangs under its wall's opening
+    if (!isElement(n, lapin) || fills.has(n.id)) continue; // a door or window hangs under its wall's opening
     const key = n.parentId && s.nodes.get(n.parentId)?.type === 'IfcBuildingStorey' ? n.parentId : null;
     const list = byStorey.get(key);
     if (list) list.push(n); else byStorey.set(key, [n]);
@@ -69,7 +84,7 @@ export function ifcTree(s: ModelState): TreeStorey[] {
         byType.set(key, g);
       }
       const types = [...byType.entries()].sort(([, a], [, b]) => a.name.localeCompare(b.name)).map(([id, g]) => ({ id: id || `${cls}:untyped`, name: g.name, node: g.node, elements: g.elements.sort((a, b) => a.name.localeCompare(b.name)).map(element) }));
-      return { cls, types, count: ns.length };
+      return { cls, ...(lapin?.has(cls) ? { label: lapin.get(cls) } : {}), types, count: ns.length };
     });
   };
   const out: TreeStorey[] = levels.map((st) => {

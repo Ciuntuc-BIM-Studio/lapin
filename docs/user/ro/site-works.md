@@ -77,6 +77,8 @@ Pe un teren, săpătura e scoasă din teren: unde o vedere o arată (o vedere pe
 
 ![Tranșeele unei case scoase din teren](shots/excavation-terrain.webp)
 
+Ca să selectezi o săpătură, dă clic pe ea în vederea 3D: un clic pe groapă ia tranșeea sau groapa generală, văzută prin decopertarea sau platforma de deasupra (Tab trece mai departe la decopertare și la ce e în spate). Fila **IFC** a browserului le listează și ea, sub nivelul fundațiilor lor, ca **Excavation**: scrie o parte din nume („trench”, „topsoil”) în filtrul ei și dă clic pe rând; clic dreapta pe el oferă **Ascunde**, **Izolează**, **Arată tot** și **Zoom pe selecție**.
+
 În graficul de execuție, o săpătură trăiește după fundațiile ei: se sapă cu **Săpat, zile lucrătoare înainte de fundații** (2) înainte să înceapă sarcina lor și se umple la loc după **Umplut la loc, zile lucrătoare după** (1), după ce se termină ultima sarcină pe fundații și pe ce stă în ea (pereți de subsol, straturile de jos ale unei plăci, conducte). Simularea 4D arată tranșeea deschisă, apoi umplută. **Săpături** din **Generează graficul…** le leagă așa; debifat, săpătura intră în sarcina de terasamente ca orice element.
 
 Fiecare săpătură arată în proprietăți (**Quantities**) volumul săpat în banc și afânat, cât ocupă din el fundațiile și tot ce mai stă în ea, umplutura, pământul de transportat (afânat), adâncimea și ariile. **Extras de săpături** (sub săgeata extraselor) le pune într-un tabel cu totaluri. IFC le scrie ca IfcEarthworksCut (TRENCH, EXCAVATION sau TOPSOILREMOVAL, cum e corpul la export: tranșee devenite o groapă după ce s-au mutat fundațiile se scriu ca groapă; proxy în IFC4), cu volumele în `Lapin_EarthworkQuantities`.

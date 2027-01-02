@@ -77,6 +77,8 @@ On a terrain the excavation is dug out of the ground: where a view shows it (a v
 
 ![A house's trenches dug out of the terrain](shots/excavation-terrain.webp)
 
+To select an excavation, click it in the 3D view: a click on the hole takes the trench or pit, seen through the topsoil strip or a platform over it (Tab goes on to the strip and to what lies behind). The browser's **IFC** tab lists them too, under the level of their footings as **Excavation**: type a part of the name ("trench", "topsoil") in its filter and click the row; a right-click on it offers **Hide**, **Isolate**, **Show all** and **Zoom selection**.
+
 On the work schedule an excavation lives by its footings: it is dug **Dug, working days before the footings** (2) before their task starts, and filled back **Backfilled, working days after** (1) once the last task on its footings and on what stands in it (basement walls, a floor's bottom layers, pipes) is finished. The 4D simulation shows the trench open, then filled. **Excavations** in **Generate schedule…** ties them so; turned off, an excavation goes into the Earthworks task like any element.
 
 Each excavation lists in its properties (**Quantities**) the cut in the bank and loose, what the foundations and everything else standing in it take of it, the backfill, the spoil to haul (loose), its depth and its areas. **Excavation schedule** (under the schedules' arrow) lists them with totals. IFC writes them as IfcEarthworksCut (TRENCH, EXCAVATION or TOPSOILREMOVAL, as the body is when you export: trenches that became one pit after the footings moved are written as a pit; a proxy in IFC4) with the volumes in `Lapin_EarthworkQuantities`.

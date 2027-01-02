@@ -3,7 +3,9 @@
  * (storey → class → type → element), with one level more under an element:
  * its construction (the representation the file gave an imported element,
  * Lapin's own parameters for a native one), its openings and their fills.
- * A click selects; a storey's row makes it the current level.
+ * A click selects; a storey's row makes it the current level; a right-click on an element selects it and offers Hide, Isolate,
+ * Show all and Zoom to it, as the 3D view's menu does. Lapin's own elements (an excavation, a hardscape) are listed by their
+ * class's name.
  */
 
 import { useMemo, useState } from 'react';
@@ -11,7 +13,9 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import { select, useUi } from '../app/store';
 import { useSession } from '../engine/session';
 import type { NodeDto } from '../engine/protocol';
-import { describeItem, ifcTree, ownParameters, type TreeElement } from './ifcTreeModel';
+import { describeItem, ifcTree, lapinElementClasses, ownParameters, type TreeElement } from './ifcTreeModel';
+import { openContextMenu } from './ContextMenu';
+import { temporaryItems, zoomSelectionItems } from './selectionMenu';
 
 const KEY = 'lapin.ifcTree.open';
 function loadOpen(): Set<string> {
@@ -23,11 +27,11 @@ interface TreeCtx { open: Set<string>; toggle: (id: string) => void; selected: S
 
 // The rows are components of their own, not made inside the tree's render: a component made there is a new one each render,
 // so every row was taken down and built again on each selection or change (docs/plan-performance.md, S1.9).
-function Fold({ ctx, id, label, count, on, onPick, depth, children, force }: { ctx: TreeCtx; id: string; label: React.ReactNode; count?: number; on?: boolean; onPick?: () => void; depth: number; children: React.ReactNode; force?: boolean }) {
+function Fold({ ctx, id, label, count, on, onPick, onMenu, depth, children, force, element }: { ctx: TreeCtx; id: string; label: React.ReactNode; count?: number; on?: boolean; onPick?: () => void; onMenu?: (e: React.MouseEvent) => void; depth: number; children: React.ReactNode; force?: boolean; element?: string }) {
   const isOpen = force || ctx.open.has(id);
   return (
     <div className="ifc-node">
-      <div className={`ifc-row${on ? ' on' : ''}`} style={{ paddingLeft: 8 + depth * 14 }}>
+      <div className={`ifc-row${on ? ' on' : ''}`} style={{ paddingLeft: 8 + depth * 14 }} onContextMenu={onMenu} data-ifc-element={element}>
         <button type="button" className="icon mini fold" title={isOpen ? 'Collapse' : 'Expand'} aria-label={isOpen ? 'Collapse' : 'Expand'} onClick={() => ctx.toggle(id)}>{isOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}</button>
         <button type="button" className="ifc-label" onClick={onPick ?? (() => ctx.toggle(id))}>{label}</button>
         {count != null && <span className="count">{count}</span>}
@@ -45,12 +49,20 @@ function Leaf({ label, depth, on, onPick, muted }: { label: React.ReactNode; dep
   );
 }
 
+/** The element selected (unless it already is, with others), then Hide, Isolate, Show all and Zoom for the selection. */
+function elementMenu(e: React.MouseEvent, id: string) {
+  e.preventDefault();
+  if (!useUi.getState().selected.includes(id)) select(id);
+  const items = [...temporaryItems(), ...zoomSelectionItems()];
+  if (items.length) openContextMenu(e.clientX, e.clientY, items);
+}
+
 function Element({ ctx, e, depth }: { ctx: TreeCtx; e: TreeElement; depth: number }) {
   const n = e.node;
   const imported = e.shape.length > 0;
   const params = imported ? [] : ownParameters(n);
   return (
-    <Fold ctx={ctx} id={'e:' + n.id} depth={depth} on={ctx.selected.has(n.id)} onPick={() => select(n.id)} label={<>{n.name}<span className="ifc-id">{n.id.slice(0, 6)}</span></>} force={!!ctx.q && !ctx.open.has('e:' + n.id) ? false : undefined}>
+    <Fold ctx={ctx} id={'e:' + n.id} depth={depth} on={ctx.selected.has(n.id)} onPick={() => select(n.id)} onMenu={(ev) => elementMenu(ev, n.id)} element={n.id} label={<><span className="ifc-name">{n.name}</span><span className="ifc-id">{n.id.slice(0, 6)}</span></>} force={!!ctx.q && !ctx.open.has('e:' + n.id) ? false : undefined}>
       {imported && (
         <Fold ctx={ctx} id={'s:' + n.id} depth={depth + 1} label={<span className="ifc-kind">Construction (IFC)</span>} count={e.shape.length}>
           {e.shape.map((item, i) => <Leaf key={i} depth={depth + 2} label={describeItem(item)} muted />)}
@@ -81,7 +93,9 @@ export function IfcTree() {
   const storeyId = useUi((s) => s.storeyId);
   const [open, setOpen] = useState<Set<string>>(loadOpen);
   const [filter, setFilter] = useState('');
-  const tree = useMemo(() => ifcTree({ nodes, relations }), [nodes, relations]);
+  const classes = useSession((s) => s.info?.nodeTypes);
+  const lapin = useMemo(() => lapinElementClasses(classes), [classes]);
+  const tree = useMemo(() => ifcTree({ nodes, relations }, lapin), [nodes, relations, lapin]);
   const toggle = (id: string) => {
     const next = new Set(open);
     if (next.has(id)) next.delete(id); else next.add(id);
@@ -89,7 +103,7 @@ export function IfcTree() {
     try { localStorage.setItem(KEY, JSON.stringify([...next])); } catch { /* a convenience only */ }
   };
   const q = filter.trim().toLowerCase();
-  const matches = (n: NodeDto) => !q || n.name.toLowerCase().includes(q) || n.type.toLowerCase().includes(q) || n.id.toLowerCase().includes(q);
+  const matches = (n: NodeDto) => !q || n.name.toLowerCase().includes(q) || n.type.toLowerCase().includes(q) || n.id.toLowerCase().includes(q) || !!lapin.get(n.type)?.toLowerCase().includes(q);
 
   const ctx: TreeCtx = { open, toggle, selected: selectedSet, q };
 
@@ -107,7 +121,7 @@ export function IfcTree() {
               if (visibleTypes.length === 0) return null;
               const cid = `${sid}:${c.cls}`;
               return (
-                <Fold ctx={ctx} key={cid} id={cid} depth={1} count={c.count} label={c.cls} force={!!q || undefined}>
+                <Fold ctx={ctx} key={cid} id={cid} depth={1} count={c.count} label={c.label ? <span title={c.cls}>{c.label}</span> : c.cls} force={!!q || undefined}>
                   {visibleTypes.map((t) => (
                     <Fold ctx={ctx} key={t.id} id={`${cid}:${t.id}`} depth={2} count={t.elements.length} on={!!t.node && selectedSet.has(t.node.id)}
                       onPick={t.node ? () => select(t.node!.id) : undefined} label={<span className="ifc-type">{t.name}</span>} force={!!q || undefined}>

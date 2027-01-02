@@ -14245,6 +14245,45 @@ export const scenes = [
       // Its properties list every volume (decision 5308: before, only the cut in the bank showed).
       await t.ui({ selection: dig.id, selected: [dig.id] });
       await t.until(async () => (await t.page.locator('aside.props .qset').allInnerTexts()).some((x) => /Backfill/.test(x) && /Spoil to haul/.test(x)), 'the trench lists its backfill and its spoil in Quantities');
+      // Listed in the browser (decision 5332): the IFC tab, under its level, as an Excavation; a click selects it, a right-click isolates it.
+      const page = t.page;
+      const selected = () => page.evaluate(async () => (await import('/src/app/store.ts')).useUi.getState().selected);
+      const strip = (await t.nodes()).find((n) => n.type === 'LapinExcavation' && n.props.kind === 'topsoil');
+      await t.ui({ selection: null, selected: [] });
+      await page.locator('nav.browser [role=tab]', { hasText: /^IFC$/ }).click();
+      await page.locator('.ifc-tree input.filter').fill('Foundation trench');
+      await page.locator(`[data-ifc-element="${dig.id}"] .ifc-label`).click();
+      await t.until(async () => (await selected()).join() === dig.id, 'the trench selected from the browser');
+      t.expect(await page.locator('.ifc-tree .ifc-label', { hasText: /^Excavation$/ }).count() > 0, 'the browser lists the class as Excavation');
+      await page.locator('.ifc-tree input.filter').fill('Topsoil');
+      await page.locator(`[data-ifc-element="${strip.id}"] .ifc-label`).click({ button: 'right' });
+      await page.getByRole('menuitem', { name: /^Isolate/ }).first().click();
+      await t.until(async () => (await page.evaluate(async () => [...((await import('/src/viewport/temporary.ts')).useTemporary.getState().isolated ?? [])])).join() === strip.id, 'the topsoil strip isolated from the browser');
+      await page.evaluate(async () => (await import('/src/viewport/temporary.ts')).resetTemporary());
+      await page.locator('.ifc-tree input.filter').fill('');
+      await page.locator('nav.browser [role=tab]', { hasText: /^Project$/ }).click();
+      // A click on the trench in 3D takes the trench, seen through the topsoil strip over it (it took the strip, the wall or the ground).
+      await t.ui({ selection: null, selected: [] });
+      await orbit({ azimuth: 2.3, pitch: -0.5, distance: 26, target: { x: 6, y: 4, z: -0.5 } });
+      await t.wait(1500);
+      const screen = (p) => page.evaluate(async (p) => (await import('/src/viewport/camera.ts')).useCamera.getState().api?.screenOf?.(p) ?? null, p);
+      const picks = [];
+      for (const p of [{ x: 6, y: -0.7, z: -0.9 }, { x: 10, y: -0.7, z: -0.9 }, { x: 12.8, y: 4, z: -0.9 }]) {
+        const a = await screen(p);
+        if (!a) continue;
+        await t.ui({ selection: null, selected: [] });
+        await page.mouse.move(a.x, a.y); await t.wait(300);
+        await page.mouse.click(a.x, a.y); await t.wait(700);
+        picks.push((await selected()).join());
+        // Tab offers the trench first, the strip over it next.
+        await page.keyboard.press('Tab'); await t.wait(300);
+        const c = await page.evaluate(async () => (await import('/src/viewport/pickCycle.ts')).usePickCycle.getState().cycle);
+        t.expect(c?.ids?.[0] === dig.id && c.ids[1] === strip.id, `Tab offers the trench, then the topsoil strip (${JSON.stringify(c?.ids)})`);
+        await page.keyboard.press('Escape'); await t.wait(200);
+      }
+      const named = new Map((await t.nodes()).map((n) => [n.id, `${n.type} ${n.name}`]));
+      t.expect(picks.length === 3 && picks.every((id) => id === dig.id), `a click on the trench in 3D selects it (${picks.map((id) => named.get(id) ?? id).join('; ')})`);
+      await t.ui({ selection: null, selected: [] });
     },
   },
   {

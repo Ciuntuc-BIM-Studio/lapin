@@ -34,6 +34,7 @@ import { showAllStoreys3d } from './storeys3dActions';
 import { everyLayerPatch, layers3dOf, layersChip, shownIn } from './layers3d';
 import { JointLayer, revealedJoints, withJoints, type JointSource } from './joints3d';
 import { setTool, useUi } from '../app/store';
+import { isCover, throughCovers } from './coverPick';
 import { clearCycle, cycledId, cycleOpen, setCycleSource, usePickCycle, type CycleSource } from './pickCycle';
 import { isPlatformItem, platformFace, PLATFORM_LINE_LIFT } from './platformPick';
 import { holdRefresh } from './tabHold';
@@ -2370,7 +2371,11 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
         const types = g && 'types' in g ? g.types : undefined;
         const nodes = useSession.getState().nodes;
         const keep = plainKeep();
-        const ids = hitsAt().filter((h) => !keep || keep(h)).map((h) => nodeOfHit(h)!);
+        const hits = hitsAt().filter((h) => !keep || keep(h));
+        // The dig a click takes through a cover comes first, as the click takes it (coverPick.ts).
+        const through = keep ? throughCovers(hits.map((h) => ({ id: nodeOfHit(h), over: !!h.object.userData.over })), nodes) : 0;
+        if (through > 0) hits.unshift(...hits.splice(through, 1));
+        const ids = hits.map((h) => nodeOfHit(h)!);
         return types ? ids.filter((id) => { const n = nodes.get(id); return !!n && takesType(types, n.type); }) : ids;
       },
       tol: () => CYCLE_3D_TOL,
@@ -2385,11 +2390,23 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
       const f = useSelectFilter.getState(), nodes = useSession.getState().nodes;
       return (h) => takesPick(nodeOfHit(h), nodes, f);
     };
+    /**
+     * The plain selection's hit (`keep` set): a trench or pit seen through the topsoil strip or a platform's unseen face over it
+     * is what a click takes (coverPick.ts); the whole ray is asked only when the first hit is such a cover.
+     */
+    const throughCover = (hit: THREE.Intersection | undefined, keep: ((h: THREE.Intersection) => boolean) | undefined) => {
+      if (!hit || !keep) return hit;
+      const nodes = useSession.getState().nodes;
+      if (!isCover({ id: nodeOfHit(hit), over: !!hit.object.userData.over }, nodes)) return hit;
+      const stack = hitsAt().filter(keep);
+      const i = throughCovers(stack.map((h) => ({ id: nodeOfHit(h), over: !!h.object.userData.over })), nodes);
+      return i > 0 ? stack[i] : hit;
+    };
     /** A click at a point of the canvas: what is under it (Tab's lit candidate, if any), handed to the view's click. */
     const clickAt = (x: number, y: number, mods: Mods) => {
       rayAt(x, y);
       const keep = plainKeep();
-      let hit = pickAt(keep, !findTool(useUi.getState().tool)?.gesture && (!keep || useSelectFilter.getState().linked));
+      let hit = throughCover(pickAt(keep, !findTool(useUi.getState().tool)?.gesture && (!keep || useSelectFilter.getState().linked)), keep);
       const lit = cycledId(usePickCycle.getState().cycle, CYCLE_3D, { x, y }, CYCLE_3D_TOL);
       if (lit) hit = hitsAt().find((h) => nodeOfHit(h) === lit) ?? hit;
       // A tool that does not take a platform (one for the terrain) gets what lies under the platform's unseen face (issue #306).
@@ -2487,7 +2504,8 @@ function Viewport3DView({ onGl, antialias }: { onGl: (ev: 'failed' | 'lost' | 'r
           ray.setFromCamera(new THREE.Vector2(((at.x - r.left) / r.width) * 2 - 1, -((at.y - r.top) / r.height) * 2 + 1), cam);
           // The quads first (few): only when one is under the cursor is the whole model asked whether it stands in front.
           const onQuad = planesOn && ray.intersectObjects(planes!.children.filter((c) => c.userData.refPlane), false).length > 0;
-          const hit = onQuad || preOn || ghostOn ? pickAt(preOn ? plainKeep() : undefined) : undefined;
+          const keepHover = preOn ? plainKeep() : undefined;
+          const hit = onQuad || preOn || ghostOn ? throughCover(pickAt(keepHover), keepHover) : undefined;
           if (ghostOn) setPickHover(hit && !hit.object.userData.refPlane && !hit.object.userData.openingVoid ? nodeOfHit(hit) ?? null : null);
           if (planesOn) {
             const id = hit?.object.userData.refPlane ? nodeOfHit(hit) ?? null : null;
