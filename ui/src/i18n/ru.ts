@@ -6073,6 +6073,8 @@ export const RU: Record<string, string> = {
   "Rotate view…": "Повернуть вид…",
   "Rotate view to align with an edge": "Повернуть вид по ребру",
   "Follow the UCS": "Следовать за UCS",
+  "Drag: turn the view by its north (Shift: any angle) · Double click: north up, or as drawn": "Перетащить: повернуть вид по северу (Shift: любой угол) · Двойной щелчок: север вверх или как начерчено",
+  "Set true north": "Задать истинный север", "View as drawn": "Вид как начерчено", "Correct true north: show it with two clicks": "Исправить истинный север: показать двумя щелчками", "Correct true north: type the angle…": "Исправить истинный север: ввести угол…", "True north, anticlockwise from the top of the drawing (°)": "Истинный север, против часовой стрелки от верха чертежа (°)", "Arrow size…": "Размер стрелки…", "Size on paper (mm)": "Размер на бумаге (мм)", "click its place, then towards true north": "щёлкните её место, затем в сторону истинного севера", "click a point, then another towards true north": "щёлкните точку, затем другую в сторону истинного севера", "True north comes from the survey or from the project's place on the map: changing it turns every map coordinate. Change it all the same?": "Истинный север определён съёмкой или местом проекта на карте: его изменение повернёт все координаты карты. Всё равно изменить?", "The project's true north is set already: correct it from the arrow's right-click menu or in Manage → Location.": "Истинный север проекта уже задан: исправьте его в меню правой кнопки стрелки или в Управление → Местоположение.",
   "True north up": "Истинный север вверху",
   "Rotate view": "Повернуть вид",
   "Direction shown horizontal (° from X)": "Направление, показанное горизонтально (° от X)",
