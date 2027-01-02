@@ -46,11 +46,19 @@ public static class StepBreps
         var step = StepFile.Read(bytes);
         var unit = LengthUnit(step);
         var text = new StringBuilder("ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((''),'2;1');\nFILE_NAME('','',(''),(''),'','','');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n");
-        // The file's unit as IFC's, so the reader lays its curves by the chord rule in metres; any other unit scaled afterwards.
+        // The file's unit as IFC's, so the reader lays its curves by the chord rule in metres, at the part's real size: an SI
+        // unit by its prefix, any other (an inch, a foot) as a conversion-based unit of its size in metres.
         var prefix = unit switch { 0.001 => ".MILLI.", 0.01 => ".CENTI.", 0.1 => ".DECI.", 1 => "$", 1000 => ".KILO.", _ => null };
         var top = step.Entities.Keys.DefaultIfEmpty(0).Max() + 1;
+        var metre = top;
         text.Append('#').Append(top++).Append("=IFCSIUNIT(*,.LENGTHUNIT.,").Append(prefix ?? "$").Append(",.METRE.);\n");
-        var after = prefix == null ? unit : 1;
+        if (prefix == null)
+        {
+            text.Append('#').Append(top).Append("=IFCMEASUREWITHUNIT(IFCLENGTHMEASURE(").Append(unit.ToString("R", CultureInfo.InvariantCulture))
+                .Append("),#").Append(metre).Append(");\n");
+            text.Append('#').Append(top + 1).Append("=IFCCONVERSIONBASEDUNIT(*,.LENGTHUNIT.,'UNIT',#").Append(top).Append(");\n");
+            top += 2;
+        }
         var solids = new List<(int Id, string Name)>();
         // A void of a solid (BREP_WITH_VOIDS): its closed shell as a solid of its own, turned inside out unless the file says it is already.
         var voids = new Dictionary<int, List<(int Shell, bool Reversed)>>();
@@ -115,17 +123,15 @@ public static class StepBreps
             {
                 local = new MeshBuilder();
                 local.Append(mesh);
-                if (after != 1) for (var i = 0; i < local.V.Count; i++) local.V[i] *= after;
             }
             foreach (var (at, product, path) in placed.TryGetValue(id, out var pl) ? pl : [(Xf.Identity, (string?)null, (IReadOnlyList<string>)[])])
             {
                 var m = new MeshBuilder();
                 if (mesh != null) m.Append(mesh);
                 if (at != Xf.Identity) m.Transform(at);
-                if (after != 1) for (var i = 0; i < m.V.Count; i++) m.V[i] *= after;
                 o.Add(new StepSolid(name, product, m, colours.GetValueOrDefault(id), faces, read, approx, skipped)
                 {
-                    Shape = id, At = after == 1 ? at : at with { O = at.O * after }, Local = local, Occurrences = path,
+                    Shape = id, At = at, Local = local, Occurrences = path,
                 });
             }
         }
@@ -398,22 +404,43 @@ public static class StepBreps
     };
 
     /// <summary>
-    /// Metres per length unit of the file: its LENGTH_UNIT (an SI unit by its prefix, a conversion-based inch or foot by its name), as the
-    /// geometric context assigns it; 1 mm when the file says none (as most CAD files are).
+    /// Metres per length unit of the file: the LENGTH_UNIT its geometric context assigns (GLOBAL_UNIT_ASSIGNED_CONTEXT), else the file's
+    /// conversion-based one (an inch or a foot, whose SI base the file holds too), else its SI one; an SI unit by its prefix, a
+    /// conversion-based one by its measure (25.4 × its millimetre), else by its name; 1 mm when the file says none (as most CAD files are).
     /// </summary>
     public static double LengthUnit(StepFile f)
     {
+        var units = new List<(int Id, bool Converted)>();
         foreach (var id in f.Entities.Keys)
         {
-            if (f.Entities[id].Type != StepFile.Complex || f.Partials(id) is not { } parts || !parts.Any(p => p.Type == "LENGTH_UNIT")) continue;
-            if (parts.FirstOrDefault(p => p.Type == "SI_UNIT").Args is { } si)
-                return (si.ElementAtOrDefault(0) as StepEnum)?.Value switch
-                {
-                    "MILLI" => 0.001, "CENTI" => 0.01, "DECI" => 0.1, "KILO" => 1000, "MICRO" => 1e-6, _ => 1,
-                };
-            if (parts.FirstOrDefault(p => p.Type == "CONVERSION_BASED_UNIT").Args is { } cb)
-                return (cb.ElementAtOrDefault(0) as string)?.ToUpperInvariant() switch { "INCH" => 0.0254, "FOOT" => 0.3048, _ => 0.001 };
+            if (f.Entities[id].Type != StepFile.Complex || f.Partials(id) is not { } parts) continue;
+            if (parts.FirstOrDefault(p => p.Type == "GLOBAL_UNIT_ASSIGNED_CONTEXT").Args is { } ctx && ctx.ElementAtOrDefault(0) is List<object?> assigned)
+                foreach (var r in assigned.OfType<StepRef>())
+                    if (f.Partials(r.Id) is { } up && up.Any(p => p.Type == "LENGTH_UNIT") && UnitSize(f, r.Id, 0) is { } assignedSize) return assignedSize;
+            if (parts.Any(p => p.Type == "LENGTH_UNIT")) units.Add((id, parts.Any(p => p.Type == "CONVERSION_BASED_UNIT")));
         }
+        foreach (var (id, _) in units.OrderByDescending(u => u.Converted))
+            if (UnitSize(f, id, 0) is { } size) return size;
         return 0.001;
+    }
+
+    /// <summary>A length unit's size in metres (a complex instance of SI_UNIT or CONVERSION_BASED_UNIT), or null when it is neither.</summary>
+    static double? UnitSize(StepFile f, int id, int depth)
+    {
+        if (f.Partials(id) is not { } parts) return null;
+        if (parts.FirstOrDefault(p => p.Type == "SI_UNIT").Args is { } si)
+            return (si.ElementAtOrDefault(0) as StepEnum)?.Value switch
+            {
+                "KILO" => 1000, "HECTO" => 100, "DECA" => 10, "DECI" => 0.1, "CENTI" => 0.01, "MILLI" => 0.001, "MICRO" => 1e-6, "NANO" => 1e-9, _ => 1,
+            };
+        if (parts.FirstOrDefault(p => p.Type == "CONVERSION_BASED_UNIT").Args is not { } cb) return null;
+        // Its measure: LENGTH_MEASURE_WITH_UNIT(LENGTH_MEASURE(25.4), #mm), the value times the unit it is measured in.
+        if (depth < 4 && f.Get(cb.ElementAtOrDefault(1)) is { } measure && IfcModel.Num(measure[0]) is var v && v > 0
+            && measure[1] is StepRef of && UnitSize(f, of.Id, depth + 1) is { } ofSize)
+            return Math.Round(v * ofSize, 12); // 25.4 × 0.001 is 0.0254, not a hair over it
+        return (cb.ElementAtOrDefault(0) as string)?.Trim().ToUpperInvariant() switch
+        {
+            "INCH" or "IN" => 0.0254, "FOOT" or "FT" => 0.3048, "YARD" => 0.9144, "MIL" or "THOU" => 0.0000254, _ => 0.001,
+        };
     }
 }
