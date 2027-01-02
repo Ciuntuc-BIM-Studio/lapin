@@ -27,6 +27,7 @@ import { datumOf } from './surveyPoints';
 import { confirmGeo, confirmRw5 } from './geoConfirm';
 import { codeFields, codeUses, sameCodes, type CodeUse, type JobCode } from './surveyCodes';
 import { lineFields, lineUses, readLines, settleLines, type LineArgs } from './lineCodes';
+import { bandOk, overArgs, overFields, terrainsBut } from './surveyOver';
 import { useLang } from '../../i18n';
 import { TerrainSection } from './TerrainSection';
 import { breakline } from './breakline';
@@ -141,18 +142,31 @@ const terrainFromRw5: ToolDef = {
         if (!way) return;
         placement = String(way.placement);
       }
-      const args = { text: file.text, ...(codes ?? {}), ...(lines ?? {}), ...(placement ? { placement } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}) };
+      // Over a terrain that is there already, or beside it.
+      let over: { over?: string; band?: number } = {};
+      const there = terrainsBut(useSession.getState().nodes.values());
+      if (there.length > 0) {
+        const how = await ask(phrase('Terrain from GNSS job (RW5)'), overFields(there), {
+          message: phrase('The project has a terrain already. Where the survey lies on it, the survey can take its place: the older terrain stays whole under it.'),
+          check: (v) => (bandOk(v) ? null : { key: 'band', message: phrase('The blend band is between 0.5 and 500 m wide.') }),
+        });
+        if (!how) return;
+        over = overArgs(how);
+      }
+      const args = { text: file.text, ...over, ...(codes ?? {}), ...(lines ?? {}), ...(placement ? { placement } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}) };
       const geo = await confirmRw5(args);
       if (!geo) return;
       if (projectId() !== startedIn) { notify('Another project was opened meanwhile: the job was not imported.'); return; }
       const storeyId = useUi.getState().storeyId;
       const r = await execute('civil.importRw5', { ...args, ...geo, ...(storeyId ? { storeyId } : {}) }) as
         { points: number; leftByCode: number; features?: string[]; lines?: string[]; breaklines?: number; heldLines?: string[]; leftBySigma: string[]; ellipsoidal?: boolean; localized?: boolean;
-          placement: 'map' | 'local'; crs?: string; fromGps?: boolean; fileSystem?: string; asProject?: boolean; surveyPointSet?: boolean; unreduced?: number } | null;
+          over?: string; apart?: string; placement: 'map' | 'local'; crs?: string; fromGps?: boolean; fileSystem?: string; asProject?: boolean; surveyPointSet?: boolean; unreduced?: number } | null;
       if (!r) return;
+      const nameOf = (id: string) => useSession.getState().nodes.get(id)?.name ?? '';
       // One notice: notify replaces the one before, so the counts and every warning go together, each part in the language chosen.
       notify([
         phrase(`Terrain from the job: ${r.points} points; left out: ${r.leftByCode} by code, ${r.leftBySigma.length} by precision.`),
+        r.over ? phrase(`It wins over „${nameOf(r.over)}” where it lies.`) : r.apart ? phrase(`It does not lie over „${nameOf(r.apart)}”: it is a terrain of its own.`) : '',
         r.features?.length ? phrase(`Points drawn beside the surface: ${r.features.length}.`) : '',
         r.lines?.length ? phrase(`Lines drawn: ${r.lines.length}, breaklines of the surface: ${r.breaklines ?? 0}.`) : '',
         r.heldLines?.length ? phrase(`Kept out of the surface, in doubt or crossing another: ${r.heldLines.join(', ')}.`) : '',
