@@ -55,6 +55,9 @@ public sealed class TerrainPlacement : IElementPlacement
             if (a[k] is JsonArray lines) a[k] = new JsonArray([.. lines.Select(l => l is JsonArray pts ? (JsonNode)Points(pts) : l!.DeepClone())]);
         foreach (var k in new[] { "existingPoints", "spots", Cage.Key, TerrainOutlines.OwnKey })
             if (a[k] is JsonArray pts) a[k] = Points(pts);
+        // The points it was surveyed by, on and off (SurveyPoints).
+        if (a[SurveyPoints.Key] is JsonArray surveyed)
+            foreach (var s in surveyed.OfType<JsonObject>()) if (s["at"] is JsonArray) s["at"] = Point(s["at"]);
         // Slope tags: [x, y], or a grade line [x1, y1, x2, y2].
         if (a["slopes"] is JsonArray slopes)
             a["slopes"] = new JsonArray([.. slopes.Select(s =>

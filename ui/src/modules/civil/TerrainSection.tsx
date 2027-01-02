@@ -62,6 +62,7 @@ function SurveyOverRows({ node }: { node: NodeDto }) {
 
 export function TerrainSection({ node }: { node: NodeDto }) {
   const count = Array.isArray(node.props.points) ? node.props.points.length : 0;
+  const surveyed = Array.isArray(node.props.surveyPoints) ? node.props.surveyPoints.length : 0;
   const strokes = Array.isArray(node.props.sculpts) ? node.props.sculpts.length : 0;
   const spots = Array.isArray(node.props.spots) ? node.props.spots.length : 0;
   const slopes = Array.isArray(node.props.slopes) ? node.props.slopes.length : 0;
@@ -124,6 +125,8 @@ export function TerrainSection({ node }: { node: NodeDto }) {
           </div>}
         </dd>
         <SurveyOverRows node={node} />
+        {surveyed > 0 && <><dt>Survey points</dt>
+          <dd data-testid="terrain-survey-points">{surveyed} <button type="button" className="link small" onClick={() => useUi.setState({ dialog: 'surveyPoints' })}>open the table</button></dd></>}
         <dt>Platforms, ditches, paths</dt><dd>{pads}</dd>
         <dt>Brush strokes</dt>
         <dd>{strokes}{strokes > 0 && <> <button type="button" className="link small" onClick={() => void execute('civil.clearSculpt', { id: node.id, last: true })}>undo last</button> · <button type="button" className="link small" onClick={() => void execute('civil.clearSculpt', { id: node.id })}>clear</button></>}</dd>

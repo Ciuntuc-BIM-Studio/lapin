@@ -28,6 +28,7 @@ import { confirmGeo, confirmRw5 } from './geoConfirm';
 import { codeFields, codeUses, sameCodes, type CodeUse, type JobCode } from './surveyCodes';
 import { lineFields, lineUses, readLines, settleLines, type LineArgs } from './lineCodes';
 import { bandOk, overArgs, overFields, terrainsBut } from './surveyOver';
+import { undulationOf } from './surveyTable';
 import { useLang } from '../../i18n';
 import { TerrainSection } from './TerrainSection';
 import { breakline } from './breakline';
@@ -61,6 +62,7 @@ const TunnelDialog = lazyPart(() => import('./TunnelDialog').then((m) => m.Tunne
 const MapImportDialog = lazyPart(() => import('./MapImportDialog').then((m) => m.MapImportDialog), { title: 'Import from map' });
 const PlantCatalogueDialog = lazyPart(() => import('./PlantCatalogueDialog').then((m) => m.PlantCatalogueDialog), { title: 'More species' });
 const SurveyCodesDialog = lazyPart(() => import('./SurveyCodesDialog').then((m) => m.SurveyCodesDialog), { title: 'Survey codes' });
+const SurveyPointsDialog = lazyPart(() => import('./SurveyPointsDialog').then((m) => m.SurveyPointsDialog), { title: 'Survey points' });
 const TerrainPointsDialog = lazyPart(() => import('./TerrainPointsDialog').then((m) => m.TerrainPointsDialog), { title: 'Terrain from points' });
 
 const refuseDatum = () => notify('That elevation does not read: type a number in the project\'s unit (empty: the suggested one).');
@@ -102,7 +104,7 @@ const terrainFromRw5: ToolDef = {
     const startedIn = projectId();
     void pickText('.rw5').then(async (file) => {
       if (!file) return;
-      const job = await query<{ points: number; codes: JobCode[]; mapCrs?: string }>('civil.rw5Codes', { text: file.text });
+      const job = await query<{ points: number; codes: JobCode[]; mapCrs?: string; ellipsoidal?: boolean }>('civil.rw5Codes', { text: file.text });
       if (!job) { notify('The file is not an RW5 job with stored points.'); return; }
       // What each code is: in the surface, drawn beside it, or left out; as the project's table has it, and kept in it when asked.
       let codes: { uses: Record<string, CodeUse>; remember: boolean } | undefined;
@@ -133,6 +135,15 @@ const terrainFromRw5: ToolDef = {
         if (!settled) return;
         lines = settled;
       }
+      // Ellipsoidal heights only: the geoid's height there is typed, never guessed; left empty, the heights stay as surveyed.
+      let undulation: number | undefined;
+      if (job.ellipsoidal) {
+        const typed = await promptText("The job's heights are ellipsoidal (no geoid on the controller). Type how high the geoid is over the ellipsoid there, in metres, to take it off them (empty: keep them as surveyed):", '');
+        if (typed == null) return;
+        const n = undulationOf(typed);
+        if (n === null) { notify('The undulation is a number between -120 and 120 m (empty: keep the heights as surveyed).'); return; }
+        undulation = n;
+      }
       // Asked only when the file allows both; a job with no reference system is in local coordinates without a question.
       let placement: string | undefined;
       if (job.mapCrs) {
@@ -153,13 +164,13 @@ const terrainFromRw5: ToolDef = {
         if (!how) return;
         over = overArgs(how);
       }
-      const args = { text: file.text, ...over, ...(codes ?? {}), ...(lines ?? {}), ...(placement ? { placement } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}) };
+      const args = { text: file.text, ...over, ...(codes ?? {}), ...(lines ?? {}), ...(placement ? { placement } : {}), ...(maxSigmaZ !== undefined ? { maxSigmaZ } : {}), ...(undulation !== undefined ? { undulation } : {}) };
       const geo = await confirmRw5(args);
       if (!geo) return;
       if (projectId() !== startedIn) { notify('Another project was opened meanwhile: the job was not imported.'); return; }
       const storeyId = useUi.getState().storeyId;
       const r = await execute('civil.importRw5', { ...args, ...geo, ...(storeyId ? { storeyId } : {}) }) as
-        { points: number; leftByCode: number; features?: string[]; lines?: string[]; breaklines?: number; heldLines?: string[]; leftBySigma: string[]; ellipsoidal?: boolean; localized?: boolean;
+        { points: number; leftByCode: number; features?: string[]; lines?: string[]; breaklines?: number; heldLines?: string[]; leftBySigma: string[]; ellipsoidal?: boolean; undulation?: number; localized?: boolean;
           over?: string; apart?: string; placement: 'map' | 'local'; crs?: string; fromGps?: boolean; fileSystem?: string; asProject?: boolean; surveyPointSet?: boolean; unreduced?: number } | null;
       if (!r) return;
       const nameOf = (id: string) => useSession.getState().nodes.get(id)?.name ?? '';
@@ -171,6 +182,7 @@ const terrainFromRw5: ToolDef = {
         r.lines?.length ? phrase(`Lines drawn: ${r.lines.length}, breaklines of the surface: ${r.breaklines ?? 0}.`) : '',
         r.heldLines?.length ? phrase(`Kept out of the surface, in doubt or crossing another: ${r.heldLines.join(', ')}.`) : '',
         r.ellipsoidal ? phrase('The job\'s heights are ellipsoidal (no geoid on the controller): the terrain keeps them as surveyed.') : '',
+        r.undulation !== undefined ? phrase("The geoid's height typed ({n} m) was taken off every height.", { n: r.undulation }) : '',
         // Where it was put and why, from what the file says: never deduced from the instrument.
         r.placement === 'map' ? phrase(`Georeferenced in ${r.crs}.`)
           : r.asProject ? phrase("Its numbers were read as the project's map coordinates: check that the survey is in the same system.")
@@ -845,7 +857,7 @@ const civil: LapinModule = {
   planOverlays: [ProfilePlanOverlay],
   // Billboards in the Place catalogue (in-app idea #312, decision 3727): the project's picture kinds.
   placeSources: [{ id: 'billboards', label: 'Billboards', order: 55, useEntries: useBillboardEntries, manage: { label: 'Entourage kinds…', run: () => useUi.setState({ dialog: 'entourageKinds' }) } }],
-  dialogs: { brush: BrushDialog, corridor: CorridorDialog, entourageKinds: EntourageKindsDialog, portal: PortalDialog, tunnel: TunnelDialog, hardscapeTypes: HardscapeTypesDialog, mapImport: MapImportDialog, plantCatalogue: PlantCatalogueDialog, surveyCodes: SurveyCodesDialog, terrainPoints: TerrainPointsDialog },
+  dialogs: { brush: BrushDialog, corridor: CorridorDialog, entourageKinds: EntourageKindsDialog, portal: PortalDialog, tunnel: TunnelDialog, hardscapeTypes: HardscapeTypesDialog, mapImport: MapImportDialog, plantCatalogue: PlantCatalogueDialog, surveyCodes: SurveyCodesDialog, surveyPoints: SurveyPointsDialog, terrainPoints: TerrainPointsDialog },
   editType: { LapinHardscapeType: (id: string) => { useHardscapeTypeEdit.setState({ id }); useUi.setState({ dialog: 'hardscapeTypes' }); } },
 };
 

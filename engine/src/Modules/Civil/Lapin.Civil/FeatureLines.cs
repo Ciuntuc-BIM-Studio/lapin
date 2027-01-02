@@ -1235,7 +1235,11 @@ public static class FeatureLines
                 pts[i] = pts[i] with { Z = pts[i].Z + dz };
                 shifted++;
             }
-            if (shifted > 0) tattrs["points"] = Terrains.PointsJson(pts);
+            if (shifted > 0)
+            {
+                tattrs["points"] = Terrains.PointsJson(pts);
+                SurveyPoints.Follow(tattrs, t, pts);
+            }
             if (tattrs.ToJsonString() != t.Attrs.ToJsonString()) ctx.Replace(t.With(attrs: tattrs));
             return new JsonObject { ["id"] = id, ["moved"] = shifted, ["reach"] = Math.Round(reach, 4) };
         });
