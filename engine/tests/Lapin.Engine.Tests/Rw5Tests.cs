@@ -920,6 +920,8 @@ public class Rw5Tests
         Assert.Equal((false, "wall1 F"), ((bool)foot["on"]!, (string)foot["line"]!));
         Assert.Null(RowOf(f, id, "10"));
         Assert.Throws<CommandException>(() => f.Run("civil.setSurveyPoints", new JsonObject { ["id"] = id, ["on"] = new JsonArray((int)foot["index"]!) }));
+        // Off already, it is not one a limit leaves in.
+        Assert.Equal(0, (int)((JsonObject)f.Run("civil.setSurveyPoints", new JsonObject { ["id"] = id, ["maxSigmaZ"] = 0.35 })!)["held"]!);
         // Its breakline removed, the line holds nothing: its points are turned off and on as any other.
         f.Run("civil.setBreakline", new JsonObject { ["id"] = id, ["remove"] = 0 });
         var end = RowOf(f, id, "8")!;
@@ -950,6 +952,19 @@ public class Rw5Tests
         Assert.Equal([("1", true, null), ("1b", true, 102.0)], With(100, 102));
         Assert.Equal([("1", false, null), ("1b", true, 101.0)], With(101));
         Assert.Equal([("1", false, null), ("1b", false, null)], With());
+        // Two copies of one shot, both gone when it is turned off.
+        var twice = t.CloneAttrs();
+        twice["points"] = Terrains.PointsJson([a.At, a.At, .. rows.Skip(1).Select(r => r.At)]);
+        f.Session.History.Execute("Copies", e => e.Replace(f.Model.Get(id)!.With(attrs: twice)));
+        f.Run("civil.setSurveyPoints", new JsonObject { ["id"] = id, ["off"] = new JsonArray(0) });
+        Assert.False((bool)RowOf(f, id, "1")!["on"]!);
+        Assert.Equal(4, Terrains.Points(f.Model.Get(id)!).Count);
+        // Two shots 1.8 mm apart, raised: each takes the point within its own millimetre, or none.
+        var near = t.CloneAttrs();
+        near["points"] = Terrains.PointsJson([a.At with { X = a.At.X + 0.0009, Z = 102 }, a.At with { X = a.At.X - 0.0008, Z = 103 }, .. rows.Skip(1).Select(r => r.At)]);
+        SurveyPoints.Write(near, [a, b with { At = b.At with { X = b.At.X + 0.0018 } }, .. rows.Skip(1)]);
+        var said = ((JsonArray)SurveyPoints.ToJson(f.Model, t.With(attrs: near))["points"]!).Take(2).Select(x => (double?)x!["edited"]).ToList();
+        Assert.NotEqual(103.0, said[1]);
     }
 
     [Fact]
