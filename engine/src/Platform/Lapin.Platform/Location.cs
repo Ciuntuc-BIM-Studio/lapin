@@ -91,6 +91,28 @@ public static class Location
         ctx.Replace(project.With(attrs: attrs));
     }
 
+    /// <summary>
+    /// Whether the project's true north has been said: by its tie to the map, or by an angle given (0 too: north up the drawing).
+    /// Until then the first north arrow placed says it.
+    /// </summary>
+    public static bool NorthKnown(IModelView m) => Survey(m) != null || Json.Number((Of(m)["base"] as JsonObject)?["northAngle"]) != null;
+
+    /// <summary>The project's angle to true north (degrees, anticlockwise from the plan's +Y), its plans shown north up following it.</summary>
+    public static void SetNorth(ICommandContext ctx, double angle)
+    {
+        if (!double.IsFinite(angle)) throw new CommandException("The angle to true north is a number of degrees.");
+        var project = Spatial.Project(ctx.Model) ?? throw new CommandException("The model has no project.");
+        var was = Base(ctx.Model).NorthAngle ?? 0;
+        var attrs = project.CloneAttrs();
+        var loc = (attrs["location"] as JsonObject)?.DeepClone() as JsonObject ?? new JsonObject();
+        var b = (loc["base"] as JsonObject)?.DeepClone() as JsonObject ?? new JsonObject();
+        b["northAngle"] = Math.Round(Turning.Normalize(angle), 9);
+        loc["base"] = b;
+        attrs["location"] = loc;
+        ctx.Replace(project.With(attrs: attrs));
+        Views.FollowNorth(ctx, was);
+    }
+
     public static bool Shown(IModelView m) => Of(m)["show"] is JsonValue v && v.TryGetValue<bool>(out var b) && b;
 
     public static void Register(IModuleRegistry r)
@@ -161,7 +183,9 @@ public static class Location
                 else loc.Remove("crsName");
             }
             attrs["location"] = loc;
+            var north = Base(ctx.Model).NorthAngle ?? 0;
             ctx.Replace(project.With(attrs: attrs));
+            Views.FollowNorth(ctx, north);
             return null;
         });
 
