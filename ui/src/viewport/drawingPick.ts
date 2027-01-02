@@ -6,11 +6,15 @@
  * smallest cut or filled loop holds the point, as a plan picks inside a cut.
  * An inset view's lines give way to what is drawn through it (a bar seen in
  * the cross-section): the inset is taken only when nothing else is there.
+ * A click inside a hatch or a filled shape (its `hit`, in-app report #397)
+ * takes it as a plan does (report #122): a solid one lies over the model, so
+ * it comes before the elements' cuts; a pattern's, or one sent behind the
+ * model, only where no element's cut holds the point; the smallest first.
  */
 
 import type { NodeDto } from '../engine/protocol';
 import type { MarkDto, Vec2 } from '../platform/module';
-import { markOwner } from './planPick';
+import { insideHit, markOwner } from './planPick';
 import { distToSegment, pairs, pointInPolygon } from './snap';
 
 const area = (poly: Vec2[]): number => {
@@ -18,6 +22,19 @@ const area = (poly: Vec2[]): number => {
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) a += (poly[j].x + poly[i].x) * (poly[j].y - poly[i].y);
   return Math.abs(a / 2);
 };
+
+/** The hatches holding the point, smallest first: `front` the solid ones not sent behind the model, else the others. */
+function hatchesAt(p: Vec2, marks: MarkDto[] | undefined, nodes: Map<string, NodeDto>, front: boolean, accept?: (owner: NodeDto) => boolean): { pick: string; area: number }[] {
+  const o: { pick: string; area: number }[] = [];
+  for (const m of marks ?? []) {
+    if (!m.hit || m.pick || (m.hit.solid && !m.behind) !== front) continue;
+    const a = insideHit(p, m.hit);
+    if (a == null) continue;
+    const hit = markOwner(m.id, nodes);
+    if (hit && (!accept || accept(hit.owner))) o.push({ pick: hit.pick, area: a });
+  }
+  return o.sort((x, y) => x.area - y.area);
+}
 
 /** The id a click at `p` (view coordinates) picks, within `tol` metres of a line; null when nothing is there. `accept`: only owners a tool works on (a split takes bars, not the stirrups beside them). */
 export function pickDrawing(p: Vec2, tol: number, marks: MarkDto[] | undefined, nodes: Map<string, NodeDto>, accept?: (owner: NodeDto) => boolean): string | null {
@@ -37,6 +54,8 @@ export function pickDrawing(p: Vec2, tol: number, marks: MarkDto[] | undefined, 
     else near = { pick: hit.pick, d };
   }
   if (near) return near.pick;
+  const over = hatchesAt(p, marks, nodes, true, accept)[0];
+  if (over) return over.pick;
   if (inset) return inset;
   let best: { pick: string; area: number } | null = null;
   for (const m of marks ?? []) {
@@ -51,10 +70,13 @@ export function pickDrawing(p: Vec2, tol: number, marks: MarkDto[] | undefined, 
       if (hit && (!accept || accept(hit.owner))) best = { pick: hit.pick, area: a };
     }
   }
-  return best?.pick ?? behind;
+  return best?.pick ?? behind ?? hatchesAt(p, marks, nodes, false, accept)[0]?.pick ?? null;
 }
 
-/** Every id a click at `p` could take, best first (Tab cycles through them: forum topic 105): the marks' lines by distance, then the loops holding the point, smallest first; each once. */
+/**
+ * Every id a click at `p` could take, best first (Tab cycles through them: forum topic 105): the marks' lines by distance, the
+ * solid hatches holding the point, the loops holding it (smallest first), then the other hatches; each once.
+ */
 export function pickDrawingAll(p: Vec2, tol: number, marks: MarkDto[] | undefined, nodes: Map<string, NodeDto>): string[] {
   const lines: { pick: string; d: number; rank: number }[] = [];
   const faces: { pick: string; area: number }[] = [];
@@ -72,5 +94,6 @@ export function pickDrawingAll(p: Vec2, tol: number, marks: MarkDto[] | undefine
   }
   lines.sort((a, b) => a.rank - b.rank || a.d - b.d);
   faces.sort((a, b) => a.area - b.area);
-  return [...new Set([...lines.map((l) => l.pick), ...faces.map((f) => f.pick)])];
+  const over = hatchesAt(p, marks, nodes, true).map((h) => h.pick), under = hatchesAt(p, marks, nodes, false).map((h) => h.pick);
+  return [...new Set([...lines.filter((l) => l.rank === 0).map((l) => l.pick), ...over, ...lines.filter((l) => l.rank > 0).map((l) => l.pick), ...faces.map((f) => f.pick), ...under])];
 }

@@ -22,7 +22,7 @@ export type Mark = { id: string; segments: number[]; pick?: boolean; behind?: bo
 export type MarkHit = { solid: boolean; loops: number[][] };
 
 /** Whether a point lies inside a mark's area (even-odd across its loops) and that area's size, to take the smallest of several. */
-function insideHit(p: Vec2, hit: MarkHit): number | null {
+export function insideHit(p: Vec2, hit: MarkHit): number | null {
   let inside = false, area = 0;
   for (const l of hit.loops) {
     const poly = pairs(l);
