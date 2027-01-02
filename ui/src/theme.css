@@ -264,10 +264,11 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .browser-pinned { position: sticky; top: 0; z-index: 3; flex: none; background: var(--panel); }
 .browser-tabs { display: flex; gap: 2px; margin-top: 8px; border-bottom: 1px solid var(--rule); }
 /* The browser's head is its tab row (the project's name is in the window's title); the fold button sits at its end. */
-.panel-head.browser-head { flex-direction: row; align-items: flex-end; gap: 4px; padding: 6px 34px 0 10px; }
-.panel-head.browser-head .browser-tabs { flex: 1; margin-top: 0; border-bottom: 0; }
+.panel-head.browser-head { flex-direction: row; align-items: flex-end; gap: 4px; padding-block: 6px 0; padding-inline: 10px 34px; }
+.panel-head.browser-head .browser-tabs { flex: 1; min-width: 0; margin-top: 0; border-bottom: 0; overflow-x: auto; scrollbar-width: none; }
+.panel-head.browser-head .browser-tabs::-webkit-scrollbar { display: none; }
 .panel-head.browser-head .icon.mini { margin: 0 0 4px; flex: none; }
-.browser-tab { padding: 4px 10px 5px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; color: var(--ink-muted); font-weight: 500; font-size: 12px; }
+.browser-tab { flex: none; white-space: nowrap; padding: 4px 10px 5px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; color: var(--ink-muted); font-weight: 500; font-size: 12px; }
 .browser-tab.on { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
 /* The Project tab's segments (T6 part 3): six equal cells that shrink with the panel; a label too long for its cell is cut and the tooltip says it. */
 .browser-segments { display: flex; gap: 0; margin: 6px 8px 4px; border: 1px solid var(--rule-strong); border-radius: 3px; overflow: hidden; flex: none; }
@@ -319,6 +320,8 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .tree-group { padding: 4px 0; }
 .tree-label { display: flex; align-items: center; gap: 6px; padding: 5px 12px; font-weight: 600; }
 .tree-label .count { margin-inline-start: auto; font-size: 11px; color: var(--ink-muted); }
+/* A row's "+" menu is as wide as its "+", not as its longest choice (else the browser grows a sideways scroll under it). */
+.tree-label .mini-select { flex: none; width: 3.4em; margin-inline-start: 6px; }
 .tree-item { display: block; width: 100%; padding: 4px 12px 4px 44px; border: 0; background: none; text-align: start; cursor: pointer; }
 .tree-row.picked .tree-item { background: var(--accent-wash); box-shadow: inset 2px 0 var(--accent); }
 .tree-item.sub { padding-inline-start: 62px; font-size: 0.92em; }
@@ -403,7 +406,7 @@ kbd { font: 11px var(--mono); padding: 1px 5px; border: 1px solid var(--rule-str
 .hud-map .strip line { stroke: var(--rule-strong); stroke-width: 1; }
 .hud-map .strip .tick { stroke: var(--ink-muted); }
 .hud-map .cam-h { fill: var(--accent); cursor: ns-resize; }
-.hud-map-tools { display: flex; gap: 4px; margin-top: 6px; }
+.hud-map-tools { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .hud-map-tools .mini-select { margin-inline-start: 0; max-width: 70px; }
 .chip.scale { cursor: pointer; background: none; border-color: var(--rule-strong); color: var(--ink-muted); text-transform: none; letter-spacing: 0; font-size: 11px; font-variant-numeric: tabular-nums; margin: 0 0 4px; }
 .chip.scale:hover { border-color: var(--accent); color: var(--accent); }
@@ -5168,3 +5171,6 @@ html[data-ui-zoom] .dialog { zoom: var(--ui-zoom); max-width: calc((100vw - 32px
 .part-list li.part-ref-plane .part-ref-plane-at { padding-left: 12px; margin-top: 2px; }
 .part-list li.part-ref-plane .part-ref-plane-at select { max-width: 140px; }
 .part-add-plane { margin-top: 6px; flex-wrap: wrap; gap: 4px; }
+
+/* A parcel's setbacks sit in Properties' value column, narrower than their five-column table: the section scrolls inside the column, its text wraps in it (it was cut at the panel's edge). */
+.setbacks { min-width: 0; max-width: 100%; overflow-x: auto; }
