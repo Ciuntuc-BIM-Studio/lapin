@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FAQ, ask, normalise } from './faq';
+import { FAQ, ask, normalise, loadFaqText, view, type FaqTable } from './faq';
+import { LANGUAGES, type Lang } from '../i18n';
 
 const best = (q: string) => ask(q)[0]?.entry.id;
 
@@ -297,3 +298,77 @@ describe('Ask Lapin', () => {
     expect(best('如何分解多段线')).toBe('explode');
   });
 });
+
+describe('Ask Lapin follows the interface language (forum topic 648)', () => {
+  const langs = LANGUAGES.map((l) => l.id).filter((l) => l !== 'en');
+  const top = (q: string, lang: Lang) => ask(q, FAQ, lang)[0]?.entry.id;
+
+  it('loads a text for every language, with only known ids and a button label only where the entry has a button', async () => {
+    for (const lang of langs) {
+      await loadFaqText(lang);
+      if (lang === 'ro') continue;
+      const table = ((await import(`./faqText/${lang}`)) as { default: FaqTable }).default;
+      for (const [id, t] of Object.entries(table)) {
+        const e = FAQ.find((x) => x.id === id);
+        expect(e, `${lang}: ${id}`).toBeDefined();
+        expect(t.q.length, `${lang}: ${id}`).toBe(e!.q.length);
+        expect(t.keywords.length, `${lang}: ${id}`).toBeGreaterThan(3);
+        expect(!!t.label, `${lang}: ${id} label`).toBe(!!e!.action);
+        expect(t.a, `${lang}: ${id}`).not.toBe(e!.a);
+      }
+      expect(Object.keys(table).sort(), lang).toEqual(['copy-move', 'import-dwg-pdf', 'levels', 'roof-gables', 'save-open', 'sections', 'sheets-pdf', 'stairs', 'units', 'walls']);
+    }
+  });
+
+  it('answers the stair question with the stair, in the asker\'s language', () => {
+    const queries: [Lang, string][] = [
+      ['es', '¿Cómo hago una escalera?'], ['pt', 'Como faço uma escada?'], ['pt-PT', 'Como faço uma escada?'], ['de', 'Wie mache ich eine Treppe?'],
+      ['it', 'Come faccio una scala?'], ['fr', 'Comment faire un escalier ?'], ['ro', 'Cum fac o scară?'], ['pl', 'Jak zrobić schody?'],
+      ['da', 'Hvordan laver jeg en trappe?'], ['sv', 'Hur gör jag en trappa?'], ['ru', 'Как сделать лестницу?'], ['uk', 'Як зробити сходи?'],
+      ['el', 'Πώς κάνω μια σκάλα;'], ['zh', '怎么画楼梯？'], ['ja', '階段はどう作りますか'], ['vi', 'Làm thế nào để vẽ cầu thang?'],
+      ['lt', 'Kaip nubraižyti laiptus?'], ['he', 'איך יוצרים מדרגות?'], ['th', 'วาดบันไดอย่างไร'], ['lo', 'ແຕ້ມຂັ້ນໄດແນວໃດ'], ['en', 'how do I make a staircase'],
+    ];
+    return Promise.all(queries.map(async ([lang, q]) => { await loadFaqText(lang); expect(top(q, lang), `${lang}: ${q}`).toBe('stairs'); }));
+  });
+
+  it('never answers a stair question with the image scale or the point cloud (0.1.4349)', async () => {
+    await loadFaqText('es');
+    const ids = ask('¿Cómo hago una escalera?', FAQ, 'es').map((h) => h.entry.id);
+    expect(ids).not.toContain('scale-image');
+    expect(ids).not.toContain('point-cloud-calibrate-crop');
+  });
+
+  it('answers "cambiar unidades" in Spanish, with the Spanish text', async () => {
+    await loadFaqText('es');
+    const hit = ask('¿Cómo cambio las unidades?', FAQ, 'es')[0].entry;
+    expect(hit.id).toBe('units');
+    const v = view(hit, 'es');
+    expect(v.q[0]).toBe('¿Cómo cambio las unidades a metros, centímetros o pies?');
+    expect(v.a).toMatch(/^Gestionar → Normas de dibujo/);
+    expect(v.label).toBe('Abrir Normas de dibujo');
+    expect(hit.action?.run).toEqual({ kind: 'standards' });
+    expect(top('cambiar unidades', 'es')).toBe('units');
+  });
+
+  it('shows English for an entry a language has not got, and English and Romanian as before', async () => {
+    await loadFaqText('es');
+    const e = FAQ.find((x) => x.id === 'elevators')!;
+    expect(view(e, 'es').a).toBe(e.a);
+    expect(view(e, 'es').label).toBe(e.action?.label);
+    expect(view(e, 'ro').a).toBe(e.aRo);
+    expect(view(FAQ.find((x) => x.id === 'units')!, 'en').q[0]).toMatch(/^How do I change the units/);
+  });
+
+  it('says nothing to nonsense, in any language', async () => {
+    for (const lang of ['es', 'de', 'ja', 'ru'] as Lang[]) {
+      await loadFaqText(lang);
+      expect(ask('qwxz blorp fnord', FAQ, lang)).toEqual([]);
+    }
+    expect(ask('¿Qué tiempo hace hoy en Madrid?', FAQ, 'es').map((h) => h.entry.id)).toEqual([]);
+  });
+
+  it('does not take a word for another that only starts like it', () => {
+    expect(ask('escalar la imagen del plano', FAQ, 'es')[0]?.entry.id).not.toBe('stairs');
+  });
+});
+

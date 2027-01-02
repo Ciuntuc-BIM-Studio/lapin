@@ -6,7 +6,7 @@ summary: Ask Me, the questions it answers, reporting a problem, the language and
 
 ## Ask Me
 
-Click **Ask Me**, the rabbit at the top right, or press <kbd>F1</kbd> anywhere. Type your question in your own words, in English or Romanian; the most asked questions (units, saving, walls, levels, sections, printing, the guide) are found in the interface's other languages too, and answered in English. Ask Me answers from the questions users have asked before, and a button takes you straight to the right place in the app.
+Click **Ask Me**, the rabbit at the top right, or press <kbd>F1</kbd> anywhere. Type your question in your own words, in the interface's language; the suggested questions, the answers and the buttons are in that language too. Ten of the most asked subjects (units, copying and moving, importing a DWG or PDF, roof gables, levels, printing to PDF, walls, stairs, saving, sections) are written in all 20 languages; the others are answered in English (and Romanian) for now, and you can ask them in any language. A question that matches nothing well gets no answer rather than a wrong one, and offers to send it to us or ask on the forum. Ask Me answers from the questions users have asked before, and a button takes you straight to the right place in the app.
 
 ![Ask Me answering how to copy a wall](shots/ask-me.webp)
 
