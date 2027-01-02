@@ -15398,6 +15398,14 @@ export const IT: Record<string, string> = {
   "„{name}” loaded into the project as a new part.": "„{name}” caricato nel progetto come nuovo componente.",
   "„{name}” loaded: {n} placed object(s) updated; {lost} value(s) or size(s) dropped, {bad} not building.": "„{name}” caricato: {n} oggetto/i posizionato/i aggiornato/i; {lost} valore/i o dimensione/i rimossi, {bad} non costruibili.",
   "„{name}” loaded: {n} placed object(s) updated.": "„{name}” caricato: {n} oggetto/i posizionato/i aggiornato/i.",
+  // The Parts editor window, stage P5: New part… in the window, the part's class in Parameters.
+  "New part…": "Nuovo componente…",
+  "New in place": "Nuovo sul posto",
+  "A new part edited here, in the project's view (Edit in place)": "Un nuovo componente modificato qui, nella vista del progetto (Modifica sul posto)",
+  "A new part in the Parts editor window: no template, every tool; loaded into the project when it is ready": "Un nuovo componente nella finestra dell’Editor dei componenti: nessun modello, tutti gli strumenti; caricato nel progetto quando è pronto",
+  "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "Una porta o una finestra sta in un muro: il posizionamento in un host arriverà in una fase successiva. Per ora si posiziona libera.",
+  "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Appeso a un muro o a un soffitto? Il posizionamento su un host arriverà in una fase successiva. Per ora si posiziona libero.",
+  "{type} is not a predefined type of this class: taken away.": "{type} non è un tipo predefinito di questa classe: rimosso.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

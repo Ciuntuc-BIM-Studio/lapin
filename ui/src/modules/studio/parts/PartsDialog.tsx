@@ -5,7 +5,7 @@
  */
 
 import { backdropClose } from '../../../shell/Dialog';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppWindow, Component, FileDown, FileUp, HardDriveDownload, MapPin, PencilRuler, Plus, Trash2, X } from 'lucide-react';
 import { notify, useUi } from '../../../app/store';
 import { useSession } from '../../../engine/session';
@@ -14,12 +14,11 @@ import { t as tr } from '../../../i18n';
 import { keepComputerFile } from '../../../platform/libraries';
 import { FirmFolderFiles } from '../../core/FirmFolderFiles';
 import { importLibraryText } from '../../../platform/ImportPreview';
-import { freeName } from '../../core/titleBlocks/titleBlockModel';
 import { removePart } from './removePart';
-import { createPart, exportPart, partsDialog, updatePart, useFamilies, usePlaceFamily } from '../families/familyApi';
-import { IFC_CLASSES, blankFamily, className } from '../families/familyModel';
+import { exportPart, partsDialog, updatePart, useFamilies, usePlaceFamily } from '../families/familyApi';
+import { IFC_CLASSES, className } from '../families/familyModel';
 import { editPartOfType } from './partEditing';
-import { editPartInWindow } from './partWindow';
+import { editPartInWindow, newPart } from './partWindow';
 
 const close = () => useUi.setState({ dialog: null });
 const problem = () => { const e = useSession.getState().error; if (e) notify(e); return !!e; };
@@ -33,15 +32,12 @@ export function PartsDialog() {
   const [busy, setBusy] = useState(false);
   useEffect(() => { setName(current?.name ?? ''); }, [current?.id, current?.name]);
   useEffect(() => { if (loaded && selected && !parts.some((f) => f.id === selected)) setSelected(null); }, [loaded, parts, selected]);
-  const taken = useMemo(() => parts.map((f) => f.name), [parts]);
 
   const startNew = async () => {
     setBusy(true);
     try {
-      const r = await createPart(freeName(tr('Part'), taken), blankFamily());
-      if (problem() || !r) return;
-      setSelected(r.id);
-      notify('Part added to the project. The Parts editor opens its sketches and parameters.');
+      // The Parts editor window on a new part (stage P5); where no window opens, the part made here and selected, as before.
+      await newPart((id) => { setSelected(id); notify('Part added to the project. The Parts editor opens its sketches and parameters.'); });
     } finally { setBusy(false); }
   };
 

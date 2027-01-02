@@ -21592,6 +21592,14 @@ export const UK: Record<string, string> = {
   "„{name}” loaded into the project as a new part.": "„{name}” завантажено в проєкт як нову деталь.",
   "„{name}” loaded: {n} placed object(s) updated; {lost} value(s) or size(s) dropped, {bad} not building.": "„{name}” завантажено: розміщених об’єктів оновлено: {n}; вилучено значень або розмірів: {lost}, не будується: {bad}.",
   "„{name}” loaded: {n} placed object(s) updated.": "„{name}” завантажено: розміщених об’єктів оновлено: {n}.",
+  // The Parts editor window, stage P5: New part… in the window, the part's class in Parameters.
+  "New part…": "Нова деталь…",
+  "New in place": "Нова на місці",
+  "A new part edited here, in the project's view (Edit in place)": "Нова деталь, що редагується тут, у вигляді проєкту (Редагувати на місці)",
+  "A new part in the Parts editor window: no template, every tool; loaded into the project when it is ready": "Нова деталь у вікні Редактора деталей: без шаблону, з усіма інструментами; завантажується в проєкт, коли готова",
+  "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "Двері чи вікно стоять у стіні: розміщення в основі з’явиться на одному з наступних етапів. Поки що воно розміщується вільно.",
+  "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Висить на стіні чи стелі? Розміщення на основі з’явиться на одному з наступних етапів. Поки що воно розміщується вільно.",
+  "{type} is not a predefined type of this class: taken away.": "{type} не є попередньо визначеним типом цього класу: прибрано.",
 };
 /** The Ukrainian plural: 1 (not 11) → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

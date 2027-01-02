@@ -21947,6 +21947,14 @@ export const JA: Record<string, string> = {
   "„{name}” loaded into the project as a new part.": "„{name}”を新しいパーツとしてプロジェクトに読み込みました。",
   "„{name}” loaded: {n} placed object(s) updated; {lost} value(s) or size(s) dropped, {bad} not building.": "„{name}”を読み込みました: 配置済みオブジェクト {n} 件を更新、値またはサイズ {lost} 件を削除、{bad} 件は作成不可。",
   "„{name}” loaded: {n} placed object(s) updated.": "„{name}”を読み込みました: 配置済みオブジェクト {n} 件を更新。",
+  // The Parts editor window, stage P5: New part… in the window, the part's class in Parameters.
+  "New part…": "新規部品…",
+  "New in place": "その場で新規",
+  "A new part edited here, in the project's view (Edit in place)": "ここでプロジェクトのビューで編集する新しい部品（その場で編集）",
+  "A new part in the Parts editor window: no template, every tool; loaded into the project when it is ready": "パーツエディタのウィンドウで新しい部品：テンプレートなし、すべてのツール付き。準備ができたらプロジェクトに読み込みます",
+  "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "ドアや窓は壁に入ります：ホストへの配置は後の段階で対応します。今は自由に配置されます。",
+  "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "壁や天井に取り付けますか？ホストへの配置は後の段階で対応します。今は自由に配置されます。",
+  "{type} is not a predefined type of this class: taken away.": "{type} はこのクラスの定義済みタイプではありません：外しました。",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

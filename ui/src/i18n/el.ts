@@ -21557,6 +21557,14 @@ export const EL: Record<string, string> = {
   "„{name}” loaded into the project as a new part.": "Το „{name}” φορτώθηκε στο έργο ως νέο εξάρτημα.",
   "„{name}” loaded: {n} placed object(s) updated; {lost} value(s) or size(s) dropped, {bad} not building.": "Το „{name}” φορτώθηκε: ενημερώθηκαν {n} τοποθετημένα αντικείμενα· αφαιρέθηκαν {lost} τιμές ή μεγέθη, {bad} δεν κατασκευάζονται.",
   "„{name}” loaded: {n} placed object(s) updated.": "Το „{name}” φορτώθηκε: ενημερώθηκαν {n} τοποθετημένα αντικείμενα.",
+  // The Parts editor window, stage P5: New part… in the window, the part's class in Parameters.
+  "New part…": "Νέο εξάρτημα…",
+  "New in place": "Νέο επιτόπου",
+  "A new part edited here, in the project's view (Edit in place)": "Ένα νέο εξάρτημα που επεξεργάζεται εδώ, στην προβολή του έργου (Επεξεργασία επιτόπου)",
+  "A new part in the Parts editor window: no template, every tool; loaded into the project when it is ready": "Ένα νέο εξάρτημα στο παράθυρο του Επεξεργαστή εξαρτημάτων: χωρίς πρότυπο, με όλα τα εργαλεία· φορτώνεται στο έργο όταν είναι έτοιμο",
+  "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "Μια πόρτα ή ένα παράθυρο βρίσκεται σε τοίχο: η τοποθέτηση σε φορέα έρχεται σε μεταγενέστερο στάδιο. Προς το παρόν τοποθετείται ελεύθερα.",
+  "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Κρεμασμένο σε τοίχο ή ταβάνι; Η τοποθέτηση σε φορέα έρχεται σε μεταγενέστερο στάδιο. Προς το παρόν τοποθετείται ελεύθερα.",
+  "{type} is not a predefined type of this class: taken away.": "Το {type} δεν είναι προκαθορισμένος τύπος αυτής της κλάσης: αφαιρέθηκε.",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

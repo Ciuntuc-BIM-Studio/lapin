@@ -4301,7 +4301,7 @@ button.cell-unit.unit-toggle:hover { color: var(--accent); }
 
 /* The Parts editor (decision 1068): the bar over the view, the tool strip, the solid forms, the steps, the sizes, the Library's part cards. */
 .parts-editor-bar { display: flex; flex-direction: column; background: var(--panel, var(--hud)); border-bottom: 1px solid var(--rule); }
-.parts-editor-row { display: flex; align-items: center; gap: 8px; padding: 5px 10px; }
+.parts-editor-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 5px 10px; min-width: 0; }
 .parts-editor-row > [data-field=part-show-model] { margin-inline-start: auto; }
 .parts-editor-title { font-weight: 600; color: var(--accent); white-space: nowrap; }
 .parts-editor-bar .parts-editor-name { width: 150px; font-weight: 600; }

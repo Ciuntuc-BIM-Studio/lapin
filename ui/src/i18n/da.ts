@@ -15432,6 +15432,14 @@ export const DA: Record<string, string> = {
   "„{name}” loaded into the project as a new part.": "„{name}” indlæst i projektet som en ny del.",
   "„{name}” loaded: {n} placed object(s) updated; {lost} value(s) or size(s) dropped, {bad} not building.": "„{name}” indlæst: {n} placeret(de) objekt(er) opdateret; {lost} værdi(er) eller størrelse(r) fjernet, {bad} kan ikke bygges.",
   "„{name}” loaded: {n} placed object(s) updated.": "„{name}” indlæst: {n} placeret(de) objekt(er) opdateret.",
+  // The Parts editor window, stage P5: New part… in the window, the part's class in Parameters.
+  "New part…": "Ny del…",
+  "New in place": "Ny på stedet",
+  "A new part edited here, in the project's view (Edit in place)": "En ny del redigeret her, i projektets visning (Rediger på stedet)",
+  "A new part in the Parts editor window: no template, every tool; loaded into the project when it is ready": "En ny del i Deleditorens vindue: ingen skabelon, alle værktøjer; indlæst i projektet, når den er klar",
+  "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "En dør eller et vindue sidder i en væg: placering i en vært kommer i et senere trin. Indtil videre placeres den frit.",
+  "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Hængt på en væg eller et loft? Placering på en vært kommer i et senere trin. Indtil videre placeres den frit.",
+  "{type} is not a predefined type of this class: taken away.": "{type} er ikke en foruddefineret type for denne klasse: fjernet.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

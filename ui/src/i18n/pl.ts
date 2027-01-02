@@ -15437,6 +15437,14 @@ export const PL: Record<string, string> = {
   "„{name}” loaded into the project as a new part.": "„{name}” wczytano do projektu jako nową część.",
   "„{name}” loaded: {n} placed object(s) updated; {lost} value(s) or size(s) dropped, {bad} not building.": "„{name}” wczytano: zaktualizowano umieszczone obiekty: {n}; usunięto wartości lub rozmiary: {lost}, nie da się zbudować: {bad}.",
   "„{name}” loaded: {n} placed object(s) updated.": "„{name}” wczytano: zaktualizowano umieszczone obiekty: {n}.",
+  // The Parts editor window, stage P5: New part… in the window, the part's class in Parameters.
+  "New part…": "Nowa część…",
+  "New in place": "Nowa w miejscu",
+  "A new part edited here, in the project's view (Edit in place)": "Nowa część edytowana tutaj, w widoku projektu (Edytuj w miejscu)",
+  "A new part in the Parts editor window: no template, every tool; loaded into the project when it is ready": "Nowa część w oknie Edytora części: bez szablonu, ze wszystkimi narzędziami; wczytana do projektu, gdy jest gotowa",
+  "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "Drzwi lub okno osadza się w ścianie: umieszczanie w gospodarzu przyjdzie w późniejszym etapie. Na razie umieszcza się je swobodnie.",
+  "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Wisi na ścianie lub suficie? Umieszczanie na gospodarzu przyjdzie w późniejszym etapie. Na razie umieszcza się je swobodnie.",
+  "{type} is not a predefined type of this class: taken away.": "{type} nie jest typem predefiniowanym tej klasy: usunięto.",
 };
 /** The Polish plural: 1 → one; 2–4 (not 12–14) → few; else many. */
 const form = (count: string, one: string, few: string, many: string) => {

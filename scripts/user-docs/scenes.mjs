@@ -29689,7 +29689,7 @@ export const scenes = [
       await page.locator('[data-testid=catalog] [data-kind=parts]').click();
       const library = page.locator('[data-testid=catalog-parts]');
       await library.waitFor({ timeout: 10_000 });
-      await library.locator('[data-action=part-new]').click();
+      await library.locator('[data-action=part-new-in-place]').click();
       const tree = page.locator('[data-testid=part-tree]');
       await tree.waitFor({ timeout: 15_000 });
       const table = page.locator('[data-testid=part-params]');
@@ -30089,6 +30089,60 @@ export const scenes = [
     },
   },
   {
+    // One editor, no templates (docs/plan-parts-editor-window.md §4.4, stage P5): Library → Parts → New part… opens the Parts editor window
+    // on a new part (the project has nothing of it yet), its Studio tab with every tool; with nothing selected, Parameters chooses the part's
+    // IFC class and predefined type and shows its category; a door says hosted placing comes later. Load into project adds the part.
+    id: 'parts-window-new',
+    touches: ['studio', 'core'],
+    async run(t) {
+      const { page, lang } = t;
+      await t.fresh();
+      await house(t, { roof: false });
+      await t.ui({ view: '3d', selection: null, selected: [], keyPlan: false });
+      await t.wait(1200);
+      const parts = async () => (await t.call('doc.query', { name: 'studio.parts', args: {} })).parts;
+      const before = (await parts()).length;
+      await page.locator('nav.browser [data-tab=catalog]').click();
+      await page.locator('[data-testid=catalog] [data-kind=parts]').click();
+      const library = page.locator('[data-testid=catalog-parts]');
+      await library.waitFor({ timeout: 10_000 });
+      const [win] = await Promise.all([page.context().waitForEvent('page', { timeout: 30_000 }), library.locator('[data-action=part-new]').click()]);
+      await win.setViewportSize(page.viewportSize());
+      await win.waitForLoadState();
+      if (lang !== 'en') await win.evaluate(async (l) => (await import('/src/i18n/index.ts')).setLang(l), lang);
+      await win.locator('[data-testid=parts-editor-bar]').waitFor({ timeout: 90_000 });
+      await win.locator('[data-testid=part-tree]').waitFor({ timeout: 30_000 });
+      t.expect((await parts()).length === before, 'New part… leaves the project as it was until Load');
+      const held = await win.evaluate(async () => [...(await import('/src/engine/session.ts')).useSession.getState().nodes.values()].filter((n) => n.props.operation === 'part').length);
+      t.expect(held === 1, 'the window holds the new part, placed once');
+      // Every tool whatever the class: the Studio tab's solids and Parts groups are there.
+      await win.evaluate(async () => (await import('/src/app/store.ts')).useUi.setState({ selection: null, selected: [], tab: 'studio' }));
+      const tools = await win.evaluate(async () => (await import('/src/platform/modules.ts')).ribbonTabs().flatMap((tab) => tab.groups.filter((g) => g.shown?.() ?? true).flatMap((g) => [...g.tools, ...(g.small ?? [])].map((x) => x.id))));
+      for (const id of ['studio.extrude', 'studio.sweep', 'studio.revolve', 'studio.loft', 'studio.subtract', 'studio.newPart']) t.expect(tools.includes(id), `the window's ribbon has ${id}`);
+      // With nothing selected, Parameters has the part's class: a door, its predefined type a gate.
+      const klass = win.locator('[data-testid=part-class]');
+      await klass.waitFor({ timeout: 15_000 });
+      await win.locator('[data-field=part-editor-class]').selectOption('IfcDoor');
+      await win.locator('[data-testid=part-host-note]').waitFor({ timeout: 10_000 });
+      await win.locator('[data-field=part-editor-predefined]').selectOption('GATE');
+      await win.waitForTimeout(800);
+      const doc = (await win.evaluate(async () => (await import('/src/engine/session.ts')).engine.call('part.list'))).documents[0];
+      const info = await win.evaluate(async (id) => (await import('/src/engine/session.ts')).engine.call('doc.query', { name: 'studio.partClass', args: { id } }), doc.typeId);
+      t.expect(info.ifcClass === 'IfcDoor' && info.predefinedType === 'GATE' && info.category === 'doors', 'the part is a door, a gate, in the Doors category');
+      t.expect(await win.locator('[data-field=part-editor-category]').count() === 1, 'Parameters shows the category');
+      await win.waitForTimeout(1500);
+      await t.shot('parts-window-new', { page: win });
+      await t.shot('parts-window-class', { page: win, of: '[data-testid=part-class]', pad: 12 });
+      // Load into project: the project has the new part now, a door.
+      await win.locator('[data-field=part-load]').click();
+      await t.until(async () => (await parts()).length === before + 1, 'Load into project adds the new part');
+      const added = (await parts()).find((p) => p.def?.ifcClass === 'IfcDoor');
+      t.expect(added?.def?.predefinedType === 'GATE', 'the project\'s part is a gate');
+      await win.locator('[data-field=part-window-close]').click();
+      await t.until(async () => win.isClosed(), 'Close closes the Parts editor window');
+    },
+  },
+  {
     // Cutter bodies (decision 1233, docs/plan-cutter-bodies.md): Library → From the libraries → Lapin's cabinet parts; the kit Cabinet with
     // adjustable shelf placed with a click in plan (the carcass with its shelf inserted, one step); the pin holes drilled into both sides in 3D;
     // the carcass made taller with thicker panels, the holes following; the shelf's Cutter section in Properties.
@@ -30345,7 +30399,7 @@ export const scenes = [
       const newPart = async () => {
         await page.locator('nav.browser [data-tab=catalog]').click();
         await page.locator('[data-testid=catalog] [data-kind=parts]').click();
-        await page.locator('[data-testid=catalog-parts] [data-action=part-new]').click();
+        await page.locator('[data-testid=catalog-parts] [data-action=part-new-in-place]').click();
         await tree.waitFor({ timeout: 15_000 });
         await table.waitFor({ timeout: 10_000 });
         await t.wait(800);

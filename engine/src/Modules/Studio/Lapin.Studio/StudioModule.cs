@@ -146,6 +146,7 @@ public sealed partial class StudioModule : ILapinModule, IGeometryFilter
         var partIfc = new PartIfc();
         r.Service<IIfcTypeShapes>(partIfc);
         r.Service<IIfcElementSets>(partIfc);
+        r.Service<IIfcExportKind>(partIfc);
         // Part types an extension brings in from another program's file (contract 1.5, decision 5015): Studio parts of fixed bodies.
         r.Service<IPartImports>(new ExtensionParts());
         // Sketch constraints (stage C0): kept per sketch, carried through the drafting commands that replace shapes.

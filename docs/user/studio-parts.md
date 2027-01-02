@@ -16,7 +16,7 @@ A **part** is a Studio object with a definition behind it: sketches, the bodies 
 
 A plate with a slot and a hole, whose slot length is a parameter.
 
-1. **Start.** In the project browser open **Library**, choose **Parts** and press **New part**. The Parts editor opens on the new part, in place. The part starts as a box with the parameters **W** (width), **D** (depth) and **H** (height); the box is its driving body, a blue reference to make panels from (see [Panels from a driving body](#panels-from-a-driving-body)). Nothing is placed in your model: the part is edited on a temporary object that goes when you finish.
+1. **Start.** In the project browser open **Library**, choose **Parts** and press **New part…**: the Parts editor window opens on the new part (see [A new part](#a-new-part-one-editor-for-every-kind)). **New in place**, beside it, opens the new part here in the project's view instead; the steps are the same in both, and the pictures below show it in place. The part starts as a box with the parameters **W** (width), **D** (depth) and **H** (height); the box is its driving body, a blue reference to make panels from (see [Panels from a driving body](#panels-from-a-driving-body)). Nothing is placed in your model: in the window the project gets the part when you press **Load into project**; in place, the part is edited on a temporary object that goes when you finish.
 
    ![The Parts editor on a new part: the browser on the left, Parameters on the right, the tools over the view](shots/parts-editor-empty.webp)
 
@@ -127,7 +127,7 @@ A bulb, a bauble, a wreath: **Sphere** and **Torus** in the editor's tools add a
 A part is edited in one of two ways:
 
 - **Edit part** opens it in the **Parts editor window**, apart from the project (next section). It is in **Studio → Parts**, in a placed part's Properties, on the part's card in the Library and in the Parts dialog.
-- **Edit in place** edits it here, in the project's view, with the model around it. Select a Studio solid or a placed part in 3D and press **Tab**, **double-click** it, or use **Edit in place** in **Studio → Parts** or in its Properties. **New part** in the Library opens a new part this way, with no object chosen.
+- **Edit in place** edits it here, in the project's view, with the model around it. Select a Studio solid or a placed part in 3D and press **Tab**, **double-click** it, or use **Edit in place** in **Studio → Parts** or in its Properties. **New in place** in the Library opens a new part this way, with no object chosen.
 
 The editor is the same in both, with the same tools; what differs is where the changes go. In place, every change goes straight into the project. In the window, the project does not change until you press **Load into project**.
 
@@ -176,6 +176,20 @@ If the part was changed in the project meanwhile (edited in place, or loaded fro
 ![Load into project, when the project's part was changed meanwhile: Overwrite, Load as a new part or Cancel](shots/parts-window-conflict.webp)
 
 Opening a part that already has a window brings that window to the front. The window needs the desktop app, or a browser on an engine running on your computer; in the web edition, and for a guest of a shared session, **Edit part** opens the part in place. While a part's window is open, the project's window shows a chip for it beside the tabs (a dot when it has changes not loaded); a click brings the window forward. **Ctrl+S** (Cmd+S) in the part's window is **Save to library**, and on a Mac the menu bar is the window's in front, so Cmd+Z undoes the part there, never the project. If the app stopped with a part's changes neither loaded nor saved, the start screen lists it under **Unsaved work** (**Part: Desk**): **Recover** opens its window again with its changes, the trash button throws them away.
+
+#### A new part: one editor for every kind
+
+**New part…** (in the Library's **Parts**, in **Studio → Parts** and in the Parts dialog) opens the Parts editor window on a new part: a box with **W**, **D** and **H**, as above. There are no templates to choose from and nothing to set up first: the editor has every tool (sketches, bodies, steps, panels, free forms, members, parameters) whatever the part is, a table, a column, a lamp or a door. The project has nothing of the new part until you press **Load into project**, which adds it; after that, each **Load into project** updates that same part. A part you want to start from is a part in the library: **Duplicate** it.
+
+What the part is, you choose in **Parameters** with nothing selected: its **IFC class**, its **predefined type** (the list of its class's types in IFC, **None** to leave it out) and, below them, its **category**, which follows the class (Furniture, Columns, Doors…: what Visibility / Graphics and the drawings' line styles go by). Each change is one undo step of the part, and reaches every placed object of it when you load it into the project; the IFC export writes each of them with that class and predefined type.
+
+![A new part in the Parts editor window: no template, every tool; with nothing selected, Parameters has the part's class](shots/parts-window-new.webp)
+
+![The part's class in Parameters: a door, a gate, in the Doors category; hosted placing comes in a later stage](shots/parts-window-class.webp)
+
+A door or a window sits in a wall, and a basin or a lamp often hangs on one: for those classes Parameters says that placing the part in a host comes in a later stage. For now such a part is placed free, where you put it, and cuts nothing. Lapin's own doors and windows (the **Door** and **Window** tools) are not parts and stay as they are.
+
+In the web edition, and for a guest of a shared session, **New part…** makes the part in the project and opens it in place.
 
 #### Views and reference planes
 
@@ -244,7 +258,7 @@ Each row has a **Name** (the label and, beside it, the key used in formulas), a 
 - **Formula** makes the parameter **derived**: type a formula of the other parameters (`W / 2`) and the value is worked out on every ask, never stored. Empty the formula to take it away.
 - `Slot = 400` typed in a sketch's dimension makes the parameter and binds the dimension to it, as in the steps above.
 - The **⋯** menu of a row opens the rest: **Instance** (each object may have its own value) or type (the part's value for all), **Published** (shown in the object's Properties in the model), **Measure as** (below), the key, label, description, group, minimum and maximum, kind and unit, **Move up**, **Move down** and **Delete**. The engine refuses a **Delete** while a formula or a dimension still uses the parameter, and says where.
-- **+ Parameter** adds one of the kind beside it: length, number, angle, yes/no, text or whole number. The **IFC class** above the rows is what the part is in IFC; changing it reaches the objects already placed. A part placed with a class (a window, say) is that class everywhere: in schedules and filters, the standard property sets it offers (Pset_WindowCommon), the assistant's and the MCP connection's lists, and the IFC export. A placed part is drawn as copies of one body, so the cut order leaves it whole: a wall, a column, a floor or a part classed as a roof that stands in it does not cut it, and every copy stays the same body (only a cutter or an opening of its own takes something from it). To have the elements ranked over it cut it, tick **Cut by elements ranked over it** in a copy's properties, **Copies cut by elements ranked over them** on its part type, or **Cut placed parts** in **Manage → Project settings… → Cut order** for every part; a copy's own setting comes first, then its type's, then the project's. A project made before keeps its parts cut, as it drew them, with **Cut placed parts** on. A copy so cut is a body of its own, says in its properties which elements cut it, and stays closed: a cut that would leave it open is not made, and it says so. A placed part standing in a wall's opening is not cut by the wall even then: an opening is empty, so only the wall around it cuts what it reaches. One that the cut order cuts away whole says so in its properties.
+- **+ Parameter** adds one of the kind beside it: length, number, angle, yes/no, text or whole number. The **IFC class** above the rows is what the part is in IFC, with its **predefined type** and its **category** (see [A new part](#a-new-part-one-editor-for-every-kind)); changing them reaches the objects already placed. A part placed with a class (a window, say) is that class everywhere: in schedules and filters, the standard property sets it offers (Pset_WindowCommon), the assistant's and the MCP connection's lists, and the IFC export. A placed part is drawn as copies of one body, so the cut order leaves it whole: a wall, a column, a floor or a part classed as a roof that stands in it does not cut it, and every copy stays the same body (only a cutter or an opening of its own takes something from it). To have the elements ranked over it cut it, tick **Cut by elements ranked over it** in a copy's properties, **Copies cut by elements ranked over them** on its part type, or **Cut placed parts** in **Manage → Project settings… → Cut order** for every part; a copy's own setting comes first, then its type's, then the project's. A project made before keeps its parts cut, as it drew them, with **Cut placed parts** on. A copy so cut is a body of its own, says in its properties which elements cut it, and stays closed: a cut that would leave it open is not made, and it says so. A placed part standing in a wall's opening is not cut by the wall even then: an opening is empty, so only the wall around it cuts what it reaches. One that the cut order cuts away whole says so in its properties.
 
 **The values of one object** are not edited here: select the object in the model and set them in Properties (next section). When the object being edited has a value of its own, its row says *here* and the value, with an × to let it follow the part again.
 
@@ -278,7 +292,7 @@ The browser's **Library** tab (it was called Catalog) lists the parts under the 
 
 ![The Library's parts: the project's parts as cards](shots/parts-library.webp)
 
-- **New part** makes one and opens it in the Parts editor.
+- **New part…** makes one and opens it in the Parts editor window; **New in place** opens it here, in the project's view.
 - On a card: **Place** (also a click on the card) puts it in hand to place, **Edit part** edits it in the Parts editor window, **Duplicate** makes a copy to change, and **Save to library** keeps it on this computer as a `.lapinpart` file. **Delete** takes the part out of the project; a part in use (objects of it, or a device type drawn with it) asks for another part to take its place, and its objects keep their ids. **Purge unused**, beside **New part**, deletes at once every part nothing uses. Each is one undo step.
 - Under **From the libraries**, the kept parts (and those of the firm's folders and of extensions) have the same picture and a **Place** button: the part is added to the project and put in hand at once.
 

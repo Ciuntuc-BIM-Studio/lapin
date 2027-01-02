@@ -15491,6 +15491,14 @@ export const LO: Record<string, string> = {
   "„{name}” loaded into the project as a new part.": "ໂຫຼດ „{name}” ເຂົ້າໂຄງການເປັນຊິ້ນສ່ວນໃໝ່ແລ້ວ.",
   "„{name}” loaded: {n} placed object(s) updated; {lost} value(s) or size(s) dropped, {bad} not building.": "ໂຫຼດ „{name}” ແລ້ວ: ອັບເດດວັດຖຸທີ່ວາງໄວ້ {n} ລາຍການ; ຕັດຄ່າ ຫຼື ຂະໜາດອອກ {lost} ລາຍການ, ສ້າງບໍ່ໄດ້ {bad} ລາຍການ.",
   "„{name}” loaded: {n} placed object(s) updated.": "ໂຫຼດ „{name}” ແລ້ວ: ອັບເດດວັດຖຸທີ່ວາງໄວ້ {n} ລາຍການ.",
+  // The Parts editor window, stage P5: New part… in the window, the part's class in Parameters.
+  "New part…": "ຊິ້ນສ່ວນໃໝ່…",
+  "New in place": "ໃໝ່ຢູ່ບ່ອນເດີມ",
+  "A new part edited here, in the project's view (Edit in place)": "ຊິ້ນສ່ວນໃໝ່ທີ່ແກ້ໄຂຢູ່ນີ້, ໃນມຸມມອງຂອງໂຄງການ (ແກ້ໄຂຢູ່ບ່ອນເດີມ)",
+  "A new part in the Parts editor window: no template, every tool; loaded into the project when it is ready": "ຊິ້ນສ່ວນໃໝ່ໃນໜ້າຕ່າງຕົວແກ້ໄຂຊິ້ນສ່ວນ: ບໍ່ມີແມ່ແບບ, ມີເຄື່ອງມືທັງໝົດ; ໂຫຼດເຂົ້າໂຄງການເມື່ອພ້ອມ",
+  "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "ປະຕູ ຫຼື ປ່ອງຢ້ຽມຢູ່ໃນກຳແພງ: ການວາງໃນໂຮສຈະມາໃນຂັ້ນຕໍ່ໄປ. ດຽວນີ້ມັນຖືກວາງແບບອິດສະຫຼະ.",
+  "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "ແຂວນໃສ່ກຳແພງ ຫຼື ເພດານບໍ? ການວາງເທິງໂຮສຈະມາໃນຂັ້ນຕໍ່ໄປ. ດຽວນີ້ມັນຖືກວາງແບບອິດສະຫຼະ.",
+  "{type} is not a predefined type of this class: taken away.": "{type} ບໍ່ແມ່ນປະເພດທີ່ກຳນົດໄວ້ຂອງຄລາສນີ້: ເອົາອອກແລ້ວ.",
 };
 
 /** Phrases with a number or a name in them. */

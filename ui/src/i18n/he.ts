@@ -21714,6 +21714,14 @@ export const HE: Record<string, string> = {
   "„{name}” loaded into the project as a new part.": "„{name}” נטען לפרויקט כרכיב חדש.",
   "„{name}” loaded: {n} placed object(s) updated; {lost} value(s) or size(s) dropped, {bad} not building.": "„{name}” נטען: עודכנו {n} אובייקטים ממוקמים; הוסרו {lost} ערכים או גדלים, {bad} אינם נבנים.",
   "„{name}” loaded: {n} placed object(s) updated.": "„{name}” נטען: עודכנו {n} אובייקטים ממוקמים.",
+  // The Parts editor window, stage P5: New part… in the window, the part's class in Parameters.
+  "New part…": "רכיב חדש…",
+  "New in place": "חדש במקום",
+  "A new part edited here, in the project's view (Edit in place)": "רכיב חדש שנערך כאן, בתצוגת הפרויקט (ערוך במקום)",
+  "A new part in the Parts editor window: no template, every tool; loaded into the project when it is ready": "רכיב חדש בחלון עורך הרכיבים: בלי תבנית, עם כל הכלים; נטען לפרויקט כשהוא מוכן",
+  "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "דלת או חלון נמצאים בקיר: מיקום במארח יגיע בשלב מאוחר יותר. בינתיים הם ממוקמים באופן חופשי.",
+  "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "תלוי על קיר או על תקרה? מיקום על מארח יגיע בשלב מאוחר יותר. בינתיים הוא ממוקם באופן חופשי.",
+  "{type} is not a predefined type of this class: taken away.": "{type} אינו סוג מוגדר מראש של מחלקה זו: הוסר.",
 };
 
 const S5_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [

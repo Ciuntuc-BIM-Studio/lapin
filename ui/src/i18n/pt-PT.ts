@@ -15559,6 +15559,14 @@ export const PT_PT: Record<string, string> = {
   "„{name}” loaded into the project as a new part.": "„{name}” carregada no projeto como uma peça nova.",
   "„{name}” loaded: {n} placed object(s) updated; {lost} value(s) or size(s) dropped, {bad} not building.": "„{name}” carregada: {n} objeto(s) colocado(s) atualizado(s); {lost} valor(es) ou tamanho(s) removido(s), {bad} sem se construir.",
   "„{name}” loaded: {n} placed object(s) updated.": "„{name}” carregada: {n} objeto(s) colocado(s) atualizado(s).",
+  // The Parts editor window, stage P5: New part… in the window, the part's class in Parameters.
+  "New part…": "Nova peça…",
+  "New in place": "Nova no local",
+  "A new part edited here, in the project's view (Edit in place)": "Uma peça nova editada aqui, na vista do projecto (Editar no local)",
+  "A new part in the Parts editor window: no template, every tool; loaded into the project when it is ready": "Uma peça nova na janela do Editor de peças: sem modelo, com todas as ferramentas; carregada no projecto quando estiver pronta",
+  "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "Uma porta ou uma janela fica numa parede: a colocação num hospedeiro virá numa fase posterior. Por agora é colocada livremente.",
+  "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Pendurada numa parede ou num tecto? A colocação num hospedeiro virá numa fase posterior. Por agora é colocada livremente.",
+  "{type} is not a predefined type of this class: taken away.": "{type} não é um tipo predefinido desta classe: foi retirado.",
 };
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;
 

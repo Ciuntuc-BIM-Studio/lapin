@@ -15391,6 +15391,14 @@ export const RO: Record<string, string> = {
   "„{name}” loaded into the project as a new part.": "„{name}” a fost încărcată în proiect ca piesă nouă.",
   "„{name}” loaded: {n} placed object(s) updated; {lost} value(s) or size(s) dropped, {bad} not building.": "„{name}” încărcată: {n} obiecte plasate actualizate; {lost} valori sau mărimi eliminate, {bad} care nu se construiesc.",
   "„{name}” loaded: {n} placed object(s) updated.": "„{name}” încărcată: {n} obiecte plasate actualizate.",
+  // The Parts editor window, stage P5: New part… in the window, the part's class in Parameters.
+  "New part…": "Piesă nouă…",
+  "New in place": "Nouă pe loc",
+  "A new part edited here, in the project's view (Edit in place)": "O piesă nouă editată aici, în vizualizarea proiectului (Editare pe loc)",
+  "A new part in the Parts editor window: no template, every tool; loaded into the project when it is ready": "O piesă nouă în fereastra Editorului de piese: fără șablon, cu toate uneltele; încărcată în proiect când e gata",
+  "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "O ușă sau o fereastră stă într-un perete: plasarea într-o gazdă vine într-o etapă ulterioară. Deocamdată se plasează liber.",
+  "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Atârnă de un perete sau de un tavan? Plasarea pe o gazdă vine într-o etapă ulterioară. Deocamdată se plasează liber.",
+  "{type} is not a predefined type of this class: taken away.": "{type} nu este un tip predefinit al acestei clase: a fost scos.",
 };
 
 /** Phrases with a number or a name in them. */

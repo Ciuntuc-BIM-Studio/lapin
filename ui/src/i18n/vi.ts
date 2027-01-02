@@ -21636,6 +21636,14 @@ export const VI: Record<string, string> = {
   "„{name}” loaded into the project as a new part.": "„{name}” đã được nạp vào dự án như một bộ phận mới.",
   "„{name}” loaded: {n} placed object(s) updated; {lost} value(s) or size(s) dropped, {bad} not building.": "„{name}” đã nạp: cập nhật {n} đối tượng đã đặt; bỏ {lost} giá trị hoặc kích thước, {bad} không dựng được.",
   "„{name}” loaded: {n} placed object(s) updated.": "„{name}” đã nạp: cập nhật {n} đối tượng đã đặt.",
+  // The Parts editor window, stage P5: New part… in the window, the part's class in Parameters.
+  "New part…": "Bộ phận mới…",
+  "New in place": "Mới tại chỗ",
+  "A new part edited here, in the project's view (Edit in place)": "Một bộ phận mới được sửa ở đây, trong khung nhìn của dự án (Sửa tại chỗ)",
+  "A new part in the Parts editor window: no template, every tool; loaded into the project when it is ready": "Một bộ phận mới trong cửa sổ Trình soạn bộ phận: không mẫu, đủ mọi công cụ; nạp vào dự án khi đã sẵn sàng",
+  "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "Cửa đi hay cửa sổ nằm trong tường: việc đặt vào vật chủ sẽ có ở giai đoạn sau. Hiện tại nó được đặt tự do.",
+  "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Treo trên tường hay trần? Việc đặt lên vật chủ sẽ có ở giai đoạn sau. Hiện tại nó được đặt tự do.",
+  "{type} is not a predefined type of this class: taken away.": "{type} không phải là kiểu định sẵn của lớp này: đã bỏ.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '0' || count === '1' ? one : many}`;

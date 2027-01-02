@@ -21614,6 +21614,14 @@ export const TH: Record<string, string> = {
   "„{name}” loaded into the project as a new part.": "โหลด „{name}” เข้าโครงการเป็นชิ้นส่วนใหม่แล้ว.",
   "„{name}” loaded: {n} placed object(s) updated; {lost} value(s) or size(s) dropped, {bad} not building.": "โหลด „{name}” แล้ว: อัปเดตวัตถุที่วาง {n} รายการ; ตัดค่าหรือขนาดออก {lost} รายการ, สร้างไม่ได้ {bad} รายการ.",
   "„{name}” loaded: {n} placed object(s) updated.": "โหลด „{name}” แล้ว: อัปเดตวัตถุที่วาง {n} รายการ.",
+  // The Parts editor window, stage P5: New part… in the window, the part's class in Parameters.
+  "New part…": "ชิ้นส่วนใหม่…",
+  "New in place": "ใหม่ในตำแหน่งเดิม",
+  "A new part edited here, in the project's view (Edit in place)": "ชิ้นส่วนใหม่ที่แก้ไขที่นี่ ในมุมมองของโครงการ (แก้ไขในตำแหน่งเดิม)",
+  "A new part in the Parts editor window: no template, every tool; loaded into the project when it is ready": "ชิ้นส่วนใหม่ในหน้าต่างตัวแก้ไขชิ้นส่วน: ไม่มีแม่แบบ มีเครื่องมือทั้งหมด; โหลดเข้าโครงการเมื่อพร้อม",
+  "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "ประตูหรือหน้าต่างอยู่ในผนัง: การวางในโฮสต์จะมาในขั้นตอนต่อไป ตอนนี้วางได้อย่างอิสระ.",
+  "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "แขวนบนผนังหรือเพดาน? การวางบนโฮสต์จะมาในขั้นตอนต่อไป ตอนนี้วางได้อย่างอิสระ.",
+  "{type} is not a predefined type of this class: taken away.": "{type} ไม่ใช่ประเภทที่กำหนดไว้ของคลาสนี้: นำออกแล้ว.",
 };
 
 /** Phrases with a number or a name in them. */

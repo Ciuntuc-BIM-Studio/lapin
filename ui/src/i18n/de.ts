@@ -15395,6 +15395,14 @@ export const DE: Record<string, string> = {
   "„{name}” loaded into the project as a new part.": "„{name}” als neues Bauteil in das Projekt geladen.",
   "„{name}” loaded: {n} placed object(s) updated; {lost} value(s) or size(s) dropped, {bad} not building.": "„{name}” geladen: {n} platzierte(s) Objekt(e) aktualisiert; {lost} Wert(e) oder Größe(n) entfernt, {bad} nicht aufbaubar.",
   "„{name}” loaded: {n} placed object(s) updated.": "„{name}” geladen: {n} platzierte(s) Objekt(e) aktualisiert.",
+  // The Parts editor window, stage P5: New part… in the window, the part's class in Parameters.
+  "New part…": "Neues Bauteil…",
+  "New in place": "Neu direkt",
+  "A new part edited here, in the project's view (Edit in place)": "Ein neues Bauteil, hier in der Ansicht des Projekts bearbeitet (Direkt bearbeiten)",
+  "A new part in the Parts editor window: no template, every tool; loaded into the project when it is ready": "Ein neues Bauteil im Fenster des Bauteil-Editors: keine Vorlage, alle Werkzeuge; ins Projekt geladen, wenn es fertig ist",
+  "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "Eine Tür oder ein Fenster sitzt in einer Wand: das Platzieren in einem Host kommt in einer späteren Stufe. Vorerst wird es frei platziert.",
+  "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "An einer Wand oder Decke aufgehängt? Das Platzieren an einem Host kommt in einer späteren Stufe. Vorerst wird es frei platziert.",
+  "{type} is not a predefined type of this class: taken away.": "{type} ist kein vordefinierter Typ dieser Klasse: entfernt.",
 };
 
 const n = (count: string, one: string, many: string) => `${count} ${count === '1' ? one : many}`;

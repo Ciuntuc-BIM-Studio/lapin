@@ -21592,6 +21592,14 @@ export const RU: Record<string, string> = {
   "„{name}” loaded into the project as a new part.": "„{name}” загружена в проект как новая деталь.",
   "„{name}” loaded: {n} placed object(s) updated; {lost} value(s) or size(s) dropped, {bad} not building.": "„{name}” загружена: размещённых объектов обновлено: {n}; удалено значений или размеров: {lost}, не строится: {bad}.",
   "„{name}” loaded: {n} placed object(s) updated.": "„{name}” загружена: размещённых объектов обновлено: {n}.",
+  // The Parts editor window, stage P5: New part… in the window, the part's class in Parameters.
+  "New part…": "Новая деталь…",
+  "New in place": "Новая на месте",
+  "A new part edited here, in the project's view (Edit in place)": "Новая деталь, редактируемая здесь, в виде проекта (Редактировать на месте)",
+  "A new part in the Parts editor window: no template, every tool; loaded into the project when it is ready": "Новая деталь в окне Редактора деталей: без шаблона, со всеми инструментами; загружается в проект, когда готова",
+  "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "Дверь или окно стоит в стене: размещение в основе появится на одном из следующих этапов. Пока оно размещается свободно.",
+  "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Висит на стене или потолке? Размещение на основе появится на одном из следующих этапов. Пока оно размещается свободно.",
+  "{type} is not a predefined type of this class: taken away.": "{type} не является предопределённым типом этого класса: убран.",
 };
 /** The Russian plural: one → n%10 = 1 and n%100 ≠ 11; few → n%10 in 2–4 and n%100 not in 12–14; many → the rest. */
 const form = (count: string, one: string, few: string, many: string) => {

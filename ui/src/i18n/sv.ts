@@ -21614,6 +21614,14 @@ export const SV: Record<string, string> = {
   "„{name}” loaded into the project as a new part.": "„{name}” inläst i projektet som en ny del.",
   "„{name}” loaded: {n} placed object(s) updated; {lost} value(s) or size(s) dropped, {bad} not building.": "„{name}” inläst: {n} placerat/placerade objekt uppdaterade; {lost} värde(n) eller storlek(ar) borttagna, {bad} går inte att bygga.",
   "„{name}” loaded: {n} placed object(s) updated.": "„{name}” inläst: {n} placerat/placerade objekt uppdaterade.",
+  // The Parts editor window, stage P5: New part… in the window, the part's class in Parameters.
+  "New part…": "Ny del…",
+  "New in place": "Ny på plats",
+  "A new part edited here, in the project's view (Edit in place)": "En ny del redigerad här, i projektets vy (Redigera på plats)",
+  "A new part in the Parts editor window: no template, every tool; loaded into the project when it is ready": "En ny del i Deleditorns fönster: ingen mall, alla verktyg; inläst i projektet när den är klar",
+  "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "En dörr eller ett fönster sitter i en vägg: placering i en värd kommer i ett senare steg. Tills vidare placeras den fritt.",
+  "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Hängd på en vägg eller ett tak? Placering på en värd kommer i ett senare steg. Tills vidare placeras den fritt.",
+  "{type} is not a predefined type of this class: taken away.": "{type} är inte en fördefinierad typ för den här klassen: borttagen.",
 };
 
 /** Phrases with a number or a name in them. */

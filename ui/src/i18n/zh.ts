@@ -15430,6 +15430,14 @@ export const ZH: Record<string, string> = {
   "„{name}” loaded into the project as a new part.": "„{name}”已作为新零件载入项目。",
   "„{name}” loaded: {n} placed object(s) updated; {lost} value(s) or size(s) dropped, {bad} not building.": "„{name}”已载入:更新了 {n} 个已放置对象;丢弃了 {lost} 个值或尺寸,{bad} 个无法生成。",
   "„{name}” loaded: {n} placed object(s) updated.": "„{name}”已载入:更新了 {n} 个已放置对象。",
+  // The Parts editor window, stage P5: New part… in the window, the part's class in Parameters.
+  "New part…": "新建零件…",
+  "New in place": "就地新建",
+  "A new part edited here, in the project's view (Edit in place)": "在此处、项目视图中编辑的新零件（就地编辑）",
+  "A new part in the Parts editor window: no template, every tool; loaded into the project when it is ready": "零件编辑器窗口中的新零件：无模板，所有工具齐全；准备好后载入项目",
+  "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "门或窗位于墙中：放入主体将在后续阶段提供。目前可自由放置。",
+  "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "挂在墙上或天花板上？放到主体上将在后续阶段提供。目前可自由放置。",
+  "{type} is not a predefined type of this class: taken away.": "{type} 不是此类的预定义类型：已移除。",
 };
 
 /** The nonlinear solve's and the buckling's messages, translated inside the notes that carry them (S5). */

@@ -11,8 +11,22 @@ namespace Lapin.Studio;
 /// parameters on the type, the instance parameters and the derived ones (described by their formula) on each placed part, each
 /// with the measure of its kind. The definition itself rides in <c>Lapin_Intent</c> with the part's id, as before.
 /// </summary>
-public sealed class PartIfc : IIfcTypeShapes, IIfcElementSets
+public sealed class PartIfc : IIfcTypeShapes, IIfcElementSets, IIfcExportKind
 {
+    /// <summary>
+    /// A placed part written with its part's predefined type (the Parts editor window's P5, <c>def.predefinedType</c>), read from the part on
+    /// every export so a Load or a change of the part reaches every placed part with nothing stored on them. Its class stays the one it is
+    /// written as (<see cref="IfcReclass.WrittenClass"/>: the part's, or one given it by hand); a class or predefined type chosen for it or
+    /// its type through IFC class (<see cref="IfcReclass"/>) wins, so null then, as for a part with none.
+    /// </summary>
+    public IfcExportKind? KindOf(IModelView model, Entity element)
+    {
+        if (!Parts.IsInstance(element) || IfcReclass.Resolved(model, element) != null) return null;
+        if (Parts.PredefinedOf(Parts.DefOf(Parts.TypeOf(model, element))) is not { } pre) return null;
+        var cls = IfcReclass.WrittenClass(model, element);
+        return IfcReclass.Fits(cls, pre) ? new IfcExportKind(cls, pre, element.Str("objectType")) : null;
+    }
+
     /// <summary>Lapin's own set of a part's parameters (never Pset_: IFC keeps that prefix for its own sets).</summary>
     public const string SetName = "Lapin_PartParameters";
 

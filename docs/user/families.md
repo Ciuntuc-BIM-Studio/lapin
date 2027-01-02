@@ -16,8 +16,8 @@ A part is an object you define once and place as many times as you need. It has 
 
 ![The Parts dialog: the parts of the project, and for the one chosen its name, class and buttons](shots/parts-dialog.webp)
 
-- **New** starts a box with the parameters W, H and D, ready to edit.
-- **Name**: type a new one and press Enter. **IFC class** is what the object is exported as: Building element proxy (the default), Furnishing element, Column, Beam, Member, Plate, Slab, Wall, Flow terminal and others. The rest of the definition is kept.
+- **New** opens the Parts editor window on a new part, a box with the parameters W, H and D; the project has it once you load it (in the web edition the part is made here, ready to edit). Its predefined type and category are chosen in the editor (see *A new part* on the Parts page).
+- **Name**: type a new one and press Enter. **IFC class** is what the object is exported as: Building element proxy (the default), Furnishing element, Column, Beam, Member, Plate, Slab, Wall, Flow terminal, Door, Window and others. The rest of the definition is kept.
 - **Edit part** opens the part in the Parts editor window, apart from the project; **Load into project** there puts it back (see *The Parts editor window* on the Parts page).
 - **Edit in place** closes the dialog, turns to 3D and opens the part in the Parts editor in the project's view, where its sketches, bodies, steps, parameters and elements are edited. When the part has no object yet, it is edited on a temporary object that goes when the editor closes; nothing is left in the model.
 - **Place on a plan**, **Export…**, **Keep on this computer** and **Delete** are below; delete is refused while objects of the part stand in the project.

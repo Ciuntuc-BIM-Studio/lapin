@@ -21582,6 +21582,14 @@ export const LT: Record<string, string> = {
   "„{name}” loaded into the project as a new part.": "„{name}” įkelta į projektą kaip nauja detalė.",
   "„{name}” loaded: {n} placed object(s) updated; {lost} value(s) or size(s) dropped, {bad} not building.": "„{name}” įkelta: atnaujinta įdėtų objektų: {n}; pašalinta reikšmių ar dydžių: {lost}, nesukuriama: {bad}.",
   "„{name}” loaded: {n} placed object(s) updated.": "„{name}” įkelta: atnaujinta įdėtų objektų: {n}.",
+  // The Parts editor window, stage P5: New part… in the window, the part's class in Parameters.
+  "New part…": "Nauja detalė…",
+  "New in place": "Nauja vietoje",
+  "A new part edited here, in the project's view (Edit in place)": "Nauja detalė, redaguojama čia, projekto rodinyje (Redaguoti vietoje)",
+  "A new part in the Parts editor window: no template, every tool; loaded into the project when it is ready": "Nauja detalė Detalių redaktoriaus lange: be šablono, su visais įrankiais; įkeliama į projektą, kai paruošta",
+  "A door or a window sits in a wall: placing it in a host comes in a later stage. For now it is placed free.": "Durys ar langas būna sienoje: įstatymas į pagrindą bus vėlesniame etape. Kol kas dedama laisvai.",
+  "Hung on a wall or a ceiling? Placing it on a host comes in a later stage. For now it is placed free.": "Kabo ant sienos ar lubų? Įstatymas į pagrindą bus vėlesniame etape. Kol kas dedama laisvai.",
+  "{type} is not a predefined type of this class: taken away.": "{type} nėra šios klasės iš anksto apibrėžtas tipas: pašalinta.",
 };
 
 /** The analysis' own messages inside the notes that carry them: the sentence patterns below, else the dictionary. */
