@@ -2028,7 +2028,8 @@ button.mode-chip:hover { color: var(--accent); }
 .cad-snap.cad-snap-port circle, .cad-snap.cad-snap-port path { fill: none; stroke: #c77d1a; }
 .point-readout { position: absolute; z-index: 8; pointer-events: none; min-width: 150px; padding: 5px 8px; border-radius: 6px; background: var(--hud); color: var(--text); border: 1px solid var(--snap-marker-color, #2f9e6a); font-size: 12px; line-height: 1.45; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
 .point-readout-line { display: flex; justify-content: space-between; gap: 14px; white-space: nowrap; }
-.point-readout-line span { opacity: .7; } .point-readout-line b { font-variant-numeric: tabular-nums; font-weight: 600; }
+.point-readout-line span { opacity: .7; } .point-readout-line b { font-variant-numeric: tabular-nums; font-weight: 400; } .point-readout-line b.z { font-weight: 700; }
+.point-readout.hover { opacity: .92; min-width: 0; }
 .point-readout-note { margin-top: 3px; font-size: 10.5px; opacity: .6; }
 .face-sketch-snap-name.red { border-color: #d33a2c; } .face-sketch-snap-name.green { border-color: #2b9a3b; } .face-sketch-snap-name.blue { border-color: #2f62d8; } .face-sketch-snap-name.magenta { border-color: #c23cc2; }
 .axis-drag-options { display: inline-flex; gap: 4px; }

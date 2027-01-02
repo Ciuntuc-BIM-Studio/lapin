@@ -21466,6 +21466,9 @@ export const SV: Record<string, string> = {
   "Z (from ±0.00)": "Z (från ±0.00)",
   "On storey": "På våningen",
   "Copied: X, Y, Z": "Kopierat: X, Y, Z",
+  "Z only": "Bara Z",
+  "Copied: Z": "Kopierat: Z",
+  "Show only the height (Z) beside the point": "Visa bara höjden (Z) vid punkten",
   "Axes at the working storey": "Axlar på arbetsvåningen",
   "Axis bubbles as spheres": "Axelbubblor som klot",
   // Foundations under walls and excavations (decision 5253).

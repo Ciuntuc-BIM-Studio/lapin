@@ -21466,6 +21466,9 @@ export const TH: Record<string, string> = {
   "Z (from ±0.00)": "Z (จาก ±0.00)",
   "On storey": "บนชั้น",
   "Copied: X, Y, Z": "คัดลอกแล้ว: X, Y, Z",
+  "Z only": "เฉพาะ Z",
+  "Copied: Z": "คัดลอกแล้ว: Z",
+  "Show only the height (Z) beside the point": "แสดงเฉพาะความสูง (Z) ข้างจุด",
   "Axes at the working storey": "แกนที่ชั้นที่กำลังทำงาน",
   "Axis bubbles as spheres": "ลูกโป่งแกนเป็นทรงกลม",
   // Foundations under walls and excavations (decision 5253).

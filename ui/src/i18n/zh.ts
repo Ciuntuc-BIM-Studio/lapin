@@ -15282,6 +15282,9 @@ export const ZH: Record<string, string> = {
   "Z (from ±0.00)": "Z（自 ±0.00 起）",
   "On storey": "所在楼层",
   "Copied: X, Y, Z": "已复制：X, Y, Z",
+  "Z only": "仅 Z",
+  "Copied: Z": "已复制：Z",
+  "Show only the height (Z) beside the point": "仅在点旁显示高度（Z）",
   "Axes at the working storey": "轴线置于当前工作楼层",
   "Axis bubbles as spheres": "轴号气泡显示为球体",
   // Foundations under walls and excavations (decision 5253).

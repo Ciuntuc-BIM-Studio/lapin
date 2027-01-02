@@ -31177,6 +31177,8 @@ export const scenes = [
       t.expect(!!top, 'the wall top corner is on the screen');
       await page.mouse.move(top.x, top.y, { steps: 8 });
       await t.wait(500);
+      // Hovering already writes the snapped point's coordinates (forum topic 664); a click pins them.
+      await t.until(async () => (await page.locator('[data-place3d=point-hover]').count()) > 0, 'the point\'s coordinates follow the cursor');
       await page.mouse.click(top.x, top.y);
       await t.until(async () => (await page.locator('[data-place3d=point-readout]').count()) > 0, 'the point\'s coordinates are written beside it');
       const text = await page.locator('[data-place3d=point-readout]').textContent();

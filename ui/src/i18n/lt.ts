@@ -21434,6 +21434,9 @@ export const LT: Record<string, string> = {
   "Z (from ±0.00)": "Z (nuo ±0.00)",
   "On storey": "Aukšte",
   "Copied: X, Y, Z": "Nukopijuota: X, Y, Z",
+  "Z only": "Tik Z",
+  "Copied: Z": "Nukopijuota: Z",
+  "Show only the height (Z) beside the point": "Prie taško rodyti tik aukštį (Z)",
   "Axes at the working storey": "Ašys darbo aukšte",
   "Axis bubbles as spheres": "Ašių burbulai kaip rutuliai",
   // Foundations under walls and excavations (decision 5253).

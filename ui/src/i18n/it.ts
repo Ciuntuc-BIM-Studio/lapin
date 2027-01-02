@@ -15250,6 +15250,9 @@ export const IT: Record<string, string> = {
   "Z (from ±0.00)": "Z (da ±0.00)",
   "On storey": "Sul piano",
   "Copied: X, Y, Z": "Copiato: X, Y, Z",
+  "Z only": "Solo Z",
+  "Copied: Z": "Copiato: Z",
+  "Show only the height (Z) beside the point": "Mostra solo la quota (Z) accanto al punto",
   "Axes at the working storey": "Assi al piano di lavoro",
   "Axis bubbles as spheres": "Bolle degli assi come sfere",
   // Foundations under walls and excavations (decision 5253).

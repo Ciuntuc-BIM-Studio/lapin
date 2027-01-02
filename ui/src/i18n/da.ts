@@ -15284,6 +15284,9 @@ export const DA: Record<string, string> = {
   "Z (from ±0.00)": "Z (fra ±0.00)",
   "On storey": "På etagen",
   "Copied: X, Y, Z": "Kopieret: X, Y, Z",
+  "Z only": "Kun Z",
+  "Copied: Z": "Kopieret: Z",
+  "Show only the height (Z) beside the point": "Vis kun højden (Z) ved punktet",
   "Axes at the working storey": "Akser på arbejdsetagen",
   "Axis bubbles as spheres": "Aksebobler som kugler",
   // Foundations under walls and excavations (decision 5253).

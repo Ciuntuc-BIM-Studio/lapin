@@ -15343,6 +15343,9 @@ export const LO: Record<string, string> = {
   "Z (from ±0.00)": "Z (ຈາກ ±0.00)",
   "On storey": "ເທິງຊັ້ນ",
   "Copied: X, Y, Z": "ສຳເນົາແລ້ວ: X, Y, Z",
+  "Z only": "Z ເທົ່ານັ້ນ",
+  "Copied: Z": "ສຳເນົາແລ້ວ: Z",
+  "Show only the height (Z) beside the point": "ສະແດງສະເພາະຄວາມສູງ (Z) ຂ້າງຈຸດ",
   "Axes at the working storey": "ແກນຢູ່ຊັ້ນທີ່ກຳລັງເຮັດວຽກ",
   "Axis bubbles as spheres": "ຟອງແກນເປັນຮູບກົມ",
   // Foundations under walls and excavations (decision 5253).

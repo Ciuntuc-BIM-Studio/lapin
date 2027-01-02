@@ -15411,6 +15411,9 @@ export const PT_PT: Record<string, string> = {
   "Z (from ±0.00)": "Z (a partir de ±0.00)",
   "On storey": "No piso",
   "Copied: X, Y, Z": "Copiado: X, Y, Z",
+  "Z only": "Só Z",
+  "Copied: Z": "Copiado: Z",
+  "Show only the height (Z) beside the point": "Mostrar só a altura (Z) junto ao ponto",
   "Axes at the working storey": "Eixos no piso de trabalho",
   "Axis bubbles as spheres": "Bolhas dos eixos como esferas",
   // Foundations under walls and excavations (decision 5253).

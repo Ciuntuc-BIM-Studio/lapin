@@ -15243,6 +15243,9 @@ export const RO: Record<string, string> = {
   "Z (from ±0.00)": "Z (față de ±0.00)",
   "On storey": "Pe nivelul",
   "Copied: X, Y, Z": "Copiat: X, Y, Z",
+  "Z only": "Doar Z",
+  "Copied: Z": "Copiat: Z",
+  "Show only the height (Z) beside the point": "Arată lângă punct doar înălțimea (Z)",
   "Axes at the working storey": "Axe la nivelul de lucru",
   "Axis bubbles as spheres": "Bulele axelor ca sfere",
   // Foundations under walls and excavations (decision 5253).

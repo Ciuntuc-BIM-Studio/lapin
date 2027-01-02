@@ -21409,6 +21409,9 @@ export const EL: Record<string, string> = {
   "Z (from ±0.00)": "Z (από ±0.00)",
   "On storey": "Στον όροφο",
   "Copied: X, Y, Z": "Αντιγράφηκε: X, Y, Z",
+  "Z only": "Μόνο Z",
+  "Copied: Z": "Αντιγράφηκε: Z",
+  "Show only the height (Z) beside the point": "Εμφάνιση μόνο του ύψους (Z) δίπλα στο σημείο",
   "Axes at the working storey": "Άξονες στον όροφο εργασίας",
   "Axis bubbles as spheres": "Φυσαλίδες αξόνων ως σφαίρες",
   // Foundations under walls and excavations (decision 5253).

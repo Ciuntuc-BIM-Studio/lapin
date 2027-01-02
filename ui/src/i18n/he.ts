@@ -21566,6 +21566,9 @@ export const HE: Record<string, string> = {
   "Z (from ±0.00)": "Z (מ־±0.00)",
   "On storey": "בקומה",
   "Copied: X, Y, Z": "הועתק: X, Y, Z",
+  "Z only": "Z בלבד",
+  "Copied: Z": "הועתק: Z",
+  "Show only the height (Z) beside the point": "הצג ליד הנקודה רק את הגובה (Z)",
   "Axes at the working storey": "צירים בקומת העבודה",
   "Axis bubbles as spheres": "בועות הצירים ככדורים",
   // Foundations under walls and excavations (decision 5253).

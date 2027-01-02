@@ -21444,6 +21444,9 @@ export const RU: Record<string, string> = {
   "Z (from ±0.00)": "Z (от ±0.00)",
   "On storey": "На этаже",
   "Copied: X, Y, Z": "Скопировано: X, Y, Z",
+  "Z only": "Только Z",
+  "Copied: Z": "Скопировано: Z",
+  "Show only the height (Z) beside the point": "Показывать рядом с точкой только высоту (Z)",
   "Axes at the working storey": "Оси на рабочем этаже",
   "Axis bubbles as spheres": "Маркеры осей в виде шаров",
   // Foundations under walls and excavations (decision 5253).

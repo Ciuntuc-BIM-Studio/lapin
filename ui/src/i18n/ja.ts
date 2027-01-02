@@ -21799,6 +21799,9 @@ export const JA: Record<string, string> = {
   "Z (from ±0.00)": "Z（±0.00から）",
   "On storey": "階",
   "Copied: X, Y, Z": "コピーしました：X, Y, Z",
+  "Z only": "Zのみ",
+  "Copied: Z": "コピーしました：Z",
+  "Show only the height (Z) beside the point": "点の横に高さ（Z）だけを表示",
   "Axes at the working storey": "作業中の階に通り芯を置く",
   "Axis bubbles as spheres": "通り芯の記号を球にする",
   // Foundations under walls and excavations (decision 5253).

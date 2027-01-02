@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pointReadout, storeyUnder } from './pointReadout';
+import { pointReadout, shownReadout, storeyUnder } from './pointReadout';
 
 const storeys = [{ name: 'Ground floor', elevation: 0 }, { name: 'First floor', elevation: 3.1 }];
 const lines = (r: ReturnType<typeof pointReadout>) => Object.fromEntries(r.lines.map((l) => [l.label, l.value]));
@@ -30,5 +30,16 @@ describe('Measure, Point mode (forum topic 664)', () => {
     expect(storeyUnder(-1, storeys)?.name).toBe('Ground floor');
     expect(storeyUnder(3.1, storeys)?.name).toBe('First floor');
     expect(storeyUnder(1, [])).toBeNull();
+  });
+  it('shows all lines with Z bold, or with Z only just the heights and a copy of Z alone', () => {
+    const r = pointReadout({ x: 1, y: 2, z: 3.25 }, {}, 'internal', { zero: 0, altitude: 0 }, storeys, 'm');
+    const all = shownReadout(r, false);
+    expect(all.lines.map((l) => l.label)).toEqual(['X', 'Y', 'Z (from ±0.00)', 'On storey']);
+    expect(all.lines.filter((l) => l.bold).map((l) => l.label)).toEqual(['Z (from ±0.00)']);
+    expect(all.copy.split('\t')).toHaveLength(3);
+    const z = shownReadout(r, true);
+    expect(z.lines.map((l) => l.label)).toEqual(['Z (from ±0.00)', 'On storey']);
+    expect(z.copy).toBe(r.copyZ);
+    expect(z.copy).not.toContain('\t');
   });
 });

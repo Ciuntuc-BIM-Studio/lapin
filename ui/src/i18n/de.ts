@@ -15247,6 +15247,9 @@ export const DE: Record<string, string> = {
   "Z (from ±0.00)": "Z (ab ±0.00)",
   "On storey": "Im Geschoss",
   "Copied: X, Y, Z": "Kopiert: X, Y, Z",
+  "Z only": "Nur Z",
+  "Copied: Z": "Kopiert: Z",
+  "Show only the height (Z) beside the point": "Nur die Höhe (Z) neben dem Punkt zeigen",
   "Axes at the working storey": "Achsen im Arbeitsgeschoss",
   "Axis bubbles as spheres": "Achsblasen als Kugeln",
   // Foundations under walls and excavations (decision 5253).

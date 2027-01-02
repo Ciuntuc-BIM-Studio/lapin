@@ -21488,6 +21488,9 @@ export const VI: Record<string, string> = {
   "Z (from ±0.00)": "Z (từ ±0.00)",
   "On storey": "Trên tầng",
   "Copied: X, Y, Z": "Đã sao chép: X, Y, Z",
+  "Z only": "Chỉ Z",
+  "Copied: Z": "Đã sao chép: Z",
+  "Show only the height (Z) beside the point": "Chỉ hiện độ cao (Z) cạnh điểm",
   "Axes at the working storey": "Trục tại tầng đang làm việc",
   "Axis bubbles as spheres": "Bong bóng trục dạng hình cầu",
   // Foundations under walls and excavations (decision 5253).
