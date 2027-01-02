@@ -144,7 +144,11 @@ export function northItems(node: NodeDto): MenuItem[] {
     const shows = (angle: number) => Math.abs(normalizeDeg(plan.now.angle - angle)) < 1e-5;
     if (Math.abs(northAngle) > 1e-9) items.push({ label: 'True north up', checked: shows(northAngle), onSelect: () => turn(northAngle) });
     items.push(
-      { label: 'View as drawn', checked: shows(0), onSelect: () => turn(0) },
+      { label: 'View as drawn', checked: shows(0), onSelect: () => {
+        // North up in a project whose north is up the drawing: it looks as drawn, and follows a correction until it is set so.
+        if (useSession.getState().nodes.get(plan.viewId)?.props.orientation === 0) void execute('view.setOrientation', { id: plan.viewId, angle: null });
+        else turn(0);
+      } },
       { label: 'Rotate view…', onSelect: async () => {
         const v = await ask('Rotate view', [numberField('angle', 'Direction shown horizontal (° from X)', Math.round(plan.now.angle * 1e6) / 1e6)]);
         if (v && Number.isFinite(Number(v.angle))) turn(Number(v.angle));
